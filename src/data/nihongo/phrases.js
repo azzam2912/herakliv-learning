@@ -1,0 +1,93 @@
+// Travel phrases. Each row: [japanese with {kanji|reading}, romaji, Indonesian, English, note?]
+// Romaji spells out long vowels the way the kana does (ou, ei, oo) and writes
+// the particles は を へ as wa, o, e.
+
+const group = (id, title, rows) => ({
+  id,
+  title,
+  items: rows.map(([jp, romaji, ind, en, note], i) => ({
+    id: `phrase:${id}-${i + 1}`,
+    jp,
+    romaji,
+    meaning: { id: ind, en },
+    note: note && { id: note[0], en: note[1] },
+  })),
+});
+
+export const PHRASES = [
+  group('salam', { id: 'Salam dan sopan santun', en: 'Greetings and manners' }, [
+    ['すみません', 'sumimasen', 'Permisi / maaf', 'Excuse me / sorry', ['Kata paling berguna. Buat manggil pelayan, minta jalan, atau minta maaf ringan.', 'The most useful word. Calls a waiter, clears the way, or apologises lightly.']],
+    ['ありがとうございます', 'arigatou gozaimasu', 'Terima kasih', 'Thank you'],
+    ['おはようございます', 'ohayou gozaimasu', 'Selamat pagi', 'Good morning'],
+    ['こんにちは', 'konnichiwa', 'Halo / selamat siang', 'Hello'],
+    ['こんばんは', 'konbanwa', 'Selamat malam (pas ketemu)', 'Good evening'],
+    ['はじめまして', 'hajimemashite', 'Salam kenal (pembuka)', 'Nice to meet you (opening)'],
+    ['よろしくお{願|ねが}いします', 'yoroshiku onegaishimasu', 'Mohon bantuannya / salam kenal (penutup)', 'Pleased to meet you / thanks in advance'],
+    ['インドネシアから{来|き}ました', 'indoneshia kara kimashita', 'Saya datang dari Indonesia', 'I come from Indonesia'],
+    ['{大丈夫|だいじょうぶ}です', 'daijoubu desu', 'Nggak apa-apa / nggak usah, makasih', "It's fine / no, thank you", ['Dipakai juga buat nolak halus, misalnya nggak perlu kantong plastik.', 'Also a soft way to decline, for example a plastic bag.']],
+  ]),
+  group('ngobrol', { id: 'Kalau nggak nyambung', en: 'When you are lost in conversation' }, [
+    ['{日本語|にほんご}が{少|すこ}しわかります', 'nihongo ga sukoshi wakarimasu', 'Saya ngerti bahasa Jepang sedikit', 'I understand a little Japanese'],
+    ['わかりません', 'wakarimasen', 'Saya nggak ngerti', "I don't understand"],
+    ['もう{一度|いちど}お{願|ねが}いします', 'mou ichido onegaishimasu', 'Tolong sekali lagi', 'Once more, please'],
+    ['ゆっくりお{願|ねが}いします', 'yukkuri onegaishimasu', 'Tolong pelan-pelan', 'Slowly, please'],
+    ['{英語|えいご}ができますか', 'eigo ga dekimasu ka', 'Bisa bahasa Inggris?', 'Can you speak English?'],
+    ['これは{日本語|にほんご}で{何|なん}ですか', 'kore wa nihongo de nan desu ka', 'Ini bahasa Jepangnya apa?', 'What is this in Japanese?'],
+    ['{書|か}いてください', 'kaite kudasai', 'Tolong tuliskan', 'Please write it down'],
+  ]),
+  group('jalan', { id: 'Kereta dan arah jalan', en: 'Trains and directions' }, [
+    ['{駅|えき}はどこですか', 'eki wa doko desu ka', 'Stasiun di mana?', 'Where is the station?'],
+    ['トイレはどこですか', 'toire wa doko desu ka', 'Toilet di mana?', 'Where is the toilet?'],
+    ['{新宿|しんじゅく}に{行|い}きたいです', 'shinjuku ni ikitai desu', 'Saya mau ke Shinjuku', 'I want to go to Shinjuku', ['Ganti nama tempatnya sesuai tujuan.', 'Swap in your own destination.']],
+    ['この{電車|でんしゃ}は{京都|きょうと}に{行|い}きますか', 'kono densha wa kyouto ni ikimasu ka', 'Kereta ini ke Kyoto?', 'Does this train go to Kyoto?'],
+    ['{何番線|なんばんせん}ですか', 'nanbansen desu ka', 'Peron nomor berapa?', 'Which platform is it?'],
+    ['どこで{乗|の}り{換|か}えますか', 'doko de norikaemasu ka', 'Transit di mana?', 'Where do I change trains?'],
+    ['{切符|きっぷ}を{買|か}いたいです', 'kippu o kaitai desu', 'Saya mau beli tiket', 'I want to buy a ticket'],
+    ['チャージしたいです', 'chaaji shitai desu', 'Saya mau isi saldo kartu', 'I want to top up my card', ['Buat kartu IC seperti Suica dan PASMO.', 'For IC cards such as Suica and PASMO.']],
+    ['まっすぐ{行|い}ってください', 'massugu itte kudasai', 'Lurus terus', 'Please go straight'],
+    ['{右|みぎ}に{曲|ま}がってください', 'migi ni magatte kudasai', 'Belok kanan', 'Please turn right', ['Kiri: {左|ひだり}に (hidari ni).', 'Left: {左|ひだり}に (hidari ni).']],
+    ['ここまでお{願|ねが}いします', 'koko made onegaishimasu', 'Tolong antar ke sini', 'To this place, please', ['Di taksi, sambil nunjuk alamat di HP.', 'In a taxi, while showing the address on your phone.']],
+  ]),
+  group('makan', { id: 'Makan', en: 'Eating out' }, [
+    ['{二人|ふたり}です', 'futari desu', 'Berdua', 'Two people', ['Jawaban buat {何名様|なんめいさま}ですか. Sendiri: {一人|ひとり}, bertiga: {三人|さんにん}.', 'The answer to {何名様|なんめいさま}ですか. One: {一人|ひとり}, three: {三人|さんにん}.']],
+    ['メニューをお{願|ねが}いします', 'menyuu o onegaishimasu', 'Minta menunya', 'The menu, please'],
+    ['これをください', 'kore o kudasai', 'Saya mau yang ini', 'This one, please'],
+    ['おすすめは{何|なん}ですか', 'osusume wa nan desu ka', 'Rekomendasinya apa?', 'What do you recommend?'],
+    ['{豚肉|ぶたにく}が{入|はい}っていますか', 'butaniku ga haitte imasu ka', 'Ini ada daging babinya?', 'Does this contain pork?', ['Ganti kata depannya: お{酒|さけ} (alkohol), {牛肉|ぎゅうにく} (sapi), {卵|たまご} (telur).', 'Swap the first word: お{酒|さけ} (alcohol), {牛肉|ぎゅうにく} (beef), {卵|たまご} (egg).']],
+    ['{豚肉|ぶたにく}は{食|た}べられません', 'butaniku wa taberaremasen', 'Saya nggak bisa makan daging babi', "I can't eat pork"],
+    ['ハラルのメニューがありますか', 'hararu no menyuu ga arimasu ka', 'Ada menu halal?', 'Do you have a halal menu?'],
+    ['{卵|たまご}アレルギーがあります', 'tamago arerugii ga arimasu', 'Saya alergi telur', 'I am allergic to eggs', ['Udang: えび, kacang tanah: ピーナッツ, susu: {牛乳|ぎゅうにゅう}.', 'Shrimp: えび, peanuts: ピーナッツ, milk: {牛乳|ぎゅうにゅう}.']],
+    ['お{水|みず}をください', 'omizu o kudasai', 'Minta air putih', 'Water, please'],
+    ['いただきます', 'itadakimasu', 'Diucapkan sebelum makan', 'Said before eating'],
+    ['ごちそうさまでした', 'gochisousama deshita', 'Diucapkan setelah makan', 'Said after eating'],
+    ['お{会計|かいけい}お{願|ねが}いします', 'okaikei onegaishimasu', 'Minta bonnya', 'The bill, please'],
+  ]),
+  group('belanja', { id: 'Belanja dan konbini', en: 'Shopping and convenience stores' }, [
+    ['いくらですか', 'ikura desu ka', 'Berapa harganya?', 'How much is it?'],
+    ['{見|み}ているだけです', 'mite iru dake desu', 'Cuma lihat-lihat', 'Just looking'],
+    ['カードで{払|はら}えますか', 'kaado de haraemasu ka', 'Bisa bayar pakai kartu?', 'Can I pay by card?'],
+    ['{現金|げんきん}で{払|はら}います', 'genkin de haraimasu', 'Saya bayar tunai', "I'll pay in cash"],
+    ['{袋|ふくろ}はいりません', 'fukuro wa irimasen', 'Nggak perlu kantong', "I don't need a bag"],
+    ['{温|あたた}めてください', 'atatamete kudasai', 'Tolong dihangatkan', 'Please heat it up', ['Kasir konbini biasanya nanya: {温|あたた}めますか.', 'The cashier usually asks: {温|あたた}めますか.']],
+    ['{試着|しちゃく}してもいいですか', 'shichaku shite mo ii desu ka', 'Boleh dicoba?', 'May I try it on?'],
+    ['{免税|めんぜい}できますか', 'menzei dekimasu ka', 'Bisa bebas pajak?', 'Can I buy this tax free?'],
+    ['もっと{大|おお}きいのがありますか', 'motto ookii no ga arimasu ka', 'Ada yang lebih besar?', 'Do you have a bigger one?'],
+  ]),
+  group('hotel', { id: 'Hotel', en: 'Hotel' }, [
+    ['チェックインをお{願|ねが}いします', 'chekkuin o onegaishimasu', 'Saya mau check-in', 'Check-in, please'],
+    ['{予約|よやく}しています', 'yoyaku shite imasu', 'Saya sudah reservasi', 'I have a reservation'],
+    ['{荷物|にもつ}を{預|あず}けてもいいですか', 'nimotsu o azukete mo ii desu ka', 'Boleh titip barang?', 'May I leave my luggage here?'],
+    ['チェックアウトは{何時|なんじ}ですか', 'chekkuauto wa nanji desu ka', 'Check-out jam berapa?', 'What time is check-out?'],
+    ['ワイファイのパスワードは{何|なん}ですか', 'waifai no pasuwaado wa nan desu ka', 'Password Wi-Fi-nya apa?', 'What is the Wi-Fi password?'],
+    ['{部屋|へや}が{寒|さむ}いです', 'heya ga samui desu', 'Kamarnya dingin', 'The room is cold'],
+  ]),
+  group('darurat', { id: 'Darurat', en: 'Emergencies' }, [
+    ['{助|たす}けてください', 'tasukete kudasai', 'Tolong!', 'Please help me!', ['Nomor darurat Jepang: 110 polisi, 119 ambulans dan pemadam.', 'Emergency numbers in Japan: 110 police, 119 ambulance and fire.']],
+    ['{救急車|きゅうきゅうしゃ}を{呼|よ}んでください', 'kyuukyuusha o yonde kudasai', 'Tolong panggil ambulans', 'Please call an ambulance'],
+    ['{病院|びょういん}に{行|い}きたいです', 'byouin ni ikitai desu', 'Saya mau ke rumah sakit', 'I want to go to a hospital'],
+    ['{頭|あたま}が{痛|いた}いです', 'atama ga itai desu', 'Kepala saya sakit', 'I have a headache', ['Perut: お{腹|なか}, gigi: {歯|は}, tenggorokan: {喉|のど}.', 'Stomach: お{腹|なか}, tooth: {歯|は}, throat: {喉|のど}.']],
+    ['{道|みち}に{迷|まよ}いました', 'michi ni mayoimashita', 'Saya tersesat', 'I am lost'],
+    ['パスポートをなくしました', 'pasupooto o nakushimashita', 'Paspor saya hilang', 'I lost my passport'],
+    ['{警察|けいさつ}を{呼|よ}んでください', 'keisatsu o yonde kudasai', 'Tolong panggil polisi', 'Please call the police'],
+  ]),
+];

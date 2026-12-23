@@ -1,0 +1,50 @@
+name: Test and deploy
+
+# dev  → https://<owner>.github.io/<repo>/staging/
+# main → https://<owner>.github.io/<repo>/
+# Both live on the gh-pages branch, which only this workflow writes to.
+# Settings → Pages must be set to "Deploy from a branch", gh-pages, / (root).
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One deploy at a time, so main and dev never race on gh-pages.
+concurrency:
+  group: gh-pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Publish to gh-pages
+        if: github.ref_name == 'main' || github.ref_name == 'dev'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin gh-pages; then
+            git worktree add -B gh-pages ../pages FETCH_HEAD
+          else
+            git worktree add --detach ../pages
+            git -C ../pages checkout --orphan gh-pages
+            git -C ../pages rm -rfq .
+          fi
+          bash scripts/assemble-pages.sh dist ../pages "$GITHUB_REF_NAME"
+          cd ../pages
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Deploy $GITHUB_REF_NAME @ ${GITHUB_SHA::7}"
+          git push origin gh-pages

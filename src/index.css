@@ -1,0 +1,67 @@
+/* Herakliv Learning · src/index.css
+ * Order: fonts, tokens, tailwind directives, base, utilities.
+ * Tokens are the Helvethia ones; keep the values in step with that project. */
+
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,300..800;1,300..800&family=Geist:wght@300..700&family=Geist+Mono:wght@300..600&family=Klee+One:wght@400;600&display=swap');
+
+:root {
+  --hv-bg:            #FAF7F2;
+  --hv-surface:       #FFFDF8;
+  --hv-surface-alt:   #F2EEE5;
+  --hv-ink:           #1A1C24;
+  --hv-ink-soft:      #3A3D49;
+  --hv-ink-mute:      #6B6E7A;
+  --hv-hairline:      rgba(26,28,36,0.10);
+  --hv-hairline-soft: rgba(26,28,36,0.06);
+  --hv-crimson:       #A8324A;
+  --hv-crimson-ink:   #7A1F33;
+  --hv-crimson-soft:  #F4DCDF;
+  --hv-crimson-glow:  rgba(168,50,74,0.12);
+  --hv-navy:          #2E3A55;
+  --hv-navy-ink:      #1E2740;
+  --hv-navy-soft:     #DDE2EC;
+  --hv-gold:          #C58F3A;
+  --hv-gold-soft:     #F2E4C8;
+  --hv-gold-ink:      #7A5417;
+  --hv-emerald:       #3F7A5C;
+  --hv-emerald-soft:  #DCEBE2;
+  --hv-emerald-ink:   #22513C;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--hv-bg);
+    color: var(--hv-ink);
+    font-family: 'Geist', 'Klee One', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  *:focus-visible {
+    outline: 2px solid var(--hv-crimson);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--hv-crimson-soft); color: var(--hv-crimson-ink); }
+  rt { font-size: 0.5em; color: var(--hv-ink-mute); user-select: none; }
+}
+
+@layer utilities {
+  .bg-hv-grid {
+    background-image:
+      linear-gradient(var(--hv-hairline-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hv-hairline-soft) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  /* relative: keeps KaTeX's hidden MathML inside its scroll container on phones */
+  .katex { color: inherit; font-size: 1.1em; position: relative; }
+  .katex-display { position: relative; margin: 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
