@@ -181,6 +181,17 @@ test('both locales have the same keys and placeholders', () => {
   assert.deepEqual(flat(id), flat(en));
 });
 
+test('every Japanese lesson has at least ten distinct questions, all with furigana', () => {
+  for (const l of NIHONGO_LESSONS) {
+    assert.ok(l.quiz.length >= 10, `${l.id}: ${l.quiz.length} questions`);
+    assert.equal(new Set(l.quiz.map((q) => q.q.id)).size, l.quiz.length, `${l.id}: repeated question`);
+    for (const q of l.quiz) {
+      assert.equal(new Set(q.options.map((o) => o.id || o)).size, q.options.length, `${l.id}: ${q.q.id}`);
+      for (const [path, s] of texts(q, l.id)) assert.doesNotMatch(s.replace(/\{[^}]*\}/g, ''), /[\u4e00-\u9fff{}|]|::|^\*[^*]/, `${path}: ${s}`);
+    }
+  }
+});
+
 test('every lesson has sections for the "on this page" list', () => {
   for (const l of [...NIHONGO_LESSONS, ...CIRCUIT_LESSONS]) assert.ok(l.blocks.filter((b) => b.type === 'h').length >= 2, l.id);
 });

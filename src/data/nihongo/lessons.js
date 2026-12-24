@@ -5,6 +5,10 @@ import { PEMULA, N5 } from './n5.js';
 import { N4 } from './n4.js';
 import { N3_1 } from './n3-1.js';
 import { N3_2 } from './n3-2.js';
+import { extraQuiz } from './dsl.js';
+import { QUIZ_N5 } from './quiz-n5.js';
+import { QUIZ_N4 } from './quiz-n4.js';
+import { QUIZ_N3 } from './quiz-n3.js';
 
 const BASIC = [
   {
@@ -284,4 +288,8 @@ const ORDER = {
     'majemuk-n3', 'kata-sambung-n3', 'banding-n3', 'bacaan-n3-2', 'lisan', 'aksen', 'teks-teknis'],
 };
 const ALL = new Map([...PEMULA, ...BASIC, ...N5, ...DEEP, ...N4, ...ADVANCED, ...N3_1, ...N3_2].map((l) => [l.id, l]));
-export const NIHONGO_LESSONS = Object.entries(ORDER).flatMap(([level, ids]) => ids.map((id) => ({ ...ALL.get(id), level })));
+const EXTRA = extraQuiz(QUIZ_N5 + QUIZ_N4 + QUIZ_N3);
+export const NIHONGO_LESSONS = Object.entries(ORDER).flatMap(([level, ids]) => ids.map((id) => {
+  const l = ALL.get(id);
+  return { ...l, level, quiz: [...l.quiz, ...(EXTRA[id] || [])] };
+}));
