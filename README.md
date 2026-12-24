@@ -9,7 +9,7 @@ vocabulary, first kanji, a conjugation drill, and 24 grammar lessons in three le
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
-**Levels:** each track asks which level you want (basic, intermediate, advanced). Nothing is locked.
+**Levels:** every lesson is listed in a sidebar, grouped as basic, intermediate and advanced. Nothing is locked.
 
 **Review:** spaced repetition cards. Progress stays in the browser; back it up from the review page.
 
