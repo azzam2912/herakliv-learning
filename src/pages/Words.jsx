@@ -6,6 +6,67 @@ import { Button } from '../components/Button.jsx';
 import { Card, Page, PageHeader, Segmented, SpeakButton, Toggle } from '../components/ui.jsx';
 import { Jp, useFurigana } from '../components/RichText.jsx';
 
+const ALL = WORDS.flatMap((g) => g.items.map((x) => ({
+  ...x, level: g.level, key: [plain(x.jp), reading(x.jp), x.romaji, x.meaning.id, x.meaning.en].join('|').toLowerCase(),
+})));
+const MOST = 60; // search results drawn at once
+
+function WordGrid({ items }) {
+  const { tx } = useT();
+  return (
+    <div className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 border-t border-hairline">
+      {items.map((x) => (
+        <div key={x.id} className="flex items-center gap-2 border-b border-hairline-soft py-2">
+          <div className="flex-1 min-w-0">
+            <Jp text={x.jp} className="text-[20px] leading-[1.8]" />
+            <p className="text-[14.5px] text-ink-soft">{tx(x.meaning)} <span className="font-mono text-[13px] text-ink-mute">· {x.romaji || reading(x.jp)}</span></p>
+          </div>
+          <SpeakButton text={plain(x.jp)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A theme draws its words only while it is open: N3 alone has over two thousand. */
+function Theme({ group }) {
+  const { t, tx } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)} className="border-b border-hairline">
+      <summary className="cursor-pointer py-3 px-1 hover:bg-surface-alt transition-colors">
+        <h2 className="inline font-serif text-[20px] font-medium tracking-tightish text-ink">{tx(group.title)}</h2>
+        <span className="ml-3 font-mono text-[12px] text-ink-mute">{t('words.count', { n: group.items.length })}</span>
+      </summary>
+      {open && (
+        <div className="pt-2 pb-8">
+          <Button to={`/review?theme=${group.id}`} variant="soft" size="sm" className="mb-4">{t('words.reviewTheme')}</Button>
+          <WordGrid items={group.items} />
+        </div>
+      )}
+    </details>
+  );
+}
+
+function WordList({ level }) {
+  const { t } = useT();
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const groups = WORDS.filter((g) => g.level === level);
+  const found = q ? ALL.filter((x) => x.key.includes(q)) : [];
+  return (
+    <>
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('words.placeholder')} aria-label={t('common.search')}
+        className="w-full max-w-[460px] h-11 px-3.5 mb-4 rounded-md border border-hairline bg-surface text-[16px]" />
+      <p aria-live="polite" className="mb-3 font-mono text-[12px] text-ink-mute">
+        {q ? t(found.length > MOST ? 'words.foundMost' : 'words.count', { n: found.length, most: MOST }) : t('words.inLevel', { n: groups.reduce((s, g) => s + g.items.length, 0), themes: groups.length })}
+      </p>
+      {q ? <WordGrid items={found.slice(0, MOST)} /> : <div className="border-t border-hairline">{groups.map((g) => <Theme key={g.id} group={g} />)}</div>}
+      <p className="mt-8 text-[13px] text-ink-mute">{t('words.credit')} <a href="http://www.tanos.co.uk/jlpt/" className="underline underline-offset-2 hover:text-ink">Jonathan Waller, JLPT Resources</a> (CC BY).</p>
+    </>
+  );
+}
+
 export default function Words() {
   const { t, tx } = useT();
   const [tab, setTab] = useState('words');
@@ -21,24 +82,7 @@ export default function Words() {
         <Button to={`/review?deck=${tab}${level === 'n5' ? '' : `-${level}`}`} variant="ghost" size="sm">{t('kana.reviewLink')}</Button>
       </div>
       {tab === 'words' ? (
-        <div className="space-y-10">
-          {WORDS.filter((g) => g.level === level).map((g) => (
-            <section key={g.id}>
-              <h2 className="font-serif text-[23px] font-medium tracking-tightish mb-3">{tx(g.title)}</h2>
-              <div className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 border-t border-hairline">
-                {g.items.map((x) => (
-                  <div key={x.id} className="flex items-center gap-2 border-b border-hairline-soft py-2">
-                    <div className="flex-1 min-w-0">
-                      <Jp text={x.jp} className="text-[20px] leading-[1.8]" />
-                      <p className="text-[14.5px] text-ink-soft">{tx(x.meaning)} <span className="font-mono text-[13px] text-ink-mute">· {x.romaji || reading(x.jp)}</span></p>
-                    </div>
-                    <SpeakButton text={plain(x.jp)} />
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <WordList level={level} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {KANJI.filter((k) => k.level === level).map((k) => (

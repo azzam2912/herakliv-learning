@@ -24,7 +24,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 
 | What | Where |
 |---|---|
-| Japanese content | `src/data/nihongo/` (`lessons.js` first lessons + `ORDER`, the full list per JLPT level; `n5.js`, `n4.js`, `n3-1.js`, `n3-2.js` in the line notation of `dsl.js`; `deep.js`, `advanced.js`, `kanji.js`, `vocab.js`, `phrases.js`, `words.js`, `verbs.js`) |
+| Japanese content | `src/data/nihongo/` (`lessons.js` first lessons + `ORDER`, the full list per JLPT level; `n5.js`, `n4.js`, `n3-1.js`, `n3-2.js` in the line notation of `dsl.js`; `deep.js`, `advanced.js`, `kanji.js`, `vocab.js` with `vocab-n5/n4/n3.js`, `phrases.js`, `words.js`, `verbs.js`) |
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
 | Exam problems (university level) | `src/data/circuits/exams.js` (list), `exams-1.js`, `exams-2.js`, format in `exam.js`, page `Exams.jsx`. Every answer needs an independent check in `tests/exams.test.js` (solver or simulation, not the same formula). Problem ids are saved progress |

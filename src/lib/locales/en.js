@@ -30,7 +30,7 @@ export default {
   },
   nihongo: {
     eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Grammar as a system rather than a list to memorise. Every lesson is open, so start anywhere.",
-    kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: 'Vocabulary by theme and 613 kanji, N5 to N3.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
+    kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: '3,400 words by theme and 613 kanji, N5 to N3.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
   },
   grammar: { link: 'Grammar index', linkText: 'Every pattern from N5 to N3, searchable.', title: 'Grammar *index*', lead: 'Search by the Japanese or by meaning, then click to read the explanation.', placeholder: 'For example わけ, although, must', count: '{n} patterns', none: 'Nothing matches. Try another word.' },
   jlpt: {
@@ -42,7 +42,8 @@ export default {
     basic: 'Basic', voiced: 'With ゛゜ marks', combo: 'Combined', prompt: 'Type the reading', check: 'Check', next: 'Next character', answer: 'The answer is {r}', score: '{right} right out of {total}', sets: 'What to drill', pickOne: 'Pick at least one group.', reviewLink: 'Memorise with cards',
   },
   phrases: { title: 'Travel *phrases*', lead: 'Click "Show" to fill the screen with a phrase, then hold your phone out to staff or whoever you are asking.', show: 'Show', all: 'All', placeholder: 'Search meaning, romaji or Japanese', none: 'Nothing matches. Try another word.', style: 'Romaji follows the kana spelling, so おう is written ou and おお is written oo.' },
-  words: { title: 'Words and *kanji*', lead: 'Read them out loud. Once they feel familiar, memorise them with the review cards.', words: 'Vocabulary', kanji: 'Kanji', on: 'On', kun: 'Kun' },
+  words: { title: 'Words and *kanji*', lead: 'Read them out loud. Once they feel familiar, memorise them with the review cards.', words: 'Vocabulary', kanji: 'Kanji', on: 'On', kun: 'Kun',
+    placeholder: 'Search: 経験, けいけん, experience', count: '{n} words', inLevel: '{n} words in {themes} themes', foundMost: '{n} words match, showing the first {most}', reviewTheme: 'Memorise this theme', credit: 'Words are assigned to levels following' },
   conj: {
     title: 'Conjugation *drill*', lead: 'Change the verb into the form asked for. Answer in hiragana or romaji. It starts with four basic forms; add more as you get faster.', link: 'Conjugation', linkText: '36 verbs, 12 forms, in random order.', forms: 'Forms', prompt: 'Hiragana or romaji', check: 'Check', next: 'Next',
     masu: 'polite 〜ます', nai: 'negative 〜ない', te: 'て form', ta: 'past 〜た', tai: 'want to 〜たい', ba: 'conditional 〜ば', volitional: "let's 〜よう", potential: 'potential (can)', passive: 'passive', causative: 'causative', causativePassive: 'causative-passive', imperative: 'imperative',

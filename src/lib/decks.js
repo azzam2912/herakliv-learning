@@ -11,6 +11,12 @@ const textDeck = (groups) => groups.flatMap((g) => g.items).map((x) => ({
   id: x.id, front: plain(x.jp), reading: reading(x.jp) === plain(x.jp) ? '' : reading(x.jp), romaji: x.romaji, meaning: x.meaning, say: plain(x.jp),
 }));
 
+/** One theme from the words page as its own small deck. It shares its cards with the level deck. */
+export const themeDeck = (id) => {
+  const g = WORDS.find((x) => x.id === id);
+  return g && { id: `theme-${id}`, title: g.title, cards: textDeck([g]) };
+};
+
 export const DECKS = [
   { id: 'hiragana', cards: kanaDeck('hira', (s) => s) },
   { id: 'katakana', cards: kanaDeck('kata', toKatakana) },

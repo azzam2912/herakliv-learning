@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { exportProgress, importProgress, read, useCards } from '../lib/storage.js';
 import { GRADES, buildQueue, dayNumber, review } from '../lib/srs.js';
-import { DECKS } from '../lib/decks.js';
+import { DECKS, themeDeck } from '../lib/decks.js';
 import { Button } from '../components/Button.jsx';
 import { Card, Page, PageHeader, SpeakButton } from '../components/ui.jsx';
 import { Jp } from '../components/RichText.jsx';
@@ -130,16 +130,16 @@ function Backup() {
 }
 
 export default function Review() {
-  const { t } = useT();
+  const { t, tx } = useT();
   const [params, setParams] = useSearchParams();
   const [cards] = useCards();
-  const deck = DECKS.find((d) => d.id === params.get('deck'));
+  const deck = DECKS.find((d) => d.id === params.get('deck')) || themeDeck(params.get('theme'));
 
   return (
     <Page>
       {deck ? (
         <>
-          <h1 className="sr-only">{t(`review.decks.${deck.id}`)}</h1>
+          <h1 className="sr-only">{deck.title ? tx(deck.title) : t(`review.decks.${deck.id}`)}</h1>
           <Session key={deck.id} deck={deck} onExit={() => setParams({})} />
         </>
       ) : (

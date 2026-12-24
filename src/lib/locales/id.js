@@ -30,7 +30,7 @@ export default {
   },
   nihongo: {
     eyebrow: 'Jalur 1 · 日本語', title: 'Dari kana sampai *ngobrol.*', lead: 'Tata bahasa sebagai sistem, bukan daftar hafalan. Semua materi terbuka, jadi mulai dari mana saja.',
-    kana: 'Kana', kanaText: 'Tabel hiragana dan katakana, plus latihan baca.', phrases: 'Frasa jalan-jalan', phrasesText: 'Kereta, makan, belanja, hotel, dan darurat.', words: 'Kata dan kanji', wordsText: 'Kosakata per tema dan 613 kanji, N5 sampai N3.', lessons: 'Tata bahasa', lessonsText: 'Urut dari pola paling dasar.',
+    kana: 'Kana', kanaText: 'Tabel hiragana dan katakana, plus latihan baca.', phrases: 'Frasa jalan-jalan', phrasesText: 'Kereta, makan, belanja, hotel, dan darurat.', words: 'Kata dan kanji', wordsText: '3.400 kata per tema dan 613 kanji, N5 sampai N3.', lessons: 'Tata bahasa', lessonsText: 'Urut dari pola paling dasar.',
   },
   grammar: { link: 'Indeks tata bahasa', linkText: 'Semua pola N5 sampai N3, bisa dicari.', title: 'Indeks *tata bahasa*', lead: 'Cari pola dari tulisan Jepangnya atau artinya, lalu klik untuk membaca penjelasannya.', placeholder: 'Misalnya わけ, meskipun, harus', count: '{n} pola', none: 'Nggak ada yang cocok. Coba kata lain.' },
   jlpt: {
@@ -42,7 +42,8 @@ export default {
     basic: 'Dasar', voiced: 'Dengan tanda ゛゜', combo: 'Gabungan', prompt: 'Ketik bacaannya', check: 'Cek', next: 'Huruf berikutnya', answer: 'Jawabannya {r}', score: '{right} benar dari {total}', sets: 'Yang dilatih', pickOne: 'Pilih minimal satu kelompok.', reviewLink: 'Hafalkan dengan kartu',
   },
   phrases: { title: 'Frasa *jalan-jalan*', lead: 'Klik "Tunjukkan" untuk menampilkan frasa besar-besar, lalu sodorkan HP-mu ke staf atau orang yang kamu tanya.', show: 'Tunjukkan', all: 'Semua', placeholder: 'Cari arti, romaji, atau tulisan Jepang', none: 'Nggak ada yang cocok. Coba kata lain.', style: 'Romaji ditulis sesuai kana, jadi おう ditulis ou dan おお ditulis oo.' },
-  words: { title: 'Kata dan *kanji*', lead: 'Baca keras-keras. Kalau sudah kenal, lanjut hafalkan lewat kartu review.', words: 'Kosakata', kanji: 'Kanji', on: 'On', kun: 'Kun' },
+  words: { title: 'Kata dan *kanji*', lead: 'Baca keras-keras. Kalau sudah kenal, lanjut hafalkan lewat kartu review.', words: 'Kosakata', kanji: 'Kanji', on: 'On', kun: 'Kun',
+    placeholder: 'Cari: 経験, けいけん, pengalaman', count: '{n} kata', inLevel: '{n} kata dalam {themes} tema', foundMost: '{n} kata cocok, {most} pertama ditampilkan', reviewTheme: 'Hafalkan tema ini', credit: 'Pembagian kata per level mengikuti' },
   conj: {
     title: 'Latihan *konjugasi*', lead: 'Ubah kata kerjanya ke bentuk yang diminta. Jawab dengan hiragana atau romaji. Mulai dari empat bentuk dasar, tambah sendiri kalau sudah lancar.', link: 'Konjugasi', linkText: '36 kata kerja, 12 bentuk, urutan acak.', forms: 'Bentuk', prompt: 'Hiragana atau romaji', check: 'Cek', next: 'Berikutnya',
     masu: 'sopan 〜ます', nai: 'negatif 〜ない', te: 'bentuk て', ta: 'lampau 〜た', tai: 'ingin 〜たい', ba: 'pengandaian 〜ば', volitional: 'ajakan 〜よう', potential: 'potensial (bisa)', passive: 'pasif', causative: 'kausatif', causativePassive: 'kausatif-pasif', imperative: 'perintah',
