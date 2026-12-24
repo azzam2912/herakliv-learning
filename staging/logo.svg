@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-label="Herakliv Learning">
-  <path d="M86 34V14H14V86H86V66" fill="none" stroke="#A8324A" stroke-width="10" stroke-linejoin="round" />
-  <circle cx="86" cy="36" r="8" fill="#A8324A" />
-  <circle cx="86" cy="64" r="8" fill="#A8324A" />
-  <rect x="36" y="36" width="28" height="28" fill="none" stroke="#2E3A55" stroke-width="10" stroke-linejoin="round" />
-</svg>
