@@ -10,12 +10,14 @@ import { CIRCUIT_LESSONS } from '../src/data/circuits/lessons.js';
 import { DRAWINGS, LAB_PRESETS } from '../src/data/circuits/drawings.js';
 import { PROBLEMS } from '../src/data/circuits/problems.js';
 import { flatten } from '../src/data/blocks.js';
-import { LEVELS } from '../src/lib/levels.js';
+import { JLPT, LEVELS } from '../src/lib/levels.js';
 import { parseNetlist, solve, abs } from '../src/lib/mna.js';
 import { bode, transient } from '../src/lib/sim.js';
 import { checkAnswer } from '../src/lib/si.js';
 import { BASIC, VOICED, COMBO, toHiragana } from '../src/lib/kana.js';
 import { reading, plain } from '../src/lib/ruby.js';
+import { GRAMMAR } from '../src/data/nihongo/grammar.js';
+import { dealJlpt, nearMisses } from '../src/lib/jlpt.js';
 import id from '../src/lib/locales/id.js';
 import en from '../src/lib/locales/en.js';
 
@@ -52,14 +54,17 @@ const allJapanese = [
   ...PHRASES.flatMap((g) => g.items), ...WORDS.flatMap((g) => g.items), ...KANJI.map((k) => k.example),
   ...NIHONGO_LESSONS.flatMap((l) => flatten(l.blocks).filter((b) => b.type === 'ex').flatMap((b) => b.rows)),
 ];
+// JLPT lessons, words and kanji beyond the first ones are written without romaji.
+const withRomaji = allJapanese.filter((x) => x.romaji);
+const jlptText = NIHONGO_LESSONS.flatMap((l) => l.blocks).flatMap((b) => (b.type === 'g' ? b.rows : b.type === 'read' ? [b] : []));
 
 test('romaji matches the kana reading', () => {
-  const bad = allJapanese.filter((x) => !romajiPattern(reading(x.jp)).test(x.romaji.replace(/[\s,.-]/g, '')));
+  const bad = withRomaji.filter((x) => !romajiPattern(reading(x.jp)).test(x.romaji.replace(/[\s,.-]/g, '')));
   assert.deepEqual(bad.map((x) => `${reading(x.jp)} | ${x.romaji}`), []);
 });
 
 test('every kanji in the content carries furigana, and only kanji do', () => {
-  for (const { jp } of allJapanese) {
+  for (const { jp } of [...allJapanese, ...jlptText]) {
     assert.doesNotMatch(jp.replace(/\{[^}]*\}/g, ''), /[\u4e00-\u9fff{}|]/, jp);
     for (const m of jp.matchAll(/\{([^|]+)\|([^}]+)\}/g)) assert.match(m[2], /^[ぁ-ゖ]+$/, jp);
   }
@@ -86,7 +91,7 @@ const checkMath = (s, path) => {
 test('lessons are complete, bilingual and renderable', () => {
   for (const l of [...NIHONGO_LESSONS, ...CIRCUIT_LESSONS]) {
     for (const [path, s] of texts(l, l.id)) if (!/\.(lines|netlist)/.test(path)) checkMath(s, path);
-    assert.ok(LEVELS.includes(l.level), l.id);
+    assert.ok((NIHONGO_LESSONS.includes(l) ? JLPT : LEVELS).includes(l.level), l.id);
     for (const b of flatten(l.blocks)) {
       if (b.type === 'math') b.lines.forEach((x) => katex.renderToString(x, { throwOnError: true, strict: 'ignore' }));
       if (b.type === 'drawing') assert.ok(DRAWINGS[b.name], `${l.id}: no drawing ${b.name}`);
@@ -178,4 +183,28 @@ test('both locales have the same keys and placeholders', () => {
 
 test('every lesson has sections for the "on this page" list', () => {
   for (const l of [...NIHONGO_LESSONS, ...CIRCUIT_LESSONS]) assert.ok(l.blocks.filter((b) => b.type === 'h').length >= 2, l.id);
+});
+
+test('the lesson list is complete and the grammar index points at real places', () => {
+  assert.equal(new Set(NIHONGO_LESSONS.map((l) => l.id)).size, NIHONGO_LESSONS.length);
+  for (const l of NIHONGO_LESSONS) assert.ok(l.title, 'unknown lesson id in ORDER');
+  for (const g of GRAMMAR) if (g.at) assert.equal(NIHONGO_LESSONS.find((l) => l.id === g.lesson).blocks[g.at.slice(1)].type, 'g', g.pattern);
+});
+
+test('JLPT practice deals ten sound questions of every kind', () => {
+  assert.ok(nearMisses('きょう').includes('きょ'));
+  assert.ok(nearMisses('がっこう').includes('がこう'));
+  const ask = { reading: (w) => ({ id: w, en: w }), vocab: (w) => ({ id: w, en: w }) };
+  for (const level of ['n5', 'n4', 'n3']) {
+    for (const type of ['grammar', 'reading', 'vocab']) {
+      for (let i = 0; i < 200; i++) {
+        const items = dealJlpt(level, type, ask);
+        assert.equal(items.length, 10);
+        for (const x of items) {
+          assert.ok(x.options[x.answer] !== undefined);
+          assert.equal(new Set(x.options.map((o) => o.id || o)).size, x.options.length, JSON.stringify(x.options));
+        }
+      }
+    }
+  }
 });

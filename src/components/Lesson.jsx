@@ -1,6 +1,6 @@
 // Lesson page body shared by both tracks: blocks, then the quiz, then done / next.
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { useDone, useLast } from '../lib/storage.js';
 import { inLevel } from '../lib/levels.js';
@@ -13,7 +13,7 @@ import { CheckIcon } from './icons.jsx';
 import RichText, { Jp, Tex, useFurigana } from './RichText.jsx';
 import Schematic from './Schematic.jsx';
 import SimPlot from './SimPlot.jsx';
-import { ANCHOR, TocColumn, TocFold } from './Toc.jsx';
+import { ANCHOR, jump, TocColumn, TocFold } from './Toc.jsx';
 
 const labTab = (b) => (b.mode === 'time' ? { tab: 'time', t: String(b.tEnd), n: b.nodes.join(' ') } : { tab: 'bode', w1: String(b.w1), w2: String(b.w2), n: b.nodes.join(' ') });
 
@@ -28,6 +28,36 @@ function Fold({ block }) {
       <Button variant="ghost" size="sm" className="mt-3" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'common.hide' : challenge ? 'common.showSolution' : 'common.showProof')}</Button>
       {open && <div className="mt-4 pt-4 border-t border-hairline space-y-4 animate-hv-rise">{block.blocks.map((b, i) => <Block key={i} block={b} />)}</div>}
     </section>
+  );
+}
+
+function Examples({ rows }) {
+  const { tx } = useT();
+  return rows.map((r) => (
+    <div key={r.jp} className="flex items-center gap-3 px-4 py-3">
+      <div className="flex-1 min-w-0">
+        <Jp text={r.jp} className="text-[21px] leading-[1.9] text-ink" />
+        {r.romaji && <p className="font-mono text-[13px] text-ink-mute">{r.romaji}</p>}
+        <p className="text-[14.5px] text-ink-soft"><RichText text={tx(r.meaning)} /></p>
+      </div>
+      <SpeakButton text={plain(r.jp)} />
+    </div>
+  ));
+}
+
+/** A reading paragraph; the translation stays hidden until asked for. */
+function Passage({ block }) {
+  const { t, tx } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <Card className="px-5 py-4">
+      <Jp text={block.jp} className="block text-[20px] leading-[2.2] text-ink" />
+      <div className="mt-2 flex items-center gap-2">
+        <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'common.hide' : 'common.translation')}</Button>
+        <SpeakButton text={plain(block.jp)} />
+      </div>
+      {open && <p className="mt-3 pt-3 border-t border-hairline-soft text-[15px]">{tx(block.text)}</p>}
+    </Card>
   );
 }
 
@@ -51,19 +81,22 @@ function Block({ block, id }) {
       return <ul className="list-disc pl-5 space-y-2 marker:text-ink-mute">{block.items.map((x) => <li key={x.en}><RichText text={tx(x)} /></li>)}</ul>;
     case 'ex':
       return (
-        <Card className="divide-y divide-hairline-soft">
-          {block.rows.map((r) => (
-            <div key={r.jp} className="flex items-center gap-3 px-4 py-3">
-              <div className="flex-1 min-w-0">
-                <Jp text={r.jp} className="text-[21px] leading-[1.9] text-ink" />
-                <p className="font-mono text-[13px] text-ink-mute">{r.romaji}</p>
-                <p className="text-[14.5px] text-ink-soft"><RichText text={tx(r.meaning)} /></p>
-              </div>
-              <SpeakButton text={plain(r.jp)} />
-            </div>
-          ))}
+        <Card className="divide-y divide-hairline-soft"><Examples rows={block.rows} /></Card>
+      );
+    case 'g':
+      return (
+        <Card id={id} className={`divide-y divide-hairline-soft ${ANCHOR}`}>
+          <div className="px-4 py-4">
+            <h3 className="text-[21px] leading-[1.7] font-medium text-crimson-ink"><RichText text={block.pattern} /></h3>
+            <p className="text-[15.5px] text-ink">{tx(block.text)}</p>
+            <p className="mt-1 text-[14px] text-ink-mute"><span className="font-mono text-[11px] uppercase tracking-widish mr-2">{t('common.form')}</span><RichText text={block.form} /></p>
+            {block.notes.map((n) => <p key={n.en} className="mt-2.5"><RichText text={tx(n)} /></p>)}
+          </div>
+          <Examples rows={block.rows} />
         </Card>
       );
+    case 'read':
+      return <Passage block={block} />;
     case 'table':
       return (
         <div className="overflow-x-auto">
@@ -104,7 +137,8 @@ function Block({ block, id }) {
   }
 }
 
-function Question({ item, n }) {
+/** `onAnswer(right)` is called once, when an option is picked. */
+export function Question({ item, n, onAnswer }) {
   const { t, tx } = useT();
   const [picked, setPicked] = useState(null);
   const answered = picked !== null;
@@ -115,7 +149,7 @@ function Question({ item, n }) {
         {item.options.map((o, i) => {
           const state = !answered ? 'idle' : i === item.answer ? 'right' : i === picked ? 'wrong' : 'off';
           return (
-            <button key={i} type="button" disabled={answered} onClick={() => setPicked(i)}
+            <button key={i} type="button" disabled={answered} onClick={() => { setPicked(i); onAnswer?.(i === item.answer); }}
               className={`text-left min-h-[44px] px-4 py-2 rounded-md border text-[15px] transition-colors ${{
                 idle: 'border-hairline bg-surface hover:bg-surface-alt',
                 right: 'border-emerald bg-emerald-soft text-emerald-ink',
@@ -147,6 +181,14 @@ export default function LessonPage({ track, lessons }) {
   const [furigana, setFurigana] = useFurigana();
   const [, setLast] = useLast();
   const i = lessons.findIndex((l) => l.id === id);
+  // ?at=s12 (from the grammar index) opens the lesson at that block, after the page's own scroll to top.
+  const [params] = useSearchParams();
+  const at = params.get('at');
+  useEffect(() => {
+    if (!at) return undefined;
+    const timer = setTimeout(() => jump(at), 60);
+    return () => clearTimeout(timer);
+  }, [at, id]);
   useEffect(() => { if (i >= 0) setLast((all) => ({ ...all, [track]: id })); }, [i, id, track, setLast]);
   if (i < 0) return <Navigate to={track} replace />;
   const lesson = lessons[i];
@@ -154,7 +196,7 @@ export default function LessonPage({ track, lessons }) {
   const next = lessons[i + 1];
   const key = `${track}/${id}`;
   const sections = [
-    ...lesson.blocks.flatMap((b, j) => (b.type === 'h' ? [{ id: `s${j}`, text: tx(b.text) }] : [])),
+    ...lesson.blocks.flatMap((b, j) => (b.type === 'h' ? [{ id: `s${j}`, text: plain(tx(b.text)) }] : b.type === 'g' ? [{ id: `s${j}`, text: plain(b.pattern), sub: true }] : [])),
     { id: 'quiz', text: t('common.quiz') },
   ];
 

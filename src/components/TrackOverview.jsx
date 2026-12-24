@@ -1,7 +1,7 @@
 // Front page of a track: all lessons, by difficulty, with the levels in the right-hand column.
 import { useT } from '../lib/i18n.jsx';
 import { useDone } from '../lib/storage.js';
-import { inLevel, LEVELS } from '../lib/levels.js';
+import { inLevel, levelsOf } from '../lib/levels.js';
 import { Page, PageHeader, SectionTitle } from './ui.jsx';
 import { LessonList } from './Lesson.jsx';
 import { ANCHOR, TocColumn } from './Toc.jsx';
@@ -12,12 +12,12 @@ export default function TrackOverview({ track, lessons, children }) {
   const [done] = useDone();
   const name = track.slice(1);
   const texts = t(`levels.${name}`);
-  const items = [...LEVELS.map((v) => ({ id: `level-${v}`, text: t(`levels.${v}`) })), { id: 'tools', text: t('common.tools') }];
+  const items = [...levelsOf(track).map((v) => ({ id: `level-${v}`, text: t(`levels.${v}`) })), { id: 'tools', text: t('common.tools') }];
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_232px]">
       <Page narrow>
         <PageHeader eyebrow={t(`${name}.eyebrow`)} title={t(`${name}.title`)} lead={t(`${name}.lead`)} />
-        {LEVELS.map((v) => {
+        {levelsOf(track).map((v) => {
           const list = inLevel(lessons, v);
           return (
             <section key={v} id={`level-${v}`} className={`mb-12 ${ANCHOR}`}>

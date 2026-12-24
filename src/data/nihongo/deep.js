@@ -3,7 +3,6 @@ import { h, p, note, list, table, ex, quiz, challenge } from '../blocks.js';
 export const DEEP = [
   {
     id: 'sistem-konjugasi',
-    level: 'deep',
     title: { id: 'Konjugasi sebagai satu sistem', en: 'Conjugation as one system' },
     summary: { id: 'Satu aturan bunyi menggantikan belasan tabel hafalan.', en: 'One sound rule replaces a dozen tables to memorise.' },
     blocks: [
@@ -51,7 +50,6 @@ export const DEEP = [
   },
   {
     id: 'bentuk-biasa',
-    level: 'deep',
     title: { id: 'Bentuk biasa dan kalimat di dalam kalimat', en: 'Plain forms and sentences inside sentences' },
     summary: { id: 'Sopan itu urusan ujung kalimat. Di dalamnya, semua kembali biasa.', en: 'Politeness lives at the end of the sentence. Inside, everything is plain.' },
     blocks: [
@@ -91,7 +89,6 @@ export const DEEP = [
   },
   {
     id: 'wa-ga',
-    level: 'deep',
     title: { id: 'は dan が, sampai tuntas', en: 'は and が, properly' },
     summary: { id: 'Topik bukan subjek. Dua pertanyaan memutuskan hampir semua kasus.', en: 'A topic is not a subject. Two questions decide nearly every case.' },
     blocks: [
@@ -134,7 +131,6 @@ export const DEEP = [
   },
   {
     id: 'aspek',
-    level: 'deep',
     title: { id: 'ている dan pasangan transitif', en: 'ている and transitivity pairs' },
     summary: { id: 'Kenapa {死|し}んでいる berarti sudah mati, bukan sedang sekarat.', en: 'Why {死|し}んでいる means dead, not dying.' },
     blocks: [
@@ -174,7 +170,6 @@ export const DEEP = [
   },
   {
     id: 'kata-kerja-bantu',
-    level: 'deep',
     title: { id: 'Setelah て: sudut pandang pembicara', en: 'After て: the speaker\'s angle' },
     summary: { id: 'てみる, てしまう, ていく, てくる. Kata kerja yang kehilangan arti aslinya.', en: 'てみる, てしまう, ていく, てくる. Verbs that lost their literal meaning.' },
     blocks: [
@@ -208,7 +203,6 @@ export const DEEP = [
   },
   {
     id: 'klausa-relatif',
-    level: 'deep',
     title: { id: 'Klausa relatif, の, dan こと', en: 'Relative clauses, の and こと' },
     summary: { id: 'Kalimat panjang dibaca dari belakang. Ini caranya.', en: 'Long sentences are read from the back. Here is how.' },
     blocks: [
@@ -243,7 +237,6 @@ export const DEEP = [
   },
   {
     id: 'pengandaian',
-    level: 'deep',
     title: { id: 'Empat cara bilang "kalau"', en: 'Four ways to say "if"' },
     summary: { id: 'と, ば, たら, なら: bukan sinonim, tapi empat hubungan logis.', en: 'と, ば, たら, なら: not synonyms, but four logical relations.' },
     blocks: [
@@ -281,7 +274,6 @@ export const DEEP = [
   },
   {
     id: 'memberi-menerima',
-    level: 'deep',
     title: { id: 'Memberi dan menerima', en: 'Giving and receiving' },
     summary: { id: 'あげる, くれる, もらう: tata bahasa yang tahu siapa kelompokmu.', en: 'あげる, くれる, もらう: grammar that knows whose side you are on.' },
     blocks: [
@@ -316,7 +308,6 @@ export const DEEP = [
   },
   {
     id: 'penjelasan',
-    level: 'deep',
     title: { id: 'のだ dan cara memberi alasan', en: 'のだ and giving reasons' },
     summary: { id: 'んです bukan hiasan. Dan kenapa ので lebih halus dari から.', en: 'んです is not filler. And why ので is softer than から.' },
     blocks: [

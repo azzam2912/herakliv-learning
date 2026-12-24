@@ -1,11 +1,14 @@
 import { h, p, note, list, ex, table, quiz } from '../blocks.js';
 import { DEEP } from './deep.js';
 import { ADVANCED } from './advanced.js';
+import { PEMULA, N5 } from './n5.js';
+import { N4 } from './n4.js';
+import { N3_1 } from './n3-1.js';
+import { N3_2 } from './n3-2.js';
 
 const BASIC = [
   {
     id: 'kalimat-pertama',
-    level: 'basic',
     title: { id: 'Kalimat pertama: A は B です', en: 'First sentences: A は B です' },
     summary: { id: 'Bilang siapa kamu, bertanya, dan menyangkal.', en: 'Say who you are, ask, and deny.' },
     blocks: [
@@ -40,7 +43,6 @@ const BASIC = [
   },
   {
     id: 'ini-itu',
-    level: 'basic',
     title: { id: 'Ini, itu, di sana', en: 'This, that, over there' },
     summary: { id: 'これ・それ・あれ dan nanya harga.', en: 'これ・それ・あれ and asking prices.' },
     blocks: [
@@ -72,7 +74,6 @@ const BASIC = [
   },
   {
     id: 'angka',
-    level: 'basic',
     title: { id: 'Angka, harga, dan jam', en: 'Numbers, prices and time' },
     summary: { id: 'Hitung sampai puluhan ribu yen dan baca jam.', en: 'Count to tens of thousands of yen and tell the time.' },
     blocks: [
@@ -112,7 +113,6 @@ const BASIC = [
   },
   {
     id: 'ada',
-    level: 'basic',
     title: { id: 'Ada: います dan あります', en: 'There is: います and あります' },
     summary: { id: 'Bilang ada apa, di mana.', en: 'Say what exists and where.' },
     blocks: [
@@ -145,7 +145,6 @@ const BASIC = [
   },
   {
     id: 'kata-kerja',
-    level: 'basic',
     title: { id: 'Kata kerja bentuk ます', en: 'Verbs in the ます form' },
     summary: { id: 'Empat bentuk sopan dan partikel を・に・で.', en: 'Four polite forms and the particles を・に・で.' },
     blocks: [
@@ -180,7 +179,6 @@ const BASIC = [
   },
   {
     id: 'kata-sifat',
-    level: 'basic',
     title: { id: 'Kata sifat い dan な', en: 'い and な adjectives' },
     summary: { id: 'Dua jenis, dua cara berubah.', en: 'Two kinds, two ways of changing.' },
     blocks: [
@@ -212,7 +210,6 @@ const BASIC = [
   },
   {
     id: 'bentuk-te',
-    level: 'basic',
     title: { id: 'Bentuk て', en: 'The て form' },
     summary: { id: 'Minta tolong, minta izin, sedang melakukan.', en: 'Requests, permission, ongoing action.' },
     blocks: [
@@ -246,7 +243,6 @@ const BASIC = [
   },
   {
     id: 'mau-ajak',
-    level: 'basic',
     title: { id: 'Mau, ngajak, dan alasan', en: 'Wanting, inviting and reasons' },
     summary: { id: '〜たい, 〜ましょう, dan から.', en: '〜たい, 〜ましょう and から.' },
     blocks: [
@@ -278,5 +274,14 @@ const BASIC = [
   },
 ];
 
-// Reading order; each lesson's `level` decides which list it shows up in.
-export const NIHONGO_LESSONS = [...BASIC, ...DEEP, ...ADVANCED];
+// Reading order per level. A lesson belongs to the level it is listed under.
+const ORDER = {
+  pemula: ['tulisan', 'salam', 'kalimat-pertama', 'ini-itu', 'angka'],
+  n5: ['ada', 'kata-kerja', 'partikel-n5', 'kata-sifat', 'banding-perubahan', 'waktu-hitung', 'kata-tanya', 'bentuk-te', 'mau-ajak', 'aturan-pengalaman', 'baca-n5'],
+  n4: ['sistem-konjugasi', 'bentuk-biasa', 'niat-kemampuan', 'wa-ga', 'aspek', 'kata-kerja-bantu', 'kerja-majemuk-n4', 'sambung-n4', 'klausa-relatif', 'pengandaian',
+    'memberi-menerima', 'penjelasan', 'modalitas', 'minta-perintah', 'pasif', 'kausatif', 'keigo', 'baca-n4'],
+  n3: ['waktu-n3', 'sebab-n3', 'kesimpulan-n3', 'lawan-n3', 'partikel-n3', 'partikel-gabungan', 'bacaan-n3-1', 'kecenderungan-n3', 'you-koto-n3', 'percakapan-n3',
+    'majemuk-n3', 'kata-sambung-n3', 'banding-n3', 'bacaan-n3-2', 'lisan', 'aksen', 'teks-teknis'],
+};
+const ALL = new Map([...PEMULA, ...BASIC, ...N5, ...DEEP, ...N4, ...ADVANCED, ...N3_1, ...N3_2].map((l) => [l.id, l]));
+export const NIHONGO_LESSONS = Object.entries(ORDER).flatMap(([level, ids]) => ids.map((id) => ({ ...ALL.get(id), level })));

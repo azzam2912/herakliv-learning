@@ -11,6 +11,8 @@ import Home from './pages/Home.jsx';
 import Nihongo from './pages/Nihongo.jsx';
 import Kana from './pages/Kana.jsx';
 import Conjugation from './pages/Conjugation.jsx';
+import Grammar from './pages/Grammar.jsx';
+import Jlpt from './pages/Jlpt.jsx';
 import Phrases from './pages/Phrases.jsx';
 import Words from './pages/Words.jsx';
 import Circuits from './pages/Circuits.jsx';
@@ -41,6 +43,8 @@ export default function App() {
             <Route path="/nihongo" element={<Nihongo />} />
             <Route path="/nihongo/kana" element={<Kana />} />
             <Route path="/nihongo/conjugation" element={<Conjugation />} />
+            <Route path="/nihongo/grammar" element={<Grammar />} />
+            <Route path="/nihongo/jlpt" element={<Jlpt />} />
             <Route path="/nihongo/phrases" element={<Phrases />} />
             <Route path="/nihongo/words" element={<Words />} />
             <Route path="/nihongo/lessons/:id" element={<LessonPage track="/nihongo" lessons={NIHONGO_LESSONS} />} />

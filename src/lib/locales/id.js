@@ -3,19 +3,20 @@ export default {
   common: {
     lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
     tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
-    furigana: 'Furigana', romaji: 'Romaji', example: 'Contoh', note: 'Catatan', quiz: 'Cek pemahaman', right: 'Benar', wrong: 'Belum tepat', openLab: 'Buka di lab', progress: '{done} dari {total} materi', search: 'Cari', skip: 'Langsung ke isi',
+    form: 'Bentuk', translation: 'Lihat terjemahan', furigana: 'Furigana', romaji: 'Romaji', example: 'Contoh', note: 'Catatan', quiz: 'Cek pemahaman', right: 'Benar', wrong: 'Belum tepat', openLab: 'Buka di lab', progress: '{done} dari {total} materi', search: 'Cari', skip: 'Langsung ke isi',
   },
   levels: {
-    basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', all: 'Semua', label: 'Tingkat kesulitan',
+    basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', pemula: 'Pemula', n5: 'N5', n4: 'N4', n3: 'N3', all: 'Semua', label: 'Tingkat kesulitan',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
       deep: 'Dari mana rumusnya datang. Penurunan dari Maxwell, pembuktian teorema, rangkaian orde dua, daya kompleks, kopling magnet. Butuh kalkulus.',
       advanced: 'Domain s, Bode, filter aktif, kestabilan, transistor, dua-port, saluran transmisi, derau. Butuh persamaan diferensial dan aljabar linear.',
     },
     nihongo: {
-      basic: 'Kalimat pertama, partikel, bentuk sopan. Setara N5.',
-      deep: 'Sistem konjugasi sebagai satu mesin, は lawan が, aspek, transitivitas, pengandaian. Setara N4 sampai N3.',
-      advanced: 'Pasif-kausatif, modalitas, keigo, aksen nada, dan membaca teks teknik. Setara N3 sampai N2.',
+      pemula: 'Sebelum N5: aksara dan bunyi, salam, kalimat pertama, angka.',
+      n5: 'Kalimat sehari-hari: partikel, kata kerja, kata sifat, bentuk て, waktu, dan perbandingan.',
+      n4: 'Menyambung kalimat dan menyatakan maksud: potensial, pengandaian, memberi-menerima, pasif, kausatif, keigo.',
+      n3: 'Bahasa yang sebenarnya dipakai di berita, kantor, dan obrolan: nuansa sebab, kesimpulan, partikel gabungan, dan bacaan panjang.',
     },
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
@@ -23,13 +24,18 @@ export default {
     eyebrow: 'Nihongo · Analisis rangkaian', title: 'Belajar sampai *akarnya.*',
     lead: 'Dua jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, dan bahasa Jepang dari kana sampai membaca buku teknik. Semua materinya terbuka, dari dasar sampai lanjut.',
     startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian',
-    nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari N5 sampai N2.',
+    nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
     continue: 'Lanjut: {title}', seeAll: 'Lihat semua materi', dueTitle: 'Review hari ini', due: '{n} kartu menunggu', dueNone: 'Belum ada kartu yang jatuh tempo.', reviewCta: 'Buka review', privacy: 'Progres disimpan di browser ini saja.',
   },
   nihongo: {
     eyebrow: 'Jalur 1 · 日本語', title: 'Dari kana sampai *ngobrol.*', lead: 'Tata bahasa sebagai sistem, bukan daftar hafalan. Semua materi terbuka, jadi mulai dari mana saja.',
-    kana: 'Kana', kanaText: 'Tabel hiragana dan katakana, plus latihan baca.', phrases: 'Frasa jalan-jalan', phrasesText: 'Kereta, makan, belanja, hotel, dan darurat.', words: 'Kata dan kanji', wordsText: 'Kosakata per tema dan kanji yang sering muncul di jalan.', lessons: 'Tata bahasa', lessonsText: 'Urut dari pola paling dasar.',
+    kana: 'Kana', kanaText: 'Tabel hiragana dan katakana, plus latihan baca.', phrases: 'Frasa jalan-jalan', phrasesText: 'Kereta, makan, belanja, hotel, dan darurat.', words: 'Kata dan kanji', wordsText: 'Kosakata per tema dan 613 kanji, N5 sampai N3.', lessons: 'Tata bahasa', lessonsText: 'Urut dari pola paling dasar.',
+  },
+  grammar: { link: 'Indeks tata bahasa', linkText: 'Semua pola N5 sampai N3, bisa dicari.', title: 'Indeks *tata bahasa*', lead: 'Cari pola dari tulisan Jepangnya atau artinya, lalu klik untuk membaca penjelasannya.', placeholder: 'Misalnya わけ, meskipun, harus', count: '{n} pola', none: 'Nggak ada yang cocok. Coba kata lain.' },
+  jlpt: {
+    link: 'Latihan JLPT', linkText: 'Sepuluh soal acak per level: tata bahasa, bacaan kanji, kosakata.', title: 'Latihan *JLPT*', lead: 'Sepuluh soal acak dengan pola soal yang mirip ujiannya. Pilihan bacaan kanji sengaja dibuat mirip, jadi baca pelan-pelan.', level: 'Level', type: 'Jenis soal',
+    grammar: 'Tata bahasa', reading: 'Bacaan kanji', vocab: 'Kosakata', again: 'Sepuluh soal baru', askReading: 'Cara baca {w}?', askMeaning: 'Arti {w}?', score: '{right} benar dari {total}', toLesson: 'Diambil dari materi',
   },
   kana: {
     title: 'Hiragana dan *katakana*', lead: 'Hiragana untuk kata asli Jepang, katakana untuk kata serapan. Klik huruf untuk dengar bunyinya.', table: 'Tabel', drill: 'Latihan',
@@ -60,7 +66,7 @@ export default {
   },
   review: {
     title: 'Review *kartu*', lead: 'Kartu muncul lagi tepat sebelum kamu lupa. Paling banyak 10 kartu baru per hari di tiap tumpukan, sisanya ulangan.',
-    decks: { hiragana: 'Hiragana', katakana: 'Katakana', phrases: 'Frasa', words: 'Kosakata', kanji: 'Kanji' },
+    decks: { hiragana: 'Hiragana', katakana: 'Katakana', phrases: 'Frasa', words: 'Kosakata N5', kanji: 'Kanji N5', 'words-n4': 'Kosakata N4', 'kanji-n4': 'Kanji N4', 'words-n3': 'Kosakata N3', 'kanji-n3': 'Kanji N3' },
     due: '{n} ulangan', fresh: '{n} baru', learned: '{n} dari {total} sudah dikenal', start: 'Mulai', nothing: 'Beres untuk hari ini', reveal: 'Lihat jawaban', left: '{n} kartu lagi', finish: 'Selesai untuk hari ini.', finishText: 'Istirahat dulu juga nggak apa-apa. Kartunya nunggu besok.', more: 'Tambah 10 kartu baru', toDecks: 'Kembali ke tumpukan',
     grade: { again: 'Lupa', hard: 'Susah', good: 'Ingat', easy: 'Gampang' }, soon: 'sebentar lagi', day: '1 hari', days: '{n} hari',
     keys: 'Spasi untuk lihat jawaban, 1 sampai 4 untuk menilai.',

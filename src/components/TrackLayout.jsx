@@ -4,11 +4,11 @@ import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { useDone } from '../lib/storage.js';
-import { inLevel, LEVELS } from '../lib/levels.js';
+import { inLevel, levelsOf } from '../lib/levels.js';
 import { CheckIcon, CrossIcon, MenuIcon } from './icons.jsx';
 
 const TOOLS = {
-  '/nihongo': [['kana', 'nihongo.kana'], ['phrases', 'nihongo.phrases'], ['conjugation', 'conj.link'], ['words', 'nihongo.words']],
+  '/nihongo': [['grammar', 'grammar.link'], ['jlpt', 'jlpt.link'], ['kana', 'nihongo.kana'], ['phrases', 'nihongo.phrases'], ['conjugation', 'conj.link'], ['words', 'nihongo.words']],
   '/circuits': [['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
 };
 
@@ -53,7 +53,7 @@ function LessonNav({ track, lessons, onPick }) {
   return (
     <nav ref={nav} aria-label={t('common.lessonList')}>
       <ul>{item(track, t('common.overview'))}</ul>
-      {LEVELS.map((v) => {
+      {levelsOf(track).map((v) => {
         const list = inLevel(lessons, v);
         const isDone = (l) => done[`${track}/${l.id}`];
         return group(v, t(`levels.${v}`), `${list.filter(isDone).length}/${list.length}`,

@@ -3,19 +3,20 @@ export default {
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
     tools: 'Practice tools', onPage: 'On this page', lessonList: 'All lessons', overview: 'Overview', prev: 'Previous', prevNext: 'Previous and next lesson', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
-    furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
+    form: 'Form', translation: 'Show translation', furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
   },
   levels: {
-    basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', all: 'All', label: 'Difficulty',
+    basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',
     circuits: {
       basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
       deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
       advanced: 'The s-domain, Bode, active filters, stability, transistors, two-ports, transmission lines, noise. Needs differential equations and linear algebra.',
     },
     nihongo: {
-      basic: 'First sentences, particles, polite forms. Around N5.',
-      deep: 'Conjugation as one machine, は versus が, aspect, transitivity, conditionals. Around N4 to N3.',
-      advanced: 'Causative-passive, modality, keigo, pitch accent and reading technical text. Around N3 to N2.',
+      pemula: 'Before N5: scripts and sounds, greetings, first sentences, numbers.',
+      n5: 'Everyday sentences: particles, verbs, adjectives, the て form, time and comparison.',
+      n4: 'Joining sentences and saying what you intend: potential, conditionals, giving and receiving, passive, causative, keigo.',
+      n3: 'The language of news, offices and real conversation: shades of cause, conclusions, compound particles and longer reading.',
     },
   },
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
@@ -23,13 +24,18 @@ export default {
     eyebrow: 'Nihongo · Circuit analysis', title: 'Learn it down to *the root.*',
     lead: "Two tracks in one place: circuit analysis from Ohm's law to transmission lines, and Japanese from kana to reading engineering textbooks. Every lesson is open, from basic to advanced.",
     startNihongo: 'Start nihongo', startCircuits: 'Start circuits',
-    nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, first kanji, and grammar from N5 to N2.',
+    nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     continue: 'Continue: {title}', seeAll: 'See all lessons', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
   nihongo: {
     eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Grammar as a system rather than a list to memorise. Every lesson is open, so start anywhere.",
-    kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: 'Vocabulary by theme and the kanji you will see on signs.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
+    kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: 'Vocabulary by theme and 613 kanji, N5 to N3.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
+  },
+  grammar: { link: 'Grammar index', linkText: 'Every pattern from N5 to N3, searchable.', title: 'Grammar *index*', lead: 'Search by the Japanese or by meaning, then click to read the explanation.', placeholder: 'For example わけ, although, must', count: '{n} patterns', none: 'Nothing matches. Try another word.' },
+  jlpt: {
+    link: 'JLPT practice', linkText: 'Ten random questions per level: grammar, kanji readings, vocabulary.', title: 'JLPT *practice*', lead: 'Ten random questions in the style of the exam. The kanji reading options are made to look alike on purpose, so read slowly.', level: 'Level', type: 'Question type',
+    grammar: 'Grammar', reading: 'Kanji readings', vocab: 'Vocabulary', again: 'Ten new questions', askReading: 'How do you read {w}?', askMeaning: 'What does {w} mean?', score: '{right} right out of {total}', toLesson: 'Taken from the lesson',
   },
   kana: {
     title: 'Hiragana and *katakana*', lead: 'Hiragana is for native Japanese words, katakana for loanwords. Click a character to hear it.', table: 'Chart', drill: 'Drill',
@@ -60,7 +66,7 @@ export default {
   },
   review: {
     title: 'Card *review*', lead: 'Cards come back just before you forget them. At most 10 new cards per deck per day, the rest is review.',
-    decks: { hiragana: 'Hiragana', katakana: 'Katakana', phrases: 'Phrases', words: 'Vocabulary', kanji: 'Kanji' },
+    decks: { hiragana: 'Hiragana', katakana: 'Katakana', phrases: 'Phrases', words: 'N5 vocabulary', kanji: 'N5 kanji', 'words-n4': 'N4 vocabulary', 'kanji-n4': 'N4 kanji', 'words-n3': 'N3 vocabulary', 'kanji-n3': 'N3 kanji' },
     due: '{n} to review', fresh: '{n} new', learned: '{n} of {total} seen', start: 'Start', nothing: 'Done for today', reveal: 'Show answer', left: '{n} cards left', finish: 'Done for today.', finishText: 'Take a break if you like. The cards will wait until tomorrow.', more: 'Add 10 new cards', toDecks: 'Back to decks',
     grade: { again: 'Forgot', hard: 'Hard', good: 'Got it', easy: 'Easy' }, soon: 'in a moment', day: '1 day', days: '{n} days',
     keys: 'Space shows the answer, 1 to 4 grades it.',

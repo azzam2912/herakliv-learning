@@ -24,16 +24,17 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 
 | What | Where |
 |---|---|
-| Japanese content | `src/data/nihongo/` (`lessons.js` basic + full list, `deep.js`, `advanced.js`, `phrases.js`, `words.js`, `verbs.js`) |
+| Japanese content | `src/data/nihongo/` (`lessons.js` first lessons + `ORDER`, the full list per JLPT level; `n5.js`, `n4.js`, `n3-1.js`, `n3-2.js` in the line notation of `dsl.js`; `deep.js`, `advanced.js`, `kanji.js`, `vocab.js`, `phrases.js`, `words.js`, `verbs.js`) |
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
-| Levels | `src/lib/levels.js` (`basic`, `deep`, `advanced`): sections that group lessons, never a filter |
+| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`. Sections that group lessons, never a filter |
 | Track pages, laid out like documentation | `src/components/TrackLayout.jsx` (left sidebar, drawer on phones), `TrackOverview.jsx` (track front page), `Toc.jsx` ("on this page", right) |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |
 | Circuit solver (MNA; DC, AC, diodes, dependent sources, coupling) | `src/lib/mna.js` |
 | Transient and Bode simulation | `src/lib/sim.js`, plotted by `components/Plot.jsx` |
 | Spaced repetition (SM-2) | `src/lib/srs.js`, decks in `src/lib/decks.js` |
+| Grammar index, JLPT practice | `src/data/nihongo/grammar.js`, `src/lib/jlpt.js`, pages `Grammar.jsx`, `Jlpt.jsx` |
 | Saved progress | `src/lib/storage.js` (localStorage, `hl_` prefix) |
 | UI strings | `src/lib/locales/id.js`, `en.js` |
 
@@ -42,7 +43,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - Every text exists in both languages: `p('Indonesia', 'English')`. UI strings go through `t()`,
   content through `tx()`. Indonesian is the default: casual and natural ("nggak", "kamu"), not formal.
 - Every kanji carries furigana as `{漢字|かんじ}`.
-- Romaji follows the kana spelling: ou, ei, oo; ん before a vowel is `n'`; particles は へ を are wa, e, o.
+- Lessons from N5 on teach in kana and kanji with furigana, without romaji. Where romaji is given, it follows the kana spelling: ou, ei, oo; ん before a vowel is `n'`; particles は へ を are wa, e, o.
 - A drawing with a `netlist` gets an "open in the lab" link. Give it `expect` so the solver checks the
   worked example. A practice generator needs a `netlist` and `probe`, so its answer is checked too.
 - Every lesson and practice generator has a `level`. Every lesson of every level stays visible in the sidebar;
@@ -51,7 +52,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
   needs a `check` against the closed-form value.
 - Lesson ids are saved progress too. Only use LaTeX inside `$...$`; most data files need doubled backslashes.
-- **Card ids are saved progress.** They come from group + position (phrases), group + romaji (words)
+- **Card ids are saved progress.** They come from group + position (phrases), group + romaji (words.js), group + Japanese word (vocab.js)
   or the kanji. Add new phrases at the end of a group; don't reorder or rename.
 
 ## Design system: Helvethia

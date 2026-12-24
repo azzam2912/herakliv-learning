@@ -7,8 +7,9 @@ import RichText from './RichText.jsx';
 export const ANCHOR = 'scroll-mt-[136px] lg:scroll-mt-24';
 
 // Buttons rather than links, because the URL hash belongs to the router.
-const jump = (id) => {
+export const jump = (id) => {
   const el = document.getElementById(id);
+  if (!el) return;
   el.tabIndex = -1;
   el.focus({ preventScroll: true });
   el.scrollIntoView({ block: 'start' });
@@ -33,7 +34,7 @@ function useCurrent(items) {
   return current;
 }
 
-/** `items` are { id, text }. */
+/** `items` are { id, text, sub }; `sub` indents a grammar point under its section. */
 export function TocColumn({ items, navy }) {
   const { t } = useT();
   const current = useCurrent(items);
@@ -46,7 +47,7 @@ export function TocColumn({ items, navy }) {
           {items.map((x) => (
             <li key={x.id}>
               <button type="button" onClick={() => jump(x.id)} aria-current={current === x.id ? 'location' : undefined}
-                className={`block w-full text-left -ml-px pl-4 py-1.5 border-l-2 text-[13.5px] leading-[1.45] transition-colors ${current === x.id ? on : 'border-transparent text-ink-soft hover:text-ink hover:border-hairline'}`}>
+                className={`block w-full text-left -ml-px border-l-2 leading-[1.45] ${x.sub ? 'pl-7 py-1 text-[13px]' : 'pl-4 py-1.5 text-[13.5px]'} transition-colors ${current === x.id ? on : 'border-transparent text-ink-soft hover:text-ink hover:border-hairline'}`}>
                 <RichText text={x.text} />
               </button>
             </li>
@@ -66,7 +67,7 @@ export function TocFold({ items }) {
       </summary>
       <ul className="border-t border-hairline-soft px-4 py-2">
         {items.map((x) => (
-          <li key={x.id}><button type="button" onClick={(e) => { e.currentTarget.closest('details').open = false; jump(x.id); }} className="w-full text-left min-h-[44px] py-2 text-[15px] text-ink-soft hover:text-ink"><RichText text={x.text} /></button></li>
+          <li key={x.id}><button type="button" onClick={(e) => { e.currentTarget.closest('details').open = false; jump(x.id); }} className={`w-full text-left min-h-[44px] py-2 text-ink-soft hover:text-ink ${x.sub ? 'pl-4 text-[14px]' : 'text-[15px]'}`}><RichText text={x.text} /></button></li>
         ))}
       </ul>
     </details>

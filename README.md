@@ -3,7 +3,8 @@
 A static site for learning Japanese and circuit analysis, in Indonesian and English.
 
 **Nihongo:** kana chart and drill, travel phrases (with a full-screen "show this to staff" view),
-vocabulary, first kanji, a conjugation drill, and 24 grammar lessons in three levels (about N5 to N2). Audio uses the browser's Japanese voice.
+about 660 words, 613 kanji, a conjugation drill, JLPT-style practice, a searchable grammar index, and 51 lessons
+grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 
 **Circuits:** 28 lessons in three levels, from Ohm's law to transmission lines and noise, with proofs
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any

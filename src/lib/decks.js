@@ -15,8 +15,11 @@ export const DECKS = [
   { id: 'hiragana', cards: kanaDeck('hira', (s) => s) },
   { id: 'katakana', cards: kanaDeck('kata', toKatakana) },
   { id: 'phrases', cards: textDeck(PHRASES) },
-  { id: 'words', cards: textDeck(WORDS) },
-  { id: 'kanji', cards: KANJI.map((k) => ({
-    id: k.id, front: k.k, meaning: k.meaning, reading: [k.on, k.kun].filter(Boolean).join('　'), example: k.example, say: plain(k.example.jp),
-  })) },
+  // The N5 decks keep the plain ids they had when they were the only ones.
+  ...['n5', 'n4', 'n3'].flatMap((level) => [
+    { id: level === 'n5' ? 'words' : `words-${level}`, cards: textDeck(WORDS.filter((g) => g.level === level)) },
+    { id: level === 'n5' ? 'kanji' : `kanji-${level}`, cards: KANJI.filter((k) => k.level === level).map((k) => ({
+      id: k.id, front: k.k, meaning: k.meaning, reading: [k.on, k.kun].filter(Boolean).join('　'), example: k.example, say: plain(k.example.jp),
+    })) },
+  ]),
 ];

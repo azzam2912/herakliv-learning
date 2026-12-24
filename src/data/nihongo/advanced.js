@@ -3,7 +3,6 @@ import { h, p, note, list, table, ex, quiz, challenge } from '../blocks.js';
 export const ADVANCED = [
   {
     id: 'pasif',
-    level: 'advanced',
     title: { id: 'Pasif, termasuk yang menyebalkan', en: 'The passive, including the annoying kind' },
     summary: { id: 'Bahasa Jepang bisa "dihujani". Tiga jenis pasif dan partikelnya.', en: 'In Japanese you can "be rained on" by grammar. Three passives and their particles.' },
     blocks: [
@@ -35,7 +34,6 @@ export const ADVANCED = [
   },
   {
     id: 'kausatif',
-    level: 'advanced',
     title: { id: 'Kausatif: menyuruh, membiarkan, disuruh', en: 'The causative: make, let, be made to' },
     summary: { id: 'Satu bentuk untuk memaksa dan mengizinkan, dan akarnya させていただく.', en: 'One form for forcing and allowing, and the root of させていただく.' },
     blocks: [
@@ -66,7 +64,6 @@ export const ADVANCED = [
   },
   {
     id: 'modalitas',
-    level: 'advanced',
     title: { id: 'Seberapa yakin, dan dari mana tahunya', en: 'How sure, and how do you know' },
     summary: { id: 'そうだ, ようだ, らしい, はず: tata bahasa yang menuntut sumber.', en: 'そうだ, ようだ, らしい, はず: grammar that asks for your source.' },
     blocks: [
@@ -109,7 +106,6 @@ export const ADVANCED = [
   },
   {
     id: 'keigo',
-    level: 'advanced',
     title: { id: 'Keigo sebagai geometri', en: 'Keigo as geometry' },
     summary: { id: 'Naikkan mereka, turunkan dirimu, dan tentukan dulu siapa "kita".', en: 'Raise them, lower yourself, and first decide who "we" are.' },
     blocks: [
@@ -143,7 +139,6 @@ export const ADVANCED = [
   },
   {
     id: 'aksen',
-    level: 'advanced',
     title: { id: 'Bunyi: nada, mora, dan ん', en: 'Sound: pitch, mora and ん' },
     summary: { id: 'Yang jarang diajarkan, padahal paling menentukan apakah kamu terdengar wajar.', en: 'Rarely taught, yet it decides whether you sound natural.' },
     blocks: [
@@ -179,7 +174,6 @@ export const ADVANCED = [
   },
   {
     id: 'lisan',
-    level: 'advanced',
     title: { id: 'Percakapan asli: ね, よ, dan yang hilang', en: 'Real speech: ね, よ and what drops out' },
     summary: { id: 'Kenapa film terdengar seperti bahasa lain, dan cara mendengarnya.', en: 'Why films sound like another language, and how to hear them.' },
     blocks: [
@@ -211,7 +205,6 @@ export const ADVANCED = [
   },
   {
     id: 'teks-teknis',
-    level: 'advanced',
     title: { id: 'Membaca teks teknis: rangkaian listrik', en: 'Reading technical text: electric circuits' },
     summary: { id: 'Dua jalur di situs ini bertemu. Hukum Kirchhoff dalam bahasa aslinya buku ajar Jepang.', en: 'The two tracks of this site meet. Kirchhoff\'s laws as a Japanese textbook states them.' },
     blocks: [
