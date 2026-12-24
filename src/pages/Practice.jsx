@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { checkAnswer, formatSI } from '../lib/si.js';
 import { LEVELS } from '../lib/levels.js';
@@ -38,6 +39,7 @@ export default function Practice() {
   return (
     <Page>
       <PageHeader back={{ to: '/circuits', label: t('nav.circuits') }} title={t('practice.title')} lead={t('practice.lead')} />
+      <p className="-mt-3 mb-6 text-[15px] text-ink-soft">{t('practice.harder')} <Link to="/circuits/exam" className="inline-flex items-center min-h-[44px] text-navy underline underline-offset-2 hover:text-crimson">{t('exam.link')}</Link></p>
       <div className="mb-4">
         <Segmented value={level} onChange={(v) => renew('random', v)} options={[['all', t('levels.all')], ...LEVELS.map((v) => [v, t(`levels.${v}`)])]} label={t('levels.label')} />
       </div>

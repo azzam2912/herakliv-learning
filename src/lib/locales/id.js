@@ -52,8 +52,16 @@ export default {
     lessons: 'Materi', practice: 'Latihan soal', practiceText: 'Angkanya selalu baru, ada langkah pengerjaannya.', lab: 'Lab', labText: 'Tulis rangkaian, dapat tegangan dan arus di tiap elemen.',
   },
   practice: {
+    harder: 'Ini soal pemanasan. Yang susah ada di',
     title: 'Latihan *soal*', lead: 'Hitung di kertas dulu. Jawaban boleh pakai awalan seperti 2.2k atau 4,7m, dan toleransinya 2%.', topic: 'Topik', random: 'Acak', yourAnswer: 'Jawabanmu', check: 'Cek', steps: 'Lihat langkahnya', newProblem: 'Soal baru', answer: 'Jawaban', theory: 'Baca materinya',
     right: 'Benar.', wrong: 'Belum tepat. Cek lagi persamaannya, atau lihat langkahnya.', prefix: 'Angkanya cocok, tapi awalan satuannya meleset. Cek k, m, atau µ.', sign: 'Besarnya cocok, tandanya terbalik. Cek arah referensinya.', unreadable: 'Belum kebaca. Tulis angka saja, misalnya 4.7m atau 2200.',
+  },
+  exam: {
+    link: 'Soal ujian', linkText: '{n} soal susah tingkat kuliah, beberapa bagian, dengan pembahasan lengkap.', title: 'Soal *ujian*',
+    lead: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu.', minutes: '± {n} menit', parts: '{done} dari {n} bagian',
+    hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
+    unitHint: 'Awalan satuan boleh dipakai, misalnya 4,7m atau 2.2k. Toleransinya 2 sampai 3 persen.',
+    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau' },
   },
   lab: {
     title: 'Lab *rangkaian*', lead: 'Ubah nilai di netlist dan hasilnya langsung ikut berubah.', solver: 'Penghitung rangkaian', rc: 'Respons RC', presets: 'Mulai dari', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 berarti DC. f = {f}',

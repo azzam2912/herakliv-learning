@@ -5,6 +5,7 @@
 //   { k: 'v', a, b, t } voltage marks, { k: 'loop', at, t }, { k: 'O', at } op-amp
 //   (inputs − at `at`, + one unit below, output at +2, +0.5; flip: + on top),
 //   { k: 'M', at, t } NMOS: gate at `at`, drain at +1, −1, source at +1, +1,
+//   { k: 'Q', at, t, flip } NPN: base at `at`, collector at +1, −1, emitter at +1, +1 (flip: mirrored),
 //   { k: 'pol', at } polarity dot of a coil, { k: 'core', at } transformer core lines
 
 const U = 46;
@@ -66,7 +67,7 @@ export default function Schematic({ els, alt, className = '' }) {
       grow(x - 6, y - 6, x + 6, y + 6);
       if (e.k === 'dot') {
         shapes.push(<circle key={i} cx={x} cy={y} r="3.5" fill="var(--hv-ink)" stroke="none" />);
-        if (e.t) label(`l${i}`, x, y - 11, 'middle', e.t);
+        if (e.t) label(`l${i}`, x, e.side === -1 ? y + 20 : y - 11, 'middle', e.t);
       } else if (e.k === 'term') {
         shapes.push(<circle key={i} cx={x} cy={y} r="4" fill="var(--hv-surface)" />);
         if (e.t) label(`l${i}`, x + (e.at[0] === minX ? -10 : 10), y + 4, e.at[0] === minX ? 'end' : 'start', e.t);
@@ -97,6 +98,16 @@ export default function Schematic({ els, alt, className = '' }) {
         );
         grow(x, y - U, x + U, y + U);
         if (e.t) label(`l${i}`, x + U + 9, y + 5, 'start', e.t);
+      } else if (e.k === 'Q') {
+        const d = e.flip ? -1 : 1;
+        shapes.push(
+          <g key={i} transform={`translate(${x} ${y}) scale(${d} 1)`}>
+            <path d={`M0,0 H${U - 20} M${U - 20},-15 V15 M${U - 20},-6 L${U},-20 V${-U} M${U - 20},6 L${U},20 V${U}`} />
+            <path d={`M${U - 11},19 L${U - 3},18 L${U - 7},11`} strokeWidth="1.4" />
+          </g>,
+        );
+        grow(Math.min(x, x + d * U), y - U, Math.max(x, x + d * U), y + U);
+        if (e.t) label(`l${i}`, x + d * (U + 9), y + 5, d > 0 ? 'start' : 'end', e.t);
       } else if (e.k === 'pol') {
         shapes.push(<circle key={i} cx={x} cy={y} r="3" fill="var(--hv-ink)" stroke="none" />);
       } else if (e.k === 'core') {
@@ -137,7 +148,7 @@ export default function Schematic({ els, alt, className = '' }) {
       if (e.t) label(`t${i}`, x, e.v ? my - 3 : my + 5, anchor, e.t);
       if (e.v) label(`v${i}`, x, my + 15, anchor, null, e.v);
     } else {
-      label(`t${i}`, mx, e.side === -1 ? my + 27 : my - (['V', 'AC', 'I', 'VD', 'ID'].includes(e.k) ? 24 : 16), 'middle', e.t, e.v);
+      label(`t${i}`, mx, e.side === -1 ? my + 27 : my - ({ C: 21, box: 22, R: 16, L: 16, D: 16, S: 16 }[e.k] || 24), 'middle', e.t, e.v);
     }
   });
 

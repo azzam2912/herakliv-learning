@@ -1,0 +1,218 @@
+// Exam problems: networks and theorems, transients, AC.
+import { dots, el, exam, gnd, part, r, w } from './exam.js';
+
+const { PI, sqrt, exp, log, atan2 } = Math;
+
+const cubeEls = (() => {
+  const out = [[0, 0], [6, 0], [6, 6], [0, 6]];
+  const inn = [[2, 2], [4, 2], [4, 4], [2, 4]];
+  return [
+    ...out.map((a, i) => el('R', a, out[(i + 1) % 4])), ...inn.map((a, i) => el('R', a, inn[(i + 1) % 4])), ...out.map((a, i) => el('R', a, inn[i])),
+    ...['A', 'B', 'C', 'D'].map((t, i) => ({ k: 'dot', at: out[i], t, side: i > 1 ? -1 : 1 })), ...['E', 'F', 'G', 'H'].map((t, i) => ({ k: 'dot', at: inn[i], t, side: i > 1 ? -1 : 1 })),
+  ];
+})();
+const gridEls = [0, 2, 4].flatMap((y) => [0, 2, 4].flatMap((x) => [
+  ...(x < 4 ? [el('R', [x, y], [x + 2, y])] : w([4, y], [4.7, y])), ...(y < 4 ? [el('R', [x, y], [x, y + 2])] : w([x, 4], [x, 4.7])),
+  ...(x ? [] : w([0, y], [-0.7, y])), ...(y ? [] : w([x, 0], [x, -0.7])), { k: 'dot', at: [x, y] },
+]));
+
+const par = (a, b) => (a * b) / (a + b);
+
+export const NETWORKS = [
+  exam('kubus', 'teorema', 25, ['Kubus resistor', 'Resistor cube'],
+    [r`Dua belas resistor 12 Ω membentuk rusuk kubus. ABCD sisi luar, EFGH sisi dalam, dan A terhubung ke E. Hitung hambatan antara pasangan titik berikut.`,
+      r`Twelve 12 Ω resistors form the edges of a cube. ABCD is the outer face, EFGH the inner face, and A connects to E. Find the resistance between these pairs of points.`],
+    { els: cubeEls, netlist: 'I1 0 A 1\nR1 A B 12\nR2 B C 12\nR3 C D 12\nR4 D A 12\nR5 E F 12\nR6 F 0 12\nR7 0 H 12\nR8 H E 12\nR9 A E 12\nR10 B F 12\nR11 C 0 12\nR12 D H 12' },
+    [r`Cari titik yang potensialnya pasti sama karena simetri. Titik seperti itu boleh disambung atau diputus tanpa mengubah apa pun.`,
+      r`Look for points that must sit at the same potential by symmetry. Such points can be joined or cut without changing anything.`],
+    part([r`Antara A dan G (diagonal ruang).`, r`Between A and G (body diagonal).`], 'Ω', (5 / 6) * 12,
+      [r`Masukkan arus $I$ di A. Tiga rusuk dari A setara, jadi masing-masing $I/3$. Di ujungnya arus pecah dua jadi $I/6$, lalu bergabung lagi jadi $I/3$ menuju G. Lewat satu jalur: $V = IR\left(\tfrac13 + \tfrac16 + \tfrac13\right)$, jadi $R_{AG} = \tfrac56 R$.`,
+        r`Feed $I$ into A. The three edges at A are equivalent, so each takes $I/3$. Each then splits into two $I/6$ branches, which merge to $I/3$ on the way into G. Along one path: $V = IR\left(\tfrac13 + \tfrac16 + \tfrac13\right)$, so $R_{AG} = \tfrac56 R$.`]),
+    part([r`Antara A dan C (diagonal sisi).`, r`Between A and C (face diagonal).`], 'Ω', 0.75 * 12,
+      [r`Bidang simetri yang menukar A dengan C melewati B, D, F, H, jadi keempatnya ada di $V/2$. Dari A ke potensial itu ada rusuk AB dan AD (paralel, $R/2$) dan jalur A–E lalu EF paralel EH ($R + R/2$). Jadi setengahnya $\tfrac12R \parallel \tfrac32R = \tfrac38R$, dan $R_{AC} = \tfrac34R$.`,
+        r`The mirror plane that swaps A and C contains B, D, F, H, so all four sit at $V/2$. From A to that potential there are edges AB and AD (parallel, $R/2$) and the path A–E then EF parallel EH ($R + R/2$). Half the cube is $\tfrac12R \parallel \tfrac32R = \tfrac38R$, so $R_{AC} = \tfrac34R$.`]),
+    part([r`Antara A dan B (satu rusuk).`, r`Between A and B (one edge).`], 'Ω', 7,
+      [r`Pakai teorema Foster: di jaringan resistor dengan $n$ simpul, $\sum_{\text{rusuk}} R_{\text{eff}}/R = n - 1$. Kubus punya 8 simpul dan 12 rusuk yang setara, jadi $12 \cdot R_{AB}/R = 7$, atau $R_{AB} = \tfrac{7}{12}R$.`,
+        r`Use Foster's theorem: in a resistor network with $n$ nodes, $\sum_{\text{edges}} R_{\text{eff}}/R = n - 1$. A cube has 8 nodes and 12 equivalent edges, so $12 \cdot R_{AB}/R = 7$, or $R_{AB} = \tfrac{7}{12}R$.`]),
+    part([r`Antara A dan B setelah resistor di rusuk AB putus.`, r`Between A and B after the resistor on edge AB burns out.`], 'Ω', 1 / (1 / 7 - 1 / 12),
+      [r`Resistor AB paralel dengan sisa kubus. Jadi konduktansi sisanya $\frac{1}{R'} = \frac17 - \frac1{12} = \frac{5}{84}$, dan $R' = 16{,}8\ \Omega$. Nggak perlu mengulang analisis dari awal.`,
+        r`Resistor AB is in parallel with the rest of the cube. The rest has conductance $\frac{1}{R'} = \frac17 - \frac1{12} = \frac{5}{84}$, so $R' = 16.8\ \Omega$. No need to start over.`])),
+
+  exam('kisi', 'teorema', 35, ['Kisi tak hingga', 'Infinite grid'],
+    [r`Kisi persegi tak hingga, semua resistornya 1 kΩ. Simpul diberi koordinat $(m, n)$, dan $R(m,n)$ adalah hambatan antara $(0,0)$ dan $(m,n)$.`,
+      r`An infinite square grid of 1 kΩ resistors. Nodes have coordinates $(m, n)$, and $R(m,n)$ is the resistance between $(0,0)$ and $(m,n)$.`],
+    { els: gridEls },
+    [r`Superposisi: masukkan $I$ di satu simpul (keluar di tak hingga), lalu tarik $I$ dari simpul lain. Untuk bagian terakhir, tulis KCL di simpul $(1,0)$.`,
+      r`Superposition: inject $I$ at one node (returning at infinity), then draw $I$ from another. For the last part, write KCL at node $(1,0)$.`],
+    part([r`$R(1,0)$, dua simpul bertetangga.`, r`$R(1,0)$, two neighbouring nodes.`], 'Ω', 500,
+      [r`Arus $I$ masuk di $(0,0)$ terbagi rata ke empat cabang: $I/4$ lewat resistor penghubung. Menarik $I$ dari $(1,0)$ juga memberi $I/4$ dengan arah yang sama. Jumlahnya $I/2$, jadi $V = IR/2$ dan $R(1,0) = R/2$.`,
+        r`Current $I$ injected at $(0,0)$ splits evenly into four branches: $I/4$ in the connecting resistor. Drawing $I$ from $(1,0)$ gives another $I/4$ the same way. The sum is $I/2$, so $V = IR/2$ and $R(1,0) = R/2$.`]),
+    part([r`$R(1,0)$ setelah resistor di antara keduanya dicabut.`, r`$R(1,0)$ after the resistor between them is removed.`], 'Ω', 1000,
+      [r`Sisa kisi $R'$ memenuhi $R \parallel R' = R/2$, jadi $R' = R$.`, r`The rest of the grid, $R'$, satisfies $R \parallel R' = R/2$, so $R' = R$.`]),
+    part([r`$R(1,1)$, simpul diagonal.`, r`$R(1,1)$, the diagonal node.`], 'Ω', 2000 / PI,
+      [r`Simetri saja nggak cukup. Transformasi Fourier dari KCL memberi $R(m,n) = \frac{R}{4\pi^2}\iint_{-\pi}^{\pi}\frac{1 - \cos(mx + ny)}{2 - \cos x - \cos y}\,dx\,dy$. Untuk $m = n = 1$ ganti variabel $u = \tfrac{x+y}{2}$, $v = \tfrac{x-y}{2}$, lalu $\cos x + \cos y = 2\cos u\cos v$. Integral terhadap $v$ memberi $\frac{1}{|\sin u|}$, tersisa $R(1,1) = \frac{R}{\pi}\int_0^{\pi}\frac{\sin^2 u}{\sin u}\,du = \frac{2R}{\pi}$.`,
+        r`Symmetry alone is not enough. A Fourier transform of KCL gives $R(m,n) = \frac{R}{4\pi^2}\iint_{-\pi}^{\pi}\frac{1 - \cos(mx + ny)}{2 - \cos x - \cos y}\,dx\,dy$. For $m = n = 1$ substitute $u = \tfrac{x+y}{2}$, $v = \tfrac{x-y}{2}$, so $\cos x + \cos y = 2\cos u\cos v$. The $v$ integral gives $\frac{1}{|\sin u|}$, leaving $R(1,1) = \frac{R}{\pi}\int_0^{\pi}\frac{\sin^2 u}{\sin u}\,du = \frac{2R}{\pi}$.`]),
+    part([r`$R(2,0)$, dua langkah lurus.`, r`$R(2,0)$, two steps in a line.`], 'Ω', (2 - 4 / PI) * 1000,
+      [r`Selain di $(0,0)$, $R(m,n)$ memenuhi persamaan Laplace diskret: nilainya sama dengan rata-rata empat tetangganya. Di $(1,0)$: $4R(1,0) = R(0,0) + R(2,0) + 2R(1,1)$. Jadi $R(2,0) = 2R - 0 - \frac{4R}{\pi}$.`,
+        r`Away from $(0,0)$, $R(m,n)$ satisfies the discrete Laplace equation: it equals the average of its four neighbours. At $(1,0)$: $4R(1,0) = R(0,0) + R(2,0) + 2R(1,1)$. So $R(2,0) = 2R - 0 - \frac{4R}{\pi}$.`])),
+
+  exam('tangga', 'teorema', 25, ['Tangga tak hingga yang cacat', 'A damaged infinite ladder'],
+    [r`Tangga tak hingga: resistor seri $R_1 = 1\ \text{k}\Omega$, resistor ke ground $R_2 = 2\ \text{k}\Omega$, sumber 16 V di depan. $V_n$ adalah tegangan di simpul ke-$n$.`,
+      r`An infinite ladder: series resistors $R_1 = 1\ \text{k}\Omega$, shunt resistors $R_2 = 2\ \text{k}\Omega$, a 16 V source at the front. $V_n$ is the voltage at node $n$.`],
+    { els: [el('V', [0, 0], [0, 2], 'V_1', '16 V'), ...[0, 1, 2].flatMap((i) => [el('R', [i * 2.4, 0], [i * 2.4 + 2.4, 0], 'R_1'), el('R', [i * 2.4 + 2.4, 0], [i * 2.4 + 2.4, 2], 'R_2'), { k: 'dot', at: [i * 2.4 + 2.4, 0], t: String(i + 1) }]), ...w([0, 2], [8.4, 2]), ...w([7.2, 0], [8.4, 0]), { k: 'term', at: [8.4, 0], t: '…' }, { k: 'term', at: [8.4, 2], t: '…' }, ...gnd([1.2, 2])],
+      netlist: 'V1 s 0 16\nR1 s n1 1k\nR2 n1 0 2k\nR3 n1 n2 1k\nR4 n2 0 2k\nR5 n2 n3 1k\nR7 n3 0 2k' },
+    [r`Buang satu ruas dari tangga tak hingga, sisanya masih tangga yang sama. Setelah ada yang rusak, sisa di kanan kerusakan tetap $R_\infty$.`,
+      r`Remove one section from an infinite ladder and the same ladder remains. After the damage, everything to its right is still $R_\infty$.`],
+    part([r`Hambatan masukan $R_\infty$ yang dilihat sumber.`, r`The input resistance $R_\infty$ seen by the source.`], 'Ω', 2000,
+      [r`$R_\infty = R_1 + R_2 \parallel R_\infty$ memberi $R_\infty^2 - R_1R_\infty - R_1R_2 = 0$, jadi $R_\infty = \frac{R_1 + \sqrt{R_1^2 + 4R_1R_2}}{2} = \frac{1 + 3}{2}\ \text{k}\Omega$. Akar negatifnya dibuang.`,
+        r`$R_\infty = R_1 + R_2 \parallel R_\infty$ gives $R_\infty^2 - R_1R_\infty - R_1R_2 = 0$, so $R_\infty = \frac{R_1 + \sqrt{R_1^2 + 4R_1R_2}}{2} = \frac{1 + 3}{2}\ \text{k}\Omega$. Discard the negative root.`]),
+    part([r`$V_3$ saat tangga masih utuh.`, r`$V_3$ with the ladder intact.`], 'V', 2,
+      [r`Tiap ruas membagi tegangan dengan faktor sama: $\frac{R_2 \parallel R_\infty}{R_\infty} = \frac{1}{2}$. Jadi $V_3 = 16/2^3$.`, r`Every section divides the voltage by the same factor: $\frac{R_2 \parallel R_\infty}{R_\infty} = \frac{1}{2}$. So $V_3 = 16/2^3$.`]),
+    part([r`$V_3$ setelah $R_2$ di simpul 3 putus.`, r`$V_3$ after $R_2$ at node 3 goes open.`], 'V', 128 / 43,
+      [r`Simpul 3 sekarang cuma dibebani $R_\infty = 2$ k. Ekuivalen Thévenin dari kiri: setelah simpul 1, $V = \tfrac{32}{3}$ dan $R = \tfrac23$ k. Setelah simpul 2, $V = \tfrac{32}{3}\cdot\frac{2}{2 + 5/3} = \tfrac{64}{11}$ dan $R = 2 \parallel \tfrac53 = \tfrac{10}{11}$ k. Tambah $R_1$, lalu bagi dengan beban 2 k: $V_3 = \tfrac{64}{11}\cdot\frac{2}{2 + 21/11} = \tfrac{128}{43}$.`,
+        r`Node 3 is now loaded by $R_\infty = 2$ k alone. Thévenin from the left: after node 1, $V = \tfrac{32}{3}$ and $R = \tfrac23$ k. After node 2, $V = \tfrac{32}{3}\cdot\frac{2}{2 + 5/3} = \tfrac{64}{11}$ and $R = 2 \parallel \tfrac53 = \tfrac{10}{11}$ k. Add $R_1$ and divide against the 2 k load: $V_3 = \tfrac{64}{11}\cdot\frac{2}{2 + 21/11} = \tfrac{128}{43}$.`]),
+    part([r`Hambatan masukan setelah kerusakan itu.`, r`The input resistance after that damage.`], 'Ω', 1000 * (1 + par(2, 1 + par(2, 3))),
+      [r`Dari kanan: $1 + 2 = 3$ k, lalu $1 + 2 \parallel 3 = 2{,}2$ k, lalu $1 + 2 \parallel 2{,}2 = \tfrac{43}{21}$ k. Cuma naik 2,4%: pengaruh kerusakan diredam faktor 4 tiap ruas.`,
+        r`From the right: $1 + 2 = 3$ k, then $1 + 2 \parallel 3 = 2.2$ k, then $1 + 2 \parallel 2.2 = \tfrac{43}{21}$ k. Only 2.4% higher: the effect of the damage shrinks by a factor of 4 per section.`], 0.005)),
+
+  exam('dua-dependen', 'sumber-dependen', 30, ['Dua sumber dependen', 'Two dependent sources'],
+    [r`Sumber tegangan dependen besarnya $5i_x$ (volt, kutub + di kanan) dan sumber arus dependen $\tfrac18 v_a$ (ampere, ke atas). $R_1 = 5\ \Omega$, $R_2 = 20\ \Omega$, $R_3 = 4\ \Omega$. Terminal keluarannya o.`,
+      r`The dependent voltage source is $5i_x$ (volts, + on the right) and the dependent current source is $\tfrac18 v_a$ (amperes, upward). $R_1 = 5\ \Omega$, $R_2 = 20\ \Omega$, $R_3 = 4\ \Omega$. The output terminal is o.`],
+    { els: [el('V', [0, 0], [0, 2.2], 'V_1', '20 V'), el('R', [0, 0], [2.4, 0], 'R_1', '5 Ω'), el('R', [2.4, 0], [2.4, 2.2], 'R_2', '20 Ω'), { k: 'i', at: [2.4, 0.4], dir: 'd', t: 'i_x' }, el('VD', [4.8, 0], [2.4, 0], '5i_x'), el('R', [4.8, 0], [7.2, 0], 'R_3', '4 Ω'), el('ID', [7.2, 2.2], [7.2, 0], 'v_a/8'), ...w([7.2, 0], [8.8, 0]), ...w([0, 2.2], [8.8, 2.2]), { k: 'dot', at: [2.4, 0], t: 'a' }, ...dots([2.4, 2.2], [7.2, 0], [7.2, 2.2]), { k: 'term', at: [8.8, 0], t: 'o' }, { k: 'term', at: [8.8, 2.2] }, ...gnd([1.2, 2.2])],
+      netlist: 'V1 s 0 20\nR1 s a 5\nVx a x 0\nR2 x 0 20\nH1 b a Vx 5\nR3 b o 4\nG1 0 o a 0 125m' },
+    [r`Semua besaran bisa ditulis dalam $v_a$: $i_x = v_a/20$ dan tegangan di kanan sumber dependen $v_b = 1{,}25v_a$. $R_{th}$ nggak bisa dicari dengan mematikan sumber dependen.`,
+      r`Everything can be written in terms of $v_a$: $i_x = v_a/20$ and the voltage right of the dependent source is $v_b = 1.25v_a$. You can't find $R_{th}$ by turning dependent sources off.`],
+    part([r`Tegangan Thévenin $V_{th}$ di o.`, r`The Thévenin voltage $V_{th}$ at o.`], 'V', 56,
+      [r`Terbuka: seluruh arus $\tfrac18v_a$ mengalir ke kiri lewat $R_3$ sampai simpul a. KCL di a: $\frac{20 - v_a}{5} + \frac{v_a}{8} = \frac{v_a}{20}$, jadi $v_a = 32$ V (lebih besar dari sumbernya). Lalu $v_b = 40$ V dan $V_{th} = 40 + 4 \cdot \tfrac{32}{8} = 56$ V.`,
+        r`Open circuit: all of $\tfrac18v_a$ flows left through $R_3$ into node a. KCL at a: $\frac{20 - v_a}{5} + \frac{v_a}{8} = \frac{v_a}{20}$, so $v_a = 32$ V (higher than the source). Then $v_b = 40$ V and $V_{th} = 40 + 4 \cdot \tfrac{32}{8} = 56$ V.`]),
+    part([r`Hambatan Thévenin $R_{th}$.`, r`The Thévenin resistance $R_{th}$.`], 'Ω', 18,
+      [r`Hubung singkat: arus $R_3$ jadi $\tfrac{1{,}25v_a}{4}$. KCL di a: $\frac{20 - v_a}{5} = v_a\left(\tfrac1{20} + \tfrac{1{,}25}{4}\right)$, jadi $v_a = \tfrac{64}{9}$ V. $I_{sc} = \left(\tfrac{1{,}25}{4} + \tfrac18\right)v_a = \tfrac{28}{9}$ A dan $R_{th} = 56 \cdot \tfrac{9}{28}$.`,
+        r`Short circuit: the $R_3$ current becomes $\tfrac{1.25v_a}{4}$. KCL at a: $\frac{20 - v_a}{5} = v_a\left(\tfrac1{20} + \tfrac{1.25}{4}\right)$, so $v_a = \tfrac{64}{9}$ V. $I_{sc} = \left(\tfrac{1.25}{4} + \tfrac18\right)v_a = \tfrac{28}{9}$ A and $R_{th} = 56 \cdot \tfrac{9}{28}$.`]),
+    part([r`Daya terbesar yang bisa diterima beban di o.`, r`The largest power a load at o can receive.`], 'W', (56 * 56) / 72,
+      [r`$P = \frac{V_{th}^2}{4R_{th}} = \frac{3136}{72}$ W, saat $R_L = 18\ \Omega$.`, r`$P = \frac{V_{th}^2}{4R_{th}} = \frac{3136}{72}$ W, at $R_L = 18\ \Omega$.`]),
+    part([r`Dengan beban itu, daya yang **diberikan** sumber arus dependen.`, r`With that load, the power **delivered** by the dependent current source.`], 'W', (176 / 9 / 8) * 28,
+      [r`$v_o = 28$ V. Arus di $R_3$ ke kanan $\frac{1{,}25v_a - 28}{4}$. KCL di a: $\frac{20 - v_a}{5} = \frac{v_a}{20} + \frac{1{,}25v_a - 28}{4}$, jadi $v_a = \tfrac{176}{9} \approx 19{,}56$ V. Dayanya $28 \cdot \tfrac{v_a}{8}$. Lebih besar dari daya beban: rangkaian di kiri malah menyerap sisanya.`,
+        r`$v_o = 28$ V. The $R_3$ current to the right is $\frac{1.25v_a - 28}{4}$. KCL at a: $\frac{20 - v_a}{5} = \frac{v_a}{20} + \frac{1.25v_a - 28}{4}$, so $v_a = \tfrac{176}{9} \approx 19.56$ V. The power is $28 \cdot \tfrac{v_a}{8}$. That is more than the load takes: the circuit on the left absorbs the rest.`])),
+
+  exam('kotak-hitam', 'dua-port', 30, ['Kotak hitam dan tiga pengukuran', 'A black box and three measurements'],
+    [r`Jaringan N cuma berisi resistor, dengan dua port. Hasil ukurnya: (i) port 1 diberi 10 V dan port 2 dihubung singkat, arus **masuk** port 1 adalah 4 A dan arus **keluar** dari port 2 lewat hubung singkat 2 A. (ii) Port 1 diberi 10 V dan port 2 dibuka, arus masuk port 1 jadi 3 A. Sekarang port 2 diberi 20 V dan port 1 dipasangi resistor 5 Ω.`,
+      r`Network N contains only resistors and has two ports. Measurements: (i) with 10 V on port 1 and port 2 shorted, the current **into** port 1 is 4 A and the current **out of** port 2 through the short is 2 A. (ii) With 10 V on port 1 and port 2 open, the current into port 1 drops to 3 A. Now 20 V is applied to port 2 and a 5 Ω resistor is connected across port 1.`],
+    { netlist: 'V2 b 0 20\nR12 a b 5\nR10 a 0 5\nR20 b 0 5\nRL a 0 5' },
+    [r`Tulis parameter Y. Jaringan resistor selalu resiprokal, jadi $y_{12} = y_{21}$: dua pengukuran itu cukup.`, r`Write the Y parameters. A resistor network is always reciprocal, so $y_{12} = y_{21}$: those measurements are enough.`],
+    part([r`Parameter $y_{22}$.`, r`The parameter $y_{22}$.`], 'S', 0.4,
+      [r`Dari (i): $y_{11} = 0{,}4$ S dan $y_{21} = -0{,}2$ S. Dari (ii), $I_2 = 0$ memberi $\frac{I_1}{V_1} = y_{11} - \frac{y_{12}y_{21}}{y_{22}} = 0{,}3$, jadi $\frac{0{,}04}{y_{22}} = 0{,}1$.`,
+        r`From (i): $y_{11} = 0.4$ S and $y_{21} = -0.2$ S. From (ii), $I_2 = 0$ gives $\frac{I_1}{V_1} = y_{11} - \frac{y_{12}y_{21}}{y_{22}} = 0.3$, so $\frac{0.04}{y_{22}} = 0.1$.`]),
+    part([r`Daya di resistor 5 Ω.`, r`The power in the 5 Ω resistor.`], 'W', (20 / 3) ** 2 / 5,
+      [r`$I_1 = y_{11}V_1 + y_{12}V_2$ dengan $V_1 = -5I_1$: $-0{,}2V_1 = 0{,}4V_1 - 4$, jadi $V_1 = \tfrac{20}{3}$ V dan $P = V_1^2/5$.`, r`$I_1 = y_{11}V_1 + y_{12}V_2$ with $V_1 = -5I_1$: $-0.2V_1 = 0.4V_1 - 4$, so $V_1 = \tfrac{20}{3}$ V and $P = V_1^2/5$.`]),
+    part([r`Hambatan yang dilihat sumber 20 V.`, r`The resistance seen by the 20 V source.`], 'Ω', 3,
+      [r`$I_2 = y_{21}V_1 + y_{22}V_2 = -\tfrac43 + 8 = \tfrac{20}{3}$ A, jadi $R = 20 / \tfrac{20}{3}$. Cek dengan ekuivalen π: tiga resistor 5 Ω memberi $5 \parallel (5 + 5 \parallel 5) = 3\ \Omega$.`,
+        r`$I_2 = y_{21}V_1 + y_{22}V_2 = -\tfrac43 + 8 = \tfrac{20}{3}$ A, so $R = 20 / \tfrac{20}{3}$. Check with the π equivalent: three 5 Ω resistors give $5 \parallel (5 + 5 \parallel 5) = 3\ \Omega$.`])),
+];
+
+const E1 = exp(-0.8); const E2 = exp(-1.2);
+const vMax = (12 * (1 - E1)) / (1 - E1 * E2); const vMin = E2 * vMax;
+const vMean = (12 * 8e-3 - (12 - vMin) * 10e-3 * (1 - E1) + vMax * 5e-3 * (1 - E2)) / 14e-3;
+const phiFault = atan2(1, 0.1); const iFault = (230 * sqrt(2)) / sqrt(1.01);
+
+export const TRANSIENTS = [
+  exam('dua-induktor', 'kondisi-awal', 25, ['Arus induktor yang dipaksa melompat', 'Inductor current forced to jump'],
+    [r`Saklar sudah lama tertutup, lalu dibuka di $t = 0$. $L_2$ mula-mula nggak berarus. Anggap saklarnya ideal (nggak ada busur api).`, r`The switch has been closed for a long time and opens at $t = 0$. $L_2$ initially carries no current. The switch is ideal (no arc).`],
+    { els: [el('V', [0, 0], [0, 2.2], 'V_1', '12 V'), el('R', [0, 0], [2.2, 0], 'R_1', '4 Ω'), el('L', [2.2, 0], [4.6, 0], 'L_1', '2 H'), el('S', [4.6, 0], [4.6, 2.2], 't = 0'), el('L', [4.6, 0], [7.4, 0], 'L_2', '1 H'), el('R', [7.4, 0], [7.4, 2.2], 'R_2', '8 Ω'), ...w([0, 2.2], [7.4, 2.2]), ...dots([4.6, 0], [4.6, 2.2])] },
+    [r`Kedua induktor tiba-tiba seri, jadi arusnya harus sama. Yang kekal bukan arus, dan bukan energi: fluks total di loop.`, r`Both inductors are suddenly in series, so their currents must be equal. What is conserved is neither current nor energy: it is the total flux in the loop.`],
+    part([r`Arus loop tepat setelah saklar dibuka, $i(0^+)$.`, r`The loop current just after opening, $i(0^+)$.`], 'A', 2,
+      [r`Sebelumnya $i_{L1} = 12/4 = 3$ A. KVL loop hanya memuat tegangan hingga selain $L\,di/dt$, jadi fluks loop kontinu: $L_1 \cdot 3 + L_2 \cdot 0 = (L_1 + L_2)\,i(0^+)$.`, r`Before, $i_{L1} = 12/4 = 3$ A. Apart from $L\,di/dt$, the loop's KVL holds only finite voltages, so the loop flux is continuous: $L_1 \cdot 3 + L_2 \cdot 0 = (L_1 + L_2)\,i(0^+)$.`]),
+    part([r`Luas impuls tegangan di $L_2$ (volt-detik).`, r`The area of the voltage impulse across $L_2$ (volt-seconds).`], 'V·s', 2,
+      [r`$\int v_{L2}\,dt = L_2\,\Delta i = 1 \cdot 2$. Di $L_1$ besarnya sama dengan tanda terbalik: $2 \cdot (2 - 3)$.`, r`$\int v_{L2}\,dt = L_2\,\Delta i = 1 \cdot 2$. Across $L_1$ it is the same with opposite sign: $2 \cdot (2 - 3)$.`]),
+    part([r`Energi yang hilang seketika di $t = 0$.`, r`The energy lost instantly at $t = 0$.`], 'J', 3,
+      [r`$\tfrac12 \cdot 2 \cdot 3^2 - \tfrac12 \cdot 3 \cdot 2^2 = 9 - 6$ J. Di dunia nyata inilah energi busur api di saklar. Setara dengan tumbukan tak lenting.`, r`$\tfrac12 \cdot 2 \cdot 3^2 - \tfrac12 \cdot 3 \cdot 2^2 = 9 - 6$ J. In the real world this is the energy of the arc in the switch. It is the twin of an inelastic collision.`]),
+    part([r`Arus di $t = 250$ ms.`, r`The current at $t = 250$ ms.`], 'A', 1 + exp(-1),
+      [r`$\tau = \frac{L_1 + L_2}{R_1 + R_2} = \frac{3}{12}$ s dan $i(\infty) = 1$ A, jadi $i(t) = 1 + (2 - 1)e^{-4t}$.`, r`$\tau = \frac{L_1 + L_2}{R_1 + R_2} = \frac{3}{12}$ s and $i(\infty) = 1$ A, so $i(t) = 1 + (2 - 1)e^{-4t}$.`])),
+
+  exam('saklar-rlc', 'orde-dua', 35, ['RLC dengan energi awal', 'RLC with stored energy'],
+    [r`Saklar sudah lama tertutup, lalu dibuka di $t = 0$. $v$ adalah tegangan kapasitor dan $i$ arus induktor ke kanan.`, r`The switch has been closed for a long time and opens at $t = 0$. $v$ is the capacitor voltage and $i$ the inductor current to the right.`],
+    { els: [el('V', [0, 0], [0, 2.2], 'V_1', '12 V'), el('R', [0, 0], [2, 0], 'R_1', '1 Ω'), el('S', [2, 0], [3.6, 0], 't = 0'), el('R', [3.6, 0], [3.6, 2.2], 'R_2', '2 Ω'), el('L', [3.6, 0], [6.2, 0], 'L_1', '1 mH'), el('C', [6.2, 0], [6.2, 2.2], 'C_1', '250 µF'), ...w([6.2, 0], [8.4, 0]), el('R', [8.4, 0], [8.4, 2.2], 'R_3', '2 Ω'), ...w([0, 2.2], [8.4, 2.2]), ...dots([3.6, 0], [3.6, 2.2], [6.2, 0], [6.2, 2.2])] },
+    [r`Kerjakan dalam milidetik dan milihenry supaya angkanya bersih. Energi total yang terbuang bisa dicek terhadap energi awal.`, r`Work in milliseconds and millihenries to keep the numbers clean. Check the dissipated energy against the energy stored at the start.`],
+    part([r`$\dfrac{di}{dt}$ tepat setelah saklar dibuka.`, r`$\dfrac{di}{dt}$ just after the switch opens.`], 'A/s', -12000,
+      [r`Keadaan mantap sebelumnya: $R_2 \parallel R_3 = 1\ \Omega$, jadi $v(0) = 6$ V dan $i(0) = 3$ A. Setelah dibuka, arus $L$ harus lewat $R_2$ dari bawah, jadi simpul kirinya $-2 \cdot 3 = -6$ V. $\frac{di}{dt} = \frac{-6 - 6}{1\ \text{mH}}$.`,
+        r`Steady state before: $R_2 \parallel R_3 = 1\ \Omega$, so $v(0) = 6$ V and $i(0) = 3$ A. After opening, the $L$ current must come up through $R_2$, putting the left node at $-2 \cdot 3 = -6$ V. $\frac{di}{dt} = \frac{-6 - 6}{1\ \text{mH}}$.`]),
+    part([r`Kapan $v$ pertama kali nol?`, r`When does $v$ first cross zero?`], 's', (3 * PI) / 8000,
+      [r`Persamaan karakteristik (dalam ms): $s^2 + \left(\tfrac{R_2}{L} + \tfrac{1}{R_3C}\right)s + \tfrac{1 + R_2/R_3}{LC} = s^2 + 4s + 8$, akarnya $-2 \pm 2j$. Dengan $v(0) = 6$ dan $\dot v(0) = \tfrac{1}{C}\left(3 - \tfrac62\right) = 0$: $v = 6e^{-2t}(\cos 2t + \sin 2t)$. Nol saat $\tan 2t = -1$, $2t = \tfrac{3\pi}{4}$.`,
+        r`Characteristic equation (in ms): $s^2 + \left(\tfrac{R_2}{L} + \tfrac{1}{R_3C}\right)s + \tfrac{1 + R_2/R_3}{LC} = s^2 + 4s + 8$, roots $-2 \pm 2j$. With $v(0) = 6$ and $\dot v(0) = \tfrac{1}{C}\left(3 - \tfrac62\right) = 0$: $v = 6e^{-2t}(\cos 2t + \sin 2t)$. Zero when $\tan 2t = -1$, $2t = \tfrac{3\pi}{4}$.`]),
+    part([r`Nilai $v$ paling negatif.`, r`The most negative value of $v$.`], 'V', -6 * exp(-PI),
+      [r`$\dot v = -24e^{-2t}\sin 2t = 0$ di $2t = \pi$, jadi $v_{min} = 6e^{-\pi}(-1)$.`, r`$\dot v = -24e^{-2t}\sin 2t = 0$ at $2t = \pi$, so $v_{min} = 6e^{-\pi}(-1)$.`]),
+    part([r`Energi total yang terbuang di $R_3$ dari $t = 0$ sampai selesai.`, r`The total energy dissipated in $R_3$ from $t = 0$ on.`], 'J', 6.75e-3,
+      [r`$\int_0^\infty \frac{v^2}{2}dt = 18\int_0^\infty e^{-4t}(1 + \sin 4t)\,dt = 18\left(\tfrac14 + \tfrac18\right) = 6{,}75$ (mJ karena $t$ dalam ms). Energi awalnya $\tfrac12Li^2 + \tfrac12Cv^2 = 4{,}5 + 4{,}5 = 9$ mJ, jadi $R_2$ kebagian 2,25 mJ.`,
+        r`$\int_0^\infty \frac{v^2}{2}dt = 18\int_0^\infty e^{-4t}(1 + \sin 4t)\,dt = 18\left(\tfrac14 + \tfrac18\right) = 6.75$ (mJ, since $t$ is in ms). The initial energy is $\tfrac12Li^2 + \tfrac12Cv^2 = 4.5 + 4.5 = 9$ mJ, so $R_2$ gets 2.25 mJ.`])),
+
+  exam('periodik', 'transien', 30, ['Kapasitor yang disakelar terus-menerus', 'A capacitor switched forever'],
+    [r`$S_1$ tertutup 8 ms ($S_2$ terbuka), lalu $S_2$ tertutup 6 ms ($S_1$ terbuka), berulang terus. Sudah berjalan lama, jadi keadaannya periodik.`, r`$S_1$ is closed for 8 ms ($S_2$ open), then $S_2$ is closed for 6 ms ($S_1$ open), over and over. It has run for long enough to be periodic.`],
+    { els: [el('V', [0, 0], [0, 2.2], 'V_1', '12 V'), el('S', [0, 0], [1.7, 0], 'S_1'), el('R', [1.7, 0], [4, 0], 'R_1', '1 kΩ'), el('C', [4, 0], [4, 2.2], 'C_1', '10 µF'), el('S', [4, 0], [5.8, 0], 'S_2'), el('R', [5.8, 0], [5.8, 2.2], 'R_2', '500 Ω'), ...w([0, 2.2], [5.8, 2.2]), ...dots([4, 0], [4, 2.2])] },
+    [r`Tegangan di akhir satu periode harus sama dengan di awalnya. Dua persamaan, dua yang dicari.`, r`The voltage at the end of a period must equal the one at its start. Two equations, two unknowns.`],
+    part([r`Tegangan kapasitor tertinggi.`, r`The highest capacitor voltage.`], 'V', vMax,
+      [r`$\tau_1 = 10$ ms dan $\tau_2 = 5$ ms. $V_H = 12 + (V_L - 12)e^{-0{,}8}$ dan $V_L = V_He^{-1{,}2}$, jadi $V_H = 12\,\frac{1 - e^{-0{,}8}}{1 - e^{-2}}$.`, r`$\tau_1 = 10$ ms and $\tau_2 = 5$ ms. $V_H = 12 + (V_L - 12)e^{-0.8}$ and $V_L = V_He^{-1.2}$, so $V_H = 12\,\frac{1 - e^{-0.8}}{1 - e^{-2}}$.`]),
+    part([r`Tegangan kapasitor terendah.`, r`The lowest capacitor voltage.`], 'V', vMin, [r`$V_L = V_He^{-1{,}2}$.`, r`$V_L = V_He^{-1.2}$.`]),
+    part([r`Daya rata-rata dari sumber.`, r`The average power from the source.`], 'W', (12 * 1e-5 * (vMax - vMin)) / 14e-3,
+      [r`Muatan dari sumber per periode $C(V_H - V_L)$, selalu di 12 V. $P = \frac{12\,C\,(V_H - V_L)}{14\ \text{ms}}$. Nggak perlu mengintegralkan arus.`, r`The charge from the source per period is $C(V_H - V_L)$, always at 12 V. $P = \frac{12\,C\,(V_H - V_L)}{14\ \text{ms}}$. No need to integrate the current.`]),
+    part([r`Tegangan rata-rata kapasitor.`, r`The average capacitor voltage.`], 'V', vMean,
+      [r`Integralkan dua potong eksponensial: $\bar v = \frac{12T_1 - (12 - V_L)\tau_1(1 - e^{-0{,}8}) + V_H\tau_2(1 - e^{-1{,}2})}{T_1 + T_2}$.`, r`Integrate the two exponential pieces: $\bar v = \frac{12T_1 - (12 - V_L)\tau_1(1 - e^{-0.8}) + V_H\tau_2(1 - e^{-1.2})}{T_1 + T_2}$.`])),
+
+  exam('arus-gangguan', 'kondisi-awal', 30, ['Hubung singkat di jala-jala', 'A short circuit on the mains'],
+    [r`Jala-jala 230 V rms, 50 Hz, impedansi salurannya $R = 0{,}1\ \Omega$ seri dengan $X = 1\ \Omega$. Di $t = 0$ bebannya terhubung singkat. Tegangannya $v = \sqrt2 \cdot 230\sin(\omega t + \alpha)$ dan sebelumnya nggak ada arus.`, r`A 230 V rms, 50 Hz supply has line impedance $R = 0.1\ \Omega$ in series with $X = 1\ \Omega$. At $t = 0$ the load is short-circuited. The voltage is $v = \sqrt2 \cdot 230\sin(\omega t + \alpha)$ and there was no current before.`],
+    { els: [el('AC', [0, 0], [0, 2], 'V_1', '230 V'), el('R', [0, 0], [2.4, 0], 'R', '0.1 Ω'), el('L', [2.4, 0], [4.8, 0], 'X', '1 Ω'), el('S', [4.8, 0], [4.8, 2], 't = 0'), ...w([0, 2], [4.8, 2])], netlist: 'V1 s 0 325.269 -95.71\nR1 s a 0.1\nL1 a 0 3.1831m', omega: 100 * PI },
+    [r`Arus = bagian mantap + bagian DC yang meluruh. Bagian DC-nya persis menutup selisih supaya arus mulai dari nol.`, r`Current = steady part + a decaying DC part. The DC part exactly fills the gap so that the current starts from zero.`],
+    part([r`Puncak arus mantap (amplitudo).`, r`The peak steady-state current (amplitude).`], 'A', iFault, [r`$I_m = \frac{\sqrt2 \cdot 230}{\sqrt{0{,}1^2 + 1^2}}$.`, r`$I_m = \frac{\sqrt2 \cdot 230}{\sqrt{0.1^2 + 1^2}}$.`]),
+    part([r`Sudut $\alpha$ (0 sampai 180°) supaya transiennya nggak ada sama sekali.`, r`The angle $\alpha$ (0 to 180°) for which there is no transient at all.`], '°', (phiFault * 180) / PI,
+      [r`$i = I_m\left[\sin(\omega t + \alpha - \varphi) - \sin(\alpha - \varphi)e^{-t/\tau}\right]$ dengan $\varphi = \arctan\frac{X}{R}$. Transien hilang saat $\alpha = \varphi$.`, r`$i = I_m\left[\sin(\omega t + \alpha - \varphi) - \sin(\alpha - \varphi)e^{-t/\tau}\right]$ with $\varphi = \arctan\frac{X}{R}$. The transient vanishes at $\alpha = \varphi$.`]),
+    part([r`Kasus terburuk, $\alpha = \varphi - 90°$: arus setengah periode setelah gangguan.`, r`Worst case, $\alpha = \varphi - 90°$: the current half a period after the fault.`], 'A', iFault * (1 + exp(-PI / 10)),
+      [r`$i = I_m\left(e^{-t/\tau} - \cos\omega t\right)$. Di $\omega t = \pi$ dan $\omega\tau = X/R = 10$: $i = I_m(1 + e^{-\pi/10})$. Pemutus arus harus tahan 1,73 kali puncak mantap.`, r`$i = I_m\left(e^{-t/\tau} - \cos\omega t\right)$. At $\omega t = \pi$ with $\omega\tau = X/R = 10$: $i = I_m(1 + e^{-\pi/10})$. The breaker must take 1.73 times the steady peak.`]),
+    part([r`Waktu sampai bagian DC-nya tinggal 5%.`, r`The time until the DC part has dropped to 5%.`], 's', (10 / (100 * PI)) * log(20), [r`$\tau = \frac{X}{\omega R} = 31{,}8$ ms dan $t = \tau\ln 20$, hampir lima periode.`, r`$\tau = \frac{X}{\omega R} = 31.8$ ms and $t = \tau\ln 20$, almost five periods.`])),
+];
+
+const sq = (n) => 40 / (n * PI); // Fourier amplitude of a ±10 V square wave
+const trip = (n) => sq(n) * 10 / sqrt(100 + ((100 * n) / 3 - 300 / n) ** 2);
+
+export const AC = [
+  exam('urutan-fase', 'fasor', 30, ['Alat penunjuk urutan fase', 'Phase sequence indicator'],
+    [r`Sumber tiga fase 220 V rms (fase ke netral), urutan A, B, C: B tertinggal 120° dari A. Kapasitor di fase A dan dua lampu yang sama di B dan C bertemu di N', yang **nggak** tersambung ke netral. Nilainya dipilih supaya $\frac{1}{\omega C} = R = 100\ \Omega$.`, r`A 220 V rms (phase to neutral) three-phase source, sequence A, B, C: B lags A by 120°. A capacitor on phase A and two identical lamps on B and C meet at N', which is **not** tied to neutral. Values are chosen so that $\frac{1}{\omega C} = R = 100\ \Omega$.`],
+    { els: [...['A', 'B', 'C'].flatMap((x, i) => [el('AC', [2, i * 1.7], [0, i * 1.7], `V_${x}`), el(i ? 'R' : 'C', [2, i * 1.7], [5, i * 1.7], i ? 'R' : 'C')]), ...w([0, 0], [0, 3.4]), ...w([5, 0], [5, 3.4]), ...gnd([0, 3.4]), { k: 'dot', at: [0, 1.7] }, ...w([5, 1.7], [5.8, 1.7]), { k: 'dot', at: [5, 1.7] }, { k: 'term', at: [5.8, 1.7], t: 'N′' }],
+      netlist: 'V1 a 0 220 0\nV2 b 0 220 -120\nV3 c 0 220 120\nC1 a n 31.831u\nR1 b n 100\nR2 c n 100', omega: 100 * PI },
+    [r`Netralnya mengambang. Teorema Millman memberi potensial N' dalam satu langkah.`, r`The neutral floats. Millman's theorem gives the potential of N' in one step.`],
+    part([r`Tegangan N' terhadap netral (rms).`, r`The voltage of N' relative to neutral (rms).`], 'V', 220 * sqrt(0.4),
+      [r`Dengan $G = 1/R$: $V_{N'} = \frac{jGV_A + G(V_B + V_C)}{(2 + j)G} = V_A\frac{j - 1}{2 + j} = V_A(-0{,}2 + 0{,}6j)$, karena $V_B + V_C = -V_A$. Besarnya $0{,}632 \cdot 220$.`, r`With $G = 1/R$: $V_{N'} = \frac{jGV_A + G(V_B + V_C)}{(2 + j)G} = V_A\frac{j - 1}{2 + j} = V_A(-0.2 + 0.6j)$, because $V_B + V_C = -V_A$. Its magnitude is $0.632 \cdot 220$.`]),
+    part([r`Tegangan di lampu B (rms).`, r`The voltage across lamp B (rms).`], 'V', 220 * Math.hypot(0.3, 0.6 + sqrt(3) / 2), [r`$V_B - V_{N'} = V_A\left[(-0{,}5 - 0{,}866j) - (-0{,}2 + 0{,}6j)\right] = V_A(-0{,}3 - 1{,}466j)$.`, r`$V_B - V_{N'} = V_A\left[(-0.5 - 0.866j) - (-0.2 + 0.6j)\right] = V_A(-0.3 - 1.466j)$.`]),
+    part([r`Tegangan di lampu C (rms).`, r`The voltage across lamp C (rms).`], 'V', 220 * Math.hypot(0.3, sqrt(3) / 2 - 0.6), [r`$V_C - V_{N'} = V_A(-0{,}3 + 0{,}266j)$. Lampu yang terang selalu yang **setelah** fase kapasitor, jadi urutannya terbaca.`, r`$V_C - V_{N'} = V_A(-0.3 + 0.266j)$. The bright lamp is always the phase **after** the capacitor, so the sequence can be read off.`]),
+    part([r`Perbandingan daya lampu B terhadap lampu C (anggap $R$ tetap).`, r`The ratio of the power in lamp B to that in lamp C (take $R$ as constant).`], '', (0.09 + (0.6 + sqrt(3) / 2) ** 2) / (0.09 + (sqrt(3) / 2 - 0.6) ** 2), [r`$\left(\frac{1{,}496}{0{,}401}\right)^2$.`, r`$\left(\frac{1.496}{0.401}\right)^2$.`])),
+
+  exam('kopling-kritis', 'kopling-magnet', 40, ['Dua resonator yang dikopel', 'Two coupled resonators'],
+    [r`Primer dan sekunder sama-sama $L = 100$ µH, $C = 100$ pF, $R = 10\ \Omega$. Sumbernya $10\cos\omega t$ V. Koefisien koplingnya $k$ bisa diatur dengan menggeser kumparan.`, r`Primary and secondary both have $L = 100$ µH, $C = 100$ pF, $R = 10\ \Omega$. The source is $10\cos\omega t$ V. The coupling coefficient $k$ is set by moving the coils.`],
+    { els: [el('AC', [0, 0], [0, 2.2], 'V_1', '10 V'), el('R', [0, 0], [2, 0], 'R_1', '10 Ω'), el('C', [2, 0], [4, 0], 'C_1', '100 pF'), el('L', [4, 0], [4, 2.2], 'L_1', null, { side: -1 }), ...w([0, 2.2], [4, 2.2]), el('L', [5.2, 0], [5.2, 2.2], 'L_2'), el('C', [5.2, 0], [7.4, 0], 'C_2', '100 pF'), ...w([7.4, 0], [8, 0]), el('R', [8, 0], [8, 2.2], 'R_2', '10 Ω'), ...w([5.2, 2.2], [8, 2.2]), { k: 'pol', at: [4.35, 0.35] }, { k: 'pol', at: [4.85, 0.35] }],
+      netlist: 'V1 s 0 10\nR1 s a 10\nC1 a b 100p\nL1 b 0 100u\nL2 c 0 100u\nC2 c d 100p\nR2 d 0 10\nK1 L1 L2 0.01', omega: 1e7 },
+    [r`Di resonansi yang tersisa cuma resistor dan impedansi pantulan $\frac{(\omega M)^2}{R_2}$.`, r`At resonance only the resistors and the reflected impedance $\frac{(\omega M)^2}{R_2}$ remain.`],
+    part([r`$k$ yang membuat daya di $R_2$ maksimum di $\omega_0$ (kopling kritis).`, r`The $k$ that maximises the power in $R_2$ at $\omega_0$ (critical coupling).`], '', 0.01,
+      [r`$\omega_0 = \frac{1}{\sqrt{LC}} = 10^7$ rad/s. Daya maksimum saat impedansi pantulan sama dengan $R_1$: $\omega_0M = \sqrt{R_1R_2} = 10\ \Omega$. Jadi $k = \frac{10}{\omega_0L} = \frac1Q$.`, r`$\omega_0 = \frac{1}{\sqrt{LC}} = 10^7$ rad/s. Power peaks when the reflected impedance equals $R_1$: $\omega_0M = \sqrt{R_1R_2} = 10\ \Omega$. So $k = \frac{10}{\omega_0L} = \frac1Q$.`]),
+    part([r`Daya rata-rata di $R_2$ saat itu.`, r`The average power in $R_2$ at that point.`], 'W', 1.25, [r`Seluruh daya yang tersedia dari sumber masuk ke sekunder: $\frac{V^2}{8R_1} = \frac{100}{80}$.`, r`All the available power goes to the secondary: $\frac{V^2}{8R_1} = \frac{100}{80}$.`]),
+    part([r`Kumparan didekatkan sampai $k = 0{,}03$. Amplitudo arus sekunder di $\omega_0$.`, r`The coils move closer, to $k = 0.03$. The secondary current amplitude at $\omega_0$.`], 'A', 0.3,
+      [r`$\omega_0M = 30\ \Omega$, pantulannya $90\ \Omega$. $I_1 = \frac{10}{100} = 0{,}1$ A dan $I_2 = \frac{\omega_0MI_1}{R_2} = 0{,}3$ A. Lebih kecil dari 0,5 A di kopling kritis: terlalu dekat malah merugikan.`, r`$\omega_0M = 30\ \Omega$, reflected as $90\ \Omega$. $I_1 = \frac{10}{100} = 0.1$ A and $I_2 = \frac{\omega_0MI_1}{R_2} = 0.3$ A. Less than the 0.5 A at critical coupling: too close is worse.`]),
+    part([r`Dengan $k = 0{,}03$ responsnya punya dua puncak. Berapa jaraknya dalam Hz?`, r`At $k = 0.03$ the response has two peaks. How far apart are they in Hz?`], 'Hz', (1e7 * sqrt(0.0009 - 0.0001)) / (2 * PI),
+      [r`Tulis $X = \omega L - \frac{1}{\omega C} \approx 2L\,\delta$ dengan $\delta = \omega - \omega_0$. $|I_2| \propto \frac{1}{|(R + jX)^2 + (\omega M)^2|}$, dan penyebutnya minimum saat $X^2 = (\omega M)^2 - R^2$. Jadi $\delta = \pm\frac{\omega_0}{2}\sqrt{k^2 - k_c^2}$ dan jaraknya $\frac{\omega_0}{2\pi}\sqrt{k^2 - k_c^2}$.`, r`Write $X = \omega L - \frac{1}{\omega C} \approx 2L\,\delta$ with $\delta = \omega - \omega_0$. $|I_2| \propto \frac{1}{|(R + jX)^2 + (\omega M)^2|}$, whose denominator is smallest at $X^2 = (\omega M)^2 - R^2$. So $\delta = \pm\frac{\omega_0}{2}\sqrt{k^2 - k_c^2}$ and the spacing is $\frac{\omega_0}{2\pi}\sqrt{k^2 - k_c^2}$.`], 0.03)),
+
+  exam('pengali-frekuensi', 'fasor', 25, ['Pengali frekuensi dari gelombang kotak', 'Frequency tripler from a square wave'],
+    [r`Gelombang kotak simetris ±10 V dengan $\omega_1 = 10^4$ rad/s masuk ke RLC seri. $R = 10\ \Omega$, $L = \tfrac{10}{3}$ mH, $C = \tfrac13$ µF. Keluarannya tegangan $R$.`, r`A symmetric ±10 V square wave with $\omega_1 = 10^4$ rad/s drives a series RLC. $R = 10\ \Omega$, $L = \tfrac{10}{3}$ mH, $C = \tfrac13$ µF. The output is the voltage across $R$.`],
+    { els: [el('V', [0, 0], [0, 2], 'v_s'), el('L', [0, 0], [2.4, 0], 'L'), el('C', [2.4, 0], [4.6, 0], 'C'), el('R', [4.6, 0], [4.6, 2], 'R', '10 Ω'), ...w([0, 2], [4.6, 2]), ...dots([4.6, 0])], netlist: 'V1 s 0 4.24413\nL1 s a 3.33333m\nC1 a out 0.333333u\nR1 out 0 10', omega: 3e4 },
+    [r`Pecah gelombang kotak jadi deret Fourier: $\frac{40}{\pi}\sum \frac{\sin n\omega_1t}{n}$ untuk $n$ ganjil. Tiap harmonik dihitung sendiri.`, r`Expand the square wave as a Fourier series: $\frac{40}{\pi}\sum \frac{\sin n\omega_1t}{n}$ for odd $n$. Treat each harmonic on its own.`],
+    part([r`Amplitudo harmonik ketiga di keluaran.`, r`The amplitude of the third harmonic at the output.`], 'V', trip(3), [r`$\omega_0 = \frac{1}{\sqrt{LC}} = 3 \cdot 10^4$ rad/s, tepat di harmonik ketiga. Reaktansinya habis, jadi seluruh $\frac{40}{3\pi}$ muncul di $R$.`, r`$\omega_0 = \frac{1}{\sqrt{LC}} = 3 \cdot 10^4$ rad/s, exactly the third harmonic. The reactances cancel, so all of $\frac{40}{3\pi}$ appears across $R$.`]),
+    part([r`Amplitudo komponen dasar yang masih bocor.`, r`The amplitude of the fundamental that still leaks through.`], 'V', trip(1), [r`$X = 33{,}3 - 300 = -266{,}7\ \Omega$, jadi $\frac{40}{\pi}\cdot\frac{10}{\sqrt{10^2 + 266{,}7^2}}$.`, r`$X = 33.3 - 300 = -266.7\ \Omega$, so $\frac{40}{\pi}\cdot\frac{10}{\sqrt{10^2 + 266.7^2}}$.`]),
+    part([r`Amplitudo harmonik kelima.`, r`The amplitude of the fifth harmonic.`], 'V', trip(5), [r`$X = 166{,}7 - 60 = 106{,}7\ \Omega$, jadi $\frac{40}{5\pi}\cdot\frac{10}{\sqrt{10^2 + 106{,}7^2}}$.`, r`$X = 166.7 - 60 = 106.7\ \Omega$, so $\frac{40}{5\pi}\cdot\frac{10}{\sqrt{10^2 + 106.7^2}}$.`]),
+    part([r`Distorsi keluaran: rms harmonik 1 dan 5 dibanding harmonik 3, dalam persen.`, r`The output distortion: rms of harmonics 1 and 5 relative to harmonic 3, in percent.`], '%', (100 * Math.hypot(trip(1), trip(5))) / trip(3), [r`Harmonik saling ortogonal, jadi rms-nya dijumlah kuadrat: $\frac{\sqrt{V_1^2 + V_5^2}}{V_3}$.`, r`Harmonics are orthogonal, so their rms values add in squares: $\frac{\sqrt{V_1^2 + V_5^2}}{V_3}$.`])),
+
+  exam('sintesis-lc', 'laplace', 40, ['Merancang rangkaian dari impedansinya', 'Synthesis from an impedance'],
+    [r`Diminta rangkaian LC dengan $Z(s) = \dfrac{(s^2 + 1)(s^2 + 9)}{s(s^2 + 4)}$ (ternormalisasi, 1 Ω dan 1 rad/s). Bentuk Foster: $L$ seri, $C$ seri, dan satu tangki LC paralel. Bentuk Cauer: tangga seperti di gambar.`, r`Design an LC network with $Z(s) = \dfrac{(s^2 + 1)(s^2 + 9)}{s(s^2 + 4)}$ (normalised, 1 Ω and 1 rad/s). Foster form: a series $L$, a series $C$ and one parallel LC tank. Cauer form: the ladder in the drawing.`],
+    { els: [{ k: 'term', at: [0, 0] }, { k: 'term', at: [0, 2.2] }, el('L', [0, 0], [2.6, 0], 'L_1'), el('C', [2.6, 0], [2.6, 2.2], 'C_2'), el('L', [2.6, 0], [5.4, 0], 'L_3'), el('C', [5.4, 0], [5.4, 2.2], 'C_4'), ...w([0, 2.2], [5.4, 2.2]), ...dots([2.6, 0], [2.6, 2.2])],
+      netlist: 'I1 0 in 1\nL1 in a 1\nC2 a 0 0.1666667\nL3 a b 2.4\nC4 b 0 0.2777778', omega: 0.5 },
+    [r`Foster = pecahan parsial $Z(s)$. Cauer = pembagian berulang: ambil kutub di $s \to \infty$, balik sisanya, ulangi.`, r`Foster = partial fractions of $Z(s)$. Cauer = continued fraction: remove the pole at $s \to \infty$, invert the remainder, repeat.`],
+    part([r`Foster: induktor di tangki paralel.`, r`Foster: the inductor in the parallel tank.`], 'H', 0.9375,
+      [r`$Z = s + \frac{9/4}{s} + \frac{Bs}{s^2 + 4}$ dengan $B = \left.\frac{(s^2+1)(s^2+9)}{s^2}\right|_{s^2=-4} = \frac{(-3)(5)}{-4} = 3{,}75$. Tangki LC: $\frac{s/C}{s^2 + 1/(LC)}$, jadi $C = \frac{1}{B}$ dan $L = \frac{B}{4}$.`, r`$Z = s + \frac{9/4}{s} + \frac{Bs}{s^2 + 4}$ with $B = \left.\frac{(s^2+1)(s^2+9)}{s^2}\right|_{s^2=-4} = \frac{(-3)(5)}{-4} = 3.75$. An LC tank is $\frac{s/C}{s^2 + 1/(LC)}$, so $C = \frac{1}{B}$ and $L = \frac{B}{4}$.`]),
+    part([r`Cauer: $C_2$.`, r`Cauer: $C_2$.`], 'F', 1 / 6, [r`$L_1 = 1$, sisanya $\frac{6s^2 + 9}{s^3 + 4s}$. Balik: $\frac{s^3 + 4s}{6s^2 + 9} = \frac{s}{6} + \frac{2{,}5s}{6s^2 + 9}$.`, r`$L_1 = 1$, leaving $\frac{6s^2 + 9}{s^3 + 4s}$. Invert: $\frac{s^3 + 4s}{6s^2 + 9} = \frac{s}{6} + \frac{2.5s}{6s^2 + 9}$.`]),
+    part([r`Cauer: $C_4$.`, r`Cauer: $C_4$.`], 'F', 1 / 3.6, [r`Balik lagi: $\frac{6s^2 + 9}{2{,}5s} = 2{,}4s + \frac{3{,}6}{s}$. Jadi $L_3 = 2{,}4$ dan $C_4 = \frac{1}{3{,}6}$.`, r`Invert again: $\frac{6s^2 + 9}{2.5s} = 2.4s + \frac{3.6}{s}$. So $L_3 = 2.4$ and $C_4 = \frac{1}{3.6}$.`]),
+    part([r`$L_3$ setelah diskalakan ke 600 Ω dan $10^5$ rad/s.`, r`$L_3$ after scaling to 600 Ω and $10^5$ rad/s.`], 'H', (2.4 * 600) / 1e5, [r`$L' = L\,\frac{R_0}{\omega_0} = 2{,}4 \cdot \frac{600}{10^5}$. Kapasitor diskalakan dengan $\frac{1}{R_0\omega_0}$.`, r`$L' = L\,\frac{R_0}{\omega_0} = 2.4 \cdot \frac{600}{10^5}$. Capacitors scale with $\frac{1}{R_0\omega_0}$.`])),
+];

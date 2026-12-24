@@ -52,8 +52,16 @@ export default {
     lessons: 'Lessons', practice: 'Practice', practiceText: 'Fresh numbers every time, with worked steps.', lab: 'Lab', labText: 'Write a circuit, get the voltage and current of every element.',
   },
   practice: {
+    harder: 'These are warm-ups. The hard ones are in',
     title: 'Practice *problems*', lead: 'Work it out on paper first. Answers may use prefixes such as 2.2k or 4.7m, with 2% tolerance.', topic: 'Topic', random: 'Random', yourAnswer: 'Your answer', check: 'Check', steps: 'Show the steps', newProblem: 'New problem', answer: 'Answer', theory: 'Read the lesson',
     right: 'Correct.', wrong: 'Not quite. Check your equation, or look at the steps.', prefix: 'The digits match but the unit prefix is off. Check k, m or µ.', sign: 'Right size, wrong sign. Check the reference direction.', unreadable: "Can't read that. Write just a number, such as 4.7m or 2200.",
+  },
+  exam: {
+    link: 'Exam problems', linkText: '{n} hard university-level problems in several parts, with full solutions.', title: 'Exam *problems*',
+    lead: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own.', minutes: '± {n} min', parts: '{done} of {n} parts',
+    hint: 'Hint', solution: 'Solution', all: 'All exam problems', theory: 'Read the lesson',
+    unitHint: 'Unit prefixes are fine, such as 4.7m or 2.2k. The tolerance is 2 to 3 percent.',
+    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise' },
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',

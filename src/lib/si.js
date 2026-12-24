@@ -2,7 +2,7 @@
 // m = milli and M = mega (case matters); "meg" also works, as in SPICE.
 
 const PREFIX = { f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6, μ: 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, meg: 1e6, G: 1e9 };
-const RE = /^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)\s*(meg|[fpnuµμmkKMG])?\s*(?:ohms?|Ohms?|Ω|Ω|Hz|VA|var|V|A|F|H|W|S|s)?$/;
+const RE = /^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)\s*(meg|[fpnuµμmkKMG])?\s*(?:ohms?|Ohms?|Ω|Ω|Hz|VA|var|V[·.]?s|A\/s|V|A|F|H|W|S|J|s|dB|°|%|λ)?$/;
 
 /** Parse a number with an optional prefix and unit. Returns NaN when it can't be read. */
 export function parseSI(text) {
@@ -26,6 +26,10 @@ export function formatSI(x, unit = '', digits = 3) {
   }
   return `${String(n).replace('-', '−')} ${prefix}${unit}`.trim();
 }
+
+/** Units that never take a prefix (degrees, dB, plain ratios) are shown as ordinary numbers. */
+export const showAnswer = (x, unit) => (['', '°', '%', 'dB', 'λ', 'A/s'].includes(unit)
+  ? `${String(Number(x.toPrecision(4))).replace('-', '−')} ${unit}`.trim() : formatSI(x, unit, 4));
 
 /** "right" | "prefix" (right digits, wrong power of ten) | "sign" | "wrong" | "unreadable" */
 export function checkAnswer(text, expected, tol = 0.02) {

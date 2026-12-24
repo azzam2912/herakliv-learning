@@ -46,11 +46,13 @@ export function useStored(key, fallback) {
 const EMPTY = {};
 export const useCards = () => useStored('hl_srs', EMPTY);
 export const useDone = () => useStored('hl_done', EMPTY);
+/** Solved exam parts: { [exam id]: [part index, ...] }. */
+export const useExams = () => useStored('hl_exam', EMPTY);
 /** Last opened lesson id per track, for the "continue" button. */
 export const useLast = () => useStored('hl_last', EMPTY);
 
 export const exportProgress = () => JSON.stringify(
-  { app: 'herakliv-learning', version: 1, srs: read('hl_srs', EMPTY), done: read('hl_done', EMPTY) }, null, 2);
+  { app: 'herakliv-learning', version: 1, srs: read('hl_srs', EMPTY), done: read('hl_done', EMPTY), exam: read('hl_exam', EMPTY) }, null, 2);
 
 /** Replaces the saved progress with a backup file. Throws when the file isn't one of ours. */
 export function importProgress(text) {
@@ -58,4 +60,5 @@ export function importProgress(text) {
   if (data?.app !== 'herakliv-learning') throw new Error('not a backup');
   write('hl_srs', cleanCards(data.srs));
   write('hl_done', Object.fromEntries(Object.entries(data.done || {}).filter(([, v]) => v === true)));
+  write('hl_exam', Object.fromEntries(Object.entries(data.exam || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter(Number.isInteger)])));
 }

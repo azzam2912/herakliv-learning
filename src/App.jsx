@@ -17,6 +17,7 @@ import Phrases from './pages/Phrases.jsx';
 import Words from './pages/Words.jsx';
 import Circuits from './pages/Circuits.jsx';
 import Practice from './pages/Practice.jsx';
+import Exams, { ExamPage } from './pages/Exams.jsx';
 import Lab from './pages/Lab.jsx';
 import Review from './pages/Review.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -52,6 +53,8 @@ export default function App() {
           <Route element={<TrackLayout track="/circuits" lessons={CIRCUIT_LESSONS} />}>
             <Route path="/circuits" element={<Circuits />} />
             <Route path="/circuits/lessons/:id" element={<LessonPage track="/circuits" lessons={CIRCUIT_LESSONS} />} />
+            <Route path="/circuits/exam" element={<Exams />} />
+            <Route path="/circuits/exam/:id" element={<ExamPage />} />
             <Route path="/circuits/practice" element={<Practice />} />
             <Route path="/circuits/lab" element={<Lab />} />
           </Route>

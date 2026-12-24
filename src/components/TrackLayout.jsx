@@ -9,7 +9,7 @@ import { CheckIcon, CrossIcon, MenuIcon } from './icons.jsx';
 
 const TOOLS = {
   '/nihongo': [['grammar', 'grammar.link'], ['jlpt', 'jlpt.link'], ['kana', 'nihongo.kana'], ['phrases', 'nihongo.phrases'], ['conjugation', 'conj.link'], ['words', 'nihongo.words']],
-  '/circuits': [['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
+  '/circuits': [['exam', 'exam.link'], ['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
 };
 
 function LessonNav({ track, lessons, onPick }) {
@@ -29,7 +29,7 @@ function LessonNav({ track, lessons, onPick }) {
   }, [pathname]);
 
   const item = (to, label, isDone) => {
-    const on = pathname === to;
+    const on = pathname === to || (to !== track && pathname.startsWith(`${to}/`));
     return (
       <li key={to}>
         <Link to={to} onClick={onPick} aria-current={on ? 'page' : undefined}
@@ -74,7 +74,7 @@ export default function TrackLayout({ track, lessons }) {
     drawer.current.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
   };
   const open = lessons.find((l) => pathname === `${track}/lessons/${l.id}`);
-  const tool = TOOLS[track].find(([path]) => pathname === `${track}/${path}`);
+  const tool = TOOLS[track].find(([path]) => `${pathname}/`.startsWith(`${track}/${path}/`));
   const here = open ? tx(open.title) : t(tool ? tool[1] : 'common.overview');
 
   return (
