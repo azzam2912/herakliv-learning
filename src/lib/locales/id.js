@@ -1,12 +1,12 @@
 export default {
   nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
-    lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Lanjut', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
-    tools: 'Alat latihan', contents: 'Isi', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
+    lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
+    tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
     furigana: 'Furigana', romaji: 'Romaji', example: 'Contoh', note: 'Catatan', quiz: 'Cek pemahaman', right: 'Benar', wrong: 'Belum tepat', openLab: 'Buka di lab', progress: '{done} dari {total} materi', search: 'Cari', skip: 'Langsung ke isi',
   },
   levels: {
-    basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', all: 'Semua', pick: 'Mulai dari level mana?', yours: 'Level kamu', cta: 'Pilih level',
+    basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', all: 'Semua', label: 'Tingkat kesulitan',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
       deep: 'Dari mana rumusnya datang. Penurunan dari Maxwell, pembuktian teorema, rangkaian orde dua, daya kompleks, kopling magnet. Butuh kalkulus.',
@@ -21,14 +21,14 @@ export default {
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
     eyebrow: 'Nihongo · Analisis rangkaian', title: 'Belajar sampai *akarnya.*',
-    lead: 'Dua jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, dan bahasa Jepang dari kana sampai membaca buku teknik. Pilih levelmu sendiri.',
+    lead: 'Dua jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, dan bahasa Jepang dari kana sampai membaca buku teknik. Semua materinya terbuka, dari dasar sampai lanjut.',
     startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari N5 sampai N2.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
-    continue: 'Lanjut: {title}', allDone: 'Semua materi selesai', dueTitle: 'Review hari ini', due: '{n} kartu menunggu', dueNone: 'Belum ada kartu yang jatuh tempo.', reviewCta: 'Buka review', privacy: 'Progres disimpan di browser ini saja.',
+    continue: 'Lanjut: {title}', seeAll: 'Lihat semua materi', dueTitle: 'Review hari ini', due: '{n} kartu menunggu', dueNone: 'Belum ada kartu yang jatuh tempo.', reviewCta: 'Buka review', privacy: 'Progres disimpan di browser ini saja.',
   },
   nihongo: {
-    eyebrow: 'Jalur 1 · 日本語', title: 'Dari kana sampai *ngobrol.*', lead: 'Tata bahasa sebagai sistem, bukan daftar hafalan. Pilih level yang pas, dan ganti kapan saja.',
+    eyebrow: 'Jalur 1 · 日本語', title: 'Dari kana sampai *ngobrol.*', lead: 'Tata bahasa sebagai sistem, bukan daftar hafalan. Semua materi terbuka, jadi mulai dari mana saja.',
     kana: 'Kana', kanaText: 'Tabel hiragana dan katakana, plus latihan baca.', phrases: 'Frasa jalan-jalan', phrasesText: 'Kereta, makan, belanja, hotel, dan darurat.', words: 'Kata dan kanji', wordsText: 'Kosakata per tema dan kanji yang sering muncul di jalan.', lessons: 'Tata bahasa', lessonsText: 'Urut dari pola paling dasar.',
   },
   kana: {

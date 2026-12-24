@@ -44,7 +44,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline-soft bg-[rgba(250,247,242,0.92)] backdrop-blur-md">
-      <div className="max-w-[1100px] mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4">
+      <div className={`${/^\/(nihongo|circuits)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
         <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity">
           <Logo size={30} />
           <span className="flex flex-col leading-none">

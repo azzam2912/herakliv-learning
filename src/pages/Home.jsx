@@ -1,6 +1,5 @@
 import { useT } from '../lib/i18n.jsx';
-import { useCards, useDone } from '../lib/storage.js';
-import { inLevel, useLevel } from '../lib/levels.js';
+import { useCards, useDone, useLast } from '../lib/storage.js';
 import { dayNumber } from '../lib/srs.js';
 import { DECKS } from '../lib/decks.js';
 import { NIHONGO_LESSONS } from '../data/nihongo/lessons.js';
@@ -10,27 +9,27 @@ import { Button } from '../components/Button.jsx';
 import { Accent, Card } from '../components/ui.jsx';
 import Schematic from '../components/Schematic.jsx';
 
-function Track({ track, lessons: all, title, text, art }) {
+function Track({ track, lessons, title, text, art }) {
   const { t, tx } = useT();
   const [done] = useDone();
-  const [level] = useLevel(track);
-  const lessons = level ? inLevel(all, level) : all;
+  const [last] = useLast();
   const count = lessons.filter((l) => done[`${track}/${l.id}`]).length;
-  const next = lessons.find((l) => !done[`${track}/${l.id}`]);
+  // Carry on from the last opened lesson. Before that, offer the full list and assume no level.
+  const from = lessons.findIndex((l) => l.id === last[track]);
+  const next = from < 0 ? null : lessons.slice(from).find((l) => !done[`${track}/${l.id}`]);
   return (
     <Card className="overflow-hidden flex flex-col">
       <div className="h-44 bg-hv-grid border-b border-hairline-soft flex items-center justify-center overflow-hidden px-6">{art}</div>
       <div className="p-6 flex-1 flex flex-col">
         <h2 className="font-serif text-[26px] font-medium tracking-tightish text-ink">{title}</h2>
         <p className="mt-1.5 text-[15px] leading-[1.6] text-ink-soft">{text}</p>
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-widish text-ink-mute">{level && `${t(`levels.${level}`)} · `}{t('common.progress', { done: count, total: lessons.length })}</p>
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-widish text-ink-mute">{t('common.progress', { done: count, total: lessons.length })}</p>
         <div className="mt-2 h-1.5 bg-surface-alt rounded-full overflow-hidden" aria-hidden="true">
           <div className={`h-full rounded-full ${track === '/nihongo' ? 'bg-crimson' : 'bg-navy'}`} style={{ width: `${(100 * count) / lessons.length}%` }} />
         </div>
         <div className="mt-5 pt-1 flex flex-wrap gap-3">
-          {!level ? <Button to={track} variant={track === '/nihongo' ? 'primary' : 'navy'}>{t('levels.cta')}</Button> : next
-            ? <Button to={`${track}/lessons/${next.id}`} variant={track === '/nihongo' ? 'primary' : 'navy'} className="text-left">{t('home.continue', { title: tx(next.title) })}</Button>
-            : <Button to={track} variant="soft">{t('home.allDone')}</Button>}
+          {next && <Button to={`${track}/lessons/${next.id}`} variant={track === '/nihongo' ? 'primary' : 'navy'} className="text-left">{t('home.continue', { title: tx(next.title) })}</Button>}
+          <Button to={track} variant={next ? 'soft' : track === '/nihongo' ? 'primary' : 'navy'}>{t('home.seeAll')}</Button>
         </div>
       </div>
     </Card>

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useT } from './lib/i18n.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import TrackLayout from './components/TrackLayout.jsx';
 import LessonPage from './components/Lesson.jsx';
 import { NIHONGO_LESSONS } from './data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from './data/circuits/lessons.js';
@@ -36,16 +37,20 @@ export default function App() {
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/nihongo" element={<Nihongo />} />
-          <Route path="/nihongo/kana" element={<Kana />} />
-          <Route path="/nihongo/conjugation" element={<Conjugation />} />
-          <Route path="/nihongo/phrases" element={<Phrases />} />
-          <Route path="/nihongo/words" element={<Words />} />
-          <Route path="/nihongo/lessons/:id" element={<LessonPage track="/nihongo" lessons={NIHONGO_LESSONS} trackLabel={t('nav.nihongo')} />} />
-          <Route path="/circuits" element={<Circuits />} />
-          <Route path="/circuits/lessons/:id" element={<LessonPage track="/circuits" lessons={CIRCUIT_LESSONS} trackLabel={t('nav.circuits')} />} />
-          <Route path="/circuits/practice" element={<Practice />} />
-          <Route path="/circuits/lab" element={<Lab />} />
+          <Route element={<TrackLayout track="/nihongo" lessons={NIHONGO_LESSONS} />}>
+            <Route path="/nihongo" element={<Nihongo />} />
+            <Route path="/nihongo/kana" element={<Kana />} />
+            <Route path="/nihongo/conjugation" element={<Conjugation />} />
+            <Route path="/nihongo/phrases" element={<Phrases />} />
+            <Route path="/nihongo/words" element={<Words />} />
+            <Route path="/nihongo/lessons/:id" element={<LessonPage track="/nihongo" lessons={NIHONGO_LESSONS} />} />
+          </Route>
+          <Route element={<TrackLayout track="/circuits" lessons={CIRCUIT_LESSONS} />}>
+            <Route path="/circuits" element={<Circuits />} />
+            <Route path="/circuits/lessons/:id" element={<LessonPage track="/circuits" lessons={CIRCUIT_LESSONS} />} />
+            <Route path="/circuits/practice" element={<Practice />} />
+            <Route path="/circuits/lab" element={<Lab />} />
+          </Route>
           <Route path="/review" element={<Review />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -175,3 +175,7 @@ test('both locales have the same keys and placeholders', () => {
   const flat = (o) => Object.fromEntries([...texts(o)].map(([k, v]) => [k, (v.match(/\{\w+\}/g) || []).sort().join()]));
   assert.deepEqual(flat(id), flat(en));
 });
+
+test('every lesson has sections for the "on this page" list', () => {
+  for (const l of [...NIHONGO_LESSONS, ...CIRCUIT_LESSONS]) assert.ok(l.blocks.filter((b) => b.type === 'h').length >= 2, l.id);
+});

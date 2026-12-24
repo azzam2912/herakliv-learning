@@ -9,6 +9,7 @@ const BASIC = [
     title: { id: 'Kalimat pertama: A は B です', en: 'First sentences: A は B です' },
     summary: { id: 'Bilang siapa kamu, bertanya, dan menyangkal.', en: 'Say who you are, ask, and deny.' },
     blocks: [
+      h('Pola A は B です', 'The A は B です pattern'),
       p('Pola paling dasar bahasa Jepang: **A は B です**, artinya "A itu B". は di sini partikel penanda topik. Ditulis *ha*, tapi dibaca **wa**.',
         'The most basic pattern in Japanese: **A は B です**, "A is B". Here は is a particle that marks the topic. It is written *ha* but read **wa**.'),
       ex(['{私|わたし}は{学生|がくせい}です', 'watashi wa gakusei desu', 'Saya mahasiswa', 'I am a student'],
@@ -43,6 +44,7 @@ const BASIC = [
     title: { id: 'Ini, itu, di sana', en: 'This, that, over there' },
     summary: { id: 'これ・それ・あれ dan nanya harga.', en: 'これ・それ・あれ and asking prices.' },
     blocks: [
+      h('Tiga jarak: こ・そ・あ', 'Three distances: こ・そ・あ'),
       p('Jepang bedakan jarak jadi tiga: **こ** dekat pembicara, **そ** dekat lawan bicara, **あ** jauh dari keduanya. **ど** untuk bertanya.',
         'Japanese splits distance in three: **こ** near the speaker, **そ** near the listener, **あ** far from both. **ど** asks the question.'),
       table([['', ''], ['Benda', 'Thing'], ['+ kata benda', '+ noun'], ['Tempat', 'Place']],
@@ -74,12 +76,14 @@ const BASIC = [
     title: { id: 'Angka, harga, dan jam', en: 'Numbers, prices and time' },
     summary: { id: 'Hitung sampai puluhan ribu yen dan baca jam.', en: 'Count to tens of thousands of yen and tell the time.' },
     blocks: [
+      h('Satu sampai sepuluh', 'One to ten'),
       table([['Angka', 'Number'], ['Baca', 'Reading'], ['Angka', 'Number'], ['Baca', 'Reading']],
         ['1', 'いち ichi', '6', 'ろく roku'],
         ['2', 'に ni', '7', 'なな nana'],
         ['3', 'さん san', '8', 'はち hachi'],
         ['4', 'よん yon', '9', 'きゅう kyuu'],
         ['5', 'ご go', '10', 'じゅう juu']),
+      h('Ratusan dan ribuan', 'Hundreds and thousands'),
       p('Sisanya tinggal digabung: 25 = 2·10 + 5 = に・じゅう・ご. Seratus **{百|ひゃく}**, seribu **{千|せん}**.',
         'The rest is composition: 25 = 2·10 + 5 = に・じゅう・ご. Hundred is **{百|ひゃく}**, thousand is **{千|せん}**.'),
       note('Jepang mengelompokkan per 4 nol, bukan 3. Sepuluh ribu punya kata sendiri: **{一万|いちまん}**. Jadi 25.000 = 2 {万|まん} 5 {千|せん}.',
@@ -112,6 +116,7 @@ const BASIC = [
     title: { id: 'Ada: います dan あります', en: 'There is: います and あります' },
     summary: { id: 'Bilang ada apa, di mana.', en: 'Say what exists and where.' },
     blocks: [
+      h('います atau あります?', 'います or あります?'),
       p('Dua kata untuk "ada". **います** untuk yang hidup dan bergerak (orang, hewan). **あります** untuk benda mati, tumbuhan, dan acara. Yang ada ditandai **が**, tempatnya ditandai **に**.',
         'Two words for "there is". **います** is for living things that move (people, animals). **あります** is for objects, plants and events. The thing takes **が**, the place takes **に**.'),
       ex(['コンビニがあります', 'konbini ga arimasu', 'Ada minimarket', 'There is a convenience store'],
@@ -125,6 +130,7 @@ const BASIC = [
         ['{中|なか}', ['dalam', 'inside'], '{外|そと}', ['luar', 'outside']],
         ['{右|みぎ}', ['kanan', 'right'], '{左|ひだり}', ['kiri', 'left']],
         ['{隣|となり}', ['sebelah', 'next to'], '{近|ちか}く', ['dekat', 'near']]),
+      h('Bilang nggak ada', 'Saying there is none'),
       p('Bentuk negatifnya: いません dan ありません.', 'The negatives are いません and ありません.'),
       ex(['{時間|じかん}がありません', 'jikan ga arimasen', 'Nggak ada waktu', 'There is no time']),
     ],
@@ -143,6 +149,7 @@ const BASIC = [
     title: { id: 'Kata kerja bentuk ます', en: 'Verbs in the ます form' },
     summary: { id: 'Empat bentuk sopan dan partikel を・に・で.', en: 'Four polite forms and the particles を・に・で.' },
     blocks: [
+      h('Empat akhiran', 'Four endings'),
       p('Kata kerja selalu di akhir kalimat. Bentuk sopannya cuma punya empat akhiran, dan nggak berubah menurut orangnya.',
         'The verb always comes last. The polite form has just four endings, and they never change with the person.'),
       table([['', ''], ['Positif', 'Positive'], ['Negatif', 'Negative']],
@@ -177,6 +184,7 @@ const BASIC = [
     title: { id: 'Kata sifat い dan な', en: 'い and な adjectives' },
     summary: { id: 'Dua jenis, dua cara berubah.', en: 'Two kinds, two ways of changing.' },
     blocks: [
+      h('Dua jenis kata sifat', 'Two kinds of adjective'),
       p('Kata sifat **い** berubah sendiri. Kata sifat **な** berperilaku seperti kata benda: yang berubah です-nya, dan butuh な di depan kata benda.',
         '**い** adjectives change by themselves. **な** adjectives behave like nouns: です does the changing, and they need な before a noun.'),
       table([['', ''], '{高|たか}い', '{静|しず}か(な)'],

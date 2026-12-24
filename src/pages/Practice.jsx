@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { checkAnswer, formatSI } from '../lib/si.js';
-import { LEVELS, useLevel } from '../lib/levels.js';
+import { LEVELS } from '../lib/levels.js';
 import { labLink } from '../lib/labLink.js';
 import { PROBLEMS } from '../data/circuits/problems.js';
 import { Button } from '../components/Button.jsx';
@@ -18,8 +18,7 @@ const deal = (topic, level) => {
 
 export default function Practice() {
   const { t, tx } = useT();
-  const [mine] = useLevel('/circuits');
-  const [level, setLevel] = useState(mine || 'all');
+  const [level, setLevel] = useState('all');
   const [topic, setTopic] = useState('random');
   const [problem, setProblem] = useState(() => deal('random', level));
   const [typed, setTyped] = useState('');
@@ -40,14 +39,14 @@ export default function Practice() {
     <Page>
       <PageHeader back={{ to: '/circuits', label: t('nav.circuits') }} title={t('practice.title')} lead={t('practice.lead')} />
       <div className="mb-4">
-        <Segmented value={level} onChange={(v) => renew('random', v)} options={[['all', t('levels.all')], ...LEVELS.map((v) => [v, t(`levels.${v}`)])]} label={t('levels.pick')} />
+        <Segmented value={level} onChange={(v) => renew('random', v)} options={[['all', t('levels.all')], ...LEVELS.map((v) => [v, t(`levels.${v}`)])]} label={t('levels.label')} />
       </div>
       <div role="group" aria-label={t('practice.topic')} className="flex flex-wrap gap-2 mb-8">
         <Chip on={topic === 'random'} onClick={() => renew('random')}>{t('practice.random')}</Chip>
         {inside(level).map((p) => <Chip key={p.id} on={topic === p.id} onClick={() => renew(p.id)}>{tx(p.title)}</Chip>)}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
         <Card className="p-6">
           <p className="font-mono text-[11px] uppercase tracking-widish text-ink-mute">{tx(problem.title)}</p>
           <p className="mt-2 mb-6 text-[18px] leading-[1.6] text-ink"><RichText text={tx(problem.ask)} /></p>

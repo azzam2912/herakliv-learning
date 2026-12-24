@@ -106,7 +106,7 @@ function Solver({ mode }) {
         <span className="text-[13px] text-ink-mute mr-1">{t('lab.presets')}</span>
         {LAB_PRESETS.map(([name, label]) => <Chip key={name} on={text === DRAWINGS[name].netlist} onClick={() => load(name)}>{tx(label)}</Chip>)}
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start">
         <div className="space-y-4">
           <Card className="p-5">
             <label htmlFor="netlist" className="block text-[14px] text-ink-soft mb-1.5">{t('lab.netlist')}</label>

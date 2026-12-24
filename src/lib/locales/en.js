@@ -2,11 +2,11 @@ export default {
   nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
-    tools: 'Practice tools', contents: 'Contents', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
+    tools: 'Practice tools', onPage: 'On this page', lessonList: 'All lessons', overview: 'Overview', prev: 'Previous', prevNext: 'Previous and next lesson', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
     furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
   },
   levels: {
-    basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', all: 'All', pick: 'Which level do you want?', yours: 'Your level', cta: 'Pick a level',
+    basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', all: 'All', label: 'Difficulty',
     circuits: {
       basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
       deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
@@ -21,14 +21,14 @@ export default {
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
     eyebrow: 'Nihongo · Circuit analysis', title: 'Learn it down to *the root.*',
-    lead: "Two tracks in one place: circuit analysis from Ohm's law to transmission lines, and Japanese from kana to reading engineering textbooks. You choose the level.",
+    lead: "Two tracks in one place: circuit analysis from Ohm's law to transmission lines, and Japanese from kana to reading engineering textbooks. Every lesson is open, from basic to advanced.",
     startNihongo: 'Start nihongo', startCircuits: 'Start circuits',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, first kanji, and grammar from N5 to N2.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
-    continue: 'Continue: {title}', allDone: 'All lessons done', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
+    continue: 'Continue: {title}', seeAll: 'See all lessons', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
   nihongo: {
-    eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Grammar as a system rather than a list to memorise. Pick the level that fits, and switch whenever you like.",
+    eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Grammar as a system rather than a list to memorise. Every lesson is open, so start anywhere.",
     kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: 'Vocabulary by theme and the kanji you will see on signs.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
   },
   kana: {

@@ -1,8 +1,8 @@
 // Lesson page body shared by both tracks: blocks, then the quiz, then done / next.
-import { useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
-import { useDone } from '../lib/storage.js';
+import { useDone, useLast } from '../lib/storage.js';
 import { inLevel } from '../lib/levels.js';
 import { plain } from '../lib/ruby.js';
 import { DRAWINGS } from '../data/circuits/drawings.js';
@@ -13,6 +13,7 @@ import { CheckIcon } from './icons.jsx';
 import RichText, { Jp, Tex, useFurigana } from './RichText.jsx';
 import Schematic from './Schematic.jsx';
 import SimPlot from './SimPlot.jsx';
+import { ANCHOR, TocColumn, TocFold } from './Toc.jsx';
 
 const labTab = (b) => (b.mode === 'time' ? { tab: 'time', t: String(b.tEnd), n: b.nodes.join(' ') } : { tab: 'bode', w1: String(b.w1), w2: String(b.w2), n: b.nodes.join(' ') });
 
@@ -30,11 +31,11 @@ function Fold({ block }) {
   );
 }
 
-function Block({ block }) {
+function Block({ block, id }) {
   const { t, tx } = useT();
   switch (block.type) {
     case 'h':
-      return <h2 className="font-serif text-[23px] font-medium tracking-tightish text-ink pt-6 scroll-mt-20"><RichText text={tx(block.text)} /></h2>;
+      return <h2 id={id} className={`font-serif text-[23px] font-medium tracking-tightish text-ink pt-6 first:pt-0 ${ANCHOR}`}><RichText text={tx(block.text)} /></h2>;
     case 'p':
       return <p><RichText text={tx(block.text)} /></p>;
     case 'note':
@@ -138,52 +139,39 @@ function Question({ item, n }) {
   );
 }
 
-/** Jump list for long lessons. Buttons, because the URL hash belongs to the router. */
-function Contents({ blocks }) {
-  const { t, tx } = useT();
-  const heads = blocks.filter((b) => b.type === 'h');
-  if (heads.length < 4) return null;
-  const go = (n) => {
-    const el = document.querySelectorAll('article > h2')[n];
-    el.tabIndex = -1; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' });
-  };
-  return (
-    <nav aria-label={t('common.contents')} className="mb-8 border-y border-hairline py-3">
-      <p className="font-mono text-[11px] uppercase tracking-widish text-ink-mute">{t('common.contents')}</p>
-      <ol className="sm:columns-2 gap-x-8 mt-1">
-        {heads.map((b, n) => (
-          <li key={b.text.en} className="break-inside-avoid"><button type="button" onClick={() => go(n)} className="text-left min-h-[44px] sm:min-h-[34px] py-1 text-[15px] text-navy hover:text-crimson hover:underline underline-offset-2"><RichText text={tx(b.text)} /></button></li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
 /** `track` is the URL prefix ("/nihongo" or "/circuits") and also the key prefix for "done". */
-export default function LessonPage({ track, lessons, trackLabel }) {
+export default function LessonPage({ track, lessons }) {
   const { t, tx } = useT();
   const { id } = useParams();
   const [done, setDone] = useDone();
   const [furigana, setFurigana] = useFurigana();
+  const [, setLast] = useLast();
   const i = lessons.findIndex((l) => l.id === id);
+  useEffect(() => { if (i >= 0) setLast((all) => ({ ...all, [track]: id })); }, [i, id, track, setLast]);
   if (i < 0) return <Navigate to={track} replace />;
   const lesson = lessons[i];
+  const prev = lessons[i - 1];
   const next = lessons[i + 1];
   const key = `${track}/${id}`;
+  const sections = [
+    ...lesson.blocks.flatMap((b, j) => (b.type === 'h' ? [{ id: `s${j}`, text: tx(b.text) }] : [])),
+    { id: 'quiz', text: t('common.quiz') },
+  ];
 
   return (
-    <Page narrow key={key}>
-      <PageHeader back={{ to: track, label: trackLabel }} eyebrow={`${t(`levels.${lesson.level}`)} · ${t('common.lesson', { n: inLevel(lessons, lesson.level).indexOf(lesson) + 1 })}`} title={tx(lesson.title)} lead={<RichText text={tx(lesson.summary)} />}>
+    <div key={key} className="xl:grid xl:grid-cols-[minmax(0,1fr)_232px]">
+    <Page narrow>
+      <PageHeader eyebrow={`${t(`levels.${lesson.level}`)} · ${t('common.lesson', { n: inLevel(lessons, lesson.level).indexOf(lesson) + 1 })}`} title={tx(lesson.title)} lead={<RichText text={tx(lesson.summary)} />}>
         {track === '/nihongo' && <Toggle checked={furigana} onChange={setFurigana}>{t('common.furigana')}</Toggle>}
       </PageHeader>
-      <Contents blocks={lesson.blocks} />
+      <TocFold items={sections} />
       <article className="space-y-4 text-[16px] leading-[1.75] text-ink-soft">
-        {lesson.blocks.map((b, j) => <Block key={j} block={b} />)}
+        {lesson.blocks.map((b, j) => <Block key={j} block={b} id={`s${j}`} />)}
         {lesson.lab && <Button to={`/circuits/lab?tab=${lesson.lab}`} variant="soft">{t('common.openLab')}</Button>}
       </article>
 
       <section className="mt-12">
-        <h2 className="font-serif text-[24px] font-medium tracking-tightish text-ink mb-4">{t('common.quiz')}</h2>
+        <h2 id="quiz" className={`font-serif text-[24px] font-medium tracking-tightish text-ink mb-4 ${ANCHOR}`}>{t('common.quiz')}</h2>
         <div className="space-y-4">{lesson.quiz.map((q, j) => <Question key={j} item={q} n={j + 1} />)}</div>
       </section>
 
@@ -192,9 +180,18 @@ export default function LessonPage({ track, lessons, trackLabel }) {
           {done[key] && <CheckIcon size={16} className="text-emerald" />}
           {t(done[key] ? 'common.undone' : 'common.markDone')}
         </Button>
-        {next && <Button to={`${track}/lessons/${next.id}`} variant="ghost">{t('common.next')}: {tx(next.title)}</Button>}
       </div>
+      <nav aria-label={t('common.prevNext')} className="mt-10 pt-6 border-t border-hairline grid gap-3 sm:grid-cols-2">
+        {[[prev, 'common.prev', ''], [next, 'common.next', 'sm:col-start-2 sm:text-right']].map(([l, label, place]) => l && (
+          <Link key={label} to={`${track}/lessons/${l.id}`} className={`px-4 py-3 rounded-md border border-hairline bg-surface hover:bg-surface-alt transition-colors ${place}`}>
+            <span className="block text-[13px] text-ink-mute">{t(label)}</span>
+            <span className="block mt-0.5 text-[15px] font-medium text-ink">{tx(l.title)}</span>
+          </Link>
+        ))}
+      </nav>
     </Page>
+    <TocColumn items={sections} navy={track === '/circuits'} />
+    </div>
   );
 }
 

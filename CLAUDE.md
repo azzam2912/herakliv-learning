@@ -27,7 +27,8 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 | Japanese content | `src/data/nihongo/` (`lessons.js` basic + full list, `deep.js`, `advanced.js`, `phrases.js`, `words.js`, `verbs.js`) |
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
-| Levels | `src/lib/levels.js` (`basic`, `deep`, `advanced`), chosen in `components/LevelPicker.jsx` |
+| Levels | `src/lib/levels.js` (`basic`, `deep`, `advanced`): sections that group lessons, never a filter |
+| Track pages, laid out like documentation | `src/components/TrackLayout.jsx` (left sidebar, drawer on phones), `TrackOverview.jsx` (track front page), `Toc.jsx` ("on this page", right) |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |
 | Circuit solver (MNA; DC, AC, diodes, dependent sources, coupling) | `src/lib/mna.js` |
@@ -44,7 +45,9 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - Romaji follows the kana spelling: ou, ei, oo; ん before a vowel is `n'`; particles は へ を are wa, e, o.
 - A drawing with a `netlist` gets an "open in the lab" link. Give it `expect` so the solver checks the
   worked example. A practice generator needs a `netlist` and `probe`, so its answer is checked too.
-- Every lesson and practice generator has a `level`. Never assume the reader's level: they choose it.
+- Every lesson and practice generator has a `level`. Every lesson of every level stays visible in the sidebar;
+  never hide lessons behind a level choice or assume the reader's level.
+- Every lesson needs at least two `h()` sections: they fill the "on this page" list.
 - `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
   needs a `check` against the closed-form value.
 - Lesson ids are saved progress too. Only use LaTeX inside `$...$`; most data files need doubled backslashes.

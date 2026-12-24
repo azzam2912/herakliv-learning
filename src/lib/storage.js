@@ -46,6 +46,8 @@ export function useStored(key, fallback) {
 const EMPTY = {};
 export const useCards = () => useStored('hl_srs', EMPTY);
 export const useDone = () => useStored('hl_done', EMPTY);
+/** Last opened lesson id per track, for the "continue" button. */
+export const useLast = () => useStored('hl_last', EMPTY);
 
 export const exportProgress = () => JSON.stringify(
   { app: 'herakliv-learning', version: 1, srs: read('hl_srs', EMPTY), done: read('hl_done', EMPTY) }, null, 2);
