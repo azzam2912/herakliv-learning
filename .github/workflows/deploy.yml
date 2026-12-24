@@ -1,19 +1,18 @@
 name: Test and deploy
 
-# dev  → https://<owner>.github.io/<repo>/staging/
 # main → https://<owner>.github.io/<repo>/
-# Both live on the gh-pages branch, which only this workflow writes to.
+# The build lives on the gh-pages branch, which only this workflow writes to.
 # Settings → Pages must be set to "Deploy from a branch", gh-pages, / (root).
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# One deploy at a time, so main and dev never race on gh-pages.
+# One deploy at a time, so two pushes never race on gh-pages.
 concurrency:
   group: gh-pages
 
@@ -31,7 +30,7 @@ jobs:
       - run: npm run build
 
       - name: Publish to gh-pages
-        if: github.ref_name == 'main' || github.ref_name == 'dev'
+        if: github.ref_name == 'main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -42,7 +41,7 @@ jobs:
             git -C ../pages checkout --orphan gh-pages
             git -C ../pages rm -rfq .
           fi
-          bash scripts/assemble-pages.sh dist ../pages "$GITHUB_REF_NAME"
+          bash scripts/assemble-pages.sh dist ../pages
           cd ../pages
           git add -A
           git diff --cached --quiet && exit 0

@@ -8,10 +8,8 @@ tokens, or details of the owner's other private projects.
 
 ## Branch, test and deploy
 
-- **Commit directly to `dev`.** Don't create feature branches; every push goes to `dev`.
-- Pushing `dev` deploys to `/staging/` on GitHub Pages. That is where changes get checked.
-- **`main` = production** (site root). Only the user merges `dev` → `main`. Never push to `main`
-  unless explicitly asked.
+- **Commit directly to `main`.** No `dev`, staging or feature branches: the site is for personal use.
+- Pushing `main` tests, builds and deploys to the live site on GitHub Pages.
 - `gh-pages` is written by `.github/workflows/deploy.yml` only. Don't edit it by hand.
 - Before pushing: `npm test && npm run build`.
 

@@ -29,10 +29,7 @@ npm test
 
 ## Deploy
 
-| Push to | Goes to |
-|---|---|
-| `dev` | `https://azzam2912.github.io/herakliv-learning/staging/` |
-| `main` | `https://azzam2912.github.io/herakliv-learning/` |
+Every push to `main` goes to `https://azzam2912.github.io/herakliv-learning/`.
 
 GitHub Actions tests, builds and publishes to the `gh-pages` branch. One-time setup after the first
 run: **Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`**.
