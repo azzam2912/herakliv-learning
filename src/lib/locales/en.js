@@ -2,18 +2,33 @@ export default {
   nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
+    tools: 'Practice tools', contents: 'Contents', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
     furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
   },
+  levels: {
+    basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', all: 'All', pick: 'Which level do you want?', yours: 'Your level', cta: 'Pick a level',
+    circuits: {
+      basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
+      deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
+      advanced: 'The s-domain, Bode, active filters, stability, transistors, two-ports, transmission lines, noise. Needs differential equations and linear algebra.',
+    },
+    nihongo: {
+      basic: 'First sentences, particles, polite forms. Around N5.',
+      deep: 'Conjugation as one machine, は versus が, aspect, transitivity, conditionals. Around N4 to N3.',
+      advanced: 'Causative-passive, modality, keigo, pitch accent and reading technical text. Around N3 to N2.',
+    },
+  },
+  plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
-    eyebrow: 'Nihongo · Circuit analysis', title: 'Learn it slowly, *make it stick.*',
-    lead: "Two tracks in one place: Japanese from kana to getting around, and circuit analysis from Ohm's law to phasors. Take your time.",
+    eyebrow: 'Nihongo · Circuit analysis', title: 'Learn it down to *the root.*',
+    lead: "Two tracks in one place: circuit analysis from Ohm's law to transmission lines, and Japanese from kana to reading engineering textbooks. You choose the level.",
     startNihongo: 'Start nihongo', startCircuits: 'Start circuits',
-    nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, first kanji and N5 grammar.',
-    circuitsTitle: 'Circuit analysis', circuitsText: 'Lessons, problems with fresh numbers, and a lab that solves your own circuits.',
+    nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, first kanji, and grammar from N5 to N2.',
+    circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     continue: 'Continue: {title}', allDone: 'All lessons done', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
   nihongo: {
-    eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Can't read kana yet? Start there. Leaving for Japan soon? Take the phrases first and let the grammar follow.",
+    eyebrow: 'Track 1 · 日本語', title: 'From kana to *conversation.*', lead: "Grammar as a system rather than a list to memorise. Pick the level that fits, and switch whenever you like.",
     kana: 'Kana', kanaText: 'Hiragana and katakana charts, plus a reading drill.', phrases: 'Travel phrases', phrasesText: 'Trains, food, shopping, hotels and emergencies.', words: 'Words and kanji', wordsText: 'Vocabulary by theme and the kanji you will see on signs.', lessons: 'Grammar', lessonsText: 'In order, starting from the most basic pattern.',
   },
   kana: {
@@ -22,8 +37,12 @@ export default {
   },
   phrases: { title: 'Travel *phrases*', lead: 'Click "Show" to fill the screen with a phrase, then hold your phone out to staff or whoever you are asking.', show: 'Show', all: 'All', placeholder: 'Search meaning, romaji or Japanese', none: 'Nothing matches. Try another word.', style: 'Romaji follows the kana spelling, so おう is written ou and おお is written oo.' },
   words: { title: 'Words and *kanji*', lead: 'Read them out loud. Once they feel familiar, memorise them with the review cards.', words: 'Vocabulary', kanji: 'Kanji', on: 'On', kun: 'Kun' },
+  conj: {
+    title: 'Conjugation *drill*', lead: 'Change the verb into the form asked for. Answer in hiragana or romaji. It starts with four basic forms; add more as you get faster.', link: 'Conjugation', linkText: '36 verbs, 12 forms, in random order.', forms: 'Forms', prompt: 'Hiragana or romaji', check: 'Check', next: 'Next',
+    masu: 'polite 〜ます', nai: 'negative 〜ない', te: 'て form', ta: 'past 〜た', tai: 'want to 〜たい', ba: 'conditional 〜ば', volitional: "let's 〜よう", potential: 'potential (can)', passive: 'passive', causative: 'causative', causativePassive: 'causative-passive', imperative: 'imperative',
+  },
   circuits: {
-    eyebrow: 'Track 2 · Electronics', title: 'Read the circuit, *then solve it.*', lead: 'Eleven short lessons with worked examples. Then try random problems, or change values in the lab and see what happens.',
+    eyebrow: 'Track 2 · Electronics', title: 'Read the circuit, *then solve it.*', lead: '28 lessons in three levels, with proofs and challenges. Nearly every example opens in the lab, where you can change it.',
     lessons: 'Lessons', practice: 'Practice', practiceText: 'Fresh numbers every time, with worked steps.', lab: 'Lab', labText: 'Write a circuit, get the voltage and current of every element.',
   },
   practice: {
@@ -32,9 +51,11 @@ export default {
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',
-    help: 'One element per line: name, nodes, value. Node 0 is ground.', helpRows: [['R1 a b 2.2k', 'resistor (C and L work the same)'], ['V1 a b 10', 'voltage source, + at a'], ['I1 a b 2m', 'current source, flowing from a to b'], ['O1 out plus minus', 'ideal op-amp'], ['E1 a b c d 5', 'v(a,b) = 5 × v(c,d)']],
+    help: 'One element per line: name, nodes, value. Node 0 is ground.', helpRows: [['R1 a b 2.2k', 'resistor (C and L work the same)'], ['V1 a b 10', 'voltage source, + at a'], ['I1 a b 2m', 'current source, flowing from a to b'], ['O1 out plus minus', 'ideal op-amp'], ['E1 a b c d 5', 'v(a,b) = 5 × v(c,d)'], ['G1 a b c d 5m', 'current a → b of 5 mS × v(c,d)'], ['F1 a b V1 100', 'current a → b of 100 × i(V1)'], ['H1 a b V1 50', 'v(a,b) = 50 Ω × i(V1)'], ['K1 L1 L2 0.9', 'coupling between two inductors'], ['D1 a k 1e-14', 'diode from a to k, saturation current optional']],
     prefixNote: 'm = milli, M = mega.', nodes: 'Node voltages', elements: 'Elements', element: 'Element', voltage: 'Voltage', current: 'Current', power: 'Power', signNote: 'Current is measured from the first node to the second. Positive power means absorbing.', acNote: 'AC values are amplitude∠phase. Power is the average, ½ Re(V I*).', noDrawing: 'You changed the layout, so the drawing is hidden. The numbers still work.',
-    err: { empty: 'The netlist is empty.', ground: 'There is no ground. Connect one node to 0.', singular: 'This circuit has no single answer. Usually a node is left floating, or two sources contradict each other.', kind: 'Line {line}: unknown element "{text}".', short: 'Line {line}: something is missing.', value: "Line {line}: can't read the value.", positive: 'Line {line}: the value must be above 0.', duplicate: 'Line {line}: that element name is already used.' },
+    bode: 'Frequency', duration: 'Duration (s)', from: 'ω from (rad/s)', to: 'ω to (rad/s)', plotNodes: 'Nodes',
+    omegaTime: '0 means a DC source switched on at t = 0.', timeNote: 'Starts from rest: every capacitor at 0 V, every inductor at 0 A. The switch closes at t = 0.', bodeNote: 'Gain is relative to the first voltage source. Move along the plot to read values.',
+    err: { control: 'Line {line}: {text} refers to an element that is not there. A dependent source needs the name of a voltage source, a coupling needs two inductors.', coupling: 'Line {line}: the coupling factor is at most 1.', nonlinear: 'A diode is nonlinear, so it has no phasor. Use ω = 0, or switch to Time.', node: 'That node is not in the netlist.', range: 'That range is not valid yet.', empty: 'The netlist is empty.', ground: 'There is no ground. Connect one node to 0.', singular: 'This circuit has no single answer. Usually a node is left floating, or two sources contradict each other.', kind: 'Line {line}: unknown element "{text}".', short: 'Line {line}: something is missing.', value: "Line {line}: can't read the value.", positive: 'Line {line}: the value must be above 0.', duplicate: 'Line {line}: that element name is already used.' },
     rcLead: 'An empty capacitor charges through a resistor. Move the values and watch the curve.', rcTitle: 'Capacitor voltage over time', source: 'Source', time: 'Time', percent: 'Percent of final', rcNote: 'The curve always has the same shape. R and C only stretch the time axis.',
   },
   review: {

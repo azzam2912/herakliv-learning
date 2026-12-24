@@ -26,11 +26,14 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 
 | What | Where |
 |---|---|
-| Japanese content | `src/data/nihongo/` (`lessons.js`, `phrases.js`, `words.js`), kana in `src/lib/kana.js` |
-| Circuit content | `src/data/circuits/` (`lessons.js`, `drawings.js`, `problems.js`) |
+| Japanese content | `src/data/nihongo/` (`lessons.js` basic + full list, `deep.js`, `advanced.js`, `phrases.js`, `words.js`, `verbs.js`) |
+| Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
+| Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
+| Levels | `src/lib/levels.js` (`basic`, `deep`, `advanced`), chosen in `components/LevelPicker.jsx` |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |
-| Circuit solver (MNA, DC and AC) | `src/lib/mna.js` |
+| Circuit solver (MNA; DC, AC, diodes, dependent sources, coupling) | `src/lib/mna.js` |
+| Transient and Bode simulation | `src/lib/sim.js`, plotted by `components/Plot.jsx` |
 | Spaced repetition (SM-2) | `src/lib/srs.js`, decks in `src/lib/decks.js` |
 | Saved progress | `src/lib/storage.js` (localStorage, `hl_` prefix) |
 | UI strings | `src/lib/locales/id.js`, `en.js` |
@@ -43,6 +46,10 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - Romaji follows the kana spelling: ou, ei, oo; ん before a vowel is `n'`; particles は へ を are wa, e, o.
 - A drawing with a `netlist` gets an "open in the lab" link. Give it `expect` so the solver checks the
   worked example. A practice generator needs a `netlist` and `probe`, so its answer is checked too.
+- Every lesson and practice generator has a `level`. Never assume the reader's level: they choose it.
+- `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
+  needs a `check` against the closed-form value.
+- Lesson ids are saved progress too. Only use LaTeX inside `$...$`; most data files need doubled backslashes.
 - **Card ids are saved progress.** They come from group + position (phrases), group + romaji (words)
   or the kanji. Add new phrases at the end of a group; don't reorder or rename.
 
@@ -51,6 +58,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 Same system as the owner's Helvethia project. Warm and academic: cream surfaces, crimson primary,
 editorial serif headlines, mono labels.
 
+- The logo is this site's own: 回 (from 回路, circuit) as a loop with two open terminals. Not Helvethia's H.
 - Never hardcode hex colours or add new accents. Use the token classes (`bg-surface`, `text-ink-soft`,
   `bg-crimson`, `text-navy`...), defined in `src/index.css` and `tailwind.config.js`. Opacity
   modifiers (`bg-gold-soft/60`) don't work on these variables.

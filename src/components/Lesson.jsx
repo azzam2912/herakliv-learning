@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { useDone } from '../lib/storage.js';
+import { inLevel } from '../lib/levels.js';
 import { plain } from '../lib/ruby.js';
 import { DRAWINGS } from '../data/circuits/drawings.js';
 import { labLink } from '../lib/labLink.js';
@@ -11,12 +12,29 @@ import { Card, Page, PageHeader, SpeakButton, Toggle } from './ui.jsx';
 import { CheckIcon } from './icons.jsx';
 import RichText, { Jp, Tex, useFurigana } from './RichText.jsx';
 import Schematic from './Schematic.jsx';
+import SimPlot from './SimPlot.jsx';
+
+const labTab = (b) => (b.mode === 'time' ? { tab: 'time', t: String(b.tEnd), n: b.nodes.join(' ') } : { tab: 'bode', w1: String(b.w1), w2: String(b.w2), n: b.nodes.join(' ') });
+
+function Fold({ block }) {
+  const { t, tx } = useT();
+  const [open, setOpen] = useState(false);
+  const challenge = block.kind === 'challenge';
+  return (
+    <section className={`border rounded-lg px-5 py-4 ${challenge ? 'bg-surface border-hairline shadow-hv-sm' : 'border-hairline'}`}>
+      <p className={`font-mono text-[11px] uppercase tracking-widish font-medium mb-1 ${challenge ? 'text-crimson-ink' : 'text-navy-ink'}`}>{t(`common.${block.kind}`)}</p>
+      <div className="text-ink"><RichText text={tx(block.text)} /></div>
+      <Button variant="ghost" size="sm" className="mt-3" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'common.hide' : challenge ? 'common.showSolution' : 'common.showProof')}</Button>
+      {open && <div className="mt-4 pt-4 border-t border-hairline space-y-4 animate-hv-rise">{block.blocks.map((b, i) => <Block key={i} block={b} />)}</div>}
+    </section>
+  );
+}
 
 function Block({ block }) {
   const { t, tx } = useT();
   switch (block.type) {
     case 'h':
-      return <h2 className="font-serif text-[23px] font-medium tracking-tightish text-ink pt-4"><RichText text={tx(block.text)} /></h2>;
+      return <h2 className="font-serif text-[23px] font-medium tracking-tightish text-ink pt-6 scroll-mt-20"><RichText text={tx(block.text)} /></h2>;
     case 'p':
       return <p><RichText text={tx(block.text)} /></p>;
     case 'note':
@@ -38,7 +56,7 @@ function Block({ block }) {
               <div className="flex-1 min-w-0">
                 <Jp text={r.jp} className="text-[21px] leading-[1.9] text-ink" />
                 <p className="font-mono text-[13px] text-ink-mute">{r.romaji}</p>
-                <p className="text-[14.5px] text-ink-soft">{tx(r.meaning)}</p>
+                <p className="text-[14.5px] text-ink-soft"><RichText text={tx(r.meaning)} /></p>
               </div>
               <SpeakButton text={plain(r.jp)} />
             </div>
@@ -68,6 +86,18 @@ function Block({ block }) {
         </figure>
       );
     }
+    case 'fold':
+      return <Fold block={block} />;
+    case 'sim':
+      return (
+        <figure className="py-2">
+          <Card className="px-4 py-4"><SimPlot {...block} /></Card>
+          <figcaption className="flex flex-wrap items-center justify-between gap-x-4 text-[14px] text-ink-mute">
+            <span><RichText text={tx(block.caption)} /></span>
+            <a href={`#${labLink(block.netlist, block.omega, labTab(block))}`} className="inline-flex items-center min-h-[44px] text-navy underline underline-offset-2 hover:text-crimson">{t('common.openLab')}</a>
+          </figcaption>
+        </figure>
+      );
     default:
       return null;
   }
@@ -108,6 +138,27 @@ function Question({ item, n }) {
   );
 }
 
+/** Jump list for long lessons. Buttons, because the URL hash belongs to the router. */
+function Contents({ blocks }) {
+  const { t, tx } = useT();
+  const heads = blocks.filter((b) => b.type === 'h');
+  if (heads.length < 4) return null;
+  const go = (n) => {
+    const el = document.querySelectorAll('article > h2')[n];
+    el.tabIndex = -1; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' });
+  };
+  return (
+    <nav aria-label={t('common.contents')} className="mb-8 border-y border-hairline py-3">
+      <p className="font-mono text-[11px] uppercase tracking-widish text-ink-mute">{t('common.contents')}</p>
+      <ol className="sm:columns-2 gap-x-8 mt-1">
+        {heads.map((b, n) => (
+          <li key={b.text.en} className="break-inside-avoid"><button type="button" onClick={() => go(n)} className="text-left min-h-[44px] sm:min-h-[34px] py-1 text-[15px] text-navy hover:text-crimson hover:underline underline-offset-2"><RichText text={tx(b.text)} /></button></li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 /** `track` is the URL prefix ("/nihongo" or "/circuits") and also the key prefix for "done". */
 export default function LessonPage({ track, lessons, trackLabel }) {
   const { t, tx } = useT();
@@ -122,9 +173,10 @@ export default function LessonPage({ track, lessons, trackLabel }) {
 
   return (
     <Page narrow key={key}>
-      <PageHeader back={{ to: track, label: trackLabel }} eyebrow={t('common.lesson', { n: i + 1 })} title={tx(lesson.title)} lead={tx(lesson.summary)}>
+      <PageHeader back={{ to: track, label: trackLabel }} eyebrow={`${t(`levels.${lesson.level}`)} · ${t('common.lesson', { n: inLevel(lessons, lesson.level).indexOf(lesson) + 1 })}`} title={tx(lesson.title)} lead={<RichText text={tx(lesson.summary)} />}>
         {track === '/nihongo' && <Toggle checked={furigana} onChange={setFurigana}>{t('common.furigana')}</Toggle>}
       </PageHeader>
+      <Contents blocks={lesson.blocks} />
       <article className="space-y-4 text-[16px] leading-[1.75] text-ink-soft">
         {lesson.blocks.map((b, j) => <Block key={j} block={b} />)}
         {lesson.lab && <Button to={`/circuits/lab?tab=${lesson.lab}`} variant="soft">{t('common.openLab')}</Button>}
@@ -161,7 +213,7 @@ export function LessonList({ track, lessons }) {
               </span>
               <span className="min-w-0">
                 <span className="block font-serif text-[18px] font-medium leading-tight tracking-tightish text-ink">{tx(l.title)}</span>
-                <span className="block text-[14px] text-ink-soft mt-0.5">{tx(l.summary)}</span>
+                <span className="block text-[14px] text-ink-soft mt-0.5"><RichText text={tx(l.summary)} /></span>
               </span>
               {isDone && <span className="hidden sm:block font-mono text-[11px] uppercase tracking-widish text-emerald-ink">{t('common.done')}</span>}
             </a>

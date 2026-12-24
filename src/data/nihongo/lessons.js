@@ -1,8 +1,11 @@
 import { h, p, note, list, ex, table, quiz } from '../blocks.js';
+import { DEEP } from './deep.js';
+import { ADVANCED } from './advanced.js';
 
-export const NIHONGO_LESSONS = [
+const BASIC = [
   {
     id: 'kalimat-pertama',
+    level: 'basic',
     title: { id: 'Kalimat pertama: A は B です', en: 'First sentences: A は B です' },
     summary: { id: 'Bilang siapa kamu, bertanya, dan menyangkal.', en: 'Say who you are, ask, and deny.' },
     blocks: [
@@ -36,6 +39,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'ini-itu',
+    level: 'basic',
     title: { id: 'Ini, itu, di sana', en: 'This, that, over there' },
     summary: { id: 'これ・それ・あれ dan nanya harga.', en: 'これ・それ・あれ and asking prices.' },
     blocks: [
@@ -66,6 +70,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'angka',
+    level: 'basic',
     title: { id: 'Angka, harga, dan jam', en: 'Numbers, prices and time' },
     summary: { id: 'Hitung sampai puluhan ribu yen dan baca jam.', en: 'Count to tens of thousands of yen and tell the time.' },
     blocks: [
@@ -103,6 +108,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'ada',
+    level: 'basic',
     title: { id: 'Ada: います dan あります', en: 'There is: います and あります' },
     summary: { id: 'Bilang ada apa, di mana.', en: 'Say what exists and where.' },
     blocks: [
@@ -133,6 +139,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'kata-kerja',
+    level: 'basic',
     title: { id: 'Kata kerja bentuk ます', en: 'Verbs in the ます form' },
     summary: { id: 'Empat bentuk sopan dan partikel を・に・で.', en: 'Four polite forms and the particles を・に・で.' },
     blocks: [
@@ -166,6 +173,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'kata-sifat',
+    level: 'basic',
     title: { id: 'Kata sifat い dan な', en: 'い and な adjectives' },
     summary: { id: 'Dua jenis, dua cara berubah.', en: 'Two kinds, two ways of changing.' },
     blocks: [
@@ -196,6 +204,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'bentuk-te',
+    level: 'basic',
     title: { id: 'Bentuk て', en: 'The て form' },
     summary: { id: 'Minta tolong, minta izin, sedang melakukan.', en: 'Requests, permission, ongoing action.' },
     blocks: [
@@ -229,6 +238,7 @@ export const NIHONGO_LESSONS = [
   },
   {
     id: 'mau-ajak',
+    level: 'basic',
     title: { id: 'Mau, ngajak, dan alasan', en: 'Wanting, inviting and reasons' },
     summary: { id: '〜たい, 〜ましょう, dan から.', en: '〜たい, 〜ましょう and から.' },
     blocks: [
@@ -259,3 +269,6 @@ export const NIHONGO_LESSONS = [
     ],
   },
 ];
+
+// Reading order; each lesson's `level` decides which list it shows up in.
+export const NIHONGO_LESSONS = [...BASIC, ...DEEP, ...ADVANCED];

@@ -3,7 +3,7 @@
 // can check the answer against the solver.
 
 import { formatSI } from '../../lib/si.js';
-import { abs } from '../../lib/mna.js';
+import { abs, VT } from '../../lib/mna.js';
 
 const w = (...pts) => pts.slice(1).map((b, i) => ({ k: 'W', a: pts[i], b }));
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
@@ -25,6 +25,7 @@ const source = (v, name = 'V_1') => ({ k: 'V', a: [0, 0], b: [0, 2], t: name, v:
 export const PROBLEMS = [
   {
     id: 'req',
+    level: 'basic',
     lesson: 'ohm-seri-paralel',
     title: { id: 'Hambatan ekuivalen', en: 'Equivalent resistance' },
     make(rng) {
@@ -48,6 +49,7 @@ export const PROBLEMS = [
   },
   {
     id: 'divider',
+    level: 'basic',
     lesson: 'pembagi',
     title: { id: 'Pembagi tegangan', en: 'Voltage divider' },
     make(rng) {
@@ -66,6 +68,7 @@ export const PROBLEMS = [
   },
   {
     id: 'current-divider',
+    level: 'basic',
     lesson: 'pembagi',
     title: { id: 'Pembagi arus', en: 'Current divider' },
     make(rng) {
@@ -88,6 +91,7 @@ export const PROBLEMS = [
   },
   {
     id: 'kvl',
+    level: 'basic',
     lesson: 'kirchhoff',
     title: { id: 'Satu loop, dua sumber', en: 'One loop, two sources' },
     make(rng) {
@@ -111,6 +115,7 @@ export const PROBLEMS = [
   },
   {
     id: 'nodal',
+    level: 'basic',
     lesson: 'analisis-simpul',
     title: { id: 'Tegangan simpul', en: 'Node voltage' },
     make(rng) {
@@ -133,6 +138,7 @@ export const PROBLEMS = [
   },
   {
     id: 'mesh',
+    level: 'basic',
     lesson: 'analisis-mesh',
     title: { id: 'Dua mesh', en: 'Two meshes' },
     make(rng) {
@@ -157,6 +163,7 @@ export const PROBLEMS = [
   },
   {
     id: 'max-power',
+    level: 'basic',
     lesson: 'thevenin-norton',
     title: { id: 'Thévenin dan daya maksimum', en: 'Thévenin and maximum power' },
     make(rng) {
@@ -179,6 +186,7 @@ export const PROBLEMS = [
   },
   {
     id: 'rc',
+    level: 'basic',
     lesson: 'transien',
     title: { id: 'Pengisian kapasitor', en: 'Charging a capacitor' },
     make(rng) {
@@ -198,6 +206,7 @@ export const PROBLEMS = [
   },
   {
     id: 'impedance',
+    level: 'basic',
     lesson: 'fasor',
     title: { id: 'Impedansi RLC', en: 'RLC impedance' },
     make(rng) {
@@ -223,6 +232,7 @@ export const PROBLEMS = [
   },
   {
     id: 'op-amp',
+    level: 'basic',
     lesson: 'op-amp',
     title: { id: 'Penguat inverting', en: 'Inverting amplifier' },
     make(rng) {
@@ -241,6 +251,187 @@ export const PROBLEMS = [
         steps: ['$V_{out} = -\\frac{R_f}{R_1}V_1$', `$V_{out} = -\\frac{${rf}}{${r1}} \\times ${vin} = ${m(out, 'V')}$`],
         netlist: `V1 in 0 ${vin}\nR1 in n ${r1}\nRf n out ${rf}\nO1 out 0 n`,
         probe: (r) => r.nodes.out.re,
+      };
+    },
+  },
+  {
+    id: 'dependent',
+    level: 'deep',
+    lesson: 'sumber-dependen',
+    title: { id: 'Rth dengan sumber dependen', en: 'Rth with a dependent source' },
+    make(rng) {
+      const v = int(rng, 4, 20); const [r1, r2] = [small(rng), small(rng)];
+      // Pick g so the answer is sometimes negative but never near the singular point.
+      const f = pick(rng, [0.25, 0.4, 0.6, 1.5, 2]); const g = Number((f * (1 / r1 + 1 / r2)).toPrecision(2));
+      const y = 1 / r1 + 1 / r2 - g;
+      return {
+        ask: { id: 'Hitung $R_{th}$ dari terminal a dan b. Hasilnya boleh negatif.', en: 'Find $R_{th}$ at terminals a and b. It may be negative.' },
+        els: [
+          source(v), { k: 'R', a: [0, 0], b: [2.4, 0], t: 'R_1', v: s(r1, 'Ω') }, { k: 'R', a: [2.4, 0], b: [2.4, 2], t: 'R_2', v: s(r2, 'Ω') }, ...w([2.4, 0], [6.4, 0]), ...w([0, 2], [6.4, 2]),
+          { k: 'ID', a: [4.4, 2], b: [4.4, 0], t: 'gv_a', v: s(g, 'S') }, ...[[2.4, 0], [2.4, 2], [4.4, 0], [4.4, 2]].map((at) => ({ k: 'dot', at })), { k: 'term', at: [6.4, 0], t: 'a' }, { k: 'term', at: [6.4, 2], t: 'b' },
+        ],
+        unit: 'Ω',
+        answer: 1 / y,
+        steps: ['$i = \\frac{v}{R_1} + \\frac{v}{R_2} - g v$ ($V_1 = 0$)', `$\\frac{1}{R_{th}} = \\frac{1}{${r1}} + \\frac{1}{${r2}} - ${g} = ${y.toPrecision(4)}\\ \\text{S}$`, `$R_{th} = ${m(1 / y, 'Ω')}$`],
+        netlist: `I1 0 a 1\nR1 a 0 ${r1}\nR2 a 0 ${r2}\nG1 0 a a 0 ${g}`,
+        probe: (r) => r.nodes.a.re,
+      };
+    },
+  },
+  {
+    id: 'overshoot',
+    level: 'deep',
+    lesson: 'orde-dua',
+    title: { id: 'Puncak RLC', en: 'RLC peak' },
+    make(rng) {
+      const v = int(rng, 5, 24); const l = pick(rng, [1, 2.2, 4.7, 10]) * 1e-3; const c = pick(rng, [0.1, 0.22, 0.47, 1]) * 1e-6;
+      const r = Number((2 * pick(rng, [0.15, 0.25, 0.35, 0.5]) * Math.sqrt(l / c)).toPrecision(2));
+      const z = (r / 2) * Math.sqrt(c / l); const w0 = 1 / Math.sqrt(l * c);
+      const over = Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)); const tp = Math.PI / (w0 * Math.sqrt(1 - z * z));
+      return {
+        ask: { id: 'Semuanya kosong, saklar ditutup di $t = 0$. Berapa tegangan **puncak** kapasitor?', en: 'Everything starts at rest and the switch closes at $t = 0$. What is the **peak** capacitor voltage?' },
+        els: [source(v), { k: 'S', a: [0, 0], b: [1.5, 0], t: 't = 0' }, { k: 'R', a: [1.5, 0], b: [3.6, 0], t: 'R', v: s(r, 'Ω') }, { k: 'L', a: [3.6, 0], b: [6, 0], t: 'L', v: s(l, 'H') }, { k: 'C', a: [6, 0], b: [6, 2], t: 'C', v: s(c, 'F') }, ...w([0, 2], [6, 2])],
+        unit: 'V',
+        answer: v * (1 + over),
+        steps: [`$\\zeta = \\frac{R}{2}\\sqrt{\\frac{C}{L}} = ${z.toFixed(4)}$`, `$M_p = e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}} = ${over.toFixed(4)}$`, `$v_{max} = ${v}\\,(1 + ${over.toFixed(4)}) = ${m(v * (1 + over), 'V')}$`],
+        netlist: `V1 s 0 ${v}\nR1 s a ${r}\nL1 a c ${l}\nC1 c 0 ${c}`,
+        // Checked against the transient simulator.
+        sim: { node: 'c', tEnd: 1.5 * tp, tol: 3e-3 },
+      };
+    },
+  },
+  {
+    id: 'power-factor',
+    level: 'deep',
+    lesson: 'daya-kompleks',
+    title: { id: 'Koreksi faktor daya', en: 'Power factor correction' },
+    make(rng) {
+      const kw = int(rng, 2, 15); const pf = pick(rng, [0.6, 0.65, 0.7, 0.75, 0.8]); const V = 230; const om = 2 * Math.PI * 50;
+      const P = kw * 1000; const q = P * Math.tan(Math.acos(pf)); const c = q / (om * V * V);
+      const z = (V * V) / Math.hypot(P, q); const r = z * pf; const l = (z * Math.sin(Math.acos(pf))) / om;
+      return {
+        ask: { id: `Beban ${kw} kW, faktor daya ${pf} tertinggal, di 230 V RMS 50 Hz. Kapasitor paralel berapa yang membuat faktor dayanya tepat 1?`, en: `A ${kw} kW load with power factor ${pf} lagging, at 230 V RMS 50 Hz. What parallel capacitor makes the power factor exactly 1?` },
+        els: [{ k: 'AC', a: [0, 0], b: [0, 2], t: 'V_1', v: '230 V' }, ...w([0, 0], [5, 0]), ...w([0, 2], [5, 2]), { k: 'C', a: [2.5, 0], b: [2.5, 2], t: 'C' }, { k: 'box', a: [5, 0], b: [5, 2], t: `${kw} kW` }, { k: 'dot', at: [2.5, 0] }, { k: 'dot', at: [2.5, 2] }],
+        unit: 'F',
+        answer: c,
+        steps: [`$Q = P\\tan(\\cos^{-1}${pf}) = ${m(q, 'var')}$`, `$C = \\frac{Q}{\\omega V^2} = \\frac{${q.toFixed(0)}}{314.16 \\times 230^2} = ${m(c, 'F')}$`],
+        // At unity power factor the source current is in phase, so its reactive part is zero.
+        netlist: `V1 a 0 ${V * Math.SQRT2}\nR1 a b ${r}\nL1 b 0 ${l}\nC1 a 0 ${c}`,
+        omega: om,
+        probe: (res) => (Math.abs(res.currents.V1.im) < 1e-6 * Math.abs(res.currents.V1.re) ? c : NaN),
+      };
+    },
+  },
+  {
+    id: 'reflected',
+    level: 'deep',
+    lesson: 'kopling-magnet',
+    title: { id: 'Impedansi pantulan', en: 'Reflected impedance' },
+    make(rng) {
+      const om = pick(rng, [500, 1000, 2000]); const [x1, x2] = [int(rng, 2, 10) * 10, int(rng, 2, 10) * 10]; const k = pick(rng, [0.3, 0.5, 0.6, 0.8]); const r = int(rng, 1, 10) * 10;
+      const xm2 = k * k * x1 * x2; const d = r * r + x2 * x2;
+      const [re, im] = [(xm2 * r) / d, x1 - (xm2 * x2) / d];
+      return {
+        ask: { id: `Hitung $|Z_{in}|$ di a-b. $\\omega = ${om}$ rad/s, $k = ${k}$.`, en: `Find $|Z_{in}|$ at a-b. $\\omega = ${om}$ rad/s, $k = ${k}$.` },
+        els: [
+          { k: 'term', at: [0, 0], t: 'a' }, { k: 'term', at: [0, 2], t: 'b' }, ...w([0, 0], [2.6, 0]), ...w([0, 2], [2.6, 2]), { k: 'L', a: [2.6, 0], b: [2.6, 2], t: 'L_1', v: s(x1 / om, 'H'), side: -1 }, { k: 'L', a: [3.8, 2], b: [3.8, 0], t: 'L_2', v: s(x2 / om, 'H'), side: 1 },
+          { k: 'pol', at: [2.85, 0.3] }, { k: 'pol', at: [3.55, 0.3] }, ...w([3.8, 0], [6.4, 0]), ...w([3.8, 2], [6.4, 2]), { k: 'R', a: [6.4, 0], b: [6.4, 2], t: 'R_L', v: s(r, 'Ω') },
+        ],
+        unit: 'Ω',
+        answer: Math.hypot(re, im),
+        steps: [`$\\omega M = k\\sqrt{X_1X_2} = ${m(Math.sqrt(xm2), 'Ω')}$`, `$Z_{in} = j${x1} + \\frac{${Number(xm2.toPrecision(5))}}{${r} + j${x2}} = ${re.toPrecision(4)} + j${im.toPrecision(4)}\\ \\Omega$`, `$|Z_{in}| = ${m(Math.hypot(re, im), 'Ω')}$`],
+        netlist: `I1 0 a 1\nL1 a 0 ${x1 / om}\nL2 b 0 ${x2 / om}\nK1 L1 L2 ${k}\nRL b 0 ${r}`,
+        omega: om,
+        probe: (res) => abs(res.nodes.a),
+      };
+    },
+  },
+  {
+    id: 'sallen-key',
+    level: 'advanced',
+    lesson: 'filter-aktif',
+    title: { id: 'Q filter Sallen-Key', en: 'Sallen-Key Q' },
+    make(rng) {
+      const [r1, r2] = [kilo(rng), kilo(rng)]; const c2 = pick(rng, [1, 2.2, 4.7]) * 1e-9; const c1 = c2 * pick(rng, [2, 4, 10]);
+      const om = 1 / Math.sqrt(r1 * r2 * c1 * c2); const q = 1 / (om * c2 * (r1 + r2));
+      return {
+        ask: { id: 'Berapa $Q$ filter ini? (tanpa satuan)', en: 'What is the $Q$ of this filter? (no unit)' },
+        els: [
+          { k: 'term', at: [0, 0], t: 'v_i' }, { k: 'R', a: [0, 0], b: [2, 0], t: 'R_1', v: s(r1, 'Ω') }, { k: 'R', a: [2, 0], b: [4.2, 0], t: 'R_2', v: s(r2, 'Ω') }, ...w([4.2, 0], [5, 0]), { k: 'O', at: [5, 0], flip: true }, ...w([5, 1], [5, 2], [7.4, 2], [7.4, -1.2]), ...w([7, 0.5], [8, 0.5]),
+          { k: 'C', a: [4.2, 0], b: [4.2, 2], t: 'C_2', v: s(c2, 'F'), side: -1 }, { k: 'gnd', at: [4.2, 2] }, ...w([2, 0], [2, -1.2]), { k: 'C', a: [2, -1.2], b: [7.4, -1.2], t: 'C_1', v: s(c1, 'F') },
+          ...[[2, 0], [4.2, 0], [7.4, 0.5]].map((at) => ({ k: 'dot', at })), { k: 'term', at: [8, 0.5], t: 'v_o' },
+        ],
+        unit: '',
+        answer: q,
+        steps: [`$\\omega_0 = \\frac{1}{\\sqrt{R_1R_2C_1C_2}} = ${m(om, 'rad/s')}$`, `$Q = \\frac{1}{\\omega_0C_2(R_1+R_2)} = ${q.toPrecision(4)}$`],
+        netlist: `V1 in 0 1\nR1 in x ${r1}\nR2 x p ${r2}\nC1 x out ${c1}\nC2 p 0 ${c2}\nO1 out p out`,
+        omega: om,
+        probe: (res) => abs(res.nodes.out), // |H(jω0)| = Q for a unity-gain low-pass
+      };
+    },
+  },
+  {
+    id: 'gbw',
+    level: 'advanced',
+    lesson: 'umpan-balik',
+    title: { id: 'Lebar pita loop tertutup', en: 'Closed-loop bandwidth' },
+    make(rng) {
+      const ft = pick(rng, [1, 3, 5, 10]) * 1e6; const r1 = pick(rng, [1, 2, 5]) * 1000; const n = pick(rng, [1, 2, 4, 9, 10, 20]); const rf = n * r1; const f = ft / (1 + n);
+      return {
+        ask: { id: `Op-amp dengan $f_t = ${m(ft, 'Hz')}$ dan $A_0$ sangat besar. Berapa lebar pita $-3$ dB penguat ini?`, en: `The op-amp has $f_t = ${m(ft, 'Hz')}$ and a very large $A_0$. What is the $-3$ dB bandwidth?` },
+        els: [
+          { k: 'term', at: [0, 0], t: 'v_i' }, { k: 'R', a: [0, 0], b: [2.2, 0], t: 'R_1', v: s(r1, 'Ω') }, ...w([2.2, 0], [2.8, 0]), ...w([2.2, 0], [2.2, -1.1]), { k: 'R', a: [2.2, -1.1], b: [5.2, -1.1], t: 'R_f', v: s(rf, 'Ω') },
+          ...w([5.2, -1.1], [5.2, 0.5], [6, 0.5]), { k: 'O', at: [2.8, 0] }, ...w([4.8, 0.5], [5.2, 0.5]), ...w([2.8, 1], [2.8, 1.5]), { k: 'gnd', at: [2.8, 1.5] }, { k: 'dot', at: [2.2, 0] }, { k: 'dot', at: [5.2, 0.5] }, { k: 'term', at: [6, 0.5], t: 'v_o' },
+        ],
+        unit: 'Hz',
+        answer: f,
+        steps: [`$\\frac{1}{\\beta} = 1 + \\frac{R_f}{R_1} = ${1 + n}$`, `$f_{3dB} = \\beta f_t = \\frac{${m(ft, 'Hz')}}{${1 + n}} = ${m(f, 'Hz')}$`],
+        // A pure integrator as the op-amp; the gain at f must be the DC gain over root 2.
+        netlist: `V1 in 0 1\nR1 in n ${r1}\nRf n out ${rf}\nG1 0 x 0 n 1m\nC1 x 0 ${1e-3 / (2 * Math.PI * ft)}\nE1 out 0 x 0 1`,
+        omega: 2 * Math.PI * f,
+        probe: (res) => (abs(res.nodes.out) * Math.SQRT2 * f) / n,
+      };
+    },
+  },
+  {
+    id: 'diode',
+    level: 'advanced',
+    lesson: 'nonlinear',
+    title: { id: 'Titik kerja dioda', en: 'Diode operating point' },
+    make(rng) {
+      const v = int(rng, 2, 15); const r = kilo(rng); const is = pick(rng, [1e-15, 1e-14, 1e-12]);
+      let u = 0.7; for (let i = 0; i < 100; i++) u = VT * Math.log((v - u) / (r * is) + 1);
+      const guess = VT * Math.log((v - 0.7) / (r * is));
+      return {
+        ask: { id: `Hitung tegangan dioda. $I_s = 10^{${Math.log10(is)}}$ A, $V_T = 25.85$ mV.`, en: `Find the diode voltage. $I_s = 10^{${Math.log10(is)}}$ A, $V_T = 25.85$ mV.` },
+        els: [source(v), { k: 'R', a: [0, 0], b: [3, 0], t: 'R_1', v: s(r, 'Ω') }, { k: 'D', a: [3, 0], b: [3, 2], t: 'D_1' }, ...w([0, 2], [3, 2])],
+        unit: 'V',
+        tol: 0.005,
+        answer: u,
+        steps: ['$v_{k+1} = V_T\\ln\\left(\\frac{V_1 - v_k}{R_1I_s} + 1\\right),\\quad v_0 = 0.7$', `$v_1 = ${guess.toFixed(5)}\\ \\text{V}$`, `$v_\\infty = ${u.toFixed(5)}\\ \\text{V}$`],
+        netlist: `V1 s 0 ${v}\nR1 s a ${r}\nD1 a 0 ${is}`,
+        probe: (res) => res.nodes.a.re,
+      };
+    },
+  },
+  {
+    id: 'mosfet',
+    level: 'advanced',
+    lesson: 'transistor',
+    title: { id: 'Common-source', en: 'Common source' },
+    make(rng) {
+      const gm = pick(rng, [0.5, 1, 2, 4, 5]) * 1e-3; const ro = pick(rng, [20, 50, 100]) * 1000; const rd = kilo(rng) * 2; const rs = pick(rng, [100, 220, 470, 1000]);
+      const den = ro * (1 + gm * rs) + rs + rd; const a = (-gm * ro * rd) / den;
+      return {
+        ask: { id: `Hitung penguatan $v_o/v_i$. $g_m = ${m(gm, 'S')}$, $r_o = ${m(ro, 'Ω')}$.`, en: `Find the gain $v_o/v_i$. $g_m = ${m(gm, 'S')}$, $r_o = ${m(ro, 'Ω')}$.` },
+        els: [
+          { k: 'term', at: [0.6, 1.2], t: 'v_i' }, ...w([0.6, 1.2], [2, 1.2]), { k: 'M', at: [2, 1.2] }, { k: 'R', a: [3, -1.6], b: [3, 0.2], t: 'R_D', v: s(rd, 'Ω') }, { k: 'term', at: [3, -1.6], t: 'V_{DD}' }, { k: 'R', a: [3, 2.2], b: [3, 4], t: 'R_S', v: s(rs, 'Ω') }, { k: 'gnd', at: [3, 4] }, ...w([3, 0.2], [4.6, 0.2]), { k: 'dot', at: [3, 0.2] }, { k: 'term', at: [4.6, 0.2], t: 'v_o' },
+        ],
+        unit: '',
+        answer: a,
+        steps: ['$A_v = \\frac{-g_mr_oR_D}{r_o(1+g_mR_S) + R_S + R_D}$', `$A_v = \\frac{-${Number((gm * ro).toPrecision(4))} \\times ${rd}}{${Number(den.toPrecision(6))}} = ${a.toPrecision(4)}$`],
+        netlist: `V1 g 0 1\nG1 d s g s ${gm}\nRo d s ${ro}\nRD d 0 ${rd}\nRS s 0 ${rs}`,
+        probe: (res) => res.nodes.d.re,
       };
     },
   },

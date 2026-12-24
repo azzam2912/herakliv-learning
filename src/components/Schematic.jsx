@@ -1,32 +1,33 @@
 // Circuit drawing from a list of elements in grid units (see data/circuits/drawings.js).
-//   two-terminal { k, a, b, t, v, side }: R L C V AC I S (switch) W (wire) box
+//   two-terminal { k, a, b, t, v, side, n }: R L C D V AC I VD ID (dependent) S (switch) W (wire) box;
+//   n = netlist name when the label t isn't it
 //   { k: 'dot' | 'term' | 'gnd', at, t }, { k: 'i', at, dir: r|l|u|d, t } current arrow,
 //   { k: 'v', a, b, t } voltage marks, { k: 'loop', at, t }, { k: 'O', at } op-amp
-//   (inputs − at `at`, + one unit below, output at +2, +0.5).
+//   (inputs − at `at`, + one unit below, output at +2, +0.5; flip: + on top),
+//   { k: 'M', at, t } NMOS: gate at `at`, drain at +1, −1, source at +1, +1,
+//   { k: 'pol', at } polarity dot of a coil, { k: 'core', at } transformer core lines
 
 const U = 46;
 const CHAR = 7.4; // rough width of one label character, only used for the viewBox
 
-const splitSub = (t) => {
-  const m = /^([^_]+)_(?:\{([^}]+)\}|(.))$/.exec(t);
-  return m ? [m[1], m[2] || m[3]] : [t, ''];
-};
+/** "g_mv_{gs}" → ['g', 'm', 'v', 'gs', '']: plain text at even positions, subscripts at odd ones. */
+const splitSub = (t) => t.split(/_(\{[^}]+\}|.)/).map((s) => s.replace(/[{}]/g, ''));
 
 const Name = ({ t }) => {
-  const [base, sub] = splitSub(t);
-  const symbol = /^[A-Za-z]/.test(base);
-  return (
-    <>
-      <tspan fontFamily={symbol ? 'Newsreader, serif' : undefined} fontStyle={symbol ? 'italic' : undefined} fontSize={symbol ? 16 : 13}>{base}</tspan>
-      {sub && <tspan fontSize="11" dy="4">{sub}</tspan>}
-    </>
-  );
+  const symbol = /[A-Za-zα-ω]/.test(t) && !/^\d/.test(t);
+  const main = symbol ? { fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 16 } : { fontSize: 13 };
+  return splitSub(t).map((s, i) => (i % 2
+    ? <tspan key={i} fontSize="11" dy="4">{s}</tspan>
+    : s && <tspan key={i} {...main} dy={i ? -4 : undefined}>{s}</tspan>));
 };
 
 const SYMBOLS = {
   R: { half: 22, draw: () => <polyline points="-22,0 -18,-7 -11,7 -4,-7 3,7 10,-7 17,7 22,0" /> },
   L: { half: 24, draw: () => <path d="M-24,0 a6,7 0 0 1 12,0 a6,7 0 0 1 12,0 a6,7 0 0 1 12,0 a6,7 0 0 1 12,0" /> },
   C: { half: 4, draw: () => <path d="M-4,-13 V13 M4,-13 V13" /> },
+  D: { half: 9, draw: () => <path d="M-9,-9 V9 L8,0 Z M9,-10 V10" /> },
+  VD: { half: 19, draw: (vertical) => <><path d="M-19,0 L0,-17 L19,0 L0,17 Z" /><path d="M-12,0 h7 M-8.5,-3.5 v7" /><path d={vertical ? 'M9,-4 v8' : 'M5,0 h8'} /></> },
+  ID: { half: 19, draw: () => <><path d="M-19,0 L0,-17 L19,0 L0,17 Z" /><path d="M-10,0 H9 M4,-5 L10,0 L4,5" /></> },
   S: { half: 14, draw: () => <><circle cx="-14" cy="0" r="2.5" /><circle cx="14" cy="0" r="2.5" /><path d="M-12,-1 L11,-13" /></> },
   box: { half: 34, draw: () => <rect x="-34" y="-14" width="68" height="28" rx="3" /> },
   V: { half: 16, draw: (vertical) => <><circle r="16" /><path d="M-11,0 h8 M-7,-4 v8" /><path d={vertical ? 'M7,-4 v8' : 'M3,0 h8'} /></> },
@@ -54,7 +55,7 @@ export default function Schematic({ els, alt, className = '' }) {
     labels.push(
       <text key={key} x={x} y={y} textAnchor={anchor} fontSize="13" fontFamily="Geist, sans-serif" fill="var(--hv-ink)">
         {t && <Name t={t} />}
-        {v && <tspan dx={t ? 6 : 0} dy={t && splitSub(t)[1] ? -4 : 0} fill="var(--hv-ink-soft)">{v}</tspan>}
+        {v && <tspan dx={t ? 6 : 0} dy={t && /_(\{[^}]+\}|.)$/.test(t) ? -4 : 0} fill="var(--hv-ink-soft)">{v}</tspan>}
       </text>,
     );
   };
@@ -83,10 +84,23 @@ export default function Schematic({ els, alt, className = '' }) {
         shapes.push(
           <g key={i} transform={`translate(${x} ${y})`}>
             <path d={`M0,0 H18 M0,${U} H18 M18,${-U * 0.45} V${U * 1.45} L${U * 2 - 14},${U / 2} Z M${U * 2 - 14},${U / 2} H${U * 2}`} />
-            <path d={`M24,0 h8 M24,${U} h8 M28,${U - 4} v8`} strokeWidth="1.4" />
+            <path d={`M24,0 h8 M24,${U} h8 M28,${(e.flip ? 0 : U) - 4} v8`} strokeWidth="1.4" />
           </g>,
         );
         grow(x, y - U * 0.5, x + 2 * U, y + U * 1.5);
+      } else if (e.k === 'M') {
+        shapes.push(
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <path d={`M0,0 H${U - 20} M${U - 20},-13 V13 M${U - 13},-17 V17 M${U - 13},-12 H${U} V${-U} M${U - 13},12 H${U} V${U}`} />
+            <path d={`M${U - 7},7 L${U - 1},12 L${U - 7},17`} strokeWidth="1.4" />
+          </g>,
+        );
+        grow(x, y - U, x + U, y + U);
+        if (e.t) label(`l${i}`, x + U + 9, y + 5, 'start', e.t);
+      } else if (e.k === 'pol') {
+        shapes.push(<circle key={i} cx={x} cy={y} r="3" fill="var(--hv-ink)" stroke="none" />);
+      } else if (e.k === 'core') {
+        shapes.push(<path key={i} d={`M${x - 3},${y - 26} v52 M${x + 3},${y - 26} v52`} />);
       }
       return;
     }
@@ -115,15 +129,15 @@ export default function Schematic({ els, alt, className = '' }) {
       </g>,
     );
     if (vertical) {
-      const left = e.a[0] === minX && minX !== maxX;
-      const off = 'VACI'.includes(e.k) && e.k !== 'C' ? 24 : e.k === 'C' ? 20 : 16;
+      const left = e.side ? e.side === -1 : e.a[0] === minX && minX !== maxX;
+      const off = { C: 20, D: 18, R: 16, L: 16, S: 16, box: 20 }[e.k] || 24;
       const x = mx + (left ? -off : off);
       const anchor = left ? 'end' : 'start';
       grow(mx - 18, my, mx + 18, my);
       if (e.t) label(`t${i}`, x, e.v ? my - 3 : my + 5, anchor, e.t);
       if (e.v) label(`v${i}`, x, my + 15, anchor, null, e.v);
     } else {
-      label(`t${i}`, mx, e.side === -1 ? my + 27 : my - (e.k === 'V' ? 24 : 16), 'middle', e.t, e.v);
+      label(`t${i}`, mx, e.side === -1 ? my + 27 : my - (['V', 'AC', 'I', 'VD', 'ID'].includes(e.k) ? 24 : 16), 'middle', e.t, e.v);
     }
   });
 

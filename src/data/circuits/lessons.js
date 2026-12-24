@@ -1,8 +1,13 @@
 import { h, p, note, math, list, table, drawing, quiz } from '../blocks.js';
+import { DEEP_1 } from './deep-1.js';
+import { DEEP_2 } from './deep-2.js';
+import { ADV_1 } from './advanced-1.js';
+import { ADV_2 } from './advanced-2.js';
 
-export const CIRCUIT_LESSONS = [
+const BASIC = [
   {
     id: 'besaran-dasar',
+    level: 'basic',
     title: { id: 'Arus, tegangan, daya', en: 'Current, voltage, power' },
     summary: { id: 'Tiga besaran dan satu aturan tanda.', en: 'Three quantities and one sign rule.' },
     blocks: [
@@ -30,6 +35,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'ohm-seri-paralel',
+    level: 'basic',
     title: { id: 'Hukum Ohm, seri, dan paralel', en: "Ohm's law, series and parallel" },
     summary: { id: 'Sederhanakan resistor sampai tinggal satu.', en: 'Reduce resistors until one is left.' },
     blocks: [
@@ -56,6 +62,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'kirchhoff',
+    level: 'basic',
     title: { id: 'Hukum Kirchhoff', en: "Kirchhoff's laws" },
     summary: { id: 'KCL di simpul, KVL di loop.', en: 'KCL at nodes, KVL around loops.' },
     blocks: [
@@ -81,6 +88,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'pembagi',
+    level: 'basic',
     title: { id: 'Pembagi tegangan dan arus', en: 'Voltage and current dividers' },
     summary: { id: 'Dua jalan pintas yang kepakai terus.', en: 'Two shortcuts you will use all the time.' },
     blocks: [
@@ -105,6 +113,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'analisis-simpul',
+    level: 'basic',
     title: { id: 'Analisis simpul', en: 'Nodal analysis' },
     summary: { id: 'KCL yang ditulis sistematis.', en: 'KCL written systematically.' },
     blocks: [
@@ -131,6 +140,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'analisis-mesh',
+    level: 'basic',
     title: { id: 'Analisis mesh', en: 'Mesh analysis' },
     summary: { id: 'KVL dengan arus yang berputar.', en: 'KVL with circulating currents.' },
     blocks: [
@@ -154,6 +164,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'superposisi',
+    level: 'basic',
     title: { id: 'Superposisi dan transformasi sumber', en: 'Superposition and source transformation' },
     summary: { id: 'Satu sumber dulu, baru dijumlahkan.', en: 'One source at a time, then add.' },
     blocks: [
@@ -179,6 +190,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'thevenin-norton',
+    level: 'basic',
     title: { id: 'Thévenin, Norton, daya maksimum', en: 'Thévenin, Norton, maximum power' },
     summary: { id: 'Rangkaian serumit apa pun jadi dua komponen.', en: 'Any linear circuit becomes two components.' },
     blocks: [
@@ -208,6 +220,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'transien',
+    level: 'basic',
     title: { id: 'Kapasitor, induktor, dan transien', en: 'Capacitors, inductors and transients' },
     summary: { id: 'Rangkaian yang butuh waktu.', en: 'Circuits that take time.' },
     blocks: [
@@ -237,6 +250,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'fasor',
+    level: 'basic',
     title: { id: 'AC, fasor, dan impedansi', en: 'AC, phasors and impedance' },
     summary: { id: 'Ganti kalkulus dengan bilangan kompleks.', en: 'Trade calculus for complex numbers.' },
     blocks: [
@@ -267,6 +281,7 @@ export const CIRCUIT_LESSONS = [
   },
   {
     id: 'op-amp',
+    level: 'basic',
     title: { id: 'Op-amp ideal', en: 'The ideal op-amp' },
     summary: { id: 'Dua aturan emas, banyak rangkaian.', en: 'Two golden rules, many circuits.' },
     blocks: [
@@ -295,3 +310,6 @@ export const CIRCUIT_LESSONS = [
     ],
   },
 ];
+
+// Reading order; each lesson's `level` decides which list it shows up in.
+export const CIRCUIT_LESSONS = [...BASIC, ...DEEP_1, ...DEEP_2, ...ADV_1, ...ADV_2];

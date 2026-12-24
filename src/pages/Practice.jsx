@@ -1,29 +1,35 @@
 import { useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { checkAnswer, formatSI } from '../lib/si.js';
+import { LEVELS, useLevel } from '../lib/levels.js';
 import { labLink } from '../lib/labLink.js';
 import { PROBLEMS } from '../data/circuits/problems.js';
 import { Button } from '../components/Button.jsx';
-import { Card, Chip, Page, PageHeader } from '../components/ui.jsx';
+import { Card, Chip, Page, PageHeader, Segmented } from '../components/ui.jsx';
 import RichText from '../components/RichText.jsx';
 import Schematic from '../components/Schematic.jsx';
 
-const deal = (topic) => {
-  const g = topic === 'random' ? PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)] : PROBLEMS.find((p) => p.id === topic);
+const inside = (level) => PROBLEMS.filter((p) => level === 'all' || p.level === level);
+const deal = (topic, level) => {
+  const pool = inside(level);
+  const g = topic === 'random' ? pool[Math.floor(Math.random() * pool.length)] : PROBLEMS.find((p) => p.id === topic);
   return { ...g.make(Math.random), title: g.title, lesson: g.lesson };
 };
 
 export default function Practice() {
   const { t, tx } = useT();
+  const [mine] = useLevel('/circuits');
+  const [level, setLevel] = useState(mine || 'all');
   const [topic, setTopic] = useState('random');
-  const [problem, setProblem] = useState(() => deal('random'));
+  const [problem, setProblem] = useState(() => deal('random', level));
   const [typed, setTyped] = useState('');
   const [verdict, setVerdict] = useState(null);
   const [steps, setSteps] = useState(false);
 
-  const renew = (next = topic) => {
+  const renew = (next = topic, at = level) => {
+    setLevel(at);
     setTopic(next);
-    setProblem(deal(next));
+    setProblem(deal(next, at));
     setTyped('');
     setVerdict(null);
     setSteps(false);
@@ -33,9 +39,12 @@ export default function Practice() {
   return (
     <Page>
       <PageHeader back={{ to: '/circuits', label: t('nav.circuits') }} title={t('practice.title')} lead={t('practice.lead')} />
+      <div className="mb-4">
+        <Segmented value={level} onChange={(v) => renew('random', v)} options={[['all', t('levels.all')], ...LEVELS.map((v) => [v, t(`levels.${v}`)])]} label={t('levels.pick')} />
+      </div>
       <div role="group" aria-label={t('practice.topic')} className="flex flex-wrap gap-2 mb-8">
         <Chip on={topic === 'random'} onClick={() => renew('random')}>{t('practice.random')}</Chip>
-        {PROBLEMS.map((p) => <Chip key={p.id} on={topic === p.id} onClick={() => renew(p.id)}>{tx(p.title)}</Chip>)}
+        {inside(level).map((p) => <Chip key={p.id} on={topic === p.id} onClick={() => renew(p.id)}>{tx(p.title)}</Chip>)}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
@@ -47,7 +56,7 @@ export default function Practice() {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) setVerdict(checkAnswer(typed, problem.answer)); }}>
+            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) setVerdict(checkAnswer(typed, problem.answer, problem.tol)); }}>
               <label htmlFor="answer" className="block text-[14px] text-ink-soft mb-1.5">{t('practice.yourAnswer')}</label>
               <div className="flex gap-2">
                 <div className="relative flex-1">

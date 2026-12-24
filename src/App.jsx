@@ -9,6 +9,7 @@ import { CIRCUIT_LESSONS } from './data/circuits/lessons.js';
 import Home from './pages/Home.jsx';
 import Nihongo from './pages/Nihongo.jsx';
 import Kana from './pages/Kana.jsx';
+import Conjugation from './pages/Conjugation.jsx';
 import Phrases from './pages/Phrases.jsx';
 import Words from './pages/Words.jsx';
 import Circuits from './pages/Circuits.jsx';
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/nihongo" element={<Nihongo />} />
           <Route path="/nihongo/kana" element={<Kana />} />
+          <Route path="/nihongo/conjugation" element={<Conjugation />} />
           <Route path="/nihongo/phrases" element={<Phrases />} />
           <Route path="/nihongo/words" element={<Words />} />
           <Route path="/nihongo/lessons/:id" element={<LessonPage track="/nihongo" lessons={NIHONGO_LESSONS} trackLabel={t('nav.nihongo')} />} />

@@ -1,8 +1,8 @@
 // Numbers with SI prefixes: "2.2k", "4,7 mA", "100n", "3meg".
 // m = milli and M = mega (case matters); "meg" also works, as in SPICE.
 
-const PREFIX = { p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6, μ: 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, meg: 1e6, G: 1e9 };
-const RE = /^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)\s*(meg|[pnuµμmkKMG])?\s*(?:ohms?|Ohms?|Ω|Ω|Hz|V|A|F|H|W|s)?$/;
+const PREFIX = { f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6, μ: 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, meg: 1e6, G: 1e9 };
+const RE = /^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)\s*(meg|[fpnuµμmkKMG])?\s*(?:ohms?|Ohms?|Ω|Ω|Hz|VA|var|V|A|F|H|W|S|s)?$/;
 
 /** Parse a number with an optional prefix and unit. Returns NaN when it can't be read. */
 export function parseSI(text) {
@@ -11,12 +11,12 @@ export function parseSI(text) {
   return Number(m[1].replace(',', '.')) * (m[2] ? PREFIX[m[2]] : 1);
 }
 
-const STEPS = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+const STEPS = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f']];
 
 /** 0.0047 → "4.7 mA" (3 significant digits by default). */
 export function formatSI(x, unit = '', digits = 3) {
   if (!Number.isFinite(x)) return '?';
-  if (Math.abs(x) < 1e-13) return `0 ${unit}`.trim();
+  if (Math.abs(x) < (unit === 'F' ? 1e-16 : 1e-13)) return `0 ${unit}`.trim();
   let [scale, prefix] = STEPS.find(([s]) => Math.abs(x) >= s) || STEPS[STEPS.length - 1];
   let n = Number((x / scale).toPrecision(digits));
   // 999.96 rounds up to 1000: move to the next prefix.

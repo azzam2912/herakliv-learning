@@ -2,9 +2,12 @@
 // `netlist` lets the lab open the circuit; `expect` is checked against the solver in the tests
 // ({ node: value } and { element: current }), so worked examples can't drift from the drawing.
 
+import { DEEP_DRAWINGS } from './drawings-deep.js';
+
 const w = (...pts) => pts.slice(1).map((b, i) => ({ k: 'W', a: pts[i], b }));
 
 export const DRAWINGS = {
+  ...DEEP_DRAWINGS,
   ohm: {
     alt: { id: 'Sumber 12 V dihubungkan ke resistor 4 Ω', en: 'A 12 V source connected to a 4 Ω resistor' },
     els: [
@@ -229,4 +232,10 @@ export const LAB_PRESETS = [
   ['opampInv', { id: 'Penguat inverting', en: 'Inverting amplifier' }],
   ['lowpass', { id: 'Low-pass RC (AC)', en: 'RC low-pass (AC)' }],
   ['rlc', { id: 'RLC seri (AC)', en: 'Series RLC (AC)' }],
+  ['rlcStep', { id: 'RLC teredam', en: 'Damped RLC' }],
+  ['tuned', { id: 'Resonator terkopel', en: 'Coupled resonators' }],
+  ['sallenKey', { id: 'Sallen-Key', en: 'Sallen-Key' }],
+  ['csModel', { id: 'Penguat MOSFET', en: 'MOSFET amplifier' }],
+  ['diodeR', { id: 'Dioda', en: 'Diode' }],
+  ['howland', { id: 'Pompa Howland', en: 'Howland pump' }],
 ];

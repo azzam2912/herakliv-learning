@@ -9,14 +9,17 @@ import { NIHONGO_LESSONS } from '../src/data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from '../src/data/circuits/lessons.js';
 import { DRAWINGS, LAB_PRESETS } from '../src/data/circuits/drawings.js';
 import { PROBLEMS } from '../src/data/circuits/problems.js';
+import { flatten } from '../src/data/blocks.js';
+import { LEVELS } from '../src/lib/levels.js';
 import { parseNetlist, solve, abs } from '../src/lib/mna.js';
+import { bode, transient } from '../src/lib/sim.js';
 import { checkAnswer } from '../src/lib/si.js';
 import { BASIC, VOICED, COMBO, toHiragana } from '../src/lib/kana.js';
 import { reading, plain } from '../src/lib/ruby.js';
 import id from '../src/lib/locales/id.js';
 import en from '../src/lib/locales/en.js';
 
-const near = (a, b, msg) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${msg}: ${a} vs ${b}`);
+const near = (a, b, msg, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${msg}: ${a} vs ${b}`);
 
 const SOUND = new Map([...BASIC, ...VOICED, ...COMBO].flatMap((r) => r.cells.filter(Boolean)).map((c) => [c.h, c.r]));
 Object.entries({ ふぁ: 'fa', ふぃ: 'fi', ちぇ: 'che', しぇ: 'she', じぇ: 'je', てぃ: 'ti', うぃ: 'wi' }).forEach(([k, v]) => SOUND.set(k, v));
@@ -47,11 +50,11 @@ function romajiPattern(kana) {
 
 const allJapanese = [
   ...PHRASES.flatMap((g) => g.items), ...WORDS.flatMap((g) => g.items), ...KANJI.map((k) => k.example),
-  ...NIHONGO_LESSONS.flatMap((l) => l.blocks.filter((b) => b.type === 'ex').flatMap((b) => b.rows)),
+  ...NIHONGO_LESSONS.flatMap((l) => flatten(l.blocks).filter((b) => b.type === 'ex').flatMap((b) => b.rows)),
 ];
 
 test('romaji matches the kana reading', () => {
-  const bad = allJapanese.filter((x) => !romajiPattern(reading(x.jp)).test(x.romaji.replace(/[\s,-]/g, '')));
+  const bad = allJapanese.filter((x) => !romajiPattern(reading(x.jp)).test(x.romaji.replace(/[\s,.-]/g, '')));
   assert.deepEqual(bad.map((x) => `${reading(x.jp)} | ${x.romaji}`), []);
 });
 
@@ -82,8 +85,9 @@ const checkMath = (s, path) => {
 
 test('lessons are complete, bilingual and renderable', () => {
   for (const l of [...NIHONGO_LESSONS, ...CIRCUIT_LESSONS]) {
-    for (const [path, s] of texts(l, l.id)) if (!path.includes('.lines')) checkMath(s, path);
-    for (const b of l.blocks) {
+    for (const [path, s] of texts(l, l.id)) if (!/\.(lines|netlist)/.test(path)) checkMath(s, path);
+    assert.ok(LEVELS.includes(l.level), l.id);
+    for (const b of flatten(l.blocks)) {
       if (b.type === 'math') b.lines.forEach((x) => katex.renderToString(x, { throwOnError: true, strict: 'ignore' }));
       if (b.type === 'drawing') assert.ok(DRAWINGS[b.name], `${l.id}: no drawing ${b.name}`);
       if (b.type === 'table') b.rows.forEach((r) => assert.equal(r.length, b.head.length, `${l.id}: ragged table`));
@@ -105,8 +109,8 @@ test('worked examples agree with the solver', () => {
     const r = solve(elements, d.omega || 0);
     assert.equal(r.error, undefined, name);
     const at = (k) => r.nodes[k] ?? r.currents[k];
-    for (const [k, v] of Object.entries(d.expect || {})) near(at(k).re, v, `${name} ${k}`);
-    for (const [k, v] of Object.entries(d.expectAbs || {})) near(abs(at(k)), v, `${name} |${k}|`);
+    for (const [k, v] of Object.entries(d.expect || {})) near(at(k).re, v, `${name} ${k}`, d.tol);
+    for (const [k, v] of Object.entries(d.expectAbs || {})) near(abs(at(k)), v, `${name} |${k}|`, d.tol);
     // Values printed on the drawing are the ones in the netlist.
     for (const el of d.els.filter((e) => 'RLCVI'.includes(e.k[0]) && e.v && e.t)) {
       const n = elements.find((e) => e.name.toUpperCase() === el.t.replace(/[_{}]/g, '').toUpperCase());
@@ -117,10 +121,34 @@ test('worked examples agree with the solver', () => {
   for (const [k] of LAB_PRESETS) assert.ok(DRAWINGS[k].netlist, k);
 });
 
+test('simulations in the lessons run and match their formulas', () => {
+  for (const l of CIRCUIT_LESSONS) {
+    for (const b of flatten(l.blocks).filter((x) => x.type === 'sim')) {
+      const { elements, errors } = parseNetlist(b.netlist);
+      assert.deepEqual(errors, [], l.id);
+      const run = b.mode === 'time' ? transient(elements, b.tEnd, { omega: b.omega }) : null;
+      assert.equal(run?.error, undefined, l.id);
+      assert.ok(b.check.length, `${l.id}: simulation without a check`);
+      for (const c of b.check) {
+        if (run) {
+          const k = (c.t / b.tEnd) * (run.t.length - 1); const i = Math.min(Math.floor(k), run.t.length - 2);
+          const v = run.nodes[c.node][i] + (k - i) * (run.nodes[c.node][i + 1] - run.nodes[c.node][i]);
+          assert.ok(Math.abs(v - c.v) <= c.tol, `${l.id} ${c.node}(${c.t}): ${v} vs ${c.v}`);
+        } else {
+          const { db } = bode(elements, c.node, c.w, c.w * 2, 2);
+          assert.ok(Math.abs(db[0] - c.db) <= c.tol, `${l.id} ${c.node}(${c.w}): ${db[0]} vs ${c.db}`);
+        }
+      }
+      b.nodes.forEach((n) => assert.ok(elements.some((e) => e.nodes.includes(n)), `${l.id}: ${n}`));
+    }
+  }
+});
+
 test('practice answers agree with the solver over many random draws', () => {
   let seed = 1;
   const rng = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   for (const g of PROBLEMS) {
+    assert.ok(LEVELS.includes(g.level), g.id);
     assert.ok(CIRCUIT_LESSONS.some((l) => l.id === g.lesson), `${g.id}: unknown lesson`);
     for (let n = 0; n < 200; n++) {
       const q = g.make(rng);
@@ -129,6 +157,10 @@ test('practice answers agree with the solver over many random draws', () => {
         let x = 0; const N = 20000; const dt = t / N;
         for (let i = 0; i < N; i++) { const k = (v - x) / (r * c); x += dt * (v - (x + (dt / 2) * k)) / (r * c); }
         near(q.answer, x, g.id);
+      } else if (q.sim) {
+        if (n >= 40) break; // a transient each; the formula has no branches to miss
+        const r = transient(parseNetlist(q.netlist).elements, q.sim.tEnd);
+        near(Math.max(...r.nodes[q.sim.node]), q.answer, g.id, q.sim.tol);
       } else {
         const { elements, errors } = parseNetlist(q.netlist);
         assert.deepEqual(errors, [], g.id);

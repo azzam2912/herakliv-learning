@@ -24,14 +24,14 @@ export function Badge({ tone = 'neutral', children }) {
   );
 }
 
+/** 回, the first character of 回路 (circuit), drawn as a loop with two open terminals. */
 export function Logo({ size = 32 }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      <rect x="14" y="14" width="20" height="72" rx="3" fill="var(--hv-crimson)" />
-      <rect x="66" y="14" width="20" height="72" rx="3" fill="var(--hv-crimson)" />
-      <rect x="34" y="44" width="32" height="12" fill="var(--hv-crimson)" />
-      <rect x="38" y="44" width="10" height="12" fill="var(--hv-surface)" />
-      <circle cx="50" cy="86" r="4" fill="var(--hv-navy)" />
+      <path d="M86 34V14H14V86H86V66" fill="none" stroke="var(--hv-crimson)" strokeWidth="10" strokeLinejoin="round" />
+      <circle cx="86" cy="36" r="8" fill="var(--hv-crimson)" />
+      <circle cx="86" cy="64" r="8" fill="var(--hv-crimson)" />
+      <rect x="36" y="36" width="28" height="28" fill="none" stroke="var(--hv-navy)" strokeWidth="10" strokeLinejoin="round" />
     </svg>
   );
 }

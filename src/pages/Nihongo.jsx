@@ -1,24 +1,22 @@
 import { useT } from '../lib/i18n.jsx';
-import { useDone } from '../lib/storage.js';
 import { NIHONGO_LESSONS } from '../data/nihongo/lessons.js';
-import { Page, PageHeader, SectionTitle } from '../components/ui.jsx';
+import { Page, PageHeader } from '../components/ui.jsx';
 import LinkCard from '../components/LinkCard.jsx';
-import { LessonList } from '../components/Lesson.jsx';
+import LevelPicker from '../components/LevelPicker.jsx';
 
 export default function Nihongo() {
   const { t } = useT();
-  const [done] = useDone();
-  const count = NIHONGO_LESSONS.filter((l) => done[`/nihongo/${l.id}`]).length;
   return (
     <Page>
       <PageHeader eyebrow={t('nihongo.eyebrow')} title={t('nihongo.title')} lead={t('nihongo.lead')} />
-      <div className="grid gap-4 sm:grid-cols-3 mb-12">
+      <LevelPicker track="/nihongo" lessons={NIHONGO_LESSONS} />
+      <h2 className="font-serif text-[24px] font-medium tracking-tightish text-ink mt-12 mb-4">{t('common.tools')}</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <LinkCard to="/nihongo/kana" mark="あ" title={t('nihongo.kana')} text={t('nihongo.kanaText')} />
         <LinkCard to="/nihongo/phrases" mark="話" title={t('nihongo.phrases')} text={t('nihongo.phrasesText')} />
+        <LinkCard to="/nihongo/conjugation" mark="活" title={t('conj.link')} text={t('conj.linkText')} />
         <LinkCard to="/nihongo/words" mark="字" title={t('nihongo.words')} text={t('nihongo.wordsText')} />
       </div>
-      <SectionTitle aside={t('common.progress', { done: count, total: NIHONGO_LESSONS.length })}>{t('nihongo.lessons')}</SectionTitle>
-      <LessonList track="/nihongo" lessons={NIHONGO_LESSONS} />
     </Page>
   );
 }

@@ -20,3 +20,14 @@ export const quiz = (qId, qEn, options, answer, whyId, whyEn) => ({
   answer,
   why: { id: whyId, en: whyEn },
 });
+
+/** Hidden until opened: a proof or side road. */
+export const proof = (id, en, ...blocks) => ({ type: 'fold', kind: 'proof', text: { id, en }, blocks });
+/** A hard problem; the blocks are its solution, hidden until opened. */
+export const challenge = (id, en, ...blocks) => ({ type: 'fold', kind: 'challenge', text: { id, en }, blocks });
+/** Live simulation. `check` lists { node, t, v, tol } or { node, w, db, tol } for the tests. */
+export const simTime = (netlist, { tEnd, nodes, omega = 0, check = [] }, id, en) => ({ type: 'sim', mode: 'time', netlist, tEnd, nodes, omega, check, caption: { id, en } });
+export const simBode = (netlist, { w1, w2, nodes, check = [] }, id, en) => ({ type: 'sim', mode: 'bode', netlist, w1, w2, nodes, check, caption: { id, en } });
+
+/** All blocks, including those inside folds. */
+export const flatten = (blocks) => blocks.flatMap((b) => [b, ...(b.blocks ? flatten(b.blocks) : [])]);

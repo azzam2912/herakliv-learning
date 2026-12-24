@@ -59,3 +59,24 @@ export function isReading(kana, typed) {
   if (kana.r === 'o') return kana.h === 'を' && t === 'wo';
   return (ALIASES[kana.r] || []).includes(t);
 }
+
+const TO_KANA = new Map([...BASIC, ...VOICED, ...COMBO].flatMap((r) => r.cells.filter(Boolean))
+  .flatMap((c) => [c.r, ...(ALIASES[c.r] || [])].map((r) => [r, c.h])).reverse()); // reversed: the first (common) kana wins
+TO_KANA.delete('nn');
+TO_KANA.delete('wo');
+TO_KANA.set('wo', 'を');
+
+/** Typed romaji → hiragana ("kaitta" → "かいった"). Returns null when something can't be read. */
+export function fromRomaji(text) {
+  const s = text.toLowerCase().replace(/[\s-]/g, '');
+  let out = '';
+  for (let i = 0; i < s.length;) {
+    const rest = s.slice(i);
+    if (/^([kstpgdbzjc])\1|^tch/.test(rest)) { out += 'っ'; i++; continue; }
+    if (/^n(?:'|(?![aiueoy]))/.test(rest)) { out += 'ん'; i += rest[1] === "'" || /^nn(?![aiueoy])/.test(rest) ? 2 : 1; continue; }
+    const len = [3, 2, 1].find((n) => TO_KANA.has(rest.slice(0, n)) && rest.length >= n);
+    if (!len) return null;
+    out += TO_KANA.get(rest.slice(0, len)); i += len;
+  }
+  return out;
+}
