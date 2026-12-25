@@ -1,5 +1,5 @@
 export default {
-  nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
+  nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', chips: 'Chips', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
     tools: 'Practice tools', onPage: 'On this page', lessonList: 'All lessons', overview: 'Overview', prev: 'Previous', prevNext: 'Previous and next lesson', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
@@ -7,10 +7,19 @@ export default {
   },
   levels: {
     basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',
+    map: 'Map', digital: 'Digital logic', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Projects and career',
     circuits: {
       basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
       deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
       advanced: 'The s-domain, Bode, active filters, stability, transistors, two-ports, transmission lines, noise. Needs differential equations and linear algebra.',
+    },
+    chips: {
+      map: 'Who does what in the chip industry, why verification suits CS, and the order to learn things in.',
+      digital: 'From bits to FIFOs. The basics every later stage uses, written for people who already program.',
+      verilog: 'Code that becomes a circuit: registers, testbenches, FIFOs, synthesis and two clocks.',
+      sv: 'Classes, random stimulus, coverage, assertions and formal proof. All of it used to hunt down one real bug.',
+      uvm: 'The framework nearly every verification posting asks for, built until it finds a bug.',
+      project: 'A UART on an FPGA, a RISC-V processor and its verification, what postings say, and interview problems.',
     },
     nihongo: {
       pemula: 'Before N5: scripts and sounds, greetings, first sentences, numbers.',
@@ -21,11 +30,12 @@ export default {
   },
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
-    eyebrow: 'Nihongo · Circuit analysis', title: 'Learn it down to *the root.*',
-    lead: "Two tracks in one place: circuit analysis from Ohm's law to transmission lines, and Japanese from kana to reading engineering textbooks. Every lesson is open, from basic to advanced.",
-    startNihongo: 'Start nihongo', startCircuits: 'Start circuits',
+    eyebrow: 'Nihongo · Circuits · Chip design', title: 'Learn it down to *the root.*',
+    lead: "Three tracks in one place: circuit analysis from Ohm's law to transmission lines, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
+    startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startChips: 'Start chip design',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
+    chipsTitle: 'Into the chip industry', chipsText: 'For people coming from Computer Science: digital logic, Verilog, SystemVerilog, UVM, and projects for your CV.',
     continue: 'Continue: {title}', seeAll: 'See all lessons', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
   nihongo: {
@@ -51,6 +61,15 @@ export default {
   circuits: {
     eyebrow: 'Track 2 · Electronics', title: 'Read the circuit, *then solve it.*', lead: '28 lessons in three levels, with proofs and challenges. Nearly every example opens in the lab, where you can change it.',
     lessons: 'Lessons', practice: 'Practice', practiceText: 'Fresh numbers every time, with worked steps.', lab: 'Lab', labText: 'Write a circuit, get the voltage and current of every element.',
+  },
+  chips: {
+    eyebrow: 'Track 3 · Semiconductors', title: 'From code *to silicon.*', lead: '29 lessons for moving from Computer Science into chip design verification. The example code is real and has been run, including the bug it found.',
+    practice: 'Practice', practiceText: 'Timing, FIFO depth, bit widths, constraint probabilities. The numbers are always new.', practiceLead: 'Work it out on paper first. Times and frequencies may use prefixes such as 350M or -20p. Whole-number problems must be exact, the rest allow 2%.',
+    logic: 'Logic lab', logicText: 'Truth tables, shortest forms, and a check whether two expressions are equal.', logicTitle: 'Logic *lab*', logicLead: 'Write a Boolean expression. Its table is worked out at once, its form is simplified, and differences are shown.',
+    exprA: 'Expression A', exprB: 'Expression B (optional)', syntax: 'Operators, strongest first: ~ or a trailing apostrophe (NOT), & (AND), ^ (XOR), | (OR). At most five variables.',
+    shortest: 'Shortest form of {name}', same: 'Both are equal in every row.', differ: 'They differ, for example at {at}.', tooMany: 'Too many variables. The limit is {n}.', copy: 'Copy', copied: 'Copied',
+    err: { end: 'The expression is not finished.', paren: 'A parenthesis is not closed.', token: 'Cannot read this near "{at}".' },
+    presets: { sel: 'Mux, two forms', majority: 'Majority', xor: 'Three-input XOR', bug: 'The missing parentheses' },
   },
   practice: {
     harder: 'These are warm-ups. The hard ones are in',

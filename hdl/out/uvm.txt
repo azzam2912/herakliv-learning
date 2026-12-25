@@ -1,0 +1,5 @@
+UVM_INFO @ 0: reporter [RNTST] Running test fifo_test...
+UVM_INFO uvm/scoreboard.svh(25) @ 6040: uvm_test_top.env.sb [SCORE] more than 100 words checked
+UVM_INFO uvm/test.svh(28) @ 6040: uvm_test_top [RESULT] TEST PASSED
+UVM_ERROR :    0
+UVM_FATAL :    0

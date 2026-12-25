@@ -1,5 +1,5 @@
 export default {
-  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
+  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', chips: 'Chip', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
     tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
@@ -7,10 +7,19 @@ export default {
   },
   levels: {
     basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', pemula: 'Pemula', n5: 'N5', n4: 'N4', n3: 'N3', all: 'Semua', label: 'Tingkat kesulitan',
+    map: 'Peta', digital: 'Logika digital', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Proyek dan karier',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
       deep: 'Dari mana rumusnya datang. Penurunan dari Maxwell, pembuktian teorema, rangkaian orde dua, daya kompleks, kopling magnet. Butuh kalkulus.',
       advanced: 'Domain s, Bode, filter aktif, kestabilan, transistor, dua-port, saluran transmisi, derau. Butuh persamaan diferensial dan aljabar linear.',
+    },
+    chips: {
+      map: 'Siapa mengerjakan apa di industri chip, kenapa verifikasi cocok dari CS, dan urutan belajarnya.',
+      digital: 'Dari bit sampai FIFO. Dasar yang dipakai semua tahap sesudahnya, ditulis untuk yang sudah bisa program.',
+      verilog: 'Kode yang jadi rangkaian: register, testbench, FIFO, sintesis, dan dua clock.',
+      sv: 'Kelas, stimulus acak, coverage, assertion, dan pembuktian formal. Semuanya dipakai untuk memburu satu bug sungguhan.',
+      uvm: 'Kerangka yang diminta hampir semua lowongan verifikasi, dibangun sampai menemukan bug.',
+      project: 'UART di FPGA, prosesor RISC-V beserta verifikasinya, isi lowongan, dan soal wawancara.',
     },
     nihongo: {
       pemula: 'Sebelum N5: aksara dan bunyi, salam, kalimat pertama, angka.',
@@ -21,11 +30,12 @@ export default {
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
-    eyebrow: 'Nihongo · Analisis rangkaian', title: 'Belajar sampai *akarnya.*',
-    lead: 'Dua jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, dan bahasa Jepang dari kana sampai membaca buku teknik. Semua materinya terbuka, dari dasar sampai lanjut.',
-    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian',
+    eyebrow: 'Nihongo · Rangkaian · Desain chip', title: 'Belajar sampai *akarnya.*',
+    lead: 'Tiga jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
+    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startChips: 'Mulai desain chip',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
+    chipsTitle: 'Masuk industri chip', chipsText: 'Untuk yang datang dari Computer Science: logika digital, Verilog, SystemVerilog, UVM, dan proyek untuk CV.',
     continue: 'Lanjut: {title}', seeAll: 'Lihat semua materi', dueTitle: 'Review hari ini', due: '{n} kartu menunggu', dueNone: 'Belum ada kartu yang jatuh tempo.', reviewCta: 'Buka review', privacy: 'Progres disimpan di browser ini saja.',
   },
   nihongo: {
@@ -51,6 +61,15 @@ export default {
   circuits: {
     eyebrow: 'Jalur 2 · Elektronika', title: 'Baca rangkaian, *lalu hitung.*', lead: '28 materi dalam tiga level, dengan pembuktian dan soal tantangan. Hampir semua contohnya bisa dibuka di lab dan diubah.',
     lessons: 'Materi', practice: 'Latihan soal', practiceText: 'Angkanya selalu baru, ada langkah pengerjaannya.', lab: 'Lab', labText: 'Tulis rangkaian, dapat tegangan dan arus di tiap elemen.',
+  },
+  chips: {
+    eyebrow: 'Jalur 3 · Semikonduktor', title: 'Dari kode *ke silikon.*', lead: '29 materi untuk pindah dari Computer Science ke verifikasi desain chip. Kode contohnya sungguhan dan sudah dijalankan, termasuk bug yang ditemukannya.',
+    practice: 'Latihan soal', practiceText: 'Timing, kedalaman FIFO, lebar bit, peluang constraint. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Waktu dan frekuensi boleh pakai awalan seperti 350M atau -20p. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
+    logic: 'Lab logika', logicText: 'Tabel kebenaran, bentuk paling pendek, dan cek apakah dua ekspresi sama.', logicTitle: 'Lab *logika*', logicLead: 'Tulis ekspresi Boolean. Tabelnya dihitung langsung, bentuknya disederhanakan, dan bedanya ditunjukkan.',
+    exprA: 'Ekspresi A', exprB: 'Ekspresi B (boleh kosong)', syntax: 'Operator, dari yang paling kuat: ~ atau tanda petik di belakang (NOT), & (AND), ^ (XOR), | (OR). Paling banyak lima variabel.',
+    shortest: 'Bentuk terpendek {name}', same: 'Keduanya sama di semua baris.', differ: 'Berbeda, misalnya saat {at}.', tooMany: 'Kebanyakan variabel. Batasnya {n}.', copy: 'Salin', copied: 'Tersalin',
+    err: { end: 'Ekspresinya belum selesai.', paren: 'Ada kurung yang belum ditutup.', token: 'Nggak kebaca di dekat "{at}".' },
+    presets: { sel: 'Mux, dua bentuk', majority: 'Mayoritas', xor: 'XOR tiga masukan', bug: 'Kurung yang hilang' },
   },
   practice: {
     harder: 'Ini soal pemanasan. Yang susah ada di',

@@ -1,0 +1,6 @@
+Checking assertions in step 0..
+Checking assertions in step 1..
+Checking assertions in step 9..
+BMC failed!
+Assert failed in fifo_formal: formal/fifo_formal.sv:21.25-22.35 ($assert$formal/fifo_formal.sv:21$51)
+Status: FAILED

@@ -1,0 +1,12 @@
+UVM_INFO @ 0: reporter [RNTST] Running test fifo_test...
+UVM_ERROR uvm/scoreboard.svh(10) @ 815: uvm_test_top.env.sb [FLAG] 4 words inside, but push=0 din=83 pop=0 dout=e1 full=0 empty=0
+UVM_ERROR uvm/scoreboard.svh(10) @ 825: uvm_test_top.env.sb [FLAG] 4 words inside, but push=1 din=3a pop=0 dout=e1 full=0 empty=0
+UVM_ERROR uvm/scoreboard.svh(10) @ 835: uvm_test_top.env.sb [FLAG] 4 words inside, but push=0 din=ea pop=1 dout=3a full=0 empty=0
+UVM_ERROR uvm/scoreboard.svh(13) @ 835: uvm_test_top.env.sb [DATA] want e1, push=0 din=ea pop=1 dout=3a full=0 empty=0
+UVM_ERROR uvm/scoreboard.svh(10) @ 855: uvm_test_top.env.sb [FLAG] 3 words inside, but push=0 din=a6 pop=0 dout=43 full=1 empty=0
+...
+UVM_ERROR uvm/scoreboard.svh(10) @ 5815: uvm_test_top.env.sb [FLAG] 0 words inside, but push=0 din=5b pop=1 dout=78 full=0 empty=0
+UVM_INFO uvm/scoreboard.svh(25) @ 6040: uvm_test_top.env.sb [SCORE] more than 100 words checked
+UVM_INFO uvm/test.svh(29) @ 6040: uvm_test_top [RESULT] TEST FAILED
+UVM_ERROR :   98
+UVM_FATAL :    0

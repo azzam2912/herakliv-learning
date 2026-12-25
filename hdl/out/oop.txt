@@ -1,0 +1,9 @@
+t=0 put 0
+t=0 put 1
+t=10 got 0 checksum 30
+t=10 put 2
+t=20 got 1 checksum 31
+t=20 put 3
+t=30 got 2 checksum cd
+t=40 got 3 checksum 33
+4 packets made

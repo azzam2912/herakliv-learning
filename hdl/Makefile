@@ -1,0 +1,79 @@
+# Runs the examples from the chip lessons: make adder4, make uvm, make all ...
+# Verilog parts need Icarus Verilog. SystemVerilog and UVM parts need Verilator 5 (a recent
+# build), z3 for randomize(), and the UVM sources: git clone https://github.com/verilator/uvm
+VERILATOR ?= verilator
+UVM_HOME  ?= ../../uvm
+OUT       ?= build
+
+IV  = @mkdir -p $(OUT) && iverilog -g2012 -o $(OUT)/$@ $^ && vvp $(OUT)/$@
+VL  = @mkdir -p $(OUT) && $(VERILATOR) --binary --assert -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD \
+      --Mdir $(OUT)/$@ -o sim $(1) $^ > $(OUT)/$@.log 2>&1 && $(OUT)/$@/sim $(2) | grep -v '^- '
+UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/src/uvm_pkg.sv
+
+FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
+
+.PHONY: icarus verilator all clean
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum
+verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
+formal_all: formal formal_bug formal_guess formal_proof
+all: icarus verilator formal_all
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+
+adder4: verilog/adder4.v verilog/tb_adder4.v
+	$(IV)
+race: verilog/race.v
+	$(IV)
+seqdet: verilog/seqdet.v verilog/tb_seqdet.v
+	$(IV)
+gray: verilog/gray.v
+	$(IV)
+sync_fifo: verilog/sync_fifo.v verilog/tb_sync_fifo.v
+	$(IV)
+async_fifo: verilog/async_fifo.v verilog/tb_async_fifo.v
+	$(IV)
+uart: uart/uart_tx.sv uart/tb_uart_tx.sv
+	$(IV)
+cpu_sum: cpu/cpu.sv cpu/tb_sum.sv
+	@mkdir -p $(OUT) && iverilog -g2012 -o $(OUT)/$@ $^ 2>/dev/null && vvp $(OUT)/$@
+
+types: sv/types.sv
+	$(call VL,--top-module tb_types)
+oop: sv/oop.sv
+	$(call VL)
+rand: sv/rand.sv
+	$(call VL)
+cover: sv/fifo.sv sv/cover.sv
+	$(call VL,--coverage --top-module cover_demo)
+sva: sv/fifo.sv sv/sva.sv
+	$(call VL,--top-module sva_demo)
+sva_bug: sv/fifo.sv sv/sva.sv
+	$(call VL,+define+BUG --top-module sva_demo)
+cpu_random: cpu/cpu.sv cpu/tb_random.sv
+	$(call VL,--top-module tb_random)
+
+# Formal parts need Yosys (with yosys-smtbmc) and z3.
+formal:
+	$(FM) "" "-t 12"
+formal_bug:
+	$(FM) -DBUG "-t 12"
+formal_guess:
+	$(FM) "" "-i -t 12"
+formal_proof:
+	$(FM) -DINVARIANT "-i -t 12"
+
+# Needs Icarus and: pip install cocotb. The seed is fixed so that the output repeats.
+cocotb:
+	@mkdir -p $(OUT) && PYTHONPATH=cocotb COCOTB_RANDOM_SEED=1 COCOTB_LOG_LEVEL=WARNING \
+	  COCOTB_RESULTS_FILE=$(OUT)/cocotb.xml $(MAKE) -s -f $$(cocotb-config --makefiles)/Makefile.sim \
+	  SIM=icarus SIM_BUILD=$(OUT)/cocotb TOPLEVEL_LANG=verilog VERILOG_SOURCES=$(CURDIR)/verilog/sync_fifo.v \
+	  COCOTB_TOPLEVEL=sync_fifo COCOTB_TEST_MODULES=test_fifo | grep -E 'words read|FAIL'
+
+hello: uvm/hello.sv
+	$(call VL,$(UVM) --top-module hello,+UVM_NO_RELNOTES)
+uvm: sv/fifo.sv uvm/fifo_if.sv uvm/tb_top.sv
+	$(call VL,$(UVM) +incdir+uvm --top-module tb_top,+UVM_TESTNAME=fifo_test +UVM_NO_RELNOTES)
+uvm_bug: sv/fifo.sv uvm/fifo_if.sv uvm/tb_top.sv
+	$(call VL,$(UVM) +incdir+uvm +define+BUG --top-module tb_top,+UVM_TESTNAME=fifo_test +UVM_NO_RELNOTES)
+
+clean:
+	rm -rf $(OUT) coverage.dat

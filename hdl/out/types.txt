@@ -1,0 +1,2 @@
+WRITE as bits: 1000010110100111, 16 bits
+read back a7

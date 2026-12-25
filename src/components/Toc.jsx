@@ -1,6 +1,7 @@
 // "On this page": the sections of the open page. A column on wide screens, a fold on small ones.
 import { useEffect, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
+import { toneOf } from '../lib/levels.js';
 import RichText from './RichText.jsx';
 
 /** Add to anything a Toc jumps to, so it lands below the sticky bars. */
@@ -35,10 +36,10 @@ function useCurrent(items) {
 }
 
 /** `items` are { id, text, sub }; `sub` indents a grammar point under its section. */
-export function TocColumn({ items, navy }) {
+export function TocColumn({ items, track }) {
   const { t } = useT();
   const current = useCurrent(items);
-  const on = navy ? 'border-navy text-navy font-medium' : 'border-crimson text-crimson-ink font-medium';
+  const on = toneOf(track).toc;
   return (
     <aside className="hidden xl:block">
       <nav aria-label={t('common.onPage')} className="sticky top-[73px] max-h-[calc(100vh-73px)] overflow-y-auto py-12 pr-6">

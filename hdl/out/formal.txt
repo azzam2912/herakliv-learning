@@ -1,0 +1,5 @@
+Checking assertions in step 0..
+Checking assertions in step 1..
+Checking assertions in step 9..
+Checking assertions in step 11..
+Status: PASSED

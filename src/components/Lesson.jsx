@@ -13,6 +13,7 @@ import { CheckIcon } from './icons.jsx';
 import RichText, { Jp, Tex, useFurigana } from './RichText.jsx';
 import Schematic from './Schematic.jsx';
 import SimPlot from './SimPlot.jsx';
+import { Code, Diagram, Output, Snippet, Wave } from './Hdl.jsx';
 import { ANCHOR, jump, TocColumn, TocFold } from './Toc.jsx';
 
 const labTab = (b) => (b.mode === 'time' ? { tab: 'time', t: String(b.tEnd), n: b.nodes.join(' ') } : { tab: 'bode', w1: String(b.w1), w2: String(b.w2), n: b.nodes.join(' ') });
@@ -132,6 +133,16 @@ function Block({ block, id }) {
           </figcaption>
         </figure>
       );
+    case 'code':
+      return <Code file={block.file} />;
+    case 'run':
+      return <Output name={block.name} />;
+    case 'snip':
+      return <Snippet text={block.text} />;
+    case 'wave':
+      return <Wave {...block} />;
+    case 'diagram':
+      return <Diagram {...block} />;
     default:
       return null;
   }
@@ -173,7 +184,7 @@ export function Question({ item, n, onAnswer }) {
   );
 }
 
-/** `track` is the URL prefix ("/nihongo" or "/circuits") and also the key prefix for "done". */
+/** `track` is the URL prefix ("/nihongo", "/circuits", "/chips") and also the key prefix for "done". */
 export default function LessonPage({ track, lessons }) {
   const { t, tx } = useT();
   const { id } = useParams();
@@ -232,7 +243,7 @@ export default function LessonPage({ track, lessons }) {
         ))}
       </nav>
     </Page>
-    <TocColumn items={sections} navy={track === '/circuits'} />
+    <TocColumn items={sections} track={track} />
     </div>
   );
 }

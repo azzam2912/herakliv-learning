@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 const variantClasses = {
   primary: 'bg-crimson text-white border-crimson hover:bg-crimson-ink shadow-hv-btn-crimson',
   navy: 'bg-navy text-white border-navy hover:bg-navy-ink',
+  gold: 'bg-gold-ink text-white border-gold-ink hover:bg-ink',
   soft: 'bg-surface text-ink border-hairline hover:bg-surface-alt',
   ghost: 'bg-transparent text-ink border-hairline hover:bg-surface-alt',
 };

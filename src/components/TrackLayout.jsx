@@ -4,12 +4,13 @@ import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { useDone } from '../lib/storage.js';
-import { inLevel, levelsOf } from '../lib/levels.js';
+import { inLevel, levelsOf, toneOf } from '../lib/levels.js';
 import { CheckIcon, CrossIcon, MenuIcon } from './icons.jsx';
 
 const TOOLS = {
   '/nihongo': [['grammar', 'grammar.link'], ['jlpt', 'jlpt.link'], ['kana', 'nihongo.kana'], ['phrases', 'nihongo.phrases'], ['conjugation', 'conj.link'], ['words', 'nihongo.words']],
   '/circuits': [['exam', 'exam.link'], ['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
+  '/chips': [['practice', 'chips.practice'], ['logic', 'chips.logic']],
 };
 
 function LessonNav({ track, lessons, onPick }) {
@@ -17,7 +18,6 @@ function LessonNav({ track, lessons, onPick }) {
   const { pathname } = useLocation();
   const [done] = useDone();
   const nav = useRef(null);
-  const navy = track === '/circuits';
 
   // Keep the open lesson in view inside the list, without moving the page itself.
   useEffect(() => {
@@ -34,7 +34,7 @@ function LessonNav({ track, lessons, onPick }) {
       <li key={to}>
         <Link to={to} onClick={onPick} aria-current={on ? 'page' : undefined}
           className={`flex items-center justify-between gap-2 px-3 py-1.5 min-h-[44px] lg:min-h-[34px] rounded-md text-[14px] leading-[1.4] transition-colors ${
-            on ? `font-medium ${navy ? 'bg-navy-soft text-navy-ink' : 'bg-crimson-soft text-crimson-ink'}` : 'text-ink-soft hover:text-ink hover:bg-surface-alt'}`}>
+            on ? `font-medium ${toneOf(track).soft}` : 'text-ink-soft hover:text-ink hover:bg-surface-alt'}`}>
           <span className="min-w-0">{label}</span>
           {isDone && <><CheckIcon size={14} className="shrink-0 text-emerald" /><span className="sr-only">{t('common.done')}</span></>}
         </Link>

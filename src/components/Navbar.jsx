@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { Logo } from './ui.jsx';
-import { CardsIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, KanaIcon, LabIcon, MenuIcon, PencilIcon } from './icons.jsx';
+import { CardsIcon, ChipIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, KanaIcon, LabIcon, MenuIcon, PencilIcon } from './icons.jsx';
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.home', Icon: HomeIcon, active: (p) => p === '/' },
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/circuits', key: 'nav.circuits', Icon: CircuitIcon, active: (p) => p === '/circuits' || p.startsWith('/circuits/lessons') },
   { to: '/circuits/practice', key: 'nav.practice', Icon: PencilIcon, active: (p) => p === '/circuits/practice' },
   { to: '/circuits/lab', key: 'nav.lab', Icon: LabIcon, active: (p) => p === '/circuits/lab' },
+  { to: '/chips', key: 'nav.chips', Icon: ChipIcon, active: (p) => p.startsWith('/chips') },
   { to: '/review', key: 'nav.review', Icon: CardsIcon, active: (p) => p === '/review' },
 ];
 
@@ -44,7 +45,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline-soft bg-[rgba(250,247,242,0.92)] backdrop-blur-md">
-      <div className={`${/^\/(nihongo|circuits)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
+      <div className={`${/^\/(nihongo|circuits|chips)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
         <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity">
           <Logo size={30} />
           <span className="flex flex-col leading-none">

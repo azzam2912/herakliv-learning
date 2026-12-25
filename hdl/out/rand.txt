@@ -1,0 +1,4 @@
+400 bursts, 0 illegal
+writes near 3/4: yes
+50 bursts end exactly on a page edge
+len == 0 contradicts size: randomize() returns 0

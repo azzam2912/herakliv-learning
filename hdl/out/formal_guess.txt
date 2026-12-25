@@ -1,0 +1,7 @@
+Trying induction in step 11..
+Trying induction in step 9..
+Trying induction in step 1..
+Trying induction in step 0..
+Temporal induction failed!
+Assert failed in fifo_formal: formal/fifo_formal.sv:22.36-23.35 ($assert$formal/fifo_formal.sv:22$52)
+Status: FAILED

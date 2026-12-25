@@ -1,0 +1,6 @@
+UVM_INFO @ 0: reporter [RNTST] Running test hello_test...
+UVM_INFO uvm/hello.sv(13) @ 0: uvm_test_top [PHASE] build: create components
+UVM_INFO uvm/hello.sv(19) @ 100: uvm_test_top [PHASE] run: the only phase that takes time
+UVM_INFO uvm/hello.sv(24) @ 100: uvm_test_top [PHASE] report: sum up
+UVM_ERROR :    0
+UVM_FATAL :    0

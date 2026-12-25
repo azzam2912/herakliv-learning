@@ -6,7 +6,7 @@ import { Page, PageHeader, SectionTitle } from './ui.jsx';
 import { LessonList } from './Lesson.jsx';
 import { ANCHOR, TocColumn } from './Toc.jsx';
 
-/** `track` is "/nihongo" or "/circuits"; children are the tool cards. */
+/** `track` is "/nihongo", "/circuits" or "/chips"; children are the tool cards. */
 export default function TrackOverview({ track, lessons, children }) {
   const { t } = useT();
   const [done] = useDone();
@@ -32,7 +32,7 @@ export default function TrackOverview({ track, lessons, children }) {
           <div className="grid gap-4 sm:grid-cols-2">{children}</div>
         </section>
       </Page>
-      <TocColumn items={items} navy={track === '/circuits'} />
+      <TocColumn items={items} track={track} />
     </div>
   );
 }
