@@ -3,6 +3,7 @@
 import { exam, part, r } from '../circuits/exam.js';
 import { CALCULUS_EXAM_TOPICS } from './exams-calc.js';
 import { MULTI_EXAM_TOPICS } from './exams-multi.js';
+import { PY_EXAM_TOPICS } from './exams-py.js';
 
 const { PI, ceil, cos, exp, log, log10, sqrt } = Math;
 const deg = PI / 180;
@@ -188,4 +189,5 @@ export const MATH_EXAM_TOPICS = [
   ...MULTI_EXAM_TOPICS,
   { id: 'la-ruang', items: SPACES }, { id: 'la-ortogonal', items: ORTHOGONAL }, { id: 'la-nilai-eigen', items: EIGEN },
   { id: 'la-lanjut', items: BEYOND }, { id: 'la-olimpiade', items: OLYMPIAD },
+  ...PY_EXAM_TOPICS,
 ];

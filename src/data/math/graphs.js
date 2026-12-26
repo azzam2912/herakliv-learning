@@ -118,6 +118,24 @@ export const GRAPHS = {
       ] }];
     },
   },
+  'py-urut': {
+    param: { label: T('Banyaknya data sampai', 'Items up to'), min: 8, max: 200, step: 8, value: 24 },
+    make: (N) => { const x = Array.from({ length: N }, (_, i) => i + 1); return [{ title: T('Perbandingan', 'Comparisons'), x, xName: 'n', series: [{ name: 'insertion', y: x.map((n) => (n * (n - 1)) / 4) }, { name: 'merge', y: x.map((n) => { const k = Math.ceil(Math.log2(n)); return n * k - 2 ** k + 1; }) }] }]; },
+  },
+  'py-euler': {
+    param: { label: T('Langkah h/RC', 'Step h/RC'), min: 0.1, max: 2.2, step: 0.1, value: 1.5 },
+    make: (h) => {
+      const x = span(0, 8, 400); const path = (G) => x.map((t) => { const k = floor(t / h + 1e-9); const w = t / h - k; const y = G ** k * (1 - w + w * G); return clip(y, 2.2); });
+      return [{ title: 'v / V₀', x, xName: 't/RC', range: [-2.2, 2.2], series: [{ name: T('sebenarnya', 'exact'), y: x.map((t) => Math.exp(-t)) }, { name: T('Euler maju', 'forward Euler'), y: path(1 - h) }, { name: T('Euler mundur', 'backward Euler'), y: path(1 / (1 + h)) }] }];
+    },
+  },
+  'py-galat': {
+    param: { label: 'x', min: 0.4, max: 1.4, step: 0.1, value: 1 },
+    make: (a) => {
+      const x = span(0.5, 15.5, 150); const size = (e) => log10(Math.max(abs(e), 1e-16));
+      return [{ title: T('log₁₀ galat', 'log₁₀ of the error'), x, xName: '−log₁₀ h', range: [-16, 1], series: [{ name: T('maju', 'forward'), y: x.map((k) => { const h = 10 ** -k; return size((sin(a + h) - sin(a)) / h - cos(a)); }) }, { name: T('tengah', 'central'), y: x.map((k) => { const h = 10 ** -k; return size((sin(a + h) - sin(a - h)) / (2 * h) - cos(a)); }) }] }];
+    },
+  },
 };
 
 /** Front page: the unit circle under [[2.5, 0.75], [0.75, 1.1]], and each unit eigenvector with its image. */

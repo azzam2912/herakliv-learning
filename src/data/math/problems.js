@@ -2,6 +2,7 @@
 // tests/math.test.js works out every answer another way.
 import { CALCULUS_PROBLEMS } from './problems-calc.js';
 import { MULTI_PROBLEMS } from './problems-multi.js';
+import { PYTHON_PROBLEMS } from './problems-py.js';
 
 const { PI, abs, ceil, cos, log10, min, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -200,4 +201,5 @@ export const MATH_PROBLEMS = [
       };
     },
   },
+  ...PYTHON_PROBLEMS,
 ];

@@ -1,0 +1,15 @@
+error of a discharging capacitor after one RC
+steps      Euler   midpoint        RK4
+   10   1.92e-02   6.62e-04   3.33e-07
+   20   9.39e-03   1.59e-04   2.00e-08
+   40   4.65e-03   3.90e-05   1.22e-09
+   80   2.31e-03   9.67e-06   7.56e-11
+
+Euler with steps that are too large: h = 1.9 RC and 2.1 RC
+1.9  -0.90   0.81  -0.73   0.66  -0.59   0.53  -0.48   0.43
+2.1  -1.10   1.21  -1.33   1.46  -1.61   1.77  -1.95   2.14
+
+energy of a spring after 10 and 100 periods, 100 steps per period
+Euler             51.4222  1.29272e+17
+Euler-Cromer      0.99935     0.993567
+RK4              0.999999     0.999991
