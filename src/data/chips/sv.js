@@ -43,6 +43,11 @@ _ } i_t;
 _ typedef union packed { logic [31:0] raw; r_t r; i_t i; } instr_t;
 . Lebarnya $7+5+5+3+5+7=32$ dan $12+5+3+5+7=32$. ‹union packed› cuma memberi beberapa nama untuk kawat yang sama, jadi biayanya nol gerbang. Perhatikan juga desain ISA-nya: ‹rs1›, ‹rd›, ‹funct3›, dan ‹opcode› ada di tempat yang sama di kedua format, sehingga register bisa dibaca sebelum jenis instruksinya diketahui. ¦ The widths are $7+5+5+3+5+7=32$ and $12+5+3+5+7=32$. A ‹union packed› only gives several names to the same wires, so it costs no gates. Notice the ISA design too: ‹rs1›, ‹rd›, ‹funct3› and ‹opcode› sit in the same place in both formats, so registers can be read before the instruction type is known.
 }
+{ Kamu mau meregister ‹ready› di antarmuka valid/ready supaya jalur panjangnya terputus. Buktikan satu register data nggak cukup untuk throughput penuh, dan dua cukup. ¦ You want to register ‹ready› in a valid/ready interface to cut its long path. Prove that one data register is not enough for full throughput, and that two are.
+. **Satu nggak cukup.** ‹ready› yang teregister diputuskan satu siklus **sebelumnya**, tanpa tahu apakah hilir akan mengambil kata sekarang. Supaya throughput-nya penuh, ‹ready› harus 1 walau satu-satunya register terisi. Kalau tepat saat itu hilir berhenti, kata baru datang dan nggak punya tempat: hilang. Kalau ‹ready› dibuat 0 setiap kali terisi, throughput-nya turun jadi separuh. ¦ **One is not enough.** A registered ‹ready› is decided one cycle **earlier**, without knowing whether downstream will take the current word. For full throughput ‹ready› must be 1 even while the only register is full. If downstream stops at just that moment, a new word arrives with nowhere to go: lost. If ‹ready› is made 0 whenever it is full, throughput drops to half.
+. **Dua cukup.** Aturannya: ‹ready› siklus berikutnya = 1 kalau isi sesudah siklus ini paling banyak 1. Invarian: kalau ‹ready› = 1, isinya $\le1$. Paling banyak satu kata masuk per siklus, jadi isinya $\le2$ dan nggak ada yang hilang. Selama hilir terus mengambil, isinya tetap 1 dan ‹ready› tetap 1: satu kata per siklus. $\blacksquare$ ¦ **Two are.** The rule: next cycle's ‹ready› is 1 if the contents after this cycle are at most 1. Invariant: when ‹ready› = 1, the contents are $\le1$. At most one word enters per cycle, so the contents are $\le2$ and nothing is lost. While downstream keeps taking, the contents stay at 1 and ‹ready› stays 1: one word per cycle. $\blacksquare$
+. Dalam SystemVerilog, letakkan ini sebagai modul dengan dua ‹modport›, bukan disalin ke tiap blok. Invariannya langsung jadi assertion: ‹assert property (@(posedge clk) ready |-> count <= 1);› ¦ In SystemVerilog, make this a module with two ‹modport›s rather than copying it into every block. The invariant turns straight into an assertion: ‹assert property (@(posedge clk) ready |-> count <= 1);›
+}
 ? Kenapa ‹always_comb› lebih baik dari ‹always @*›? ¦ Why is ‹always_comb› better than ‹always @*›?
 + Alat tahu kamu nggak mau latch, jadi bisa memprotes ¦ Tools know you do not want a latch and can object
 - Rangkaiannya lebih cepat ¦ The circuit is faster
@@ -129,6 +134,11 @@ _     $display(k);
 _   join_none
 . Deklarasi di awal blok ‹fork› dijalankan oleh **induk**, sebelum anaknya mulai, jadi tiap anak punya salinannya sendiri. Keluarannya 0, 1, 2, tapi urutannya nggak dijamin. ¦ Declarations at the start of a ‹fork› are executed by the **parent**, before the children start, so each child has its own copy. It prints 0, 1, 2, in no guaranteed order.
 }
+{ Temukan bug-nya: ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end› Penerima mengambil ketiganya **setelah** loop selesai. Apa yang ia lihat? Kenapa bug ini sering lolos, dan kenapa ‹new tr› belum tentu menyelesaikannya? ¦ Find the bug: ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end› The receiver takes all three **after** the loop. What does it see? Why does this bug often slip through, and why might ‹new tr› not fix it?
+. Mailbox menyimpan **handle**, bukan isi. Hanya ada satu objek, jadi penerima melihat tiga handle ke objek yang sama, berisi hasil ‹randomize› yang terakhir. Dua transaksi pertama hilang tanpa jejak. ¦ A mailbox stores **handles**, not contents. There is only one object, so the receiver sees three handles to the same object, holding the last ‹randomize› result. The first two transactions vanish without a trace.
+. Bug ini lolos kalau penerima kebetulan selesai memakai objeknya sebelum ‹randomize› berikutnya, misalnya karena ada ‹#10› di loop. Begitu driver-nya diperlambat, tes yang tadinya lulus jadi gagal. ¦ It slips through when the receiver happens to finish with the object before the next ‹randomize›, for example because of a ‹#10› in the loop. Slow the driver down and a passing test starts failing.
+. Perbaikannya: buat objek baru **di dalam** loop. ‹copy = new tr› menyalin isinya, tapi dangkal: kalau ‹tr› punya handle ke objek lain (misalnya ‹hdr›), kedua salinan tetap berbagi ‹hdr› yang sama. Untuk itu tulis ‹copy()› yang juga menyalin objek di dalamnya. Persis perbedaan shallow dan deep copy di Python atau Java. ¦ The fix: create a new object **inside** the loop. ‹copy = new tr› copies the contents, but shallowly: if ‹tr› holds a handle to another object (say ‹hdr›), both copies still share that ‹hdr›. For that, write a ‹copy()› that also copies the objects inside. Exactly the shallow versus deep copy distinction of Python or Java.
+}
 ? Handle bertipe ‹packet› menunjuk objek ‹bad_packet›. ‹checksum› di induk **tidak** ‹virtual›. Yang jalan? ¦ A ‹packet› handle points at a ‹bad_packet› object. The parent's ‹checksum› is **not** ‹virtual›. Which runs?
 + Versi ‹packet› ¦ The ‹packet› version
 - Versi ‹bad_packet› ¦ The ‹bad_packet› version
@@ -204,6 +214,12 @@ _ constraint even   { a.sum() with (int'(item)) % 2 == 0; }
 = \sum_{k\ \text{genap/even}}\binom{8}{k}\binom{8}{8-k}=1+784+4900+784+1=6470
 . dari total $\binom{16}{8}=12870$. ¦ out of $\binom{16}{8}=12870$ in total.
 }
+{ ‹rand bit [3:0] x, y; constraint c { x < y; }› Berapa peluang $x=0$ dan peluang $y=15$? Lalu ditambah ‹solve x before y›. Berapa sekarang? ¦ ‹rand bit [3:0] x, y; constraint c { x < y; }› What are the chances of $x=0$ and of $y=15$? Now add ‹solve x before y›. What are they then?
+. Semua **pasangan** yang sah berpeluang sama: $\binom{16}{2}=120$. $x=0$ punya 15 pasangan, $y=15$ juga 15: masing-masing **12.5%**. ¦ All legal **pairs** are equally likely: $\binom{16}{2}=120$. $x=0$ has 15 pairs, and so has $y=15$: **12.5%** each.
+. Dengan ‹solve x before y›, $x$ merata di 0 sampai 14, jadi $x=0$ turun jadi $\frac1{15}=6.7\%$. Lalu $y$ merata di antara $15-x$ pilihan: ¦ With ‹solve x before y›, $x$ is uniform over 0 to 14, so $x=0$ falls to $\frac1{15}=6.7\%$. Then $y$ is uniform over $15-x$ choices:
+= P(y=15)=\frac1{15}\sum_{k=1}^{15}\frac1k=\frac{3.318}{15}=22.1\%
+. Batasannya sama dan himpunan solusinya sama, tapi satu kasus pojok jadi separuhnya dan yang lain hampir dua kali. Jangan menebak: ukur dengan coverage, atau tentukan sendiri dengan ‹dist›. ¦ The constraint is the same and so is the solution set, but one corner case halved and the other nearly doubled. Do not guess: measure it with coverage, or set it yourself with ‹dist›.
+}
 ? ‹constraint c { a -> b == 5; }› dengan ‹rand bit a; rand bit [2:0] b›. Berapa solusi, dan P(a = 1)? ¦ ‹constraint c { a -> b == 5; }› with ‹rand bit a; rand bit [2:0] b›. How many solutions, and P(a = 1)?
 + 9 dan 1/9 ¦ 9 and 1/9
 - 16 dan 1/2 ¦ 16 and 1/2
@@ -276,6 +292,12 @@ $ sv/cover.sv
 * Reset datang saat transfer tertahan. ¦ Reset arriving while a transfer is stalled.
 * Cross: lama menunggu × jenis transaksi. ¦ Cross: waiting time × kind of transaction.
 . Yang cuma terlihat rajin: 256 bin untuk tiap nilai data. Kalau datanya hanya lewat, nilainya nggak memengaruhi perilaku. Cukup nol semua, satu semua, dan sisanya. Bin yang baik memisahkan keadaan yang diperlakukan **berbeda** oleh desain. ¦ Merely diligent: 256 bins, one for every data value. If data just passes through, its value does not affect behaviour. All zeros, all ones and the rest are enough. Good bins separate situations that the design treats **differently**.
+}
+{ Sepuluh bin. Sembilan berpeluang 11% per tes, dan satu cuma 1%. Berapa tes rata-rata sampai semuanya kena? Bandingkan dengan sepuluh bin yang masing-masing 10%. ¦ Ten bins. Nine have an 11% chance per test, and one has just 1%. How many tests on average until all are hit? Compare with ten bins of 10% each.
+. Yang jarang sendirian butuh rata-rata $\frac1{0.01}=100$ tes, jadi totalnya pasti **minimal** 100. Untuk nilai tepatnya, biarkan tes datang secara acak dengan laju 1 per satuan waktu. Bin-bin jadi saling bebas: ¦ The rare one alone needs $\frac1{0.01}=100$ tests on average, so the total is **at least** 100. For the exact value, let tests arrive at random at a rate of 1 per unit of time. The bins become independent:
+= E=\int_0^\infty\Bigl(1-\prod_i\bigl(1-e^{-p_it}\bigr)\Bigr)dt\approx104
+. Untuk peluang yang rata: $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$. Menaikkan satu bin dari 1% ke 10% memotong waktu jadi kurang dari sepertiga. Mempercepat simulator nggak akan semurah itu. ¦ With equal chances: $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$. Raising one bin from 1% to 10% cuts the time to less than a third. Speeding up the simulator would never be that cheap.
+. Pelajarannya: waktu closure ditentukan oleh bin yang **paling jarang**. Urutkan bin yang belum kena menurut perkiraan peluangnya, dan ubah batasannya untuk yang teratas. ¦ The lesson: closure time is set by the **rarest** bin. Sort the missing bins by estimated probability, and change the constraints for the worst ones.
 }
 ? Code coverage 100%, functional coverage 80%. Kemungkinan terbaik? ¦ Code coverage is 100%, functional coverage 80%. The best interpretation?
 + Semua RTL pernah jalan, tapi ada skenario spesifikasi yang belum terjadi ¦ All RTL has run, but some specified scenarios have not occurred
@@ -363,6 +385,20 @@ _ a3: assert property ($onehot0(gnt));
 _ a4: assert property (busy[*10] |=> !busy);
 . Perhatikan ‹$onehot0›, bukan ‹$onehot›: nggak ada yang diberi grant juga sah. Dan a2 punya lubang: dua ‹req› berurutan bisa dijawab oleh **satu** ‹ack› yang sama. Kalau tiap permintaan harus punya jawaban sendiri, itu urusan menghitung, jadi pakai counter bantu atau scoreboard. ¦ Note ‹$onehot0›, not ‹$onehot›: granting nobody is legal too. And a2 has a gap: two requests in a row can be satisfied by **one** ‹ack›. If each request needs its own answer, that is counting, so use a helper counter or a scoreboard.
 }
+{ ‹req |-> ##[1:4] ack› dipakai untuk memeriksa bahwa tiap permintaan dijawab. Carilah jejak terpendek yang lulus walau satu permintaan nggak pernah dijawab, lalu tulis pemeriksaan yang menangkapnya. ¦ ‹req |-> ##[1:4] ack› is used to check that every request gets an answer. Find the shortest trace that passes although one request is never answered, then write a check that catches it.
+~ clk ppppp
+~ req 110..
+~ ack 0.10.
+% Dua permintaan, satu jawaban, dan assertion-nya lulus. ¦ Two requests, one answer, and the assertion passes.
+. Tiap ‹req› memulai pemeriksaannya sendiri, dan keduanya puas dengan ‹ack› **yang sama**. Assertion itu bilang "ada ack sesudahnya", bukan "ada ack **untukku**". ¦ Each ‹req› starts its own check, and both are satisfied by the **same** ‹ack›. The assertion says "an ack follows", not "an ack **for me** follows".
+. Simpan jumlah yang belum dijawab sebagai kode pembantu biasa: ¦ Track the number still open in ordinary helper code:
+_ always_ff @(posedge clk)
+_   if (rst) open <= 0; else open <= open + req - ack;
+_ assert property (@(posedge clk) disable iff (rst) ack |-> open > 0);
+_ assert property (@(posedge clk) disable iff (rst) open <= MAX);
+_ final assert (open == 0);
+. Batas waktunya juga harus diperbaiki: catat waktu permintaan tertua, atau beri tiap permintaan nomor (tag) dan periksa per tag. Kalau protokolnya memang hanya mengizinkan satu permintaan terbuka, tulis aturan **itu** sebagai assertion. Setelah itu versi sederhananya jadi benar. ¦ The time limit needs fixing too: record the time of the oldest request, or number the requests (a tag) and check per tag. If the protocol really allows only one open request, assert **that**. Then the simple version becomes correct.
+}
 ? ‹$rose(req) |=> ack›. ‹req› naik dan terlihat di tepi ke-5. ‹ack› harus 1 di tepi? ¦ ‹$rose(req) |=> ack›. ‹req› is seen rising at edge 5. At which edge must ‹ack› be 1?
 + 6
 - 5
@@ -435,6 +471,11 @@ $ formal/fifo_formal.sv
 _ (* anyconst *) logic [3:0] n;      // the solver picks it, then it never changes
 _ // when pushes == n: saved <= din;  when pops == n and popping: assert (dout == saved);
 . Karena $n$ sembarang, buktinya berlaku untuk semua kata. Ini sama dengan membuktikan $\forall n$ dengan mengambil $n$ sembarang. Teknik satu simbol ini mengubah properti tentang banyak kata jadi properti tentang satu register. ¦ Since $n$ is arbitrary, the proof covers every word. It is the same as proving $\forall n$ by taking an arbitrary $n$. This one-symbol trick turns a property about many words into a property about one register.
+}
+{ Penghitung 4 bit: mulai dari 0, setelah 9 kembali ke 0. Buktikan ‹c != 12› dengan induksi. Kenapa induksi biasa ($k=1$) gagal padahal sifatnya benar? Berapa $k$ terkecil yang berhasil, dan cara lain apa yang lebih baik? ¦ A 4-bit counter starts at 0 and returns to 0 after 9. Prove ‹c != 12› by induction. Why does plain induction ($k=1$) fail although the property is true? What is the smallest $k$ that works, and what is the better way?
+. $k=1$ bertanya: dari **sembarang** keadaan dengan $c\ne12$, apakah berikutnya $c\ne12$? Contoh sangkalannya $c=11$. Keadaan itu nggak bisa dicapai dari 0, tapi induksi nggak tahu. ¦ $k=1$ asks: from **any** state with $c\ne12$, is the next one $\ne12$? The counterexample is $c=11$. That state cannot be reached from 0, but induction does not know it.
+. $k$ lebih besar menuntut $k$ keadaan berurutan yang semuanya baik sebelum 12: 11, lalu 10, 11. Untuk $k=3$ dibutuhkan pendahulu 10, dan itu nggak ada, karena 9 pergi ke 0. Jadi **$k=3$** berhasil. ¦ A larger $k$ demands $k$ good states in a row before 12: 11, then 10, 11. For $k=3$ a predecessor of 10 is needed, and there is none, since 9 goes to 0. So **$k=3$** works.
+. Yang lebih baik: buktikan sifat yang **lebih kuat**, ‹c <= 9›. Itu lulus dengan $k=1$, karena dari $c\le9$ berikutnya selalu $\le9$, dan ‹c != 12› ikut terbukti. Membuktikan lebih banyak ternyata lebih mudah, sama seperti menguatkan hipotesis induksi di matematika. Untuk penghitung 32 bit, $k$ bisa jadi miliaran sedangkan invariannya tetap satu baris. ¦ The better way: prove something **stronger**, ‹c <= 9›. It passes with $k=1$, since from $c\le9$ the next is always $\le9$, and ‹c != 12› follows. Proving more turns out to be easier, just like strengthening an induction hypothesis in mathematics. For a 32-bit counter $k$ could reach billions, while the invariant is still one line.
 }
 ? BMC lulus sampai 20 langkah. Yang terbukti? ¦ BMC passes up to 20 steps. What is proven?
 + Nggak ada pelanggaran yang bisa dicapai dalam 20 siklus dari reset ¦ No violation is reachable within 20 cycles of reset

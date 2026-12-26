@@ -106,6 +106,11 @@ lesson('kenapa-verifikasi', 'map', 'Kenapa verifikasi, dan kenapa cocok dari CS 
 | 32 | $2^{65} \approx 3.7\times10^{19}$ | ± 1170 tahun ¦ ± 1170 years
 . Menambah satu bit di tiap masukan mengalikan pekerjaan dengan empat. Simulator RTL juga jauh lebih lambat dari satu miliar kasus per detik, jadi 16 bit pun sudah batasnya. Untuk 32 bit, jalannya adalah formal: solver membuktikan ekuivalensinya tanpa menghitung satu per satu. ¦ Each extra bit per input multiplies the work by four. RTL simulators are also far slower than a billion cases per second, so 16 bits is already the limit. For 32 bits the answer is formal: a solver proves equivalence without enumerating.
 }
+{ Sebuah pembanding 32 bit salah hanya kalau $a=b$. Tes memilih $a$ dan $b$ acak merata, 1000 tes per detik. Berapa lama sampai peluang menemukan bug-nya 99%? Lalu 5% tes dipaksa memakai $a=b$. Berapa tes sekarang? ¦ A 32-bit comparator is wrong only when $a=b$. The test picks $a$ and $b$ uniformly at random, 1000 tests per second. How long until the chance of finding the bug is 99%? Then 5% of the tests are forced to use $a=b$. How many tests now?
+= 1-(1-p)^n\ge0.99 \;\Rightarrow\; n=\frac{\ln 0.01}{\ln(1-p)}\approx\frac{4.6}{p}
+. $p=2^{-32}$: $n\approx1.98\times10^{10}$ tes, atau **229 hari**. Dengan $p=0.05$: **90 tes**, kurang dari sepersepuluh detik. ¦ $p=2^{-32}$: $n\approx1.98\times10^{10}$ tests, or **229 days**. With $p=0.05$: **90 tests**, under a tenth of a second.
+. Menambah 100 komputer cuma membeli faktor 100. Satu kalimat yang memahami desainnya membeli faktor 200 juta. Itulah pekerjaan insinyur verifikasi. ¦ Adding 100 computers buys only a factor of 100. One sentence that understands the design buys a factor of 200 million. That is a verification engineer's job.
+}
 ? Kenapa mengetes semua masukan nggak cukup untuk rangkaian yang punya register? ¦ Why is trying every input not enough for a circuit with registers?
 + Keluarannya juga bergantung pada state, yaitu riwayat masukan ¦ Its output also depends on state, that is, on past inputs
 - Register membuat simulasi nggak deterministik ¦ Registers make simulation non-deterministic

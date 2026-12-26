@@ -39,6 +39,12 @@ _ screen /dev/ttyUSB1 115200
 = 9.5\,\epsilon < 0.5\;\Rightarrow\;\epsilon<5.3\%
 . Itu batas ideal. Penerima sungguhan mendeteksi tepi dengan oversampling 16×, jadi titik mulainya sudah meleset sampai $1/16$ bit: $9.5\epsilon<0.4375$, atau 4.6%. Dibagi untuk dua sisi dan ditambah kemiringan sinyal, aturan praktisnya sekitar ±2% per sisi. ¦ That is the ideal limit. A real receiver detects the edge with 16× oversampling, so its starting point is already off by up to $1/16$ bit: $9.5\epsilon<0.4375$, or 4.6%. Split over both sides, with allowance for slow edges, the rule of thumb is about ±2% per side.
 }
+{ Papan lain punya clock 27 MHz dan kamu mau 2 Mbaud. Pembagi bulatnya 13 atau 14. Berapa melesetnya, dan cukupkah? Rancang pembangkit baud yang lebih teliti tanpa PLL. ¦ Another board has a 27 MHz clock, and you want 2 Mbaud. The integer divider is 13 or 14. How far off is each, and is that good enough? Design a more accurate baud generator without a PLL.
+. $\frac{27}{13}=2.077$ (+3.8%) dan $\frac{27}{14}=1.929$ (−3.6%). Batasnya sekitar 5% untuk **kedua** ujung bersama-sama, sebelum menghitung ketidakpastian sampling, jadi ini terlalu dekat dengan tepi. ¦ $\frac{27}{13}=2.077$ (+3.8%) and $\frac{27}{14}=1.929$ (−3.6%). The limit is about 5% for **both** ends together, before counting the sampling uncertainty, so this is too close to the edge.
+. **Akumulator fase:** tiap clock tambahkan $M$ ke register 16 bit, dan pakai carry-nya sebagai tanda bit. ¦ **A phase accumulator:** add $M$ to a 16-bit register every clock, and use its carry as the bit tick.
+= M=\text{round}\left(2^{16}\cdot\tfrac{2}{27}\right)=4855,\qquad f=\frac{4855\cdot27}{2^{16}}\ \text{MHz}=2.0002\ \text{Mbaud}
+. Kadang jaraknya 13 clock, kadang 14, dan rata-ratanya tepat sampai 0.01%. Galat posisi tiap tepi selalu kurang dari satu clock dan **nggak menumpuk**, karena sisanya tersimpan di akumulator. Ini gagasan yang sama dengan DDS di pembangkit sinyal dan algoritma garis Bresenham. ¦ Sometimes the gap is 13 clocks, sometimes 14, and the average is right to 0.01%. The position error of each edge is always under one clock and **does not build up**, because the remainder stays in the accumulator. The same idea drives DDS signal generators and Bresenham's line algorithm.
+}
 ? Byte ‹8'h01› dikirim lewat UART. Urutan 10 bit di saluran? ¦ The byte ‹8'h01› goes out over a UART. The 10 bits on the line?
 + 0 1000 0000 1
 - 0 0000 0001 1
@@ -106,6 +112,12 @@ _   else                                                   a = ex_rs1_val;
 * Meneruskan ‹mem_alu› untuk instruksi ‹lw›: di MEM nilai itu masih **alamat**. Di sinilah stall dibutuhkan. ¦ Forwarding ‹mem_alu› for an ‹lw›: in MEM that value is still the **address**. That is where the stall is needed.
 . Untuk tiap kesalahan ada program tiga instruksi yang membongkarnya, dan program acak dengan **sedikit** register akan menemukannya sendiri. Itu alasan generator di materi berikutnya hanya memakai ‹x0› sampai ‹x7›. ¦ For each mistake there is a three-instruction program that exposes it, and random programs using **few** registers find it by themselves. That is why the generator in the next lesson only uses ‹x0› to ‹x7›.
 }
+{ Muat konstanta ‹0xDEADBEEF› ke register dengan ‹lui› dan ‹addi›. Kenapa ‹lui x1, 0xDEADB› lalu ‹addi x1, x1, 0xEEF› salah? Buktikan rumus umum untuk bagian atasnya. ¦ Load the constant ‹0xDEADBEEF› into a register with ‹lui› and ‹addi›. Why is ‹lui x1, 0xDEADB› then ‹addi x1, x1, 0xEEF› wrong? Prove a general formula for the upper part.
+. Immediate ‹addi› diperluas tandanya. ‹0xEEF› punya bit 11 = 1, jadi artinya $-273$, dan hasilnya meleset tepat ‹0x1000›. Yang benar: ‹lui x1, 0xDEADC› lalu ‹addi x1, x1, -273›. ¦ The ‹addi› immediate is sign-extended. ‹0xEEF› has bit 11 = 1, so it means $-273$, and the result is off by exactly ‹0x1000›. Correct: ‹lui x1, 0xDEADC› then ‹addi x1, x1, -273›.
+= hi=\left\lfloor\frac{x+2^{11}}{2^{12}}\right\rfloor,\qquad lo=x-2^{12}\,hi
+. **Bukti.** Dari definisi lantai, $0\le x+2^{11}-2^{12}hi<2^{12}$. Kurangi $2^{11}$: $-2^{11}\le lo<2^{11}$, tepat jangkauan immediate 12 bit. Dan $2^{12}hi+lo=x$ (modulo $2^{32}$ kalau $hi$ meluap). $\blacksquare$ ¦ **Proof.** By definition of the floor, $0\le x+2^{11}-2^{12}hi<2^{12}$. Subtract $2^{11}$: $-2^{11}\le lo<2^{11}$, exactly the range of a 12-bit immediate. And $2^{12}hi+lo=x$ (modulo $2^{32}$ if $hi$ overflows). $\blacksquare$
+. Assembler melakukan ini untukmu lewat ‹li›. Tapi kalau kamu menulis pembangkit instruksi untuk verifikasi, inilah bug pertama yang akan kamu buat. ¦ The assembler does this for you with ‹li›. But if you write an instruction generator for verification, this is the first bug you will make.
+}
 ? Di prosesor satu siklus, apa yang menentukan periode clock? ¦ In a single-cycle processor, what sets the clock period?
 + Instruksi yang jalurnya paling panjang, biasanya load ¦ The instruction with the longest path, usually a load
 - Rata-rata semua instruksi ¦ The average over all instructions
@@ -168,6 +180,15 @@ _ simm = $signed({i[31:25], i[11:7]});
 * Pilih nilai dari kumpulan yang menarik: 0, 1, −1, $2^{31}-1$, $-2^{31}$, dan tetangganya. ¦ Draw values from an interesting set: 0, 1, −1, $2^{31}-1$, $-2^{31}$ and their neighbours.
 * Dengan peluang tertentu, salin register lain lalu balik **satu** bit. Itu menguji tiap bit pembanding. ¦ With some probability copy another register and flip **one** bit. That exercises every bit of the comparator.
 * Tambah coverpoint: tiap jenis cabang × diambil atau nggak × ‹rs1 != rs2›. ¦ Add a coverpoint: branch kind × taken or not × ‹rs1 != rs2›.
+}
+{ Pembangkit instruksi memilih ‹rd›, ‹rs1›, ‹rs2› merata dari 32 register. Seberapa sering sebuah instruksi memakai hasil instruksi tepat sebelumnya? Seberapa sering ‹rs1› cocok dengan **kedua** instruksi sebelumnya, kasus yang menguji prioritas forwarding? Bagaimana kalau pilihannya cuma ‹x0› sampai ‹x3›? ¦ An instruction generator picks ‹rd›, ‹rs1› and ‹rs2› uniformly from 32 registers. How often does an instruction use the result of the one just before it? How often does ‹rs1› match **both** previous instructions, the case that tests forwarding priority? And if it chooses only from ‹x0› to ‹x3›?
+. Dengan $n$ register, ‹rd› nggak boleh ‹x0› (itu bukan hazard): ¦ With $n$ registers, ‹rd› must not be ‹x0› (that is no hazard):
+= P_1=\frac{n-1}{n}\left(1-\left(\tfrac{n-1}{n}\right)^2\right),\qquad P_2=\frac{n-1}{n}\cdot\frac1{n^2}
+| Register ¦ Registers | $P_1$ | $P_2$
+| 32 | 6.0% | 0.095%
+| 4 | 32.8% | 4.7%
+. Kasus prioritas jadi **50 kali** lebih sering, dengan mengubah satu angka. Itu juga kasus yang paling sering salah ditulis, karena tesnya tetap lulus kalau nilai lama dan baru kebetulan sama. ¦ The priority case becomes **50 times** more frequent, by changing one number. It is also the one most often written wrongly, because a test still passes when the old and new values happen to be equal.
+. Jangan selalu memakai 4 register: bug di dekoder register atas nggak akan pernah kena. Pilih jumlah registernya sendiri secara acak per program. Mengacak **parameter** pembangkitnya, bukan cuma keluarannya, adalah trik umum yang sangat manjur. ¦ Do not always use 4 registers: a bug in decoding the upper registers would never be hit. Choose the number of registers itself at random for each program. Randomising the generator's **parameters**, not just its output, is a general trick that works remarkably well.
 }
 ? Model dan DUT berbeda. Siapa yang salah? ¦ Model and DUT disagree. Who is wrong?
 + Belum tahu, spesifikasi yang memutuskan ¦ Unknown yet, the specification decides

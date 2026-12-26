@@ -139,3 +139,95 @@ test('logic lab: parsing, truth tables and shortest forms', () => {
     assert.deepEqual(truthTable(f, V), t, String(n));
   }
 });
+
+// The challenges with an answer in numbers: each claim is recomputed by brute force or simulation.
+test('olympiad and interview challenges say what a simulation finds', () => {
+  const near = (a, b, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} vs ${b}`);
+  // bit-gerbang: minimum of 100 ten-bit numbers with bitwise operations and additions on one wide word.
+  const minimum = (list) => {
+    let ops = 0; const op = (x) => { ops++; return x; };
+    const w = 20n; const all = (v) => range(64).reduce((s, i) => s | (v << (BigInt(i) * w)), 0n);
+    const [F, L] = [op(all(1023n)), op(all(1n))]; // constants count as one instruction each
+    const pad = op(range(14).reduce((s, i) => s | (1023n << (BigInt(50 + i) * w)), 0n));
+    const r = list.reduce((s, v, i) => s | (BigInt(v) << BigInt(10 * i)), 0n);
+    const low = (x, y) => { const t = op(x + op(y ^ F)); const g = op(op(t >> 10n) & L); return op(y ^ op(op(x ^ y) & op(F + g))); };
+    let x = op(low(op(r & F), op(op(r >> 10n) & F)) | pad);
+    for (let s = 32n; s; s >>= 1n) x = low(x, op(x >> (s * w)));
+    return [Number(op(x & 1023n)), ops];
+  };
+  let seed = 3; const rnd = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  for (let i = 0; i < 300; i++) { const list = range(100).map(() => rnd(1024) | (i % 3 ? 512 : 0)); const [m, ops] = minimum(list); assert.equal(m, Math.min(...list)); assert.equal(ops, 70); }
+
+  // kombinasional: distance between two black pixels from thermometer codes.
+  const span = (r) => range(r.length - 1).map((i) => +(r.slice(0, i + 1).some(Boolean) && r.slice(i + 1).some(Boolean)));
+  const [H, Wd] = [5, 6];
+  for (let p = 0; p < H * Wd; p++) for (let q = p + 1; q < H * Wd; q++) {
+    const on = (i, j) => [p, q].includes(i * Wd + j);
+    const ones = [...span(range(H).map((i) => range(Wd).some((j) => on(i, j)))), ...span(range(Wd).map((j) => range(H).some((i) => on(i, j))))].reduce((a, b) => a + b);
+    assert.equal(ones, Math.abs(Math.floor(p / Wd) - Math.floor(q / Wd)) + Math.abs((p % Wd) - (q % Wd)));
+  }
+  // Threshold tree: try every setting of the thresholds.
+  const tree = [[[1, 0], [1, 1, 1, 0], 1], [[1, 0], [1, 0, 1, 0], 1]].map((t) => { let n = 0; const on = (k, ...x) => +(x.reduce((a, b) => a + b) >= k); for (const a of [1, 2]) for (const b of [1, 2, 3, 4]) for (const c of [1, 2, 3]) n += on(c, on(a, ...t[0]), on(b, ...t[1]), t[2]); return n; });
+  assert.deepEqual(tree, [18, 16]);
+
+  // sekuensial: useful skew, all delays in units of 0.01 ns.
+  const best = (pad) => { let r = [1e9]; for (let d = -100; d <= 100; d++) { if (10 + 10 + pad < 6 + d || 10 + 5 < 6 - d) continue; r = [r, [Math.max(198 - d, 128 + d), d]].sort((a, b) => a[0] - b[0])[0]; } return r; };
+  assert.deepEqual(best(0), [184, 14]); assert.deepEqual(best(21), [163, 35]);
+
+  // fsm: smallest Moore machine for "divisible by n, least significant bit first".
+  const states = (n) => {
+    const key = ([r, w]) => r * n + w; const seen = new Map([[key([0, 1]), [0, 1 % n]]]);
+    const next = ([r, w], b) => [(r + w * b) % n, (2 * w) % n];
+    for (const s of seen.values()) for (const b of [0, 1]) { const t = next(s, b); if (!seen.has(key(t))) seen.set(key(t), t); }
+    let cls = new Map([...seen].map(([k, s]) => [k, +(s[0] === 0)])); let count = 0;
+    while (new Set(cls.values()).size !== count) { count = new Set(cls.values()).size; const ids = new Map(); cls = new Map([...seen].map(([k, s]) => { const sig = [cls.get(k), ...[0, 1].map((b) => cls.get(key(next(s, b))))].join(); if (!ids.has(sig)) ids.set(sig, ids.size); return [k, ids.get(sig)]; })); }
+    return [seen.size, count];
+  };
+  assert.deepEqual(states(5), [20, 5]); assert.deepEqual([7, 9, 11].map((n) => states(n)[1]), [7, 9, 11]);
+  for (let x = 0; x < 2000; x++) { let q = 0; for (let v = x; v; v >>= 1) q = (3 * (q + (v & 1))) % 5; assert.equal(q === 0, x % 5 === 0); }
+
+  // fifo-pipeline: credits over a link with 4 cycles each way and one cycle in the buffer.
+  const link = (N, stall = 0) => { let credit = N; const data = []; const back = []; let [buf, sent, top] = [0, 0, 0]; for (let t = 0; t < 9000; t++) { credit += back.filter((x) => x === t).length; if (buf && t >= stall) { buf--; back.push(t + 4); } buf += data.filter((x) => x === t).length; if (credit) { credit--; sent++; data.push(t + 4); } while (data[0] <= t) data.shift(); while (back[0] <= t) back.shift(); top = Math.max(top, buf); } return [sent / 9000, top]; };
+  near(link(9)[0], 1, 0.001); near(link(8)[0], 8 / 9, 0.002); near(link(6)[0], 2 / 3, 0.002); assert.equal(link(9, 500)[1], 9);
+
+  // kenapa-verifikasi, uvm-lanjut, testbench, coverage: chances.
+  near(Math.log(0.01) / Math.log1p(-(2 ** -32)) / 1000 / 86400, 228.9); assert.equal(range(200).find((n) => 0.95 ** n <= 0.01), 90);
+  near(1 - (1 - 1 / 2000) ** 2000, 0.632); assert.equal(range(9).find((n) => (1 - 1 / 2000) ** (2000 * n) <= 0.05), 3);
+  const lfsr = []; for (let s = 1, i = 0; i < 255; i++) { lfsr.push(s); s = ((s << 1) & 255) | (((s >> 7) ^ (s >> 5) ^ (s >> 4) ^ (s >> 3)) & 1); } assert.equal(new Set(lfsr).size, 255);
+  assert.equal(new Set(lfsr.map((v, i) => v * 256 + lfsr[(i + 1) % 255])).size, 255); assert.ok(lfsr.every((v, i) => v !== lfsr[(i + 1) % 255]));
+  const collect = (ps) => { let s = 0; const h = 0.01; for (let t = h / 2; t < 3000; t += h) s += h * (1 - ps.reduce((a, p) => a * (1 - Math.exp(-p * t)), 1)); return s; };
+  near(collect([...Array(9).fill(0.11), 0.01]), 103.8, 0.01); near(collect(Array(10).fill(0.1)), 29.3, 0.01);
+
+  // fifo-verilog: pointers modulo 2D for a depth that is no power of two.
+  for (const [mod, good] of [[12, true], [16, false]]) { let [w, r] = [0, 0]; let ok = true; const mem = []; const model = []; for (let i = 0; i < 4000; i++) { const idx = (p) => p % 6; const used = (w - r + mod) % mod; if (used !== model.length) ok = false; if (rnd(2) && used < 6) { mem[idx(w)] = i; model.push(i); w = (w + 1) % mod; } else if (used) { if (mem[idx(r)] !== model.shift()) ok = false; r = (r + 1) % mod; } } assert.equal(ok, good, String(mod)); }
+
+  // sintesis: reachable multiples of x with one and with two adders.
+  const grow = (set) => { const out = new Set(); for (const a of set) for (const b of set) for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) for (const v of [(a << i) + (b << j), Math.abs((a << i) - (b << j))]) if (v > 0 && v < 2048) out.add(v); return out; };
+  const one = grow([1]); assert.ok(!one.has(231)); assert.ok([...one].some((v) => grow([1, v]).has(231))); assert.equal(8 * 28 + 7, 231); assert.equal(7 * 33, 231);
+
+  // cdc: skew of more than one source period mixes three Gray codes.
+  const gray = (i) => i ^ (i >> 1); const ungray = (g) => range(16).find((i) => gray(i) === g);
+  assert.equal(ungray(gray(0) ^ (gray(1) ^ gray(2))), 3); assert.equal(ungray(gray(6) ^ (gray(7) ^ gray(8))), 9);
+
+  // randomisasi: x < y over four bits, uniform over solutions or with x solved first.
+  const pairs = range(16).flatMap((x) => range(16).filter((y) => y > x).map((y) => [x, y])); assert.equal(pairs.length, 120);
+  near(pairs.filter(([x]) => x === 0).length / 120, 0.125); near(range(15).reduce((s, x) => s + 1 / 15 / (15 - x), 0), 0.2212);
+
+  // assertion: the overlapping rule against a counter of open requests, on every trace of 6 cycles.
+  let fooled = 0; let shortest = null;
+  for (let q = 0; q < 64; q++) for (let a = 0; a < 64; a++) { const R = (t) => (q >> t) & 1; const A = (t) => (a >> t) & 1; const sva = range(6).every((t) => !R(t) || [1, 2, 3, 4].some((d) => A(t + d))); const n = range(6).reduce((s, t) => s + R(t) - A(t), 0); if (sva && n > 0) { fooled++; if (!shortest || q + a < shortest[0] + shortest[1]) shortest = [q, a]; } } assert.ok(fooled); assert.deepEqual(shortest, [3, 4]);
+
+  // formal: smallest k for which k-induction proves c != 12.
+  const step = (c) => (c === 9 ? 0 : (c + 1) & 15); const bad = (c) => c === 12;
+  assert.equal(range(16).slice(1).find((k) => !range(16).some((c) => { let s = c; for (let i = 0; i < k; i++) { if (bad(s)) return false; s = step(s); } return bad(s); })), 3);
+
+  // uvm-arsitektur and uvm-sequence.
+  assert.equal(range(200).filter((i) => 4 * (i + 1) + 30 > 800).length, 8);
+  const ends = {}; const go = (left, reg, seen) => { if (!left[0].length && !left[1].length) { ends[reg] = (ends[reg] || 0) + 1; return; } [0, 1].forEach((k) => { if (!left[k].length) return; const l = left.map((x) => [...x]); const s = [...seen]; if (l[k].shift() === 'r') { s[k] = reg; go(l, reg, s); } else go(l, s[k] | (1 << k), s); }); }; go([['r', 'w'], ['r', 'w']], 0, [0, 0]); assert.deepEqual(ends, { 1: 2, 2: 2, 3: 2 });
+
+  // fpga-uart, cpu-riscv, cpu-verifikasi.
+  near(27e6 / 29 / 921600 - 1, 0.0102, 0.01); near(27e6 / 14 / 2e6 - 1, -0.0357, 0.01); near(27e6 / 13 / 2e6 - 1, 0.0385, 0.01); assert.equal(Math.round((2 ** 16 * 2e6) / 27e6), 4855); assert.ok(Math.abs((4855 * 27e6) / 2 ** 16 / 2e6 - 1) < 1e-4);
+  const top = (x) => ((x + 0x800) >>> 12) & 0xfffff; const lowPart = (x) => ((x & 0xfff) ^ 0x800) - 0x800; assert.equal(top(0xdeadbeef), 0xdeadc); assert.equal(lowPart(0xdeadbeef), -273);
+  for (let i = 0; i < 3000; i++) { const x = (rnd(65536) * 65536 + rnd(65536)) >>> 0; assert.equal(((top(x) << 12) + lowPart(x)) >>> 0, x); }
+  for (const [n, want, both] of [[32, 0.0596, 0.000946], [4, 0.328, 0.0469]]) { let [hit, dbl] = [0, 0]; for (let d = 1; d < n; d++) for (let a = 0; a < n; a++) { for (let b = 0; b < n; b++) if (a === d || b === d) hit++; for (let e = 0; e < n; e++) if (a === d && e === d) dbl++; } near(hit / n ** 3, want); near(dbl / n ** 3, both); }
+});
