@@ -93,10 +93,10 @@ export default {
   },
   exam: {
     link: 'Soal ujian', linkText: '{n} soal susah tingkat kuliah, beberapa bagian, dengan pembahasan lengkap.', title: 'Soal *ujian*',
-    leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
+    leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
     source: 'Sumber', rewritten: 'Ditulis ulang dengan kata sendiri, dan bagiannya disusun ulang.', hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
     unitHint: 'Awalan satuan boleh dipakai, misalnya 4,7m atau 2.2k. Toleransinya 2 sampai 3 persen.',
-    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-dsp': 'Desain filter digital', 'ss-fft': 'DFT dan FFT', 'ss-spektrum': 'Spektrum dan multirate', 'ss-olimpiade': 'Olimpiade' },
+    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', olympiad: 'Olimpiade', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-dsp': 'Desain filter digital', 'ss-fft': 'DFT dan FFT', 'ss-spektrum': 'Spektrum dan multirate', 'ss-olimpiade': 'Olimpiade' },
   },
   lab: {
     title: 'Lab *rangkaian*', lead: 'Ubah nilai di netlist dan hasilnya langsung ikut berubah.', solver: 'Penghitung rangkaian', rc: 'Respons RC', presets: 'Mulai dari', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 berarti DC. f = {f}',

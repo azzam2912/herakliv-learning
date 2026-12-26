@@ -93,10 +93,10 @@ export default {
   },
   exam: {
     link: 'Exam problems', linkText: '{n} hard university-level problems in several parts, with full solutions.', title: 'Exam *problems*',
-    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
+    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
     source: 'Source', rewritten: 'Rewritten in our own words, with the parts rearranged.', hint: 'Hint', solution: 'Solution', all: 'All exam problems', theory: 'Read the lesson',
     unitHint: 'Unit prefixes are fine, such as 4.7m or 2.2k. The tolerance is 2 to 3 percent.',
-    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad' },
+    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', olympiad: 'Olympiad', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad' },
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',

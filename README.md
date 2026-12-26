@@ -8,7 +8,7 @@ grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 
 **Chips:** 29 lessons for moving from Computer Science into chip design verification: the industry, digital logic, Verilog, SystemVerilog, UVM, FPGA and RISC-V projects, job postings and interview problems. The example code is in [`hdl/`](hdl) and runs with free tools (`cd hdl && make icarus`).
 
-**Circuits:** 27 university-level exam problems in several parts with full solutions, and 28 lessons in three levels, from Ohm's law to transmission lines and noise, with proofs
+**Circuits:** 42 university-level and olympiad exam problems in several parts with full solutions, and 28 lessons in three levels, from Ohm's law to transmission lines and noise, with proofs
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
