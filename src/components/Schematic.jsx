@@ -6,7 +6,7 @@
 //   (inputs − at `at`, + one unit below, output at +2, +0.5; flip: + on top),
 //   { k: 'M', at, t, flip } NMOS: gate at `at`, drain at +1, −1, source at +1, +1 (flip: mirrored),
 //   { k: 'P', at, t } PMOS: gate at `at`, source at +1, −1, drain at +1, +1,
-//   { k: 'Q', at, t, flip } NPN: base at `at`, collector at +1, −1, emitter at +1, +1 (flip: mirrored),
+//   { k: 'Q', at, t, flip } NPN: base at `at`, collector at +1, −1, emitter at +1, +1 (flip: mirrored; pnp: emitter on top),
 //   { k: 'pol', at } polarity dot of a coil, { k: 'core', at } transformer core lines
 
 const U = 46;
@@ -116,7 +116,7 @@ export default function Schematic({ els, alt, className = '' }) {
         shapes.push(
           <g key={i} transform={`translate(${x} ${y}) scale(${d} 1)`}>
             <path d={`M0,0 H${U - 20} M${U - 20},-15 V15 M${U - 20},-6 L${U},-20 V${-U} M${U - 20},6 L${U},20 V${U}`} />
-            <path d={`M${U - 11},19 L${U - 3},18 L${U - 7},11`} strokeWidth="1.4" />
+            <path d={e.pnp ? `M${U - 11},-19 L${U - 15},-10 L${U - 5},-10` : `M${U - 11},19 L${U - 3},18 L${U - 7},11`} strokeWidth="1.4" />
           </g>,
         );
         grow(Math.min(x, x + d * U), y - U, Math.max(x, x + d * U), y + U);

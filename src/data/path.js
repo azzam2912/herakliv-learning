@@ -27,7 +27,7 @@ export const PATH = [
     courses: [
       course('signals', '/signals', ['waktu', 'fourier', 'terapan', 'laplacez'], T('Sinyal dan sistem', 'Signals and systems'), T('Konvolusi, Fourier, sampling, Laplace, Z.', 'Convolution, Fourier, sampling, Laplace, Z.'), ['calculus', 'circuits']),
       course('dsp', '/signals', ['dsp', 'fft', 'spektrum'], T('Pengolahan sinyal digital', 'Digital signal processing'), T('Filter digital, FFT, spektrum.', 'Digital filters, the FFT, spectra.'), ['signals']),
-      course('electronics', '/electronics', ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian'], T('Elektronika', 'Electronics'), T('Rangkaian digital, semikonduktor, BJT, MOSFET, penguat.', 'Digital circuits, semiconductors, the BJT, the MOSFET, amplifiers.'), ['circuits', 'em']),
+      course('electronics', '/electronics', ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian', 'an-dasar', 'an-tahap', 'an-sistem'], T('Elektronika', 'Electronics'), T('Rangkaian digital, semikonduktor, BJT, MOSFET, penguat, elektronika analog.', 'Digital circuits, semiconductors, the BJT, the MOSFET, amplifiers, analogue electronics.'), ['circuits', 'em']),
     ],
   },
   {

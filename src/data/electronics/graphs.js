@@ -1,6 +1,7 @@
 // Plots of the electronics lessons; format in ../signals/graphs.js.
-const { exp, hypot, log, log10, max, min, PI, sign, sqrt, tanh } = Math;
+const { abs, cos, exp, floor, hypot, log, log10, max, min, PI, sign, sin, sqrt, tanh } = Math;
 const T = (id, en = id) => ({ id, en });
+const f0 = (x) => String(Number(x.toPrecision(3)));
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 
 /** Square-law NMOS (threshold 1 V) with a resistor to 5 V; k = K·R in 1/V. */
@@ -187,6 +188,90 @@ export const GRAPHS = {
       const gain = (f) => { const s = 2e6 * PI * f; return (20 * hypot(1, (s * C) / g)) / hypot(1 - s * s * b2, s * b1); }; const x = Array.from({ length: 200 }, (_, i) => 10 ** ((4 * i) / 199)); const edge = root((f) => gain(f) - 20 / Math.SQRT2, 1, 1e3); const guess = 1e-6 / (2 * PI * b1);
       return [{ title: T(`Penguatan (dB): persis ${edge.toFixed(0)} MHz, taksiran ${guess.toFixed(0)} MHz`, `Gain (dB): exact ${edge.toFixed(0)} MHz, estimate ${guess.toFixed(0)} MHz`), x, logX: true, xName: 'MHz', range: [-40, 30], series: [{ name: T('persis', 'exact'), y: x.map((f) => max(-40, 20 * log10(gain(f)))) }, { name: T('satu kutub dari taksiran', 'one pole from the estimate'), y: x.map((f) => max(-40, 20 * log10(20 / hypot(1, f / guess)))) }] }];
     },
+  },
+  'an-impedansi': {
+    param: { label: T('ESR kapasitor kecil (mΩ)', 'ESR of the small capacitor (mΩ)'), min: 10, max: 300, step: 10, value: 20 },
+    make: (r) => {
+      const x = Array.from({ length: 400 }, (_, i) => 10 ** (-1 + (3.4 * i) / 399)); const part = (C, L, R) => (f) => [R, 2 * PI * f * 1e6 * L - 1 / (2 * PI * f * 1e6 * C)]; const [a, b] = [part(1e-5, 2e-9, 5e-3), part(1e-7, 0.5e-9, r * 1e-3)];
+      const both = (f) => { const [p, q] = [a(f), b(f)]; return (hypot(...p) * hypot(...q)) / hypot(p[0] + q[0], p[1] + q[1]); };
+      return [{ title: T('log₁₀ impedansi (Ω)', 'log₁₀ impedance (Ω)'), x, logX: true, xName: 'MHz', range: [-2.5, 1.5], series: [{ name: T('paralel', 'in parallel'), y: x.map((f) => log10(both(f))) }, { name: '10 µF', y: x.map((f) => log10(hypot(...a(f)))) }, { name: '100 nF', y: x.map((f) => log10(hypot(...b(f)))) }] }];
+    },
+  },
+  'an-riak': {
+    param: { label: T('Kapasitansi (µF)', 'Capacitance (µF)'), min: 500, max: 10000, step: 500, value: 2000 },
+    make: (C) => {
+      const h = 2.5e-5; const wave = (t) => 15 * abs(sin(100 * PI * t)); let v = 15; const [x, y] = [[], []]; let [lo, hi] = [99, 0];
+      for (let i = 0; i < 2000; i++) { v = max(wave(i * h), v - (0.5 * h) / (C * 1e-6)); if (i >= 800) { x.push((i - 800) * h * 1e3); y.push(v); lo = min(lo, v); hi = max(hi, v); } }
+      return [{ title: T(`Tegangan (V), riak ${(hi - lo).toFixed(2)} V, taksiran ${(5000 / C).toFixed(2)} V`, `Voltage (V), ripple ${(hi - lo).toFixed(2)} V, estimate ${(5000 / C).toFixed(2)} V`), x, xName: 'ms', range: [0, 16], series: [{ name: T('kapasitor', 'capacitor'), y }, { name: T('hasil penyearah', 'rectified'), y: x.map((t) => wave(t / 1e3)) }] }];
+    },
+  },
+  'an-bias': {
+    param: { label: T('Resistor emitor (kΩ)', 'Emitter resistor (kΩ)'), min: 0, max: 3, step: 0.1, value: 0.5 },
+    make: (R) => {
+      const x = span(50, 400, 200); const V = (8 + 201 * R) / 200; const y = x.map((b) => (b * V) / (8 + (b + 1) * R));
+      return [{ title: T(`Arus kolektor (mA), ${y[0].toFixed(2)} sampai ${y.at(-1).toFixed(2)}`, `Collector current (mA), ${y[0].toFixed(2)} to ${y.at(-1).toFixed(2)}`), x, xName: 'β', range: [0, 2.2], series: [{ name: T('dengan resistor emitor', 'with the emitter resistor'), y }, { name: T('arus basis tetap', 'fixed base current'), y: x.map((b) => b / 200) }] }];
+    },
+  },
+  'an-distorsi': {
+    param: { label: T('Amplitudo basis (mV)', 'Base amplitude (mV)'), min: 1, max: 40, step: 1, value: 15 },
+    make: (v) => {
+      const x = span(0, 2, 300); const u = v / 25.85; const i = (t) => exp(u * cos(2 * PI * t)); const har = (n) => { let s = 0; for (let j = 0; j < 200; j++) s += i(j / 200) * cos((2 * PI * n * j) / 200); return s / 100; };
+      return [{ title: T(`Arus / arus diam, harmonik kedua ${((100 * har(2)) / har(1)).toFixed(1)}%`, `Current / resting current, second harmonic ${((100 * har(2)) / har(1)).toFixed(1)}%`), x, xName: 't/T', range: [0, 5], series: [{ name: T('eksponensial', 'exponential'), y: x.map(i) }, { name: T('garis lurus', 'straight line'), y: x.map((t) => 1 + u * cos(2 * PI * t)) }] }];
+    },
+  },
+  'an-silang': {
+    param: { label: T('Amplitudo masukan (V)', 'Input amplitude (V)'), min: 0.8, max: 10, step: 0.2, value: 2 },
+    make: (A) => {
+      const x = span(0, 2, 400); const wave = (t) => A * sin(2 * PI * t); const out = (t) => sign(wave(t)) * max(0, abs(wave(t)) - 0.6); let [b, p] = [0, 0]; for (let j = 0; j < 1000; j++) { const o = out((j + 0.5) / 1000); b += (o * sin((2 * PI * (j + 0.5)) / 1000)) / 500; p += (o * o) / 500; }
+      return [{ title: T(`Tegangan / amplitudo, distorsi ${((100 * sqrt(max(0, p - b * b))) / b).toFixed(1)}%`, `Voltage / amplitude, distortion ${((100 * sqrt(max(0, p - b * b))) / b).toFixed(1)}%`), x, xName: 't/T', range: [-1.1, 1.1], series: [{ name: T('keluaran', 'output'), y: x.map((t) => out(t) / A) }, { name: T('masukan', 'input'), y: x.map((t) => wave(t) / A) }] }];
+    },
+  },
+  'an-cermin': {
+    param: { label: T('Tegangan Early (V)', 'Early voltage (V)'), min: 20, max: 150, step: 5, value: 60 },
+    make: (VA) => {
+      const x = span(0, 10, 400); const on = (v) => 1 - exp(-max(0, v) / 0.02585);
+      return [{ title: T(`Arus keluaran / acuan, kelebihan ${(100 * ((1 + 10 / VA) / (1 + 0.7 / VA) - 1)).toFixed(0)}% di 10 V`, `Output / reference current, ${(100 * ((1 + 10 / VA) / (1 + 0.7 / VA) - 1)).toFixed(0)}% too high at 10 V`), x, xName: 'V', range: [0, 1.6], series: [{ name: T('sederhana', 'simple'), y: x.map((v) => (on(v) * (1 + v / VA)) / (1 + 0.7 / VA)) }, { name: T('kaskode', 'cascode'), y: x.map((v) => on(v - 0.7)) }] }];
+    },
+  },
+  'an-tahan': {
+    param: { label: T('Hambatan nyala (Ω)', 'On-resistance (Ω)'), min: 50, max: 2000, step: 50, value: 200 },
+    make: (R) => {
+      const h = 5e-9; const wave = (t) => sin(2 * PI * 1e5 * t); let v = 0; const [x, y] = [[], []]; for (let i = 0; i < 4000; i++) { if (i % 200 < 100) v += ((wave(i * h) - v) * h) / (R * 1e-9); if (i >= 2000 && i % 4 === 0) { x.push((i - 2000) * h * 1e6); y.push(v); } }
+      return [{ title: T(`Tegangan (V), RC = ${f0(R / 1000)} µs, waktu sampel 0.5 µs`, `Voltage (V), RC = ${f0(R / 1000)} µs, sampling for 0.5 µs`), x, xName: 'µs', range: [-1.1, 1.1], series: [{ name: T('kapasitor', 'capacitor'), y }, { name: T('masukan', 'input'), y: x.map((t) => wave(t * 1e-6)) }] }];
+    },
+  },
+  'an-galat': {
+    param: { label: T('Penguatan (dB)', 'Gain (dB)'), min: 0, max: 60, step: 5, value: 20 },
+    make: (g) => {
+      const G = 10 ** (g / 20); const x = Array.from({ length: 300 }, (_, i) => 10 ** (-3 + (7 * i) / 299)); const [A, p] = [1e5, 0.01]; // kHz
+      return [{ title: T(`Penguatan (dB): lebar pita ${f0(1000 / G)} kHz, galat DC ${f0((100 * G) / A)}%`, `Gain (dB): bandwidth ${f0(1000 / G)} kHz, DC error ${f0((100 * G) / A)}%`), x, logX: true, xName: 'kHz', range: [-20, 110], series: [{ name: T('loop tertutup', 'closed loop'), y: x.map((q) => 20 * log10(A / hypot(1 + A / G, q / p))) }, { name: T('loop terbuka', 'open loop'), y: x.map((q) => 20 * log10(A / hypot(1, q / p))) }] }];
+    },
+  },
+  'an-schmitt': {
+    param: { label: T('Histeresis (V)', 'Hysteresis (V)'), min: 0, max: 1.2, step: 0.1, value: 0.2 },
+    make: (H) => {
+      const x = span(0, 2, 600); let seed = 7; const noise = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647 - 0.5) * 0.6; }; const v = x.map((t) => sin(2 * PI * t) + noise()); let [o, n] = [1, 0];
+      const y = v.map((u) => { const was = o; if (o > 0 ? u > H / 2 : u < -H / 2) o = -o; if (was !== o) n += 1; return 1.8 * o; });
+      return [{ title: T(`Tegangan (V), ${n} perpindahan dalam 2 periode`, `Voltage (V), ${n} switchings in 2 periods`), x, xName: 't/T', range: [-2, 2], series: [{ name: T('keluaran', 'output'), y }, { name: T('masukan', 'input'), y: v }] }];
+    },
+  },
+  'an-astabil': {
+    param: { label: T('Pembagi β', 'Divider β'), min: 0.1, max: 0.9, step: 0.05, value: 0.5 },
+    make: (b) => {
+      const x = span(0, 12, 600); const half = log((1 + b) / (1 - b)); const at = (t) => { const k = floor(t / half); const s = k % 2 ? -1 : 1; return [s, s * (1 - (1 + b) * exp(-(t - k * half)))]; };
+      return [{ title: T(`Tegangan / Vₛ, periode ${f0(2 * half)} RC`, `Voltage / Vₛ, period ${f0(2 * half)} RC`), x, xName: 't/RC', range: [-1.1, 1.1], series: [{ name: T('kapasitor', 'capacitor'), y: x.map((t) => at(t)[1]) }, { name: T('keluaran', 'output'), y: x.map((t) => at(t)[0]) }] }];
+    },
+  },
+  'an-panas': {
+    param: { label: T('Hambatan panas (K/W)', 'Thermal resistance (K/W)'), min: 4, max: 20, step: 0.5, value: 8 },
+    make: (th) => {
+      const x = span(25, 225, 200); const safe = th < 60 / (2 * Math.E); const heat = (t) => 2 * exp((t - 25) / 60); const at = safe ? root((t) => heat(t) - (t - 25) / th, 25, 85) : 0;
+      return [{ title: safe ? T(`Daya (W), stabil di ${at.toFixed(0)} °C`, `Power (W), stable at ${at.toFixed(0)} °C`) : T('Daya (W), nggak ada titik stabil: lepas kendali', 'Power (W), no stable point: runaway'), x, xName: '°C', range: [0, 25], series: [{ name: T('dihasilkan', 'produced'), y: x.map((t) => min(25, heat(t))) }, { name: T('dibuang', 'removed'), y: x.map((t) => min(25, (t - 25) / th)) }] }];
+    },
+  },
+  'an-jembatan': {
+    param: { label: T('Tegangan catu (V)', 'Supply voltage (V)'), min: 1, max: 10, step: 0.5, value: 5 },
+    make: (V) => { const x = span(-0.5, 0.5, 200); return [{ title: T('Keluaran jembatan (V)', 'Bridge output (V)'), x, xName: 'ΔR/R', range: [-5, 5], series: [{ name: T('satu aktif', 'one active'), y: x.map((u) => (V * u) / (4 + 2 * u)) }, { name: T('empat aktif', 'four active'), y: x.map((u) => V * u) }] }]; },
   },
 };
 /** Home page picture: an inverter's curve; with its mirror image it makes the butterfly of a memory cell. */

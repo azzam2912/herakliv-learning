@@ -4,14 +4,14 @@
 const { PI, abs, atan2, cos, exp, log, log10, max, min, sin, sqrt } = Math;
 const [VT, Q, NI, EPS, OX] = [0.02585, 1.602e-19, 1e10, 1.036e-12, 3.453e-13];
 
-const root = (f, a, b) => { const up = f(b) > 0; for (let i = 0; i < 120; i++) { const m = (a + b) / 2; if ((f(m) > 0) === up) b = m; else a = m; } return (a + b) / 2; };
-const area = (f, a, b, n = 4000) => { const h = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h); return s * h; };
-const until = (slope, a, b, h) => { let [v, t] = [a, 0]; const up = b > a; while (up ? v < b : v > b) { const k = slope(v); v += (h / 2) * (k + slope(v + h * k)); t += h; } return t; };
+export const root = (f, a, b) => { const up = f(b) > 0; for (let i = 0; i < 120; i++) { const m = (a + b) / 2; if ((f(m) > 0) === up) b = m; else a = m; } return (a + b) / 2; };
+export const area = (f, a, b, n = 4000) => { const h = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h); return s * h; };
+export const until = (slope, a, b, h) => { let [v, t] = [a, 0]; const up = b > a; while (up ? v < b : v > b) { const k = slope(v); v += (h / 2) * (k + slope(v + h * k)); t += h; } return t; };
 /** Highest value of a function with one peak, and where it is. */
-const peak = (f, a, b) => { for (let i = 0; i < 200; i++) { const [p, q] = [a + (b - a) / 3, b - (b - a) / 3]; if (f(p) < f(q)) a = p; else b = q; } return [(a + b) / 2, f((a + b) / 2)]; };
-const slope = (f, x, h) => (f(x + h) - f(x - h)) / (2 * h);
+export const peak = (f, a, b) => { for (let i = 0; i < 200; i++) { const [p, q] = [a + (b - a) / 3, b - (b - a) / 3]; if (f(p) < f(q)) a = p; else b = q; } return [(a + b) / 2, f((a + b) / 2)]; };
+export const slope = (f, x, h) => (f(x + h) - f(x - h)) / (2 * h);
 /** Solves a small system of linear equations. */
-const solve = (A, b) => { const M = A.map((r, i) => [...r, b[i]]); const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let k = i; k < n; k++) if (abs(M[k][i]) > abs(M[p][i])) p = k; [M[i], M[p]] = [M[p], M[i]]; for (let k = 0; k < n; k++) if (k !== i) { const g = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= g * M[i][j]; } } return M.map((r, i) => r[n] / r[i]); };
+export const solve = (A, b) => { const M = A.map((r, i) => [...r, b[i]]); const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let k = i; k < n; k++) if (abs(M[k][i]) > abs(M[p][i])) p = k; [M[i], M[p]] = [M[p], M[i]]; for (let k = 0; k < n; k++) if (k !== i) { const g = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= g * M[i][j]; } } return M.map((r, i) => r[n] / r[i]); };
 
 /** Potential of silicon at which its charge cancels the net doping (n-type positive). */
 const level = (N, vt = VT, ni = NI) => root((u) => ni * (exp(u / vt) - exp(-u / vt)) - N, -1.2, 1.2);

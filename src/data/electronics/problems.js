@@ -1,6 +1,7 @@
 // Practice problems with random numbers for the electronics track, one per lesson; format in ../signals/problems.js.
 // tests/electronics.test.js works out every answer another way.
 import { formatSI } from '../../lib/si.js';
+import { ANALOG_PROBLEMS } from './problems-an.js';
 import { DEVICE_PROBLEMS } from './problems-dv.js';
 
 const { log, min, sqrt } = Math;
@@ -57,4 +58,5 @@ export const ELECTRONIC_PROBLEMS = [
     },
   },
   ...DEVICE_PROBLEMS,
+  ...ANALOG_PROBLEMS,
 ];

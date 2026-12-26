@@ -1,7 +1,7 @@
 // Difficulty levels. They group the lessons and practice problems; nothing is hidden or locked.
 export const LEVELS = ['basic', 'deep', 'advanced']; // circuits
 export const JLPT = ['pemula', 'n5', 'n4', 'n3']; // Japanese
-export const ELECTRONICS = ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian']; // electronics, in learning order
+export const ELECTRONICS = ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian', 'an-dasar', 'an-tahap', 'an-sistem']; // electronics, in learning order
 export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project']; // chips, in learning order
 export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum']; // signals, in learning order
 export const MATH = ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga', 'mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan', 'la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut', 'py-alat']; // mathematics, in learning order

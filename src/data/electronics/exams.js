@@ -1,6 +1,7 @@
 // Exam problems of the electronics track; format in ../circuits/exam.js. tests/electronics.test.js finds every answer again
 // by simulation, numerical integration or search.
 import { exam, part, r } from '../circuits/exam.js';
+import { ANALOG_OLYMPIAD, BASIC_EXAMS, STAGE_EXAMS, SYSTEM_EXAMS } from './exams-an.js';
 import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
 
 const { exp, log, sqrt } = Math;
@@ -51,5 +52,8 @@ export const ELECTRONIC_EXAM_TOPICS = [
   { id: 'dv-fisika', items: PHYSICS_EXAMS },
   { id: 'dv-piranti', items: DEVICE_EXAMS },
   { id: 'dv-rangkaian', items: CIRCUIT_EXAMS },
-  { id: 'el-olimpiade', items: OLYMPIAD_EXAMS },
+  { id: 'an-dasar', items: BASIC_EXAMS },
+  { id: 'an-tahap', items: STAGE_EXAMS },
+  { id: 'an-sistem', items: SYSTEM_EXAMS },
+  { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD] },
 ];
