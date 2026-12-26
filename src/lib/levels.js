@@ -4,9 +4,10 @@ export const JLPT = ['pemula', 'n5', 'n4', 'n3']; // Japanese
 export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project']; // chips, in learning order
 export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum']; // signals, in learning order
 export const MATH = ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga', 'la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut']; // mathematics, in learning order
+export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar']; // physics, in learning order
 export const QUANTUM = ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan']; // quantum physics, in learning order
-/** `track` is "/nihongo", "/circuits", "/chips", "/signals", "/math" or "/quantum". */
-export const levelsOf = (track) => ({ '/nihongo': JLPT, '/chips': STAGES, '/signals': SIGNALS, '/math': MATH, '/quantum': QUANTUM }[track] || LEVELS);
+/** `track` is "/nihongo", "/circuits", "/chips", "/signals", "/math", "/physics" or "/quantum". */
+export const levelsOf = (track) => ({ '/nihongo': JLPT, '/chips': STAGES, '/signals': SIGNALS, '/math': MATH, '/physics': PHYSICS, '/quantum': QUANTUM }[track] || LEVELS);
 export const inLevel = (items, level) => items.filter((x) => x.level === level);
 
 /** Colours of a track. Whole class names, because Tailwind looks for them in the source. */
@@ -16,6 +17,7 @@ const TONES = {
   '/chips': { button: 'gold', bar: 'bg-gold', soft: 'bg-gold-soft text-gold-ink', toc: 'border-gold text-gold-ink font-medium' },
   '/signals': { button: 'emerald', bar: 'bg-emerald', soft: 'bg-emerald-soft text-emerald-ink', toc: 'border-emerald text-emerald-ink font-medium' },
   '/math': { button: 'ink', bar: 'bg-ink', soft: 'bg-surface-alt text-ink', toc: 'border-ink text-ink font-medium' },
+  '/physics': { button: 'forest', bar: 'bg-emerald-ink', soft: 'bg-emerald-soft text-emerald-ink', toc: 'border-emerald-ink text-emerald-ink font-medium' },
   '/quantum': { button: 'wine', bar: 'bg-crimson-ink', soft: 'bg-crimson-soft text-crimson-ink', toc: 'border-crimson-ink text-crimson-ink font-medium' },
 };
 export const toneOf = (track) => TONES[track];

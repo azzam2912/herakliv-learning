@@ -1,4 +1,4 @@
-// Checks shared by the theory tracks (signals, mathematics, quantum): lessons are complete and bilingual, plots
+// Checks shared by the theory tracks (signals, mathematics, physics, quantum): lessons are complete and bilingual, plots
 // draw, programs print what the lessons show, and answers agree with a second calculation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import katex from 'katex';
 import { flatten } from '../src/data/blocks.js';
 import { EXAM_TOPICS } from '../src/data/circuits/exams.js';
 import { MATH_EXAM_TOPICS } from '../src/data/math/exams.js';
+import { PHYSICS_EXAM_TOPICS } from '../src/data/physics/exams.js';
 import { QUANTUM_EXAM_TOPICS } from '../src/data/quantum/exams.js';
 import { SIGNAL_EXAM_TOPICS } from '../src/data/signals/exams.js';
 import en from '../src/lib/locales/en.js';
@@ -106,7 +107,7 @@ export function checkProblems({ lessons, problems, again, loose = {} }) {
 export function checkExams({ lessons, topics, second }) {
   const exams = topics.flatMap((g) => g.items);
   test('exam problems are well formed', () => {
-    const ids = [EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, QUANTUM_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
+    const ids = [EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, PHYSICS_EXAM_TOPICS, QUANTUM_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const g of topics) assert.ok(en.exam.topics[g.id], g.id);
     for (const x of exams) {

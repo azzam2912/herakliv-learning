@@ -1,5 +1,5 @@
 export default {
-  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', signals: 'Sinyal', math: 'Matematika', quantum: 'Kuantum', chips: 'Chip', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
+  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', signals: 'Sinyal', math: 'Matematika', physics: 'Fisika', quantum: 'Kuantum', chips: 'Chip', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
     tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
@@ -11,6 +11,7 @@ export default {
     waktu: 'Ranah waktu', fourier: 'Fourier', terapan: 'Filter, modulasi, sampling', laplacez: 'Laplace, Z, dan umpan balik', dsp: 'Desain filter digital', fft: 'DFT dan FFT', spektrum: 'Spektrum dan multirate',
     'ka-turunan': 'Kalkulus: limit dan turunan', 'ka-terapan': 'Kalkulus: memakai turunan', 'ka-integral': 'Kalkulus: integral', 'ka-takhingga': 'Kalkulus: tak hingga',
     'la-ruang': 'Aljabar linear: ruang', 'la-ortogonal': 'Aljabar linear: ortogonal', 'la-nilai-eigen': 'Aljabar linear: nilai eigen', 'la-lanjut': 'Aljabar linear: lanjut',
+    'fi-gerak': 'Mekanika: gaya dan gerak', 'fi-kekal': 'Mekanika: hukum kekekalan', 'fi-putar': 'Mekanika: rotasi dan osilasi',
     'ku-gelombang': 'Gelombang peluang', 'ku-formal': 'Bahasa kuantum', 'ku-terikat': 'Keadaan terikat', 'ku-hamburan': 'Hamburan dan atom',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
@@ -36,6 +37,11 @@ export default {
       'la-nilai-eigen': 'Diagonalisasi, rantai Markov, eksponensial matriks, matriks simetris, dan matriks kompleks. Bekal utama buat kuantum.',
       'la-lanjut': 'SVD, ganti basis dan bentuk Jordan, dan apa yang terjadi saat semua ini dihitung di komputer.',
     },
+    physics: {
+      'fi-gerak': 'Dari posisi sebagai fungsi waktu sampai hukum Newton, gerak melingkar, dan hambatan udara. Butuh turunan dan integral.',
+      'fi-kekal': 'Momentum, energi, dan tumbukan: cara menjawab tanpa tahu gayanya. Termasuk roket dan potensial efektif.',
+      'fi-putar': 'Benda yang berputar, giroskop, lalu osilator teredam dan dipaksa, yang persamaannya sama dengan rangkaian RLC.',
+    },
     quantum: {
       'ku-gelombang': 'Dari dua celah dan bom Elitzur-Vaidman sampai persamaan Schrödinger, arus peluang, dan paket gelombang. Butuh bilangan kompleks dan integral.',
       'ku-formal': 'Ruang momentum, operator Hermitian, ketidakpastian, dan evolusi waktu. Lebih enak kalau sudah baca nilai eigen di jalur Matematika.',
@@ -59,12 +65,13 @@ export default {
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
-    eyebrow: 'Nihongo · Rangkaian · Sinyal · Matematika · Kuantum · Desain chip', title: 'Belajar sampai *akarnya.*',
-    lead: 'Enam jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, sinyal dan sistem dari konvolusi sampai FFT, kalkulus dan aljabar linear dari limit sampai SVD, fisika kuantum dari dua celah sampai atom hidrogen, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
-    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startSignals: 'Mulai sinyal', startMath: 'Mulai matematika', startQuantum: 'Mulai kuantum', startChips: 'Mulai desain chip',
+    eyebrow: 'Nihongo · Rangkaian · Sinyal · Matematika · Fisika · Kuantum · Desain chip', title: 'Belajar sampai *akarnya.*',
+    lead: 'Tujuh jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, sinyal dan sistem dari konvolusi sampai FFT, kalkulus dan aljabar linear dari limit sampai SVD, mekanika dari hukum Newton sampai resonansi, fisika kuantum dari dua celah sampai atom hidrogen, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
+    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startSignals: 'Mulai sinyal', startMath: 'Mulai matematika', startPhysics: 'Mulai fisika', startQuantum: 'Mulai kuantum', startChips: 'Mulai desain chip',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
     signalsTitle: 'Sinyal dan sistem', signalsText: 'Konvolusi, Fourier, sampling, Laplace, dan Z, lengkap dengan bukti, contoh ujian, dan grafik yang bisa digeser.',
+    physicsTitle: 'Fisika', physicsText: 'Mekanika dengan kalkulus: gaya, energi, momentum, rotasi, dan osilasi, dengan soal USAPhO dan IPhO.',
     quantumTitle: 'Fisika kuantum', quantumText: 'Fungsi gelombang, ketidakpastian, sumur, penerowongan, dan atom hidrogen. Semua diturunkan dari awal, dengan soal IPhO dan USAPhO.',
     mathTitle: 'Matematika lanjut', mathText: 'Kalkulus dan aljabar linear dengan bukti lengkap, soal gaya ujian, dan soal olimpiade mahasiswa. Dasar buat sinyal, kontrol, dan kuantum.',
     chipsTitle: 'Masuk industri chip', chipsText: 'Untuk yang datang dari Computer Science: logika digital, Verilog, SystemVerilog, UVM, dan proyek untuk CV.',
@@ -102,12 +109,16 @@ export default {
     eyebrow: 'Jalur 4 · Matematika lanjut', title: 'Lihat ruangnya, *bukan angkanya.*', lead: '30 materi: Kalkulus satu variabel, lalu Aljabar Linear, masing-masing setara satu mata kuliah. Tiap materi punya minimal dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh. Mata kuliah berikutnya menyusul di jalur ini.',
     practice: 'Latihan soal', practiceText: 'Limit, turunan, integral, deret, eliminasi, nilai eigen, SVD. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu, tanpa kalkulator matriks. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
   },
+  physics: {
+    eyebrow: 'Jalur 5 · Fisika', title: 'Cari yang *nggak berubah.*', lead: '12 materi setara satu mata kuliah Fisika I: mekanika. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh. Listrik dan magnet menyusul di jalur ini.',
+    practice: 'Latihan fisika', practiceText: 'Angkanya baru setiap kali, langkahnya bisa dilihat.', practiceLead: 'Hitung di kertas dulu, dengan g = 9,8 m/s². Perhatikan satuan yang diminta. Toleransinya 2%.',
+  },
   quantum: {
-    eyebrow: 'Jalur 5 · Fisika kuantum', title: 'Jumlahkan amplitudo, *baru peluang.*', lead: '16 materi setara satu mata kuliah Fisika Kuantum I. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh. Contohnya banyak dari elektronika: STM, memori flash, sumur kuantum, qubit.',
+    eyebrow: 'Jalur 6 · Fisika kuantum', title: 'Jumlahkan amplitudo, *baru peluang.*', lead: '16 materi setara satu mata kuliah Fisika Kuantum I. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh. Contohnya banyak dari elektronika: STM, memori flash, sumur kuantum, qubit.',
     practice: 'Latihan soal', practiceText: 'Paket gelombang, sumur, penerowongan, spektrum. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Konstanta yang berguna: hc = 1239.8 eV nm, ħ = 0.6582 eV fs, ħ²/2m elektron = 0.0381 eV nm². Perhatikan satuan yang diminta. Toleransinya 2%.',
   },
   chips: {
-    eyebrow: 'Jalur 6 · Semikonduktor', title: 'Dari kode *ke silikon.*', lead: '29 materi untuk pindah dari Computer Science ke verifikasi desain chip. Kode contohnya sungguhan dan sudah dijalankan, termasuk bug yang ditemukannya.',
+    eyebrow: 'Jalur 7 · Semikonduktor', title: 'Dari kode *ke silikon.*', lead: '29 materi untuk pindah dari Computer Science ke verifikasi desain chip. Kode contohnya sungguhan dan sudah dijalankan, termasuk bug yang ditemukannya.',
     practice: 'Latihan soal', practiceText: 'Timing, kedalaman FIFO, lebar bit, peluang constraint. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Waktu dan frekuensi boleh pakai awalan seperti 350M atau -20p. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
     logic: 'Lab logika', logicText: 'Tabel kebenaran, bentuk paling pendek, dan cek apakah dua ekspresi sama.', logicTitle: 'Lab *logika*', logicLead: 'Tulis ekspresi Boolean. Tabelnya dihitung langsung, bentuknya disederhanakan, dan bedanya ditunjukkan.',
     exprA: 'Ekspresi A', exprB: 'Ekspresi B (boleh kosong)', syntax: 'Operator, dari yang paling kuat: ~ atau tanda petik di belakang (NOT), & (AND), ^ (XOR), | (OR). Paling banyak lima variabel.',
@@ -122,10 +133,10 @@ export default {
   },
   exam: {
     link: 'Soal ujian', linkText: '{n} soal susah tingkat kuliah, beberapa bagian, dengan pembahasan lengkap.', title: 'Soal *ujian*',
-    leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.', math: 'Setara ujian Kalkulus dan Aljabar Linear. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Kalau jawabannya bilangan bulat, harus tepat. Soal olimpiade mahasiswa ada di bagian terakhir tiap mata kuliah.', quantum: 'Setara ujian Fisika Kuantum I. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Perhatikan satuan yang diminta di tiap bagian. Soal olimpiade fisika ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
+    leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.', math: 'Setara ujian Kalkulus dan Aljabar Linear. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Kalau jawabannya bilangan bulat, harus tepat. Soal olimpiade mahasiswa ada di bagian terakhir tiap mata kuliah.', physics: 'Setara ujian Fisika I. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Pakai g = 9,8 m/s² dan perhatikan satuan yang diminta di tiap bagian. Soal olimpiade fisika ada di bagian terakhir.', quantum: 'Setara ujian Fisika Kuantum I. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Perhatikan satuan yang diminta di tiap bagian. Soal olimpiade fisika ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
     source: 'Sumber', rewritten: 'Ditulis ulang dengan kata sendiri, dan bagiannya disusun ulang.', hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
     unitHint: 'Awalan satuan boleh dipakai, misalnya 4,7m atau 2.2k. Toleransinya 2 sampai 3 persen.',
-    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', olympiad: 'Olimpiade', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-dsp': 'Desain filter digital', 'ss-fft': 'DFT dan FFT', 'ss-spektrum': 'Spektrum dan multirate', 'ss-olimpiade': 'Olimpiade', 'ka-turunan': 'Limit dan turunan', 'ka-terapan': 'Memakai turunan', 'ka-integral': 'Integral', 'ka-takhingga': 'Tak hingga dan deret', 'ka-olimpiade': 'Olimpiade kalkulus', 'la-ruang': 'Ruang vektor', 'la-ortogonal': 'Ortogonalitas dan determinan', 'la-nilai-eigen': 'Nilai eigen', 'la-lanjut': 'SVD, Jordan, numerik', 'la-olimpiade': 'Olimpiade aljabar linear', 'ku-gelombang': 'Gelombang peluang', 'ku-formal': 'Bahasa kuantum', 'ku-terikat': 'Keadaan terikat', 'ku-hamburan': 'Hamburan dan atom', 'ku-olimpiade': 'Olimpiade' },
+    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', olympiad: 'Olimpiade', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-dsp': 'Desain filter digital', 'ss-fft': 'DFT dan FFT', 'ss-spektrum': 'Spektrum dan multirate', 'ss-olimpiade': 'Olimpiade', 'ka-turunan': 'Limit dan turunan', 'ka-terapan': 'Memakai turunan', 'ka-integral': 'Integral', 'ka-takhingga': 'Tak hingga dan deret', 'ka-olimpiade': 'Olimpiade kalkulus', 'la-ruang': 'Ruang vektor', 'la-ortogonal': 'Ortogonalitas dan determinan', 'la-nilai-eigen': 'Nilai eigen', 'la-lanjut': 'SVD, Jordan, numerik', 'la-olimpiade': 'Olimpiade aljabar linear', 'fi-gerak': 'Gaya dan gerak', 'fi-kekal': 'Hukum kekekalan', 'fi-putar': 'Rotasi dan osilasi', 'fi-olimpiade': 'Olimpiade mekanika', 'ku-gelombang': 'Gelombang peluang', 'ku-formal': 'Bahasa kuantum', 'ku-terikat': 'Keadaan terikat', 'ku-hamburan': 'Hamburan dan atom', 'ku-olimpiade': 'Olimpiade' },
   },
   lab: {
     title: 'Lab *rangkaian*', lead: 'Ubah nilai di netlist dan hasilnya langsung ikut berubah.', solver: 'Penghitung rangkaian', rc: 'Respons RC', presets: 'Mulai dari', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 berarti DC. f = {f}',

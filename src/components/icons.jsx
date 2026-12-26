@@ -13,6 +13,7 @@ export const CircuitIcon = make(<path d="M2 12h4l1.5-5 3 10 3-10 3 10L18 12h4" /
 export const ChipIcon = make(<><rect x="7" y="7" width="10" height="10" rx="1.5" /><path d="M10 7V3.5M14 7V3.5M10 20.5V17M14 20.5V17M7 10H3.5M7 14H3.5M20.5 10H17M20.5 14H17" /></>);
 export const WaveIcon = make(<path d="M2 12c2.5-9 4.5-9 7 0s4.5 9 7 0 3.5-6 6-3M2 20h20" />);
 export const MatrixIcon = make(<path d="M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" />);
+export const PendulumIcon = make(<><path d="M4 4h16M12 4l5 11M12 4v6" /><circle cx="18" cy="17.5" r="2.6" /></>);
 export const AtomIcon = make(<><circle cx="12" cy="12" r="1.2" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(45 12 12)" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-45 12 12)" /></>);
 export const PencilIcon = make(<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />);
 export const LabIcon = make(<path d="M4 4v16h16M7 15c2-7 5-9 12-9" />);

@@ -1,0 +1,6 @@
+start: energy -0.6800, angular momentum 0.8000
+20 turns, steps per turn, energy, angular momentum
+euler       200   -0.1572   1.2673
+euler      1000   -0.2929   1.0777
+leapfrog    200   -0.6800   0.8000
+leapfrog   1000   -0.6800   0.8000

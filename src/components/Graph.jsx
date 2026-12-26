@@ -1,14 +1,15 @@
-// A plot from graphs.js of the signals, mathematics or quantum data, worked out live. One slider may change a parameter.
+// A plot from graphs.js of the signals, mathematics, physics or quantum data, worked out live. One slider may change a parameter.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
 import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
+import { GRAPHS as PHYSICS_GRAPHS, ORBITS } from '../data/physics/graphs.js';
 import { GRAPHS as QUANTUM_GRAPHS, TUNNEL } from '../data/quantum/graphs.js';
 import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
 
-const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS, ...QUANTUM_GRAPHS };
+const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();
@@ -58,6 +59,18 @@ export function EllipseArt() {
       <path d={line(ELLIPSE.curve)} stroke="var(--hv-ink)" strokeWidth="2.4" />
       {ELLIPSE.eigen.map(([from, to]) => <path key={to[0]} d={line([[0, 0], to])} stroke="var(--hv-crimson)" strokeWidth="1.8" />)}
       {ELLIPSE.eigen.map(([from, to]) => [from, to].map((p) => <circle key={p[0]} cx={120 + 36 * p[0]} cy={60 - 36 * p[1]} r="3" fill="var(--hv-crimson)" />))}
+    </svg>
+  );
+}
+
+/** Home page picture: the same planet for equal steps of time, slow far out and fast close in. */
+export function OrbitArt() {
+  const at = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  return (
+    <svg viewBox="0 0 240 120" className="w-full max-w-[300px] h-auto" aria-hidden="true" fill="none">
+      {ORBITS.sweeps.map((s) => <path key={at(s[0])} d={`M${at(ORBITS.sun)}${s.map((p) => `L${at(p)}`).join('')}Z`} fill="var(--hv-emerald-soft)" stroke="var(--hv-emerald-ink)" strokeWidth="0.8" />)}
+      <path d={`${ORBITS.path.map((p, i) => `${i ? 'L' : 'M'}${at(p)}`).join('')}Z`} stroke="var(--hv-emerald-ink)" strokeWidth="2.2" />
+      <circle cx={ORBITS.sun[0]} cy={ORBITS.sun[1]} r="5" fill="var(--hv-gold)" />
     </svg>
   );
 }

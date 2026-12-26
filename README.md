@@ -1,6 +1,6 @@
 # Herakliv Learning
 
-A static site for learning Japanese, circuit analysis, signals and systems, advanced mathematics, quantum physics, and chip design verification, in Indonesian and English.
+A static site for learning Japanese, circuit analysis, signals and systems, advanced mathematics, physics, quantum physics, and chip design verification, in Indonesian and English.
 
 **Nihongo:** kana chart and drill, travel phrases (with a full-screen "show this to staff" view),
 about 3,400 words (levels from [Jonathan Waller's JLPT lists](http://www.tanos.co.uk/jlpt/), CC BY), 613 kanji, a conjugation drill, JLPT-style practice, a searchable grammar index, and 51 lessons
@@ -13,6 +13,8 @@ and challenges you can unfold. Random practice problems with worked steps, and a
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Mathematics:** two university courses of 15 lessons each: single-variable Calculus, from the definition of a limit to Taylor series, and Linear Algebra, from elimination to the SVD and numerical linear algebra. Both have proofs, worked examples, practice problems with fresh numbers and exam problems (39 in all), nine of them based on the Putnam and IMC competitions.
+
+**Physics:** 12 lessons at the level of a calculus-based mechanics course, from Newton's laws to gyroscopes and resonance, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 17 exam problems, five of them from physics olympiads.
 
 **Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
 
