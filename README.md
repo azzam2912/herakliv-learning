@@ -1,6 +1,6 @@
 # Herakliv Learning
 
-A static site for learning Japanese, circuit analysis, signals and systems, advanced mathematics, and chip design verification, in Indonesian and English.
+A static site for learning Japanese, circuit analysis, signals and systems, advanced mathematics, quantum physics, and chip design verification, in Indonesian and English.
 
 **Nihongo:** kana chart and drill, travel phrases (with a full-screen "show this to staff" view),
 about 3,400 words (levels from [Jonathan Waller's JLPT lists](http://www.tanos.co.uk/jlpt/), CC BY), 613 kanji, a conjugation drill, JLPT-style practice, a searchable grammar index, and 51 lessons
@@ -13,6 +13,8 @@ and challenges you can unfold. Random practice problems with worked steps, and a
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Mathematics:** 15 lessons at the level of a university Linear Algebra course, from elimination to the SVD and numerical linear algebra, with proofs, worked examples, practice problems with fresh numbers, and 18 exam problems, three of them from the Putnam competition.
+
+**Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
 
 **Signals:** 33 lessons at the level of two university courses, Signals and Systems and Digital Signal Processing (filter design, the FFT, spectral analysis), with proofs, worked examples, plots you can move with a slider, and 36 exam problems, three of them from physics olympiads. The example programs in [`dsp/`](dsp) are plain Python.
 

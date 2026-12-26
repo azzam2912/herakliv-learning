@@ -12,6 +12,7 @@ const TOOLS = {
   '/circuits': [['exam', 'exam.link'], ['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
   '/signals': [['exam', 'exam.link'], ['practice', 'signals.practice']],
   '/math': [['exam', 'exam.link'], ['practice', 'math.practice']],
+  '/quantum': [['exam', 'exam.link'], ['practice', 'quantum.practice']],
   '/chips': [['practice', 'chips.practice'], ['logic', 'chips.logic']],
 };
 

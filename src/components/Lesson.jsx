@@ -187,7 +187,7 @@ export function Question({ item, n, onAnswer }) {
   );
 }
 
-/** `track` is the URL prefix ("/nihongo", "/circuits", "/chips", "/signals", "/math") and also the key prefix for "done". `exams`: the track's exam problems. */
+/** `track` is the URL prefix ("/nihongo", "/circuits", "/chips", "/signals", "/math", "/quantum") and also the key prefix for "done". `exams`: the track's exam problems. */
 export default function LessonPage({ track, lessons, exams = [] }) {
   const { t, tx } = useT();
   const { id } = useParams();

@@ -7,6 +7,7 @@ const variantClasses = {
   gold: 'bg-gold-ink text-white border-gold-ink hover:bg-ink',
   emerald: 'bg-emerald text-white border-emerald hover:bg-emerald-ink',
   ink: 'bg-ink text-white border-ink hover:bg-navy-ink',
+  wine: 'bg-crimson-ink text-white border-crimson-ink hover:bg-ink',
   soft: 'bg-surface text-ink border-hairline hover:bg-surface-alt',
   ghost: 'bg-transparent text-ink border-hairline hover:bg-surface-alt',
 };

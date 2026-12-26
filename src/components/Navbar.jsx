@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { Logo } from './ui.jsx';
-import { CardsIcon, ChipIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, KanaIcon, LabIcon, MatrixIcon, MenuIcon, PencilIcon, WaveIcon } from './icons.jsx';
+import { AtomIcon, CardsIcon, ChipIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, KanaIcon, LabIcon, MatrixIcon, MenuIcon, PencilIcon, WaveIcon } from './icons.jsx';
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.home', Icon: HomeIcon, active: (p) => p === '/' },
@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: '/circuits/lab', key: 'nav.lab', Icon: LabIcon, active: (p) => p === '/circuits/lab' },
   { to: '/signals', key: 'nav.signals', Icon: WaveIcon, active: (p) => p.startsWith('/signals') },
   { to: '/math', key: 'nav.math', Icon: MatrixIcon, active: (p) => p.startsWith('/math') },
+  { to: '/quantum', key: 'nav.quantum', Icon: AtomIcon, active: (p) => p.startsWith('/quantum') },
   { to: '/chips', key: 'nav.chips', Icon: ChipIcon, active: (p) => p.startsWith('/chips') },
   { to: '/review', key: 'nav.review', Icon: CardsIcon, active: (p) => p === '/review' },
 ];
@@ -47,7 +48,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline-soft bg-[rgba(250,247,242,0.92)] backdrop-blur-md">
-      <div className={`${/^\/(nihongo|circuits|chips|signals|math)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
+      <div className={`${/^\/(nihongo|circuits|chips|signals|math|quantum)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
         <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity">
           <Logo size={30} />
           <span className="flex flex-col leading-none">
@@ -61,7 +62,7 @@ export default function Navbar() {
             const on = active(pathname);
             return (
               <Link key={to} to={to} aria-current={on ? 'page' : undefined}
-                className={`group flex flex-col items-center gap-1 px-3 py-1.5 rounded-md min-w-[64px] text-[12px] leading-tight hover:bg-surface-alt transition-colors ${on ? 'text-ink font-medium' : 'text-ink-soft hover:text-ink'}`}>
+                className={`group flex flex-col items-center gap-1 px-2 xl:px-3 py-1.5 rounded-md min-w-[54px] xl:min-w-[64px] text-[12px] leading-tight whitespace-nowrap hover:bg-surface-alt transition-colors ${on ? 'text-ink font-medium' : 'text-ink-soft hover:text-ink'}`}>
                 <Icon size={18} className={on ? 'text-crimson' : 'text-ink-mute group-hover:text-ink-soft'} />
                 {t(key)}
               </Link>

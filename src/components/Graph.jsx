@@ -1,13 +1,14 @@
-// A plot from data/signals/graphs.js or data/math/graphs.js, worked out live. One slider may change a parameter.
+// A plot from graphs.js of the signals, mathematics or quantum data, worked out live. One slider may change a parameter.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
 import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
+import { GRAPHS as QUANTUM_GRAPHS, TUNNEL } from '../data/quantum/graphs.js';
 import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
 
-const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS };
+const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS, ...QUANTUM_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();
@@ -57,6 +58,18 @@ export function EllipseArt() {
       <path d={line(ELLIPSE.curve)} stroke="var(--hv-ink)" strokeWidth="2.4" />
       {ELLIPSE.eigen.map(([from, to]) => <path key={to[0]} d={line([[0, 0], to])} stroke="var(--hv-crimson)" strokeWidth="1.8" />)}
       {ELLIPSE.eigen.map(([from, to]) => [from, to].map((p) => <circle key={p[0]} cx={120 + 36 * p[0]} cy={60 - 36 * p[1]} r="3" fill="var(--hv-crimson)" />))}
+    </svg>
+  );
+}
+
+/** Home page picture: a wave with less energy than the wall still comes out on the other side. */
+export function TunnelArt() {
+  const [l, r] = TUNNEL.wall;
+  return (
+    <svg viewBox="0 0 240 120" className="w-full max-w-[300px] h-auto" aria-hidden="true" fill="none">
+      <rect x={l} y="14" width={r - l} height="92" fill="var(--hv-crimson-soft)" stroke="var(--hv-crimson-ink)" strokeWidth="1.2" />
+      <path d="M0 60H240" stroke="var(--hv-hairline)" />
+      <path d={TUNNEL.x.map((x, i) => `${i ? 'L' : 'M'}${x} ${(60 - 36 * TUNNEL.y[i]).toFixed(1)}`).join('')} stroke="var(--hv-crimson-ink)" strokeWidth="2.2" />
     </svg>
   );
 }
