@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const TONES = { crimson: 'bg-crimson-soft text-crimson-ink', navy: 'bg-navy-soft text-navy-ink', gold: 'bg-gold-soft text-gold-ink', emerald: 'bg-emerald-soft text-emerald-ink' };
+const TONES = { crimson: 'bg-crimson-soft text-crimson-ink', navy: 'bg-navy-soft text-navy-ink', gold: 'bg-gold-soft text-gold-ink', emerald: 'bg-emerald-soft text-emerald-ink', ink: 'bg-surface-alt text-ink' };
 
 export default function LinkCard({ to, mark, title, text, tone = 'crimson' }) {
   return (

@@ -12,6 +12,9 @@ import { CHIP_PROBLEMS } from './data/chips/problems.js';
 import { SIGNAL_LESSONS } from './data/signals/lessons.js';
 import { SIGNAL_PROBLEMS } from './data/signals/problems.js';
 import { SIGNAL_EXAM_TOPICS } from './data/signals/exams.js';
+import { MATH_LESSONS } from './data/math/lessons.js';
+import { MATH_PROBLEMS } from './data/math/problems.js';
+import { MATH_EXAM_TOPICS } from './data/math/exams.js';
 import { EXAMS, EXAM_TOPICS } from './data/circuits/exams.js';
 import { PROBLEMS } from './data/circuits/problems.js';
 import Home from './pages/Home.jsx';
@@ -25,6 +28,7 @@ import Words from './pages/Words.jsx';
 import Circuits from './pages/Circuits.jsx';
 import Chips from './pages/Chips.jsx';
 import Signals from './pages/Signals.jsx';
+import MathTrack from './pages/Math.jsx';
 import Logic from './pages/Logic.jsx';
 import Practice from './pages/Practice.jsx';
 import Exams, { ExamPage } from './pages/Exams.jsx';
@@ -33,6 +37,7 @@ import Review from './pages/Review.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const SIGNAL_EXAMS = SIGNAL_EXAM_TOPICS.flatMap((g) => g.items);
+const MATH_EXAMS = MATH_EXAM_TOPICS.flatMap((g) => g.items);
 
 export default function App() {
   const { t } = useT();
@@ -82,6 +87,13 @@ export default function App() {
             <Route path="/signals/exam" element={<Exams track="/signals" topics={SIGNAL_EXAM_TOPICS} />} />
             <Route path="/signals/exam/:id" element={<ExamPage track="/signals" topics={SIGNAL_EXAM_TOPICS} />} />
             <Route path="/signals/practice" element={<Practice key="signals" track="/signals" problems={SIGNAL_PROBLEMS} />} />
+          </Route>
+          <Route element={<TrackLayout track="/math" lessons={MATH_LESSONS} />}>
+            <Route path="/math" element={<MathTrack />} />
+            <Route path="/math/lessons/:id" element={<LessonPage track="/math" lessons={MATH_LESSONS} exams={MATH_EXAMS} />} />
+            <Route path="/math/exam" element={<Exams track="/math" topics={MATH_EXAM_TOPICS} />} />
+            <Route path="/math/exam/:id" element={<ExamPage track="/math" topics={MATH_EXAM_TOPICS} />} />
+            <Route path="/math/practice" element={<Practice key="math" track="/math" problems={MATH_PROBLEMS} />} />
           </Route>
           <Route path="/review" element={<Review />} />
           <Route path="*" element={<NotFound />} />

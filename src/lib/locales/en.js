@@ -1,5 +1,5 @@
 export default {
-  nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', signals: 'Signals', chips: 'Chips', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
+  nav: { home: 'Home', nihongo: 'Nihongo', circuits: 'Circuits', signals: 'Signals', math: 'Maths', chips: 'Chips', practice: 'Practice', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Switch language', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
     tools: 'Practice tools', onPage: 'On this page', lessonList: 'All lessons', overview: 'Overview', prev: 'Previous', prevNext: 'Previous and next lesson', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
@@ -9,6 +9,7 @@ export default {
     basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',
     map: 'Map', digital: 'Digital logic', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Projects and career',
     waktu: 'Time domain', fourier: 'Fourier', terapan: 'Filters, modulation, sampling', laplacez: 'Laplace, Z and feedback', dsp: 'Digital filter design', fft: 'The DFT and FFT', spektrum: 'Spectra and multirate',
+    'la-ruang': 'Linear algebra: spaces', 'la-ortogonal': 'Linear algebra: orthogonality', 'la-nilai-eigen': 'Linear algebra: eigenvalues', 'la-lanjut': 'Linear algebra: further',
     circuits: {
       basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
       deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
@@ -22,6 +23,12 @@ export default {
       dsp: 'From the ADC to a finished filter: quantisation, rate changes, phase, structures, and IIR and FIR designs that are provably optimal.',
       fft: 'The DFT as algebra, fast convolution, and the FFT derived from scratch up to the version that runs on a processor.',
       spektrum: 'Detecting a single tone, leakage and windows, spectrograms, and filter banks that waste no operation.',
+    },
+    math: {
+      'la-ruang': 'Elimination, LU, the nullspace, bases and the four subspaces. Starts from zero and needs only school algebra.',
+      'la-ortogonal': 'Projections and least squares, Gram-Schmidt and QR, then the determinant as a volume.',
+      'la-nilai-eigen': 'Diagonalisation, Markov chains, the matrix exponential, symmetric and complex matrices. The main preparation for quantum physics.',
+      'la-lanjut': 'The SVD, change of basis and the Jordan form, and what happens when all this runs on a computer.',
     },
     chips: {
       map: 'Who does what in the chip industry, why verification suits CS, and the order to learn things in.',
@@ -40,12 +47,13 @@ export default {
   },
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
-    eyebrow: 'Nihongo · Circuits · Signals · Chip design', title: 'Learn it down to *the root.*',
-    lead: "Four tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to the FFT, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
-    startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startSignals: 'Start signals', startChips: 'Start chip design',
+    eyebrow: 'Nihongo · Circuits · Signals · Maths · Chip design', title: 'Learn it down to *the root.*',
+    lead: "Five tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to the FFT, linear algebra from elimination to the SVD, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
+    startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startSignals: 'Start signals', startMath: 'Start maths', startChips: 'Start chip design',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     signalsTitle: 'Signals and systems', signalsText: 'Convolution, Fourier, sampling, Laplace and Z, with proofs, exam-style examples and plots you can move.',
+    mathTitle: 'Advanced mathematics', mathText: 'Linear algebra with full proofs, exam-style problems and university olympiad problems. The basis for signals, control and quantum physics.',
     chipsTitle: 'Into the chip industry', chipsText: 'For people coming from Computer Science: digital logic, Verilog, SystemVerilog, UVM, and projects for your CV.',
     continue: 'Continue: {title}', seeAll: 'See all lessons', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
@@ -77,8 +85,12 @@ export default {
     eyebrow: 'Track 3 · Signals and systems', title: 'See a signal *from both sides.*', lead: '33 lessons on the level of two courses: Signals and Systems, then Digital Signal Processing with the FFT. Each has two proofs, two examples, three challenges and an exam problem, all with full solutions.',
     practice: 'Practice', practiceText: 'Convolution, aliasing, Parseval, poles, bilinear. The numbers are always new.', practiceLead: 'Work it out on paper first. Answers may use prefixes such as 4.7k or 20m. Whole-number problems must be exact, the rest allow 2%.',
   },
+  math: {
+    eyebrow: 'Track 4 · Advanced mathematics', title: 'See the space, *not the numbers.*', lead: '15 lessons on the level of a Linear Algebra course. Each has at least two proofs, two examples, three challenges and an exam problem, all with full solutions. More courses will join this track.',
+    practice: 'Practice', practiceText: 'Elimination, projections, determinants, eigenvalues, the SVD. The numbers are always new.', practiceLead: 'Work it out on paper first, without a matrix calculator. Whole-number problems must be exact, the rest allow 2%.',
+  },
   chips: {
-    eyebrow: 'Track 4 · Semiconductors', title: 'From code *to silicon.*', lead: '29 lessons for moving from Computer Science into chip design verification. The example code is real and has been run, including the bug it found.',
+    eyebrow: 'Track 5 · Semiconductors', title: 'From code *to silicon.*', lead: '29 lessons for moving from Computer Science into chip design verification. The example code is real and has been run, including the bug it found.',
     practice: 'Practice', practiceText: 'Timing, FIFO depth, bit widths, constraint probabilities. The numbers are always new.', practiceLead: 'Work it out on paper first. Times and frequencies may use prefixes such as 350M or -20p. Whole-number problems must be exact, the rest allow 2%.',
     logic: 'Logic lab', logicText: 'Truth tables, shortest forms, and a check whether two expressions are equal.', logicTitle: 'Logic *lab*', logicLead: 'Write a Boolean expression. Its table is worked out at once, its form is simplified, and differences are shown.',
     exprA: 'Expression A', exprB: 'Expression B (optional)', syntax: 'Operators, strongest first: ~ or a trailing apostrophe (NOT), & (AND), ^ (XOR), | (OR). At most five variables.',
@@ -93,10 +105,10 @@ export default {
   },
   exam: {
     link: 'Exam problems', linkText: '{n} hard university-level problems in several parts, with full solutions.', title: 'Exam *problems*',
-    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
+    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', math: 'On the level of Linear Algebra exams. Get some paper: every problem has several parts, each checked on its own. Whole-number answers must be exact. University olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
     source: 'Source', rewritten: 'Rewritten in our own words, with the parts rearranged.', hint: 'Hint', solution: 'Solution', all: 'All exam problems', theory: 'Read the lesson',
     unitHint: 'Unit prefixes are fine, such as 4.7m or 2.2k. The tolerance is 2 to 3 percent.',
-    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', olympiad: 'Olympiad', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad' },
+    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', olympiad: 'Olympiad', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad', 'la-ruang': 'Vector spaces', 'la-ortogonal': 'Orthogonality and determinants', 'la-nilai-eigen': 'Eigenvalues', 'la-lanjut': 'SVD, Jordan, numerics', 'la-olimpiade': 'Olympiad' },
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',

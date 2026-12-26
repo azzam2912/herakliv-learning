@@ -38,7 +38,7 @@ export default function Practice({ track, problems }) {
 
   return (
     <Page>
-      <PageHeader back={{ to: track, label: t(`nav.${track.slice(1)}`) }} title={t('practice.title')} lead={t({ '/chips': 'chips.practiceLead', '/signals': 'signals.practiceLead' }[track] || 'practice.lead')} />
+      <PageHeader back={{ to: track, label: t(`nav.${track.slice(1)}`) }} title={t('practice.title')} lead={t({ '/chips': 'chips.practiceLead', '/signals': 'signals.practiceLead', '/math': 'math.practiceLead' }[track] || 'practice.lead')} />
       {track !== '/chips' && <p className="-mt-3 mb-6 text-[15px] text-ink-soft">{t('practice.harder')} <Link to={`${track}/exam`} className="inline-flex items-center min-h-[44px] text-navy underline underline-offset-2 hover:text-crimson">{t('exam.link')}</Link></p>}
       <div className="mb-4">
         <Segmented value={level} onChange={(v) => renew('random', v)} options={[['all', t('levels.all')], ...levelsOf(track).filter((v) => inside(problems, v).length).map((v) => [v, t(`levels.${v}`)])]} label={t('levels.label')} />

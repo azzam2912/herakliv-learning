@@ -7,12 +7,13 @@ import { NIHONGO_LESSONS } from '../data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from '../data/circuits/lessons.js';
 import { CHIP_LESSONS } from '../data/chips/lessons.js';
 import { SIGNAL_LESSONS } from '../data/signals/lessons.js';
+import { MATH_LESSONS } from '../data/math/lessons.js';
 import { DRAWINGS } from '../data/circuits/drawings.js';
 import { Button } from '../components/Button.jsx';
 import { Accent, Card } from '../components/ui.jsx';
 import Schematic from '../components/Schematic.jsx';
 import { WaveArt } from '../components/Hdl.jsx';
-import { HarmonicArt } from '../components/Graph.jsx';
+import { EllipseArt, HarmonicArt } from '../components/Graph.jsx';
 
 function Track({ track, lessons, title, text, art }) {
   const { t, tx } = useT();
@@ -60,6 +61,7 @@ export default function Home() {
             <Button to="/nihongo" size="lg">{t('home.startNihongo')}</Button>
             <Button to="/circuits" size="lg" variant="soft">{t('home.startCircuits')}</Button>
             <Button to="/signals" size="lg" variant="soft">{t('home.startSignals')}</Button>
+            <Button to="/math" size="lg" variant="soft">{t('home.startMath')}</Button>
             <Button to="/chips" size="lg" variant="soft">{t('home.startChips')}</Button>
           </div>
         </div>
@@ -72,6 +74,7 @@ export default function Home() {
           <Track track="/circuits" lessons={CIRCUIT_LESSONS} title={t('home.circuitsTitle')} text={t('home.circuitsText')}
             art={<Schematic els={DRAWINGS.divider.els} alt={tx(DRAWINGS.divider.alt)} className="max-h-[148px]" />} />
           <Track track="/signals" lessons={SIGNAL_LESSONS} title={t('home.signalsTitle')} text={t('home.signalsText')} art={<HarmonicArt />} />
+          <Track track="/math" lessons={MATH_LESSONS} title={t('home.mathTitle')} text={t('home.mathText')} art={<EllipseArt />} />
           <Track track="/chips" lessons={CHIP_LESSONS} title={t('home.chipsTitle')} text={t('home.chipsText')} art={<WaveArt />} />
         </div>
         <Card className="p-6 flex flex-wrap items-center justify-between gap-4">

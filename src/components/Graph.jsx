@@ -1,10 +1,13 @@
-// A plot from data/signals/graphs.js, worked out live. One slider may change a parameter.
+// A plot from data/signals/graphs.js or data/math/graphs.js, worked out live. One slider may change a parameter.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
-import { GRAPHS } from '../data/signals/graphs.js';
+import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
+import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
 import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
+
+const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();
@@ -39,6 +42,21 @@ export function HarmonicArt() {
       <path d="M0 60V24H60V96H120V24H180V96H240V60" stroke="var(--hv-ink-mute)" strokeWidth="1.2" strokeDasharray="4 4" />
       <path d={at((x) => (4 / Math.PI) * Math.sin(x))} stroke="var(--hv-gold)" strokeWidth="1.4" />
       <path d={at(sum)} stroke="var(--hv-emerald)" strokeWidth="2.4" />
+    </svg>
+  );
+}
+
+/** Home page picture: a matrix turns the unit circle into an ellipse; its two eigenvectors keep their direction. */
+export function EllipseArt() {
+  const at = ([x, y]) => `${(120 + 36 * x).toFixed(1)} ${(60 - 36 * y).toFixed(1)}`;
+  const line = (points) => points.map((p, i) => `${i ? 'L' : 'M'}${at(p)}`).join('');
+  return (
+    <svg viewBox="0 0 240 120" className="w-full max-w-[300px] h-auto" aria-hidden="true" fill="none">
+      <path d="M0 60H240M120 0V120" stroke="var(--hv-hairline)" />
+      <circle cx="120" cy="60" r="36" stroke="var(--hv-ink-mute)" strokeWidth="1.2" strokeDasharray="4 4" />
+      <path d={line(ELLIPSE.curve)} stroke="var(--hv-ink)" strokeWidth="2.4" />
+      {ELLIPSE.eigen.map(([from, to]) => <path key={to[0]} d={line([[0, 0], to])} stroke="var(--hv-crimson)" strokeWidth="1.8" />)}
+      {ELLIPSE.eigen.map(([from, to]) => [from, to].map((p) => <circle key={p[0]} cx={120 + 36 * p[0]} cy={60 - 36 * p[1]} r="3" fill="var(--hv-crimson)" />))}
     </svg>
   );
 }

@@ -1,0 +1,6 @@
+without swaps: [0.0, 1.0]
+with swaps:    [1.0, 1.0]
+Hilbert matrix, true x = (1, ..., 1):
+  n =  4: about 11 correct decimals
+  n =  8: about 6 correct decimals
+  n = 12: about 0 correct decimals

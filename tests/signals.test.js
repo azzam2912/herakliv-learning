@@ -2,92 +2,26 @@
 // practice answer is worked out again by simulation, brute-force sums or numerical integration.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import katex from 'katex';
 import { SIGNAL_LESSONS } from '../src/data/signals/lessons.js';
 import { SIGNAL_PROBLEMS } from '../src/data/signals/problems.js';
 import { SIGNAL_EXAM_TOPICS } from '../src/data/signals/exams.js';
 import { GRAPHS } from '../src/data/signals/graphs.js';
 import { DIAGRAMS } from '../src/data/signals/diagrams.js';
 import { DIAGRAMS as CHIP_DIAGRAMS } from '../src/data/chips/diagrams.js';
-import { EXAMS } from '../src/data/circuits/exams.js';
-import { flatten } from '../src/data/blocks.js';
 import { SIGNALS } from '../src/lib/levels.js';
-import { checkAnswer, parseSI, showAnswer } from '../src/lib/si.js';
-import en from '../src/lib/locales/en.js';
+import { parseSI } from '../src/lib/si.js';
+import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
-const DSP = new URL('../dsp/', import.meta.url).pathname;
 const { PI, abs, cos, exp, hypot, max, sin, sqrt } = Math;
 const EXAM_LIST = SIGNAL_EXAM_TOPICS.flatMap((g) => g.items);
 
-function* strings(v) {
-  if (typeof v === 'string') yield v;
-  else if (v && typeof v === 'object') for (const x of Object.values(v)) yield* strings(x);
-}
-const tex = (s) => katex.renderToString(s, { throwOnError: true, strict: 'ignore' });
-const checkText = (s, where) => {
-  const text = s.replace(/‹[^›]*›/g, '');
-  assert.doesNotMatch(text, /¦|\\`|[‹›]/, `${where}: ${s}`);
-  assert.equal((text.match(/\$/g) || []).length % 2, 0, `${where}: odd $ in ${s}`);
-  assert.equal((text.match(/\*\*/g) || []).length % 2, 0, `${where}: odd ** in ${s}`);
-  for (const m of text.matchAll(/\$([^$]+)\$/g)) { try { tex(m[1]); } catch (e) { assert.fail(`${where}: ${m[1]}: ${e.message}`); } }
-};
-const pairs = function* walk(v) {
-  if (v && typeof v === 'object') { if ('id' in v && 'en' in v) yield v; for (const x of Object.values(v)) yield* walk(x); }
-};
-
-test('signal lessons are complete and bilingual', () => {
-  assert.equal(new Set(SIGNAL_LESSONS.map((l) => l.id)).size, SIGNAL_LESSONS.length);
-  assert.deepEqual([...new Set(SIGNAL_LESSONS.map((l) => l.level))], SIGNALS);
-  for (const l of SIGNAL_LESSONS) {
-    const all = flatten(l.blocks);
-    const count = (k) => l.blocks.filter((b) => b.kind === k).length;
-    assert.ok(count('proof') >= 2 && count('example') >= 2 && count('challenge') >= 3, `${l.id}: ${count('proof')} proofs, ${count('example')} examples, ${count('challenge')} challenges`);
-    assert.ok(l.blocks.filter((b) => b.type === 'h').length >= 2, `${l.id}: too few sections`);
-    assert.ok(l.quiz.length >= 6, `${l.id}: too few questions`);
-    assert.ok(EXAM_LIST.some((x) => x.lesson === l.id), `${l.id}: no exam problem`);
-    assert.ok(SIGNAL_PROBLEMS.some((x) => x.lesson === l.id), `${l.id}: no practice`);
-    for (const b of all) {
-      if (b.type === 'code') { assert.ok(existsSync(DSP + b.file), b.file); continue; }
-      if (b.type === 'run') { assert.ok(existsSync(`${DSP}out/${b.name}.txt`), b.name); continue; }
-      if (b.type === 'snip') continue;
-      if (b.type === 'math') { b.lines.forEach((x) => { try { tex(x); } catch (e) { assert.fail(`${l.id}: ${x}: ${e.message}`); } }); continue; }
-      if (b.type === 'table') b.rows.forEach((r) => assert.equal(r.length, b.head.length, `${l.id}: ragged table: ${JSON.stringify(r)}`));
-      if (b.type === 'graph') assert.ok(GRAPHS[b.name], `${l.id}: ${b.name}`);
-      if (b.type === 'diagram') assert.ok(DIAGRAMS[b.name], `${l.id}: ${b.name}`);
-      const { blocks, ...own } = b;
-      for (const s of strings(own)) checkText(s, l.id);
-      if (['p', 'note'].includes(b.type)) assert.ok(b.text.id !== b.text.en || !/[a-z]{4}/.test(b.text.en.replace(/\$[^$]*\$/g, '')), `${l.id}: not translated: ${b.text.en}`);
-    }
-    for (const q of l.quiz) {
-      for (const s of strings(q)) checkText(s, l.id);
-      assert.equal(new Set(q.options.map((o) => o.en ?? o)).size, 4, `${l.id}: ${q.q.en}`);
-    }
-  }
-});
-
+const TRACK = { lessons: SIGNAL_LESSONS, problems: SIGNAL_PROBLEMS, exams: EXAM_LIST, levels: SIGNALS, graphs: GRAPHS, diagrams: DIAGRAMS };
+test('signal lessons are complete and bilingual', () => checkLessons(TRACK));
 test('every graph and diagram is used, and every graph draws over its whole slider', () => {
-  const used = new Set(SIGNAL_LESSONS.flatMap((l) => flatten(l.blocks)).filter((b) => b.name).map((b) => b.name));
-  for (const k of [...Object.keys(GRAPHS), ...Object.keys(DIAGRAMS)]) assert.ok(used.has(k), k);
+  checkGraphs(TRACK);
   for (const k of Object.keys(DIAGRAMS)) assert.ok(!CHIP_DIAGRAMS[k], k);
-  for (const [k, g] of Object.entries(GRAPHS)) {
-    for (let v = g.param.min; v <= g.param.max + 1e-9; v += g.param.step) {
-      for (const p of g.make(Number(v.toFixed(6)))) for (const s of p.series) {
-        assert.equal(s.y.length, p.x.length, k);
-        assert.ok(s.y.every((y) => y === null || Number.isFinite(y)) && s.y.some((y) => y !== null), `${k} at ${v}`);
-      }
-    }
-  }
 });
-
-test('the Python programs print what the lessons show', () => {
-  for (const name of new Set(SIGNAL_LESSONS.flatMap((l) => flatten(l.blocks)).filter((b) => b.type === 'run').map((b) => b.name))) {
-    const run = spawnSync('python3', [`${DSP}${name}.py`], { encoding: 'utf8' });
-    assert.equal(run.status, 0, run.stderr);
-    assert.equal(run.stdout, readFileSync(`${DSP}out/${name}.txt`, 'utf8'), name);
-  }
-});
+test('the Python programs print what the lessons show', () => checkPrograms(SIGNAL_LESSONS));
 
 // Numerical tools. Complex numbers are [re, im].
 const area = (f, a, b, n = 20000) => { const h = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h); return s * h; };
@@ -240,24 +174,7 @@ const SECOND = {
   'ss-sigma-delta': [() => { let b = 1; while (2 ** (b - 1) < 2 * cic.reduce((s, v) => s + v)) b++; return b; }, () => 20 * Math.log10(gain(cic, (2 * PI * 20) / 3072) / 4096), () => 20 * Math.log10(gain(cic, (2 * PI * 172) / 3072) / 4096), () => { let c = 0; for (let n = 0; n < 3072; n++) { c += 3; if (n % 16 === 0) c += 3; } return 1000 * c; }, () => { let c = 0; for (let n = 0; n < 192; n++) for (let k = 0; k < 240; k++) if (n % 4 === 0) c++; return 1000 * c; }],
 };
 
-test('exam problems are well formed', () => {
-  const ids = EXAM_LIST.map((x) => x.id);
-  assert.equal(new Set([...ids, ...EXAMS.map((x) => x.id)]).size, ids.length + EXAMS.length);
-  for (const g of SIGNAL_EXAM_TOPICS) assert.ok(en.exam.topics[g.id], g.id);
-  for (const x of EXAM_LIST) {
-    assert.ok(SIGNAL_LESSONS.some((l) => l.id === x.lesson), x.id);
-    assert.ok(x.parts.length >= 4 && x.parts.length <= 8, x.id);
-    for (const v of pairs(x)) if (v !== x && v.id !== undefined && v.en !== undefined) { checkText(v.id, x.id); checkText(v.en, x.id); }
-    for (const p of x.parts) assert.equal(checkAnswer(showAnswer(p.answer, p.unit), p.answer, p.tol), 'right', `${x.id}: ${showAnswer(p.answer, p.unit)}`);
-  }
-});
-
-for (const x of EXAM_LIST) {
-  test(`exam ${x.id}: every answer agrees with a second calculation`, () => {
-    assert.equal(SECOND[x.id]?.length, x.parts.length, x.id);
-    x.parts.forEach((p, i) => { const v = SECOND[x.id][i](); assert.ok(abs(v - p.answer) <= max(abs(p.answer) * 0.004, 1e-15), `${x.id} part ${i + 1}: ${p.answer}, second way ${v}`); });
-  });
-}
+checkExams({ lessons: SIGNAL_LESSONS, topics: SIGNAL_EXAM_TOPICS, second: SECOND });
 
 const AGAIN = {
   periode: ({ m1, n1, m2, n2 }) => { const x = (n) => cos((2 * PI * m1 * n) / n1) + sin((2 * PI * m2 * n) / n2); for (let N = 1; ; N++) { let ok = true; for (let n = 0; n < 240 && ok; n++) ok = abs(x(n + N) - x(n)) < 1e-9; if (ok) return N; } },
@@ -295,21 +212,8 @@ const AGAIN = {
   'lebar-cic': ({ M, K, bits }) => { let h = [1]; for (let i = 0; i < K; i++) h = filter(ones(M), [], [...h, ...Array(M - 1).fill(0)]); const top = 2 ** (bits - 1) * h.reduce((s, v) => s + v); let b = 1; while (2 ** (b - 1) < top) b++; return b; }, // the most negative output
 };
 
-test('practice answers agree with a second calculation', () => {
-  let seed = 11; const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  assert.deepEqual(Object.keys(AGAIN).sort(), SIGNAL_PROBLEMS.map((g) => g.id).sort());
-  for (const g of SIGNAL_PROBLEMS) {
-    assert.equal(SIGNAL_LESSONS.find((l) => l.id === g.lesson)?.level, g.level, g.id);
-    const loose = { 'bandul-kritis': 0.01, 'snr-bit': 0.006 }[g.id] ?? 0.003; // a real sine's rounding error is only nearly uniform
-    for (let i = 0; i < 25; i++) {
-      const p = g.make(rng);
-      const v = AGAIN[g.id](p.given);
-      assert.ok(abs(v - p.answer) <= max(abs(p.answer) * loose, 1e-9), `${g.id} ${JSON.stringify(p.given)}: ${p.answer}, second way ${v}`);
-      assert.equal(checkAnswer(p.tol === 0 ? String(p.answer) : showAnswer(p.answer, p.unit), p.answer, p.tol), 'right', `${g.id}: ${showAnswer(p.answer, p.unit)}`);
-      for (const s of strings([p.ask, p.steps])) checkText(s, g.id);
-    }
-  }
-});
+// A real sine's rounding error is only nearly uniform, so snr-bit gets more room.
+test('practice answers agree with a second calculation', () => checkProblems({ ...TRACK, again: AGAIN, loose: { 'bandul-kritis': 0.01, 'snr-bit': 0.006 } }));
 
 test('new units are read', () => {
   assert.equal(parseSI('9.95 rad/s'), 9.95);
