@@ -36,7 +36,8 @@ def fft(x):
 
 
 if __name__ == "__main__":
-    print("fft([1, 2, 3, 4]) =", [complex(round(v.real, 9), round(v.imag, 9)) for v in fft([1, 2, 3, 4])[0]])
+    tidy = lambda v: complex(round(v.real, 9) + 0.0, round(v.imag, 9) + 0.0)      # + 0.0 turns -0 into 0
+    print("fft([1, 2, 3, 4]) =", [tidy(v) for v in fft([1, 2, 3, 4])[0]])
     rng = Random(7)
     print("    N   DFT N^2   FFT (N/2)log2 N   ratio   largest difference")
     for N in (8, 64, 256):
