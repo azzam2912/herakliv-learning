@@ -86,9 +86,7 @@ export default {
   },
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
-    eyebrow: 'Nihongo · Circuits · Electronics · Signals · Maths · Physics · Quantum · Chip design', title: 'Learn it down to *the root.*',
-    lead: "Eight tracks in one place: circuit analysis from Ohm's law to transmission lines, electronics from the transistor to memory, signals and systems from convolution to the FFT, calculus and linear algebra from limits to the SVD, physics from Newton's laws to electromagnetic waves, quantum physics from two slits to the hydrogen atom, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
-    startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startElectronics: 'Start electronics', startSignals: 'Start signals', startMath: 'Start maths', startPhysics: 'Start physics', startQuantum: 'Start quantum', startChips: 'Start chip design',
+    order: 'Learning order', needs: 'Needs: {list}', parallel: 'Can be studied at any time, alongside the rest.', tracks: 'All tracks',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     electronicsTitle: 'Electronics', electronicsText: 'From transistors to systems: gates, memory and power, with proofs, simulations and exam problems. Plus semiconductor physics, the BJT, the MOSFET and amplifiers. Analogue electronics will follow.',

@@ -1,0 +1,51 @@
+// The learning order on the home page, from the basics to the harder courses. A course is a group of levels of one
+// track (lib/levels.js); tests/path.test.js checks that every level appears once and after what it needs.
+const T = (id, en = id) => ({ id, en });
+const course = (id, track, levels, title, text, needs = []) => ({ id, track, levels, title, text, needs });
+
+export const PATH = [
+  {
+    title: T('Fondasi', 'Foundations'),
+    courses: [
+      course('calculus', '/math', ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga'], T('Kalkulus satu variabel', 'Single-variable calculus'), T('Limit, turunan, integral, deret.', 'Limits, derivatives, integrals, series.')),
+      course('mechanics', '/physics', ['fi-gerak', 'fi-kekal', 'fi-putar'], T('Mekanika', 'Mechanics'), T('Gaya, energi, momentum, rotasi, osilasi.', 'Forces, energy, momentum, rotation, oscillation.'), ['calculus']),
+      course('circuits', '/circuits', ['basic'], T('Rangkaian dasar', 'Basic circuits'), T('Hukum Ohm dan Kirchhoff, analisis simpul, transien, AC, op-amp.', "Ohm's and Kirchhoff's laws, nodal analysis, transients, AC, op-amps."), ['calculus']),
+      course('python', '/math', ['py-alat'], T('Python untuk simulasi', 'Python for simulation'), T('Alat hitung untuk mengecek hasil di materi lain.', 'A tool for checking results in the other courses.')),
+    ],
+  },
+  {
+    title: T('Menengah', 'Intermediate'),
+    courses: [
+      course('multivariable', '/math', ['mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan'], T('Kalkulus multivariabel', 'Multivariable calculus'), T('Vektor, turunan parsial, integral garis dan permukaan.', 'Vectors, partial derivatives, line and surface integrals.'), ['calculus']),
+      course('linear', '/math', ['la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut'], T('Aljabar linear', 'Linear algebra'), T('Ruang vektor, nilai eigen, SVD.', 'Vector spaces, eigenvalues, the SVD.'), ['calculus']),
+      course('em', '/physics', ['em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell'], T('Listrik dan magnet', 'Electricity and magnetism'), T('Dari hukum Coulomb sampai persamaan Maxwell.', "From Coulomb's law to Maxwell's equations."), ['mechanics', 'multivariable']),
+      course('network', '/circuits', ['deep', 'advanced'], T('Rangkaian lanjut', 'Advanced circuits'), T('Teorema, Laplace, filter, umpan balik, saluran transmisi, derau.', 'Theorems, Laplace, filters, feedback, transmission lines, noise.'), ['circuits', 'linear']),
+    ],
+  },
+  {
+    title: T('Lanjut', 'Advanced'),
+    courses: [
+      course('signals', '/signals', ['waktu', 'fourier', 'terapan', 'laplacez'], T('Sinyal dan sistem', 'Signals and systems'), T('Konvolusi, Fourier, sampling, Laplace, Z.', 'Convolution, Fourier, sampling, Laplace, Z.'), ['calculus', 'circuits']),
+      course('dsp', '/signals', ['dsp', 'fft', 'spektrum'], T('Pengolahan sinyal digital', 'Digital signal processing'), T('Filter digital, FFT, spektrum.', 'Digital filters, the FFT, spectra.'), ['signals']),
+      course('electronics', '/electronics', ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian'], T('Elektronika', 'Electronics'), T('Rangkaian digital, semikonduktor, BJT, MOSFET, penguat.', 'Digital circuits, semiconductors, the BJT, the MOSFET, amplifiers.'), ['circuits', 'em']),
+    ],
+  },
+  {
+    title: T('Paling susah', 'Hardest'),
+    courses: [
+      course('chips', '/chips', ['map', 'digital', 'verilog', 'sv', 'uvm', 'project'], T('Desain dan verifikasi chip', 'Chip design and verification'), T('Logika digital, Verilog, SystemVerilog, UVM, proyek.', 'Digital logic, Verilog, SystemVerilog, UVM, projects.'), ['electronics']),
+      course('quantum', '/quantum', ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan'], T('Fisika kuantum', 'Quantum physics'), T('Fungsi gelombang, sumur, penerowongan, atom hidrogen.', 'Wave functions, wells, tunnelling, the hydrogen atom.'), ['mechanics', 'multivariable', 'linear']),
+    ],
+  },
+];
+
+/** Japanese stands on its own and can run next to the rest. */
+export const JAPANESE = {
+  title: T('Bahasa Jepang', 'Japanese'),
+  courses: [
+    course('pemula', '/nihongo', ['pemula'], T('Pemula', 'Beginner'), T('Kana dan kalimat pertama.', 'Kana and first sentences.')),
+    course('n5', '/nihongo', ['n5'], T('N5'), T('Pola dan kanji dasar.', 'Basic patterns and kanji.'), ['pemula']),
+    course('n4', '/nihongo', ['n4'], T('N4'), T('Bentuk kata kerja dan kalimat majemuk.', 'Verb forms and compound sentences.'), ['n5']),
+    course('n3', '/nihongo', ['n3'], T('N3'), T('Nuansa, bahasa sopan, bacaan yang lebih panjang.', 'Nuance, polite language, longer reading.'), ['n4']),
+  ],
+};

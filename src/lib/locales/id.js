@@ -86,9 +86,7 @@ export default {
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
-    eyebrow: 'Nihongo · Rangkaian · Elektronika · Sinyal · Matematika · Fisika · Kuantum · Desain chip', title: 'Belajar sampai *akarnya.*',
-    lead: 'Delapan jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, elektronika dari transistor sampai memori, sinyal dan sistem dari konvolusi sampai FFT, kalkulus dan aljabar linear dari limit sampai SVD, fisika dari hukum Newton sampai gelombang elektromagnetik, fisika kuantum dari dua celah sampai atom hidrogen, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
-    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startElectronics: 'Mulai elektronika', startSignals: 'Mulai sinyal', startMath: 'Mulai matematika', startPhysics: 'Mulai fisika', startQuantum: 'Mulai kuantum', startChips: 'Mulai desain chip',
+    order: 'Urutan belajar', needs: 'Butuh: {list}', parallel: 'Bisa dipelajari kapan saja, sejajar dengan yang lain.', tracks: 'Semua jalur',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
     electronicsTitle: 'Elektronika', electronicsText: 'Dari transistor ke sistem: gerbang, memori, dan daya, dengan bukti, simulasi, dan soal ujian. Juga fisika semikonduktor, BJT, MOSFET, dan penguat. Elektronika analog menyusul.',
