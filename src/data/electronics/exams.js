@@ -1,6 +1,7 @@
 // Exam problems of the electronics track; format in ../circuits/exam.js. tests/electronics.test.js finds every answer again
 // by simulation, numerical integration or search.
 import { exam, part, r } from '../circuits/exam.js';
+import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
 
 const { exp, log, sqrt } = Math;
 const YEAR = 3.156e7;
@@ -45,4 +46,10 @@ const DIGITAL = [
     part([r`Kapasitor 1 pF diisi lewat 1 kΩ oleh catu yang naik lurus ke 1 V selama 20 ns, lalu tetap. Berapa panasnya (J)?`, r`A 1 pF capacitor is charged through 1 kΩ by a supply that rises linearly to 1 V in 20 ns and then stays. How much heat (J)?`], 'J', 1e-12 * 0.05 * (1 - 0.05 * (1 - exp(-20))), [r`$CV^2\frac{RC}T\left(1-\frac{RC}T\right)=47.5$ fJ. Batas bawahnya 50 fJ kalau harus selesai tepat dalam 20 ns; di sini ada sedikit waktu tambahan.`, r`$CV^2\frac{RC}T\left(1-\frac{RC}T\right)=47.5$ fJ. The bound is 50 fJ if it must finish within 20 ns; here there is a little extra time.`], 0.02)),
 ];
 
-export const ELECTRONIC_EXAM_TOPICS = [{ id: 'el-digital', items: DIGITAL }];
+export const ELECTRONIC_EXAM_TOPICS = [
+  { id: 'el-digital', items: DIGITAL },
+  { id: 'dv-fisika', items: PHYSICS_EXAMS },
+  { id: 'dv-piranti', items: DEVICE_EXAMS },
+  { id: 'dv-rangkaian', items: CIRCUIT_EXAMS },
+  { id: 'el-olimpiade', items: OLYMPIAD_EXAMS },
+];

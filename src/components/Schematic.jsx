@@ -1,10 +1,10 @@
 // Circuit drawing from a list of elements in grid units (see data/circuits/drawings.js).
 //   two-terminal { k, a, b, t, v, side, n }: R L C D V AC I VD ID (dependent) S (switch) W (wire) box;
 //   n = netlist name when the label t isn't it
-//   { k: 'dot' | 'term' | 'gnd', at, t }, { k: 'i', at, dir: r|l|u|d, t } current arrow,
+//   { k: 'dot' | 'term' | 'gnd', at, t } (term with left: true is labelled on its left), { k: 'i', at, dir: r|l|u|d, t } current arrow,
 //   { k: 'v', a, b, t } voltage marks, { k: 'loop', at, t }, { k: 'O', at } op-amp
 //   (inputs − at `at`, + one unit below, output at +2, +0.5; flip: + on top),
-//   { k: 'M', at, t } NMOS: gate at `at`, drain at +1, −1, source at +1, +1,
+//   { k: 'M', at, t, flip } NMOS: gate at `at`, drain at +1, −1, source at +1, +1 (flip: mirrored),
 //   { k: 'P', at, t } PMOS: gate at `at`, source at +1, −1, drain at +1, +1,
 //   { k: 'Q', at, t, flip } NPN: base at `at`, collector at +1, −1, emitter at +1, +1 (flip: mirrored),
 //   { k: 'pol', at } polarity dot of a coil, { k: 'core', at } transformer core lines
@@ -71,7 +71,8 @@ export default function Schematic({ els, alt, className = '' }) {
         if (e.t) label(`l${i}`, x, e.side === -1 ? y + 20 : y - 11, 'middle', e.t);
       } else if (e.k === 'term') {
         shapes.push(<circle key={i} cx={x} cy={y} r="4" fill="var(--hv-surface)" />);
-        if (e.t) label(`l${i}`, x + (e.at[0] === minX ? -10 : 10), y + 4, e.at[0] === minX ? 'end' : 'start', e.t);
+        const left = e.left || e.at[0] === minX;
+        if (e.t) label(`l${i}`, x + (left ? -10 : 10), y + 4, left ? 'end' : 'start', e.t);
       } else if (e.k === 'gnd') {
         shapes.push(<path key={i} d={`M${x},${y} v10 m-10,0 h20 m-16,5 h12 m-8,5 h4`} />);
         grow(x - 10, y, x + 10, y + 22);
@@ -91,14 +92,15 @@ export default function Schematic({ els, alt, className = '' }) {
         );
         grow(x, y - U * 0.5, x + 2 * U, y + U * 1.5);
       } else if (e.k === 'M') {
+        const d = e.flip ? -1 : 1;
         shapes.push(
-          <g key={i} transform={`translate(${x} ${y})`}>
+          <g key={i} transform={`translate(${x} ${y}) scale(${d} 1)`}>
             <path d={`M0,0 H${U - 20} M${U - 20},-13 V13 M${U - 13},-17 V17 M${U - 13},-12 H${U} V${-U} M${U - 13},12 H${U} V${U}`} />
             <path d={`M${U - 7},7 L${U - 1},12 L${U - 7},17`} strokeWidth="1.4" />
           </g>,
         );
-        grow(x, y - U, x + U, y + U);
-        if (e.t) label(`l${i}`, x + U + 9, y + 5, 'start', e.t);
+        grow(Math.min(x, x + d * U), y - U, Math.max(x, x + d * U), y + U);
+        if (e.t) label(`l${i}`, x + d * (U + 9), y + 5, e.flip ? 'end' : 'start', e.t);
       } else if (e.k === 'P') {
         shapes.push(
           <g key={i} transform={`translate(${x} ${y})`}>

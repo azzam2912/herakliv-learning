@@ -14,7 +14,7 @@ netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Mathematics:** three university courses and a short one on Python for simulation, 47 lessons: single-variable Calculus, from the definition of a limit to Taylor series; Multivariable Calculus, from the dot product to Stokes' theorem and Maxwell's equations; and Linear Algebra, from elimination to the SVD and numerical linear algebra. All have proofs, worked examples, practice problems with fresh numbers and exam problems (61 in all), 14 of them based on the Putnam, IMC and IOI competitions.
 
-**Electronics:** digital circuits at transistor level, from noise margins to gates, memory and power, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and exam problems.
+**Electronics:** digital circuits at transistor level, from noise margins to gates, memory and power, then semiconductor devices, from doping and junctions to the BJT, the MOSFET, amplifiers and their bandwidth, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and exam problems including olympiad ones.
 
 **Physics:** 26 lessons at the level of two calculus-based university courses, mechanics and electricity and magnetism, from Newton's laws to electromagnetic waves, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 36 exam problems, ten of them from physics olympiads.
 
