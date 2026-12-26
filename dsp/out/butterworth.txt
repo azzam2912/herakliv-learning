@@ -1,0 +1,13 @@
+order 2
+  b = 0.09763 0.19526 0.09763   a = 1 -0.94281 0.33333
+   500 Hz  measured   -0.23 dB   formula   -0.23 dB
+  1000 Hz  measured   -3.01 dB   formula   -3.01 dB
+  2000 Hz  measured  -15.44 dB   formula  -15.44 dB
+  3000 Hz  measured  -30.63 dB   formula  -30.63 dB
+order 4
+  b = 0.11526 0.23052 0.11526   a = 1 -1.11303 0.57406
+  b = 0.08858 0.17716 0.08858   a = 1 -0.85540 0.20972
+   500 Hz  measured   -0.01 dB   formula   -0.01 dB
+  1000 Hz  measured   -3.01 dB   formula   -3.01 dB
+  2000 Hz  measured  -30.63 dB   formula  -30.63 dB
+  3000 Hz  measured  -61.24 dB   formula  -61.24 dB

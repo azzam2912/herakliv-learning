@@ -1,5 +1,5 @@
 // Chips, part 4: SystemVerilog. All code shown is in /hdl and has been run.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const SV = [
 lesson('sv-desain', 'sv', 'SystemVerilog untuk desain ¦ SystemVerilog for design', 'Tipe, enum, struct, package, dan interface: Verilog yang bisa dibaca. ¦ Types, enums, structs, packages and interfaces: Verilog you can read.', String.raw`

@@ -1,5 +1,5 @@
 // Chips, part 2: digital logic, for people who already program.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const DIGITAL = [
 lesson('bit-gerbang', 'digital', 'Bit, gerbang, dan aljabar Boolean ¦ Bits, gates and Boolean algebra', 'Komplemen dua, overflow, dan menyederhanakan logika tanpa merusaknya. ¦ Two\'s complement, overflow, and simplifying logic without breaking it.', String.raw`

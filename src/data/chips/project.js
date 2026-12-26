@@ -1,5 +1,5 @@
 // Chips, part 6: projects to show, and the job search.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const PROJECT = [
 lesson('fpga-uart', 'project', 'Proyek 1: UART di FPGA ¦ Project 1: a UART on an FPGA', 'Dari SystemVerilog sampai papan yang mengirim teks ke laptopmu. ¦ From SystemVerilog to a board that sends text to your laptop.', String.raw`

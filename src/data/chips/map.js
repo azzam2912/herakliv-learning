@@ -1,5 +1,5 @@
 // Chips, part 1: the industry, the job, and the plan.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const MAP = [
 lesson('peta-industri', 'map', 'Peta industri semikonduktor ¦ A map of the semiconductor industry', 'Desain, fabrikasi, perakitan dan pengujian: siapa mengerjakan apa, dan di mana. ¦ Design, fabrication, assembly and test: who does what, and where.', String.raw`

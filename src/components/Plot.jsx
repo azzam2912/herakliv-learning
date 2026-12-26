@@ -1,4 +1,5 @@
 // Line chart for simulations: one y axis, crosshair readout for every series, table underneath.
+// `stem` series are discrete: one line per sample, null where there is none.
 // Series get a colour and a dash pattern in fixed order, so identity never rests on colour alone.
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
@@ -18,7 +19,7 @@ export function ticks(lo, hi, n = 5) {
   return out;
 }
 
-export default function Plot({ x, series, xUnit, yUnit, logX = false, title, yStep }) {
+export default function Plot({ x, series, xUnit, yUnit, logX = false, title, yStep, xName = logX ? 'ω' : 't', range, plain = false }) {
   const { t } = useT();
   const box = useRef(null);
   const [W, setW] = useState(600);
@@ -30,11 +31,12 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
   }, []);
   const H = W < 480 ? 240 : 300;
 
-  const all = series.flatMap((s) => s.y);
+  const all = series.flatMap((s) => s.y).filter((v) => v !== null);
   let lo = Math.min(...all); let hi = Math.max(...all);
   if (!logX) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
   if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.06; if (lo < 0 || logX) lo -= pad; hi += pad;
+  if (range) [lo, hi] = range;
   const [x1, x2] = [x[0], x[x.length - 1]];
   const fx = logX ? Math.log10 : (u) => u;
   const px = (u) => M.l + ((fx(u) - fx(x1)) / (fx(x2) - fx(x1))) * (W - M.l - M.r);
@@ -47,8 +49,9 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
   const skip = logX ? Math.ceil(decades.length / (W / 80)) : 1;
   const fine = logX && decades.length < 3 && Array.from({ length: 60 }, (_, i) => [1, 2, 5][i % 3] * 10 ** (Math.floor(i / 3) - 6)).filter((d) => d >= x1 * 0.999 && d <= x2 * 1.001);
   const xTicks = logX ? fine || decades.filter((_, i) => i % skip === 0) : ticks(x1, x2, W < 480 ? 3 : 6);
-  const num = (v, u) => (['dB', '°'].includes(u) ? `${String(Number(v.toFixed(2))).replace('-', '−')}${u === '°' ? '' : ' '}${u}` : formatSI(v, u));
-  const tick = (v) => (['dB', '°'].includes(yUnit) ? String(Number(v.toPrecision(4))).replace('-', '−') : formatSI(v, '', 3));
+  const short = (v, d) => String(Number(v.toPrecision(d))).replace('-', '−');
+  const num = (v, u) => (v === null ? '·' : plain ? `${short(Math.abs(v) < 1e-9 ? 0 : v, 4)}${u ? ` ${u}` : ''}` : ['dB', '°'].includes(u) ? `${String(Number(v.toFixed(2))).replace('-', '−')}${u === '°' ? '' : ' '}${u}` : formatSI(v, u));
+  const tick = (v) => (plain ? short(v, 4) : ['dB', '°'].includes(yUnit) ? String(Number(v.toPrecision(4))).replace('-', '−') : formatSI(v, '', 3));
 
   const nearest = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -70,7 +73,7 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
     <div ref={box} className="w-full min-w-0 text-ink">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="text-[14px] font-medium">{title}</p>
-        {i !== null && <p className="font-mono text-[13px] text-ink-mute">{logX ? 'ω' : 't'} = {formatSI(x[i], xUnit, 4)}</p>}
+        {i !== null && <p className="font-mono text-[13px] text-ink-mute">{xName} = {plain ? num(x[i], xUnit) : formatSI(x[i], xUnit, 4)}</p>}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 min-h-[22px] text-[13px] text-ink-soft">
         {series.map((s, n) => (
@@ -85,17 +88,21 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
               <text x={M.l - 8} y={py(v) + 4} textAnchor="end">{tick(v)}</text>
             </g>
           ))}
-          {xTicks.map((u) => <text key={u} x={px(u)} y={H - M.b + 20} textAnchor={px(u) > W - M.r - 24 ? 'end' : 'middle'}>{formatSI(u, '')}</text>)}
+          {xTicks.map((u) => <text key={u} x={px(u)} y={H - M.b + 20} textAnchor={px(u) > W - M.r - 24 ? 'end' : 'middle'}>{plain ? tick(u) : formatSI(u, '')}</text>)}
           <text x={M.l - 8} y={12} textAnchor="end">{yUnit}</text>
-          <text x={W - M.r} y={H - 2} textAnchor="end">{xUnit}</text>
+          <text x={W - M.r} y={H - 2} textAnchor="end">{xUnit || xName}</text>
         </g>
-        {series.map((s, n) => (
+        {series.map((s, n) => (s.stem ? (
+          <g key={s.name} stroke={STYLE[n][0]} fill={STYLE[n][0]}>
+            {s.y.map((v, k) => v !== null && <g key={k}><line x1={px(x[k])} x2={px(x[k])} y1={py(Math.min(hi, Math.max(lo, 0)))} y2={py(v)} strokeWidth="1.8" /><circle cx={px(x[k])} cy={py(v)} r="3.2" /></g>)}
+          </g>
+        ) : (
           <path key={s.name} d={s.y.map((v, k) => `${k ? 'L' : 'M'}${px(x[k]).toFixed(1)},${py(v).toFixed(1)}`).join('')} fill="none" stroke={STYLE[n][0]} strokeWidth="2" strokeDasharray={STYLE[n][1]} strokeLinejoin="round" />
-        ))}
+        )))}
         {i !== null && (
           <g>
             <line x1={px(x[i])} x2={px(x[i])} y1={M.t} y2={H - M.b} stroke="var(--hv-ink-mute)" />
-            {series.map((s, n) => <circle key={s.name} cx={px(x[i])} cy={py(s.y[i])} r="4.5" fill={STYLE[n][0]} stroke="var(--hv-surface)" strokeWidth="2" />)}
+            {series.map((s, n) => s.y[i] !== null && <circle key={s.name} cx={px(x[i])} cy={py(s.y[i])} r="4.5" fill={STYLE[n][0]} stroke="var(--hv-surface)" strokeWidth="2" />)}
           </g>
         )}
       </svg>
@@ -103,8 +110,8 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
         <summary className="cursor-pointer min-h-[44px] flex items-center hover:text-ink">{t('plot.table')}</summary>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono">
-            <thead><tr><th scope="col" className={cell}>{logX ? 'ω' : 't'}</th>{series.map((s) => <th key={s.name} scope="col" className={cell}>{s.name}</th>)}</tr></thead>
-            <tbody>{rows.map((k) => <tr key={k}><td className={cell}>{formatSI(x[k], xUnit)}</td>{series.map((s) => <td key={s.name} className={cell}>{num(s.y[k], yUnit)}</td>)}</tr>)}</tbody>
+            <thead><tr><th scope="col" className={cell}>{xName}</th>{series.map((s) => <th key={s.name} scope="col" className={cell}>{s.name}</th>)}</tr></thead>
+            <tbody>{rows.map((k) => <tr key={k}><td className={cell}>{plain ? num(x[k], xUnit) : formatSI(x[k], xUnit)}</td>{series.map((s) => <td key={s.name} className={cell}>{num(s.y[k], yUnit)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </details>

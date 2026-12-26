@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
-import { useDone, useLast } from '../lib/storage.js';
+import { useDone, useExams, useLast } from '../lib/storage.js';
 import { inLevel } from '../lib/levels.js';
 import { plain } from '../lib/ruby.js';
 import { DRAWINGS } from '../data/circuits/drawings.js';
@@ -14,17 +14,18 @@ import RichText, { Jp, Tex, useFurigana } from './RichText.jsx';
 import Schematic from './Schematic.jsx';
 import SimPlot from './SimPlot.jsx';
 import { Code, Diagram, Output, Snippet, Wave } from './Hdl.jsx';
+import Graph from './Graph.jsx';
 import { ANCHOR, jump, TocColumn, TocFold } from './Toc.jsx';
 
 const labTab = (b) => (b.mode === 'time' ? { tab: 'time', t: String(b.tEnd), n: b.nodes.join(' ') } : { tab: 'bode', w1: String(b.w1), w2: String(b.w2), n: b.nodes.join(' ') });
 
 function Fold({ block }) {
   const { t, tx } = useT();
-  const [open, setOpen] = useState(false);
-  const challenge = block.kind === 'challenge';
+  const [open, setOpen] = useState(block.kind === 'example');
+  const challenge = block.kind !== 'proof';
   return (
     <section className={`border rounded-lg px-5 py-4 ${challenge ? 'bg-surface border-hairline shadow-hv-sm' : 'border-hairline'}`}>
-      <p className={`font-mono text-[11px] uppercase tracking-widish font-medium mb-1 ${challenge ? 'text-crimson-ink' : 'text-navy-ink'}`}>{t(`common.${block.kind}`)}</p>
+      <p className={`font-mono text-[11px] uppercase tracking-widish font-medium mb-1 ${{ challenge: 'text-crimson-ink', proof: 'text-navy-ink', example: 'text-emerald-ink' }[block.kind]}`}>{t(`common.${block.kind}`)}</p>
       <div className="text-ink"><RichText text={tx(block.text)} /></div>
       <Button variant="ghost" size="sm" className="mt-3" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'common.hide' : challenge ? 'common.showSolution' : 'common.showProof')}</Button>
       {open && <div className="mt-4 pt-4 border-t border-hairline space-y-4 animate-hv-rise">{block.blocks.map((b, i) => <Block key={i} block={b} />)}</div>}
@@ -133,6 +134,8 @@ function Block({ block, id }) {
           </figcaption>
         </figure>
       );
+    case 'graph':
+      return <Graph {...block} />;
     case 'code':
       return <Code file={block.file} />;
     case 'run':
@@ -184,8 +187,8 @@ export function Question({ item, n, onAnswer }) {
   );
 }
 
-/** `track` is the URL prefix ("/nihongo", "/circuits", "/chips") and also the key prefix for "done". */
-export default function LessonPage({ track, lessons }) {
+/** `track` is the URL prefix ("/nihongo", "/circuits", "/chips", "/signals") and also the key prefix for "done". `exams`: the track's exam problems. */
+export default function LessonPage({ track, lessons, exams = [] }) {
   const { t, tx } = useT();
   const { id } = useParams();
   const [done, setDone] = useDone();
@@ -206,9 +209,11 @@ export default function LessonPage({ track, lessons }) {
   const prev = lessons[i - 1];
   const next = lessons[i + 1];
   const key = `${track}/${id}`;
+  const hard = exams.filter((x) => x.lesson === id);
   const sections = [
     ...lesson.blocks.flatMap((b, j) => (b.type === 'h' ? [{ id: `s${j}`, text: plain(tx(b.text)) }] : b.type === 'g' ? [{ id: `s${j}`, text: plain(b.pattern), sub: true }] : [])),
     { id: 'quiz', text: t('common.quiz') },
+    ...(hard.length ? [{ id: 'exam', text: t('exam.link') }] : []),
   ];
 
   return (
@@ -228,6 +233,13 @@ export default function LessonPage({ track, lessons }) {
         <div className="space-y-4">{lesson.quiz.map((q, j) => <Question key={j} item={q} n={j + 1} />)}</div>
       </section>
 
+      {hard.length > 0 && (
+        <section className="mt-12">
+          <h2 id="exam" className={`font-serif text-[24px] font-medium tracking-tightish text-ink mb-3 ${ANCHOR}`}>{t('exam.link')}</h2>
+          <ExamList track={track} items={hard} />
+        </section>
+      )}
+
       <div className="mt-8 flex flex-wrap gap-3">
         <Button variant={done[key] ? 'soft' : 'primary'} onClick={() => setDone(({ [key]: was, ...rest }) => (was ? rest : { ...rest, [key]: true }))}>
           {done[key] && <CheckIcon size={16} className="text-emerald" />}
@@ -245,6 +257,26 @@ export default function LessonPage({ track, lessons }) {
     </Page>
     <TocColumn items={sections} track={track} />
     </div>
+  );
+}
+
+const NONE = [];
+
+/** Links to exam problems, with how many parts are solved. */
+export function ExamList({ track, items }) {
+  const { t, tx } = useT();
+  const [solved] = useExams();
+  return (
+    <ul className="border-t border-hairline">
+      {items.map((x) => (
+        <li key={x.id} className="border-b border-hairline-soft">
+          <Link to={`${track}/exam/${x.id}`} className="flex flex-wrap items-baseline justify-between gap-x-5 px-2 py-3 min-h-[44px] hover:bg-surface-alt transition-colors">
+            <span className="text-[16px] text-ink">{tx(x.title)}{x.source && <span className="block text-[13.5px] text-ink-mute">{x.source.name}</span>}</span>
+            <span className="font-mono text-[12px] text-ink-mute">{t('exam.parts', { done: (solved[x.id] || NONE).length, n: x.parts.length })} · {t('exam.minutes', { n: x.minutes })}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

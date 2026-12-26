@@ -1,22 +1,25 @@
-// Blocks of the chip track: source files and their output (both live in /hdl), waveforms, diagrams.
+// Source files and their output (chips in /hdl, signals in /dsp), waveforms, diagrams.
 import { useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
-import { DIAGRAMS } from '../data/chips/diagrams.js';
+import { DIAGRAMS as CHIP_DIAGRAMS } from '../data/chips/diagrams.js';
+import { DIAGRAMS as SIGNAL_DIAGRAMS } from '../data/signals/diagrams.js';
 import { Button } from './Button.jsx';
 import { Card } from './ui.jsx';
 import RichText from './RichText.jsx';
 
-const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py}', '../../hdl/out/*.txt'], { query: '?raw', import: 'default', eager: true });
-const read = (path) => FILES[`../../hdl/${path}`];
+const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py}', '../../hdl/out/*.txt', '../../dsp/**/*.{py,txt}'], { query: '?raw', import: 'default', eager: true });
+const folder = (path) => (FILES[`../../dsp/${path}`] === undefined ? 'hdl' : 'dsp');
+const read = (path) => FILES[`../../${folder(path)}/${path}`];
 
 const WORDS = 'module endmodule package endpackage import interface endinterface modport class endclass extends virtual function endfunction task endtask new super this return input output inout wire reg logic bit byte int integer unsigned string enum struct packed typedef parameter localparam assign always always_ff always_comb always_latch initial begin end if else case endcase default unique for foreach while repeat forever fork join join_any join_none disable iff posedge negedge or static automatic void rand constraint dist inside with solve before covergroup endgroup coverpoint bins cross assert assume cover property sequence local protected null';
 const TOKENS = new RegExp(`(//[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*")|(\`\\w+)|\\b(${WORDS.split(' ').join('|')})\\b`, 'g');
+const PYTHON = new RegExp('(#[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*"|\'[^\'\\n]*\')|(@\\w+)|\\b(def|return|for|in|if|elif|else|while|import|from|as|and|or|not|lambda|yield|class|None|True|False|print|range|len|sum|break|continue|assert)\\b', 'g');
 const STYLES = [, 'text-ink-mute italic', 'text-emerald-ink', 'text-gold-ink', 'text-navy font-medium'];
 
-function Highlight({ text }) {
+function Highlight({ text, tokens = TOKENS }) {
   const out = [];
   let last = 0;
-  for (const m of text.matchAll(TOKENS)) {
+  for (const m of text.matchAll(tokens)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     out.push(<span key={m.index} className={STYLES[m.slice(1).findIndex(Boolean) + 1]}>{m[0]}</span>);
     last = m.index + m[0].length;
@@ -38,20 +41,20 @@ export function Code({ file }) {
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between gap-3 pl-4 pr-2 py-1 border-b border-hairline-soft bg-surface-alt">
-        <a href={`https://github.com/azzam2912/herakliv-learning/blob/main/hdl/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] sm:min-h-[36px] min-w-0 break-all font-mono text-[13px] text-ink-soft underline underline-offset-2 decoration-hairline hover:text-crimson">hdl/{file}</a>
+        <a href={`https://github.com/azzam2912/herakliv-learning/blob/main/${folder(file)}/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] sm:min-h-[36px] min-w-0 break-all font-mono text-[13px] text-ink-soft underline underline-offset-2 decoration-hairline hover:text-crimson">{folder(file)}/{file}</a>
         <Button variant="ghost" size="sm" onClick={copy}><span aria-live="polite">{t(copied ? 'chips.copied' : 'chips.copy')}</span></Button>
       </div>
-      <pre tabIndex={0} className={PRE}><Highlight text={text} /></pre>
+      <pre tabIndex={0} className={PRE}><Highlight text={text} tokens={file.endsWith('.py') ? PYTHON : TOKENS} /></pre>
     </Card>
   );
 }
 
-/** What `make <name>` prints. */
+/** What `make <name>` (chips) or `python3 <name>.py` (signals) prints. */
 export function Output({ name }) {
   return (
     <div className="rounded-lg overflow-hidden bg-navy-ink text-white">
       <pre tabIndex={0} className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.65] whitespace-pre">
-        <span className="opacity-70">$ make {name}{'\n'}</span>{read(`out/${name}.txt`).trimEnd()}
+        <span className="opacity-70">$ {folder(`out/${name}.txt`) === 'dsp' ? `python3 ${name}.py` : `make ${name}`}{'\n'}</span>{read(`out/${name}.txt`).trimEnd()}
       </pre>
     </div>
   );
@@ -107,7 +110,8 @@ export function Wave({ rows, caption }) {
   );
 }
 
-const FILL = { plain: ['var(--hv-surface)', 'var(--hv-ink-mute)'], gold: ['var(--hv-gold-soft)', 'var(--hv-gold)'], navy: ['var(--hv-navy-soft)', 'var(--hv-navy)'], area: ['none', 'var(--hv-ink-mute)'] };
+const DIAGRAMS = { ...CHIP_DIAGRAMS, ...SIGNAL_DIAGRAMS };
+const FILL = { plain: ['var(--hv-surface)', 'var(--hv-ink-mute)'], gold: ['var(--hv-gold-soft)', 'var(--hv-gold)'], navy: ['var(--hv-navy-soft)', 'var(--hv-navy)'], emerald: ['var(--hv-emerald-soft)', 'var(--hv-emerald)'], area: ['none', 'var(--hv-ink-mute)'] };
 
 export function Diagram({ name, caption }) {
   const { tx } = useT();

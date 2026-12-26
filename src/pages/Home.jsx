@@ -6,11 +6,13 @@ import { DECKS } from '../lib/decks.js';
 import { NIHONGO_LESSONS } from '../data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from '../data/circuits/lessons.js';
 import { CHIP_LESSONS } from '../data/chips/lessons.js';
+import { SIGNAL_LESSONS } from '../data/signals/lessons.js';
 import { DRAWINGS } from '../data/circuits/drawings.js';
 import { Button } from '../components/Button.jsx';
 import { Accent, Card } from '../components/ui.jsx';
 import Schematic from '../components/Schematic.jsx';
 import { WaveArt } from '../components/Hdl.jsx';
+import { HarmonicArt } from '../components/Graph.jsx';
 
 function Track({ track, lessons, title, text, art }) {
   const { t, tx } = useT();
@@ -57,17 +59,19 @@ export default function Home() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Button to="/nihongo" size="lg">{t('home.startNihongo')}</Button>
             <Button to="/circuits" size="lg" variant="soft">{t('home.startCircuits')}</Button>
+            <Button to="/signals" size="lg" variant="soft">{t('home.startSignals')}</Button>
             <Button to="/chips" size="lg" variant="soft">{t('home.startChips')}</Button>
           </div>
         </div>
       </section>
 
       <div className="max-w-[1100px] mx-auto px-5 sm:px-10 py-10 space-y-6">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           <Track track="/nihongo" lessons={NIHONGO_LESSONS} title={t('home.nihongoTitle')} text={t('home.nihongoText')}
             art={<span lang="ja" aria-hidden="true" className="font-jp text-[64px] sm:text-[76px] text-crimson whitespace-nowrap">あ ア 亜</span>} />
           <Track track="/circuits" lessons={CIRCUIT_LESSONS} title={t('home.circuitsTitle')} text={t('home.circuitsText')}
             art={<Schematic els={DRAWINGS.divider.els} alt={tx(DRAWINGS.divider.alt)} className="max-h-[148px]" />} />
+          <Track track="/signals" lessons={SIGNAL_LESSONS} title={t('home.signalsTitle')} text={t('home.signalsText')} art={<HarmonicArt />} />
           <Track track="/chips" lessons={CHIP_LESSONS} title={t('home.chipsTitle')} text={t('home.chipsText')} art={<WaveArt />} />
         </div>
         <Card className="p-6 flex flex-wrap items-center justify-between gap-4">

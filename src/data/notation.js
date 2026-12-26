@@ -1,16 +1,16 @@
-// Line notation for the chip lessons. Texts come as "Indonesia ¦ English" (Verilog needs | itself);
+// Line notation for the chip and signal lessons. Texts come as "Indonesia ¦ English" (Verilog needs | itself);
 // one text alone serves both languages. ‹code› is inline code, [text](url) a link. Sources are
 // String.raw, so LaTeX keeps single backslashes; a backtick is written \`.
 //
 //   # heading                 . paragraph             ! note
 //   * list item               | table | row           = LaTeX line
-//   $ file in hdl/            > name of a make target; shows hdl/out/<name>.txt
+//   $ file in hdl/ or dsp/    > name of a make target or Python script; shows out/<name>.txt
 //   _ code line, indentation kept
 //   ~ signal wave labels...   waveform row (see Hdl.jsx), then a caption line: % text
-//   @ diagram-name caption
-//   { challenge   {! proof    the lines up to } are its folded solution
+//   @ diagram-name caption    & graph-name caption (data/signals/graphs.js)
+//   { challenge   {! proof    {= worked example (starts open)    the lines up to } are its solution
 //   ? question    + right answer    - wrong answer    ^ why
-import { challenge, h, list, note, p, proof, quiz } from '../blocks.js';
+import { challenge, example, h, list, note, p, proof, quiz } from './blocks.js';
 
 const pair = (s) => { const f = s.split('¦').map((x) => x.trim()); return f.length > 1 ? f : [f[0], f[0]]; };
 const text = (s) => { const [id, en] = pair(s); return { id, en }; };
@@ -19,7 +19,7 @@ export function lesson(id, level, title, summary, source) {
   const blocks = []; const questions = [];
   let out = blocks; let fold = null; let q = null; let open = null;
   for (const line of source.replaceAll('\\`', '`').split('\n').filter((x) => x.trim())) {
-    const [, mark, rest] = /^(\{!|\S) ?(.*)$/.exec(line) || [];
+    const [, mark, rest] = /^(\{[!=]|\S) ?(.*)$/.exec(line) || [];
     const fail = () => { throw new Error(`${id}: ${line}`); };
     // Lines of the same kind join the block above them.
     const join = (type, start) => { if (open?.type !== type) { open = start(); out.push(open); } return open; };
@@ -39,7 +39,8 @@ export function lesson(id, level, title, summary, source) {
     else if (mark === '~') { const [name, wave, ...labels] = rest.trim().split(/\s+/); join('wave', () => ({ type: 'wave', rows: [] })).rows.push({ name, wave, labels }); }
     else if (mark === '%') { if (open?.type !== 'wave') fail(); open.caption = text(rest); open = null; }
     else if (mark === '@') { const [, name, caption] = /^(\S+)\s*(.*)$/.exec(rest); out.push({ type: 'diagram', name, caption: caption ? text(caption) : null }); }
-    else if (mark === '{' || mark === '{!') { fold = (mark === '{' ? challenge : proof)(...pair(rest)); blocks.push(fold); out = fold.blocks; }
+    else if (mark === '&') { const [, name, caption] = /^(\S+)\s*(.*)$/.exec(rest); out.push({ type: 'graph', name, caption: text(caption) }); }
+    else if (mark[0] === '{') { fold = { '{': challenge, '{!': proof, '{=': example }[mark](...pair(rest)); blocks.push(fold); out = fold.blocks; }
     else if (mark === '}') { fold = null; out = blocks; }
     else if (mark === '?') { q = { q: rest, wrong: [] }; }
     else if (mark === '+') q.right = rest;

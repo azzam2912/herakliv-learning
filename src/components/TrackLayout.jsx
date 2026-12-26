@@ -10,6 +10,7 @@ import { CheckIcon, CrossIcon, MenuIcon } from './icons.jsx';
 const TOOLS = {
   '/nihongo': [['grammar', 'grammar.link'], ['jlpt', 'jlpt.link'], ['kana', 'nihongo.kana'], ['phrases', 'nihongo.phrases'], ['conjugation', 'conj.link'], ['words', 'nihongo.words']],
   '/circuits': [['exam', 'exam.link'], ['practice', 'circuits.practice'], ['lab', 'circuits.lab']],
+  '/signals': [['exam', 'exam.link'], ['practice', 'signals.practice']],
   '/chips': [['practice', 'chips.practice'], ['logic', 'chips.logic']],
 };
 

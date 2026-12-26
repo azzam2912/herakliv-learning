@@ -25,6 +25,8 @@ export const quiz = (qId, qEn, options, answer, whyId, whyEn) => ({
 export const proof = (id, en, ...blocks) => ({ type: 'fold', kind: 'proof', text: { id, en }, blocks });
 /** A hard problem; the blocks are its solution, hidden until opened. */
 export const challenge = (id, en, ...blocks) => ({ type: 'fold', kind: 'challenge', text: { id, en }, blocks });
+/** A worked example. It starts open. */
+export const example = (id, en, ...blocks) => ({ type: 'fold', kind: 'example', text: { id, en }, blocks });
 /** Live simulation. `check` lists { node, t, v, tol } or { node, w, db, tol } for the tests. */
 export const simTime = (netlist, { tEnd, nodes, omega = 0, check = [] }, id, en) => ({ type: 'sim', mode: 'time', netlist, tEnd, nodes, omega, check, caption: { id, en } });
 export const simBode = (netlist, { w1, w2, nodes, check = [] }, id, en) => ({ type: 'sim', mode: 'bode', netlist, w1, w2, nodes, check, caption: { id, en } });

@@ -1,6 +1,6 @@
 # Herakliv Learning
 
-A static site for learning Japanese, circuit analysis and chip design verification, in Indonesian and English.
+A static site for learning Japanese, circuit analysis, signals and systems, and chip design verification, in Indonesian and English.
 
 **Nihongo:** kana chart and drill, travel phrases (with a full-screen "show this to staff" view),
 about 3,400 words (levels from [Jonathan Waller's JLPT lists](http://www.tanos.co.uk/jlpt/), CC BY), 613 kanji, a conjugation drill, JLPT-style practice, a searchable grammar index, and 51 lessons
@@ -11,6 +11,8 @@ grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 **Circuits:** 27 university-level exam problems in several parts with full solutions, and 28 lessons in three levels, from Ohm's law to transmission lines and noise, with proofs
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
+
+**Signals:** 17 lessons at the level of a university Signals and Systems course, with proofs, worked examples, plots you can move with a slider, and 20 exam problems, three of them from physics olympiads. The example programs in [`dsp/`](dsp) are plain Python.
 
 **Levels:** every lesson is listed in a sidebar, grouped as basic, intermediate and advanced. Nothing is locked.
 

@@ -1,0 +1,44 @@
+// A plot from data/signals/graphs.js, worked out live. One slider may change a parameter.
+import { useId, useMemo, useState } from 'react';
+import { useT } from '../lib/i18n.jsx';
+import { GRAPHS } from '../data/signals/graphs.js';
+import { Card } from './ui.jsx';
+import Plot from './Plot.jsx';
+import RichText from './RichText.jsx';
+
+export default function Graph({ name, caption }) {
+  const { tx } = useT();
+  const g = GRAPHS[name];
+  const id = useId();
+  const [k, setK] = useState(g.param?.value);
+  const panels = useMemo(() => g.make(k), [g, k]);
+  return (
+    <figure className="py-2">
+      <Card className="px-4 py-4 space-y-3">
+        {g.param && (
+          <div className="flex flex-wrap items-center gap-x-4 text-[14px]">
+            <label htmlFor={id} className="text-ink">{tx(g.param.label)}</label>
+            <input id={id} type="range" min={g.param.min} max={g.param.max} step={g.param.step} value={k} onChange={(e) => setK(Number(e.target.value))} className="flex-1 min-w-[160px] h-11 accent-[var(--hv-emerald)]" />
+            <output htmlFor={id} className="font-mono text-ink min-w-[56px] text-right">{g.param.show ? g.param.show(k) : k}</output>
+          </div>
+        )}
+        {panels.map((p, i) => <Plot key={i} plain {...p} title={tx(p.title)} series={p.series.map((s) => ({ ...s, name: tx(s.name) }))} />)}
+      </Card>
+      <figcaption className="mt-2 text-[14px] text-ink-mute"><RichText text={tx(caption)} /></figcaption>
+    </figure>
+  );
+}
+
+/** Home page picture: a square wave and the sum of its first three harmonics. */
+export function HarmonicArt() {
+  const at = (f) => Array.from({ length: 241 }, (_, i) => `${i ? 'L' : 'M'}${i} ${(60 - 36 * f((i * Math.PI) / 60)).toFixed(1)}`).join('');
+  const sum = (x) => (4 / Math.PI) * [1, 3, 5].reduce((s, k) => s + Math.sin(k * x) / k, 0);
+  return (
+    <svg viewBox="-4 0 248 120" className="w-full max-w-[300px] h-auto" aria-hidden="true" fill="none">
+      <path d="M0 60H240" stroke="var(--hv-hairline)" />
+      <path d="M0 60V24H60V96H120V24H180V96H240V60" stroke="var(--hv-ink-mute)" strokeWidth="1.2" strokeDasharray="4 4" />
+      <path d={at((x) => (4 / Math.PI) * Math.sin(x))} stroke="var(--hv-gold)" strokeWidth="1.4" />
+      <path d={at(sum)} stroke="var(--hv-emerald)" strokeWidth="2.4" />
+    </svg>
+  );
+}

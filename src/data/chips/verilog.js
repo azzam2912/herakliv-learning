@@ -1,5 +1,5 @@
 // Chips, part 3: Verilog. All code shown is in /hdl and has been run.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const VERILOG = [
 lesson('verilog-dasar', 'verilog', 'Verilog: kode yang jadi rangkaian ¦ Verilog: code that becomes a circuit', 'Module, wire, assign, always, dan jebakan lebar bit. ¦ Modules, wires, assign, always, and the traps of bit width.', String.raw`

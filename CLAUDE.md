@@ -1,6 +1,6 @@
 # CLAUDE.md: context for Herakliv Learning
 
-A bilingual (ID/EN) static site for learning Japanese (nihongo), circuit analysis and chip design verification.
+A bilingual (ID/EN) static site for learning Japanese (nihongo), circuit analysis, signals and systems, and chip design verification.
 No backend, no accounts, no database. It runs on GitHub Pages.
 
 **This repository is public.** Never commit personal details (travel plans, email, schedules),
@@ -28,10 +28,12 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
 | Exam problems (university level) | `src/data/circuits/exams.js` (list), `exams-1.js`, `exams-2.js`, format in `exam.js`, page `Exams.jsx`. Every answer needs an independent check in `tests/exams.test.js` (solver or simulation, not the same formula). Problem ids are saved progress |
-| Chip track | `src/data/chips/` (`map.js`, `digital.js`, `verilog.js`, `sv.js`, `uvm.js`, `project.js` in the line notation of `dsl.js`; `diagrams.js`, `problems.js`), pages `Chips.jsx`, `Logic.jsx`, blocks in `components/Hdl.jsx` |
+| Signals track | `src/data/signals/` (`time.js`, `fourier.js`, `applied.js`, `laplace.js` in the line notation of `../notation.js`; `graphs.js` plots with a slider, `diagrams.js`, `problems.js`, `exams.js` with a topic of olympiad problems), page `Signals.jsx`, plots in `components/Graph.jsx` |
+| Example Python | `dsp/`: pure Python, no packages. `dsp/out/<name>.txt` is what it prints; `tests/signals.test.js` reruns every one |
+| Chip track | `src/data/chips/` (`map.js`, `digital.js`, `verilog.js`, `sv.js`, `uvm.js`, `project.js` in the line notation of `../notation.js`; `diagrams.js`, `problems.js`), pages `Chips.jsx`, `Logic.jsx`, blocks in `components/Hdl.jsx` |
 | Example hardware code | `hdl/`: shown in the lessons as is. `hdl/out/<name>.txt` is what `make <name>` prints; run it again after changing the code. `tests/chips.test.js` reruns the Icarus ones; the Verilator, UVM, formal and cocotb ones are run by hand |
 | Boolean logic (tables, shortest form) | `src/lib/logic.js` |
-| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
+| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, signals `waktu`, `fourier`, `terapan`, `laplacez`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
 | Track pages, laid out like documentation | `src/components/TrackLayout.jsx` (left sidebar, drawer on phones), `TrackOverview.jsx` (track front page), `Toc.jsx` ("on this page", right) |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |
@@ -53,6 +55,9 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - Every lesson and practice generator has a `level`. Every lesson of every level stays visible in the sidebar;
   never hide lessons behind a level choice or assume the reader's level.
 - Every lesson needs at least two `h()` sections: they fill the "on this page" list.
+- Every signals lesson (and later theory lessons) has at least 2 `{!` proofs with assumptions and limits stated, 2 `{=` worked
+  examples, 3 challenges, 6 quiz questions, a practice generator and an exam problem. Every number is checked a second way in
+  `tests/signals.test.js`. Olympiad problems are rewritten in our own words and link to their source.
 - Every Japanese lesson has at least 10 quiz questions, each with exactly one defensible answer.
 - `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
   needs a `check` against the closed-form value.
@@ -73,7 +78,7 @@ editorial serif headlines, mono labels.
 - `font-serif` Newsreader for headlines, `font-sans` Geist for everything functional, `font-mono` Geist
   Mono for meta labels and numbers, `font-jp` Klee One for Japanese (its strokes look handwritten).
   Never Inter, Roboto or Fraunces.
-- Nihongo is crimson, circuits are navy, chips are gold. Shadows only `shadow-hv-*`.
+- Nihongo is crimson, circuits are navy, signals are emerald, chips are gold. Shadows only `shadow-hv-*`.
 - Reuse `Button`, and `Card`, `Badge`, `Chip`, `Segmented`, `Toggle`, `PageHeader` from `components/ui.jsx`.
 - Body text at least 13px, tap targets at least 44px on phones, visible focus rings.
 

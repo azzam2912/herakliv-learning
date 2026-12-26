@@ -1,5 +1,5 @@
 // Chips, part 5: UVM. The testbench shown is /hdl/uvm and has been run on a good and a broken FIFO.
-import { lesson } from './dsl.js';
+import { lesson } from '../notation.js';
 
 export const UVM = [
 lesson('uvm-arsitektur', 'uvm', 'UVM: kerangka dan cara jalannya ¦ UVM: structure and how it runs', 'Komponen, phase, objection, factory, dan config_db. ¦ Components, phases, objections, the factory and the config_db.', String.raw`

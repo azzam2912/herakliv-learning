@@ -1,5 +1,5 @@
 export default {
-  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', chips: 'Chip', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
+  nav: { home: 'Beranda', nihongo: 'Nihongo', circuits: 'Rangkaian', signals: 'Sinyal', chips: 'Chip', practice: 'Latihan soal', lab: 'Lab', review: 'Review', menu: 'Menu', language: 'Ganti bahasa', langId: 'Bahasa Indonesia', langEn: 'English' },
   common: {
     lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
     tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
@@ -8,10 +8,17 @@ export default {
   levels: {
     basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', pemula: 'Pemula', n5: 'N5', n4: 'N4', n3: 'N3', all: 'Semua', label: 'Tingkat kesulitan',
     map: 'Peta', digital: 'Logika digital', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Proyek dan karier',
+    waktu: 'Ranah waktu', fourier: 'Fourier', terapan: 'Filter, modulasi, sampling', laplacez: 'Laplace, Z, dan umpan balik',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
       deep: 'Dari mana rumusnya datang. Penurunan dari Maxwell, pembuktian teorema, rangkaian orde dua, daya kompleks, kopling magnet. Butuh kalkulus.',
       advanced: 'Domain s, Bode, filter aktif, kestabilan, transistor, dua-port, saluran transmisi, derau. Butuh persamaan diferensial dan aljabar linear.',
+    },
+    signals: {
+      waktu: 'Sinyal dan sistem tanpa transformasi: sifat, konvolusi, kestabilan, persamaan diferensial dan beda. Butuh kalkulus satu variabel.',
+      fourier: 'Kenapa eksponensial kompleks istimewa, deret Fourier, transformasi Fourier, dan versi diskritnya. Semua sifatnya dibuktikan.',
+      terapan: 'Fourier dipakai: filter, radio AM, teorema sampling, dan mengolah sinyal kontinu dengan komputer.',
+      laplacez: 'Transformasi untuk sinyal yang nggak punya Fourier, desain filter Butterworth, dan menstabilkan bandul terbalik.',
     },
     chips: {
       map: 'Siapa mengerjakan apa di industri chip, kenapa verifikasi cocok dari CS, dan urutan belajarnya.',
@@ -30,11 +37,12 @@ export default {
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
-    eyebrow: 'Nihongo · Rangkaian · Desain chip', title: 'Belajar sampai *akarnya.*',
-    lead: 'Tiga jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
-    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startChips: 'Mulai desain chip',
+    eyebrow: 'Nihongo · Rangkaian · Sinyal · Desain chip', title: 'Belajar sampai *akarnya.*',
+    lead: 'Empat jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, sinyal dan sistem dari konvolusi sampai umpan balik, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
+    startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startSignals: 'Mulai sinyal', startChips: 'Mulai desain chip',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
+    signalsTitle: 'Sinyal dan sistem', signalsText: 'Konvolusi, Fourier, sampling, Laplace, dan Z, lengkap dengan bukti, contoh ujian, dan grafik yang bisa digeser.',
     chipsTitle: 'Masuk industri chip', chipsText: 'Untuk yang datang dari Computer Science: logika digital, Verilog, SystemVerilog, UVM, dan proyek untuk CV.',
     continue: 'Lanjut: {title}', seeAll: 'Lihat semua materi', dueTitle: 'Review hari ini', due: '{n} kartu menunggu', dueNone: 'Belum ada kartu yang jatuh tempo.', reviewCta: 'Buka review', privacy: 'Progres disimpan di browser ini saja.',
   },
@@ -62,8 +70,12 @@ export default {
     eyebrow: 'Jalur 2 · Elektronika', title: 'Baca rangkaian, *lalu hitung.*', lead: '28 materi dalam tiga level, dengan pembuktian dan soal tantangan. Hampir semua contohnya bisa dibuka di lab dan diubah.',
     lessons: 'Materi', practice: 'Latihan soal', practiceText: 'Angkanya selalu baru, ada langkah pengerjaannya.', lab: 'Lab', labText: 'Tulis rangkaian, dapat tegangan dan arus di tiap elemen.',
   },
+  signals: {
+    eyebrow: 'Jalur 3 · Sinyal dan sistem', title: 'Lihat sinyalnya *dari dua sisi.*', lead: '17 materi setara mata kuliah Signals and Systems. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh.',
+    practice: 'Latihan soal', practiceText: 'Konvolusi, aliasing, Parseval, kutub, bilinear. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Jawaban boleh pakai awalan seperti 4.7k atau 20m. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
+  },
   chips: {
-    eyebrow: 'Jalur 3 · Semikonduktor', title: 'Dari kode *ke silikon.*', lead: '29 materi untuk pindah dari Computer Science ke verifikasi desain chip. Kode contohnya sungguhan dan sudah dijalankan, termasuk bug yang ditemukannya.',
+    eyebrow: 'Jalur 4 · Semikonduktor', title: 'Dari kode *ke silikon.*', lead: '29 materi untuk pindah dari Computer Science ke verifikasi desain chip. Kode contohnya sungguhan dan sudah dijalankan, termasuk bug yang ditemukannya.',
     practice: 'Latihan soal', practiceText: 'Timing, kedalaman FIFO, lebar bit, peluang constraint. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Waktu dan frekuensi boleh pakai awalan seperti 350M atau -20p. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
     logic: 'Lab logika', logicText: 'Tabel kebenaran, bentuk paling pendek, dan cek apakah dua ekspresi sama.', logicTitle: 'Lab *logika*', logicLead: 'Tulis ekspresi Boolean. Tabelnya dihitung langsung, bentuknya disederhanakan, dan bedanya ditunjukkan.',
     exprA: 'Ekspresi A', exprB: 'Ekspresi B (boleh kosong)', syntax: 'Operator, dari yang paling kuat: ~ atau tanda petik di belakang (NOT), & (AND), ^ (XOR), | (OR). Paling banyak lima variabel.',
@@ -78,10 +90,10 @@ export default {
   },
   exam: {
     link: 'Soal ujian', linkText: '{n} soal susah tingkat kuliah, beberapa bagian, dengan pembahasan lengkap.', title: 'Soal *ujian*',
-    lead: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu.', minutes: '± {n} menit', parts: '{done} dari {n} bagian',
-    hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
+    leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
+    source: 'Sumber', rewritten: 'Ditulis ulang dengan kata sendiri, dan bagiannya disusun ulang.', hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
     unitHint: 'Awalan satuan boleh dipakai, misalnya 4,7m atau 2.2k. Toleransinya 2 sampai 3 persen.',
-    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau' },
+    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-olimpiade': 'Olimpiade' },
   },
   lab: {
     title: 'Lab *rangkaian*', lead: 'Ubah nilai di netlist dan hasilnya langsung ikut berubah.', solver: 'Penghitung rangkaian', rc: 'Respons RC', presets: 'Mulai dari', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 berarti DC. f = {f}',

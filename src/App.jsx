@@ -9,6 +9,10 @@ import { NIHONGO_LESSONS } from './data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from './data/circuits/lessons.js';
 import { CHIP_LESSONS } from './data/chips/lessons.js';
 import { CHIP_PROBLEMS } from './data/chips/problems.js';
+import { SIGNAL_LESSONS } from './data/signals/lessons.js';
+import { SIGNAL_PROBLEMS } from './data/signals/problems.js';
+import { SIGNAL_EXAM_TOPICS } from './data/signals/exams.js';
+import { EXAMS, EXAM_TOPICS } from './data/circuits/exams.js';
 import { PROBLEMS } from './data/circuits/problems.js';
 import Home from './pages/Home.jsx';
 import Nihongo from './pages/Nihongo.jsx';
@@ -20,12 +24,15 @@ import Phrases from './pages/Phrases.jsx';
 import Words from './pages/Words.jsx';
 import Circuits from './pages/Circuits.jsx';
 import Chips from './pages/Chips.jsx';
+import Signals from './pages/Signals.jsx';
 import Logic from './pages/Logic.jsx';
 import Practice from './pages/Practice.jsx';
 import Exams, { ExamPage } from './pages/Exams.jsx';
 import Lab from './pages/Lab.jsx';
 import Review from './pages/Review.jsx';
 import NotFound from './pages/NotFound.jsx';
+
+const SIGNAL_EXAMS = SIGNAL_EXAM_TOPICS.flatMap((g) => g.items);
 
 export default function App() {
   const { t } = useT();
@@ -57,9 +64,9 @@ export default function App() {
           </Route>
           <Route element={<TrackLayout track="/circuits" lessons={CIRCUIT_LESSONS} />}>
             <Route path="/circuits" element={<Circuits />} />
-            <Route path="/circuits/lessons/:id" element={<LessonPage track="/circuits" lessons={CIRCUIT_LESSONS} />} />
-            <Route path="/circuits/exam" element={<Exams />} />
-            <Route path="/circuits/exam/:id" element={<ExamPage />} />
+            <Route path="/circuits/lessons/:id" element={<LessonPage track="/circuits" lessons={CIRCUIT_LESSONS} exams={EXAMS} />} />
+            <Route path="/circuits/exam" element={<Exams track="/circuits" topics={EXAM_TOPICS} />} />
+            <Route path="/circuits/exam/:id" element={<ExamPage track="/circuits" topics={EXAM_TOPICS} />} />
             <Route path="/circuits/practice" element={<Practice track="/circuits" problems={PROBLEMS} />} />
             <Route path="/circuits/lab" element={<Lab />} />
           </Route>
@@ -68,6 +75,13 @@ export default function App() {
             <Route path="/chips/lessons/:id" element={<LessonPage track="/chips" lessons={CHIP_LESSONS} />} />
             <Route path="/chips/practice" element={<Practice key="chips" track="/chips" problems={CHIP_PROBLEMS} />} />
             <Route path="/chips/logic" element={<Logic />} />
+          </Route>
+          <Route element={<TrackLayout track="/signals" lessons={SIGNAL_LESSONS} />}>
+            <Route path="/signals" element={<Signals />} />
+            <Route path="/signals/lessons/:id" element={<LessonPage track="/signals" lessons={SIGNAL_LESSONS} exams={SIGNAL_EXAMS} />} />
+            <Route path="/signals/exam" element={<Exams track="/signals" topics={SIGNAL_EXAM_TOPICS} />} />
+            <Route path="/signals/exam/:id" element={<ExamPage track="/signals" topics={SIGNAL_EXAM_TOPICS} />} />
+            <Route path="/signals/practice" element={<Practice key="signals" track="/signals" problems={SIGNAL_PROBLEMS} />} />
           </Route>
           <Route path="/review" element={<Review />} />
           <Route path="*" element={<NotFound />} />
