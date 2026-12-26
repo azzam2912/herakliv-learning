@@ -1,5 +1,7 @@
-// Practice problems with random numbers for the mathematics track, one per lesson; format in ../signals/problems.js.
+// Practice problems with random numbers for the mathematics track, one per lesson (calculus in problems-calc.js); format in ../signals/problems.js.
 // tests/math.test.js works out every answer another way.
+import { CALCULUS_PROBLEMS } from './problems-calc.js';
+
 const { PI, abs, ceil, cos, log10, min, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -16,6 +18,7 @@ const upper = (rng, r, m, d = 3) => Array.from({ length: r }, (_, i) => Array.fr
 const linear = (terms) => terms.filter(([c]) => c).map(([c, x], i) => `${c < 0 ? '-' : i ? '+' : ''}${abs(c) === 1 ? '' : abs(c)}${x}`).join('') || '0';
 
 export const MATH_PROBLEMS = [
+  ...CALCULUS_PROBLEMS,
   {
     id: 'sistem-tiga', level: 'la-ruang', lesson: 'la-eliminasi', title: T('Tiga persamaan', 'Three equations'),
     make(rng) {

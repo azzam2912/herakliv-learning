@@ -1,5 +1,6 @@
 // Line chart for simulations: one y axis, crosshair readout for every series, table underneath.
 // `stem` series are discrete: one line per sample, null where there is none. Lines break at null.
+// `equal` holds the x value at the centre and gives both axes the same scale, for closed curves (x may go back and forth).
 // Series get a colour and a dash pattern in fixed order, so identity never rests on colour alone.
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
@@ -19,7 +20,7 @@ export function ticks(lo, hi, n = 5) {
   return out;
 }
 
-export default function Plot({ x, series, xUnit, yUnit, logX = false, title, yStep, xName = logX ? 'ω' : 't', range, plain = false }) {
+export default function Plot({ x, series, xUnit, yUnit, logX = false, title, yStep, xName = logX ? 'ω' : 't', range, equal, plain = false }) {
   const { t } = useT();
   const box = useRef(null);
   const [W, setW] = useState(600);
@@ -37,7 +38,8 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
   if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.06; if (lo < 0 || logX) lo -= pad; hi += pad;
   if (range) [lo, hi] = range;
-  const [x1, x2] = [x[0], x[x.length - 1]];
+  const half = ((hi - lo) / (H - M.t - M.b)) * (W - M.l - M.r) / 2;
+  const [x1, x2] = equal === undefined ? [x[0], x[x.length - 1]] : [equal - half, equal + half];
   const fx = logX ? Math.log10 : (u) => u;
   const px = (u) => M.l + ((fx(u) - fx(x1)) / (fx(x2) - fx(x1))) * (W - M.l - M.r);
   const py = (v) => H - M.b - ((v - lo) / (hi - lo)) * (H - M.t - M.b);

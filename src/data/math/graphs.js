@@ -1,10 +1,64 @@
 // Plots of the mathematics lessons; format in ../signals/graphs.js.
-const { PI, abs, cos, log10, sin, sqrt } = Math;
+const { PI, abs, cos, floor, log, log10, min, sin, sqrt } = Math;
 const T = (id, en = id) => ({ id, en });
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 const DATA = [1, 2, 2, 4, 6]; // measured at t = 0, 1, 2, 3, 4
 
+const clip = (y, m) => (abs(y) <= m ? y : null);
+
 export const GRAPHS = {
+  'ka-sekan': {
+    param: { label: T('Jarak h', 'Distance h'), min: 0.05, max: 1.5, step: 0.05, value: 1.5 },
+    make: (h) => {
+      const x = span(0, 3, 300); const slope = (sin(1 + h) - sin(1)) / h;
+      return [{ title: T(`Kemiringan garis potong ${slope.toFixed(3)}, garis singgung ${cos(1).toFixed(3)}`, `Slope of the secant ${slope.toFixed(3)}, of the tangent ${cos(1).toFixed(3)}`), x, xName: 'x', range: [0, 1.8], series: [
+        { name: T('sin x'), y: x.map(sin) }, { name: T('garis potong', 'secant'), y: x.map((u) => { const y = sin(1) + slope * (u - 1); return y >= 0 && y <= 1.8 ? y : null; }) }, { name: T('garis singgung di 1', 'tangent at 1'), y: x.map((u) => sin(1) + cos(1) * (u - 1)) },
+      ] }];
+    },
+  },
+  'ka-newton': {
+    param: { label: T('Tebakan awal x₀', 'Starting guess x₀'), min: -3, max: 3, step: 0.05, value: 0 },
+    make: (k) => {
+      const f = (u) => u ** 3 - 2 * u + 2; const slope = 3 * k * k - 2; const x = span(-3, 3, 300); const n = span(0, 24, 24); let u = k;
+      return [
+        { title: T('Kurva dan garis singgung pertama', 'The curve and the first tangent'), x, xName: 'x', range: [-10, 10], series: [{ name: T('f(x)'), y: x.map((v) => clip(f(v), 10)) }, { name: T('garis singgung di x₀', 'tangent at x₀'), y: x.map((v) => clip(f(k) + slope * (v - k), 10)) }] },
+        { title: T('Iterasinya; akarnya −1.769', 'The iterations; the root is −1.769'), x: n, xName: 'n', range: [-5, 5], series: [{ name: T('xₙ'), y: n.map(() => { const now = u; u -= f(u) / (3 * u * u - 2); return clip(now, 5); }), stem: true }] },
+      ];
+    },
+  },
+  'ka-riemann': {
+    param: { label: T('Banyak potongan n', 'Number of slices n'), min: 1, max: 40, step: 1, value: 4 },
+    make: (n) => {
+      const x = span(0, 2, 600); const at = (shift) => x.map((u) => ((2 * (min(floor((u * n) / 2 + 1e-9), n - 1) + shift)) / n) ** 2);
+      const sum = (m, shift) => Array.from({ length: m }, (_, i) => (2 / m) * ((2 * (i + shift)) / m) ** 2).reduce((a, b) => a + b); const m = span(1, 40, 39);
+      return [
+        { title: T('Persegi panjang di bawah x²', 'Rectangles under x²'), x, xName: 'x', range: [0, 4.2], series: [{ name: T('x²'), y: x.map((u) => u * u) }, { name: T('kiri', 'left'), y: at(0) }, { name: T('kanan', 'right'), y: at(1) }, { name: T('tengah', 'midpoint'), y: at(0.5) }] },
+        { title: T(`Jumlahnya: kiri ${sum(n, 0).toFixed(3)}, tengah ${sum(n, 0.5).toFixed(3)}, kanan ${sum(n, 1).toFixed(3)}; tepatnya 2.667`, `The sums: left ${sum(n, 0).toFixed(3)}, midpoint ${sum(n, 0.5).toFixed(3)}, right ${sum(n, 1).toFixed(3)}; exactly 2.667`), x: m, xName: 'n', range: [0, 8.2], series: [{ name: T('tepat', 'exact'), y: m.map(() => 8 / 3) }, { name: T('kiri', 'left'), y: m.map((v) => sum(v, 0)) }, { name: T('kanan', 'right'), y: m.map((v) => sum(v, 1)) }, { name: T('tengah', 'midpoint'), y: m.map((v) => sum(v, 0.5)) }] },
+      ];
+    },
+  },
+  'ka-polar': {
+    param: { label: T('Nilai a', 'Value of a'), min: 0, max: 1.6, step: 0.05, value: 1 },
+    make: (a) => {
+      const t = span(0, 2 * PI, 360); const r = t.map((u) => 1 + a * cos(u));
+      return [
+        { title: T('Bentuk kurvanya (y terhadap x)', 'The shape of the curve (y against x)'), x: t.map((u, i) => r[i] * cos(u)), xName: 'x', range: [-2.1, 2.1], equal: 0.8, series: [{ name: T('r = 1 + a cos θ'), y: t.map((u, i) => r[i] * sin(u)) }] },
+        { title: T('Jari-jarinya; r negatif membuat lingkaran kecil di dalam', 'The radius; negative r makes the small inner loop'), x: t.map((u) => (180 * u) / PI), xName: 'θ (°)', range: [-0.8, 2.8], series: [{ name: T('r(θ)'), y: r }] },
+      ];
+    },
+  },
+  'ka-taylor': {
+    param: { label: T('Banyak suku', 'Number of terms'), min: 1, max: 10, step: 1, value: 3 },
+    make: (n) => {
+      const x = span(0, 12, 480); const v = span(-0.95, 2, 295);
+      const wave = (u) => { let [s, c] = [0, u]; for (let k = 0; k < n; k++) { s += c; c *= (-u * u) / ((2 * k + 2) * (2 * k + 3)); } return s; };
+      const ln = (u) => { let s = 0; for (let k = 1; k <= n; k++) s -= (-u) ** k / k; return s; };
+      return [
+        { title: T('sin x: tiap suku menambah jangkauannya', 'sin x: every term extends its reach'), x, xName: 'x', range: [-2, 2], series: [{ name: T('sin x'), y: x.map(sin) }, { name: T('polinom', 'polynomial'), y: x.map((u) => clip(wave(u), 2)) }] },
+        { title: T('ln(1 + x): setelah x = 1 makin banyak suku makin buruk', 'ln(1 + x): past x = 1 more terms make it worse'), x: v, xName: 'x', range: [-3, 3], series: [{ name: T('ln(1 + x)'), y: v.map((u) => log(1 + u)) }, { name: T('polinom', 'polynomial'), y: v.map((u) => clip(ln(u), 3)) }] },
+      ];
+    },
+  },
   'la-garis': {
     param: { label: T('Kemiringan D', 'Slope D'), min: 0, max: 2.4, step: 0.1, value: 0.6 },
     make: (k) => {

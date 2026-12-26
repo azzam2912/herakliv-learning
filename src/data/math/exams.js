@@ -1,6 +1,7 @@
-// Exam and olympiad problems of the mathematics track; format in ../circuits/exam.js.
+// Exam and olympiad problems of the mathematics track (calculus in exams-calc.js); format in ../circuits/exam.js.
 // tests/math.test.js works out every answer a second way.
 import { exam, part, r } from '../circuits/exam.js';
+import { CALCULUS_EXAM_TOPICS } from './exams-calc.js';
 
 const { PI, ceil, cos, exp, log, log10, sqrt } = Math;
 const deg = PI / 180;
@@ -182,6 +183,7 @@ const OLYMPIAD = [
 ];
 
 export const MATH_EXAM_TOPICS = [
+  ...CALCULUS_EXAM_TOPICS,
   { id: 'la-ruang', items: SPACES }, { id: 'la-ortogonal', items: ORTHOGONAL }, { id: 'la-nilai-eigen', items: EIGEN },
   { id: 'la-lanjut', items: BEYOND }, { id: 'la-olimpiade', items: OLYMPIAD },
 ];

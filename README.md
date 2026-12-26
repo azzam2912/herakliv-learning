@@ -12,7 +12,7 @@ grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
-**Mathematics:** 15 lessons at the level of a university Linear Algebra course, from elimination to the SVD and numerical linear algebra, with proofs, worked examples, practice problems with fresh numbers, and 18 exam problems, three of them from the Putnam competition.
+**Mathematics:** two university courses of 15 lessons each: single-variable Calculus, from the definition of a limit to Taylor series, and Linear Algebra, from elimination to the SVD and numerical linear algebra. Both have proofs, worked examples, practice problems with fresh numbers and exam problems (39 in all), nine of them based on the Putnam and IMC competitions.
 
 **Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
 

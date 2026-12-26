@@ -1,0 +1,11 @@
+integral of sin x from 0 to pi (exact 2)
+   n   trapezoid error   Simpson error
+   4        -1.039e-01       4.560e-03
+   8        -2.577e-02       2.692e-04
+  16        -6.430e-03       1.659e-05
+  32        -1.607e-03       1.033e-06
+integral of sqrt x from 0 to 1 (exact 2/3)
+   4      -1.014e-02
+   8      -3.587e-03
+  16      -1.268e-03
+  32      -4.485e-04

@@ -9,6 +9,7 @@ export default {
     basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',
     map: 'Map', digital: 'Digital logic', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Projects and career',
     waktu: 'Time domain', fourier: 'Fourier', terapan: 'Filters, modulation, sampling', laplacez: 'Laplace, Z and feedback', dsp: 'Digital filter design', fft: 'The DFT and FFT', spektrum: 'Spectra and multirate',
+    'ka-turunan': 'Calculus: limits and derivatives', 'ka-terapan': 'Calculus: using derivatives', 'ka-integral': 'Calculus: integrals', 'ka-takhingga': 'Calculus: the infinite',
     'la-ruang': 'Linear algebra: spaces', 'la-ortogonal': 'Linear algebra: orthogonality', 'la-nilai-eigen': 'Linear algebra: eigenvalues', 'la-lanjut': 'Linear algebra: further',
     'ku-gelombang': 'Waves of probability', 'ku-formal': 'The language of quantum', 'ku-terikat': 'Bound states', 'ku-hamburan': 'Scattering and atoms',
     circuits: {
@@ -26,6 +27,10 @@ export default {
       spektrum: 'Detecting a single tone, leakage and windows, spectrograms, and filter banks that waste no operation.',
     },
     math: {
+      'ka-turunan': 'The definition of a limit, every derivative rule with its proof, the number e, and approximation with error bounds. Starts from zero with school algebra and trigonometry.',
+      'ka-terapan': 'Optimisation, related rates, Newton\'s method, the mean value theorem, and your first differential equations.',
+      'ka-integral': 'The fundamental theorem, volumes and RMS, numerical integration with guaranteed errors, and techniques of integration.',
+      'ka-takhingga': 'Parametric and polar curves, improper integrals, and Taylor series up to Euler\'s formula.',
       'la-ruang': 'Elimination, LU, the nullspace, bases and the four subspaces. Starts from zero and needs only school algebra.',
       'la-ortogonal': 'Projections and least squares, Gram-Schmidt and QR, then the determinant as a volume.',
       'la-nilai-eigen': 'Diagonalisation, Markov chains, the matrix exponential, symmetric and complex matrices. The main preparation for quantum physics.',
@@ -55,13 +60,13 @@ export default {
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
     eyebrow: 'Nihongo · Circuits · Signals · Maths · Quantum · Chip design', title: 'Learn it down to *the root.*',
-    lead: "Six tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to the FFT, linear algebra from elimination to the SVD, quantum physics from two slits to the hydrogen atom, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
+    lead: "Six tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to the FFT, calculus and linear algebra from limits to the SVD, quantum physics from two slits to the hydrogen atom, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
     startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startSignals: 'Start signals', startMath: 'Start maths', startQuantum: 'Start quantum', startChips: 'Start chip design',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     signalsTitle: 'Signals and systems', signalsText: 'Convolution, Fourier, sampling, Laplace and Z, with proofs, exam-style examples and plots you can move.',
     quantumTitle: 'Quantum physics', quantumText: 'Wave functions, uncertainty, wells, tunnelling and the hydrogen atom. Everything derived from the start, with IPhO and USAPhO problems.',
-    mathTitle: 'Advanced mathematics', mathText: 'Linear algebra with full proofs, exam-style problems and university olympiad problems. The basis for signals, control and quantum physics.',
+    mathTitle: 'Advanced mathematics', mathText: 'Calculus and linear algebra with full proofs, exam-style problems and university olympiad problems. The basis for signals, control and quantum physics.',
     chipsTitle: 'Into the chip industry', chipsText: 'For people coming from Computer Science: digital logic, Verilog, SystemVerilog, UVM, and projects for your CV.',
     continue: 'Continue: {title}', seeAll: 'See all lessons', dueTitle: "Today's review", due: '{n} cards waiting', dueNone: 'No cards are due yet.', reviewCta: 'Open review', privacy: 'Progress is saved in this browser only.',
   },
@@ -94,8 +99,8 @@ export default {
     practice: 'Practice', practiceText: 'Convolution, aliasing, Parseval, poles, bilinear. The numbers are always new.', practiceLead: 'Work it out on paper first. Answers may use prefixes such as 4.7k or 20m. Whole-number problems must be exact, the rest allow 2%.',
   },
   math: {
-    eyebrow: 'Track 4 · Advanced mathematics', title: 'See the space, *not the numbers.*', lead: '15 lessons on the level of a Linear Algebra course. Each has at least two proofs, two examples, three challenges and an exam problem, all with full solutions. More courses will join this track.',
-    practice: 'Practice', practiceText: 'Elimination, projections, determinants, eigenvalues, the SVD. The numbers are always new.', practiceLead: 'Work it out on paper first, without a matrix calculator. Whole-number problems must be exact, the rest allow 2%.',
+    eyebrow: 'Track 4 · Advanced mathematics', title: 'See the space, *not the numbers.*', lead: '30 lessons: single-variable Calculus, then Linear Algebra, each on the level of a university course. Each has at least two proofs, two examples, three challenges and an exam problem, all with full solutions. More courses will join this track.',
+    practice: 'Practice', practiceText: 'Limits, derivatives, integrals, series, elimination, eigenvalues, the SVD. The numbers are always new.', practiceLead: 'Work it out on paper first, without a matrix calculator. Whole-number problems must be exact, the rest allow 2%.',
   },
   quantum: {
     eyebrow: 'Track 5 · Quantum physics', title: 'Add amplitudes first, *then probabilities.*', lead: '16 lessons on the level of a Quantum Physics I course. Each has two proofs, two examples, three challenges and an exam problem, all with full solutions. Many examples come from electronics: STM, flash memory, quantum wells, qubits.',
@@ -117,10 +122,10 @@ export default {
   },
   exam: {
     link: 'Exam problems', linkText: '{n} hard university-level problems in several parts, with full solutions.', title: 'Exam *problems*',
-    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', math: 'On the level of Linear Algebra exams. Get some paper: every problem has several parts, each checked on its own. Whole-number answers must be exact. University olympiad problems are in the last section.', quantum: 'On the level of Quantum Physics I exams. Get some paper: every problem has several parts, each checked on its own. Watch the unit each part asks for. Physics olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
+    leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.', math: 'On the level of Calculus and Linear Algebra exams. Get some paper: every problem has several parts, each checked on its own. Whole-number answers must be exact. University olympiad problems are in the last section of each course.', quantum: 'On the level of Quantum Physics I exams. Get some paper: every problem has several parts, each checked on its own. Watch the unit each part asks for. Physics olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
     source: 'Source', rewritten: 'Rewritten in our own words, with the parts rearranged.', hint: 'Hint', solution: 'Solution', all: 'All exam problems', theory: 'Read the lesson',
     unitHint: 'Unit prefixes are fine, such as 4.7m or 2.2k. The tolerance is 2 to 3 percent.',
-    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', olympiad: 'Olympiad', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad', 'la-ruang': 'Vector spaces', 'la-ortogonal': 'Orthogonality and determinants', 'la-nilai-eigen': 'Eigenvalues', 'la-lanjut': 'SVD, Jordan, numerics', 'la-olimpiade': 'Olympiad', 'ku-gelombang': 'Waves of probability', 'ku-formal': 'The language of quantum', 'ku-terikat': 'Bound states', 'ku-hamburan': 'Scattering and atoms', 'ku-olimpiade': 'Olympiad' },
+    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', olympiad: 'Olympiad', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad', 'ka-turunan': 'Limits and derivatives', 'ka-terapan': 'Using derivatives', 'ka-integral': 'Integrals', 'ka-takhingga': 'The infinite and series', 'ka-olimpiade': 'Calculus olympiad', 'la-ruang': 'Vector spaces', 'la-ortogonal': 'Orthogonality and determinants', 'la-nilai-eigen': 'Eigenvalues', 'la-lanjut': 'SVD, Jordan, numerics', 'la-olimpiade': 'Linear algebra olympiad', 'ku-gelombang': 'Waves of probability', 'ku-formal': 'The language of quantum', 'ku-terikat': 'Bound states', 'ku-hamburan': 'Scattering and atoms', 'ku-olimpiade': 'Olympiad' },
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',
