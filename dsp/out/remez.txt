@@ -1,0 +1,7 @@
+step 1: d = 0.001019   largest error 0.050513
+step 2: d = 0.006386   largest error 0.017966
+step 3: d = 0.011131   largest error 0.011969
+step 4: d = 0.011382   largest error 0.011389
+step 5: d = 0.011384   largest error 0.011384
+12 alternations for L + 2 = 12
+stopband -38.9 dB with 21 taps

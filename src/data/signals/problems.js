@@ -1,6 +1,6 @@
 // Practice problems with random numbers for the signals track, one or more per lesson. `given` holds
 // the raw values, so the tests can work out the answer another way. tol 0 means the exact whole number.
-const { PI, abs, atan, ceil, exp, log, log10, min, round, sin, sqrt } = Math;
+const { PI, abs, acosh, atan, ceil, cos, exp, hypot, log, log10, log2, min, round, sin, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
 const f = (x, d = 4) => String(Number(x.toPrecision(d)));
@@ -206,6 +206,193 @@ export const SIGNAL_PROBLEMS = [
         given: { L, K1 }, unit: '', answer,
         ask: T(`Bandul terbalik $${L}\\,\\theta'' = 9.8\\,\\theta - a$ dikendalikan dengan $a = ${K1}\\theta + K_2\\theta'$. Berapa $K_2$ terkecil supaya bandulnya kembali tanpa berayun?`, `The inverted pendulum $${L}\\,\\theta'' = 9.8\\,\\theta - a$ is controlled by $a = ${K1}\\theta + K_2\\theta'$. What is the smallest $K_2$ for which it returns without swinging?`),
         steps: [`$s^2 + \\frac{K_2}{${L}}s + \\frac{${K1}-9.8}{${L}} = 0$`, T('Tepat nggak berayun kalau diskriminannya nol:', 'It just stops swinging when the discriminant is zero:'), `$K_2 = 2\\sqrt{${L}(${K1}-9.8)} = ${f(answer)}$`],
+      };
+    },
+  },
+  {
+    id: 'snr-bit', level: 'dsp', lesson: 'kuantisasi', title: T('SNR kuantisasi', 'Quantisation SNR'),
+    make(rng) {
+      const bits = int(rng, 10, 15); const down = int(rng, 3, 15); const answer = 10 * log10(1.5) + 20 * bits * log10(2) - down;
+      return {
+        given: { bits, down }, tol: 0.005, unit: 'dB', answer,
+        ask: T(`Sinus yang amplitudonya ${down} dB di bawah skala penuh masuk ke ADC ${bits} bit. Berapa SNR kuantisasinya?`, `A sine whose amplitude is ${down} dB below full scale enters a ${bits}-bit ADC. What is the quantisation SNR?`),
+        steps: [T('Derau pembulatan nggak bergantung pada amplitudo:', 'The rounding noise does not depend on the amplitude:'), `$6.02 \\cdot ${bits} + 1.76 - ${down} = ${f(answer)}$ dB`],
+      };
+    },
+  },
+  {
+    id: 'nada-desimasi', level: 'dsp', lesson: 'ubah-laju', title: T('Desimasi tanpa filter', 'Decimating without a filter'),
+    make(rng) {
+      const fs = 48; const M = pick(rng, [2, 3, 4, 6]); const rate = fs / M; let at; let out;
+      do { at = int(rng, 1, 23); out = abs(at - rate * round(at / rate)); } while (at < rate / 2 || out === 0 || out === rate / 2);
+      return {
+        given: { M, at }, unit: 'Hz', answer: out * 1000,
+        ask: T(`Nada ${at} kHz yang disampel di 48 kHz didesimasi ${M} tanpa filter. Di frekuensi berapa nada itu terdengar?`, `A ${at} kHz tone sampled at 48 kHz is decimated by ${M} without a filter. At what frequency is it heard?`),
+        steps: [T(`Laju barunya $${rate}$ kHz, jadi hanya sampai $${rate / 2}$ kHz yang selamat.`, `The new rate is $${rate}$ kHz, so only frequencies up to $${rate / 2}$ kHz survive.`), `$|${at} - ${round(at / rate)}\\cdot${rate}| = ${out}$ kHz`],
+      };
+    },
+  },
+  {
+    id: 'tunda-allpass', level: 'dsp', lesson: 'tunda-grup', title: T('Tunda grup all-pass', 'All-pass group delay'),
+    make(rng) {
+      const a = pick(rng, [-1, 1]) * int(rng, 3, 9) / 10; const [num, den] = pick(rng, [[0, 1], [1, 3], [1, 2], [2, 3], [1, 1]]); const w = (PI * num) / den;
+      const answer = (1 - a * a) / (1 - 2 * a * cos(w) + a * a); const at = num === 0 ? '0' : num === den ? '\\pi' : `\\frac{${num === 1 ? '' : num}\\pi}{${den}}`;
+      return {
+        given: { a, w }, unit: '', answer,
+        ask: T(`All-pass $H(z) = \\frac{z^{-1} - a}{1 - az^{-1}}$ dengan $a = ${a}$. Berapa sampel tunda grupnya di $\\omega = ${at}$?`, `The all-pass $H(z) = \\frac{z^{-1} - a}{1 - az^{-1}}$ with $a = ${a}$. What is its group delay in samples at $\\omega = ${at}$?`),
+        steps: [`$\\tau(\\omega) = \\frac{1-a^2}{1 - 2a\\cos\\omega + a^2}$`, `$\\frac{${f(1 - a * a)}}{${f(1 - 2 * a * cos(w) + a * a)}} = ${f(answer)}$`],
+      };
+    },
+  },
+  {
+    id: 'kutub-geser', level: 'dsp', lesson: 'struktur-filter', title: T('Kutub yang bergeser', 'A pole that moves'),
+    make(rng) {
+      const p = int(rng, 90, 97) / 100; const gap = int(rng, 1, 6) / 100; const q = Number((p - gap).toFixed(2)); const bits = int(rng, 7, 11); const e = 2 ** -bits;
+      const answer = (sqrt(gap * gap + 4 * e) - gap) / 2;
+      return {
+        given: { p, q, e }, unit: '', answer,
+        ask: T(`Filter $D(z) = z^2 + a_1z + a_2$ punya kutub di ${p} dan ${q}. Pembulatan menurunkan $a_2$ sebesar $2^{-${bits}}$. Seberapa jauh kutub terbesarnya bergeser?`, `A filter $D(z) = z^2 + a_1z + a_2$ has poles at ${p} and ${q}. Rounding lowers $a_2$ by $2^{-${bits}}$. How far does the larger pole move?`),
+        steps: [T('Jumlah kedua kutub tetap, jadi keduanya menjauh sama besar dari titik tengah:', 'The sum of the poles is unchanged, so both move away from the midpoint equally:'), `$\\frac{\\sqrt{${gap}^2 + 4\\cdot2^{-${bits}}} - ${gap}}{2} = ${f(answer)}$`, T(`Rumus turunan memberi $\\frac{2^{-${bits}}}{${gap}} = ${f(e / gap)}$, yang hanya benar kalau geserannya jauh lebih kecil dari jarak kutubnya.`, `The derivative formula gives $\\frac{2^{-${bits}}}{${gap}} = ${f(e / gap)}$, right only while the shift is far smaller than the gap.`)],
+      };
+    },
+  },
+  {
+    id: 'orde-chebyshev', level: 'dsp', lesson: 'desain-iir', title: T('Orde Chebyshev', 'Chebyshev order'),
+    make(rng) {
+      let ap; let as; let fp; let fs; let v; let ratio;
+      do { ap = pick(rng, [0.1, 0.5, 1, 3]); as = int(rng, 4, 14) * 5; fp = int(rng, 1, 10); fs = Number((fp * (1.15 + 2 * rng())).toFixed(1)); ratio = sqrt((10 ** (as / 10) - 1) / (10 ** (ap / 10) - 1)); v = acosh(ratio) / acosh(fs / fp); } while (v > 12 || min(v % 1, 1 - (v % 1)) < 0.02);
+      return {
+        given: { ap, as, fp, fs }, tol: 0, unit: '', answer: ceil(v),
+        ask: T(`Low-pass Chebyshev analog: riak ${ap} dB sampai ${fp} kHz, minimal ${as} dB mulai ${fs} kHz. Berapa orde terkecilnya?`, `An analogue Chebyshev low-pass: ${ap} dB of ripple up to ${fp} kHz, at least ${as} dB from ${fs} kHz. What is the lowest order?`),
+        steps: [`$\\sqrt{\\frac{10^{${as / 10}}-1}{10^{${ap / 10}}-1}} = ${f(ratio)}$`, `$N \\ge \\frac{\\mathrm{arccosh}\\,${f(ratio)}}{\\mathrm{arccosh}\\,${f(fs / fp)}} = ${f(v)}$`, T(`Bulatkan ke atas: $N = ${ceil(v)}$.`, `Round up: $N = ${ceil(v)}$.`)],
+      };
+    },
+  },
+  {
+    id: 'koefisien-jendela', level: 'dsp', lesson: 'fir-jendela', title: T('Satu koefisien FIR', 'One FIR coefficient'),
+    make(rng) {
+      let M; let n; let den; let num; let u; let d;
+      do { M = 2 * int(rng, 4, 12); n = int(rng, 1, M / 2 - 1); den = pick(rng, [3, 4, 5]); num = int(rng, 1, den - 1); u = n - M / 2; d = sin((PI * num * u) / den) / (PI * u); } while (abs(d) < 1e-6);
+      const win = 0.5 - 0.5 * cos((2 * PI * n) / M); const answer = d * win;
+      return {
+        given: { M, n, wc: (PI * num) / den }, unit: '', answer,
+        ask: T(`Low-pass FIR dengan $\\omega_c = \\frac{${num === 1 ? '' : num}\\pi}{${den}}$ dirancang dengan jendela Hann $w[n] = \\frac12 - \\frac12\\cos\\frac{2\\pi n}{M}$, $M = ${M}$. Berapa $h[${n}]$?`, `A low-pass FIR with $\\omega_c = \\frac{${num === 1 ? '' : num}\\pi}{${den}}$ is designed with the Hann window $w[n] = \\frac12 - \\frac12\\cos\\frac{2\\pi n}{M}$, $M = ${M}$. What is $h[${n}]$?`),
+        steps: [`$h_d[${n}] = \\frac{\\sin(\\omega_c(${n} - ${M / 2}))}{\\pi(${n} - ${M / 2})} = ${f(d)}$`, `$w[${n}] = ${f(win)}$`, `$h[${n}] = ${f(answer)}$`],
+      };
+    },
+  },
+  {
+    id: 'garis-minimax', level: 'dsp', lesson: 'fir-optimal', title: T('Garis dengan galat terkecil', 'The line with the smallest error'),
+    make(rng) {
+      const c = int(rng, 1, 6); const b = nonzero(rng, 5); const p = int(rng, -3, 2); const q = p + int(rng, 1, 4); const answer = (c * (q - p) ** 2) / 8;
+      return {
+        given: { c, b, p, q }, unit: '', answer,
+        ask: T(`Parabola $${c === 1 ? '' : c}x^2 ${b < 0 ? '-' : '+'} ${abs(b) === 1 ? '' : abs(b)}x$ didekati dengan garis lurus di $[${p}, ${q}]$. Berapa galat terbesar dari garis terbaik?`, `The parabola $${c === 1 ? '' : c}x^2 ${b < 0 ? '-' : '+'} ${abs(b) === 1 ? '' : abs(b)}x$ is approximated by a straight line on $[${p}, ${q}]$. What is the largest error of the best line?`),
+        steps: [T('Garis dengan dua koefisien butuh tiga alternasi: di kedua ujung dan di tengah. Suku $x$ bisa ditiru tepat, jadi nggak berpengaruh.', 'A line with two coefficients needs three alternations: both ends and the middle. The $x$ term can be copied exactly, so it has no effect.'), T('Tali busur parabola berjarak $\\frac{c(q-p)^2}{4}$ dari kurvanya di tengah. Geser garisnya setengah dari itu:', 'The chord of the parabola is $\\frac{c(q-p)^2}{4}$ from the curve in the middle. Move the line by half of that:'), `$\\delta = \\frac{${c}\\cdot${q - p}^2}{8} = ${f(answer)}$`],
+      };
+    },
+  },
+  {
+    id: 'dft-bernol', level: 'fft', lesson: 'dft', title: T('DFT dengan nol tambahan', 'A zero-padded DFT'),
+    make(rng) {
+      let x; let k; let re; let im;
+      do { x = Array.from({ length: 4 }, () => nonzero(rng, 5)); k = int(rng, 1, 3); [re, im] = x.reduce(([a, b], v, n) => [a + v * cos((PI * k * n) / 4), b - v * sin((PI * k * n) / 4)], [0, 0]); } while (hypot(re, im) < 0.5);
+      return {
+        given: { x, k }, unit: '', answer: hypot(re, im),
+        ask: T(`$x = ${seq(x)}$ ditambah nol sampai $N = 8$. Berapa $|X[${k}]|$?`, `$x = ${seq(x)}$ is zero-padded to $N = 8$. What is $|X[${k}]|$?`),
+        steps: [`$X[${k}] = \\sum_n x[n]\\,e^{-j\\pi ${k === 1 ? '' : k}n/4}$`, `$X[${k}] = ${f(re)} ${im < 0 ? '-' : '+'} j${f(abs(im))}$`, `$|X[${k}]| = ${f(hypot(re, im))}$`],
+      };
+    },
+  },
+  {
+    id: 'lipat-melingkar', level: 'fft', lesson: 'konvolusi-melingkar', title: T('Konvolusi melingkar', 'Circular convolution'),
+    make(rng) {
+      const x = Array.from({ length: 4 }, () => nonzero(rng, 5)); const h = Array.from({ length: 3 }, () => nonzero(rng, 4)); const N = int(rng, 4, 5); const n = int(rng, 0, 1);
+      const terms = h.map((v, k) => [v, x[(((n - k) % N) + N) % N] ?? 0]); const answer = terms.reduce((s, [a, b]) => s + a * b, 0);
+      return {
+        given: { x, h, N, n }, tol: 0, unit: '', answer,
+        ask: T(`$x = ${seq(x)}$ dan $h = ${seq(h)}$ dikalikan lewat DFT ${N} titik. Berapa $y[${n}]$ setelah IDFT?`, `$x = ${seq(x)}$ and $h = ${seq(h)}$ are multiplied through ${N}-point DFTs. What is $y[${n}]$ after the inverse?`),
+        steps: [T('Hasil kali DFT adalah konvolusi melingkar, jadi indeksnya dihitung modulo $N$:', 'A product of DFTs is a circular convolution, so indices are taken modulo $N$:'), `$y[${n}] = \\sum_k h[k]\\,x[(${n}-k) \\bmod ${N}] = ${terms.map(([a, b]) => `(${a})(${b})`).join(' + ')} = ${answer}$`],
+      };
+    },
+  },
+  {
+    id: 'posisi-bit', level: 'fft', lesson: 'fft-dit', title: T('Urutan bit terbalik', 'Bit-reversed order'),
+    make(rng) {
+      const bits = int(rng, 5, 10); const n = int(rng, 3, 2 ** bits - 2); const b = n.toString(2).padStart(bits, '0'); const back = [...b].reverse().join(''); const answer = parseInt(back, 2);
+      return {
+        given: { bits, n }, tol: 0, unit: '', answer,
+        ask: T(`FFT ${2 ** bits} titik dengan pembagian di waktu. Di posisi berapa (dihitung dari 0) sampel $x[${n}]$ harus ditaruh?`, `A ${2 ** bits}-point decimation-in-time FFT. At which position (counting from 0) must sample $x[${n}]$ be placed?`),
+        steps: [`$${n} = ${b}_2$`, `$${back}_2 = ${answer}$`],
+      };
+    },
+  },
+  {
+    id: 'dif-genap', level: 'fft', lesson: 'fft-dif', title: T('Tahap pertama DIF', 'The first DIF stage'),
+    make(rng) {
+      let x; let g; let r; let re; let im;
+      do { x = Array.from({ length: 8 }, () => int(rng, -4, 5)); g = [0, 1, 2, 3].map((n) => x[n] + x[n + 4]); r = int(rng, 1, 2); [re, im] = r === 1 ? [g[0] - g[2], g[3] - g[1]] : [g[0] - g[1] + g[2] - g[3], 0]; } while (re === 0 && im === 0);
+      return {
+        given: { x, k: 2 * r }, unit: '', answer: hypot(re, im),
+        ask: T(`$x = ${seq(x)}$. Hitung $|X[${2 * r}]|$ dengan satu tahap DIF dan DFT 4 titik.`, `$x = ${seq(x)}$. Find $|X[${2 * r}]|$ with one DIF stage and a 4-point DFT.`),
+        steps: [`$g[n] = x[n] + x[n+4] = ${seq(g)}$`, `$X[${2 * r}] = G[${r}] = ${r === 1 ? 'g[0] - g[2] - j(g[1] - g[3])' : 'g[0] - g[1] + g[2] - g[3]'} = ${re}${im ? ` ${im < 0 ? '-' : '+'} j${abs(im)}` : ''}$`, `$|X[${2 * r}]| = ${f(hypot(re, im))}$`],
+      };
+    },
+  },
+  {
+    id: 'biaya-blok', level: 'fft', lesson: 'fft-praktik', title: T('Biaya konvolusi per blok', 'The cost of block convolution'),
+    make(rng) {
+      const b = int(rng, 8, 13); const N = 2 ** b; const P = int(rng, N / 16, N / 2); const answer = (N * (b + 1)) / (N - P + 1);
+      return {
+        given: { b, P }, unit: '', answer,
+        ask: T(`Filter ${P} koefisien dijalankan dengan FFT ${N} titik (overlap-save, $H$ sudah dihitung). Berapa perkalian kompleks per sampel keluaran?`, `A ${P}-coefficient filter runs on ${N}-point FFTs (overlap-save, $H$ computed beforehand). How many complex multiplications per output sample?`),
+        steps: [T(`Per blok: dua FFT dan satu hasil kali, $N(\\log_2N + 1) = ${N}\\cdot${b + 1}$.`, `Per block: two FFTs and one product, $N(\\log_2N + 1) = ${N}\\cdot${b + 1}$.`), T(`Yang berguna $N - P + 1 = ${N - P + 1}$ sampel.`, `Useful samples: $N - P + 1 = ${N - P + 1}$.`), `$\\frac{${N * (b + 1)}}{${N - P + 1}} = ${f(answer)}$`],
+      };
+    },
+  },
+  {
+    id: 'goertzel-daya', level: 'spektrum', lesson: 'goertzel', title: T('Goertzel dengan tangan', 'Goertzel by hand'),
+    make(rng) {
+      const [c, at, w] = pick(rng, [[1, '\\frac{\\pi}{3}', PI / 3], [0, '\\frac{\\pi}{2}', PI / 2], [-1, '\\frac{2\\pi}{3}', (2 * PI) / 3]]); let x; let s; let answer;
+      do { x = Array.from({ length: 5 }, () => int(rng, -4, 5)); s = [0, 0]; for (const v of x) s.push(v + c * s[s.length - 1] - s[s.length - 2]); const [b, a] = s.slice(-2); answer = a * a + b * b - c * a * b; } while (answer === 0);
+      return {
+        given: { x, w }, tol: 0, unit: '', answer,
+        ask: T(`Jalankan rekursi Goertzel pada $x = ${seq(x)}$ dengan $\\theta = ${at}$. Berapa $|X|^2$?`, `Run the Goertzel recursion on $x = ${seq(x)}$ with $\\theta = ${at}$. What is $|X|^2$?`),
+        steps: [`$s[n] = x[n] ${c === 0 ? '' : c > 0 ? '+ s[n-1]' : '- s[n-1]'} - s[n-2]$`, `$s = ${seq(s.slice(2))}$`, `$s_1^2 + s_2^2 ${c === 0 ? '' : c > 0 ? '- s_1s_2' : '+ s_1s_2'} = ${answer}$`],
+      };
+    },
+  },
+  {
+    id: 'letak-nada', level: 'spektrum', lesson: 'analisis-spektrum', title: T('Nada di antara dua titik', 'A tone between two bins'),
+    make(rng) {
+      const hann = rng() < 0.5; const k = int(rng, 60, 180); const fs = pick(rng, [8000, 16000, 48000]); const N = 1024; const ratio = Number((hann ? 0.55 + 1.35 * rng() : 0.2 + 3 * rng()).toFixed(2));
+      const d = hann ? (2 * ratio - 1) / (1 + ratio) : ratio / (1 + ratio); const answer = ((k + d) * fs) / N;
+      return {
+        given: { hann, k, fs, N, ratio }, tol: 0.0005, unit: 'Hz', answer,
+        ask: T(`DFT ${N} titik di $f_s = ${fs}$ Hz dengan jendela ${hann ? 'Hann' : 'persegi'}. Dua titik tertinggi: $k = ${k}$ dan ${k + 1}, dengan $\\frac{|X[${k + 1}]|}{|X[${k}]|} = ${ratio}$. Berapa frekuensi nadanya (setidaknya 5 angka)?`, `A ${N}-point DFT at $f_s = ${fs}$ Hz with a ${hann ? 'Hann' : 'rectangular'} window. The two highest bins are $k = ${k}$ and ${k + 1}, with $\\frac{|X[${k + 1}]|}{|X[${k}]|} = ${ratio}$. What is the tone's frequency (at least 5 digits)?`),
+        steps: [hann ? `$d = \\frac{2r-1}{1+r} = ${f(d)}$` : `$d = \\frac{r}{1+r} = ${f(d)}$`, `$f = \\frac{(${k} + ${f(d)})\\cdot${fs}}{${N}} = ${f(answer, 6)}$ Hz`],
+      };
+    },
+  },
+  {
+    id: 'jendela-kicau', level: 'spektrum', lesson: 'stft', title: T('Jendela untuk kicau', 'A window for a chirp'),
+    make(rng) {
+      const from = int(rng, 2, 10) * 100; const to = from + int(rng, 5, 40) * 100; const time = pick(rng, [0.1, 0.2, 0.5, 1, 2]); const beta = (to - from) / time; const answer = 1 / sqrt(beta);
+      return {
+        given: { from, to, time }, unit: 's', answer,
+        ask: T(`Kicau naik lurus dari ${from} ke ${to} Hz dalam ${time} s. Berapa panjang jendela STFT yang memberi garis paling tajam?`, `A chirp rises linearly from ${from} to ${to} Hz in ${time} s. Which STFT window length gives the sharpest line?`),
+        steps: [`$\\beta = \\frac{${to - from}}{${time}} = ${f(beta)}$ Hz/s`, T('Lebarnya $\\frac1T + \\beta T$, terkecil saat kedua suku sama:', 'The width $\\frac1T + \\beta T$ is smallest when both terms are equal:'), `$T = \\frac{1}{\\sqrt\\beta} = ${f(answer * 1000)}$ ms`],
+      };
+    },
+  },
+  {
+    id: 'lebar-cic', level: 'spektrum', lesson: 'polyphase', title: T('Lebar akumulator CIC', 'CIC accumulator width'),
+    make(rng) {
+      const M = int(rng, 3, 20); const K = int(rng, 2, 5); const bits = int(rng, 1, 12); const v = K * log2(M); const answer = bits + ceil(v - 1e-9);
+      return {
+        given: { M, K, bits }, tol: 0, unit: '', answer,
+        ask: T(`Filter CIC dengan $M = ${M}$ dan $K = ${K}$ tahap, masukan ${bits} bit. Berapa bit akumulatornya minimal?`, `A CIC filter with $M = ${M}$ and $K = ${K}$ stages, ${bits}-bit input. How many bits must its accumulators have?`),
+        steps: [`$M^K = ${M}^{${K}} = ${M ** K}$`, `$K\\log_2M = ${f(v)}$`, T(`Bulatkan ke atas dan tambahkan lebar masukannya: ${answer} bit.`, `Round up and add the input width: ${answer} bits.`)],
       };
     },
   },

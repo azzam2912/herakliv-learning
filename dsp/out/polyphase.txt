@@ -1,0 +1,3 @@
+M = 2: same output True, multiplications 46080 and 23040, ratio 2
+M = 4: same output True, multiplications 46080 and 11520, ratio 4
+M = 8: same output True, multiplications 46080 and 5760, ratio 8

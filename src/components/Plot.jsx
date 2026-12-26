@@ -1,5 +1,5 @@
 // Line chart for simulations: one y axis, crosshair readout for every series, table underneath.
-// `stem` series are discrete: one line per sample, null where there is none.
+// `stem` series are discrete: one line per sample, null where there is none. Lines break at null.
 // Series get a colour and a dash pattern in fixed order, so identity never rests on colour alone.
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
@@ -97,7 +97,7 @@ export default function Plot({ x, series, xUnit, yUnit, logX = false, title, ySt
             {s.y.map((v, k) => v !== null && <g key={k}><line x1={px(x[k])} x2={px(x[k])} y1={py(Math.min(hi, Math.max(lo, 0)))} y2={py(v)} strokeWidth="1.8" /><circle cx={px(x[k])} cy={py(v)} r="3.2" /></g>)}
           </g>
         ) : (
-          <path key={s.name} d={s.y.map((v, k) => `${k ? 'L' : 'M'}${px(x[k]).toFixed(1)},${py(v).toFixed(1)}`).join('')} fill="none" stroke={STYLE[n][0]} strokeWidth="2" strokeDasharray={STYLE[n][1]} strokeLinejoin="round" />
+          <path key={s.name} d={s.y.map((v, k) => v === null ? '' : `${k && s.y[k - 1] !== null ? 'L' : 'M'}${px(x[k]).toFixed(1)},${py(v).toFixed(1)}`).join('')} fill="none" stroke={STYLE[n][0]} strokeWidth="2" strokeDasharray={STYLE[n][1]} strokeLinejoin="round" />
         )))}
         {i !== null && (
           <g>

@@ -1,0 +1,6 @@
+window        ripple   stopband   transition
+rectangular   0.0897    -20.9 dB   1.78 pi/M
+Hann          0.0063    -43.9 dB   6.25 pi/M
+Hamming       0.0022    -53.1 dB   6.75 pi/M
+Blackman      0.0002    -75.4 dB   11.20 pi/M
+Kaiser 5.65   0.0011    -59.4 dB   7.25 pi/M

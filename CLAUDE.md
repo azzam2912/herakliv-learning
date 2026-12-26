@@ -28,12 +28,12 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
 | Exam problems (university level) | `src/data/circuits/exams.js` (list), `exams-1.js`, `exams-2.js`, format in `exam.js`, page `Exams.jsx`. Every answer needs an independent check in `tests/exams.test.js` (solver or simulation, not the same formula). Problem ids are saved progress |
-| Signals track | `src/data/signals/` (`time.js`, `fourier.js`, `applied.js`, `laplace.js` in the line notation of `../notation.js`; `graphs.js` plots with a slider, `diagrams.js`, `problems.js`, `exams.js` with a topic of olympiad problems), page `Signals.jsx`, plots in `components/Graph.jsx` |
+| Signals track | `src/data/signals/` (`time.js`, `fourier.js`, `applied.js`, `laplace.js`, then DSP: `filters.js`, `fft.js`, `spectrum.js`, in the line notation of `../notation.js`; `graphs.js` plots with a slider, `diagrams.js`, `problems.js`, `exams.js` with a topic of olympiad problems, `exams-dsp.js`), page `Signals.jsx`, plots in `components/Graph.jsx` |
 | Example Python | `dsp/`: pure Python, no packages. `dsp/out/<name>.txt` is what it prints; `tests/signals.test.js` reruns every one |
 | Chip track | `src/data/chips/` (`map.js`, `digital.js`, `verilog.js`, `sv.js`, `uvm.js`, `project.js` in the line notation of `../notation.js`; `diagrams.js`, `problems.js`), pages `Chips.jsx`, `Logic.jsx`, blocks in `components/Hdl.jsx` |
 | Example hardware code | `hdl/`: shown in the lessons as is. `hdl/out/<name>.txt` is what `make <name>` prints; run it again after changing the code. `tests/chips.test.js` reruns the Icarus ones; the Verilator, UVM, formal and cocotb ones are run by hand |
 | Boolean logic (tables, shortest form) | `src/lib/logic.js` |
-| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, signals `waktu`, `fourier`, `terapan`, `laplacez`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
+| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, signals `waktu`, `fourier`, `terapan`, `laplacez`, `dsp`, `fft`, `spektrum`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
 | Track pages, laid out like documentation | `src/components/TrackLayout.jsx` (left sidebar, drawer on phones), `TrackOverview.jsx` (track front page), `Toc.jsx` ("on this page", right) |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |

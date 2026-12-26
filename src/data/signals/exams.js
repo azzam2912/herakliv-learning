@@ -1,6 +1,7 @@
 // Exam and olympiad problems of the signals track; format in ../circuits/exam.js.
 // tests/signals.test.js works out every answer a second way.
 import { exam, part, r } from '../circuits/exam.js';
+import { DSP, FFT, SPECTRUM } from './exams-dsp.js';
 
 const { PI, acosh, asin, atan, cos, exp, log, log10, sin, sqrt } = Math;
 const deg = PI / 180;
@@ -207,5 +208,6 @@ const OLYMPIAD = [
 
 export const SIGNAL_EXAM_TOPICS = [
   { id: 'ss-waktu', items: TIME }, { id: 'ss-fourier', items: FOURIER }, { id: 'ss-terapan', items: APPLIED },
-  { id: 'ss-laplacez', items: LAPLACE }, { id: 'ss-olimpiade', items: OLYMPIAD },
+  { id: 'ss-laplacez', items: LAPLACE }, { id: 'ss-dsp', items: DSP }, { id: 'ss-fft', items: FFT }, { id: 'ss-spektrum', items: SPECTRUM },
+  { id: 'ss-olimpiade', items: OLYMPIAD },
 ];

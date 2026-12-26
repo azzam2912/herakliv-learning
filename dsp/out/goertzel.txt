@@ -1,0 +1,4 @@
+dialled 0218*55#
+heard   0218*55#  (tones and noise of equal power)
+key 5, relative power:
+697:0.005  770:1.000  852:0.003  941:0.004  1209:0.006  1336:1.001  1477:0.006  1633:0.001

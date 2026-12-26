@@ -1,0 +1,5 @@
+   N   clipped without scaling   SNR with a half per stage
+   16                29                   72.4 dB
+   64               189                   65.3 dB
+  256              1184                   59.6 dB
+ 1024              6381                   53.8 dB

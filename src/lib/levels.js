@@ -2,7 +2,7 @@
 export const LEVELS = ['basic', 'deep', 'advanced']; // circuits
 export const JLPT = ['pemula', 'n5', 'n4', 'n3']; // Japanese
 export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project']; // chips, in learning order
-export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez']; // signals, in learning order
+export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum']; // signals, in learning order
 /** `track` is "/nihongo", "/circuits", "/chips" or "/signals". */
 export const levelsOf = (track) => ({ '/nihongo': JLPT, '/chips': STAGES, '/signals': SIGNALS }[track] || LEVELS);
 export const inLevel = (items, level) => items.filter((x) => x.level === level);

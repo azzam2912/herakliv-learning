@@ -1,0 +1,5 @@
+fft([1, 2, 3, 4]) = [(10+0j), (-2+2j), (-2+0j), (-2-2j)]
+    N   DFT N^2   FFT (N/2)log2 N   ratio   largest difference
+    8        64                12     5.3   below 1e-10
+   64      4096               192    21.3   below 1e-10
+  256     65536              1024    64.0   below 1e-10

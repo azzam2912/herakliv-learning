@@ -134,7 +134,7 @@ export function Diagram({ name, caption }) {
           })}
           {(d.arrows || []).map((a, i) => (
             <g key={i}>
-              <path d={a.d || `M${a.p.map((q) => q.join(' ')).join('L')}`} fill="none" stroke="var(--hv-ink-soft)" strokeWidth="1.4" markerEnd="url(#tip)" markerStart={a.both ? 'url(#tip)' : undefined} strokeDasharray={a.dash ? '4 4' : undefined} />
+              <path d={a.d || `M${a.p.map((q) => q.join(' ')).join('L')}`} fill="none" stroke="var(--hv-ink-soft)" strokeWidth="1.4" markerEnd={a.plain ? undefined : 'url(#tip)'} markerStart={a.both ? 'url(#tip)' : undefined} strokeDasharray={a.dash ? '4 4' : undefined} />
               {a.t && <text x={a.at[0]} y={a.at[1]} fontSize="11.5" textAnchor={a.anchor || 'middle'} fill="var(--hv-ink-soft)">{tx(a.t)}</text>}
             </g>
           ))}

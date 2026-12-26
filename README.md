@@ -12,7 +12,7 @@ grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
-**Signals:** 17 lessons at the level of a university Signals and Systems course, with proofs, worked examples, plots you can move with a slider, and 20 exam problems, three of them from physics olympiads. The example programs in [`dsp/`](dsp) are plain Python.
+**Signals:** 33 lessons at the level of two university courses, Signals and Systems and Digital Signal Processing (filter design, the FFT, spectral analysis), with proofs, worked examples, plots you can move with a slider, and 36 exam problems, three of them from physics olympiads. The example programs in [`dsp/`](dsp) are plain Python.
 
 **Levels:** every lesson is listed in a sidebar, grouped as basic, intermediate and advanced. Nothing is locked.
 

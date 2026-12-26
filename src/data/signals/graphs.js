@@ -1,6 +1,6 @@
 // Plots of the signal lessons, computed in the browser. make(k) gets the slider value and returns panels:
 //   { title, x, xName, xUnit, yUnit, range, series: [{ name, y, stem }] }
-const { PI, abs, cos, exp, hypot, sin, sqrt } = Math;
+const { PI, abs, acosh, cos, cosh, exp, hypot, log10, max, sin, sqrt, tan } = Math;
 const T = (id, en = id) => ({ id, en });
 const span = (a, b, n = 400) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 /** Values f(n) at whole n on a fine axis, null elsewhere, so stems share a plot with a curve. */
@@ -9,6 +9,19 @@ const sinc = (u) => (abs(u) < 1e-9 ? 1 : sin(PI * u) / (PI * u));
 /** Integral of f from a to b (Simpson). */
 const area = (f, a, b, n = 400) => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2); return (s * h) / 3; };
 const two = (k) => k.toFixed(2);
+const dB = (v, floor = -100) => max(floor, 20 * log10(max(v, 1e-12)));
+/** |Σ c[n] e^{-jωn}| of a short sequence. */
+const mag = (c, w) => { let re = 0; let im = 0; c.forEach((v, n) => { re += v * cos(w * n); im -= v * sin(w * n); }); return hypot(re, im); };
+const times = (a, b) => { const out = Array(a.length + b.length - 1).fill(0); a.forEach((u, i) => b.forEach((v, j) => { out[i + j] += u * v; })); return out; };
+const bessel = (x) => { let s = 1; let t = 1; for (let k = 1; k < 40; k++) { t *= (x / (2 * k)) ** 2; s += t; } return s; };
+/** Kaiser low-pass with M + 1 coefficients and cutoff wc. */
+const kaiser = (M, wc, beta) => Array.from({ length: M + 1 }, (_, n) => { const u = n - M / 2; return ((wc / PI) * sinc((wc * u) / PI) * bessel(beta * sqrt(max(0, 1 - (2 * u / M) ** 2)))) / bessel(beta); });
+/** Hann window response at d bins from the tone, peak 1. */
+const hann = (d) => (abs(abs(d) - 1) < 1e-6 ? 0.5 : sinc(d) / (1 - d * d));
+// The 21-tap optimal filter found by dsp/remez.py: A(ω) = Σ a[k] cos kω.
+const OPTIMAL = [0.5, 0.6290349, 0, -0.1902328, 0, 0.0931697, 0, -0.0478737, 0, 0.0272858, 0];
+// Fourth-order digital Butterworth, ω_c = 0.1π: the two denominators [1, a1, a2] by the bilinear transform.
+const SECTIONS = [1, 3].map((k) => { const c = tan(0.05 * PI); const q = 2 * sin((k * PI) / 8) * c; const g = 1 + q + c * c; return [1, (2 * (c * c - 1)) / g, (1 - q + c * c) / g]; });
 
 export const GRAPHS = {
   'sinus-diskrit': {
@@ -151,6 +164,82 @@ export const GRAPHS = {
       const t = span(0, 4, 800); const b = k / 0.5; const c = 9.8 / 0.5; const D = b * b / 4 - c; const q = sqrt(abs(D));
       const s = (u) => (abs(D) < 1e-9 ? u : D < 0 ? sin(q * u) / q : (exp(q * u) - exp(-q * u)) / (2 * q));
       return [{ title: T('Sudut setelah dorongan 0.5 rad/s', 'Angle after a push of 0.5 rad/s'), x: t, xUnit: 's', yUnit: '°', series: [{ name: T('θ'), y: t.map((u) => ((0.5 * 180) / PI) * exp((-b * u) / 2) * s(u)) }] }];
+    },
+  },
+  desimasi: {
+    param: { label: T('Faktor desimasi M', 'Decimation factor M'), min: 1, max: 6, step: 1, value: 2 },
+    make: (k) => {
+      const w = span(-1, 1, 800); const wide = 0.3; // bandwidth in units of π
+      const tri = (u) => { const v = u - 2 * Math.round(u / 2); return max(0, 1 - abs(v) / wide); };
+      const copies = Array.from({ length: k }, (_, i) => i);
+      return [
+        { title: T('Sebelum: X', 'Before: X'), x: w, xName: 'ω/π', range: [0, 1.1], series: [{ name: T('|X|'), y: w.map(tri) }] },
+        { title: T('Sesudah: M·X_d', 'After: M·X_d'), x: w, xName: 'ω/π', range: [0, 1.6], series: [{ name: T('jumlah semua salinan', 'sum of all copies'), y: w.map((u) => copies.reduce((a, i) => a + tri((u - 2 * i) / k), 0)) }, { name: T('salinan aslinya', 'the original copy'), y: w.map((u) => tri(u / k)) }] },
+      ];
+    },
+  },
+  'tunda-grup': {
+    param: { label: T('Jari-jari kutub r', 'Pole radius r'), min: 0, max: 0.95, step: 0.05, value: 0.7, show: two },
+    make: (k) => {
+      const w = span(0, 1, 500); const one = (v, s) => (1 - k * k) / (1 - 2 * k * cos(v * PI - (s * PI) / 4) + k * k);
+      return [{ title: T('Tunda grup (sampel)', 'Group delay (samples)'), x: w, xName: 'ω/π', series: [{ name: T('τ(ω)'), y: w.map((v) => one(v, 1) + one(v, -1)) }] }];
+    },
+  },
+  'koefisien-bulat': {
+    param: { label: T('Bit di belakang koma', 'Fractional bits'), min: 5, max: 16, step: 1, value: 8 },
+    make: (k) => {
+      const w = span(0.002, 0.3, 500); const q = (v) => Math.round(v * 2 ** k) / 2 ** k;
+      const top = (v) => SECTIONS.reduce((g, d) => g * (d[0] + d[1] + d[2]) / 4, 1) * (2 * cos((v * PI) / 2)) ** 4;
+      const exact = times(...SECTIONS); const direct = exact.map(q); const cascade = times(...SECTIONS.map((d) => d.map(q)));
+      const y = (den) => w.map((v) => Math.min(20, dB(top(v) / max(mag(den, v * PI), 1e-9), -60)));
+      return [{ title: T('Besar respons (dB)', 'Magnitude (dB)'), x: w, xName: 'ω/π', yUnit: 'dB', range: [-60, 22], series: [{ name: T('tepat', 'exact'), y: y(exact) }, { name: T('bentuk langsung', 'direct form'), y: y(direct) }, { name: T('kaskade', 'cascade'), y: y(cascade) }] }];
+    },
+  },
+  chebyshev: {
+    param: { label: T('Orde N', 'Order N'), min: 1, max: 8, step: 1, value: 4 },
+    make: (k) => {
+      const w = span(0, 3, 600); const e2 = 10 ** 0.1 - 1; const c = (v) => (v <= 1 ? cos(k * Math.acos(v)) : cosh(k * acosh(v)));
+      return [{ title: T('Besar respons (dB)', 'Magnitude (dB)'), x: w, xName: 'Ω/Ωp', yUnit: 'dB', range: [-80, 3], series: [{ name: T('Chebyshev'), y: w.map((v) => dB(1 / sqrt(1 + e2 * c(v) ** 2), -80)) }, { name: T('Butterworth'), y: w.map((v) => dB(1 / sqrt(1 + e2 * v ** (2 * k)), -80)) }] }];
+    },
+  },
+  jendela: {
+    param: { label: T('β Kaiser', 'Kaiser β'), min: 0, max: 10, step: 0.5, value: 0, show: (k) => k.toFixed(1) },
+    make: (k) => {
+      const w = span(0, 1, 700); const h = kaiser(50, 0.4 * PI, k); const n = span(0, 50, 50);
+      return [
+        { title: T('Besar respons (dB)', 'Magnitude (dB)'), x: w, xName: 'ω/π', yUnit: 'dB', range: [-120, 5], series: [{ name: T('|H|'), y: w.map((v) => dB(mag(h, v * PI), -120)) }] },
+        { title: T('Jendelanya', 'The window'), x: n, xName: 'n', range: [0, 1.1], series: [{ name: T('w[n]'), y: n.map((i) => bessel(k * sqrt(max(0, 1 - (i / 25 - 1) ** 2))) / bessel(k)), stem: true }] },
+      ];
+    },
+  },
+  equiripple: {
+    param: { label: T('β jendela Kaiser', 'β of the Kaiser window'), min: 0, max: 6, step: 0.25, value: 1, show: two },
+    make: (k) => {
+      const w = span(0, 1, 800); const h = kaiser(20, 0.5 * PI, k); const mid = (v) => v > 0.4 + 1e-9 && v < 0.6 - 1e-9;
+      const err = (A) => w.map((v) => (mid(v) ? null : A(v * PI) - (v < 0.5 ? 1 : 0)));
+      return [{ title: T('Galat A(ω) di kedua pita', 'Error of A(ω) in both bands'), x: w, xName: 'ω/π', range: [-0.06, 0.06], series: [{ name: T('optimal'), y: err((v) => OPTIMAL.reduce((s, a, i) => s + a * cos(i * v), 0)) }, { name: T('Kaiser'), y: err((v) => h.reduce((s, a, n) => s + a * cos((n - 10) * v), 0)).map((v) => (v === null || abs(v) > 0.06 ? null : v)) }] }];
+    },
+  },
+  bocor: {
+    param: { label: T('Frekuensi nada (titik)', 'Tone frequency (bins)'), min: 10, max: 11, step: 0.05, value: 10.5, show: two },
+    make: (k) => {
+      const N = 32; const n = span(0, N - 1, N - 1); const bin = span(0, N - 1, N - 1);
+      const dft = (win) => bin.map((b) => { let re = 0; let im = 0; n.forEach((i) => { const p = (2 * PI * (k - b) * i) / N; re += win(i) * cos(p); im += win(i) * sin(p); }); return dB(hypot(re, im) / n.reduce((s, i) => s + win(i), 0), -80); });
+      return [
+        { title: T('Bagian real sinyalnya, 32 sampel', 'Real part of the signal, 32 samples'), x: n, xName: 'n', range: [-1.1, 1.1], series: [{ name: T('x[n]'), y: n.map((i) => cos((2 * PI * k * i) / N)), stem: true }] },
+        { title: T('DFT (dB terhadap puncak)', 'DFT (dB below the peak)'), x: bin, xName: 'k', yUnit: 'dB', range: [-80, 3], series: [{ name: T('persegi', 'rectangular'), y: dft(() => 1) }, { name: T('Hann'), y: dft((i) => 0.5 - 0.5 * cos((2 * PI * i) / N)) }] },
+      ];
+    },
+  },
+  stft: {
+    param: { label: T('Panjang jendela T (ms)', 'Window length T (ms)'), min: 5, max: 120, step: 5, value: 40 },
+    make: (k) => {
+      const f = span(900, 1130, 600); const t = span(-80, 100, 600);
+      const w = (u) => (abs(u) < k / 2 ? 0.5 + 0.5 * cos((2 * PI * u) / k) : 0);
+      return [
+        { title: T('Dua nada: 1000 dan 1030 Hz', 'Two tones: 1000 and 1030 Hz'), x: f, xName: 'f', xUnit: 'Hz', range: [0, 1.5], series: [{ name: T('spektrum', 'spectrum'), y: f.map((v) => hypot(hann(((v - 1000) * k) / 1000), hann(((v - 1030) * k) / 1000))) }] },
+        { title: T('Dua ketukan: di 0 dan 20 ms', 'Two clicks: at 0 and 20 ms'), x: t, xUnit: 'ms', range: [0, 1.5], series: [{ name: T('besar STFT', 'STFT magnitude'), y: t.map((u) => hypot(w(u), w(u - 20))) }] },
+      ];
     },
   },
 };

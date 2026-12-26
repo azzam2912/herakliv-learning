@@ -8,7 +8,7 @@ export default {
   levels: {
     basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', pemula: 'Pemula', n5: 'N5', n4: 'N4', n3: 'N3', all: 'Semua', label: 'Tingkat kesulitan',
     map: 'Peta', digital: 'Logika digital', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Proyek dan karier',
-    waktu: 'Ranah waktu', fourier: 'Fourier', terapan: 'Filter, modulasi, sampling', laplacez: 'Laplace, Z, dan umpan balik',
+    waktu: 'Ranah waktu', fourier: 'Fourier', terapan: 'Filter, modulasi, sampling', laplacez: 'Laplace, Z, dan umpan balik', dsp: 'Desain filter digital', fft: 'DFT dan FFT', spektrum: 'Spektrum dan multirate',
     circuits: {
       basic: 'Ringkas dan cepat: hukum Ohm sampai op-amp ideal. Cocok buat pertama kali, atau menyegarkan ingatan.',
       deep: 'Dari mana rumusnya datang. Penurunan dari Maxwell, pembuktian teorema, rangkaian orde dua, daya kompleks, kopling magnet. Butuh kalkulus.',
@@ -19,6 +19,9 @@ export default {
       fourier: 'Kenapa eksponensial kompleks istimewa, deret Fourier, transformasi Fourier, dan versi diskritnya. Semua sifatnya dibuktikan.',
       terapan: 'Fourier dipakai: filter, radio AM, teorema sampling, dan mengolah sinyal kontinu dengan komputer.',
       laplacez: 'Transformasi untuk sinyal yang nggak punya Fourier, desain filter Butterworth, dan menstabilkan bandul terbalik.',
+      dsp: 'Dari ADC sampai filter jadi: kuantisasi, ubah laju, fase, struktur, dan desain IIR dan FIR yang terbukti optimal.',
+      fft: 'DFT sebagai aljabar, konvolusi cepat, dan FFT diturunkan dari nol sampai versi yang jalan di prosesor.',
+      spektrum: 'Deteksi satu nada, kebocoran dan jendela, spektrogram, dan filter bank yang nggak membuang satu operasi pun.',
     },
     chips: {
       map: 'Siapa mengerjakan apa di industri chip, kenapa verifikasi cocok dari CS, dan urutan belajarnya.',
@@ -38,7 +41,7 @@ export default {
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
     eyebrow: 'Nihongo · Rangkaian · Sinyal · Desain chip', title: 'Belajar sampai *akarnya.*',
-    lead: 'Empat jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, sinyal dan sistem dari konvolusi sampai umpan balik, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
+    lead: 'Empat jalur di satu tempat: analisis rangkaian dari hukum Ohm sampai saluran transmisi, sinyal dan sistem dari konvolusi sampai FFT, bahasa Jepang dari kana sampai membaca buku teknik, dan desain chip dari gerbang logika sampai UVM. Semua materinya terbuka, dari dasar sampai lanjut.',
     startNihongo: 'Mulai nihongo', startCircuits: 'Mulai rangkaian', startSignals: 'Mulai sinyal', startChips: 'Mulai desain chip',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
@@ -71,7 +74,7 @@ export default {
     lessons: 'Materi', practice: 'Latihan soal', practiceText: 'Angkanya selalu baru, ada langkah pengerjaannya.', lab: 'Lab', labText: 'Tulis rangkaian, dapat tegangan dan arus di tiap elemen.',
   },
   signals: {
-    eyebrow: 'Jalur 3 · Sinyal dan sistem', title: 'Lihat sinyalnya *dari dua sisi.*', lead: '17 materi setara mata kuliah Signals and Systems. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh.',
+    eyebrow: 'Jalur 3 · Sinyal dan sistem', title: 'Lihat sinyalnya *dari dua sisi.*', lead: '33 materi setara dua mata kuliah: Signals and Systems, lalu Digital Signal Processing dengan FFT. Tiap materi punya dua bukti, dua contoh, tiga tantangan, dan soal ujian, semuanya dengan pembahasan penuh.',
     practice: 'Latihan soal', practiceText: 'Konvolusi, aliasing, Parseval, kutub, bilinear. Angkanya selalu baru.', practiceLead: 'Hitung di kertas dulu. Jawaban boleh pakai awalan seperti 4.7k atau 20m. Soal bilangan bulat harus tepat, sisanya toleransi 2%.',
   },
   chips: {
@@ -93,7 +96,7 @@ export default {
     leads: { circuits: 'Setara ujian mata kuliah Rangkaian Listrik dan Elektronika. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu.', signals: 'Setara ujian Signals and Systems. Siapkan kertas: tiap soal punya beberapa bagian, dan jawabannya dicek satu-satu. Soal olimpiade ada di bagian terakhir.' }, minutes: '± {n} menit', parts: '{done} dari {n} bagian',
     source: 'Sumber', rewritten: 'Ditulis ulang dengan kata sendiri, dan bagiannya disusun ulang.', hint: 'Petunjuk', solution: 'Pembahasan', all: 'Semua soal ujian', theory: 'Baca materinya',
     unitHint: 'Awalan satuan boleh dipakai, misalnya 4,7m atau 2.2k. Toleransinya 2 sampai 3 persen.',
-    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-olimpiade': 'Olimpiade' },
+    topics: { networks: 'Jaringan dan teorema', transients: 'Transien', ac: 'AC, kopling, dan sintesis', opamps: 'Op-amp, filter, dan umpan balik', devices: 'Transistor', lines: 'Port, saluran, dan derau', 'ss-waktu': 'Ranah waktu', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filter, modulasi, sampling', 'ss-laplacez': 'Laplace, Z, dan umpan balik', 'ss-dsp': 'Desain filter digital', 'ss-fft': 'DFT dan FFT', 'ss-spektrum': 'Spektrum dan multirate', 'ss-olimpiade': 'Olimpiade' },
   },
   lab: {
     title: 'Lab *rangkaian*', lead: 'Ubah nilai di netlist dan hasilnya langsung ikut berubah.', solver: 'Penghitung rangkaian', rc: 'Respons RC', presets: 'Mulai dari', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 berarti DC. f = {f}',

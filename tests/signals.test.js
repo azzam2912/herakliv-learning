@@ -144,6 +144,51 @@ const arm = (w) => { const h = [1e12 - w * w, 1e3 * w]; return { A: 1e12 / hypot
 const lock = (Vi, phi) => area((t) => 2 * sin(2 * PI * t) * Vi * sin(2 * PI * t - phi), 0, 1);
 const modes = (t) => { let s = 0; for (let k = -50; k <= 50; k++) s += cos(2 * PI * k * 1e8 * t); return s; }; // envelope
 
+// Tools for digital signal processing.
+const grid = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+/** Minimum of a convex function, as [value, place]. */
+const low = (f, a, b, n = 70) => { const g = (sqrt(5) - 1) / 2; let [c, d] = [b - g * (b - a), a + g * (b - a)]; let [fc, fd] = [f(c), f(d)]; for (let i = 0; i < n; i++) { if (fc < fd) { b = d; [d, fd] = [c, fc]; c = b - g * (b - a); fc = f(c); } else { a = c; [c, fc] = [d, fd]; d = a + g * (b - a); fd = f(d); } } return [Math.min(fc, fd), (a + b) / 2]; };
+/** Goertzel recursion: |X|² of x at frequency w. */
+const goertzel = (x, w) => { let [a, b] = [0, 0]; for (const v of x) [a, b] = [v + 2 * cos(w) * a - b, a]; return a * a + b * b - 2 * cos(w) * a * b; };
+/** Group delay in samples: numerical slope of the phase of h. */
+const delayOf = (h, w) => { const [a, b] = [dtft(h, w - 1e-4), dtft(h, w + 1e-4)]; return Math.atan2(a[1] * b[0] - a[0] * b[1], a[0] * b[0] + a[1] * b[1]) / 2e-4; };
+const round = (v, step) => step * Math.floor(v / step + 0.5);
+const power = (x) => x.reduce((s, v) => s + v * v, 0) / x.length;
+/** Measured SNR of a rounded sine of amplitude A (full scale 1). */
+const quantSnr = (bits, A) => { const x = Array.from({ length: 40000 }, (_, n) => A * sin(2 * PI * 0.17459666924148 * n)); return 10 * Math.log10(power(x) / power(x.map((v) => v - round(v, 2 / 2 ** bits)))); };
+/** Chebyshev polynomial by its recursion. */
+const cheb = (n, x) => { let [a, b] = [1, x]; for (let i = 0; i < n; i++) [a, b] = [b, 2 * x * b - a]; return a; };
+const chebOrder = (ap, as, ratio) => { let n = 1; while (10 * Math.log10(1 + (10 ** (ap / 10) - 1) * cheb(n, ratio) ** 2) < as) n++; return n; };
+/** Butterflies of an N-point FFT, counted one by one: all, and those whose factor is not 1 or -j. */
+const butterflyCount = (N) => { const c = { all: 0, real: 0 }; for (let half = 1; half < N; half *= 2) for (let k = 0; k < half; k++) for (let i = k; i < N; i += 2 * half) { c.all++; if (k > 0 && 2 * k !== half) c.real++; } return c; };
+
+const lowpass = (wc, n) => Array.from({ length: n }, (_, i) => { const u = i - (n - 1) / 2; return u ? sin(wc * u) / (PI * u) : wc / PI; });
+let seed = 5; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const gauss = () => sqrt(-2 * Math.log(rand())) * cos(2 * PI * rand());
+/** The ADC of ss-adc, simulated sample by sample: SNR in dB. */
+const measured = () => { let e = 0; const N = 2e5; for (let n = 0; n < N; n++) { const t = n / 1e7 + (n * 0.61803) / 1e6; const v = 0.5 * sin(2 * PI * 1e6 * (t + 2e-12 * gauss())) + 5e-5 * gauss(); e += (round(v, 2 ** -13) - 0.5 * sin(2 * PI * 1e6 * t)) ** 2 / N; } return 10 * Math.log10(0.125 / e); };
+const tri = (n) => (n ? 0.2 * (sin(0.2 * PI * n) / (0.2 * PI * n)) ** 2 : 0.2); // the triangle spectrum, in time
+const sumOver = (f) => { let s = f(0); for (let n = 1; n < 20000; n++) s += f(n) + f(-n); return s; };
+const energy = (M) => sumOver((n) => tri(M * n) ** 2);
+const equalised = filter([1, -2.1, 0.8].map((v) => v / 1.6), [-1.125, 0.3125], impulse(300));
+/** Upper root of z² − a z + b, by Newton from above. */
+const pole = (a, b) => { let [x, y] = [0.3, 1]; for (let i = 0; i < 200; i++) { const f = [x * x - y * y - a * x + b, 2 * x * y - a * y]; const d = [2 * x - a, 2 * y]; const m = d[0] ** 2 + d[1] ** 2; x -= (f[0] * d[0] + f[1] * d[1]) / m; y -= (f[1] * d[0] - f[0] * d[1]) / m; } return [x, abs(y)]; };
+const tuned = filter([1], [-1.9 * cos(PI / 6), 0.9025], impulse(600));
+const seven = lowpass(PI / 2, 7).map((v, n) => v * (0.54 - 0.46 * cos((PI * n) / 3)));
+/** Smallest weighted maximum error of a polynomial in x = cos ω, by nested search: [error, a, c]. */
+const minimax = (degree, weight) => {
+  const xs = [...grid(0.5, 1, 16).map((x) => [x, 1, 1]), ...grid(-1, 0, 32).map((x) => [x, 0, weight])];
+  const err = (a, b, c) => max(...xs.map(([x, d, k]) => k * abs(d - a - b * x - c * x * x)));
+  const inA = (b, c) => low((a) => err(a, b, c), -2, 2, 36); const inB = (c) => low((b) => inA(b, c)[0], -3, 3, 36);
+  const c = degree === 2 ? low((v) => inB(v)[0], -2, 2, 30)[1] : 0; const [e, b] = inB(c); return [e, inA(b, c)[1], c];
+};
+const eight = (() => { const X = [[12, 0], [1, -3], [0, -2], [2, 1], [4, 0], [2, -1], [0, 2], [1, 3]]; return X.map((_, n) => X.reduce((s, [a, b], k) => s + a * cos((PI * k * n) / 4) - b * sin((PI * k * n) / 4), 0) / 8); })();
+const hill = [4, 3, 2, 1, 0, 1, 2, 3];
+/** x and h multiplied through 5-point DFTs. */
+const folded = [0, 1, 2, 3, 4].map((n) => { let s = 0; for (let k = 0; k < 5; k++) { const w = (2 * PI * k) / 5; const [a, b] = dtft([1, 2, 3, 4, 5], w); const [c, d] = dtft([1, -1, 2], w); s += ((a * c - b * d) * cos(w * n) - (a * d + b * c) * sin(w * n)) / 5; } return s; });
+const leak = (win) => { const w = Array.from({ length: 950 }, (_, n) => win(n)); return gain(w, (2 * PI * 7) / 1000) / gain(w, 0); };
+const cic = (() => { let h = ones(16); for (let i = 0; i < 2; i++) h = filter(ones(16), [], [...h, ...Array(15).fill(0)]); return h; })();
+
 const SECOND = {
   'ss-energi': [() => area((t) => e2(t) ** 2, 0, 12), () => area((t) => ((e2(t) + e2(-t)) / 2) ** 2, -12, 12), () => area((t) => (2 * e2(5 - 3 * t)) ** 2, -8, 5 / 3), () => root((T) => area((t) => e2(t) ** 2, 0, T, 4000) - 0.99 * 2.25, 0, 5),
     () => area((t) => { let s = 0; for (let k = 0; k < 30; k++) s += e2(t + k); return s * s; }, 0, 1)],
@@ -170,6 +215,29 @@ const SECOND = {
   'ss-kisi-lc': [() => (phase(50e3) * 180) / PI, () => root((f) => { const v = lcLadder(f); return hypot(...v[40]) / hypot(...v[10]) - 0.5; }, 9e4, 1.05e5), () => (2 * PI * 2000 * 0.01) / phase(2000), () => (0.01 * 2 * PI * 200) / (phase(50100) - phase(49900)), () => { const v = lcLadder(150e3); return 20 * Math.log10(hypot(...v[10]) / hypot(...v[11])); }],
   'ss-lock-in': [() => lock(0.05, (40 * PI) / 180), () => arm(1e6).A, () => lock(0.08, arm(1e6).phi - PI / 2), () => 1e6 * root((d) => { const w0 = 1e6; const phi = Math.atan2(1e3 * w0 / (1 + d), 1e12 / (1 + d) - w0 * w0); return phi - PI / 2 - PI / 1800; }, 0, 1e-4), () => { let T = 1e-4; while (abs(area((t) => sin(500 * PI * t + 1), 0, T, 400)) + abs(area((t) => cos(500 * PI * t + 1), 0, T, 400)) > 2e-6) T += 1e-6; return T; }],
   'ss-modus': [() => 3e8 / 3, () => modes(0) ** 2, () => peak(modes, 2e-9, 18e-9, 16000)[1], () => root(modes, 0, 1.2e-10), () => (1e8 * area((t) => modes(t) ** 2 / 2, 0, 1e-8, 20000)) / modes(0) ** 2],
+  'ss-adc': [() => sqrt(power(Array.from({ length: 1e5 }, (_, n) => { const v = 0.5 * sin(1.0970 * n); return v - round(v, 2 ** -13); }))), () => measured(0), () => (measured(0) + 20 * Math.log10(2) - 1.7609) / 6.0206, () => root((f) => area((t) => (2 * PI * f * 0.5 * cos(2 * PI * t) * 2e-12) ** 2, 0, 1, 100) - (2 ** -26 / 12 + 2.5e-9), 1e6, 1e8), () => 10 * Math.log10(0.125 / ((2 ** -26 / 12 + 2.5e-9) * lowpass(0.02 * PI, 8001).reduce((s, v) => s + v * v, 0)))],
+  'ss-segitiga': [() => { let M = 1; while (abs((M + 1) * energy(M + 1) - energy(1)) < 1e-4) M++; return M; }, () => sumOver((n) => (n % 2 ? -1 : 1) * tri(4 * n)), () => energy(4), () => 100 * ((4 * energy(4)) / energy(1) - 1), () => sumOver((n) => tri(n / 3) ** 2)],
+  'ss-ekualiser': [() => exp(area((w) => Math.log(gain([1, -2.1, 0.8], w)), 0, PI, 4000) / PI), () => { const c = exp(area((w) => Math.log(gain([1, -2.1, 0.8], w)), 0, PI, 4000) / PI); return (100 * c * c) / filter([1, -2.1, 0.8], [], [1, 0, 0]).reduce((s, v) => s + v * v, 0); }, () => delayOf([1, -2.1, 0.8], PI), () => delayOf(equalised, 0), () => (100 * (equalised[0] ** 2 + equalised[1] ** 2)) / equalised.reduce((s, v) => s + v * v, 0)],
+  'ss-pembulatan': [() => hypot(...pole(105 / 64, 58 / 64)), () => { const [a, b] = pole(105 / 64, 58 / 64); return (Math.atan2(b, a) * 180) / PI; }, () => { let best = 180; for (let k = 0; k < 128; k++) { const [a, b] = pole(k / 64, 58 / 64); if (b > 1e-6) best = Math.min(best, (Math.atan2(b, a) * 180) / PI); } return best; }, () => peak((w) => gain(tuned, w), 0.4, 0.65, 2000)[0], () => 10 * Math.log10(2 * tuned.reduce((s, v) => s + v * v, 0))],
+  'ss-chebyshev': [() => Math.tan(0.2 * PI) * (1 + sqrt(2)), () => orderFor(0.5, 1, 40, Math.tan(0.2 * PI) * (1 + sqrt(2)))[0], () => chebOrder(0.5, 40, Math.tan(0.2 * PI) * (1 + sqrt(2))), () => 10 * Math.log10(1 + (10 ** 0.05 - 1) * cheb(6, Math.tan(0.2 * PI) * (1 + sqrt(2))) ** 2), () => root((d) => 10 * Math.log10(1 + (10 ** (d / 10) - 1) * cheb(6, Math.tan(0.2 * PI) * (1 + sqrt(2))) ** 2) - 40, 0.01, 1),
+    () => { // Newton on 1 + ε²T₆(s/j)² = 0, with T₆² written out in u = (s/j)²
+      const T = (z) => { let [a, b] = [[1, 0], z]; for (let i = 0; i < 6; i++) { const t = [2 * (z[0] * b[0] - z[1] * b[1]) - a[0], 2 * (z[0] * b[1] + z[1] * b[0]) - a[1]]; [a, b] = [b, t]; } return a; };
+      const F = (x, y) => { const [a, b] = T([x, y]); const e = 10 ** 0.05 - 1; return [1 + e * (a * a - b * b), 2 * e * a * b]; };
+      let [x, y] = [1, 0.1]; for (let i = 0; i < 60; i++) { const [u, v] = F(x, y); const h = 1e-6; const [du, dv] = F(x + h, y).map((q, k) => (q - [u, v][k]) / h); const m = du * du + dv * dv; x -= (u * du + v * dv) / m; y -= (v * du - u * dv) / m; }
+      return hypot(x, y) / (2 * abs(y)); }],
+  'ss-tujuh-koefisien': [() => seven[2], () => gain(seven, 0), () => 20 * Math.log10(gain(seven, PI)), () => delayOf(seven, 1) / 8000, () => { const h = lowpass(PI / 2, 7); return area((w) => { const A = h.reduce((s, v, n) => s + v * cos(w * (n - 3)), 0); return ((w < PI / 2 ? 1 : 0) - A) ** 2 / PI; }, 0, PI); }],
+  'ss-optimal-tangan': [() => minimax(1, 1)[0], () => minimax(1, 1)[1], () => minimax(2, 1)[0], () => minimax(2, 1)[2] / 4, () => minimax(1, 10)[0] / 10],
+  'ss-spektrum-sebagian': [() => eight[4], () => eight.reduce((s, v) => s + v * v, 0), () => eight.reduce((s, v, n) => s + v * eight[(n + 1) % 8], 0), () => gain(eight.map((v, n) => v * cos((PI * n) / 4)), PI / 4), () => dtft([...eight, ...Array(8).fill(0)], PI / 4)[0]],
+  'ss-blok': [() => folded[0], () => folded.filter((v, i) => abs(v - filter([1, -1, 2], [], [1, 2, 3, 4, 5])[i]) < 1e-9).length, () => { let [out, blocks] = [0, 0]; while (out < 1e5 + 128) { out += 1024 - 128; blocks++; } return blocks; }, () => (2 * butterflyCount(1024).all + 1024) / (1024 - 128), () => (1024 - 128) / 48e3],
+  'ss-hitung-kupu': [() => butterflyCount(4096).all, () => butterflyCount(4096).real, () => { let [n, r] = [1234, 0]; for (let i = 0; i < 12; i++) { r = 2 * r + (n % 2); n = Math.floor(n / 2); } return r; }, () => 1e8 / (butterflyCount(4096).all / 4096), () => { let n = 1; while ((n + 1) ** 2 <= butterflyCount(4096).all) n++; return n; }],
+  'ss-segitiga-dif': [() => abs(hill[1] - hill[5]), () => dtft(hill, 0)[0], () => dtft(hill, PI / 4)[0], () => dtft(hill, (3 * PI) / 4)[0], () => dtft(hill.map((_, k) => dtft(hill, (PI * k) / 4)[0]), PI / 2)[0]],
+  'ss-fft-nyata': [() => root((f) => dtft(ones(4096), (2 * PI * f) / 48000)[0], 6, 15), () => gain(tone(1000, 4096, 48000, 0.5, 0.4), (2 * PI * 85) / 4096), () => { let worst = 0; for (let f = 900; f < 903; f += 0.0005) { let best = 1e9; for (let k = 1220; k < 1240; k++) best = Math.min(best, abs((k * 48000) / 65536 - f)); worst = max(worst, best); } return worst; }, () => butterflyCount(2048).all + 2048, () => { let best = 1e9; for (let N = 2048; N <= 2 ** 18; N *= 2) best = Math.min(best, (2 * butterflyCount(N).all + N) / (N - 1999)); return best; }],
+  'ss-tombol': [() => { const s = tone(770, 40, 8000, 1, 0.3); return (s[21] + s[19]) / s[20]; }, () => { let N = 1; while ((N * 73) / 8000 < 1) N++; return N; }, () => { const at = (f) => { let s = 0; for (let i = 0; i < 20; i++) s += goertzel(tone(f, 205, 8000, 1, (PI * i) / 10), (2 * PI * 1633) / 8000); return s; }; return 10 * Math.log10(at(1633 * 1.015) / at(1633)); },
+    () => { let s = 0; for (let i = 0; i < 20; i++) s += goertzel(tone(1336, 205, 8000, 0.1, (PI * i) / 10), (2 * PI * 1336) / 8000) / 20; return 10 * Math.log10(s / (205 * 0.01)); }, () => { let n = 0; for (let i = 0; i < 8000; i++) for (let f = 0; f < 8; f++) n++; return n; }],
+  'ss-nada-lemah': [() => { let N = 200; const h = (n) => gain(Array.from({ length: n }, (_, i) => 0.5 - 0.5 * cos((2 * PI * i) / n)), (2 * PI * 7) / 1000) / n; while (h(N) > h(N + 1)) N++; return N / 1000; }, () => 20 * Math.log10(leak(() => 1)), () => 20 * Math.log10(leak((n) => 0.5 - 0.5 * cos((2 * PI * n) / 950))),
+    () => { const w = Array.from({ length: 950 }, (_, n) => 0.5 - 0.5 * cos((2 * PI * n) / 950)); const at = (f, k) => gain(w, 2 * PI * (k / 950 - f / 1000)); return root((f) => at(f, 48) / at(f, 47) - 0.8, 49.5, 50.5); }, () => { const w = Array.from({ length: 950 }, (_, n) => 0.5 - 0.5 * cos((2 * PI * n) / 950)); const floor = 1e-6 * w.reduce((s, v) => s + v * v, 0); return root((A) => gain(w.map((v, n) => v * A * cos((2 * PI * 100 * n) / 950)), (2 * PI * 100) / 950) ** 2 - 10 * floor, 1e-5, 1e-2); }],
+  'ss-kelelawar': [() => { const x = (t) => exp(-t * t / 4); const X = (f) => area((t) => x(t) * cos(2 * PI * f * t), -14, 14, 800); const m = (p) => area((f) => f ** p * X(f) ** 2, -1.5, 1.5, 1200); return sqrt(m(2) / m(0)) / 1e-4; }, () => low((T) => 1 / T + 8e6 * T, 1e-5, 1e-2)[1], () => (1 / 2.048e-3 + 8e6 * 2.048e-3) / low((T) => 1 / T + 8e6 * T, 1e-5, 1e-2)[0], () => { let c = 0; for (let n = 0; n + 512 <= 250000; n += 128) c++; return c; }, () => { let s = 0; for (let m = 0; m < 4; m++) s += (0.5 - 0.5 * cos((2 * PI * (37 + 128 * m)) / 512)) ** 2; return s; }],
+  'ss-sigma-delta': [() => { let b = 1; while (2 ** (b - 1) < 2 * cic.reduce((s, v) => s + v)) b++; return b; }, () => 20 * Math.log10(gain(cic, (2 * PI * 20) / 3072) / 4096), () => 20 * Math.log10(gain(cic, (2 * PI * 172) / 3072) / 4096), () => { let c = 0; for (let n = 0; n < 3072; n++) { c += 3; if (n % 16 === 0) c += 3; } return 1000 * c; }, () => { let c = 0; for (let n = 0; n < 192; n++) for (let k = 0; k < 240; k++) if (n % 4 === 0) c++; return 1000 * c; }],
 };
 
 test('exam problems are well formed', () => {
@@ -209,6 +277,22 @@ const AGAIN = {
   'balikan-z': ({ p, q, n }) => filter([1], [-q], filter([1], [-p], impulse(n + 1)))[n],
   'orde-butterworth': ({ ap, as, fp, fs }) => orderFor(ap, fp, as, fs)[0],
   'bandul-kritis': ({ L, K1 }) => root((K2) => { const [b, c] = [K2 / L, (K1 - 9.8) / L]; let low = 0; ode((t, [y, v]) => [v, -b * v - c * y], [0, 1], 200 / b, 8000, (t, [y]) => { low = Math.min(low, y); }); return low < -1e-25 ? -1 : 1; }, 0.1, 60),
+  'snr-bit': ({ bits, down }) => quantSnr(bits, 10 ** (-down / 20)),
+  'nada-desimasi': ({ M, at }) => { const x = tone(at, 48 * M, 48, 1, 0.7).filter((_, n) => n % M === 0); return 1000 * peak((k) => line(x, k, 48 / M), 0, 24 / M, 24 / M)[1]; },
+  'tunda-allpass': ({ a, w }) => delayOf(filter([-a, 1], [-a], impulse(400)), w),
+  'kutub-geser': ({ p, q, e }) => root((z) => (z - p) * (z - q) - e, p, 1.2) - p,
+  'orde-chebyshev': ({ ap, as, fp, fs }) => chebOrder(ap, as, fs / fp),
+  'koefisien-jendela': ({ M, n, wc }) => (sin((PI * n) / M) ** 2 * area((w) => cos(w * (n - M / 2)), -wc, wc)) / (2 * PI),
+  'garis-minimax': ({ c, b, p, q }) => { const x = grid(p, q, 200); return low((m) => { const e = x.map((u) => c * u * u + b * u - m * u); return (max(...e) - Math.min(...e)) / 2; }, -60, 60)[0]; },
+  'dft-bernol': ({ x, k }) => sqrt(goertzel([...x, 0, 0, 0, 0], (PI * k) / 4)),
+  'lipat-melingkar': ({ x, h, N, n }) => { const y = filter(h, [], [...x, 0, 0]); return y.reduce((s, v, i) => s + (i % N === n ? v : 0), 0); },
+  'posisi-bit': ({ bits, n }) => { const split = (xs) => (xs.length < 2 ? xs : [...split(xs.filter((_, i) => i % 2 === 0)), ...split(xs.filter((_, i) => i % 2))]); return split(Array.from({ length: 2 ** bits }, (_, i) => i)).indexOf(n); },
+  'dif-genap': ({ x, k }) => gain(x, (PI * k) / 4),
+  'biaya-blok': ({ b, P }) => (2 * butterflyCount(2 ** b).all + 2 ** b) / (2 ** b - (P - 1)),
+  'goertzel-daya': ({ x, w }) => Math.round(gain(x, w) ** 2 * 1e6) / 1e6,
+  'letak-nada': ({ hann, k, fs, N, ratio }) => { const win = Array.from({ length: N }, (_, n) => (hann ? 0.5 - 0.5 * cos((2 * PI * n) / N) : 1)); const at = (d, b) => gain(win, (2 * PI * (b - d)) / N); return ((k + root((d) => at(d, 1) / at(d, 0) - ratio, 0.01, 0.99)) * fs) / N; },
+  'jendela-kicau': ({ from, to, time }) => low((T) => 1 / T + (to - from) * (T / time), 1e-4, 1)[1],
+  'lebar-cic': ({ M, K, bits }) => { let h = [1]; for (let i = 0; i < K; i++) h = filter(ones(M), [], [...h, ...Array(M - 1).fill(0)]); const top = 2 ** (bits - 1) * h.reduce((s, v) => s + v); let b = 1; while (2 ** (b - 1) < top) b++; return b; }, // the most negative output
 };
 
 test('practice answers agree with a second calculation', () => {
@@ -216,7 +300,7 @@ test('practice answers agree with a second calculation', () => {
   assert.deepEqual(Object.keys(AGAIN).sort(), SIGNAL_PROBLEMS.map((g) => g.id).sort());
   for (const g of SIGNAL_PROBLEMS) {
     assert.equal(SIGNAL_LESSONS.find((l) => l.id === g.lesson)?.level, g.level, g.id);
-    const loose = g.id === 'bandul-kritis' ? 0.01 : 0.003;
+    const loose = { 'bandul-kritis': 0.01, 'snr-bit': 0.006 }[g.id] ?? 0.003; // a real sine's rounding error is only nearly uniform
     for (let i = 0; i < 25; i++) {
       const p = g.make(rng);
       const v = AGAIN[g.id](p.given);

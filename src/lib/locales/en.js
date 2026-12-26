@@ -8,7 +8,7 @@ export default {
   levels: {
     basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',
     map: 'Map', digital: 'Digital logic', verilog: 'Verilog', sv: 'SystemVerilog', uvm: 'UVM', project: 'Projects and career',
-    waktu: 'Time domain', fourier: 'Fourier', terapan: 'Filters, modulation, sampling', laplacez: 'Laplace, Z and feedback',
+    waktu: 'Time domain', fourier: 'Fourier', terapan: 'Filters, modulation, sampling', laplacez: 'Laplace, Z and feedback', dsp: 'Digital filter design', fft: 'The DFT and FFT', spektrum: 'Spectra and multirate',
     circuits: {
       basic: "Short and quick: Ohm's law to the ideal op-amp. For a first pass, or a refresher.",
       deep: 'Where the formulas come from. Derivations from Maxwell, proofs of the theorems, second-order circuits, complex power, magnetic coupling. Needs calculus.',
@@ -19,6 +19,9 @@ export default {
       fourier: 'Why complex exponentials are special, Fourier series, the Fourier transform, and their discrete versions. Every property is proved.',
       terapan: 'Fourier at work: filters, AM radio, the sampling theorem, and processing continuous signals with a computer.',
       laplacez: 'Transforms for signals that have no Fourier transform, Butterworth filter design, and stabilising an inverted pendulum.',
+      dsp: 'From the ADC to a finished filter: quantisation, rate changes, phase, structures, and IIR and FIR designs that are provably optimal.',
+      fft: 'The DFT as algebra, fast convolution, and the FFT derived from scratch up to the version that runs on a processor.',
+      spektrum: 'Detecting a single tone, leakage and windows, spectrograms, and filter banks that waste no operation.',
     },
     chips: {
       map: 'Who does what in the chip industry, why verification suits CS, and the order to learn things in.',
@@ -38,7 +41,7 @@ export default {
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
     eyebrow: 'Nihongo · Circuits · Signals · Chip design', title: 'Learn it down to *the root.*',
-    lead: "Four tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to feedback, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
+    lead: "Four tracks in one place: circuit analysis from Ohm's law to transmission lines, signals and systems from convolution to the FFT, Japanese from kana to reading engineering textbooks, and chip design from logic gates to UVM. Every lesson is open, from basic to advanced.",
     startNihongo: 'Start nihongo', startCircuits: 'Start circuits', startSignals: 'Start signals', startChips: 'Start chip design',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
@@ -71,7 +74,7 @@ export default {
     lessons: 'Lessons', practice: 'Practice', practiceText: 'Fresh numbers every time, with worked steps.', lab: 'Lab', labText: 'Write a circuit, get the voltage and current of every element.',
   },
   signals: {
-    eyebrow: 'Track 3 · Signals and systems', title: 'See a signal *from both sides.*', lead: '17 lessons on the level of a Signals and Systems course. Each has two proofs, two examples, three challenges and an exam problem, all with full solutions.',
+    eyebrow: 'Track 3 · Signals and systems', title: 'See a signal *from both sides.*', lead: '33 lessons on the level of two courses: Signals and Systems, then Digital Signal Processing with the FFT. Each has two proofs, two examples, three challenges and an exam problem, all with full solutions.',
     practice: 'Practice', practiceText: 'Convolution, aliasing, Parseval, poles, bilinear. The numbers are always new.', practiceLead: 'Work it out on paper first. Answers may use prefixes such as 4.7k or 20m. Whole-number problems must be exact, the rest allow 2%.',
   },
   chips: {
@@ -93,7 +96,7 @@ export default {
     leads: { circuits: 'On the level of university exams in circuits and electronics. Get some paper: every problem has several parts, each checked on its own.', signals: 'On the level of Signals and Systems exams. Get some paper: every problem has several parts, each checked on its own. Olympiad problems are in the last section.' }, minutes: '± {n} min', parts: '{done} of {n} parts',
     source: 'Source', rewritten: 'Rewritten in our own words, with the parts rearranged.', hint: 'Hint', solution: 'Solution', all: 'All exam problems', theory: 'Read the lesson',
     unitHint: 'Unit prefixes are fine, such as 4.7m or 2.2k. The tolerance is 2 to 3 percent.',
-    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-olimpiade': 'Olympiad' },
+    topics: { networks: 'Networks and theorems', transients: 'Transients', ac: 'AC, coupling and synthesis', opamps: 'Op-amps, filters and feedback', devices: 'Transistors', lines: 'Ports, lines and noise', 'ss-waktu': 'Time domain', 'ss-fourier': 'Fourier', 'ss-terapan': 'Filters, modulation, sampling', 'ss-laplacez': 'Laplace, Z and feedback', 'ss-dsp': 'Digital filter design', 'ss-fft': 'The DFT and FFT', 'ss-spektrum': 'Spectra and multirate', 'ss-olimpiade': 'Olympiad' },
   },
   lab: {
     title: 'Circuit *lab*', lead: 'Change a value in the netlist and the results follow right away.', solver: 'Circuit solver', rc: 'RC response', presets: 'Start from', netlist: 'Netlist', omega: 'ω (rad/s)', omegaHint: '0 means DC. f = {f}',
