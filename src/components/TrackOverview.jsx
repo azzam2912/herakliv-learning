@@ -6,7 +6,7 @@ import { Page, PageHeader, SectionTitle } from './ui.jsx';
 import { LessonList } from './Lesson.jsx';
 import { ANCHOR, TocColumn } from './Toc.jsx';
 
-/** `track` is "/nihongo", "/circuits", "/chips", "/signals", "/math", "/physics" or "/quantum"; children are the tool cards. */
+/** `track` is "/nihongo", "/circuits", "/electronics", "/chips", "/signals", "/math", "/physics" or "/quantum"; children are the tool cards. */
 export default function TrackOverview({ track, lessons, children }) {
   const { t } = useT();
   const [done] = useDone();

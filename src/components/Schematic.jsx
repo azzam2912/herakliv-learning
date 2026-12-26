@@ -5,6 +5,7 @@
 //   { k: 'v', a, b, t } voltage marks, { k: 'loop', at, t }, { k: 'O', at } op-amp
 //   (inputs − at `at`, + one unit below, output at +2, +0.5; flip: + on top),
 //   { k: 'M', at, t } NMOS: gate at `at`, drain at +1, −1, source at +1, +1,
+//   { k: 'P', at, t } PMOS: gate at `at`, source at +1, −1, drain at +1, +1,
 //   { k: 'Q', at, t, flip } NPN: base at `at`, collector at +1, −1, emitter at +1, +1 (flip: mirrored),
 //   { k: 'pol', at } polarity dot of a coil, { k: 'core', at } transformer core lines
 
@@ -94,6 +95,16 @@ export default function Schematic({ els, alt, className = '' }) {
           <g key={i} transform={`translate(${x} ${y})`}>
             <path d={`M0,0 H${U - 20} M${U - 20},-13 V13 M${U - 13},-17 V17 M${U - 13},-12 H${U} V${-U} M${U - 13},12 H${U} V${U}`} />
             <path d={`M${U - 7},7 L${U - 1},12 L${U - 7},17`} strokeWidth="1.4" />
+          </g>,
+        );
+        grow(x, y - U, x + U, y + U);
+        if (e.t) label(`l${i}`, x + U + 9, y + 5, 'start', e.t);
+      } else if (e.k === 'P') {
+        shapes.push(
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <path d={`M0,0 H${U - 27} M${U - 20},-13 V13 M${U - 13},-17 V17 M${U - 13},-12 H${U} V${-U} M${U - 13},12 H${U} V${U}`} />
+            <circle cx={U - 23.5} cy="0" r="3.5" fill="var(--hv-surface)" />
+            <path d={`M${U - 2},-17 L${U - 8},-12 L${U - 2},-7`} strokeWidth="1.4" />
           </g>,
         );
         grow(x, y - U, x + U, y + U);

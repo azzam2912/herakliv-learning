@@ -1,6 +1,6 @@
 # CLAUDE.md: context for Herakliv Learning
 
-A bilingual (ID/EN) static site for learning Japanese (nihongo), circuit analysis, signals and systems, advanced mathematics, physics, quantum physics, and chip design verification.
+A bilingual (ID/EN) static site for learning Japanese (nihongo), circuit analysis, electronics, signals and systems, advanced mathematics, physics, quantum physics, and chip design verification.
 No backend, no accounts, no database. It runs on GitHub Pages.
 
 **This repository is public.** Never commit personal details (travel plans, email, schedules),
@@ -28,6 +28,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 | Kana, romaji input, conjugation | `src/lib/kana.js`, `src/lib/conjugate.js` |
 | Circuit content | `src/data/circuits/` (`lessons.js` basic + full list, `deep-*.js`, `advanced-*.js`, `drawings.js`, `drawings-deep.js`, `problems.js`) |
 | Exam problems (university level) | `src/data/circuits/exams.js` (list), `exams-1.js`, `exams-2.js`, `exams-3.js` (olympiad), format in `exam.js`, page `Exams.jsx`. Every answer needs an independent check in `tests/exams.test.js` (solver or simulation, not the same formula). Problem ids are saved progress |
+| Electronics track | `src/data/electronics/` (`lessons.js` full list; digital circuits at transistor level in `digital.js`, line notation of `../notation.js`; `drawings.js`, merged into the circuit drawings and shown with `@ skema/name`; `graphs.js`, `problems.js`, `exams.js`), page `Electronics.jsx`, checked in `tests/electronics.test.js`. Devices and analogue circuits join this track with their own levels |
 | Signals track | `src/data/signals/` (`time.js`, `fourier.js`, `applied.js`, `laplace.js`, then DSP: `filters.js`, `fft.js`, `spectrum.js`, in the line notation of `../notation.js`; `graphs.js` plots with a slider, `diagrams.js`, `problems.js`, `exams.js` with a topic of olympiad problems, `exams-dsp.js`), page `Signals.jsx`, plots in `components/Graph.jsx` |
 | Mathematics track | `src/data/math/` (`lessons.js` full list; calculus in `calc-1.js` to `calc-4.js`, `problems-calc.js`, `exams-calc.js`, answers checked in `tests/calculus.test.js`; multivariable calculus in `multi-1.js`, `multi-2.js`, `problems-multi.js`, `exams-multi.js`, checked in `tests/multivariable.test.js`; linear algebra in `linear-1.js` to `linear-4.js`, line notation of `../notation.js`; Python for simulation in `python.js`, `problems-py.js`, `exams-py.js`, checked in `tests/python.test.js`; `graphs.js`, `problems.js`, `exams.js`), page `Math.jsx`. New maths courses join this track with their own levels |
 | Physics track | `src/data/physics/` (`lessons.js` full list; mechanics in `mechanics-1.js` to `mechanics-3.js` in the line notation of `../notation.js`; electricity and magnetism in `electric-1.js`, `electric-2.js`, `magnetic.js`, `maxwell.js`, `problems-em.js`, `exams-em.js`, checked in `tests/electromagnetism.test.js`; `graphs.js`, `problems.js`, `exams.js`), page `Physics.jsx`. New physics courses join this track with their own levels. g = 9.8 m/s². Units the answer box doesn't know (N, kg, m) go in the question |
@@ -36,7 +37,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 | Chip track | `src/data/chips/` (`map.js`, `digital.js`, `verilog.js`, `sv.js`, `uvm.js`, `project.js` in the line notation of `../notation.js`; `diagrams.js`, `problems.js`), pages `Chips.jsx`, `Logic.jsx`, blocks in `components/Hdl.jsx` |
 | Example hardware code | `hdl/`: shown in the lessons as is. `hdl/out/<name>.txt` is what `make <name>` prints; run it again after changing the code. `tests/chips.test.js` reruns the Icarus ones; the Verilator, UVM, formal and cocotb ones are run by hand |
 | Boolean logic (tables, shortest form) | `src/lib/logic.js` |
-| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, signals `waktu`, `fourier`, `terapan`, `laplacez`, `dsp`, `fft`, `spektrum`, mathematics `ka-turunan`, `ka-terapan`, `ka-integral`, `ka-takhingga`, `mv-vektor`, `mv-turunan`, `mv-luas`, `mv-medan`, `la-ruang`, `la-ortogonal`, `la-nilai-eigen`, `la-lanjut`, `py-alat`, physics `fi-gerak`, `fi-kekal`, `fi-putar`, `em-muatan`, `em-bahan`, `em-magnet`, `em-maxwell`, quantum `ku-gelombang`, `ku-formal`, `ku-terikat`, `ku-hamburan`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
+| Levels | `src/lib/levels.js`: Japanese by JLPT (`pemula`, `n5`, `n4`, `n3`), circuits `basic`, `deep`, `advanced`, electronics `el-digital`, signals `waktu`, `fourier`, `terapan`, `laplacez`, `dsp`, `fft`, `spektrum`, mathematics `ka-turunan`, `ka-terapan`, `ka-integral`, `ka-takhingga`, `mv-vektor`, `mv-turunan`, `mv-luas`, `mv-medan`, `la-ruang`, `la-ortogonal`, `la-nilai-eigen`, `la-lanjut`, `py-alat`, physics `fi-gerak`, `fi-kekal`, `fi-putar`, `em-muatan`, `em-bahan`, `em-magnet`, `em-maxwell`, quantum `ku-gelombang`, `ku-formal`, `ku-terikat`, `ku-hamburan`, chips by stage (`map` to `project`). Track colours are in `toneOf`. Sections that group lessons, never a filter |
 | Track pages, laid out like documentation | `src/components/TrackLayout.jsx` (left sidebar, drawer on phones), `TrackOverview.jsx` (track front page), `Toc.jsx` ("on this page", right) |
 | Lesson building blocks | `src/data/blocks.js`, rendered by `src/components/Lesson.jsx` |
 | Circuit drawings | `src/components/Schematic.jsx` (element kinds are listed at the top) |
@@ -58,9 +59,9 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
 - Every lesson and practice generator has a `level`. Every lesson of every level stays visible in the sidebar;
   never hide lessons behind a level choice or assume the reader's level.
 - Every lesson needs at least two `h()` sections: they fill the "on this page" list.
-- Every signals, mathematics, physics and quantum lesson (and later theory lessons) has at least 2 `{!` proofs with assumptions and limits stated, 2 `{=` worked
+- Every electronics, signals, mathematics, physics and quantum lesson (and later theory lessons) has at least 2 `{!` proofs with assumptions and limits stated, 2 `{=` worked
   examples, 3 challenges, 6 quiz questions, a practice generator and an exam problem. Every number is checked a second way in
-  `tests/signals.test.js`, `tests/math.test.js` (with `calculus`, `multivariable` and `python`), `tests/physics.test.js` (with `electromagnetism`) or `tests/quantum.test.js` (shared checks: `tests/track.js`). Olympiad problems are rewritten in our own words and link to their source.
+  `tests/electronics.test.js`, `tests/signals.test.js`, `tests/math.test.js` (with `calculus`, `multivariable` and `python`), `tests/physics.test.js` (with `electromagnetism`) or `tests/quantum.test.js` (shared checks: `tests/track.js`). Olympiad problems are rewritten in our own words and link to their source.
 - Every Japanese lesson has at least 10 quiz questions, each with exactly one defensible answer.
 - `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
   needs a `check` against the closed-form value.
@@ -81,7 +82,7 @@ editorial serif headlines, mono labels.
 - `font-serif` Newsreader for headlines, `font-sans` Geist for everything functional, `font-mono` Geist
   Mono for meta labels and numbers, `font-jp` Klee One for Japanese (its strokes look handwritten).
   Never Inter, Roboto or Fraunces.
-- Nihongo is crimson, circuits are navy, signals are emerald, chips are gold, mathematics is ink, physics is emerald-ink, quantum is crimson-ink. Shadows only `shadow-hv-*`.
+- Nihongo is crimson, circuits are navy, electronics is navy-ink, signals are emerald, chips are gold, mathematics is ink, physics is emerald-ink, quantum is crimson-ink. Shadows only `shadow-hv-*`.
 - Reuse `Button`, and `Card`, `Badge`, `Chip`, `Segmented`, `Toggle`, `PageHeader` from `components/ui.jsx`.
 - Body text at least 13px, tap targets at least 44px on phones, visible focus rings.
 

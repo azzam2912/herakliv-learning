@@ -7,7 +7,7 @@
 //   $ file in hdl/ or dsp/    > name of a make target or Python script; shows out/<name>.txt
 //   _ code line, indentation kept
 //   ~ signal wave labels...   waveform row (see Hdl.jsx), then a caption line: % text
-//   @ diagram-name caption    & graph-name caption (data/signals/graphs.js)
+//   @ diagram-name caption    (@ skema/name caption: a circuit drawing from circuits/drawings.js)    & graph-name caption (data/signals/graphs.js)
 //   { challenge   {! proof    {= worked example (starts open)    the lines up to } are its solution
 //   ? question    + right answer    - wrong answer    ^ why
 import { challenge, example, h, list, note, p, proof, quiz } from './blocks.js';
@@ -38,7 +38,7 @@ export function lesson(id, level, title, summary, source) {
     else if (mark === '_') { const s = join('snip', () => ({ type: 'snip', text: null })); s.text = s.text === null ? rest : `${s.text}\n${rest}`; }
     else if (mark === '~') { const [name, wave, ...labels] = rest.trim().split(/\s+/); join('wave', () => ({ type: 'wave', rows: [] })).rows.push({ name, wave, labels }); }
     else if (mark === '%') { if (open?.type !== 'wave') fail(); open.caption = text(rest); open = null; }
-    else if (mark === '@') { const [, name, caption] = /^(\S+)\s*(.*)$/.exec(rest); out.push({ type: 'diagram', name, caption: caption ? text(caption) : null }); }
+    else if (mark === '@') { const [, name, caption] = /^(\S+)\s*(.*)$/.exec(rest); const circuit = name.startsWith('skema/'); out.push({ type: circuit ? 'drawing' : 'diagram', name: circuit ? name.slice(6) : name, caption: caption ? text(caption) : null }); }
     else if (mark === '&') { const [, name, caption] = /^(\S+)\s*(.*)$/.exec(rest); out.push({ type: 'graph', name, caption: text(caption) }); }
     else if (mark[0] === '{') { fold = { '{': challenge, '{!': proof, '{=': example }[mark](...pair(rest)); blocks.push(fold); out = fold.blocks; }
     else if (mark === '}') { fold = null; out = blocks; }

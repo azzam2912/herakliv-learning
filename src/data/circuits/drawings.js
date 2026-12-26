@@ -3,11 +3,13 @@
 // ({ node: value } and { element: current }), so worked examples can't drift from the drawing.
 
 import { DEEP_DRAWINGS } from './drawings-deep.js';
+import { ELECTRONIC_DRAWINGS } from '../electronics/drawings.js';
 
 const w = (...pts) => pts.slice(1).map((b, i) => ({ k: 'W', a: pts[i], b }));
 
 export const DRAWINGS = {
   ...DEEP_DRAWINGS,
+  ...ELECTRONIC_DRAWINGS,
   ohm: {
     alt: { id: 'Sumber 12 V dihubungkan ke resistor 4 Ω', en: 'A 12 V source connected to a 4 Ω resistor' },
     els: [

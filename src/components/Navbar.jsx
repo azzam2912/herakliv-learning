@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useT } from '../lib/i18n.jsx';
 import { Logo } from './ui.jsx';
-import { AtomIcon, CardsIcon, ChipIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, KanaIcon, MatrixIcon, MenuIcon, PendulumIcon, WaveIcon } from './icons.jsx';
+import { AtomIcon, CardsIcon, ChipIcon, CircuitIcon, CrossIcon, GlobeIcon, HomeIcon, InverterIcon, KanaIcon, MatrixIcon, MenuIcon, PendulumIcon, WaveIcon } from './icons.jsx';
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.home', Icon: HomeIcon, active: (p) => p === '/' },
   { to: '/nihongo', key: 'nav.nihongo', Icon: KanaIcon, active: (p) => p.startsWith('/nihongo') },
   { to: '/circuits', key: 'nav.circuits', Icon: CircuitIcon, active: (p) => p.startsWith('/circuits') },
+  { to: '/electronics', key: 'nav.electronics', Icon: InverterIcon, active: (p) => p.startsWith('/electronics') },
   { to: '/signals', key: 'nav.signals', Icon: WaveIcon, active: (p) => p.startsWith('/signals') },
   { to: '/math', key: 'nav.math', Icon: MatrixIcon, active: (p) => p.startsWith('/math') },
   { to: '/physics', key: 'nav.physics', Icon: PendulumIcon, active: (p) => p.startsWith('/physics') },
@@ -47,7 +48,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline-soft bg-[rgba(250,247,242,0.92)] backdrop-blur-md">
-      <div className={`${/^\/(nihongo|circuits|chips|signals|math|physics|quantum)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
+      <div className={`${/^\/(nihongo|circuits|electronics|chips|signals|math|physics|quantum)/.test(pathname) ? 'max-w-[1440px]' : 'max-w-[1100px]'} mx-auto px-5 sm:px-10 py-3 flex items-center justify-between gap-4`}>
         <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity">
           <Logo size={30} />
           <span className="flex flex-col leading-none">

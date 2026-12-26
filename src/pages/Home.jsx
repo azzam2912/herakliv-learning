@@ -5,6 +5,7 @@ import { toneOf } from '../lib/levels.js';
 import { DECKS } from '../lib/decks.js';
 import { NIHONGO_LESSONS } from '../data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from '../data/circuits/lessons.js';
+import { ELECTRONIC_LESSONS } from '../data/electronics/lessons.js';
 import { CHIP_LESSONS } from '../data/chips/lessons.js';
 import { SIGNAL_LESSONS } from '../data/signals/lessons.js';
 import { MATH_LESSONS } from '../data/math/lessons.js';
@@ -15,7 +16,7 @@ import { Button } from '../components/Button.jsx';
 import { Accent, Card } from '../components/ui.jsx';
 import Schematic from '../components/Schematic.jsx';
 import { WaveArt } from '../components/Hdl.jsx';
-import { EllipseArt, OrbitArt, TunnelArt, HarmonicArt } from '../components/Graph.jsx';
+import { ButterflyArt, EllipseArt, OrbitArt, TunnelArt, HarmonicArt } from '../components/Graph.jsx';
 
 function Track({ track, lessons, title, text, art }) {
   const { t, tx } = useT();
@@ -62,6 +63,7 @@ export default function Home() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Button to="/nihongo" size="lg">{t('home.startNihongo')}</Button>
             <Button to="/circuits" size="lg" variant="soft">{t('home.startCircuits')}</Button>
+            <Button to="/electronics" size="lg" variant="soft">{t('home.startElectronics')}</Button>
             <Button to="/signals" size="lg" variant="soft">{t('home.startSignals')}</Button>
             <Button to="/math" size="lg" variant="soft">{t('home.startMath')}</Button>
             <Button to="/physics" size="lg" variant="soft">{t('home.startPhysics')}</Button>
@@ -77,6 +79,7 @@ export default function Home() {
             art={<span lang="ja" aria-hidden="true" className="font-jp text-[64px] sm:text-[76px] text-crimson whitespace-nowrap">あ ア 亜</span>} />
           <Track track="/circuits" lessons={CIRCUIT_LESSONS} title={t('home.circuitsTitle')} text={t('home.circuitsText')}
             art={<Schematic els={DRAWINGS.divider.els} alt={tx(DRAWINGS.divider.alt)} className="max-h-[148px]" />} />
+          <Track track="/electronics" lessons={ELECTRONIC_LESSONS} title={t('home.electronicsTitle')} text={t('home.electronicsText')} art={<ButterflyArt />} />
           <Track track="/signals" lessons={SIGNAL_LESSONS} title={t('home.signalsTitle')} text={t('home.signalsText')} art={<HarmonicArt />} />
           <Track track="/math" lessons={MATH_LESSONS} title={t('home.mathTitle')} text={t('home.mathText')} art={<EllipseArt />} />
           <Track track="/physics" lessons={PHYSICS_LESSONS} title={t('home.physicsTitle')} text={t('home.physicsText')} art={<OrbitArt />} />

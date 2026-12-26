@@ -13,12 +13,15 @@ import { SIGNAL_LESSONS } from './data/signals/lessons.js';
 import { SIGNAL_PROBLEMS } from './data/signals/problems.js';
 import { SIGNAL_EXAM_TOPICS } from './data/signals/exams.js';
 import { MATH_LESSONS } from './data/math/lessons.js';
+import { ELECTRONIC_LESSONS } from './data/electronics/lessons.js';
 import { PHYSICS_LESSONS } from './data/physics/lessons.js';
 import { QUANTUM_LESSONS } from './data/quantum/lessons.js';
 import { MATH_PROBLEMS } from './data/math/problems.js';
+import { ELECTRONIC_PROBLEMS } from './data/electronics/problems.js';
 import { PHYSICS_PROBLEMS } from './data/physics/problems.js';
 import { QUANTUM_PROBLEMS } from './data/quantum/problems.js';
 import { MATH_EXAM_TOPICS } from './data/math/exams.js';
+import { ELECTRONIC_EXAM_TOPICS } from './data/electronics/exams.js';
 import { PHYSICS_EXAM_TOPICS } from './data/physics/exams.js';
 import { QUANTUM_EXAM_TOPICS } from './data/quantum/exams.js';
 import { EXAMS, EXAM_TOPICS } from './data/circuits/exams.js';
@@ -35,6 +38,7 @@ import Circuits from './pages/Circuits.jsx';
 import Chips from './pages/Chips.jsx';
 import Signals from './pages/Signals.jsx';
 import MathTrack from './pages/Math.jsx';
+import ElectronicsTrack from './pages/Electronics.jsx';
 import PhysicsTrack from './pages/Physics.jsx';
 import QuantumTrack from './pages/Quantum.jsx';
 import Logic from './pages/Logic.jsx';
@@ -46,6 +50,7 @@ import NotFound from './pages/NotFound.jsx';
 
 const SIGNAL_EXAMS = SIGNAL_EXAM_TOPICS.flatMap((g) => g.items);
 const MATH_EXAMS = MATH_EXAM_TOPICS.flatMap((g) => g.items);
+const ELECTRONIC_EXAMS = ELECTRONIC_EXAM_TOPICS.flatMap((g) => g.items);
 const PHYSICS_EXAMS = PHYSICS_EXAM_TOPICS.flatMap((g) => g.items);
 const QUANTUM_EXAMS = QUANTUM_EXAM_TOPICS.flatMap((g) => g.items);
 
@@ -104,6 +109,13 @@ export default function App() {
             <Route path="/math/exam" element={<Exams track="/math" topics={MATH_EXAM_TOPICS} />} />
             <Route path="/math/exam/:id" element={<ExamPage track="/math" topics={MATH_EXAM_TOPICS} />} />
             <Route path="/math/practice" element={<Practice key="math" track="/math" problems={MATH_PROBLEMS} />} />
+          </Route>
+          <Route element={<TrackLayout track="/electronics" lessons={ELECTRONIC_LESSONS} />}>
+            <Route path="/electronics" element={<ElectronicsTrack />} />
+            <Route path="/electronics/lessons/:id" element={<LessonPage track="/electronics" lessons={ELECTRONIC_LESSONS} exams={ELECTRONIC_EXAMS} />} />
+            <Route path="/electronics/exam" element={<Exams track="/electronics" topics={ELECTRONIC_EXAM_TOPICS} />} />
+            <Route path="/electronics/exam/:id" element={<ExamPage track="/electronics" topics={ELECTRONIC_EXAM_TOPICS} />} />
+            <Route path="/electronics/practice" element={<Practice key="electronics" track="/electronics" problems={ELECTRONIC_PROBLEMS} />} />
           </Route>
           <Route element={<TrackLayout track="/physics" lessons={PHYSICS_LESSONS} />}>
             <Route path="/physics" element={<PhysicsTrack />} />

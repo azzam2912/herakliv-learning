@@ -1,4 +1,4 @@
-// Checks shared by the theory tracks (signals, mathematics, physics, quantum): lessons are complete and bilingual, plots
+// Checks shared by the theory tracks (electronics, signals, mathematics, physics, quantum): lessons are complete and bilingual, plots
 // draw, programs print what the lessons show, and answers agree with a second calculation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { flatten } from '../src/data/blocks.js';
+import { DRAWINGS } from '../src/data/circuits/drawings.js';
 import { EXAM_TOPICS } from '../src/data/circuits/exams.js';
+import { ELECTRONIC_EXAM_TOPICS } from '../src/data/electronics/exams.js';
 import { MATH_EXAM_TOPICS } from '../src/data/math/exams.js';
 import { PHYSICS_EXAM_TOPICS } from '../src/data/physics/exams.js';
 import { QUANTUM_EXAM_TOPICS } from '../src/data/quantum/exams.js';
@@ -51,6 +53,7 @@ export function checkLessons({ lessons, problems, exams, levels, graphs, diagram
       if (b.type === 'math') { b.lines.forEach((x) => { try { tex(x); } catch (e) { assert.fail(`${l.id}: ${x}: ${e.message}`); } }); continue; }
       if (b.type === 'table') b.rows.forEach((r) => assert.equal(r.length, b.head.length, `${l.id}: ragged table: ${JSON.stringify(r)}`));
       if (b.type === 'graph') assert.ok(graphs[b.name], `${l.id}: ${b.name}`);
+      if (b.type === 'drawing') assert.ok(DRAWINGS[b.name], `${l.id}: ${b.name}`);
       if (b.type === 'diagram') assert.ok(diagrams[b.name], `${l.id}: ${b.name}`);
       const { blocks, ...own } = b;
       for (const s of strings(own)) checkText(s, l.id);
@@ -108,7 +111,7 @@ export function checkProblems({ lessons, problems, again, loose = {} }) {
 export function checkExams({ lessons, topics, second }) {
   const exams = topics.flatMap((g) => g.items);
   test('exam problems are well formed', () => {
-    const ids = [EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, PHYSICS_EXAM_TOPICS, QUANTUM_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
+    const ids = [EXAM_TOPICS, ELECTRONIC_EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, PHYSICS_EXAM_TOPICS, QUANTUM_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const g of topics) assert.ok(en.exam.topics[g.id], g.id);
     for (const x of exams) {

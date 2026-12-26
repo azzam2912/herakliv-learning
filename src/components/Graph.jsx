@@ -1,15 +1,16 @@
-// A plot from graphs.js of the signals, mathematics, physics or quantum data, worked out live. One slider may change a parameter.
+// A plot from graphs.js of the signals, electronics, mathematics, physics or quantum data, worked out live. One slider may change a parameter.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
 import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
+import { GRAPHS as ELECTRONIC_GRAPHS, BUTTERFLY } from '../data/electronics/graphs.js';
 import { GRAPHS as PHYSICS_GRAPHS, ORBITS } from '../data/physics/graphs.js';
 import { GRAPHS as QUANTUM_GRAPHS, TUNNEL } from '../data/quantum/graphs.js';
 import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
 
-const GRAPHS = { ...SIGNAL_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS };
+const GRAPHS = { ...SIGNAL_GRAPHS, ...ELECTRONIC_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();
@@ -44,6 +45,21 @@ export function HarmonicArt() {
       <path d="M0 60V24H60V96H120V24H180V96H240V60" stroke="var(--hv-ink-mute)" strokeWidth="1.2" strokeDasharray="4 4" />
       <path d={at((x) => (4 / Math.PI) * Math.sin(x))} stroke="var(--hv-gold)" strokeWidth="1.4" />
       <path d={at(sum)} stroke="var(--hv-emerald)" strokeWidth="2.4" />
+    </svg>
+  );
+}
+
+/** Home page picture: two inverters in a ring. Their curves meet at two stable points and one unstable point. */
+export function ButterflyArt() {
+  const line = (points) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${(66 + 108 * x).toFixed(1)} ${(114 - 108 * y).toFixed(1)}`).join('');
+  return (
+    <svg viewBox="0 0 240 120" className="w-full max-w-[300px] h-auto" aria-hidden="true" fill="none">
+      <path d="M66 6V114H174" stroke="var(--hv-hairline)" />
+      <path d={line(BUTTERFLY)} stroke="var(--hv-navy-ink)" strokeWidth="2.4" />
+      <path d={line(BUTTERFLY.map(([x, y]) => [y, x]))} stroke="var(--hv-gold)" strokeWidth="2.4" />
+      <circle cx="66" cy="6" r="4" fill="var(--hv-navy-ink)" />
+      <circle cx="174" cy="114" r="4" fill="var(--hv-navy-ink)" />
+      <circle cx="120" cy="60" r="4" fill="var(--hv-surface)" stroke="var(--hv-navy-ink)" strokeWidth="1.6" />
     </svg>
   );
 }
