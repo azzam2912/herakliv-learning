@@ -115,7 +115,7 @@ const SECOND = {
   'la-x-kosinus': [() => leibniz(cosines(2)), () => rank(cosines(8)), () => rank(cosines(8, (x) => cos(x) ** 2)), () => rank(make(20, 20, (i, j) => 2 * cos(0.3 * (i + j)) + cos(1.1 * (i + j)) + 5))],
 };
 // The calculus answers are checked in calculus.test.js.
-checkExams({ lessons: MATH_LESSONS, topics: MATH_EXAM_TOPICS.filter((g) => !g.id.startsWith('ka-')), second: SECOND });
+checkExams({ lessons: MATH_LESSONS, topics: MATH_EXAM_TOPICS.filter((g) => !/^(ka|mv)-/.test(g.id)), second: SECOND });
 
 const AGAIN = {
   'sistem-tiga': ({ A, b }) => solve(A, b)[0],
@@ -134,7 +134,7 @@ const AGAIN = {
   'pangkat-jordan': ({ A, n }) => power(A, n)[0][0],
   'laju-jacobi': ({ a, b, c, d, digits }) => { const M = [[0, -b / a], [-c / d, 0]]; return steps(sqrt(mul(M, M)[0][0]), 10 ** -digits); },
 };
-test('practice answers agree with a second calculation', () => checkProblems({ ...TRACK, problems: MATH_PROBLEMS.filter((g) => !g.level.startsWith('ka-')), again: AGAIN }));
+test('practice answers agree with a second calculation', () => checkProblems({ ...TRACK, problems: MATH_PROBLEMS.filter((g) => !/^(ka|mv)-/.test(g.level)), again: AGAIN }));
 
 test('numbers in the worked examples', () => {
   const close = (a, b, tol = 0.006) => assert.ok(abs(a - b) <= abs(b) * tol, `${a} is not ${b}`);

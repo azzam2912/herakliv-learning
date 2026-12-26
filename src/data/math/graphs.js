@@ -59,6 +59,35 @@ export const GRAPHS = {
       ];
     },
   },
+  'mv-trokoid': {
+    param: { label: T('Jarak dari poros a', 'Distance from the axle a'), min: 0, max: 1.6, step: 0.05, value: 1 },
+    make: (a) => {
+      const t = span(0, 4 * PI, 400);
+      return [{ title: T('Jejak titik itu (y terhadap x)', 'The path of the point (y against x)'), x: t.map((u) => u - a * sin(u)), xName: 'x', range: [-0.7, 2.7], equal: 2 * PI, series: [{ name: T('jejaknya', 'its path'), y: t.map((u) => 1 - a * cos(u)) }] }];
+    },
+  },
+  'mv-hessian': {
+    param: { label: 'a', min: 0, max: 4, step: 0.1, value: 1 },
+    make: (a) => { const x = span(0, 360, 180); return [{ title: T('Nilai di lingkaran satuan', 'Value on the unit circle'), x, xName: 'θ (°)', range: [-1.1, 3.1], series: [{ name: T('x² + axy + y²'), y: x.map((d) => 1 + (a / 2) * sin((d * PI) / 90)) }] }]; },
+  },
+  'mv-lagrange': {
+    param: { label: T('Tinggi kontur c', 'Contour level c'), min: 1, max: 12, step: 0.25, value: 4 },
+    make: (c) => {
+      const x = span(0, 10, 400);
+      return [{ title: c < 8 ? T('Dua titik potong: masih bisa naik', 'Two crossings: it can still go up') : c > 8 ? T('Nggak bersentuhan: c terlalu tinggi', 'No contact: c is too high') : T('Bersinggungan di (4, 2)', 'Touching at (4, 2)'), x, xName: 'x', range: [0, 6], series: [
+        { name: T('x + 2y = 8'), y: x.map((u) => (u <= 8 ? (8 - u) / 2 : null)) }, { name: T(`xy = ${c}`), y: x.map((u) => (c / u <= 6 ? c / u : null)) },
+      ] }];
+    },
+  },
+  'mv-pusaran': {
+    param: { label: T('Pangkat p', 'Power p'), min: -2, max: 2, step: 0.25, value: -1 },
+    make: (p) => {
+      const r = span(0.3, 2, 170);
+      return [{ title: T('Di jarak r dari pusat', 'At distance r from the centre'), x: r, xName: 'r', range: [-4, 8], series: [
+        { name: T('laju air', 'speed of the water'), y: r.map((u) => clip(u ** p, 8)) }, { name: T('curl'), y: r.map((u) => { const v = (p + 1) * u ** (p - 1); return v < -4 || v > 8 ? null : v; }) },
+      ] }];
+    },
+  },
   'la-garis': {
     param: { label: T('Kemiringan D', 'Slope D'), min: 0, max: 2.4, step: 0.1, value: 0.6 },
     make: (k) => {

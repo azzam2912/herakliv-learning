@@ -12,7 +12,7 @@ grouped as Beginner, N5, N4 and N3. Audio uses the browser's Japanese voice.
 and challenges you can unfold. Random practice problems with worked steps, and a lab that solves any
 netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
-**Mathematics:** two university courses of 15 lessons each: single-variable Calculus, from the definition of a limit to Taylor series, and Linear Algebra, from elimination to the SVD and numerical linear algebra. Both have proofs, worked examples, practice problems with fresh numbers and exam problems (39 in all), nine of them based on the Putnam and IMC competitions.
+**Mathematics:** three university courses, 43 lessons: single-variable Calculus, from the definition of a limit to Taylor series; Multivariable Calculus, from the dot product to Stokes' theorem and Maxwell's equations; and Linear Algebra, from elimination to the SVD and numerical linear algebra. All have proofs, worked examples, practice problems with fresh numbers and exam problems (56 in all), 13 of them based on the Putnam and IMC competitions.
 
 **Physics:** 12 lessons at the level of a calculus-based mechanics course, from Newton's laws to gyroscopes and resonance, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 17 exam problems, five of them from physics olympiads.
 

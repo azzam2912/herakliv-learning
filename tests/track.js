@@ -72,6 +72,7 @@ export function checkGraphs({ lessons, graphs, diagrams = {} }) {
   for (const [k, g] of Object.entries(graphs)) {
     for (let v = g.param.min; v <= g.param.max + 1e-9; v += g.param.step) {
       for (const p of g.make(Number(v.toFixed(6)))) for (const s of p.series) {
+        assert.equal(typeof (p.xName ?? ''), 'string', k);
         assert.equal(s.y.length, p.x.length, k);
         assert.ok(s.y.every((y) => y === null || Number.isFinite(y)) && s.y.some((y) => y !== null), `${k} at ${v}`);
       }
