@@ -1,5 +1,7 @@
 // Practice problems with random numbers for the physics track, one per lesson; format in ../signals/problems.js.
 // tests/physics.test.js works out every answer another way. g = 9.8 m/s².
+import { EM_PROBLEMS } from './problems-em.js';
+
 const { PI, cos, exp, hypot, log, sin, sqrt, tan } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -151,4 +153,5 @@ export const PHYSICS_PROBLEMS = [
       };
     },
   },
+  ...EM_PROBLEMS,
 ];

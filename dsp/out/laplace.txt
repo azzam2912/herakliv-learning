@@ -1,0 +1,5 @@
+  4 steps per side: C = 6.447 eps0 per metre, 45 rounds
+  8 steps per side: C = 6.305 eps0 per metre, 83 rounds
+ 16 steps per side: C = 6.251 eps0 per metre, 166 rounds
+ 32 steps per side: C = 6.229 eps0 per metre, 327 rounds
+round cable, b/a = 3: 5.719

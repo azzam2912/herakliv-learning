@@ -4,7 +4,7 @@ export const JLPT = ['pemula', 'n5', 'n4', 'n3']; // Japanese
 export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project']; // chips, in learning order
 export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum']; // signals, in learning order
 export const MATH = ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga', 'mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan', 'la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut']; // mathematics, in learning order
-export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar']; // physics, in learning order
+export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar', 'em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell']; // physics, in learning order
 export const QUANTUM = ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan']; // quantum physics, in learning order
 /** `track` is "/nihongo", "/circuits", "/chips", "/signals", "/math", "/physics" or "/quantum". */
 export const levelsOf = (track) => ({ '/nihongo': JLPT, '/chips': STAGES, '/signals': SIGNALS, '/math': MATH, '/physics': PHYSICS, '/quantum': QUANTUM }[track] || LEVELS);

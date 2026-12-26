@@ -1,6 +1,7 @@
-// Exam and olympiad problems of the physics lessons; format in ../circuits/exam.js.
+// Exam and olympiad problems of the physics lessons (electricity and magnetism in exams-em.js); format in ../circuits/exam.js.
 // tests/physics.test.js works out every answer a second way. g = 9.8 m/s² everywhere.
 import { exam, part, r } from '../circuits/exam.js';
+import { EM_EXAM_TOPICS } from './exams-em.js';
 
 const { PI, acos, asin, atan, atanh, cos, cosh, exp, hypot, log, sin, sqrt, tan, tanh } = Math;
 const src = (name, url) => ({ source: { name, url } });
@@ -190,4 +191,5 @@ const OLYMPIAD = [
 
 export const PHYSICS_EXAM_TOPICS = [
   { id: 'fi-gerak', items: MOTION }, { id: 'fi-kekal', items: CONSERVED }, { id: 'fi-putar', items: TURNING }, { id: 'fi-olimpiade', items: OLYMPIAD },
+  ...EM_EXAM_TOPICS,
 ];

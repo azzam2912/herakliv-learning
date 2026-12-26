@@ -14,7 +14,7 @@ netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Mathematics:** three university courses, 43 lessons: single-variable Calculus, from the definition of a limit to Taylor series; Multivariable Calculus, from the dot product to Stokes' theorem and Maxwell's equations; and Linear Algebra, from elimination to the SVD and numerical linear algebra. All have proofs, worked examples, practice problems with fresh numbers and exam problems (56 in all), 13 of them based on the Putnam and IMC competitions.
 
-**Physics:** 12 lessons at the level of a calculus-based mechanics course, from Newton's laws to gyroscopes and resonance, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 17 exam problems, five of them from physics olympiads.
+**Physics:** 26 lessons at the level of two calculus-based university courses, mechanics and electricity and magnetism, from Newton's laws to electromagnetic waves, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 36 exam problems, ten of them from physics olympiads.
 
 **Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
 

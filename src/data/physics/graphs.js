@@ -68,6 +68,44 @@ export const GRAPHS = {
       ];
     },
   },
+  'em-cincin': {
+    param: { label: T('Jari-jari R (cm)', 'Radius R (cm)'), min: 1, max: 10, step: 0.5, value: 4 },
+    make: (R) => {
+      const x = span(0, 20, 200); const kQ = 8.988; const m = R / 100;
+      return [{ title: T('Medan di sumbunya (V/m)', 'Field on the axis (V/m)'), x, xName: 'z (cm)', range: [0, 12000], series: [
+        { name: T('cincin', 'ring'), y: x.map((c) => { const z = c / 100; const v = (kQ * z) / (z * z + m * m) ** 1.5; return v > 12000 ? null : v; }) },
+        { name: T('cakram', 'disc'), y: x.map((c) => { const z = c / 100; const v = ((2 * kQ) / (m * m)) * (1 - z / hypot(z, m)); return v > 12000 ? null : v; }) },
+        { name: T('muatan titik', 'point charge'), y: x.map((c) => { const v = kQ / (c / 100) ** 2; return v > 12000 ? null : v; }) },
+      ] }];
+    },
+  },
+  'em-bayangan': {
+    param: { label: T('Tinggi muatan h (cm)', 'Height of the charge h (cm)'), min: 1, max: 6, step: 0.25, value: 2 },
+    make: (h) => { const x = span(-10, 10, 200); return [{ title: T('Rapat muatan induksi (nC/m²)', 'Induced charge density (nC/m²)'), x, xName: 's (cm)', range: [-1700, 0], series: [{ name: T('σ di bidang', 'σ on the plane'), y: x.map((s) => (-h * 1e4) / (2 * PI * (s * s + h * h) ** 1.5)) }] }]; },
+  },
+  'em-helmholtz': {
+    param: { label: T('Jarak kedua loop s', 'Spacing of the loops s'), min: 0.4, max: 2.4, step: 0.1, value: 1 },
+    make: (s) => {
+      const x = span(-2, 2, 200); const one = (z) => (1 + z * z) ** -1.5 / 2;
+      return [{ title: T('Medan di sumbu, dalam μ₀I/R', 'Field on the axis, in μ₀I/R'), x, xName: 'z/R', range: [0, 1.05], series: [{ name: T('keduanya', 'both'), y: x.map((z) => one(z - s / 2) + one(z + s / 2)) }, { name: T('loop kiri', 'left loop'), y: x.map((z) => one(z + s / 2)) }, { name: T('loop kanan', 'right loop'), y: x.map((z) => one(z - s / 2)) }] }];
+    },
+  },
+  'em-motor': {
+    param: { label: T('Medan B (T)', 'Field B (T)'), min: 0.3, max: 2, step: 0.1, value: 0.6 },
+    make: (B) => {
+      const x = span(0, 5, 200); const end = 6 / (B * 0.5); const tau = 0.05 / (B * 0.5) ** 2;
+      return [{ title: T(`Laju (m/s), menuju ${end.toFixed(1)}`, `Speed (m/s), towards ${end.toFixed(1)}`), x, xName: 't (s)', range: [0, 42], series: [{ name: T('laju', 'speed'), y: x.map((t) => end * (1 - exp(-t / tau))) }] },
+        { title: T('Arus (A)', 'Current (A)'), x, xName: 't (s)', range: [0, 12.5], series: [{ name: T('arus', 'current'), y: x.map((t) => 12 * exp(-t / tau)) }] }];
+    },
+  },
+  'em-celah': {
+    param: { label: T('Banyaknya celah N', 'Number of slits N'), min: 1, max: 12, step: 1, value: 2 },
+    make: (N) => {
+      const x = span(-4.5, 4.5, 900); const wide = (u) => { const b = (PI * u) / 4; return abs(b) < 1e-9 ? 1 : (sin(b) / b) ** 2; };
+      const many = (u) => { const s = sin(PI * u); return abs(s) < 1e-9 ? 1 : (sin(N * PI * u) / (N * s)) ** 2; };
+      return [{ title: T('Intensitas dibagi puncaknya', 'Intensity over its peak'), x, xName: 'd sin θ / λ', range: [0, 1.05], series: [{ name: T(`${N} celah`, `${N} ${N === 1 ? 'slit' : 'slits'}`), y: x.map((u) => many(u) * wide(u)) }, { name: T('amplop', 'envelope'), y: x.map(wide) }] }];
+    },
+  },
 };
 
 /** Home page picture: an ellipse with the Sun at a focus, and three sectors swept in equal times. */

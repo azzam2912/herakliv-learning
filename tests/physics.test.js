@@ -52,7 +52,7 @@ const hit = (m, v, M, w, e = 1) => solve([[m, M], [-1, 1]], [m * v + M * w, e * 
 const heat = (m, v, M, w, e) => { const [a, b] = hit(m, v, M, w, e); return (m * v * v + M * w * w - m * a * a - M * b * b) / 2; };
 
 test('practice answers agree with a second calculation', () => checkProblems({
-  ...TRACK,
+  ...TRACK, problems: PHYSICS_PROBLEMS.filter((x) => !x.level.startsWith('em-')),
   again: {
     'lempar-tebing': ({ v, a, h }) => follow((t, [x, y, p, q]) => [p, q, 0, -g], [0, h, v * cos(a * D), v * sin(a * D)], (t, [, y]) => y <= 0, 0.01)[1],
     'meja-katrol': ({ m, mu, M }) => solve([[m, -1], [M, 1]], [-mu * m * g, M * g])[1],
@@ -106,7 +106,7 @@ const slinky = (() => { // 3000 coils, each stretched by the weight below it
 })();
 
 checkExams({
-  lessons: PHYSICS_LESSONS, topics: PHYSICS_EXAM_TOPICS,
+  lessons: PHYSICS_LESSONS, topics: PHYSICS_EXAM_TOPICS.filter((x) => !x.id.startsWith('em-')),
   second: {
     'fi-x-lempar': [
       () => onSlope(best((a) => onSlope(a, PI / 6), PI / 6, PI / 2), PI / 6), () => best((a) => onSlope(a, PI / 6), PI / 6, PI / 2) / D,
