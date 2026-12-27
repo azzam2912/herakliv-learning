@@ -9,8 +9,11 @@ import { SPACES } from './linear-1.js';
 import { ORTHOGONAL } from './linear-2.js';
 import { EIGEN } from './linear-3.js';
 import { BEYOND } from './linear-4.js';
+import { FIRST_ORDER } from './ode-1.js';
+import { SECOND_ORDER } from './ode-2.js';
+import { SYSTEMS } from './ode-3.js';
 import { ANALYTIC } from './complex-1.js';
 import { RESIDUES } from './complex-2.js';
 import { PYTHON } from './python.js';
 
-export const MATH_LESSONS = [...DERIVATIVES, ...USES, ...INTEGRALS, ...INFINITE, ...MULTI_SPACE, ...MULTI_CHANGE, ...MULTI_AREA, ...MULTI_FIELDS, ...SPACES, ...ORTHOGONAL, ...EIGEN, ...BEYOND, ...ANALYTIC, ...RESIDUES, ...PYTHON];
+export const MATH_LESSONS = [...DERIVATIVES, ...USES, ...INTEGRALS, ...INFINITE, ...MULTI_SPACE, ...MULTI_CHANGE, ...MULTI_AREA, ...MULTI_FIELDS, ...SPACES, ...ORTHOGONAL, ...EIGEN, ...BEYOND, ...FIRST_ORDER, ...SECOND_ORDER, ...SYSTEMS, ...ANALYTIC, ...RESIDUES, ...PYTHON];

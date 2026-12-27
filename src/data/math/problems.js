@@ -2,6 +2,7 @@
 // tests/math.test.js works out every answer another way.
 import { CALCULUS_PROBLEMS } from './problems-calc.js';
 import { MULTI_PROBLEMS } from './problems-multi.js';
+import { ODE_PROBLEMS } from './problems-pd.js';
 import { COMPLEX_PROBLEMS } from './problems-vk.js';
 import { PYTHON_PROBLEMS } from './problems-py.js';
 
@@ -202,6 +203,7 @@ export const MATH_PROBLEMS = [
       };
     },
   },
+  ...ODE_PROBLEMS,
   ...COMPLEX_PROBLEMS,
   ...PYTHON_PROBLEMS,
 ];

@@ -1,5 +1,6 @@
 // Exam and olympiad problems of the mathematics track (calculus in exams-calc.js and exams-multi.js); format in ../circuits/exam.js.
 // tests/math.test.js works out every answer a second way.
+import { ODE_EXAM_TOPICS } from './exams-pd.js';
 import { COMPLEX_EXAM_TOPICS } from './exams-vk.js';
 import { exam, part, r } from '../circuits/exam.js';
 import { CALCULUS_EXAM_TOPICS } from './exams-calc.js';
@@ -190,6 +191,7 @@ export const MATH_EXAM_TOPICS = [
   ...MULTI_EXAM_TOPICS,
   { id: 'la-ruang', items: SPACES }, { id: 'la-ortogonal', items: ORTHOGONAL }, { id: 'la-nilai-eigen', items: EIGEN },
   { id: 'la-lanjut', items: BEYOND }, { id: 'la-olimpiade', items: OLYMPIAD },
+  ...ODE_EXAM_TOPICS,
   ...COMPLEX_EXAM_TOPICS,
   ...PY_EXAM_TOPICS,
 ];

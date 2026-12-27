@@ -1,4 +1,5 @@
 // Plots of the mathematics lessons; format in ../signals/graphs.js.
+import { ODE_GRAPHS } from './graphs-pd.js';
 import { COMPLEX_GRAPHS } from './graphs-vk.js';
 
 const { PI, abs, cos, floor, log, log10, min, sin, sqrt } = Math;
@@ -9,6 +10,7 @@ const DATA = [1, 2, 2, 4, 6]; // measured at t = 0, 1, 2, 3, 4
 const clip = (y, m) => (abs(y) <= m ? y : null);
 
 export const GRAPHS = {
+  ...ODE_GRAPHS,
   ...COMPLEX_GRAPHS,
   'ka-sekan': {
     param: { label: T('Jarak h', 'Distance h'), min: 0.05, max: 1.5, step: 0.05, value: 1.5 },
