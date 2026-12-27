@@ -1,0 +1,8 @@
+output   longest path   real delay
+s2              8             8
+skip0          10            10
+s5             16            16
+skip1          18            12
+s8             24            18
+skip2          26            14
+longest path to s8: a0 p0 t0 c0 t1 c1 t2 c2 skip0 t3 c3 t4 c4 t5 c5 skip1 t6 c6 t7 c7 s8

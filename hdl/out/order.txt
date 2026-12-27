@@ -1,0 +1,3 @@
+1000 runs with random delays
+wait for both:          1 different result(s)
+take whoever is there:  1000 different result(s)

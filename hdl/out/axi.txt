@@ -1,0 +1,8 @@
+requests under way  bus in use
+         1           16.0%
+         2           32.0%
+         3           48.0%
+         4           64.0%
+         6           95.9%
+         8           99.9%
+writes in 24000 clocks: legal master 24000, master that waits for awready 0

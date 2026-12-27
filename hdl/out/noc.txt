@@ -1,0 +1,10 @@
+ring of 8, buffers of 4: stuck after clock 16, 19, 20, 20, 14
+8 x 8 mesh, first along x, then along y
+   load   delivered   mean delay
+   0.05      0.049          5.4
+   0.20      0.201          6.0
+   0.30      0.301          7.3
+   0.40      0.375        122.3
+   0.45      0.371        287.9
+   0.60      0.366        642.1
+half of the packets first along y, load 0.45: stuck after clock 138, 108, 104

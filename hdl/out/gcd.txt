@@ -1,0 +1,3 @@
+65536 pairs, wrong answers: 0
+subtracting: mean 26.08 clocks, worst 259
+halving:     mean 9.79 clocks, worst 15

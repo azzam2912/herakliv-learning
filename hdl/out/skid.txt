@@ -1,0 +1,4 @@
+8 stages, 10000 clocks        pass-through  registered  skid buffer
+receiver stalls  0%: received    9992        4996         9992
+receiver stalls 25%: received    7535        4286         7475
+receiver stalls 50%: received    5031        3315         4953

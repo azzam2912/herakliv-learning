@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -125,3 +125,25 @@ uvm_bug: sv/fifo.sv uvm/fifo_if.sv uvm/tb_top.sv
 
 clean:
 	rm -rf $(OUT) coverage.dat
+
+# Complex digital systems
+gcd: soc/gcd.sv
+	$(IV)
+skid: soc/skid.sv
+	$(IV)
+gate: soc/gate.sv
+	$(IV)
+order: soc/order.sv
+	$(IV)
+axi: soc/axi.sv
+	$(IV)
+map: soc/map.py
+	@python3 $<
+sta: soc/sta.py
+	@python3 $<
+noc: soc/noc.py
+	@python3 $<
+place: soc/place.py
+	@python3 $<
+corner: soc/corner.py
+	@python3 $<

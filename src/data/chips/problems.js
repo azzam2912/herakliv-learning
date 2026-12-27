@@ -2,6 +2,7 @@
 // the tests can work out the answer another way. tol 0 means the exact whole number.
 import { LAB_PROBLEMS } from './problems-lb.js';
 import { HARD_PROBLEMS } from './problems-dh.js';
+import { SOC_PROBLEMS } from './problems-sk.js';
 
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -175,4 +176,5 @@ export const CHIP_PROBLEMS = [
   },
   ...LAB_PROBLEMS,
   ...HARD_PROBLEMS,
+  ...SOC_PROBLEMS,
 ];

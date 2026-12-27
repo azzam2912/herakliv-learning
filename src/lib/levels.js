@@ -2,7 +2,7 @@
 export const LEVELS = ['basic', 'deep', 'advanced']; // circuits
 export const JLPT = ['pemula', 'n5', 'n4', 'n3']; // Japanese
 export const ELECTRONICS = ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkaian', 'an-dasar', 'an-tahap', 'an-sistem', 'ss-inti', 'ss-opamp', 'ss-khusus', 'na-gelombang', 'na-balistik', 'na-batas', 'fb-panas', 'fb-film', 'fb-pola', 'fb-chip', 'ic-gerbang', 'ic-blok', 'ic-waktu', 'ic-sistem', 'ms-rancang', 'ms-teliti', 'ms-ubah']; // electronics, in learning order
-export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project', 'lb-papan', 'lb-gambar', 'dh-angka', 'dh-mesin']; // chips, in learning order
+export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project', 'lb-papan', 'lb-gambar', 'dh-angka', 'dh-mesin', 'sk-alur', 'sk-susun']; // chips, in learning order
 export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum', 'ko-model', 'ko-loop', 'ko-keadaan', 'ko-nyata', 'kd-sumber', 'kd-gelombang', 'kd-deteksi', 'kd-kode', 'in-tebak', 'in-acak', 'in-saring', 'in-putus']; // signals, in learning order
 export const MATH = ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga', 'mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan', 'la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut', 'py-alat']; // mathematics, in learning order
 export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar', 'em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell', 'eg-medan', 'eg-gelombang', 'eg-saluran', 'eg-antena']; // physics, in learning order

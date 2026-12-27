@@ -1,0 +1,6 @@
+16-bit adder, 139 NAND gates before mapping
+                                 area   delay   cells
+NAND2 and INV only                340    46.8   62 INV, 139 NAND2
+smallest area, tree by tree       247    45.0   1 INV, 45 NAND2, 2 OAI21, 30 XOR2
+smallest delay                    256    33.6   17 INV, 18 NAND2, 8 AOI21, 8 OAI21, 31 XOR2
+levels of tables with 3, 4 and 6 inputs: 16, 11, 7

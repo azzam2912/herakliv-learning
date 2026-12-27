@@ -1,0 +1,5 @@
+random                               mean  595.8   best  580
+swap only if not worse               mean  194.3   best  178
+annealing, T from 5 to 0.2           mean  151.1   best  112
+springs, then sorted into rows       mean  164.0   best  164
+springs, then annealing from T = 0.5 mean  112.0   best  112

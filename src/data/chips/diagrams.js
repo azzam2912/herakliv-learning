@@ -111,4 +111,34 @@ export const DIAGRAMS = {
     boxes: [[10, 84, 70, 42, 'ADC', 'navy'], [180, 10, 60, 42, '×', 'gold'], [180, 158, 60, 42, '×', 'gold'], [150, 84, 120, 42, L('Osilator\nfasa + tabel', 'Oscillator\nphase + table')], [350, 10, 130, 42, L('CIC\njumlah, ↓R, selisih', 'CIC\nsums, ↓R, differences'), 'emerald'], [350, 158, 130, 42, L('CIC\njumlah, ↓R, selisih', 'CIC\nsums, ↓R, differences'), 'emerald']],
     arrows: [{ p: [[80, 98], [115, 98], [115, 31], [178, 31]] }, { p: [[80, 112], [115, 112], [115, 179], [178, 179]] }, { p: [[210, 84], [210, 54]], t: 'cos', at: [235, 73] }, { p: [[210, 126], [210, 156]], t: '−sin', at: [238, 146] }, { p: [[240, 31], [348, 31]] }, { p: [[240, 179], [348, 179]] }, { p: [[480, 31], [600, 31]], t: 'I', at: [615, 35] }, { p: [[480, 179], [600, 179]], t: 'Q', at: [615, 183] }],
   },
+  'sk-skid': {
+    w: 640, h: 200,
+    alt: L('Tahap dengan register keluaran dan register cadangan', 'A stage with an output register and a spare register'),
+    boxes: [[150, 10, 330, 180, L('Tahap', 'Stage'), 'area'], [20, 95, 90, 46, L('Pengirim', 'Sender'), 'navy'], [180, 45, 110, 42, L('Cadangan', 'Spare'), 'gold'], [340, 95, 110, 46, L('Register\nkeluaran', 'Output\nregister'), 'gold'], [530, 95, 90, 46, L('Penerima', 'Receiver'), 'navy']],
+    arrows: [{ p: [[110, 118], [338, 118]], t: 'data', at: [312, 111] }, { p: [[165, 118], [165, 66], [178, 66]] }, { p: [[290, 66], [370, 66], [370, 93]], t: L('kalau penuh', 'if full'), at: [418, 60] }, { p: [[450, 118], [528, 118]] }, { p: [[575, 141], [575, 170], [395, 170], [395, 143]], t: 'ready', at: [515, 163] }, { p: [[235, 87], [235, 170], [65, 170], [65, 143]], t: L('ready = cadangan kosong', 'ready = spare empty'), at: [315, 184] }],
+  },
+  'sk-lompat': {
+    w: 660, h: 170,
+    alt: L('Tiga blok penjumlah, masing-masing dengan mux yang memilih rantai carry atau carry masuk', 'Three adder blocks, each with a mux that picks the carry chain or the incoming carry'),
+    boxes: [0, 1, 2].flatMap((i) => [[50 + 200 * i, 85, 100, 46, L('Rantai\n3 bit', 'Chain\n3 bits'), 'gold'], [175 + 200 * i, 72, 42, 72, 'mux', 'navy']]),
+    arrows: [0, 1, 2].flatMap((i) => [{ p: [[(i ? 17 : 10) + 200 * i, 108], [48 + 200 * i, 108]] }, { p: [[150 + 200 * i, 118], [173 + 200 * i, 118]] }, { p: [[30 + 200 * i, 108], [30 + 200 * i, 40], [160 + 200 * i, 40], [160 + 200 * i, 90], [173 + 200 * i, 90]], t: L('lompat', 'skip'), at: [95 + 200 * i, 32] }]).concat([{ p: [[617, 108], [650, 108]] }]),
+  },
+  'sk-gate': {
+    w: 560, h: 150,
+    alt: L('Enable masuk ke latch, keluarannya di-AND dengan clock', 'The enable enters a latch whose output is ANDed with the clock'),
+    boxes: [[130, 15, 120, 50, L('Latch\ntembus saat clk 0', 'Latch\nopen while clk is 0'), 'gold'], [320, 45, 70, 50, 'AND', 'gold'], [450, 45, 95, 50, L('Register', 'Registers'), 'navy']],
+    arrows: [{ p: [[30, 40], [128, 40]], t: 'en', at: [18, 44] }, { p: [[250, 40], [290, 40], [290, 60], [318, 60]] }, { p: [[30, 115], [280, 115], [280, 82], [318, 82]], t: 'clk', at: [16, 119] }, { p: [[190, 115], [190, 67]] }, { p: [[390, 70], [448, 70]] }],
+  },
+  'sk-cabang': {
+    w: 640, h: 170,
+    alt: L('Aliran bercabang ke pengali enam tahap dan ke FIFO, lalu bertemu lagi', 'A stream forks into a six-stage multiplier and a FIFO, then joins again'),
+    boxes: [[70, 62, 80, 46, 'fork', 'navy'], [220, 10, 230, 46, L('Pengali, 6 tahap', 'Multiplier, 6 stages'), 'gold'], [220, 114, 80, 46, 'FF', 'plain'], [340, 114, 110, 46, L('FIFO\n5 tempat', 'FIFO\n5 places'), 'emerald'], [510, 62, 80, 46, 'join', 'navy']],
+    arrows: [{ p: [[15, 85], [68, 85]] }, { p: [[110, 62], [110, 33], [218, 33]] }, { p: [[110, 108], [110, 137], [218, 137]] }, { p: [[300, 137], [338, 137]] }, { p: [[450, 33], [550, 33], [550, 60]] }, { p: [[450, 137], [550, 137], [550, 110]] }, { p: [[590, 85], [630, 85]] }],
+  },
+  'sk-mesh': {
+    w: 460, h: 250,
+    alt: L('Sembilan perute dalam kisi, dengan rute mendatar lalu tegak', 'Nine routers in a grid, with a route across and then down'),
+    boxes: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [30 + 150 * c, 10 + 90 * r, 90, 46, `(${c}, ${2 - r})`, r === 0 || c === 2 ? 'gold' : 'plain'])),
+    arrows: [0, 1, 2].flatMap((r) => [0, 1].map((c) => ({ p: [[120 + 150 * c, 33 + 90 * r], [178 + 150 * c, 33 + 90 * r]], ...(r === 0 ? {} : { both: true, dash: true }) }))).concat([0, 1, 2].flatMap((c) => [0, 1].map((r) => ({ p: [[75 + 150 * c, 56 + 90 * r], [75 + 150 * c, 98 + 90 * r]], ...(c === 2 ? {} : { both: true, dash: true }) })))),
+  },
 };

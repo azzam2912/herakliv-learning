@@ -1,0 +1,3 @@
+10000 clocks, enabled in 2528 of them
+AND alone:      12551 pulses, 12474 of them too short
+latch and AND:  2528 pulses, 0 of them too short

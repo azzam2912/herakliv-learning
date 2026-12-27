@@ -1,0 +1,7 @@
+nominal path                                1000.0 ps
+one path, mean                              1002.2 ps
+slowest of 200 paths, mean                  1063.6 ps
+90% of the chips are faster than            1131.8 ps
+99% of the chips are faster than            1187.1 ps
+every gate 3 sigma slow at the same time    1335.4 ps
+3 sigma for the chip, 3 sigma for the path  1217.1 ps
