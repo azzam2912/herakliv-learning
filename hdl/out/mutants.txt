@@ -1,0 +1,16 @@
+bug                                silence   impulse  one tone    random  extremes  constant     rules
+(none)                                   -         -         -         -         -         -         -
+halfway always rounds up                 -       604       155       373       404         -         -
+bits cut off, not rounded                -       782       976       969       965       484         -
+-sin instead of sin                      -       992        42      1022      1022         -         -
+cosine of 90 degrees not zero            -       768      1024      1024      1024      1024         -
+window angle one too far                 -       144        37       882       960         2         -
+imaginary part of window kept            -      1024       231      1024      1024         2         -
+stage 9 uses stage 8 angles              -         -        81      1022      1022         4         -
+one stage too few                        -      1024        62      1024      1024         2    broken
+p and q swapped when writing          1024      1024      1024      1024      1024      1024         -
+ring starts one sample late              -      1010        55      1024      1023         -    broken
+frame every 1024, not 512             1024      1024      1024      1024      1024      1024         -
+power loses its top bits                 -         -         -         -         -         2         -
+log: 2 bits below the first 1            -       456        17       489       479         -         -
+product one bit too narrow            1024      1024      1024      1024      1024      1024         -

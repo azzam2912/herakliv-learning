@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi analyser
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -147,3 +147,20 @@ place: soc/place.py
 	@python3 $<
 corner: soc/corner.py
 	@python3 $<
+
+# The final project: a spectrum analyser from microphone to screen
+analyser: final/cic.sv final/spectrum.sv final/screen.sv final/analyser.sv final/tb_analyser.sv
+	$(IV)
+budget: final/model.py
+	@python3 $< budget
+spectrum_check: final/spectrum.sv final/tb_spectrum.sv
+	@mkdir -p $(OUT) && iverilog -g2012 -o $(OUT)/$@ $^ && python3 final/check.py $(OUT)/$@
+rules: final/spectrum.sv final/rules.sv final/tb_rules.sv
+	$(call VL,--top-module tb_rules)
+mutants:
+	@mkdir -p $(OUT)/mutants && python3 final/mutants.py $(OUT)/mutants
+analyser_fpga:
+	@final/fpga.sh $(OUT)
+# Needs the SKY130 process files and OpenROAD: make chip PDK=<folder sky130A> OPENROAD=<program>
+chip:
+	@final/chip.sh 20 $(OUT)/chip && python3 final/report.py $(OUT)/chip && final/gates.sh $(OUT)/chip

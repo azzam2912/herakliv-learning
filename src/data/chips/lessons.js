@@ -11,5 +11,6 @@ import { HARD_NUMBERS } from './dsp-1.js';
 import { HARD_ENGINES } from './dsp-2.js';
 import { SOC_FLOW } from './soc-1.js';
 import { SOC_BUILD } from './soc-2.js';
+import { FINAL } from './final.js';
 
-export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE, ...HARD_NUMBERS, ...HARD_ENGINES, ...SOC_FLOW, ...SOC_BUILD];
+export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE, ...HARD_NUMBERS, ...HARD_ENGINES, ...SOC_FLOW, ...SOC_BUILD, ...FINAL];

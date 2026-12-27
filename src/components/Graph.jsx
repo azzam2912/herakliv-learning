@@ -4,6 +4,7 @@ import { useT } from '../lib/i18n.jsx';
 import { LAB_GRAPHS } from '../data/chips/graphs-lb.js';
 import { HARD_GRAPHS } from '../data/chips/graphs-dh.js';
 import { SOC_GRAPHS } from '../data/chips/graphs-sk.js';
+import { FINAL_GRAPHS } from '../data/chips/graphs-pa.js';
 import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
 import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
 import { GRAPHS as ELECTRONIC_GRAPHS, BUTTERFLY } from '../data/electronics/graphs.js';
@@ -13,7 +14,7 @@ import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
 
-const GRAPHS = { ...SIGNAL_GRAPHS, ...ELECTRONIC_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS, ...LAB_GRAPHS, ...HARD_GRAPHS, ...SOC_GRAPHS };
+const GRAPHS = { ...SIGNAL_GRAPHS, ...ELECTRONIC_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS, ...LAB_GRAPHS, ...HARD_GRAPHS, ...SOC_GRAPHS, ...FINAL_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();

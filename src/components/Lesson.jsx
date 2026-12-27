@@ -122,6 +122,13 @@ function Block({ block, id }) {
         </figure>
       );
     }
+    case 'picture':
+      return (
+        <figure className="py-2">
+          <Card className="p-3 overflow-hidden"><img src={`./${block.file}`} alt={tx(block.caption)} loading="lazy" className="block w-full max-w-[640px] mx-auto rounded-md" /></Card>
+          <figcaption className="mt-2 text-[14px] text-ink-mute"><RichText text={tx(block.caption)} /></figcaption>
+        </figure>
+      );
     case 'fold':
       return <Fold block={block} />;
     case 'sim':

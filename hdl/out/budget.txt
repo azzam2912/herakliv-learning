@@ -1,0 +1,7 @@
+input                     noise per bin    tone above it
+hiss                         0.330 LSB2
+tone 0 dB and hiss           0.340 LSB2       82.9 dB
+tone -40 dB and hiss         0.334 LSB2       43.0 dB
+tone 0 dB                    0.027 LSB2       94.0 dB
+tone -20 dB                  0.012 LSB2       77.6 dB
+tone -40 dB                  0.005 LSB2       61.4 dB

@@ -141,4 +141,16 @@ export const DIAGRAMS = {
     boxes: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [30 + 150 * c, 10 + 90 * r, 90, 46, `(${c}, ${2 - r})`, r === 0 || c === 2 ? 'gold' : 'plain'])),
     arrows: [0, 1, 2].flatMap((r) => [0, 1].map((c) => ({ p: [[120 + 150 * c, 33 + 90 * r], [178 + 150 * c, 33 + 90 * r]], ...(r === 0 ? {} : { both: true, dash: true }) }))).concat([0, 1, 2].flatMap((c) => [0, 1].map((r) => ({ p: [[75 + 150 * c, 56 + 90 * r], [75 + 150 * c, 98 + 90 * r]], ...(c === 2 ? {} : { both: true, dash: true }) })))),
   },
+  'pa-blok': {
+    w: 660, h: 190,
+    alt: L('Mikrofon, filter CIC, cincin sampel, mesin spektrum dengan memorinya, memori batang, lalu layar', 'Microphone, CIC filter, sample ring, spectrum engine with its memory, bar memory, then the screen'),
+    boxes: [[10, 40, 80, 46, L('Mikrofon\n1 bit', 'Microphone\n1 bit'), 'navy'], [140, 40, 80, 46, L('CIC\n1 dari 64', 'CIC\n1 in 64'), 'gold'], [270, 40, 80, 46, L('Cincin\n1024 × 16', 'Ring\n1024 × 16'), 'emerald'], [400, 40, 110, 46, L('Mesin\nsatu pengali', 'Engine\none multiplier'), 'gold'], [410, 130, 90, 46, L('Memori\n1024 × 32', 'Memory\n1024 × 32'), 'emerald'], [270, 130, 90, 46, L('Kosinus\n256 × 16', 'Cosine\n256 × 16'), 'emerald'], [560, 40, 90, 46, L('Batang\n512 × 8', 'Bars\n512 × 8'), 'emerald'], [560, 130, 90, 46, L('Layar\n640 × 480', 'Screen\n640 × 480'), 'navy']],
+    arrows: [{ p: [[90, 63], [138, 63]], t: '3.125 MHz', at: [114, 30] }, { p: [[220, 63], [268, 63]], t: '48.8 kHz', at: [244, 30] }, { p: [[350, 63], [398, 63]] }, { p: [[455, 86], [455, 128]], both: true }, { p: [[360, 153], [385, 153], [385, 75], [398, 75]] }, { p: [[510, 63], [558, 63]], t: L('95 kali/s', '95 a second'), at: [535, 30] }, { p: [[605, 86], [605, 128]], t: '25 MHz', at: [632, 111] }],
+  },
+  'pa-alur': {
+    w: 660, h: 150,
+    alt: L('Dari kode ke tata letak: sintesis, rancangan lantai, penempatan, pohon clock, perutean, lalu pemeriksaan', 'From code to layout: synthesis, floor plan, placement, clock tree, routing, then checks'),
+    boxes: [[10, 15, 90, 46, L('Sintesis\nYosys', 'Synthesis\nYosys'), 'gold'], [122, 15, 90, 46, L('Lantai\nbaris, daya', 'Floor plan\nrows, power')], [234, 15, 90, 46, L('Penempatan', 'Placement')], [346, 15, 90, 46, L('Pohon clock', 'Clock tree')], [458, 15, 90, 46, L('Perutean', 'Routing')], [570, 15, 80, 46, L('Tata letak\nDEF', 'Layout\nDEF'), 'navy'], [122, 95, 426, 42, L('Setelah kawatnya jadi\naturan geometri, timing tiga sudut, daya, gerbang = kode?', 'Once the wires exist\ngeometry rules, timing in three corners, power, gates = code?'), 'emerald']],
+    arrows: [100, 212, 324, 436, 548].map((x) => ({ p: [[x, 38], [x + 20, 38]] })).concat([{ p: [[503, 61], [503, 93]] }]),
+  },
 };

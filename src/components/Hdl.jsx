@@ -12,7 +12,7 @@ import { Button } from './Button.jsx';
 import { Card } from './ui.jsx';
 import RichText from './RichText.jsx';
 
-const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py}', '../../hdl/out/*.txt', '../../dsp/**/*.{py,txt}'], { query: '?raw', import: 'default', eager: true });
+const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py,sh,tcl}', '!../../hdl/build/**', '../../hdl/out/*.txt', '../../dsp/**/*.{py,txt}'], { query: '?raw', import: 'default', eager: true });
 const folder = (path) => (FILES[`../../dsp/${path}`] === undefined ? 'hdl' : 'dsp');
 const read = (path) => FILES[`../../${folder(path)}/${path}`];
 
@@ -49,7 +49,7 @@ export function Code({ file }) {
         <a href={`https://github.com/azzam2912/herakliv-learning/blob/main/${folder(file)}/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] sm:min-h-[36px] min-w-0 break-all font-mono text-[13px] text-ink-soft underline underline-offset-2 decoration-hairline hover:text-crimson">{folder(file)}/{file}</a>
         <Button variant="ghost" size="sm" onClick={copy}><span aria-live="polite">{t(copied ? 'chips.copied' : 'chips.copy')}</span></Button>
       </div>
-      <pre tabIndex={0} className={PRE}><Highlight text={text} tokens={file.endsWith('.py') ? PYTHON : TOKENS} /></pre>
+      <pre tabIndex={0} className={PRE}><Highlight text={text} tokens={/\.(py|sh|tcl)$/.test(file) ? PYTHON : TOKENS} /></pre>
     </Card>
   );
 }

@@ -1,0 +1,8 @@
+whisper        halfway 2494     largest 2       powers 2^k from 2^28 down to 2^0: 0
++ loud noise   halfway 6088     largest 16356   powers 2^k from 2^28 down to 2^0: 111111111111111001001
++ loud tone    halfway 8752     largest 16384   powers 2^k from 2^28 down to 2^0: 101101111111111111111001001
++ constant     halfway 10470    largest 16384   powers 2^k from 2^28 down to 2^0: 10111101111111111111111001001
++ quiet noise  halfway 14226    largest 16384   powers 2^k from 2^28 down to 2^0: 10111101111111111111111011111
++ both         halfway 16962    largest 16384   powers 2^k from 2^28 down to 2^0: 11111111111111111111111011111
+17 frames of 26628 clocks, no rule broken
+samples that arrived while idle 8644, window 88, FFT 440, power 44

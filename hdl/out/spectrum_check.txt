@@ -1,0 +1,6 @@
+silence     1024 bins compared, 0 wrong
+impulse     1024 bins compared, 0 wrong
+one tone    1024 bins compared, 0 wrong
+random      1024 bins compared, 0 wrong
+extremes    1024 bins compared, 0 wrong
+constant    1024 bins compared, 0 wrong

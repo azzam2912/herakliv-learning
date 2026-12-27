@@ -1,0 +1,10 @@
+size       299 x 299 um, cells 0.0359 mm2, 44% of the floor
+cells      320 flip-flops, 3369 gates, 265 buffers, 36 in the clock tree
+wires      106 mm
+routing    broken rules after each round: 2271, 849, 769, 246, 2, 0
+timing     worst slack: setup 0.29 ns, hold 0.21 ns, over three corners
+power      slow     1.02 mW: flip-flops 0.57, gates 0.23, clock tree 0.22
+power      typical  1.27 mW: flip-flops 0.72, gates 0.27, clock tree 0.28
+power      fast     1.67 mW: flip-flops 0.85, gates 0.37, clock tree 0.45
+random      1024 bins compared, 0 wrong
+constant    1024 bins compared, 0 wrong
