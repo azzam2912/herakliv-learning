@@ -4,6 +4,7 @@ import { exam, part, r } from '../circuits/exam.js';
 import { DSP, FFT, SPECTRUM } from './exams-dsp.js';
 import { CONTROL_LOOP_EXAMS, CONTROL_MODEL_EXAMS, CONTROL_OLYMPIAD, CONTROL_REAL_EXAMS, CONTROL_STATE_EXAMS } from './exams-ko.js';
 import { COMM_CODE_EXAMS, COMM_DETECT_EXAMS, COMM_OLYMPIAD, COMM_SOURCE_EXAMS, COMM_WAVE_EXAMS } from './exams-kd.js';
+import { INFER_DECIDE_EXAMS, INFER_FILTER_EXAMS, INFER_GUESS_EXAMS, INFER_NOISE_EXAMS, INFER_OLYMPIAD } from './exams-in.js';
 
 const { PI, acosh, asin, atan, cos, exp, log, log10, sin, sqrt } = Math;
 const deg = PI / 180;
@@ -213,5 +214,6 @@ export const SIGNAL_EXAM_TOPICS = [
   { id: 'ss-laplacez', items: LAPLACE }, { id: 'ss-dsp', items: DSP }, { id: 'ss-fft', items: FFT }, { id: 'ss-spektrum', items: SPECTRUM },
   { id: 'ss-ko-model', items: CONTROL_MODEL_EXAMS }, { id: 'ss-ko-loop', items: CONTROL_LOOP_EXAMS }, { id: 'ss-ko-keadaan', items: CONTROL_STATE_EXAMS }, { id: 'ss-ko-nyata', items: CONTROL_REAL_EXAMS },
   { id: 'ss-kd-sumber', items: COMM_SOURCE_EXAMS }, { id: 'ss-kd-gelombang', items: COMM_WAVE_EXAMS }, { id: 'ss-kd-deteksi', items: COMM_DETECT_EXAMS }, { id: 'ss-kd-kode', items: COMM_CODE_EXAMS },
-  { id: 'ss-olimpiade', items: [...OLYMPIAD, ...CONTROL_OLYMPIAD, ...COMM_OLYMPIAD] },
+  { id: 'ss-in-tebak', items: INFER_GUESS_EXAMS }, { id: 'ss-in-acak', items: INFER_NOISE_EXAMS }, { id: 'ss-in-saring', items: INFER_FILTER_EXAMS }, { id: 'ss-in-putus', items: INFER_DECIDE_EXAMS },
+  { id: 'ss-olimpiade', items: [...OLYMPIAD, ...CONTROL_OLYMPIAD, ...COMM_OLYMPIAD, ...INFER_OLYMPIAD] },
 ];

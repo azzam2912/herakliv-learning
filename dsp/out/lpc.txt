@@ -1,0 +1,9 @@
+order   reflection   error / power
+  1        0.7571      0.42681
+  2       -0.8738      0.10093
+  3        0.2849      0.09273
+  4       -0.2976      0.08452
+  5        0.1643      0.08224
+  6       -0.7936      0.03045
+peaks of the model: 700 1200 2595 Hz; put in: 700 1200 2600 Hz
+240 samples of 8 bits = 1920 bits; 48 bits for the model, the pitch and the loudness

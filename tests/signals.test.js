@@ -12,6 +12,7 @@ import { SIGNALS } from '../src/lib/levels.js';
 import { parseSI } from '../src/lib/si.js';
 import { COMM_AGAIN, COMM_SECOND } from './comm.js';
 import { CONTROL_AGAIN, CONTROL_SECOND } from './control.js';
+import { INFER_AGAIN, INFER_SECOND } from './infer.js';
 import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
 const { PI, abs, cos, exp, hypot, max, sin, sqrt } = Math;
@@ -128,6 +129,7 @@ const cic = (() => { let h = ones(16); for (let i = 0; i < 2; i++) h = filter(on
 const SECOND = {
   ...CONTROL_SECOND,
   ...COMM_SECOND,
+  ...INFER_SECOND,
   'ss-energi': [() => area((t) => e2(t) ** 2, 0, 12), () => area((t) => ((e2(t) + e2(-t)) / 2) ** 2, -12, 12), () => area((t) => (2 * e2(5 - 3 * t)) ** 2, -8, 5 / 3), () => root((T) => area((t) => e2(t) ** 2, 0, T, 4000) - 0.99 * 2.25, 0, 5),
     () => area((t) => { let s = 0; for (let k = 0; k < 30; k++) s += e2(t + k); return s * s; }, 0, 1)],
   'ss-kotak-hitam': [() => rk(() => 0)(0.5), () => rk((t) => (t < 1 ? 1 : 0))(2), () => rk((t) => t)(2), () => rk(() => 3)(20)],
@@ -183,6 +185,7 @@ checkExams({ lessons: SIGNAL_LESSONS, topics: SIGNAL_EXAM_TOPICS, second: SECOND
 const AGAIN = {
   ...CONTROL_AGAIN,
   ...COMM_AGAIN,
+  ...INFER_AGAIN,
   periode: ({ m1, n1, m2, n2 }) => { const x = (n) => cos((2 * PI * m1 * n) / n1) + sin((2 * PI * m2 * n) / n2); for (let N = 1; ; N++) { let ok = true; for (let n = 0; n < 240 && ok; n++) ok = abs(x(n + N) - x(n)) < 1e-9; if (ok) return N; } },
   superposisi: ({ h, a, b, n }) => filter(h, [], [a, a + b, b, 0, 0])[n],
   'konvolusi-barisan': ({ x, h, n }) => filter(h, [], [...x, 0, 0])[n],

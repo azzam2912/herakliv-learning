@@ -1,0 +1,12 @@
+step   K1      K2      expected position error
+   1   0.9902  0.0981  0.995
+   2   0.6667  3.3348  0.817
+   5   0.5627  1.8119  0.750
+  10   0.3443  0.5522  0.587
+  50   0.1813  0.1810  0.426
+4000   0.1812  0.1810  0.426
+root mean square errors over the run:
+  measurement        1.010
+  Kalman             0.422
+  speed, two points  14.300
+  speed, Kalman      0.599

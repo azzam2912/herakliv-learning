@@ -2,6 +2,7 @@
 // the raw values, so the tests can work out the answer another way. tol 0 means the exact whole number.
 import { CONTROL_PROBLEMS } from './problems-ko.js';
 import { COMM_PROBLEMS } from './problems-kd.js';
+import { INFER_PROBLEMS } from './problems-in.js';
 
 const { PI, abs, acosh, atan, ceil, cos, exp, hypot, log, log10, log2, min, round, sin, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -401,4 +402,5 @@ export const SIGNAL_PROBLEMS = [
   },
   ...CONTROL_PROBLEMS,
   ...COMM_PROBLEMS,
+  ...INFER_PROBLEMS,
 ];
