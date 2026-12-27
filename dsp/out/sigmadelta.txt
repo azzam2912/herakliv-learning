@@ -1,0 +1,6 @@
+OSR   order 1    order 2    (dB, half-scale sine)
+ 16     29.5       40.0
+ 32     36.7       54.7
+ 64     45.9       70.2
+128     53.8       84.8
+largest state: 1.50 1.34

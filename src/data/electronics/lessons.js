@@ -1,6 +1,9 @@
 // The electronics track, in learning order: digital circuits, then semiconductor devices and what they build, then analogue electronics
-// and solid-state circuit design, then nanoelectronics, chip fabrication and digital IC design.
+// and solid-state circuit design, then nanoelectronics, chip fabrication, digital IC design, and analogue and mixed-signal ICs.
 import { AMPLIFIERS } from './amplifiers.js';
+import { MS_CONVERT } from './amix-3.js';
+import { MS_DESIGN } from './amix-1.js';
+import { MS_PRECISION } from './amix-2.js';
 import { ANALOG_BASICS } from './analog-1.js';
 import { ANALOG_STAGES } from './analog-2.js';
 import { ANALOG_SYSTEMS } from './analog-3.js';
@@ -21,4 +24,4 @@ import { SOLID_CORE } from './solid-1.js';
 import { SOLID_OPAMP } from './solid-2.js';
 import { SOLID_SPECIAL } from './solid-3.js';
 
-export const ELECTRONIC_LESSONS = [...DIGITAL, ...SEMICONDUCTOR, ...DEVICES, ...AMPLIFIERS, ...ANALOG_BASICS, ...ANALOG_STAGES, ...ANALOG_SYSTEMS, ...SOLID_CORE, ...SOLID_OPAMP, ...SOLID_SPECIAL, ...NANO_WAVES, ...NANO_TRANSPORT, ...NANO_LIMITS, ...FAB_HEAT, ...FAB_FILMS, ...FAB_PATTERN, ...FAB_CHIP, ...IC_GATES, ...IC_BLOCKS, ...IC_TIME, ...IC_SYSTEM];
+export const ELECTRONIC_LESSONS = [...DIGITAL, ...SEMICONDUCTOR, ...DEVICES, ...AMPLIFIERS, ...ANALOG_BASICS, ...ANALOG_STAGES, ...ANALOG_SYSTEMS, ...SOLID_CORE, ...SOLID_OPAMP, ...SOLID_SPECIAL, ...NANO_WAVES, ...NANO_TRANSPORT, ...NANO_LIMITS, ...FAB_HEAT, ...FAB_FILMS, ...FAB_PATTERN, ...FAB_CHIP, ...IC_GATES, ...IC_BLOCKS, ...IC_TIME, ...IC_SYSTEM, ...MS_DESIGN, ...MS_PRECISION, ...MS_CONVERT];

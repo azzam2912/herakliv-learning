@@ -1,0 +1,4 @@
+            DNL at the middle   INL at the middle   worst |DNL|   worst |INL|
+binary                  0.301               0.150         0.308         0.242
+unary                   0.009               0.151         0.034         0.264
+formulas: 0.320 and 0.010 for the step, 0.160 for the bend

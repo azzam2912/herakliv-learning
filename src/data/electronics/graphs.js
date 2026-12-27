@@ -1,6 +1,7 @@
 // Plots of the electronics lessons; format in ../signals/graphs.js.
 import { FAB_GRAPHS } from './graphs-fb.js';
 import { IC_GRAPHS } from './graphs-ic.js';
+import { MS_GRAPHS } from './graphs-ms.js';
 import { NANO_GRAPHS } from './graphs-na.js';
 import { SS_GRAPHS } from './graphs-ss.js';
 
@@ -282,6 +283,7 @@ export const GRAPHS = {
   ...NANO_GRAPHS,
   ...FAB_GRAPHS,
   ...IC_GRAPHS,
+  ...MS_GRAPHS,
 };
 /** Home page picture: an inverter's curve; with its mirror image it makes the butterfly of a memory cell. */
 export const BUTTERFLY = span(0, 1, 60).map((v) => [v, 0.5 * (1 - tanh(9 * (v - 0.5)))]);

@@ -5,6 +5,7 @@ import { ANALOG_OLYMPIAD, BASIC_EXAMS, STAGE_EXAMS, SYSTEM_EXAMS } from './exams
 import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
 import { FAB_CHIP_EXAMS, FAB_FILM_EXAMS, FAB_HEAT_EXAMS, FAB_PATTERN_EXAMS } from './exams-fb.js';
 import { IC_BLOCK_EXAMS, IC_GATE_EXAMS, IC_SYSTEM_EXAMS, IC_TIME_EXAMS } from './exams-ic.js';
+import { MS_CONVERT_EXAMS, MS_DESIGN_EXAMS, MS_PRECISION_EXAMS } from './exams-ms.js';
 import { NANO_LIMIT_EXAMS, NANO_OLYMPIAD, NANO_TRANSPORT_EXAMS, NANO_WAVE_EXAMS } from './exams-na.js';
 import { SOLID_CORE_EXAMS, SOLID_OPAMP_EXAMS, SOLID_SPECIAL_EXAMS } from './exams-ss.js';
 
@@ -73,5 +74,8 @@ export const ELECTRONIC_EXAM_TOPICS = [
   { id: 'ic-blok', items: IC_BLOCK_EXAMS },
   { id: 'ic-waktu', items: IC_TIME_EXAMS },
   { id: 'ic-sistem', items: IC_SYSTEM_EXAMS },
+  { id: 'ms-rancang', items: MS_DESIGN_EXAMS },
+  { id: 'ms-teliti', items: MS_PRECISION_EXAMS },
+  { id: 'ms-ubah', items: MS_CONVERT_EXAMS },
   { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD, ...NANO_OLYMPIAD] },
 ];

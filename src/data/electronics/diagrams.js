@@ -1,10 +1,12 @@
 // Cross-sections of the devices; format as in ../chips/diagrams.js.
 import { FAB_DIAGRAMS } from './graphs-fb.js';
+import { MS_DIAGRAMS } from './graphs-ms.js';
 
 const L = (id, en = id) => ({ id, en });
 
 export const DIAGRAMS = {
   ...FAB_DIAGRAMS,
+  ...MS_DIAGRAMS,
   'dv-npn': {
     w: 640, h: 190,
     alt: L('Emitor n+, basis p yang tipis, dan kolektor n. Elektron mengalir dari emitor ke kolektor, sedikit hole mengalir dari basis ke emitor', 'n+ emitter, thin p base and n collector. Electrons flow from emitter to collector, a few holes from base to emitter'),
