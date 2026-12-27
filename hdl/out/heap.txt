@@ -1,0 +1,6 @@
+eight times 100        112 112 112 112 112 112 112 112 -128   free 128, largest 128
+every second one freed -112 112 -112 112 -112 112 -112 112 -128   free 576, largest 128
+get(300) fails, get(20) works
+after that             32 -80 112 -112 112 -112 112 -112 112 -128   free 544, largest 128
+get(1000) works
+all freed, then 1000   1008 -16   free 16, largest 16

@@ -14,11 +14,11 @@ import { Button } from './Button.jsx';
 import { Card } from './ui.jsx';
 import RichText from './RichText.jsx';
 
-const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py,sh,tcl,s}', '!../../hdl/build/**', '../../hdl/out/*.txt', '../../dsp/**/*.{py,txt}'], { query: '?raw', import: 'default', eager: true });
+const FILES = import.meta.glob(['../../hdl/**/*.{v,sv,svh,pcf,py,sh,tcl,s,c}', '!../../hdl/build/**', '../../hdl/out/*.txt', '../../dsp/**/*.{py,txt}'], { query: '?raw', import: 'default', eager: true });
 const folder = (path) => (FILES[`../../dsp/${path}`] === undefined ? 'hdl' : 'dsp');
 const read = (path) => FILES[`../../${folder(path)}/${path}`];
 
-const WORDS = 'module endmodule package endpackage import interface endinterface modport class endclass extends virtual function endfunction task endtask new super this return input output inout wire reg logic bit byte int integer unsigned string enum struct packed typedef parameter localparam assign always always_ff always_comb always_latch initial begin end if else case endcase default unique for foreach while repeat forever fork join join_any join_none disable iff posedge negedge or static automatic void rand constraint dist inside with solve before covergroup endgroup coverpoint bins cross assert assume cover property sequence local protected null';
+const WORDS = 'module endmodule package endpackage import interface endinterface modport class endclass extends virtual function endfunction task endtask new super this return input output inout wire reg logic bit byte int integer unsigned string enum struct packed typedef parameter localparam assign always always_ff always_comb always_latch initial begin end if else case endcase default unique for foreach while repeat forever fork join join_any join_none disable iff posedge negedge or static automatic void rand constraint dist inside with solve before covergroup endgroup coverpoint bins cross assert assume cover property sequence local protected null char const double float int32_t int64_t int8_t long short sizeof uint8_t uint16_t uint32_t uint64_t volatile restrict switch NULL';
 const TOKENS = new RegExp(`(//[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*")|(\`\\w+)|\\b(${WORDS.split(' ').join('|')})\\b`, 'g');
 const PYTHON = new RegExp('(#[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*"|\'[^\'\\n]*\')|(@\\w+)|\\b(def|return|for|in|if|elif|else|while|import|from|as|and|or|not|lambda|yield|class|None|True|False|print|range|len|sum|break|continue|assert)\\b', 'g');
 const STYLES = [, 'text-ink-mute italic', 'text-emerald-ink', 'text-gold-ink', 'text-navy font-medium'];

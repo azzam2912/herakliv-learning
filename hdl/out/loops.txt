@@ -1,0 +1,4 @@
+3^40 = 12157665459056928801 with 7 multiplications instead of 39
+binary search in 1000 numbers: at most 10 looks
+(lo + hi) / 2 wraps to -397483648, lo + (hi - lo) / 2 = 1750000000
+gcd(832040, 514229) = 1 after 28 steps

@@ -1,0 +1,10 @@
+clocks for 1000 items (or one call)   -O0     -O1     -O2
+sum                                  29026    6006    6006
+largest                              31103    9988    9988
+length                               17029    6009    6009
+times10                                 14       5       5
+tenth                                   16       7       7
+triangle                             24026      14      14
+add_all                              31025    9004    9004
+add_all_restrict                     31025    8005    8005
+sum at -O2: 4006 instructions, 1000 loads, 0 waits for a load, 1000 taken branches

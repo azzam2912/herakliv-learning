@@ -1,0 +1,6 @@
+one step: int 4 bytes, double 8 bytes, int[512] 2048 bytes
+sizeof(a) = 40 here; inside a function it is the size of a pointer: yes
+&a[7] - &a[2] = 5, 3[a] is a[3]: yes
+m[3][5] is 1541 ints after m[0][0]
+numbers just are pointers
+cache line changes: by rows 16384, by columns 262144

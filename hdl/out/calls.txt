@@ -1,0 +1,11 @@
+ n   moves  instructions  stack bytes
+ 1       1            34           32
+ 2       3            98           64
+ 3       7           226           96
+10    1023         32738          320
+14   16383        524258          448
+n = 3, deepest point, newest frame first
+  sp = 0xffa0: return to 0x3c, caller's s0 = 1
+  sp = 0xffc0: return to 0x3c, caller's s0 = 2
+  sp = 0xffe0: return to 0xfffffffc, caller's s0 = 0
+without saving s0: hanoi(3) = 3, changed for the caller: s0

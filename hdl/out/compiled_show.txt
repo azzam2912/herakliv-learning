@@ -1,0 +1,68 @@
+sum, -O0
+   0:  addi  sp, sp, -32
+   4:  sw    ra, 28(sp)
+   8:  sw    s0, 24(sp)
+   c:  addi  s0, sp, 32
+  10:  sw    a0, -12(s0)
+  14:  sw    a1, -16(s0)
+  18:  addi  a0, zero, 0
+  1c:  sw    a0, -20(s0)
+  20:  sw    a0, -24(s0)
+  24:  jal   zero, 28
+  28:  lw    a0, -24(s0)
+  2c:  lw    a1, -16(s0)
+  30:  blt   a0, a1, 38
+  34:  jal   zero, 70
+  38:  jal   zero, 3c
+  3c:  lw    a0, -12(s0)
+  40:  lw    a1, -24(s0)
+  44:  slli  a1, a1, 2
+  48:  add   a0, a0, a1
+  4c:  lw    a1, 0(a0)
+  50:  lw    a0, -20(s0)
+  54:  add   a0, a0, a1
+  58:  sw    a0, -20(s0)
+  5c:  jal   zero, 60
+  60:  lw    a0, -24(s0)
+  64:  addi  a0, a0, 1
+  68:  sw    a0, -24(s0)
+  6c:  jal   zero, 28
+  70:  lw    a0, -20(s0)
+  74:  lw    ra, 28(sp)
+  78:  lw    s0, 24(sp)
+  7c:  addi  sp, sp, 32
+  80:  jalr  zero, 0(ra)
+sum, -O2
+   0:  addi  a2, zero, 0
+   4:  bge   zero, a1, 20
+   8:  slli  a1, a1, 2
+   c:  add   a1, a0, a1
+  10:  lw    a3, 0(a0)
+  14:  addi  a0, a0, 4
+  18:  add   a2, a3, a2
+  1c:  bne   a0, a1, 10
+  20:  addi  a0, a2, 0
+  24:  jalr  zero, 0(ra)
+times10, -O2
+  84:  addi  a1, zero, 10
+  88:  mul   a0, a0, a1
+  8c:  jalr  zero, 0(ra)
+tenth, -O2
+  90:  lui   a1, 0xccccd
+  94:  addi  a1, a1, -819
+  98:  mulhu a0, a0, a1
+  9c:  srli  a0, a0, 3
+  a0:  jalr  zero, 0(ra)
+triangle, -O2
+  a4:  bge   zero, a0, d4
+  a8:  slli  a1, a0, 1
+  ac:  addi  a2, a0, -1
+  b0:  addi  a0, a0, -2
+  b4:  mul   a3, a2, a0
+  b8:  mulhu a0, a2, a0
+  bc:  slli  a0, a0, 31
+  c0:  srli  a3, a3, 1
+  c4:  or    a0, a3, a0
+  c8:  add   a0, a1, a0
+  cc:  addi  a0, a0, -1
+  d0:  jalr  zero, 0(ra)

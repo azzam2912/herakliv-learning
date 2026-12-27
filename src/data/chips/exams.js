@@ -5,6 +5,7 @@ import { SOC_BUILD_EXAMS, SOC_FLOW_EXAMS } from './exams-sk.js';
 import { FINAL_EXAMS } from './exams-pa.js';
 import { ARCH_MEMORY_EXAMS, ARCH_PIPE_EXAMS } from './exams-ak.js';
 import { MODERN_DATA_EXAMS, MODERN_RUN_EXAMS } from './exams-al.js';
+import { C_LANGUAGE_EXAMS, C_MACHINE_EXAMS, C_OLYMPIAD_EXAMS } from './exams-ca.js';
 import { STRUCT_LOGIC_EXAMS, STRUCT_OLYMPIAD_EXAMS, STRUCT_SYSTEM_EXAMS } from './exams-st.js';
 
 const { ceil, exp, log } = Math;
@@ -114,11 +115,12 @@ const LAB_OLYMPIAD = [
 ];
 
 export const CHIP_EXAM_TOPICS = [
+  { id: 'ca-bahasa', items: C_LANGUAGE_EXAMS }, { id: 'ca-mesin', items: C_MACHINE_EXAMS },
   { id: 'st-logika', items: STRUCT_LOGIC_EXAMS }, { id: 'st-sistem', items: STRUCT_SYSTEM_EXAMS },
   { id: 'lb-papan', items: LAB_BOARD_EXAMS }, { id: 'lb-gambar', items: LAB_IMAGE_EXAMS }, { id: 'dh-angka', items: HARD_NUMBER_EXAMS }, { id: 'dh-mesin', items: HARD_ENGINE_EXAMS },
   { id: 'sk-alur', items: SOC_FLOW_EXAMS }, { id: 'sk-susun', items: SOC_BUILD_EXAMS },
   { id: 'pa-proyek', items: FINAL_EXAMS },
   { id: 'ak-prosesor', items: ARCH_PIPE_EXAMS }, { id: 'ak-memori', items: ARCH_MEMORY_EXAMS },
   { id: 'al-eksekusi', items: MODERN_RUN_EXAMS }, { id: 'al-data', items: MODERN_DATA_EXAMS },
-  { id: 'lb-olimpiade', items: [...LAB_OLYMPIAD, ...HARD_OLYMPIAD, ...STRUCT_OLYMPIAD_EXAMS] },
+  { id: 'lb-olimpiade', items: [...LAB_OLYMPIAD, ...HARD_OLYMPIAD, ...STRUCT_OLYMPIAD_EXAMS, ...C_OLYMPIAD_EXAMS] },
 ];

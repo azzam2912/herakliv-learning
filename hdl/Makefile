@@ -17,7 +17,7 @@ icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmd
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip booth serial cache predict msi msi_bug msi_overtake litmus tlb pipe_random pipe_cpi pipe_trap pipe_fpga iron micro collide tomasulo ooo_random ooo_speed stack alias locks bus modulo vector secded systolic flow gates moore sched sem sorter types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip booth serial cache predict msi msi_bug msi_overtake litmus tlb pipe_random pipe_cpi pipe_trap pipe_fpga iron micro collide tomasulo ooo_random ooo_speed stack alias locks bus modulo vector secded systolic flow gates moore sched sem sorter bits loops pointers layout heap encode calls compiled compiled_show types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -209,3 +209,11 @@ systolic: modern/systolic.sv
 # Computation structures
 gates moore sched sem sorter:
 	@python3 struct/$@.py
+
+# C and assembly: gcc for the first five; compiled needs clang and lld with a RISC-V back end
+bits loops pointers layout heap: %: c/%.c
+	@mkdir -p $(OUT) && $(CC) -std=c11 -O1 -o $(OUT)/c_$@ $< 2>/dev/null && $(OUT)/c_$@
+encode calls compiled:
+	@python3 c/$@.py
+compiled_show:
+	@python3 c/compiled.py show

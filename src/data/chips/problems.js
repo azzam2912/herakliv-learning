@@ -7,6 +7,7 @@ import { FINAL_PROBLEMS } from './problems-pa.js';
 import { ARCH_PROBLEMS } from './problems-ak.js';
 import { MODERN_PROBLEMS } from './problems-al.js';
 import { STRUCT_PROBLEMS } from './problems-st.js';
+import { C_PROBLEMS } from './problems-ca.js';
 
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -185,4 +186,5 @@ export const CHIP_PROBLEMS = [
   ...ARCH_PROBLEMS,
   ...MODERN_PROBLEMS,
   ...STRUCT_PROBLEMS,
+  ...C_PROBLEMS,
 ];

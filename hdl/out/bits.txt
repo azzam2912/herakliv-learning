@@ -1,0 +1,6 @@
+int8_t:  -(-128) stored again is -128
+int32_t: INT_MAX + 1 by way of unsigned is -2147483648
+-1 < 1  is 1, but  -1 < 1u  is 0
+-7 / 2 = -3, -7 >> 1 = -4, -7 % 2 = -1
+x = 00B40068, x & -x = 8, x & (x - 1) = 00B40060, ones = 7
+overflow test and middle, all 65536 pairs of bytes: 0 wrong

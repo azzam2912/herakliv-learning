@@ -17,6 +17,7 @@ import { FINAL_GRAPHS } from '../src/data/chips/graphs-pa.js';
 import { ARCH_GRAPHS } from '../src/data/chips/graphs-ak.js';
 import { MODERN_GRAPHS } from '../src/data/chips/graphs-al.js';
 import { STRUCT_GRAPHS } from '../src/data/chips/graphs-st.js';
+import { C_GRAPHS } from '../src/data/chips/graphs-ca.js';
 import { DIAGRAMS } from '../src/data/chips/diagrams.js';
 import { flatten } from '../src/data/blocks.js';
 import { STAGES } from '../src/lib/levels.js';
@@ -28,6 +29,7 @@ import { FINAL_AGAIN, FINAL_SECOND } from './final.js';
 import { ARCH_AGAIN, ARCH_SECOND } from './arch.js';
 import { MODERN_AGAIN, MODERN_SECOND } from './modern.js';
 import { STRUCT_AGAIN, STRUCT_SECOND } from './struct.js';
+import { C_AGAIN, C_SECOND } from './clang.js';
 import { checkExams, checkGraphs, checkLessons, checkProblems } from './track.js';
 import { minimise, parseLogic, showTerms, truthTable } from '../src/lib/logic.js';
 
@@ -92,7 +94,7 @@ test('texts with two languages differ, so no translation was forgotten', () => {
 
 test('Verilog examples print what the lessons show', { skip: spawnSync('iverilog', ['-V']).error && 'iverilog is not installed' }, () => {
   const OUT = mkdtempSync(join(tmpdir(), 'hdl-'));
-  for (const name of ['adder4', 'race', 'seqdet', 'gray', 'sync_fifo', 'async_fifo', 'uart', 'cpu_sum', 'adders', 'spi', 'tmds', 'crc', 'window', 'camera', 'toggle', 'fixed', 'fir', 'iir', 'cordic', 'radio', 'fft_memory', 'fft_pipeline', 'gcd', 'skid', 'gate', 'order', 'axi', 'map', 'sta', 'noc', 'corner', 'analyser', 'budget', 'spectrum_check', 'booth', 'serial', 'cache', 'predict', 'msi', 'msi_bug', 'msi_overtake', 'litmus', 'tlb', 'pipe_random', 'pipe_cpi', 'pipe_trap', 'iron', 'micro', 'collide', 'tomasulo', 'ooo_random', 'ooo_speed', 'stack', 'alias', 'locks', 'bus', 'modulo', 'vector', 'secded', 'systolic', 'flow', 'gates', 'moore', 'sched', 'sem', 'sorter']) {
+  for (const name of ['adder4', 'race', 'seqdet', 'gray', 'sync_fifo', 'async_fifo', 'uart', 'cpu_sum', 'adders', 'spi', 'tmds', 'crc', 'window', 'camera', 'toggle', 'fixed', 'fir', 'iir', 'cordic', 'radio', 'fft_memory', 'fft_pipeline', 'gcd', 'skid', 'gate', 'order', 'axi', 'map', 'sta', 'noc', 'corner', 'analyser', 'budget', 'spectrum_check', 'booth', 'serial', 'cache', 'predict', 'msi', 'msi_bug', 'msi_overtake', 'litmus', 'tlb', 'pipe_random', 'pipe_cpi', 'pipe_trap', 'iron', 'micro', 'collide', 'tomasulo', 'ooo_random', 'ooo_speed', 'stack', 'alias', 'locks', 'bus', 'modulo', 'vector', 'secded', 'systolic', 'flow', 'gates', 'moore', 'sched', 'sem', 'sorter', 'bits', 'loops', 'pointers', 'layout', 'heap', 'encode', 'calls']) {
     const r = spawnSync('make', ['-s', '-C', HDL, name, `OUT=${OUT}`], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${name}: ${r.stderr}`);
     const shown = readFileSync(`${HDL}out/${name}.txt`, 'utf8').trim().split('\n');
@@ -102,17 +104,17 @@ test('Verilog examples print what the lessons show', { skip: spawnSync('iverilog
 });
 
 // The digital systems lab, the DSP part and the complex systems part follow the standard of the theory tracks, with their own exam problems.
-const inLab = (x) => /^(st|lb|dh|sk|pa|ak|al)-/.test(x.level);
-const graphs = { ...LAB_GRAPHS, ...HARD_GRAPHS, ...SOC_GRAPHS, ...FINAL_GRAPHS, ...ARCH_GRAPHS, ...MODERN_GRAPHS, ...STRUCT_GRAPHS };
+const inLab = (x) => /^(ca|st|lb|dh|sk|pa|ak|al)-/.test(x.level);
+const graphs = { ...LAB_GRAPHS, ...HARD_GRAPHS, ...SOC_GRAPHS, ...FINAL_GRAPHS, ...ARCH_GRAPHS, ...MODERN_GRAPHS, ...STRUCT_GRAPHS, ...C_GRAPHS };
 const lessons = CHIP_LESSONS.filter(inLab);
 const problems = CHIP_PROBLEMS.filter(inLab);
 
 test('lab lessons have proofs, examples, challenges, questions, practice and an exam problem', () => {
-  checkLessons({ lessons, problems, exams: CHIP_EXAM_TOPICS.flatMap((g) => g.items), levels: ['st-logika', 'st-sistem', 'lb-papan', 'lb-gambar', 'dh-angka', 'dh-mesin', 'sk-alur', 'sk-susun', 'pa-proyek', 'ak-prosesor', 'ak-memori', 'al-eksekusi', 'al-data'], graphs, diagrams: DIAGRAMS, code: HDL });
+  checkLessons({ lessons, problems, exams: CHIP_EXAM_TOPICS.flatMap((g) => g.items), levels: ['ca-bahasa', 'ca-mesin', 'st-logika', 'st-sistem', 'lb-papan', 'lb-gambar', 'dh-angka', 'dh-mesin', 'sk-alur', 'sk-susun', 'pa-proyek', 'ak-prosesor', 'ak-memori', 'al-eksekusi', 'al-data'], graphs, diagrams: DIAGRAMS, code: HDL });
 });
 test('lab plots draw over their whole slider', () => checkGraphs({ lessons, graphs }));
-test('lab practice answers agree with a second method', () => checkProblems({ lessons, problems, again: { ...LAB_AGAIN, ...HARD_AGAIN, ...SOC_AGAIN, ...FINAL_AGAIN, ...ARCH_AGAIN, ...MODERN_AGAIN, ...STRUCT_AGAIN } }));
-checkExams({ lessons, topics: CHIP_EXAM_TOPICS, second: { ...LAB_SECOND, ...HARD_SECOND, ...SOC_SECOND, ...FINAL_SECOND, ...ARCH_SECOND, ...MODERN_SECOND, ...STRUCT_SECOND } });
+test('lab practice answers agree with a second method', () => checkProblems({ lessons, problems, again: { ...LAB_AGAIN, ...HARD_AGAIN, ...SOC_AGAIN, ...FINAL_AGAIN, ...ARCH_AGAIN, ...MODERN_AGAIN, ...STRUCT_AGAIN, ...C_AGAIN } }));
+checkExams({ lessons, topics: CHIP_EXAM_TOPICS, second: { ...LAB_SECOND, ...HARD_SECOND, ...SOC_SECOND, ...FINAL_SECOND, ...ARCH_SECOND, ...MODERN_SECOND, ...STRUCT_SECOND, ...C_SECOND } });
 
 // Each check works from `given` by simulation or counting, not with the generator's formula.
 const range = (n) => Array.from({ length: n }, (_, i) => i);

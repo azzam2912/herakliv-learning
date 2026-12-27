@@ -1,0 +1,4 @@
+careless:  kind@0 time@8 level@16 value@20 port@24, size 32, align 8
+sorted:    time@0 value@8 port@12 kind@14 level@15, size 16, align 8
+inserted:      1 2 2 5 7 9
+without 2, 1:  5 7 9
