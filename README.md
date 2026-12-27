@@ -16,7 +16,7 @@ netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Electronics:** digital circuits at transistor level, from noise margins to gates, memory and power, then semiconductor devices, from doping and junctions to the BJT, the MOSFET, amplifiers and their bandwidth, and analogue electronics from power supplies to oscillators, regulators and sensors, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and exam problems including olympiad ones.
 
-**Physics:** 26 lessons at the level of two calculus-based university courses, mechanics and electricity and magnetism, from Newton's laws to electromagnetic waves, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 36 exam problems, ten of them from physics olympiads.
+**Physics:** 43 lessons at the level of three calculus-based university courses, mechanics, electricity and magnetism, and electromagnetics, from Newton's laws to antennas and optical fibre, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 56 exam problems, 13 of them from physics olympiads.
 
 **Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
 

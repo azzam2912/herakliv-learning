@@ -2,6 +2,7 @@
 // tests/physics.test.js works out every answer a second way. g = 9.8 m/s² everywhere.
 import { exam, part, r } from '../circuits/exam.js';
 import { EM_EXAM_TOPICS } from './exams-em.js';
+import { EG_EXAM_TOPICS } from './exams-eg.js';
 
 const { PI, acos, asin, atan, atanh, cos, cosh, exp, hypot, log, sin, sqrt, tan, tanh } = Math;
 const src = (name, url) => ({ source: { name, url } });
@@ -192,4 +193,5 @@ const OLYMPIAD = [
 export const PHYSICS_EXAM_TOPICS = [
   { id: 'fi-gerak', items: MOTION }, { id: 'fi-kekal', items: CONSERVED }, { id: 'fi-putar', items: TURNING }, { id: 'fi-olimpiade', items: OLYMPIAD },
   ...EM_EXAM_TOPICS,
+  ...EG_EXAM_TOPICS,
 ];

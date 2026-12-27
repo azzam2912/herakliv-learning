@@ -1,4 +1,6 @@
 // Plots of the physics lessons; format in ../signals/graphs.js.
+import { EG_GRAPHS } from './graphs-eg.js';
+
 const { PI, abs, atan2, cos, cosh, exp, hypot, sin, sinh, sqrt, tan } = Math;
 const T = (id, en = id) => ({ id, en });
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
@@ -106,6 +108,7 @@ export const GRAPHS = {
       return [{ title: T('Intensitas dibagi puncaknya', 'Intensity over its peak'), x, xName: 'd sin θ / λ', range: [0, 1.05], series: [{ name: T(`${N} celah`, `${N} ${N === 1 ? 'slit' : 'slits'}`), y: x.map((u) => many(u) * wide(u)) }, { name: T('amplop', 'envelope'), y: x.map(wide) }] }];
     },
   },
+  ...EG_GRAPHS,
 };
 
 /** Home page picture: an ellipse with the Sun at a focus, and three sectors swept in equal times. */

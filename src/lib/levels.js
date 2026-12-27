@@ -5,7 +5,7 @@ export const ELECTRONICS = ['el-digital', 'dv-fisika', 'dv-piranti', 'dv-rangkai
 export const STAGES = ['map', 'digital', 'verilog', 'sv', 'uvm', 'project']; // chips, in learning order
 export const SIGNALS = ['waktu', 'fourier', 'terapan', 'laplacez', 'dsp', 'fft', 'spektrum', 'ko-model', 'ko-loop', 'ko-keadaan', 'ko-nyata']; // signals, in learning order
 export const MATH = ['ka-turunan', 'ka-terapan', 'ka-integral', 'ka-takhingga', 'mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan', 'la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut', 'py-alat']; // mathematics, in learning order
-export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar', 'em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell']; // physics, in learning order
+export const PHYSICS = ['fi-gerak', 'fi-kekal', 'fi-putar', 'em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell', 'eg-medan', 'eg-gelombang', 'eg-saluran', 'eg-antena']; // physics, in learning order
 export const QUANTUM = ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan']; // quantum physics, in learning order
 /** `track` is "/nihongo", "/circuits", "/electronics", "/chips", "/signals", "/math", "/physics" or "/quantum". */
 export const levelsOf = (track) => ({ '/nihongo': JLPT, '/electronics': ELECTRONICS, '/chips': STAGES, '/signals': SIGNALS, '/math': MATH, '/physics': PHYSICS, '/quantum': QUANTUM }[track] || LEVELS);
