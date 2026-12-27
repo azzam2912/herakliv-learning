@@ -39,6 +39,7 @@ export const PATH = [
       course('solid', '/electronics', ['ss-inti', 'ss-opamp', 'ss-khusus'], T('Rangkaian solid-state', 'Solid-state circuits'), T('Merancang op-amp, acuan tegangan, dan penguat cahaya sampai ke transistornya.', 'Designing op-amps, voltage references and light amplifiers down to the transistor.'), ['electronics', 'control']),
       course('chips', '/chips', ['map', 'digital', 'verilog', 'sv', 'uvm', 'project'], T('Desain dan verifikasi chip', 'Chip design and verification'), T('Logika digital, Verilog, SystemVerilog, UVM, proyek.', 'Digital logic, Verilog, SystemVerilog, UVM, projects.'), ['electronics']),
       course('quantum', '/quantum', ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan'], T('Fisika kuantum', 'Quantum physics'), T('Fungsi gelombang, sumur, penerowongan, atom hidrogen.', 'Wave functions, wells, tunnelling, the hydrogen atom.'), ['mechanics', 'multivariable', 'linear']),
+      course('nano', '/electronics', ['na-gelombang', 'na-balistik', 'na-batas'], T('Nanoelektronika', 'Nanoelectronics'), T('Penerowongan, blokade Coulomb, konduktansi kuantum, FET balistik, batas penskalaan.', 'Tunnelling, Coulomb blockade, quantised conductance, the ballistic FET, the limits of scaling.'), ['electronics', 'quantum']),
     ],
   },
 ];

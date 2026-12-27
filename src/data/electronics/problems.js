@@ -3,6 +3,7 @@
 import { formatSI } from '../../lib/si.js';
 import { ANALOG_PROBLEMS } from './problems-an.js';
 import { DEVICE_PROBLEMS } from './problems-dv.js';
+import { NANO_PROBLEMS } from './problems-na.js';
 import { SOLID_PROBLEMS } from './problems-ss.js';
 
 const { log, min, sqrt } = Math;
@@ -61,4 +62,5 @@ export const ELECTRONIC_PROBLEMS = [
   ...DEVICE_PROBLEMS,
   ...ANALOG_PROBLEMS,
   ...SOLID_PROBLEMS,
+  ...NANO_PROBLEMS,
 ];

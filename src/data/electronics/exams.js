@@ -3,6 +3,7 @@
 import { exam, part, r } from '../circuits/exam.js';
 import { ANALOG_OLYMPIAD, BASIC_EXAMS, STAGE_EXAMS, SYSTEM_EXAMS } from './exams-an.js';
 import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
+import { NANO_LIMIT_EXAMS, NANO_OLYMPIAD, NANO_TRANSPORT_EXAMS, NANO_WAVE_EXAMS } from './exams-na.js';
 import { SOLID_CORE_EXAMS, SOLID_OPAMP_EXAMS, SOLID_SPECIAL_EXAMS } from './exams-ss.js';
 
 const { exp, log, sqrt } = Math;
@@ -59,5 +60,8 @@ export const ELECTRONIC_EXAM_TOPICS = [
   { id: 'ss-inti', items: SOLID_CORE_EXAMS },
   { id: 'ss-opamp', items: SOLID_OPAMP_EXAMS },
   { id: 'ss-khusus', items: SOLID_SPECIAL_EXAMS },
-  { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD] },
+  { id: 'na-gelombang', items: NANO_WAVE_EXAMS },
+  { id: 'na-balistik', items: NANO_TRANSPORT_EXAMS },
+  { id: 'na-batas', items: NANO_LIMIT_EXAMS },
+  { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD, ...NANO_OLYMPIAD] },
 ];
