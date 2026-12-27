@@ -4,6 +4,7 @@ import { formatSI } from '../../lib/si.js';
 import { ANALOG_PROBLEMS } from './problems-an.js';
 import { DEVICE_PROBLEMS } from './problems-dv.js';
 import { FAB_PROBLEMS } from './problems-fb.js';
+import { IC_PROBLEMS } from './problems-ic.js';
 import { NANO_PROBLEMS } from './problems-na.js';
 import { SOLID_PROBLEMS } from './problems-ss.js';
 
@@ -65,4 +66,5 @@ export const ELECTRONIC_PROBLEMS = [
   ...SOLID_PROBLEMS,
   ...NANO_PROBLEMS,
   ...FAB_PROBLEMS,
+  ...IC_PROBLEMS,
 ];

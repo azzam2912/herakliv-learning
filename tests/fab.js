@@ -53,7 +53,7 @@ const photons = (mJ, nm) => (mJ * 1e-3 * 1e-14) / ((6.62607e-34 * 2.997925e8) / 
 const waste = (d, a, b) => { let [last, most] = [0, 0]; for (const i of [-a, a]) for (const j of [-b, b]) last = max(last, (d * (1 + i)) / (1 + j)); for (const i of [-a, a]) for (const j of [-b, b]) most = max(most, (last - (d * (1 + i)) / (1 + j)) * (1 + j)); return most; };
 /** Least delay per µm (in ps, with r in Ω/µm, c in fF/µm) over length and size of the sections; also the best length. */
 const lag = (L, x, r, c, tau) => (0.69 * (2 * tau + (tau * c * L) / x + 1e-3 * r * L * x) + 0.38e-3 * r * c * L * L) / L; // x = size times C0 in fF
-const repeat = (r, c, tau) => { const size = (L) => peak((x) => -lag(L, x, r, c, tau), 1e-4, 1e3)[0]; const L = peak((l) => -lag(l, size(l), r, c, tau), 0.5, 3000)[0]; return [L, lag(L, size(L), r, c, tau)]; };
+export const repeat = (r, c, tau) => { const size = (L) => peak((x) => -lag(L, x, r, c, tau), 1e-4, 1e3)[0]; const L = peak((l) => -lag(l, size(l), r, c, tau), 0.5, 3000)[0]; return [L, lag(L, size(L), r, c, tau)]; };
 /** Delay of a bare wire: 0.38 comes from the 50% point of the diffusion equation, stepped in pieces. */
 const share = () => { const n = 60; let v = new Float64Array(n + 1); v[0] = 1; const h = 0.2 / (n * n); let t = 0; while (v[n] < 0.5) { const u = Float64Array.from(v); for (let i = 1; i <= n; i++) v[i] = u[i] + h * n * n * (u[i - 1] - u[i] + (i < n ? u[i + 1] : u[i - 1]) - u[i]); t += h; } return t; };
 const dies = (R, A) => floor(area((x) => 2 * PI * x, 0, R) / A - (2 * PI * R) / hypot(sqrt(A), sqrt(A)));

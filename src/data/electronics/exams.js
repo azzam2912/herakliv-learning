@@ -4,6 +4,7 @@ import { exam, part, r } from '../circuits/exam.js';
 import { ANALOG_OLYMPIAD, BASIC_EXAMS, STAGE_EXAMS, SYSTEM_EXAMS } from './exams-an.js';
 import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
 import { FAB_CHIP_EXAMS, FAB_FILM_EXAMS, FAB_HEAT_EXAMS, FAB_PATTERN_EXAMS } from './exams-fb.js';
+import { IC_BLOCK_EXAMS, IC_GATE_EXAMS, IC_SYSTEM_EXAMS, IC_TIME_EXAMS } from './exams-ic.js';
 import { NANO_LIMIT_EXAMS, NANO_OLYMPIAD, NANO_TRANSPORT_EXAMS, NANO_WAVE_EXAMS } from './exams-na.js';
 import { SOLID_CORE_EXAMS, SOLID_OPAMP_EXAMS, SOLID_SPECIAL_EXAMS } from './exams-ss.js';
 
@@ -68,5 +69,9 @@ export const ELECTRONIC_EXAM_TOPICS = [
   { id: 'fb-film', items: FAB_FILM_EXAMS },
   { id: 'fb-pola', items: FAB_PATTERN_EXAMS },
   { id: 'fb-chip', items: FAB_CHIP_EXAMS },
+  { id: 'ic-gerbang', items: IC_GATE_EXAMS },
+  { id: 'ic-blok', items: IC_BLOCK_EXAMS },
+  { id: 'ic-waktu', items: IC_TIME_EXAMS },
+  { id: 'ic-sistem', items: IC_SYSTEM_EXAMS },
   { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD, ...NANO_OLYMPIAD] },
 ];

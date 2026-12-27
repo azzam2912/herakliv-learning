@@ -1,0 +1,13 @@
+adder         bits  levels  cells  fan-out  1000 sums right
+Kogge-Stone     16       4     49        2  True
+Brent-Kung      16       7     26        2  True
+Kogge-Stone     64       6    321        2  True
+Brent-Kung      64      11    120        2  True
+
+multiplier    bits  rows  carry-save levels  1000 products right
+plain           16    16                  6  True
+Booth           16     8                  4  True
+plain           32    32                  8  True
+Booth           32    16                  6  True
+plain           64    64                 10  True
+Booth           64    32                  8  True

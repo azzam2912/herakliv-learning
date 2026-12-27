@@ -1,0 +1,7 @@
+wires: 17  faults: 34  never caught: 0
+vector 01111  still missing: 20
+vector 01010  still missing: 10
+vector 10101  still missing: 3
+vector 10000  still missing: 0
+hardest fault: ('c>g1', 1) caught by 4 of 32 vectors
+random vectors until everything is caught, on average: 17.3

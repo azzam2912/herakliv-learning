@@ -41,6 +41,7 @@ export const PATH = [
       course('quantum', '/quantum', ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan'], T('Fisika kuantum', 'Quantum physics'), T('Fungsi gelombang, sumur, penerowongan, atom hidrogen.', 'Wave functions, wells, tunnelling, the hydrogen atom.'), ['mechanics', 'multivariable', 'linear']),
       course('nano', '/electronics', ['na-gelombang', 'na-balistik', 'na-batas'], T('Nanoelektronika', 'Nanoelectronics'), T('Penerowongan, blokade Coulomb, konduktansi kuantum, FET balistik, batas penskalaan.', 'Tunnelling, Coulomb blockade, quantised conductance, the ballistic FET, the limits of scaling.'), ['electronics', 'quantum']),
       course('fab', '/electronics', ['fb-panas', 'fb-film', 'fb-pola', 'fb-chip'], T('Fabrikasi chip', 'Chip fabrication'), T('Oksidasi, difusi, implantasi, vakum dan film tipis, litografi, etsa, FinFET, kawat.', 'Oxidation, diffusion, implantation, vacuum and thin films, lithography, etching, the FinFET, wires.'), ['electronics']),
+      course('icdesign', '/electronics', ['ic-gerbang', 'ic-blok', 'ic-waktu', 'ic-sistem'], T('Desain IC digital', 'Digital IC design'), T('Inverter, usaha logis, penjumlah dan pengali, register, clock, SRAM, hemat daya, pengujian.', 'Inverters, logical effort, adders and multipliers, registers, clocks, SRAM, saving power, testing.'), ['electronics', 'chips']),
     ],
   },
 ];
