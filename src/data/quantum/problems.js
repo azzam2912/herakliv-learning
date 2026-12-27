@@ -1,5 +1,6 @@
 // Practice problems with random numbers for the quantum track, one per lesson; format in ../signals/problems.js.
 // tests/quantum.test.js works out every answer another way.
+import { QC_PROBLEMS } from './problems-qc.js';
 import { QS_PROBLEMS } from './problems-qs.js';
 import { SP_PROBLEMS } from './problems-sp.js';
 
@@ -199,4 +200,5 @@ export const QUANTUM_PROBLEMS = [
   },
   ...SP_PROBLEMS,
   ...QS_PROBLEMS,
+  ...QC_PROBLEMS,
 ];

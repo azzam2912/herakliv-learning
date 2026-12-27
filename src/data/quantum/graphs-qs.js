@@ -99,9 +99,10 @@ export const QS_GRAPHS = {
 };
 
 /** A quantum circuit as a diagram. Wires run left to right; an item is { at: column, on: wire, g: label } for a gate,
- *  { at, c: control, x: target } for a CNOT, { at, on, to, g } for a gate over several wires. `end` stops a wire. */
+ *  { at, c: control, x: target } for a CNOT, { at, on, to, g } for a gate over several wires; `c` beside `g` puts a
+ *  control dot on that wire. `end` stops a wire. */
 const [LEFT, STEP, ROW] = [58, 58, 54];
-const circuit = (names, items, columns, { shift = 0, end = {} } = {}) => {
+export const circuit = (names, items, columns, { shift = 0, end = {} } = {}) => {
   const boxes = []; const arrows = []; const cuts = names.map(() => []);
   const [px, py] = [(c) => shift + LEFT + STEP * (c + 0.5), (w) => 32 + ROW * w];
   const put = (w, c, half) => cuts[w].push([px(c) - half, px(c) + half]);
@@ -114,6 +115,7 @@ const circuit = (names, items, columns, { shift = 0, end = {} } = {}) => {
       const to = i.to ?? i.on; const half = i.half ?? 18;
       boxes.push([px(i.at) - half, py(i.on) - 17, 2 * half, 34 + ROW * (to - i.on), i.g, i.tone ?? 'gold']);
       for (let w = i.on; w <= to; w++) put(w, i.at, half);
+      if (i.c !== undefined) { const s = i.c < i.on ? 1 : -1; boxes.push([px(i.at) - 6, py(i.c) - 6, 12, 12, '', 'navy']); arrows.push({ plain: true, p: [[px(i.at), py(i.c) + 6 * s], [px(i.at), s > 0 ? py(i.on) - 17 : py(to) + 17]] }); put(i.c, i.at, 6); }
     }
   }
   names.forEach((name, w) => {
@@ -124,7 +126,7 @@ const circuit = (names, items, columns, { shift = 0, end = {} } = {}) => {
   });
   return { boxes, arrows, px, py };
 };
-const picture = (w, h, alt, ...parts) => ({ w, h, alt, boxes: parts.flatMap((p) => p.boxes), arrows: parts.flatMap((p) => p.arrows) });
+export const picture = (w, h, alt, ...parts) => ({ w, h, alt, boxes: parts.flatMap((p) => p.boxes), arrows: parts.flatMap((p) => p.arrows) });
 
 export const QS_DIAGRAMS = {
   'qs-d-balik': picture(520, 118, T('CNOT yang diapit empat Hadamard sama dengan CNOT terbalik', 'A CNOT between four Hadamards equals a reversed CNOT'),

@@ -45,6 +45,7 @@ export const PATH = [
       course('mixed', '/electronics', ['ms-rancang', 'ms-teliti', 'ms-ubah'], T('IC analog dan sinyal campuran', 'Analogue and mixed-signal ICs'), T('Metode gm/Id, op-amp CMOS, derau, ketidakcocokan, kapasitor tersaklar, ADC, PLL.', 'The gm/Id method, CMOS op-amps, noise, mismatch, switched capacitors, ADCs, PLLs.'), ['solid', 'signals']),
       course('quantum2', '/quantum', ['sp-keadaan', 'sp-gerak', 'sp-gabung'], T('Fisika kuantum 2: spin dan formalisme', 'Quantum physics 2: spin and formalism'), T('Spin, notasi Dirac, ketidakpastian umum, keadaan koheren, uji Bell, momentum sudut.', 'Spin, Dirac notation, general uncertainty, coherent states, the Bell test, angular momentum.'), ['linear', 'quantum']),
       course('qsystems', '/quantum', ['qs-qubit', 'qs-kendali', 'qs-derau', 'qs-guna'], T('Rekayasa sistem kuantum', 'Quantum systems engineering'), T('Qubit, gerbang, pulsa, pembacaan, derau, keterbelitan, BB84, Grover, koreksi galat.', 'Qubits, gates, pulses, readout, noise, entanglement, BB84, Grover, error correction.'), ['linear', 'quantum']),
+      course('qcomputing', '/quantum', ['qc-dasar', 'qc-periode', 'qc-cari', 'qc-kode'], T('Komputasi kuantum', 'Quantum computing'), T('Gerbang universal, Simon, transformasi Fourier, Shor, penguatan amplitudo, saluran, kode stabilizer, toleransi galat.', 'Universal gates, Simon, the Fourier transform, Shor, amplitude amplification, channels, stabilizer codes, fault tolerance.'), ['linear', 'qsystems']),
     ],
   },
 ];

@@ -1,4 +1,4 @@
-// Quantum track, in reading order: quantum physics 1 and 2, then quantum systems engineering.
+// Quantum track, in reading order: quantum physics 1 and 2, then quantum systems engineering and quantum computing.
 import { WAVES_1 } from './waves-1.js';
 import { WAVES_2 } from './waves-2.js';
 import { FORMAL } from './formal.js';
@@ -12,5 +12,9 @@ import { QS_QUBITS } from './eng-1.js';
 import { QS_CONTROL } from './eng-2.js';
 import { QS_NOISE } from './eng-3.js';
 import { QS_USES } from './eng-4.js';
+import { QC_BASE } from './comp-1.js';
+import { QC_PERIOD } from './comp-2.js';
+import { QC_SEARCH } from './comp-3.js';
+import { QC_CODES } from './comp-4.js';
 
-export const QUANTUM_LESSONS = [...WAVES_1, ...WAVES_2, ...FORMAL, ...BOUND, ...SCATTER, ...SP_STATES, ...SP_MOTION, ...SP_WAVES, ...SP_TOGETHER, ...QS_QUBITS, ...QS_CONTROL, ...QS_NOISE, ...QS_USES];
+export const QUANTUM_LESSONS = [...WAVES_1, ...WAVES_2, ...FORMAL, ...BOUND, ...SCATTER, ...SP_STATES, ...SP_MOTION, ...SP_WAVES, ...SP_TOGETHER, ...QS_QUBITS, ...QS_CONTROL, ...QS_NOISE, ...QS_USES, ...QC_BASE, ...QC_PERIOD, ...QC_SEARCH, ...QC_CODES];

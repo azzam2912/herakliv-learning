@@ -1,0 +1,12 @@
+N = 15, a = 7, 8 bits: order 4
+  likeliest readings: 0 64 128 192
+  chance that one reading gives the order: 0.5000
+  7^2 = 4 mod 15, factors 3 and 5
+N = 21, a = 2, 9 bits: order 6
+  likeliest readings: 0 85 171 256 341 427
+  chance that one reading gives the order: 0.3208
+  2^3 = 8 mod 21, factors 7 and 3
+N = 91, a = 3, 13 bits: order 6
+  likeliest readings: 0 1365 2731 4096 5461 6827
+  chance that one reading gives the order: 0.3298
+  3^3 = 27 mod 91, factors 13 and 7

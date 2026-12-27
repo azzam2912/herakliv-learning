@@ -1,0 +1,9 @@
+flip on qubit 5, checks say: 5
+0 errors: 0 of 1 patterns are repaired wrongly
+1 errors: 0 of 21 patterns are repaired wrongly
+2 errors: 147 of 189 patterns are repaired wrongly
+3 errors: 693 of 945 patterns are repaired wrongly
+p = 0.1: the block fails with chance 0.115
+p = 0.05: the block fails with chance 0.0344
+p = 0.01: the block fails with chance 0.00158
+p = 0.001: the block fails with chance 1.63e-05
