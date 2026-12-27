@@ -1,4 +1,6 @@
 // Plots of the electronics lessons; format in ../signals/graphs.js.
+import { SS_GRAPHS } from './graphs-ss.js';
+
 const { abs, cos, exp, floor, hypot, log, log10, max, min, PI, sign, sin, sqrt, tanh } = Math;
 const T = (id, en = id) => ({ id, en });
 const f0 = (x) => String(Number(x.toPrecision(3)));
@@ -273,6 +275,7 @@ export const GRAPHS = {
     param: { label: T('Tegangan catu (V)', 'Supply voltage (V)'), min: 1, max: 10, step: 0.5, value: 5 },
     make: (V) => { const x = span(-0.5, 0.5, 200); return [{ title: T('Keluaran jembatan (V)', 'Bridge output (V)'), x, xName: 'ΔR/R', range: [-5, 5], series: [{ name: T('satu aktif', 'one active'), y: x.map((u) => (V * u) / (4 + 2 * u)) }, { name: T('empat aktif', 'four active'), y: x.map((u) => V * u) }] }]; },
   },
+  ...SS_GRAPHS,
 };
 /** Home page picture: an inverter's curve; with its mirror image it makes the butterfly of a memory cell. */
 export const BUTTERFLY = span(0, 1, 60).map((v) => [v, 0.5 * (1 - tanh(9 * (v - 0.5)))]);

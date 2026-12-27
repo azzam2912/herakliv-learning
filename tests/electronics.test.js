@@ -12,6 +12,7 @@ import { flatten } from '../src/data/blocks.js';
 import { ELECTRONICS } from '../src/lib/levels.js';
 import { exams as deviceExams, practice as devicePractice } from './devices.js';
 import { exams as analogExams, practice as analogPractice } from './analog.js';
+import { exams as solidExams, practice as solidPractice } from './solid.js';
 import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
 const { PI, abs, exp, max, min, sqrt } = Math;
@@ -36,7 +37,7 @@ const speed = (V, VT) => (V - VT) ** 2 / V;
 
 checkExams({
   lessons: ELECTRONIC_LESSONS, topics: ELECTRONIC_EXAM_TOPICS,
-  second: { ...deviceExams, ...analogExams, ...(() => {
+  second: { ...deviceExams, ...analogExams, ...solidExams, ...(() => {
     const curve = (v) => max(0.3, min(3.2, 3.2 - (v - 1) * (2.9 / 0.6)));
     const nand = 34500; const amp = (d) => (5 * d) / 100e-12; const V2 = () => root((v) => speed(v, 0.3) / speed(0.9, 0.3) - 2 / 3, 0.31, 0.9);
     return {
@@ -71,6 +72,7 @@ test('practice answers agree with a second calculation', () => checkProblems({
   again: {
     ...devicePractice,
     ...analogPractice,
+    ...solidPractice,
     'margin-derau': ({ a, b, c, d, sigma }) => { // largest noise that both levels survive, by search
       const f = (v) => max(d, min(c, c - ((v - a) * (c - d)) / (b - a))); const safe = (n) => f(d + n) >= c - 1e-9 && f(c - n) <= d + 1e-9; return root((n) => (safe(n) ? -1 : 1), 0, 5) / sigma;
     },

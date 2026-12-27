@@ -124,4 +124,33 @@ export const ELECTRONIC_DRAWINGS = {
       ...dots([3.4, 0.5], [3.4, 1.8], [3.4, 3.2], [3.4, 4.5], [5.6, 0.5], [5.6, 4.5], [8.8, 2.5]),
     ],
   },
+  ssKaskode: {
+    alt: { id: 'Kaskode: Q1 di bawah, Q2 di atasnya dengan basis tetap, beban sumber arus', en: 'Cascode: Q1 below, Q2 above it with a fixed base, a current source load' },
+    els: [
+      ...w([0.8, 3], [2, 3]), { k: 'term', at: [0.8, 3], t: 'v_i' }, { k: 'Q', at: [2, 3], t: 'Q_1' }, ...w([0.8, 1], [2, 1]), { k: 'term', at: [0.8, 1], t: 'V_B' }, { k: 'Q', at: [2, 1], t: 'Q_2' },
+      { k: 'I', a: [3, -2], b: [3, 0], t: 'I' }, { k: 'dot', at: [3, -2], t: 'V_{CC}' }, { k: 'gnd', at: [3, 4] }, ...w([3, 0], [4.6, 0]), ...dots([3, 0]), { k: 'term', at: [4.6, 0], t: 'v_o' },
+    ],
+  },
+  ssEkor: {
+    alt: { id: 'Q1 terhubung dioda dan Q2 dengan resistor emitor, dialiri dua arus yang sama', en: 'Diode-connected Q1 and Q2 with an emitter resistor, fed by two equal currents' },
+    els: [
+      { k: 'I', a: [2, -1.2], b: [2, 0.8], t: 'I', side: -1 }, { k: 'I', a: [4.8, -1.2], b: [4.8, 0.8], t: 'I' }, ...w([2, -1.2], [4.8, -1.2]), { k: 'dot', at: [3.4, -1.2], t: 'V_{CC}' }, ...w([2, 0.8], [2, 1]), ...w([4.8, 0.8], [4.8, 1]),
+      { k: 'Q', at: [3, 2], t: 'Q_1', flip: true }, { k: 'Q', at: [3.8, 2], t: 'Q_2' }, ...w([3, 2], [3.8, 2]), ...w([2, 0.9], [3.4, 0.9], [3.4, 2]), ...dots([2, 0.9], [3.4, 2]), { k: 'gnd', at: [2, 3] }, { k: 'R', a: [4.8, 3], b: [4.8, 4.8], t: 'R' }, { k: 'gnd', at: [4.8, 4.8] },
+    ],
+  },
+  ssTia: {
+    alt: { id: 'Penguat transimpedansi: dioda foto, kapasitansi masukan, op-amp dengan RF dan CF sejajar', en: 'Transimpedance amplifier: photodiode, input capacitance, op-amp with RF and CF in parallel' },
+    els: [
+      { k: 'D', a: [0.6, 3], b: [0.6, 1], t: 'i' }, { k: 'gnd', at: [0.6, 3] }, { k: 'C', a: [2, 1], b: [2, 3], t: 'C_T' }, { k: 'gnd', at: [2, 3] }, ...w([0.6, 1], [3.6, 1]), { k: 'O', at: [3.6, 1] }, ...w([3.6, 2], [3.6, 3]), { k: 'gnd', at: [3.6, 3] },
+      ...w([3, 1], [3, -1.6]), { k: 'R', a: [3, -0.4], b: [6, -0.4], t: 'R_F' }, { k: 'C', a: [3, -1.6], b: [6, -1.6], t: 'C_F' }, ...w([6, -1.6], [6, 1.5]), ...w([5.6, 1.5], [7, 1.5]), { k: 'term', at: [7, 1.5], t: 'v_o' }, ...dots([2, 1], [3, 1], [3, -0.4], [6, -0.4], [6, 1.5]),
+    ],
+  },
+  ssBrokaw: {
+    alt: { id: 'Sel Brokaw: dua transistor berbasis sama, op-amp menyamakan arusnya', en: 'Brokaw cell: two transistors with a common base, an op-amp makes their currents equal' },
+    els: [
+      { k: 'R', a: [2, -2.4], b: [2, -0.6], t: 'R', side: -1 }, { k: 'R', a: [4.8, -2.4], b: [4.8, -0.6], t: 'R' }, ...w([2, -2.4], [4.8, -2.4]), { k: 'dot', at: [3.4, -2.4], t: 'V_{CC}' }, ...w([2, -0.6], [2, 1]), ...w([4.8, -0.6], [4.8, 1]),
+      { k: 'Q', at: [3, 2], t: 'Q_2', flip: true }, { k: 'Q', at: [3.8, 2], t: 'Q_1' }, ...w([3, 2], [3.8, 2]), ...w([2, 0], [6.6, 0]), ...w([4.8, 1], [6.6, 1]), { k: 'O', at: [6.6, 0] }, ...w([8.6, 0.5], [8.6, 3.6]), ...w([3.4, 2], [3.4, 3.6], [9.4, 3.6]), { k: 'term', at: [9.4, 3.6], t: 'V_{ref}' },
+      { k: 'R', a: [2, 3], b: [2, 4.8], t: 'R_1', side: -1 }, ...w([2, 4.8], [4.8, 4.8]), ...w([4.8, 3], [4.8, 4.8]), { k: 'R', a: [4.8, 4.8], b: [4.8, 6.6], t: 'R_2' }, { k: 'gnd', at: [4.8, 6.6] }, ...dots([2, 0], [4.8, 1], [3.4, 2], [8.6, 3.6], [4.8, 4.8]),
+    ],
+  },
 };

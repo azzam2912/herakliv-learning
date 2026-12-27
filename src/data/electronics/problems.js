@@ -3,6 +3,7 @@
 import { formatSI } from '../../lib/si.js';
 import { ANALOG_PROBLEMS } from './problems-an.js';
 import { DEVICE_PROBLEMS } from './problems-dv.js';
+import { SOLID_PROBLEMS } from './problems-ss.js';
 
 const { log, min, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -59,4 +60,5 @@ export const ELECTRONIC_PROBLEMS = [
   },
   ...DEVICE_PROBLEMS,
   ...ANALOG_PROBLEMS,
+  ...SOLID_PROBLEMS,
 ];

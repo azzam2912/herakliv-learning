@@ -1,4 +1,5 @@
-// The electronics track, in learning order: digital circuits, then semiconductor devices and what they build, then analogue electronics.
+// The electronics track, in learning order: digital circuits, then semiconductor devices and what they build, then analogue electronics
+// and solid-state circuit design.
 import { AMPLIFIERS } from './amplifiers.js';
 import { ANALOG_BASICS } from './analog-1.js';
 import { ANALOG_STAGES } from './analog-2.js';
@@ -6,5 +7,8 @@ import { ANALOG_SYSTEMS } from './analog-3.js';
 import { DEVICES } from './devices.js';
 import { DIGITAL } from './digital.js';
 import { SEMICONDUCTOR } from './semiconductor.js';
+import { SOLID_CORE } from './solid-1.js';
+import { SOLID_OPAMP } from './solid-2.js';
+import { SOLID_SPECIAL } from './solid-3.js';
 
-export const ELECTRONIC_LESSONS = [...DIGITAL, ...SEMICONDUCTOR, ...DEVICES, ...AMPLIFIERS, ...ANALOG_BASICS, ...ANALOG_STAGES, ...ANALOG_SYSTEMS];
+export const ELECTRONIC_LESSONS = [...DIGITAL, ...SEMICONDUCTOR, ...DEVICES, ...AMPLIFIERS, ...ANALOG_BASICS, ...ANALOG_STAGES, ...ANALOG_SYSTEMS, ...SOLID_CORE, ...SOLID_OPAMP, ...SOLID_SPECIAL];

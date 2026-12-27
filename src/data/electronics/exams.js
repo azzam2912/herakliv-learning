@@ -3,6 +3,7 @@
 import { exam, part, r } from '../circuits/exam.js';
 import { ANALOG_OLYMPIAD, BASIC_EXAMS, STAGE_EXAMS, SYSTEM_EXAMS } from './exams-an.js';
 import { CIRCUIT_EXAMS, DEVICE_EXAMS, OLYMPIAD_EXAMS, PHYSICS_EXAMS } from './exams-dv.js';
+import { SOLID_CORE_EXAMS, SOLID_OPAMP_EXAMS, SOLID_SPECIAL_EXAMS } from './exams-ss.js';
 
 const { exp, log, sqrt } = Math;
 const YEAR = 3.156e7;
@@ -55,5 +56,8 @@ export const ELECTRONIC_EXAM_TOPICS = [
   { id: 'an-dasar', items: BASIC_EXAMS },
   { id: 'an-tahap', items: STAGE_EXAMS },
   { id: 'an-sistem', items: SYSTEM_EXAMS },
+  { id: 'ss-inti', items: SOLID_CORE_EXAMS },
+  { id: 'ss-opamp', items: SOLID_OPAMP_EXAMS },
+  { id: 'ss-khusus', items: SOLID_SPECIAL_EXAMS },
   { id: 'el-olimpiade', items: [...OLYMPIAD_EXAMS, ...ANALOG_OLYMPIAD] },
 ];
