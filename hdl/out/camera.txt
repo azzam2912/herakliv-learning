@@ -1,0 +1,4 @@
+row 0: 6 of 6 pixels right
+row 1: 2 of 6 pixels right
+row 2: 6 of 6 pixels right
+row 3: 6 of 6 pixels right

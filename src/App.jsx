@@ -9,6 +9,7 @@ import { NIHONGO_LESSONS } from './data/nihongo/lessons.js';
 import { CIRCUIT_LESSONS } from './data/circuits/lessons.js';
 import { CHIP_LESSONS } from './data/chips/lessons.js';
 import { CHIP_PROBLEMS } from './data/chips/problems.js';
+import { CHIP_EXAM_TOPICS } from './data/chips/exams.js';
 import { SIGNAL_LESSONS } from './data/signals/lessons.js';
 import { SIGNAL_PROBLEMS } from './data/signals/problems.js';
 import { SIGNAL_EXAM_TOPICS } from './data/signals/exams.js';
@@ -48,6 +49,7 @@ import Lab from './pages/Lab.jsx';
 import Review from './pages/Review.jsx';
 import NotFound from './pages/NotFound.jsx';
 
+const CHIP_EXAMS = CHIP_EXAM_TOPICS.flatMap((g) => g.items);
 const SIGNAL_EXAMS = SIGNAL_EXAM_TOPICS.flatMap((g) => g.items);
 const MATH_EXAMS = MATH_EXAM_TOPICS.flatMap((g) => g.items);
 const ELECTRONIC_EXAMS = ELECTRONIC_EXAM_TOPICS.flatMap((g) => g.items);
@@ -92,7 +94,9 @@ export default function App() {
           </Route>
           <Route element={<TrackLayout track="/chips" lessons={CHIP_LESSONS} />}>
             <Route path="/chips" element={<Chips />} />
-            <Route path="/chips/lessons/:id" element={<LessonPage track="/chips" lessons={CHIP_LESSONS} />} />
+            <Route path="/chips/lessons/:id" element={<LessonPage track="/chips" lessons={CHIP_LESSONS} exams={CHIP_EXAMS} />} />
+            <Route path="/chips/exam" element={<Exams track="/chips" topics={CHIP_EXAM_TOPICS} />} />
+            <Route path="/chips/exam/:id" element={<ExamPage track="/chips" topics={CHIP_EXAM_TOPICS} />} />
             <Route path="/chips/practice" element={<Practice key="chips" track="/chips" problems={CHIP_PROBLEMS} />} />
             <Route path="/chips/logic" element={<Logic />} />
           </Route>

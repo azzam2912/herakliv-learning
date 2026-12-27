@@ -1,0 +1,7 @@
+requests that look ahead   row hits   GB/s   share of the peak
+stay 90%, window  1        67.7%    5.02    31.3%
+stay 90%, window 16        89.7%    9.71    60.7%
+stay 50%, window  1        37.2%    3.19    19.9%
+stay 50%, window 16        49.6%    3.86    24.1%
+stay 0%, window  1         0.1%    2.21    13.8%
+stay 0%, window 16         0.4%    2.22    13.8%

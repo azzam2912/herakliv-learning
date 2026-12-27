@@ -1,6 +1,7 @@
-// A plot from graphs.js of the signals, electronics, mathematics, physics or quantum data, worked out live. One slider may change a parameter.
+// A plot from graphs.js of the signals, electronics, mathematics, physics, quantum or chip data, worked out live. One slider may change a parameter.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
+import { LAB_GRAPHS } from '../data/chips/graphs-lb.js';
 import { GRAPHS as SIGNAL_GRAPHS } from '../data/signals/graphs.js';
 import { ELLIPSE, GRAPHS as MATH_GRAPHS } from '../data/math/graphs.js';
 import { GRAPHS as ELECTRONIC_GRAPHS, BUTTERFLY } from '../data/electronics/graphs.js';
@@ -10,7 +11,7 @@ import { Card } from './ui.jsx';
 import Plot from './Plot.jsx';
 import RichText from './RichText.jsx';
 
-const GRAPHS = { ...SIGNAL_GRAPHS, ...ELECTRONIC_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS };
+const GRAPHS = { ...SIGNAL_GRAPHS, ...ELECTRONIC_GRAPHS, ...MATH_GRAPHS, ...PHYSICS_GRAPHS, ...QUANTUM_GRAPHS, ...LAB_GRAPHS };
 
 export default function Graph({ name, caption }) {
   const { tx } = useT();

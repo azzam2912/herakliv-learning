@@ -15,7 +15,7 @@ const TOOLS = {
   '/electronics': [['exam', 'exam.link'], ['practice', 'electronics.practice']],
   '/physics': [['exam', 'exam.link'], ['practice', 'physics.practice']],
   '/quantum': [['exam', 'exam.link'], ['practice', 'quantum.practice']],
-  '/chips': [['practice', 'chips.practice'], ['logic', 'chips.logic']],
+  '/chips': [['exam', 'exam.link'], ['practice', 'chips.practice'], ['logic', 'chips.logic']],
 };
 
 function LessonNav({ track, lessons, onPick }) {

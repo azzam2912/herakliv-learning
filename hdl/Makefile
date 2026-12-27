@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -35,6 +35,27 @@ uart: uart/uart_tx.sv uart/tb_uart_tx.sv
 	$(IV)
 cpu_sum: cpu/cpu.sv cpu/tb_sum.sv
 	@mkdir -p $(OUT) && iverilog -g2012 -o $(OUT)/$@ $^ 2>/dev/null && vvp $(OUT)/$@
+
+# The digital systems lab
+adders: lab/adders.sv lab/tb_adders.sv
+	$(IV)
+spi: lab/spi.sv lab/tb_spi.sv
+	$(IV)
+tmds: lab/tmds.sv lab/tb_tmds.sv
+	$(IV)
+crc: lab/crc.sv lab/tb_crc.sv
+	$(IV)
+window: lab/window.sv lab/tb_window.sv
+	$(IV)
+camera: lab/camera.sv lab/tb_camera.sv
+	$(IV)
+toggle: lab/toggle.sv
+	$(IV)
+dram: lab/dram.py
+	@python3 lab/dram.py
+# Needs Yosys and nextpnr-ice40.
+fpga: lab/adders.sv
+	@lab/fpga.sh $(OUT)
 
 types: sv/types.sv
 	$(call VL,--top-module tb_types)

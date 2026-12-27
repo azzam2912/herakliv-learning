@@ -66,4 +66,27 @@ export const DIAGRAMS = {
     boxes: [[10, 20, 110, 50, '.sv + .pcf'], [145, 20, 110, 50, L('yosys\nsintesis', 'yosys\nsynthesis'), 'gold'], [280, 20, 120, 50, L('nextpnr\nplace and route'), 'gold'], [425, 20, 100, 50, 'icepack\nbitstream', 'gold'], [550, 20, 100, 50, L('iceprog\npapan FPGA', 'iceprog\nFPGA board'), 'navy']],
     arrows: [120, 255, 400, 525].map((x) => ({ p: [[x, 45], [x + 23, 45]] })),
   },
+  'lb-jendela': {
+    w: 600, h: 210,
+    alt: L('Dua penyangga baris memberi makan jendela tiga kali tiga', 'Two row buffers feeding a three by three window'),
+    boxes: [
+      [90, 75, 200, 42, L('Penyangga baris\nW piksel', 'Row buffer\nW pixels'), 'gold'], [90, 145, 200, 42, L('Penyangga baris\nW piksel', 'Row buffer\nW pixels'), 'gold'],
+      ...[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [340 + 46 * c, 5 + 70 * r, 40, 42, 'FF', 'plain'])),
+      [510, 75, 80, 42, L('Jumlah\nberbobot', 'Weighted\nsum'), 'emerald'],
+    ],
+    arrows: [
+      { p: [[10, 26], [338, 26]], t: L('piksel', 'pixels'), at: [8, 18], anchor: 'start' }, { p: [[50, 26], [50, 96], [88, 96]] }, { p: [[290, 96], [338, 96]] },
+      { p: [[312, 96], [312, 131], [50, 131], [50, 166], [88, 166]] }, { p: [[290, 166], [338, 166]] },
+      ...[26, 166].map((y) => ({ p: [[472, y], [550, y], [550, y < 96 ? 73 : 119]] })), { p: [[472, 96], [508, 96]] },
+    ],
+  },
+  'lb-tiga': {
+    w: 600, h: 190,
+    alt: L('Tiga penyangga gambar: satu ditulis kamera, satu berisi gambar utuh terbaru, satu dibaca layar', 'Three picture buffers: one written by the camera, one holding the newest whole picture, one read by the screen'),
+    boxes: [
+      [10, 75, 90, 46, L('Kamera\n30.01 Hz', 'Camera\n30.01 Hz'), 'navy'], [500, 75, 90, 46, L('Layar\n60 Hz', 'Screen\n60 Hz'), 'navy'],
+      [180, 5, 240, 46, L('Penyangga A\nsedang ditulis', 'Buffer A\nbeing written')], [180, 72, 240, 46, L('Penyangga B\ngambar utuh terbaru', 'Buffer B\nthe newest whole picture'), 'gold'], [180, 139, 240, 46, L('Penyangga C\nsedang dibaca', 'Buffer C\nbeing read')],
+    ],
+    arrows: [{ p: [[100, 88], [140, 88], [140, 28], [178, 28]] }, { p: [[420, 162], [460, 162], [460, 98], [498, 98]] }, { p: [[270, 70], [270, 53]], both: true, t: L('tukar', 'swap'), at: [298, 66] }, { p: [[330, 137], [330, 120]], both: true, t: L('tukar', 'swap'), at: [358, 133] }],
+  },
 };

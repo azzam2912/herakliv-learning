@@ -9,10 +9,14 @@ import { join } from 'node:path';
 import katex from 'katex';
 import { CHIP_LESSONS } from '../src/data/chips/lessons.js';
 import { CHIP_PROBLEMS } from '../src/data/chips/problems.js';
+import { CHIP_EXAM_TOPICS } from '../src/data/chips/exams.js';
+import { LAB_GRAPHS } from '../src/data/chips/graphs-lb.js';
 import { DIAGRAMS } from '../src/data/chips/diagrams.js';
 import { flatten } from '../src/data/blocks.js';
 import { STAGES } from '../src/lib/levels.js';
 import { checkAnswer } from '../src/lib/si.js';
+import { LAB_AGAIN, LAB_SECOND } from './lab.js';
+import { checkExams, checkGraphs, checkLessons, checkProblems } from './track.js';
 import { minimise, parseLogic, showTerms, truthTable } from '../src/lib/logic.js';
 
 const HDL = new URL('../hdl/', import.meta.url).pathname;
@@ -75,7 +79,7 @@ test('texts with two languages differ, so no translation was forgotten', () => {
 
 test('Verilog examples print what the lessons show', { skip: spawnSync('iverilog', ['-V']).error && 'iverilog is not installed' }, () => {
   const OUT = mkdtempSync(join(tmpdir(), 'hdl-'));
-  for (const name of ['adder4', 'race', 'seqdet', 'gray', 'sync_fifo', 'async_fifo', 'uart', 'cpu_sum']) {
+  for (const name of ['adder4', 'race', 'seqdet', 'gray', 'sync_fifo', 'async_fifo', 'uart', 'cpu_sum', 'adders', 'spi', 'tmds', 'crc', 'window', 'camera', 'toggle']) {
     const r = spawnSync('make', ['-s', '-C', HDL, name, `OUT=${OUT}`], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${name}: ${r.stderr}`);
     const shown = readFileSync(`${HDL}out/${name}.txt`, 'utf8').trim().split('\n');
@@ -83,6 +87,18 @@ test('Verilog examples print what the lessons show', { skip: spawnSync('iverilog
     assert.deepEqual(printed.map((x) => x.trimEnd()), shown.map((x) => x.trimEnd()), name);
   }
 });
+
+// The digital systems lab follows the standard of the theory tracks, with its own exam problems.
+const inLab = (x) => x.level.startsWith('lb-');
+const lessons = CHIP_LESSONS.filter(inLab);
+const problems = CHIP_PROBLEMS.filter(inLab);
+
+test('lab lessons have proofs, examples, challenges, questions, practice and an exam problem', () => {
+  checkLessons({ lessons, problems, exams: CHIP_EXAM_TOPICS.flatMap((g) => g.items), levels: ['lb-papan', 'lb-gambar'], graphs: LAB_GRAPHS, diagrams: DIAGRAMS, code: HDL });
+});
+test('lab plots draw over their whole slider', () => checkGraphs({ lessons, graphs: LAB_GRAPHS }));
+test('lab practice answers agree with a second method', () => checkProblems({ lessons, problems, again: LAB_AGAIN }));
+checkExams({ lessons, topics: CHIP_EXAM_TOPICS, second: LAB_SECOND });
 
 // Each check works from `given` by simulation or counting, not with the generator's formula.
 const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -106,7 +122,7 @@ const CHECKS = {
 test('chip practice answers agree with a second method', () => {
   let seed = 7;
   const rng = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-  for (const g of CHIP_PROBLEMS) {
+  for (const g of CHIP_PROBLEMS.filter((x) => !inLab(x))) {
     assert.ok(STAGES.includes(g.level) && CHIP_LESSONS.some((l) => l.id === g.lesson), g.id);
     for (let i = 0; i < 150; i++) {
       const q = g.make(rng);

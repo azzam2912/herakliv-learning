@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { flatten } from '../src/data/blocks.js';
+import { CHIP_EXAM_TOPICS } from '../src/data/chips/exams.js';
 import { DRAWINGS } from '../src/data/circuits/drawings.js';
 import { EXAM_TOPICS } from '../src/data/circuits/exams.js';
 import { ELECTRONIC_EXAM_TOPICS } from '../src/data/electronics/exams.js';
@@ -35,7 +36,7 @@ function* pairs(v) {
 }
 
 /** Every lesson of a track: enough proofs, examples, challenges, questions; text in both languages; valid LaTeX. */
-export function checkLessons({ lessons, problems, exams, levels, graphs, diagrams = {} }) {
+export function checkLessons({ lessons, problems, exams, levels, graphs, diagrams = {}, code = DSP }) {
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
   assert.deepEqual([...new Set(lessons.map((l) => l.level))], levels);
   for (const l of lessons) {
@@ -47,8 +48,8 @@ export function checkLessons({ lessons, problems, exams, levels, graphs, diagram
     assert.ok(exams.some((x) => x.lesson === l.id), `${l.id}: no exam problem`);
     assert.ok(problems.some((x) => x.lesson === l.id), `${l.id}: no practice`);
     for (const b of all) {
-      if (b.type === 'code') { assert.ok(existsSync(DSP + b.file), b.file); continue; }
-      if (b.type === 'run') { assert.ok(existsSync(`${DSP}out/${b.name}.txt`), b.name); continue; }
+      if (b.type === 'code') { assert.ok(existsSync(code + b.file), b.file); continue; }
+      if (b.type === 'run') { assert.ok(existsSync(`${code}out/${b.name}.txt`), b.name); continue; }
       if (b.type === 'snip') continue;
       if (b.type === 'math') { b.lines.forEach((x) => { try { tex(x); } catch (e) { assert.fail(`${l.id}: ${x}: ${e.message}`); } }); continue; }
       if (b.type === 'table') b.rows.forEach((r) => assert.equal(r.length, b.head.length, `${l.id}: ragged table: ${JSON.stringify(r)}`));
@@ -111,7 +112,7 @@ export function checkProblems({ lessons, problems, again, loose = {} }) {
 export function checkExams({ lessons, topics, second }) {
   const exams = topics.flatMap((g) => g.items);
   test('exam problems are well formed', () => {
-    const ids = [EXAM_TOPICS, ELECTRONIC_EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, PHYSICS_EXAM_TOPICS, QUANTUM_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
+    const ids = [EXAM_TOPICS, ELECTRONIC_EXAM_TOPICS, SIGNAL_EXAM_TOPICS, MATH_EXAM_TOPICS, PHYSICS_EXAM_TOPICS, QUANTUM_EXAM_TOPICS, CHIP_EXAM_TOPICS].flat().flatMap((g) => g.items).map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const g of topics) assert.ok(en.exam.topics[g.id], g.id);
     for (const x of exams) {

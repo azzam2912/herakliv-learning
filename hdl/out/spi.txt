@@ -1,0 +1,4 @@
+read  reg 3       -> 30   (132 clocks)
+write reg 3 = a5
+read  reg 3       -> a5
+read  reg 7       -> 70

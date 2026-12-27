@@ -1,0 +1,7 @@
+changes per clock
+  8-bit counter, binary           1.992
+  8-bit counter, Gray             1.000
+  random byte on 8 wires          4.013
+  the same, inverted when cheaper 3.274  (9 wires)
+  32 operand wires, always new   15.967
+  32 operand wires, held 4 of 5   3.200
