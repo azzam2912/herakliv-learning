@@ -7,5 +7,7 @@ import { UVM } from './uvm.js';
 import { PROJECT } from './project.js';
 import { LAB_BOARD } from './lab-1.js';
 import { LAB_IMAGE } from './lab-2.js';
+import { HARD_NUMBERS } from './dsp-1.js';
+import { HARD_ENGINES } from './dsp-2.js';
 
-export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE];
+export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE, ...HARD_NUMBERS, ...HARD_ENGINES];

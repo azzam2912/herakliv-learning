@@ -1,0 +1,3 @@
+neighbour at 0.0323 of the sampling rate: -12.6 dB
+one at 1/16 + 0.002, which folds onto the wanted one: -70.7 dB
+1517 outputs against sums that never overflow: 0 wrong; the 28-bit sum had overflowed 1493 times

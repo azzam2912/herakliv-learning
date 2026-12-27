@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -57,6 +57,22 @@ dram: lab/dram.py
 fpga: lab/adders.sv
 	@lab/fpga.sh $(OUT)
 
+# Signal processing in hardware
+fixed: dsp/fixed.sv
+	$(IV)
+fir: dsp/fir.sv
+	$(IV)
+iir: dsp/iir.sv
+	$(IV)
+cordic: dsp/cordic.sv
+	$(IV)
+radio: dsp/radio.sv
+	$(IV)
+fft_memory: dsp/butterfly.sv dsp/twiddle.sv dsp/fft_memory.sv dsp/tb_fft_memory.sv
+	$(IV)
+fft_pipeline: dsp/butterfly.sv dsp/twiddle.sv dsp/fft_pipeline.sv dsp/tb_fft_pipeline.sv
+	$(IV)
+
 types: sv/types.sv
 	$(call VL,--top-module tb_types)
 oop: sv/oop.sv
@@ -88,6 +104,17 @@ cocotb:
 	  COCOTB_RESULTS_FILE=$(OUT)/cocotb.xml $(MAKE) -s -f $$(cocotb-config --makefiles)/Makefile.sim \
 	  SIM=icarus SIM_BUILD=$(OUT)/cocotb TOPLEVEL_LANG=verilog VERILOG_SOURCES=$(CURDIR)/verilog/sync_fifo.v \
 	  COCOTB_TOPLEVEL=sync_fifo COCOTB_TEST_MODULES=test_fifo | grep -E 'words read|FAIL'
+
+# The same tool on the pipelined FFT, once as it is and once with bits cut off instead of rounded.
+FFT_TEST = @mkdir -p $(OUT) && PYTHONPATH=cocotb COCOTB_RANDOM_SEED=1 COCOTB_LOG_LEVEL=WARNING \
+	  COCOTB_RESULTS_FILE=$(OUT)/$@.xml COMPILE_ARGS="$(1)" $(MAKE) -s -f $$(cocotb-config --makefiles)/Makefile.sim \
+	  SIM=icarus SIM_BUILD=$(OUT)/$@ TOPLEVEL_LANG=verilog \
+	  VERILOG_SOURCES="$(CURDIR)/dsp/butterfly.sv $(CURDIR)/dsp/twiddle.sv $(CURDIR)/dsp/fft_pipeline.sv" \
+	  COCOTB_TOPLEVEL=fft_pipeline COCOTB_TEST_MODULES=test_fft | grep -E '^(input|impulse|tone|random)|FAIL'
+fft_check:
+	$(call FFT_TEST,)
+fft_check_bug:
+	$(call FFT_TEST,-DBUG)
 
 hello: uvm/hello.sv
 	$(call VL,$(UVM) --top-module hello,+UVM_NO_RELNOTES)

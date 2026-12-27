@@ -1,0 +1,3 @@
+20 transforms back to back: first result after 69 clocks, then one per clock
+delay lines hold 63 numbers
+signal to rounding noise: 69.6 dB

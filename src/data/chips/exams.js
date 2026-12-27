@@ -1,5 +1,6 @@
-// Exam problems of the chip track; format in ../circuits/exam.js, second calculations in tests/lab.js.
+// Exam problems of the chip track; format in ../circuits/exam.js, second calculations in tests/lab.js. The ones on signal processing are in exams-dh.js.
 import { exam, part, r } from '../circuits/exam.js';
+import { HARD_ENGINE_EXAMS, HARD_NUMBER_EXAMS, HARD_OLYMPIAD } from './exams-dh.js';
 
 const { ceil, exp, log } = Math;
 /** E[min(K, n + 1 - K)] for K binomial(n + 1, 1/2): changes per step on n wires with bus inversion. */
@@ -108,5 +109,6 @@ const LAB_OLYMPIAD = [
 ];
 
 export const CHIP_EXAM_TOPICS = [
-  { id: 'lb-papan', items: LAB_BOARD_EXAMS }, { id: 'lb-gambar', items: LAB_IMAGE_EXAMS }, { id: 'lb-olimpiade', items: LAB_OLYMPIAD },
+  { id: 'lb-papan', items: LAB_BOARD_EXAMS }, { id: 'lb-gambar', items: LAB_IMAGE_EXAMS }, { id: 'dh-angka', items: HARD_NUMBER_EXAMS }, { id: 'dh-mesin', items: HARD_ENGINE_EXAMS },
+  { id: 'lb-olimpiade', items: [...LAB_OLYMPIAD, ...HARD_OLYMPIAD] },
 ];

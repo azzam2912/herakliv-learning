@@ -1,0 +1,2 @@
+20 transforms of 64 points: 192 clocks each, 0 clashes in a bank
+signal to rounding noise: 70.9 dB

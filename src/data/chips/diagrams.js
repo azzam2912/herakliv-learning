@@ -89,4 +89,26 @@ export const DIAGRAMS = {
     ],
     arrows: [{ p: [[100, 88], [140, 88], [140, 28], [178, 28]] }, { p: [[420, 162], [460, 162], [460, 98], [498, 98]] }, { p: [[270, 70], [270, 53]], both: true, t: L('tukar', 'swap'), at: [298, 66] }, { p: [[330, 137], [330, 120]], both: true, t: L('tukar', 'swap'), at: [358, 133] }],
   },
+  'dh-geser': {
+    w: 640, h: 250,
+    alt: L('Rangkaian yang sama sebelum dan sesudah registernya digeser', 'The same circuit before and after moving its registers'),
+    boxes: [
+      [10, 5, 620, 105, L('24 ns di antara dua register', '24 ns between two registers'), 'area'], [10, 135, 620, 105, L('Tiap blok di antara dua register', 'Each block between two registers'), 'area'],
+      [30, 45, 70, 42, 'FF', 'plain'], [150, 45, 100, 42, L('Pengali', 'Multiplier'), 'gold'], [290, 45, 80, 42, '+', 'gold'], [410, 45, 80, 42, '+', 'gold'], [540, 45, 70, 42, 'FF', 'plain'],
+      [25, 175, 50, 42, 'FF', 'plain'], [105, 175, 100, 42, L('Pengali', 'Multiplier'), 'gold'], [235, 175, 50, 42, 'FF', 'plain'], [315, 175, 60, 42, '+', 'gold'], [405, 175, 50, 42, 'FF', 'plain'], [485, 175, 50, 42, '+', 'gold'], [565, 175, 50, 42, 'FF', 'plain'],
+    ],
+    arrows: [...[[100, 148], [250, 288], [370, 408], [490, 538]].map(([a, b]) => ({ p: [[a, 66], [b, 66]] })), ...[[75, 103], [205, 233], [285, 313], [375, 403], [455, 483], [535, 563]].map(([a, b]) => ({ p: [[a, 196], [b, 196]] }))],
+  },
+  'dh-sdf': {
+    w: 660, h: 130,
+    alt: L('Enam tahap FFT berantai, masing-masing dengan garis tunda yang separuh lebih pendek', 'Six FFT stages in a chain, each with a delay line half as long as the one before'),
+    boxes: [32, 16, 8, 4, 2, 1].flatMap((d, i) => [[42 + 100 * i, 10, 70, 36, L(`tunda ${d}`, `delay ${d}`), 'plain'], [42 + 100 * i, 75, 70, 42, i < 4 ? '± · w' : i < 5 ? '± · (−j)' : '±', 'gold']]),
+    arrows: [{ p: [[5, 96], [40, 96]] }, ...[0, 1, 2, 3, 4].map((i) => ({ p: [[112 + 100 * i, 96], [140 + 100 * i, 96]] })), { p: [[612, 96], [650, 96]] }, ...[0, 1, 2, 3, 4, 5].flatMap((i) => [{ p: [[60 + 100 * i, 75], [60 + 100 * i, 48]] }, { p: [[94 + 100 * i, 46], [94 + 100 * i, 73]] }])],
+  },
+  'dh-penerima': {
+    w: 660, h: 210,
+    alt: L('Masukan dikalikan kosinus dan sinus dari osilator, lalu masing-masing masuk ke filter CIC', 'The input is multiplied by a cosine and a sine from the oscillator, then each product enters a CIC filter'),
+    boxes: [[10, 84, 70, 42, 'ADC', 'navy'], [180, 10, 60, 42, '×', 'gold'], [180, 158, 60, 42, '×', 'gold'], [150, 84, 120, 42, L('Osilator\nfasa + tabel', 'Oscillator\nphase + table')], [350, 10, 130, 42, L('CIC\njumlah, ↓R, selisih', 'CIC\nsums, ↓R, differences'), 'emerald'], [350, 158, 130, 42, L('CIC\njumlah, ↓R, selisih', 'CIC\nsums, ↓R, differences'), 'emerald']],
+    arrows: [{ p: [[80, 98], [115, 98], [115, 31], [178, 31]] }, { p: [[80, 112], [115, 112], [115, 179], [178, 179]] }, { p: [[210, 84], [210, 54]], t: 'cos', at: [235, 73] }, { p: [[210, 126], [210, 156]], t: '−sin', at: [238, 146] }, { p: [[240, 31], [348, 31]] }, { p: [[240, 179], [348, 179]] }, { p: [[480, 31], [600, 31]], t: 'I', at: [615, 35] }, { p: [[480, 179], [600, 179]], t: 'Q', at: [615, 183] }],
+  },
 };

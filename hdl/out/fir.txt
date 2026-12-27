@@ -1,0 +1,4 @@
+2000 samples, 0 wrong
+serial:     1 multiplier,  17 clocks per sample
+transposed: 16 multipliers, 1 clock per sample
+symmetric:  8 multipliers, 1 clock per sample

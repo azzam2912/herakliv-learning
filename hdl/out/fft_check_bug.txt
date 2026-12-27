@@ -1,0 +1,4 @@
+input       SNR (dB)   worst  mean error       t
+impulse         52.6    1.44      -0.223   -45.9
+tone            72.9    1.46      -0.094   -23.6
+random          65.5    3.32      -0.487   -59.4

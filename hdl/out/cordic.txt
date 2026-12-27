@@ -1,0 +1,2 @@
+sine, 1000 angles: largest error 0.007682 after 8 steps, 0.000144 after 16
+length and angle, 1000 vectors: largest errors 0.02244% and 0.00842 degrees

@@ -1,0 +1,5 @@
+4 bits dropped, 16000 values   mean error   rms error (in the last bit kept)
+cut off                      -0.46875     0.55021
+round, halves up              0.03125     0.28980
+round, halves to even         0.00000     0.28980
+9000/16 = 562.5 in 10 bits: saturated 511, wrapped -461

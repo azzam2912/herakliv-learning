@@ -1,0 +1,5 @@
+5000 random samples, largest error in units of x:
+  loop in one clock         0.224
+  late by one clock      3500.798
+  look-ahead, two clocks    0.173
+no input, whole numbers, rounded: 100 66 43 28 18 12 8 4 4 4 4
