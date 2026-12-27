@@ -1,0 +1,12 @@
+1024 keys, 1024 places   x mod m: longest, pairs   random function: longest, pairs (mean of 200)
+0, 1, 2, ...                            1       0                      2.6   456.6
+multiples of 1024                    1024  523776                      2.7   483.5
+random numbers                          5     482                      5.6   512.2
+expected pairs at most n(n-1)/2m = 511.5
+
+Bloom filter, 10 bits per key: false positives
+  1 functions: measured 0.0985, formula 0.0952
+  3 functions: measured 0.0180, formula 0.0174
+  7 functions: measured 0.0100, formula 0.0082
+ 12 functions: measured 0.0120, formula 0.0136
+best k = 10 ln 2 = 6.93

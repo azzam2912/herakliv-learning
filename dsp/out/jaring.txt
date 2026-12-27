@@ -1,0 +1,6 @@
+full adder: order p -> g -> sum -> t -> cout
+two enables: loop go1 -> busy1 -> go2 -> busy2 -> go1
+jugs 5 and 3, measure 4: 6 steps, 14 states seen
+jugs 9 and 4, measure 6: 8 steps, 18 states seen
+jugs 31 and 17, measure 1: 32 steps, 67 states seen
+jugs 6 and 4, measure 3: None steps, 10 states seen

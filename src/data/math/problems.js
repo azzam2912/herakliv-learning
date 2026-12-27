@@ -6,6 +6,7 @@ import { ODE_PROBLEMS } from './problems-pd.js';
 import { COMPLEX_PROBLEMS } from './problems-vk.js';
 import { PROB_PROBLEMS } from './problems-pr.js';
 import { PYTHON_PROBLEMS } from './problems-py.js';
+import { ALGO_PROBLEMS } from './problems-ag.js';
 
 const { PI, abs, ceil, cos, log10, min, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -208,4 +209,5 @@ export const MATH_PROBLEMS = [
   ...COMPLEX_PROBLEMS,
   ...PROB_PROBLEMS,
   ...PYTHON_PROBLEMS,
+  ...ALGO_PROBLEMS,
 ];

@@ -7,6 +7,7 @@ import { exam, part, r } from '../circuits/exam.js';
 import { CALCULUS_EXAM_TOPICS } from './exams-calc.js';
 import { MULTI_EXAM_TOPICS } from './exams-multi.js';
 import { PY_EXAM_TOPICS } from './exams-py.js';
+import { ALGO_EXAM_TOPICS } from './exams-ag.js';
 
 const { PI, ceil, cos, exp, log, log10, sqrt } = Math;
 const deg = PI / 180;
@@ -196,4 +197,5 @@ export const MATH_EXAM_TOPICS = [
   ...COMPLEX_EXAM_TOPICS,
   ...PROB_EXAM_TOPICS,
   ...PY_EXAM_TOPICS,
+  ...ALGO_EXAM_TOPICS,
 ];

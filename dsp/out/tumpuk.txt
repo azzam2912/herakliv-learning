@@ -1,0 +1,6 @@
+swaps per item       at once  one by one
+  1023 falling          0.99        8.01
+  1023 random           0.72        1.17
+ 65535 falling          1.00       14.00
+ 65535 random           0.75        1.29
+ten smallest: True with about 10 * 2 log2(n) = 320 comparisons after building

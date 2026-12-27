@@ -1,0 +1,8 @@
+bits  wires  clauses  guesses  result
+   2     18       49       30  equal for all inputs
+   3     30       83      126  equal for all inputs
+   4     42      117      510  equal for all inputs
+   5     54      151     2046  equal for all inputs
+   6     66      185     8190  equal for all inputs
+   6     66      185      118  differ, for example at a = 8, b = 24
+one bit at a time: 10 guesses per bit, so 630 for 64 bits

@@ -6,13 +6,14 @@ import { MATH_LESSONS } from '../src/data/math/lessons.js';
 import { MATH_PROBLEMS } from '../src/data/math/problems.js';
 import { MATH_EXAM_TOPICS } from '../src/data/math/exams.js';
 import { GRAPHS } from '../src/data/math/graphs.js';
+import { ALGO_DIAGRAMS } from '../src/data/math/graphs-ag.js';
 import { PROB_DIAGRAMS } from '../src/data/math/graphs-pr.js';
 import { GRAPHS as SIGNAL_GRAPHS } from '../src/data/signals/graphs.js';
 import { MATH } from '../src/lib/levels.js';
 import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
 const { PI, abs, cos, exp, hypot, max, min, sin, sqrt } = Math;
-const TRACK = { lessons: MATH_LESSONS, problems: MATH_PROBLEMS, exams: MATH_EXAM_TOPICS.flatMap((g) => g.items), levels: MATH, graphs: GRAPHS, diagrams: PROB_DIAGRAMS };
+const TRACK = { lessons: MATH_LESSONS, problems: MATH_PROBLEMS, exams: MATH_EXAM_TOPICS.flatMap((g) => g.items), levels: MATH, graphs: GRAPHS, diagrams: { ...PROB_DIAGRAMS, ...ALGO_DIAGRAMS } };
 
 test('mathematics lessons are complete and bilingual', () => checkLessons(TRACK));
 test('every graph is used and draws over its whole slider', () => {
@@ -116,7 +117,7 @@ const SECOND = {
   'la-x-kosinus': [() => leibniz(cosines(2)), () => rank(cosines(8)), () => rank(cosines(8, (x) => cos(x) ** 2)), () => rank(make(20, 20, (i, j) => 2 * cos(0.3 * (i + j)) + cos(1.1 * (i + j)) + 5))],
 };
 // The calculus answers are checked in calculus.test.js.
-checkExams({ lessons: MATH_LESSONS, topics: MATH_EXAM_TOPICS.filter((g) => !/^(ka|mv|pd|vk|pr|py)-/.test(g.id)), second: SECOND });
+checkExams({ lessons: MATH_LESSONS, topics: MATH_EXAM_TOPICS.filter((g) => !/^(ka|mv|pd|vk|pr|py|ag)-/.test(g.id)), second: SECOND });
 
 const AGAIN = {
   'sistem-tiga': ({ A, b }) => solve(A, b)[0],
@@ -135,7 +136,7 @@ const AGAIN = {
   'pangkat-jordan': ({ A, n }) => power(A, n)[0][0],
   'laju-jacobi': ({ a, b, c, d, digits }) => { const M = [[0, -b / a], [-c / d, 0]]; return steps(sqrt(mul(M, M)[0][0]), 10 ** -digits); },
 };
-test('practice answers agree with a second calculation', () => checkProblems({ ...TRACK, problems: MATH_PROBLEMS.filter((g) => !/^(ka|mv|pd|vk|pr|py)-/.test(g.level)), again: AGAIN }));
+test('practice answers agree with a second calculation', () => checkProblems({ ...TRACK, problems: MATH_PROBLEMS.filter((g) => !/^(ka|mv|pd|vk|pr|py|ag)-/.test(g.level)), again: AGAIN }));
 
 test('numbers in the worked examples', () => {
   const close = (a, b, tol = 0.006) => assert.ok(abs(a - b) <= abs(b) * tol, `${a} is not ${b}`);

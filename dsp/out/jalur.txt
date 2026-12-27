@@ -1,0 +1,5 @@
+Bellman-Ford: [0, 2, 5, 4]  Dijkstra: [0, 4, 5, 6] (wrong: one weight is negative)
+with a loop of weight -1: None
+  0% blocked: length 52 and 52, cells visited 2575 without a guess, 200 with
+ 20% blocked: length 62 and 62, cells visited 2310 without a guess, 441 with
+ 35% blocked: length 76 and 76, cells visited 2015 without a guess, 622 with

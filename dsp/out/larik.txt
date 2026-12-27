@@ -1,0 +1,8 @@
+factor  copies per item  longest single step  room / size
+ 1.125             8.68               964572         1.09
+   1.5             2.10               699913         1.05
+     2             1.05               524288         1.05
+     4             0.35               262144         1.05
++1000 places each time: 499.5 copies per item
+1000 steps around size 4096, halving at 0.5: 4096000 copies
+1000 steps around size 4096, halving at 0.25: 4096 copies

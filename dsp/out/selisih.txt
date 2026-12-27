@@ -1,0 +1,3 @@
+without skew: 950 ps
+with skew, by search: 750 ps, clock arrives at [50, 200, 0, 200]
+from the loops: 750 ps

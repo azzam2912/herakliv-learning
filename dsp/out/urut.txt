@@ -1,0 +1,10 @@
+     n  merge sort  log2(n!)  n log2(n)
+    10          20        22         33
+   100         536       525        664
+  1000        8697      8530       9966
+ 10000      120417    118459     132877
+radix sort,  1 bits at a time: 320000 moves and     64 counters
+radix sort,  4 bits at a time:  80000 moves and    128 counters
+radix sort,  8 bits at a time:  40000 moves and   1024 counters
+radix sort, 11 bits at a time:  30000 moves and   6144 counters
+radix sort, 16 bits at a time:  20000 moves and 131072 counters

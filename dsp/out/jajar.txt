@@ -1,0 +1,8 @@
+3  kitten-
+   sitting
+2  sirkuit
+   circuit
+exact: value 102116, 4881450 steps
+within 1%: at least 102101, 100.0% of the best, 1491060 steps
+within 10%: at least 101823, 99.7% of the best, 148650 steps
+within 50%: at least 101463, 99.4% of the best, 29460 steps
