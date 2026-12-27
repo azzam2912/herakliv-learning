@@ -1,0 +1,6 @@
+right guesses in %       sort        crc        fib  loop of 4
+backward taken           96.9       73.7       50.0       75.0
+1 bit                    94.1       72.8       61.8       50.0
+2 bits                   96.5       73.4       50.0       75.0
+global history           95.8       73.5       90.9      100.0
+own history              94.6       74.0       90.9      100.0

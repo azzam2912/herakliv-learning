@@ -1,0 +1,9 @@
+after 955 states: caches hold S M I
+ 1 cache 0 asks to read
+ 2 cache 1 asks to write
+ 3 directory starts the read of cache 0
+ 4 directory starts the write of cache 1
+ 5 cache 0 is told to go to I
+ 6 cache 0 receives the line (S)
+ 7 directory hears from cache 0
+ 8 cache 1 receives the line (M)

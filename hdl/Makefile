@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi analyser
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi analyser booth cache
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip booth serial cache predict msi msi_bug msi_overtake litmus tlb pipe_random pipe_cpi pipe_trap pipe_fpga types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -164,3 +164,32 @@ analyser_fpga:
 # Needs the SKY130 process files and OpenROAD: make chip PDK=<folder sky130A> OPENROAD=<program>
 chip:
 	@final/chip.sh 20 $(OUT)/chip && python3 final/report.py $(OUT)/chip && final/gates.sh $(OUT)/chip
+
+# Constructive computer architecture
+booth: arch/mul.sv
+	$(IV)
+cache: arch/cache.sv arch/tb_cache.sv
+	$(IV)
+serial: arch/rules.py
+	@python3 $<
+predict: arch/predict.py
+	@python3 $<
+msi: arch/msi.py
+	@python3 $<
+msi_bug: arch/msi.py
+	@python3 $< bug
+msi_overtake: arch/msi.py
+	@python3 $< overtake
+litmus: arch/litmus.py
+	@python3 $<
+tlb: arch/tlb.py
+	@python3 $<
+pipe_random:
+	@python3 arch/run.py noisy $(OUT)/pipe_random
+pipe_cpi:
+	@python3 arch/run.py table $(OUT)/pipe_cpi
+pipe_trap:
+	@python3 arch/run.py emulate $(OUT)/pipe_trap
+# Needs Yosys and nextpnr-ice40; takes some minutes.
+pipe_fpga:
+	@arch/fpga.sh $(OUT)

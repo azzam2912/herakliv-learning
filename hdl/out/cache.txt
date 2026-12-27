@@ -1,0 +1,8 @@
+1 way  30000 random accesses, 0 wrong
+1 way  4096 words in a row                hits  75.0%  mean time  7.25
+1 way  copying 2048 words                 hits   0.0%  mean time 27.98
+1 way  64 x 64 matrix, down the columns   hits   0.0%  mean time 26.00
+2 ways 30000 random accesses, 0 wrong
+2 ways 4096 words in a row                hits  75.0%  mean time  7.25
+2 ways copying 2048 words                 hits  75.0%  mean time  7.73
+2 ways 64 x 64 matrix, down the columns   hits   0.0%  mean time 26.00

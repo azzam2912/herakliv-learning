@@ -1,0 +1,1 @@
+sum of squares 2870, 781 instructions in 1065 clocks

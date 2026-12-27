@@ -1,0 +1,7 @@
+512 x 512 words, TLB of 16        misses   extra reads per access
+along the rows                       256                   0.0020
+down the columns                  131072                   1.0000
+down the columns, 4 MiB page           1                   0.0000
+read 00001004: 00800004
+write 00001004: not allowed
+read 00005000: not mapped

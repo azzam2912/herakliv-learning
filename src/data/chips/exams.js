@@ -3,6 +3,7 @@ import { exam, part, r } from '../circuits/exam.js';
 import { HARD_ENGINE_EXAMS, HARD_NUMBER_EXAMS, HARD_OLYMPIAD } from './exams-dh.js';
 import { SOC_BUILD_EXAMS, SOC_FLOW_EXAMS } from './exams-sk.js';
 import { FINAL_EXAMS } from './exams-pa.js';
+import { ARCH_MEMORY_EXAMS, ARCH_PIPE_EXAMS } from './exams-ak.js';
 
 const { ceil, exp, log } = Math;
 /** E[min(K, n + 1 - K)] for K binomial(n + 1, 1/2): changes per step on n wires with bus inversion. */
@@ -114,5 +115,6 @@ export const CHIP_EXAM_TOPICS = [
   { id: 'lb-papan', items: LAB_BOARD_EXAMS }, { id: 'lb-gambar', items: LAB_IMAGE_EXAMS }, { id: 'dh-angka', items: HARD_NUMBER_EXAMS }, { id: 'dh-mesin', items: HARD_ENGINE_EXAMS },
   { id: 'sk-alur', items: SOC_FLOW_EXAMS }, { id: 'sk-susun', items: SOC_BUILD_EXAMS },
   { id: 'pa-proyek', items: FINAL_EXAMS },
+  { id: 'ak-prosesor', items: ARCH_PIPE_EXAMS }, { id: 'ak-memori', items: ARCH_MEMORY_EXAMS },
   { id: 'lb-olimpiade', items: [...LAB_OLYMPIAD, ...HARD_OLYMPIAD] },
 ];

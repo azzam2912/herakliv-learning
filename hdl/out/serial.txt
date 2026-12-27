@@ -1,0 +1,7 @@
+A: x = y      B: y = x                     no order: may not fire together
+A: x = x + 1  B: y = x                     B A
+A: x = x + 1  B: x = x - 1                 no order: may not fire together
+A: x = y      B: x = z                     A B or B A
+A: x = x + 1  B: y = y + 1                 A B or B A
+A: x = y      B: y = z      C: z = x       no order: may not fire together
+A: x = y      B: y = z      C: z = 0       A B C

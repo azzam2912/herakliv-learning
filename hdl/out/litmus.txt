@@ -1,0 +1,8 @@
+                         asked            SC           TSO          weak
+store buffer               0 0     never (3)       yes (4)       yes (4)
+  with fences              0 0     never (3)     never (3)     never (3)
+message                    1 0     never (3)     never (3)       yes (4)
+  with fences              1 0     never (3)     never (3)     never (3)
+load buffer                1 1     never (3)     never (3)       yes (4)
+two readers            1 0 1 0    never (15)    never (15)      yes (16)
+own store                    0     never (1)     never (1)     never (1)

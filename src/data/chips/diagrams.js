@@ -141,6 +141,30 @@ export const DIAGRAMS = {
     boxes: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [30 + 150 * c, 10 + 90 * r, 90, 46, `(${c}, ${2 - r})`, r === 0 || c === 2 ? 'gold' : 'plain'])),
     arrows: [0, 1, 2].flatMap((r) => [0, 1].map((c) => ({ p: [[120 + 150 * c, 33 + 90 * r], [178 + 150 * c, 33 + 90 * r]], ...(r === 0 ? {} : { both: true, dash: true }) }))).concat([0, 1, 2].flatMap((c) => [0, 1].map((r) => ({ p: [[75 + 150 * c, 56 + 90 * r], [75 + 150 * c, 98 + 90 * r]], ...(c === 2 ? {} : { both: true, dash: true }) })))),
   },
+  'ak-pipa': {
+    w: 660, h: 190,
+    alt: L('Lima tahap pipeline dengan bypass ke dekode dan alamat yang kembali ke tahap ambil', 'Five pipeline stages with bypasses to decode and an address returning to fetch'),
+    boxes: [[10, 70, 100, 50, L('Ambil\nalamat, tebakan', 'Fetch\naddress, guess'), 'navy'], [145, 70, 100, 50, L('Dekode\nbaca register', 'Decode\nread registers')], [280, 70, 100, 50, L('Hitung\nALU, cabang', 'Execute\nALU, branch'), 'gold'], [415, 70, 100, 50, L('Memori', 'Memory')], [550, 70, 100, 50, L('Tulis\ncommit, trap', 'Write back\ncommit, trap'), 'emerald']],
+    arrows: [...[110, 245, 380, 515].map((x) => ({ p: [[x, 95], [x + 33, 95]] })), { p: [[330, 70], [330, 28], [60, 28], [60, 68]], t: L('alamat yang benar', 'the right address'), at: [150, 20] }, { p: [[600, 70], [600, 10], [40, 10], [40, 68]], t: 'trap', at: [470, 24] }, { p: [[330, 120], [330, 150], [195, 150], [195, 122]] }, { p: [[465, 120], [465, 165], [185, 165], [185, 122]] }, { p: [[600, 120], [600, 180], [175, 180], [175, 122]], t: 'bypass', at: [395, 144] }],
+  },
+  'ak-kendali': {
+    w: 600, h: 200,
+    alt: L('Mesin keadaan cache: mencari, menunggu, memulangkan baris kotor, mengisi', 'The cache state machine: look, wait, write the dirty line back, fill'),
+    boxes: [[20, 75, 120, 50, L('LOOK\nkena: jawab', 'LOOK\nhit: answer'), 'emerald'], [240, 10, 120, 50, L('WAIT\nmemori bersiap', 'WAIT\nmemory gets ready')], [450, 75, 130, 50, L('BACK\nkorban ke memori', 'BACK\nvictim to memory'), 'gold'], [240, 140, 120, 50, L('FILL\nambil 4 kata', 'FILL\nfetch 4 words'), 'gold']],
+    arrows: [{ p: [[80, 75], [80, 35], [238, 35]], t: L('meleset', 'miss'), at: [150, 27] }, { p: [[360, 35], [515, 35], [515, 73]], t: L('korban kotor', 'dirty victim'), at: [440, 27] }, { p: [[300, 60], [300, 138]], t: L('bersih', 'clean'), at: [328, 103] }, { p: [[515, 125], [515, 165], [362, 165]] }, { p: [[240, 165], [80, 165], [80, 127]], t: L('coba lagi', 'try again'), at: [150, 183] }],
+  },
+  'ak-sv32': {
+    w: 660, h: 200,
+    alt: L('Alamat virtual dipecah menjadi 10, 10, dan 12 bit; dua tabel dibaca lalu nomor halaman digabung dengan letaknya', 'A virtual address split into 10, 10 and 12 bits; two tables are read, then the page number is joined with the offset'),
+    boxes: [[30, 10, 150, 40, L('Indeks 1\n10 bit', 'Index 1\n10 bits'), 'navy'], [180, 10, 150, 40, L('Indeks 0\n10 bit', 'Index 0\n10 bits'), 'navy'], [330, 10, 180, 40, L('Letak\n12 bit', 'Offset\n12 bits'), 'emerald'], [50, 105, 110, 50, L('Tabel akar\n1024 entri', 'Root table\n1024 entries'), 'gold'], [200, 105, 110, 50, L('Tabel kedua\n1024 entri', 'Second table\n1024 entries'), 'gold'], [370, 110, 120, 40, L('Halaman fisik', 'Physical page')], [490, 110, 140, 40, L('Letak', 'Offset'), 'emerald']],
+    arrows: [{ p: [[105, 50], [105, 103]] }, { p: [[255, 50], [255, 103]] }, { p: [[420, 50], [420, 80], [560, 80], [560, 108]], t: L('nggak diterjemahkan', 'not translated'), at: [600, 72] }, { p: [[160, 130], [198, 130]] }, { p: [[310, 130], [368, 130]] }, { p: [[10, 180], [30, 180], [30, 130], [48, 130]], t: 'satp', at: [58, 184] }],
+  },
+  'ak-direktori': {
+    w: 640, h: 230,
+    alt: L('Inti 1 meminta ke direktori, direktori menyuruh inti 0 dan 2 melepas, menunggu jawaban, lalu memberi izin', 'Core 1 asks the directory, which orders cores 0 and 2 to let go, waits for the answers, then grants'),
+    boxes: [[20, 20, 130, 50, L('Inti 0\nS → I', 'Core 0\nS → I')], [255, 20, 130, 50, L('Inti 1\nI → M', 'Core 1\nI → M'), 'gold'], [490, 20, 130, 50, L('Inti 2\nS → I', 'Core 2\nS → I')], [215, 165, 210, 50, L('Direktori\npemegang: 0, 2', 'Directory\nholders: 0, 2'), 'navy']],
+    arrows: [{ p: [[290, 70], [290, 163]], t: L('1 minta', '1 ask'), at: [260, 95] }, { p: [[350, 163], [350, 72]], t: L('4 izin, data', '4 grant, data'), at: [396, 95] }, { p: [[215, 180], [65, 180], [65, 72]], t: L('2 lepaskan', '2 let go'), at: [130, 197] }, { p: [[110, 70], [110, 150], [235, 150], [235, 163]], t: L('3 sudah', '3 done'), at: [155, 142] }, { p: [[425, 180], [575, 180], [575, 72]], t: L('2 lepaskan', '2 let go'), at: [510, 197] }, { p: [[530, 70], [530, 150], [405, 150], [405, 163]], t: L('3 sudah', '3 done'), at: [485, 142] }],
+  },
   'pa-blok': {
     w: 660, h: 190,
     alt: L('Mikrofon, filter CIC, cincin sampel, mesin spektrum dengan memorinya, memori batang, lalu layar', 'Microphone, CIC filter, sample ring, spectrum engine with its memory, bar memory, then the screen'),

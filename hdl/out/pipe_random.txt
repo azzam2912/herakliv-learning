@@ -1,0 +1,5 @@
+BYPASS=0 PREDICT=0 LATE=0: 40 random programs, 27857 instructions, no difference
+BYPASS=1 PREDICT=0 LATE=0: 40 random programs, 27857 instructions, no difference
+BYPASS=1 PREDICT=1 LATE=0: 40 random programs, 27857 instructions, no difference
+BYPASS=1 PREDICT=1 LATE=1: 40 random programs, 27857 instructions, no difference
+IMPRECISE, program 0: instruction 16, pc 680: got 00000680 28 00000049 0 00000000 00000000, want 00000680 28 7ed4d57b 0 00000000 00000000

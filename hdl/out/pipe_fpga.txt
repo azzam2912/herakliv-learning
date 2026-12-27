@@ -1,0 +1,6 @@
+on an iCE40 HX8K            LUTs     MHz
+one cycle                   2561   43.86
+pipeline                    3569   37.62
+and guess                   4188   38.45
+pipeline, repair late       3570   46.12
+and guess, repair late      4223   46.90

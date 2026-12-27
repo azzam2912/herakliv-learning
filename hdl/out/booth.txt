@@ -1,0 +1,6 @@
+ 4 bits, 1 per step:   256 products, 0 wrong, 4 clocks each
+ 6 bits, 1 per step:  4096 products, 0 wrong, 6 clocks each
+ 6 bits, 2 per step:  4096 products, 0 wrong, 3 clocks each
+ 8 bits, 2 per step: 65536 products, 0 wrong, 4 clocks each
+32 bits, 1 per step: 20000 products, 0 wrong, 32 clocks each
+32 bits, 2 per step: 20000 products, 0 wrong, 16 clocks each

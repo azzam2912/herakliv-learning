@@ -1,0 +1,7 @@
+after 439 states: caches hold S M I
+ 1 cache 0 asks to read
+ 2 cache 1 asks to write
+ 3 directory starts the read of cache 0
+ 4 cache 0 receives the line (S)
+ 5 directory starts the write of cache 1
+ 6 cache 1 receives the line (M)
