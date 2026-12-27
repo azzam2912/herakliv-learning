@@ -3,6 +3,7 @@
 import { exam, part, r } from '../circuits/exam.js';
 import { QS_CONTROL_EXAMS, QS_NOISE_EXAMS, QS_QUBIT_EXAMS, QS_USE_EXAMS } from './exams-qs.js';
 import { QC_BASE_EXAMS, QC_CODE_EXAMS, QC_PERIOD_EXAMS, QC_SEARCH_EXAMS } from './exams-qc.js';
+import { PK_LIGHT_EXAMS, PK_MACHINE_EXAMS, PK_MATTER_EXAMS, PK_OLYMPIAD } from './exams-pk.js';
 import { SP_MOTION_EXAMS, SP_PAIR_EXAMS, SP_STATE_EXAMS } from './exams-sp.js';
 import { levels } from './graphs.js';
 
@@ -256,5 +257,6 @@ export const QUANTUM_EXAM_TOPICS = [
   { id: 'qs-qubit', items: QS_QUBIT_EXAMS }, { id: 'qs-kendali', items: QS_CONTROL_EXAMS },
   { id: 'qs-derau', items: QS_NOISE_EXAMS }, { id: 'qs-guna', items: QS_USE_EXAMS },
   { id: 'qc-dasar', items: QC_BASE_EXAMS }, { id: 'qc-periode', items: QC_PERIOD_EXAMS }, { id: 'qc-cari', items: QC_SEARCH_EXAMS }, { id: 'qc-kode', items: QC_CODE_EXAMS },
-  { id: 'ku-olimpiade', items: OLYMPIAD },
+  { id: 'pk-cahaya', items: PK_LIGHT_EXAMS }, { id: 'pk-benda', items: PK_MATTER_EXAMS }, { id: 'pk-mesin', items: PK_MACHINE_EXAMS },
+  { id: 'ku-olimpiade', items: [...OLYMPIAD, ...PK_OLYMPIAD] },
 ];

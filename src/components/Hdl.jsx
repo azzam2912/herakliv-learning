@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 import { DIAGRAMS as CHIP_DIAGRAMS } from '../data/chips/diagrams.js';
 import { DIAGRAMS as ELECTRONIC_DIAGRAMS } from '../data/electronics/diagrams.js';
+import { PK_DIAGRAMS } from '../data/quantum/graphs-pk.js';
 import { QC_DIAGRAMS } from '../data/quantum/graphs-qc.js';
 import { QS_DIAGRAMS } from '../data/quantum/graphs-qs.js';
 import { SP_DIAGRAMS } from '../data/quantum/graphs-sp.js';
@@ -114,7 +115,7 @@ export function Wave({ rows, caption }) {
   );
 }
 
-const DIAGRAMS = { ...CHIP_DIAGRAMS, ...ELECTRONIC_DIAGRAMS, ...SIGNAL_DIAGRAMS, ...QS_DIAGRAMS, ...SP_DIAGRAMS, ...QC_DIAGRAMS };
+const DIAGRAMS = { ...CHIP_DIAGRAMS, ...ELECTRONIC_DIAGRAMS, ...SIGNAL_DIAGRAMS, ...QS_DIAGRAMS, ...SP_DIAGRAMS, ...QC_DIAGRAMS, ...PK_DIAGRAMS };
 const FILL = { plain: ['var(--hv-surface)', 'var(--hv-ink-mute)'], gold: ['var(--hv-gold-soft)', 'var(--hv-gold)'], navy: ['var(--hv-navy-soft)', 'var(--hv-navy)'], emerald: ['var(--hv-emerald-soft)', 'var(--hv-emerald)'], area: ['none', 'var(--hv-ink-mute)'] };
 
 export function Diagram({ name, caption }) {

@@ -1,0 +1,8 @@
+Eve looks at 0%: 10053 sifted, QBER 0.008 (Z) 0.015 (X)
+  7539 bits, 98 wrong; 874 parities told (1.16 of Shannon), 0 wrong left
+  key of 5372 bits, equal: True, starts 100010101000100110011101
+Eve looks at 10%: 10133 sifted, QBER 0.043 (Z) 0.031 (X)
+  7599 bits, 256 wrong; 1943 parities told (1.20 of Shannon), 0 wrong left
+  key of 3339 bits, equal: True, starts 101110011001100011000100
+Eve looks at 50%: 9982 sifted, QBER 0.135 (Z) 0.145 (X)
+  too many errors: throw it all away
