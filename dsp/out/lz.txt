@@ -1,0 +1,7 @@
+share of ones 0.20, entropy without memory 0.722, entropy rate 0.374
+       n   phrases   Markov   coin   (bits per symbol)
+    1000       105    0.713  1.293
+   10000       600    0.558  1.208
+  100000      4116    0.494  1.153
+ 1000000     31361    0.469  1.122
+fft.py: 1705 characters of 8 bits, LZ78 5.64 bits per character

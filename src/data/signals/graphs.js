@@ -1,6 +1,7 @@
 // Plots of the signal lessons, computed in the browser. make(k) gets the slider value and returns panels:
 //   { title, x, xName, xUnit, yUnit, range, series: [{ name, y, stem }] }
 import { CONTROL_GRAPHS } from './control-graphs.js';
+import { COMM_GRAPHS } from './graphs-kd.js';
 
 const { PI, abs, acosh, cos, cosh, exp, hypot, log10, max, sin, sqrt, tan } = Math;
 const T = (id, en = id) => ({ id, en });
@@ -27,6 +28,7 @@ const SECTIONS = [1, 3].map((k) => { const c = tan(0.05 * PI); const q = 2 * sin
 
 export const GRAPHS = {
   ...CONTROL_GRAPHS,
+  ...COMM_GRAPHS,
   'sinus-diskrit': {
     param: { label: T('Frekuensi ω (rad/sampel)', 'Frequency ω (rad/sample)'), min: 0, max: 2, step: 0.05, value: 0.25, show: (k) => `${two(k)}π` },
     make: (k) => {
