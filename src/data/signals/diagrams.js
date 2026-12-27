@@ -1,4 +1,6 @@
 // Block diagrams of the signal lessons; format as in chips/diagrams.js.
+import { CONTROL_DIAGRAMS } from './control-graphs.js';
+
 const L = (id, en = id) => ({ id, en });
 
 /** Eight-point FFT, decimation in time: shuffled input, three stages of butterflies. */
@@ -17,6 +19,7 @@ const butterflies = () => {
 };
 
 export const DIAGRAMS = {
+  ...CONTROL_DIAGRAMS,
   'bentuk-langsung': {
     w: 640, h: 330,
     alt: L('Bentuk langsung I dengan dua penunda, dan bentuk langsung II dengan satu penunda, untuk y[n] = −a·y[n−1] + b0·x[n] + b1·x[n−1]', 'Direct form I with two delays and direct form II with one delay, for y[n] = −a·y[n−1] + b0·x[n] + b1·x[n−1]'),

@@ -6,5 +6,9 @@ import { LAPLACE } from './laplace.js';
 import { FILTERS } from './filters.js';
 import { FFT } from './fft.js';
 import { SPECTRUM } from './spectrum.js';
+import { CONTROL_MODEL } from './control-1.js';
+import { CONTROL_LOOP } from './control-2.js';
+import { CONTROL_STATE } from './control-3.js';
+import { CONTROL_REAL } from './control-4.js';
 
-export const SIGNAL_LESSONS = [...TIME, ...FOURIER, ...APPLIED, ...LAPLACE, ...FILTERS, ...FFT, ...SPECTRUM];
+export const SIGNAL_LESSONS = [...TIME, ...FOURIER, ...APPLIED, ...LAPLACE, ...FILTERS, ...FFT, ...SPECTRUM, ...CONTROL_MODEL, ...CONTROL_LOOP, ...CONTROL_STATE, ...CONTROL_REAL];

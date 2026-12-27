@@ -1,5 +1,7 @@
 // Practice problems with random numbers for the signals track, one or more per lesson. `given` holds
 // the raw values, so the tests can work out the answer another way. tol 0 means the exact whole number.
+import { CONTROL_PROBLEMS } from './problems-ko.js';
+
 const { PI, abs, acosh, atan, ceil, cos, exp, hypot, log, log10, log2, min, round, sin, sqrt } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -396,4 +398,5 @@ export const SIGNAL_PROBLEMS = [
       };
     },
   },
+  ...CONTROL_PROBLEMS,
 ];
