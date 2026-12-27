@@ -2,6 +2,7 @@
 // tests/quantum.test.js works out every answer a second way.
 import { exam, part, r } from '../circuits/exam.js';
 import { QS_CONTROL_EXAMS, QS_NOISE_EXAMS, QS_QUBIT_EXAMS, QS_USE_EXAMS } from './exams-qs.js';
+import { SP_MOTION_EXAMS, SP_PAIR_EXAMS, SP_STATE_EXAMS } from './exams-sp.js';
 import { levels } from './graphs.js';
 
 const { PI, acos, asin, atan, cos, exp, log, sin, sinh, sqrt, tan } = Math;
@@ -250,6 +251,7 @@ const OLYMPIAD = [
 
 export const QUANTUM_EXAM_TOPICS = [
   { id: 'ku-gelombang', items: WAVES }, { id: 'ku-formal', items: FORMAL }, { id: 'ku-terikat', items: BOUND },
-  { id: 'ku-hamburan', items: SCATTER }, { id: 'qs-qubit', items: QS_QUBIT_EXAMS }, { id: 'qs-kendali', items: QS_CONTROL_EXAMS },
+  { id: 'ku-hamburan', items: SCATTER }, { id: 'sp-keadaan', items: SP_STATE_EXAMS }, { id: 'sp-gerak', items: SP_MOTION_EXAMS }, { id: 'sp-gabung', items: SP_PAIR_EXAMS },
+  { id: 'qs-qubit', items: QS_QUBIT_EXAMS }, { id: 'qs-kendali', items: QS_CONTROL_EXAMS },
   { id: 'qs-derau', items: QS_NOISE_EXAMS }, { id: 'qs-guna', items: QS_USE_EXAMS }, { id: 'ku-olimpiade', items: OLYMPIAD },
 ];
