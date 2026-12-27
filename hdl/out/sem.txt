@@ -1,0 +1,17 @@
+two producers, two consumers        states  deadlocks  broken
+as in the lesson                       139          0       0
+lock taken first                       125          4       0
+no lock                                 81          0       6
+signal before releasing the lock       117          0       0
+
+philosophers                        states  deadlocks
+2, left fork first                      10          1
+2, lower number first                   11          0
+3, left fork first                      35          1
+3, lower number first                   36          0
+4, left fork first                     118          1
+4, lower number first                  119          0
+5, left fork first                     392          1
+5, lower number first                  393          0
+6, left fork first                    1297          1
+6, lower number first                 1298          0

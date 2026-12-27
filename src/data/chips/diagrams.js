@@ -141,6 +141,16 @@ export const DIAGRAMS = {
     boxes: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [30 + 150 * c, 10 + 90 * r, 90, 46, `(${c}, ${2 - r})`, r === 0 || c === 2 ? 'gold' : 'plain'])),
     arrows: [0, 1, 2].flatMap((r) => [0, 1].map((c) => ({ p: [[120 + 150 * c, 33 + 90 * r], [178 + 150 * c, 33 + 90 * r]], ...(r === 0 ? {} : { both: true, dash: true }) }))).concat([0, 1, 2].flatMap((c) => [0, 1].map((r) => ({ p: [[75 + 150 * c, 56 + 90 * r], [75 + 150 * c, 98 + 90 * r]], ...(c === 2 ? {} : { both: true, dash: true }) })))),
   },
+  'st-konsensus': {
+    w: 560, h: 240,
+    alt: L('Mux dari dua AND dan satu OR, ditambah AND ketiga untuk ab', 'A mux of two ANDs and one OR, plus a third AND for ab'),
+    boxes: [[10, 20, 70, 34, 's', 'navy'], [10, 100, 70, 34, 'a, b', 'navy'], [120, 90, 80, 34, L('NOT\nterlambat', 'NOT\nlate'), 'gold'], [260, 15, 90, 44, 's · a'], [260, 95, 90, 44, 's̅ · b'], [260, 180, 90, 44, L('a · b\ntambahan', 'a · b\nextra'), 'emerald'], [450, 95, 90, 44, 'OR']],
+    arrows: [
+      { p: [[80, 37], [258, 37]] }, { p: [[160, 37], [160, 88]] }, { p: [[200, 107], [258, 107]] },
+      { p: [[45, 134], [45, 210], [258, 210]] }, { p: [[230, 210], [230, 128], [258, 128]] }, { p: [[230, 128], [230, 50], [258, 50]] },
+      { p: [[350, 37], [400, 37], [400, 108], [448, 108]] }, { p: [[350, 117], [448, 117]] }, { p: [[350, 202], [400, 202], [400, 127], [448, 127]] },
+    ],
+  },
   'al-reservasi': {
     w: 560, h: 210,
     alt: L('Tabel reservasi: unit A di clock 0 dan 5, B di 1 dan 3, C di 2, D di 4', 'Reservation table: unit A in clocks 0 and 5, B in 1 and 3, C in 2, D in 4'),
