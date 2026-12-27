@@ -1,0 +1,9 @@
+y += a x: clocks per element
+  elements               1      10      64      65    1000
+  one by one         56.00    9.20    4.81    5.60    4.83
+  chained            53.00    6.20    1.81    2.60    1.83
+useful clocks in percent, 20 of work and 100 of waiting
+  threads                1       2       4       6       8      12
+  exact times         16.7    33.3    66.7   100.0   100.0   100.0
+  random times        17.2    33.6    61.2    81.8    93.5    99.7
+    5 to switch       17.2    33.3    58.6    73.6    79.1    80.1

@@ -141,6 +141,44 @@ export const DIAGRAMS = {
     boxes: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => [30 + 150 * c, 10 + 90 * r, 90, 46, `(${c}, ${2 - r})`, r === 0 || c === 2 ? 'gold' : 'plain'])),
     arrows: [0, 1, 2].flatMap((r) => [0, 1].map((c) => ({ p: [[120 + 150 * c, 33 + 90 * r], [178 + 150 * c, 33 + 90 * r]], ...(r === 0 ? {} : { both: true, dash: true }) }))).concat([0, 1, 2].flatMap((c) => [0, 1].map((r) => ({ p: [[75 + 150 * c, 56 + 90 * r], [75 + 150 * c, 98 + 90 * r]], ...(c === 2 ? {} : { both: true, dash: true }) })))),
   },
+  'al-reservasi': {
+    w: 560, h: 210,
+    alt: L('Tabel reservasi: unit A di clock 0 dan 5, B di 1 dan 3, C di 2, D di 4', 'Reservation table: unit A in clocks 0 and 5, B in 1 and 3, C in 2, D in 4'),
+    boxes: [
+      ...[0, 1, 2, 3, 4, 5].map((c) => [90 + 75 * c, 10, 70, 28, c === 0 ? 'clock 0' : String(c)]),
+      ...['A', 'B', 'C', 'D'].map((u, r) => [10, 45 + 40 * r, 70, 34, u, 'navy']),
+      ...[[0, 1, 1, 1, 1, 0], [1, 0, 1, 0, 1, 1], [1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 0, 1]].flatMap((row, r) => row.map((free, c) => (free ? [90 + 75 * c, 45 + 40 * r, 70, 34, ''] : [90 + 75 * c, 45 + 40 * r, 70, 34, '×', 'gold']))),
+    ],
+    arrows: [],
+  },
+  'al-mesin': {
+    w: 660, h: 200,
+    alt: L('Ambil dan tebak, namai ulang, jendela, unit hitung, lalu reorder buffer yang mengeluarkan berurutan', 'Fetch and guess, rename, window, units, then a reorder buffer that retires in order'),
+    boxes: [[10, 75, 95, 50, L('Ambil\ntebak', 'Fetch\nguess'), 'navy'], [140, 75, 95, 50, L('Namai ulang\nberurutan', 'Rename\nin order'), 'navy'], [270, 75, 95, 50, L('Jendela\nmenunggu', 'Window\nwaiting')], [400, 75, 95, 50, L('Unit\nyang siap', 'Units\nwhat is ready'), 'gold'], [545, 75, 105, 50, L('Keluar\nberurutan', 'Retire\nin order'), 'emerald']],
+    arrows: [...[105, 235, 365].map((x) => ({ p: [[x, 100], [x + 33, 100]] })), { p: [[495, 100], [543, 100]] }, { p: [[447, 125], [447, 158], [317, 158], [317, 127]], t: L('hasil dan namanya', 'results and their names'), at: [382, 174] }, { p: [[430, 75], [430, 40], [57, 40], [57, 73]], t: L('tebakan salah: buang yang lebih muda', 'wrong guess: drop what is younger'), at: [240, 30] }],
+  },
+  'al-mesi': {
+    w: 660, h: 220,
+    alt: L('Keadaan I, S, E, M dengan perpindahan karena inti sendiri di atas dan karena inti lain di bawah', 'States I, S, E, M with moves caused by the own core above and by other cores below'),
+    boxes: [[10, 85, 110, 44, L('I\nnggak ada', 'I\nabsent')], [185, 85, 110, 44, L('S\ndibagi', 'S\nshared'), 'navy'], [360, 85, 110, 44, L('E\nsendirian', 'E\nalone'), 'emerald'], [535, 85, 110, 44, L('M\ndiubah', 'M\nmodified'), 'gold']],
+    arrows: [
+      { p: [[120, 107], [183, 107]], t: L('baca', 'read'), at: [150, 98] }, { p: [[470, 107], [533, 107]], t: L('tulis', 'write'), at: [500, 98] },
+      { p: [[70, 85], [70, 45], [400, 45], [400, 83]], t: L('baca, nggak ada yang lain', 'read, nobody else has it'), at: [180, 37] }, { p: [[40, 85], [40, 16], [620, 16], [620, 83]], t: L('tulis', 'write'), at: [330, 10] },
+      { p: [[240, 85], [240, 66], [570, 66], [570, 83]], t: L('tulis: klaim', 'write: claim'), at: [500, 58] },
+      { p: [[570, 129], [570, 158], [260, 158], [260, 131]], t: L('inti lain membaca', 'another core reads'), at: [490, 172] }, { p: [[415, 129], [415, 158]] },
+      { p: [[620, 129], [620, 192], [60, 192], [60, 131]], t: L('inti lain menulis', 'another core writes'), at: [330, 208] }, { p: [[215, 129], [215, 192]] }, { p: [[440, 129], [440, 192]] },
+    ],
+  },
+  'al-sistolik': {
+    w: 560, h: 330,
+    alt: L('Sembilan sel; baris A masuk dari kiri dan kolom B dari atas, tiap baris dan kolom terlambat satu clock', 'Nine cells; rows of A enter from the left and columns of B from the top, each row and column one clock later'),
+    boxes: [
+      ...[0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [230 + 110 * j, 100 + 75 * i, 70, 44, `Σ ${i}${j}`, 'emerald'])),
+      ...[0, 1, 2].map((i) => [10, 100 + 75 * i, 170, 44, L(`${i ? `${i} clock lagi: ` : ''}a${i}0, a${i}1, a${i}2`, `${i ? `${i} later: ` : ''}a${i}0, a${i}1, a${i}2`), 'navy']),
+      ...[0, 1, 2].map((j) => [215 + 110 * j, 10, 100, 54, `b0${j}, b1${j}\nb2${j} (+${j})`, 'gold']),
+    ],
+    arrows: [0, 1, 2].flatMap((i) => [{ p: [[180, 122 + 75 * i], [228, 122 + 75 * i]] }, ...[0, 1].map((j) => ({ p: [[300 + 110 * j, 122 + 75 * i], [338 + 110 * j, 122 + 75 * i]] })), { p: [[265 + 110 * i, 64], [265 + 110 * i, 98]] }, ...[0, 1].map((r) => ({ p: [[265 + 110 * i, 144 + 75 * r], [265 + 110 * i, 173 + 75 * r]] }))]),
+  },
   'ak-pipa': {
     w: 660, h: 190,
     alt: L('Lima tahap pipeline dengan bypass ke dekode dan alamat yang kembali ke tahap ambil', 'Five pipeline stages with bypasses to decode and an address returning to fetch'),

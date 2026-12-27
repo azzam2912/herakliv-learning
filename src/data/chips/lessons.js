@@ -14,5 +14,9 @@ import { SOC_BUILD } from './soc-2.js';
 import { FINAL } from './final.js';
 import { ARCH_PIPE } from './arch-1.js';
 import { ARCH_MEMORY } from './arch-2.js';
+import { MODERN_RUN } from './modern-1.js';
+import { MODERN_WIDE } from './modern-2.js';
+import { MODERN_DATA } from './modern-3.js';
+import { MODERN_REST } from './modern-4.js';
 
-export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE, ...HARD_NUMBERS, ...HARD_ENGINES, ...SOC_FLOW, ...SOC_BUILD, ...FINAL, ...ARCH_PIPE, ...ARCH_MEMORY];
+export const CHIP_LESSONS = [...MAP, ...DIGITAL, ...VERILOG, ...SV, ...UVM, ...PROJECT, ...LAB_BOARD, ...LAB_IMAGE, ...HARD_NUMBERS, ...HARD_ENGINES, ...SOC_FLOW, ...SOC_BUILD, ...FINAL, ...ARCH_PIPE, ...ARCH_MEMORY, ...MODERN_RUN, ...MODERN_WIDE, ...MODERN_DATA, ...MODERN_REST];

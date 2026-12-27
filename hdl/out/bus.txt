@@ -1,0 +1,10 @@
+bus uses / lines from and to memory              MSI          MESI         MOESI
+own data, read then write                  400 / 200     200 / 200     200 / 200
+one writes, three read                   1600 / 1201   1600 / 1201      1600 / 1
+taking turns on a counter                  800 / 400     799 / 400       799 / 1
+own counters in one line                 3200 / 1600   3199 / 1600      3199 / 1
+own counters, own lines                        8 / 4         4 / 4         4 / 4
+MSI: 11 combinations of three caches, every read is fresh
+MESI: 14 combinations of three caches, every read is fresh
+MOESI: 26 combinations of three caches, every read is fresh
+MESI, one cache misses a claim: after R0 R2 W0 R2 core 2 reads an old value

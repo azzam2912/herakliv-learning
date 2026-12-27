@@ -1,0 +1,4 @@
+no error:     5 of 5 words come back
+one bit:      360 of 360 corrected
+two bits:     12780 of 12780 noticed
+three bits:   5550 of 9623 "corrected" into a wrong word

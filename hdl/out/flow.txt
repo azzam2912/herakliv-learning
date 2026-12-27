@@ -1,0 +1,5 @@
+A 128 x 256, B 256 x 64, 2097152 products, array 16 x 16
+                         A         B   results    clocks  cells busy   buffer energy per product
+one cell           2097152   2097152   4186112   2097152        100%                       23.98
+results stay        131072    131072      8192      9152         90%                        0.77
+weights stay        131072     16384    253952     11136         74%                        1.15

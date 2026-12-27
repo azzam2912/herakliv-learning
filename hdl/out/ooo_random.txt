@@ -1,0 +1,5 @@
+width 4, window 64                                                  40648 instructions, no difference
+{'loads': 'guess'}                                                  40648 instructions, no difference
+{'width': 2, 'window': 12, 'loads': 'guess'}                        40648 instructions, no difference
+{'width': 8, 'window': 128, 'loads': 'guess', 'slow': 7}            40648 instructions, no difference
+stores that write when they execute: program 0, instruction 666, pc 69c: got (1692, 28, 4294967295, None, 0), want (1692, 28, 73, None, 0)

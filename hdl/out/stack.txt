@@ -1,0 +1,15 @@
+misses on 1 2 3 4 1 2 5 1 2 3 4 5
+  places                   1     2     3     4     5
+  first in, first out     12    12     9    10     5
+  least recent            12    12    10     8     5
+  best                    12     9     7     6     5
+misses of three programs, by number of lines, all from one pass
+  lines                    1     2     4     8    16    32
+  sort                   790   298   245   101    16    16
+  list                   621   621   621   572   483    32
+  fib                   3380  1375   323    27    12    12
+64 x 64 matrices, a cache of 32 lines of 8 numbers
+  rows times columns        295424 misses
+  inner loop along rows      33792 misses
+  blocks of 8                 8704 misses
+  halves of halves           10240 misses

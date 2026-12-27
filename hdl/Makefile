@@ -13,11 +13,11 @@ UVM = +incdir+$(UVM_HOME)/src +define+UVM_NO_DPI -CFLAGS -O0 -j 0 $(UVM_HOME)/sr
 FM  = @mkdir -p $(OUT) && OUT=$(OUT) formal/run.sh $@
 
 .PHONY: icarus verilator all clean
-icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi analyser booth cache
+icarus: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle fixed fir iir cordic radio fft_memory fft_pipeline gcd skid gate order axi analyser booth cache secded systolic
 verilator: types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug
 formal_all: formal formal_bug formal_guess formal_proof
 all: icarus verilator formal_all
-.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip booth serial cache predict msi msi_bug msi_overtake litmus tlb pipe_random pipe_cpi pipe_trap pipe_fpga types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
+.PHONY: adder4 race seqdet gray sync_fifo async_fifo uart cpu_sum adders spi tmds crc window camera toggle dram fpga fixed fir iir cordic radio fft_memory fft_pipeline fft_check fft_check_bug gcd skid gate order axi map sta noc place corner analyser budget spectrum_check rules mutants analyser_fpga chip booth serial cache predict msi msi_bug msi_overtake litmus tlb pipe_random pipe_cpi pipe_trap pipe_fpga iron micro collide tomasulo ooo_random ooo_speed stack alias locks bus modulo vector secded systolic flow types oop rand cover sva sva_bug cpu_random hello uvm uvm_bug formal_all formal formal_bug formal_guess formal_proof cocotb
 
 adder4: verilog/adder4.v verilog/tb_adder4.v
 	$(IV)
@@ -193,3 +193,15 @@ pipe_trap:
 # Needs Yosys and nextpnr-ice40; takes some minutes.
 pipe_fpga:
 	@arch/fpga.sh $(OUT)
+
+# Advanced computer architecture
+iron micro collide tomasulo stack alias locks bus modulo vector flow:
+	@python3 modern/$@.py
+ooo_random:
+	@python3 modern/ooo.py noisy
+ooo_speed:
+	@python3 modern/ooo.py table
+secded: modern/secded.sv
+	$(IV)
+systolic: modern/systolic.sv
+	@mkdir -p $(OUT) && for p in "4 4" "4 64" "8 8" "8 256"; do set -- $$p; iverilog -g2012 -P tb_systolic.N=$$1 -P tb_systolic.K=$$2 -s tb_systolic -o $(OUT)/$@ $< && vvp $(OUT)/$@; done

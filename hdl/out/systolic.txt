@@ -1,0 +1,4 @@
+4x4 cells, A 4x4: 10 clocks per product, 40% of the multipliers' time used, 0 of 3200 results wrong
+4x4 cells, A 4x64: 70 clocks per product, 91% of the multipliers' time used, 0 of 3200 results wrong
+8x8 cells, A 8x8: 22 clocks per product, 36% of the multipliers' time used, 0 of 12800 results wrong
+8x8 cells, A 8x256: 270 clocks per product, 94% of the multipliers' time used, 0 of 12800 results wrong

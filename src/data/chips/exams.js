@@ -4,6 +4,7 @@ import { HARD_ENGINE_EXAMS, HARD_NUMBER_EXAMS, HARD_OLYMPIAD } from './exams-dh.
 import { SOC_BUILD_EXAMS, SOC_FLOW_EXAMS } from './exams-sk.js';
 import { FINAL_EXAMS } from './exams-pa.js';
 import { ARCH_MEMORY_EXAMS, ARCH_PIPE_EXAMS } from './exams-ak.js';
+import { MODERN_DATA_EXAMS, MODERN_RUN_EXAMS } from './exams-al.js';
 
 const { ceil, exp, log } = Math;
 /** E[min(K, n + 1 - K)] for K binomial(n + 1, 1/2): changes per step on n wires with bus inversion. */
@@ -116,5 +117,6 @@ export const CHIP_EXAM_TOPICS = [
   { id: 'sk-alur', items: SOC_FLOW_EXAMS }, { id: 'sk-susun', items: SOC_BUILD_EXAMS },
   { id: 'pa-proyek', items: FINAL_EXAMS },
   { id: 'ak-prosesor', items: ARCH_PIPE_EXAMS }, { id: 'ak-memori', items: ARCH_MEMORY_EXAMS },
+  { id: 'al-eksekusi', items: MODERN_RUN_EXAMS }, { id: 'al-data', items: MODERN_DATA_EXAMS },
   { id: 'lb-olimpiade', items: [...LAB_OLYMPIAD, ...HARD_OLYMPIAD] },
 ];

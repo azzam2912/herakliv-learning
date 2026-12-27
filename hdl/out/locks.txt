@@ -1,0 +1,7 @@
+                                 one at a time           with store queues
+look, then take               both inside (42)           both inside (129)
+raise a flag                can get stuck (27)           both inside (144)
+Peterson                             safe (58)           both inside (486)
+  order swapped              both inside (107)           both inside (567)
+  with a fence                       safe (80)                  safe (157)
+atomic swap                          safe (16)                   safe (20)

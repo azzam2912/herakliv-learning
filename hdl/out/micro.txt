@@ -1,0 +1,11 @@
+45 lines, 27 of them different
+one wire per signal: 29 bits a line, 1305 in all
+numbered choices:    13 bits a line, 585 in all
+two levels:          5 bits a line and 27 wide lines, 1008 in all
+clocks per instruction, memory of 1 and 10 clocks
+  sort        7.44   19.47
+  crc         7.98   17.03
+  fib         7.89   19.74
+copy 64 words: clocks with memory of 1 and 10 clocks
+  a loop              3223    7867
+  one instruction      673    1870

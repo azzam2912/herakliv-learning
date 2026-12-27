@@ -1,0 +1,5 @@
+stale lines out of 64, second name       1 page on  4 pages on
+32 KiB, 2 ways, virtual tags                    64          64
+32 KiB, 2 ways, physical tags                   64           0
+32 KiB, 8 ways, physical tags                    0           0
+32 KiB, 2 ways, all physical                     0           0
