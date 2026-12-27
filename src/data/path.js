@@ -40,6 +40,7 @@ export const PATH = [
       course('chips', '/chips', ['map', 'digital', 'verilog', 'sv', 'uvm', 'project'], T('Desain dan verifikasi chip', 'Chip design and verification'), T('Logika digital, Verilog, SystemVerilog, UVM, proyek.', 'Digital logic, Verilog, SystemVerilog, UVM, projects.'), ['electronics']),
       course('quantum', '/quantum', ['ku-gelombang', 'ku-formal', 'ku-terikat', 'ku-hamburan'], T('Fisika kuantum', 'Quantum physics'), T('Fungsi gelombang, sumur, penerowongan, atom hidrogen.', 'Wave functions, wells, tunnelling, the hydrogen atom.'), ['mechanics', 'multivariable', 'linear']),
       course('nano', '/electronics', ['na-gelombang', 'na-balistik', 'na-batas'], T('Nanoelektronika', 'Nanoelectronics'), T('Penerowongan, blokade Coulomb, konduktansi kuantum, FET balistik, batas penskalaan.', 'Tunnelling, Coulomb blockade, quantised conductance, the ballistic FET, the limits of scaling.'), ['electronics', 'quantum']),
+      course('fab', '/electronics', ['fb-panas', 'fb-film', 'fb-pola', 'fb-chip'], T('Fabrikasi chip', 'Chip fabrication'), T('Oksidasi, difusi, implantasi, vakum dan film tipis, litografi, etsa, FinFET, kawat.', 'Oxidation, diffusion, implantation, vacuum and thin films, lithography, etching, the FinFET, wires.'), ['electronics']),
     ],
   },
 ];
