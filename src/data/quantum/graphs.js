@@ -1,4 +1,6 @@
 // Plots of the quantum lessons; format in ../signals/graphs.js. Units with ħ = m = 1.
+import { QS_GRAPHS } from './graphs-qs.js';
+
 const { PI, abs, atan2, ceil, cos, exp, hypot, sin, sinh, sqrt, tan } = Math;
 const T = (id, en = id) => ({ id, en });
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
@@ -27,6 +29,7 @@ export const passes = (e, s) => (abs(e - 1) < 1e-6 ? 1 / (1 + s * s / 4)
 export const fence = (q, b) => { const [y, x] = [sin(q), cos(q) + (b / q) * sin(q)]; return [1 / hypot(x, y) ** 2, atan2(y, x)]; };
 
 export const GRAPHS = {
+  ...QS_GRAPHS,
   'ku-celah': {
     param: { label: T('Amplitudo celah kedua', 'Amplitude of the second slit'), min: 0, max: 1, step: 0.05, value: 1 },
     make: (k) => {

@@ -1,0 +1,13 @@
+teleportation: message, bits sent, overlap with what arrives
+  theta 0.6, phi  0.0   10   1.000000
+  theta 1.3, phi  2.0   01   1.000000
+  theta 2.5, phi -1.1   11   1.000000
+Grover, one of 256: probability of the wanted entry
+  after  1 steps 0.0348
+  after  3 steps 0.1797
+  after  6 steps 0.5276
+  after  9 steps 0.8607
+  after 12 steps 0.9999
+  after 13 steps 0.9862
+  after 18 steps 0.5421
+  after 24 steps 0.0059

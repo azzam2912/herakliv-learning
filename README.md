@@ -18,7 +18,7 @@ netlist: DC, AC, diodes, coupled coils, transients and Bode plots.
 
 **Physics:** 43 lessons at the level of three calculus-based university courses, mechanics, electricity and magnetism, and electromagnetics, from Newton's laws to antennas and optical fibre, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 56 exam problems, 13 of them from physics olympiads.
 
-**Quantum:** 16 lessons at the level of a university Quantum Physics I course, from the two-slit experiment to tunnelling, resonances and the hydrogen atom, with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 20 exam problems, four of them from physics olympiads.
+**Quantum:** 30 lessons at the level of two university courses, Quantum Physics I (from the two-slit experiment to tunnelling, resonances and the hydrogen atom) and quantum systems engineering (qubits and gates, the transmon, readout, pulses, noise, entanglement, benchmarking, BB84, Grover, error correction), with proofs, worked examples, plots with a slider, practice problems with fresh numbers, and 34 exam problems, four of them from physics olympiads.
 
 **Signals:** 66 lessons at the level of four university courses, Signals and Systems, Digital Signal Processing (filter design, the FFT, spectral analysis), Modelling and Control (PID, stability, state space, LQR, observers, digital control) and Digital Communication (entropy and compression, modulation, detection, capacity, error-correcting codes, wireless channels), with proofs, worked examples, plots you can move with a slider, and 72 exam problems, six of them from physics and informatics olympiads. The example programs in [`dsp/`](dsp) are plain Python.
 

@@ -1,0 +1,8 @@
+Clifford gates: 24
+length   1   survival 0.9928
+length  20   survival 0.9286
+length  50   survival 0.8483
+length 100   survival 0.7375
+length 200   survival 0.6133
+error per gate from the decay: 0.00367
+error per gate, exact:         0.00372

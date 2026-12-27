@@ -1,5 +1,7 @@
 // Practice problems with random numbers for the quantum track, one per lesson; format in ../signals/problems.js.
 // tests/quantum.test.js works out every answer another way.
+import { QS_PROBLEMS } from './problems-qs.js';
+
 const { PI, abs, ceil, cos, exp, sinh, sqrt, tan } = Math;
 const int = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
 const pick = (rng, xs) => xs[int(rng, 0, xs.length - 1)];
@@ -194,4 +196,5 @@ export const QUANTUM_PROBLEMS = [
       };
     },
   },
+  ...QS_PROBLEMS,
 ];

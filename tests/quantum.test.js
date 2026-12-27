@@ -9,10 +9,12 @@ import { GRAPHS, fence, levels, packet, passes } from '../src/data/quantum/graph
 import { GRAPHS as MATH_GRAPHS } from '../src/data/math/graphs.js';
 import { GRAPHS as SIGNAL_GRAPHS } from '../src/data/signals/graphs.js';
 import { QUANTUM } from '../src/lib/levels.js';
+import { QS_DIAGRAMS } from '../src/data/quantum/graphs-qs.js';
+import { exams as qsExams, practice as qsPractice } from './qsystems.js';
 import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
 const { PI, abs, atan2, cos, exp, floor, hypot, max, min, sin, sqrt } = Math;
-const TRACK = { lessons: QUANTUM_LESSONS, problems: QUANTUM_PROBLEMS, exams: QUANTUM_EXAM_TOPICS.flatMap((g) => g.items), levels: QUANTUM, graphs: GRAPHS };
+const TRACK = { lessons: QUANTUM_LESSONS, problems: QUANTUM_PROBLEMS, exams: QUANTUM_EXAM_TOPICS.flatMap((g) => g.items), levels: QUANTUM, graphs: GRAPHS, diagrams: QS_DIAGRAMS };
 
 test('quantum lessons are complete and bilingual', () => checkLessons(TRACK));
 test('every graph is used, draws over its whole slider and has at most four lines', () => {
@@ -114,6 +116,7 @@ const heat = (a) => a * a * (quanta(a, (n) => n * n) - quanta(a) ** 2); // fluct
 const fall = zero((z) => slope((x) => hbar ** 2 / (2 * mn * (x * 1e-6) ** 2) + mn * 9.81 * x * 1e-6, z), 1, 50) * 1e-6;
 
 const SECOND = {
+  ...qsExams,
   'ku-x-amplitudo': [() => { const f = (x) => pattern(...slits(x)); return f(peak(f, -1, 1)); }, () => (peak((x) => -pattern(...slits(x)), 0.1, 3) * 180) / PI,
     () => { const f = (70 * PI) / 180; const two = (d) => pattern([1, 1], [0, d]); return two(f) + two(f) + two(2 * f) - 3; }, () => Math.round(pattern([1, 1, 1], [0, PI, 0]) * 1e9) / 1e9, () => pattern([1, 1], [0, 0]) + 1,
     () => contrast((f) => pattern([1, 1], [-f, f]) + 1)],
@@ -161,6 +164,7 @@ const SECOND = {
 checkExams({ lessons: QUANTUM_LESSONS, topics: QUANTUM_EXAM_TOPICS, second: SECOND });
 
 const AGAIN = {
+  ...qsPractice,
   'kontras-celah': ({ p }) => contrast((f) => pattern([1, sqrt(p / 100)], [0, f])),
   'kaca-interferometer': ({ n, t, L }) => { const waves = ((n - 1) * t * 1e-6) / (L * 1e-9); return pattern([0.5, 0.5], [0, 2 * PI * (waves % 1)]); },
   'tegangan-henti': ({ W, L }) => ((h * c) / (L * 1e-9) - W * e) / e,
