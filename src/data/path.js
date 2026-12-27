@@ -18,6 +18,7 @@ export const PATH = [
     courses: [
       course('multivariable', '/math', ['mv-vektor', 'mv-turunan', 'mv-luas', 'mv-medan'], T('Kalkulus multivariabel', 'Multivariable calculus'), T('Vektor, turunan parsial, integral garis dan permukaan.', 'Vectors, partial derivatives, line and surface integrals.'), ['calculus']),
       course('linear', '/math', ['la-ruang', 'la-ortogonal', 'la-nilai-eigen', 'la-lanjut'], T('Aljabar linear', 'Linear algebra'), T('Ruang vektor, nilai eigen, SVD.', 'Vector spaces, eigenvalues, the SVD.'), ['calculus']),
+      course('complexvars', '/math', ['vk-analitik', 'vk-residu'], T('Variabel kompleks', 'Complex variables'), T('Fungsi analitik, teorema Cauchy, residu, pemetaan konformal, prinsip argumen.', "Analytic functions, Cauchy's theorem, residues, conformal maps, the argument principle."), ['multivariable']),
       course('em', '/physics', ['em-muatan', 'em-bahan', 'em-magnet', 'em-maxwell'], T('Listrik dan magnet', 'Electricity and magnetism'), T('Dari hukum Coulomb sampai persamaan Maxwell.', "From Coulomb's law to Maxwell's equations."), ['mechanics', 'multivariable']),
       course('network', '/circuits', ['deep', 'advanced'], T('Rangkaian lanjut', 'Advanced circuits'), T('Teorema, Laplace, filter, umpan balik, saluran transmisi, derau.', 'Theorems, Laplace, filters, feedback, transmission lines, noise.'), ['circuits', 'linear']),
     ],
