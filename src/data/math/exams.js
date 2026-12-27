@@ -2,6 +2,7 @@
 // tests/math.test.js works out every answer a second way.
 import { ODE_EXAM_TOPICS } from './exams-pd.js';
 import { COMPLEX_EXAM_TOPICS } from './exams-vk.js';
+import { PROB_EXAM_TOPICS } from './exams-pr.js';
 import { exam, part, r } from '../circuits/exam.js';
 import { CALCULUS_EXAM_TOPICS } from './exams-calc.js';
 import { MULTI_EXAM_TOPICS } from './exams-multi.js';
@@ -193,5 +194,6 @@ export const MATH_EXAM_TOPICS = [
   { id: 'la-lanjut', items: BEYOND }, { id: 'la-olimpiade', items: OLYMPIAD },
   ...ODE_EXAM_TOPICS,
   ...COMPLEX_EXAM_TOPICS,
+  ...PROB_EXAM_TOPICS,
   ...PY_EXAM_TOPICS,
 ];

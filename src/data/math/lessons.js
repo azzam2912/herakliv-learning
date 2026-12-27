@@ -14,6 +14,9 @@ import { SECOND_ORDER } from './ode-2.js';
 import { SYSTEMS } from './ode-3.js';
 import { ANALYTIC } from './complex-1.js';
 import { RESIDUES } from './complex-2.js';
+import { PROB_COUNTING } from './prob-1.js';
+import { PROB_DENSITY } from './prob-2.js';
+import { PROB_LONG } from './prob-3.js';
 import { PYTHON } from './python.js';
 
-export const MATH_LESSONS = [...DERIVATIVES, ...USES, ...INTEGRALS, ...INFINITE, ...MULTI_SPACE, ...MULTI_CHANGE, ...MULTI_AREA, ...MULTI_FIELDS, ...SPACES, ...ORTHOGONAL, ...EIGEN, ...BEYOND, ...FIRST_ORDER, ...SECOND_ORDER, ...SYSTEMS, ...ANALYTIC, ...RESIDUES, ...PYTHON];
+export const MATH_LESSONS = [...DERIVATIVES, ...USES, ...INTEGRALS, ...INFINITE, ...MULTI_SPACE, ...MULTI_CHANGE, ...MULTI_AREA, ...MULTI_FIELDS, ...SPACES, ...ORTHOGONAL, ...EIGEN, ...BEYOND, ...FIRST_ORDER, ...SECOND_ORDER, ...SYSTEMS, ...ANALYTIC, ...RESIDUES, ...PROB_COUNTING, ...PROB_DENSITY, ...PROB_LONG, ...PYTHON];

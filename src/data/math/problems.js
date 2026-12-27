@@ -4,6 +4,7 @@ import { CALCULUS_PROBLEMS } from './problems-calc.js';
 import { MULTI_PROBLEMS } from './problems-multi.js';
 import { ODE_PROBLEMS } from './problems-pd.js';
 import { COMPLEX_PROBLEMS } from './problems-vk.js';
+import { PROB_PROBLEMS } from './problems-pr.js';
 import { PYTHON_PROBLEMS } from './problems-py.js';
 
 const { PI, abs, ceil, cos, log10, min, sqrt } = Math;
@@ -205,5 +206,6 @@ export const MATH_PROBLEMS = [
   },
   ...ODE_PROBLEMS,
   ...COMPLEX_PROBLEMS,
+  ...PROB_PROBLEMS,
   ...PYTHON_PROBLEMS,
 ];
