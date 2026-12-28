@@ -2,180 +2,244 @@
 import { lesson } from '../notation.js';
 
 export const MAP = [
-lesson('peta-industri', 'map', 'Peta industri semikonduktor ¦ A map of the semiconductor industry', 'Desain, fabrikasi, perakitan dan pengujian: siapa mengerjakan apa, dan di mana. ¦ Design, fabrication, assembly and test: who does what, and where.', String.raw`
-. Dari luar, "industri chip" kelihatan seperti satu industri. Dari dalam, itu tiga pekerjaan yang sangat berbeda: **merancang** chip, **membuat** chip di wafer, lalu **merakit dan menguji**. Alatnya beda, latar belakang orangnya beda, kotanya sering beda. Kalau kamu datang dari Computer Science, peta ini menentukan pintu mana yang masuk akal kamu ketuk. ¦ From outside, "the chip industry" looks like one industry. From inside it is three very different jobs: **designing** a chip, **making** it on a wafer, then **assembling and testing** it. The tools differ, the backgrounds differ, and often so do the cities. If you come from Computer Science, this map tells you which door is worth knocking on.
-@ chain Yang berpindah antar tahap: file tata letak (GDSII), wafer jadi, lalu chip yang sudah dikemas. ¦ What moves between stages: a layout file (GDSII), finished wafers, then packaged chips.
+lesson('peta-industri', 'map', 'Peta industri semikonduktor ¦ A map of the semiconductor industry', 'Bab ini menjelaskan apa itu chip, siapa mengerjakan apa sampai sebuah chip jadi, dan di mana pekerjaan itu dilakukan. ¦ This chapter explains what a chip is, who does what until a chip is finished, and where that work is done.', String.raw`
+. Di dalam ponselmu ada belasan benda hitam pipih yang masing-masing tidak lebih besar dari kuku. Itulah chip. Orang sering berbicara tentang “industri chip” seolah-olah itu satu industri. Sebenarnya di baliknya ada tiga pekerjaan yang sangat berbeda: **merancang** chip, **membuatnya**, lalu **merakit dan mengujinya**. ¦ Inside your phone are a dozen or more flat black objects, each no larger than a fingernail. Those are chips. People often speak of “the chip industry” as if it were one industry. Behind it are in fact three very different jobs: **designing** a chip, **making** it, and then **assembling and testing** it.
+. Ketiganya memakai alat yang berbeda, mencari orang dengan latar belakang yang berbeda, dan sering ada di kota yang berbeda. Jalur belajar ini ditulis untuk pembaca yang datang dari Computer Science. Jadi kita mulai dengan sebuah peta: apa saja yang ada, dan bagian mana yang dekat dengan kemampuan menulis program. ¦ The three use different tools, look for people with different backgrounds, and are often in different cities. This track is written for readers who come from computer science. So we start with a map: what there is, and which part lies close to the skill of writing programs.
+# Benda yang dibuat ¦ The thing that is made
+. Sebelum membicarakan pekerjaannya, kita perlu nama untuk bendanya. Enam istilah ini muncul di setiap bab berikutnya. ¦ Before talking about the work, we need names for the things. These six terms appear in every later chapter.
+: Semikonduktor ¦ Semiconductor :: Bahan yang daya hantar listriknya ada di antara logam dan isolator, dan bisa diatur, misalnya silikon. Kata ini juga dipakai untuk seluruh industri yang membuat chip. ¦ A material whose electrical conduction lies between that of a metal and an insulator, and can be controlled, such as silicon. The word is also used for the whole industry that makes chips.
+: Transistor ¦ Transistor :: Saklar listrik yang sangat kecil. Tegangan di satu kakinya menentukan apakah arus boleh mengalir di antara dua kakinya yang lain. ¦ A very small electrical switch. The voltage on one of its terminals decides whether current may flow between its other two terminals.
+: Chip (sirkuit terpadu, IC) ¦ Chip (integrated circuit, IC) :: Sekeping silikon dengan banyak transistor di permukaannya, sampai miliaran, dan kabel-kabel logam di atasnya yang menghubungkan transistor itu menjadi satu rangkaian. ¦ A piece of silicon with many transistors on its surface, up to billions, and metal wires above them that connect those transistors into one circuit.
+: Wafer ¦ Wafer :: Cakram silikon tipis, sering dengan garis tengah 300 mm. Ratusan chip yang sama dibuat bersama-sama di atasnya, lalu dipotong menjadi kepingan. ¦ A thin disc of silicon, often 300 mm across. Hundreds of identical chips are made on it together, and then cut apart.
+: Masker ¦ Mask :: Pelat dengan gambar dari satu lapisan chip. Cahaya melewatinya dan memindahkan gambar itu ke wafer, seperti klise foto. Satu chip memerlukan puluhan masker. ¦ A plate that carries the picture of one layer of the chip. Light passes through it and transfers that picture to the wafer, like a photographic negative. One chip needs dozens of masks.
+: Kemasan ¦ Package :: Wadah yang melindungi kepingan silikon dan menghubungkannya ke kaki-kaki atau bola solder di luar. Benda hitam yang kita lihat adalah kemasannya. ¦ The housing that protects the piece of silicon and connects it to the pins or solder balls outside. The black object we see is the package.
+. Cara kerja transistor dijelaskan di [bab tentang gerbang CMOS](#/electronics/lessons/el-gerbang), dan cara chip dibuat di [jalur elektronika](#/electronics). Untuk jalur ini cukup diketahui bahwa sebuah transistor bekerja sebagai saklar. ¦ How a transistor works is explained in the [chapter on CMOS gates](#/electronics/lessons/el-gerbang), and how a chip is made in the [electronics track](#/electronics). For this track it is enough to know that a transistor works as a switch.
 # Tiga tahap ¦ The three stages
-| Tahap ¦ Stage | Yang dikerjakan ¦ The work | Latar yang biasa dicari ¦ Usual background
-| Desain ¦ Design | Dari spesifikasi sampai tata letak: arsitektur, RTL, verifikasi, tata letak fisik, sirkuit analog. Semuanya di komputer ¦ From specification to layout: architecture, RTL, verification, physical design, analog circuits. All of it on computers | Elektro, teknik komputer, Computer Science ¦ Electrical, computer engineering, computer science
-| Fabrikasi ¦ Fabrication | Ratusan langkah proses di ruang bersih: litografi, etsa, deposisi, implantasi, pengukuran ¦ Hundreds of process steps in a clean room: lithography, etch, deposition, implantation, metrology | Kimia, fisika, material, mesin, elektro ¦ Chemistry, physics, materials, mechanical, electrical
-| Rakit dan uji ¦ Assembly and test | Wafer dipotong, dipasang di kemasan, disambung, lalu tiap chip diuji ¦ Wafers are cut, mounted in packages, connected, and every chip is tested | Mesin, elektro, industri, material ¦ Mechanical, electrical, industrial, materials
-. Ada juga orang software di fabrikasi dan pengujian (otomasi pabrik, analisis data yield, program penguji). Tapi pintu yang pekerjaan **intinya** menulis kode adalah desain, khususnya verifikasi. ¦ There are software people in fabrication and test too (factory automation, yield data analysis, test programs). But the door where writing code **is the core job** is design, and verification in particular.
+. Sebuah chip melewati tiga tahap. Yang berpindah dari satu tahap ke tahap berikutnya bukan benda yang sama. Dari desain ke pabrik yang dikirim adalah **berkas**: gambar dari semua lapisan chip, biasanya dalam format yang bernama GDSII. Dari pabrik ke tempat perakitan yang dikirim adalah **wafer** yang sudah jadi. Dan yang keluar dari sana adalah chip di dalam kemasannya. ¦ A chip passes through three stages. What moves from one stage to the next is not the same kind of thing. From design to the factory it is a **file**: pictures of all the layers of the chip, usually in a format called GDSII. From the factory to the assembly site it is finished **wafers**. And what leaves that site is chips in their packages.
+@ chain Yang berpindah antar tahap: file tata letak (GDSII), wafer jadi, lalu chip yang sudah dikemas. ¦ What moves between stages: a layout file (GDSII), finished wafers, then packaged chips.
+| Tahap ¦ Stage | Yang dikerjakan ¦ The work | Latar yang biasa dicari ¦ Usual background |
+| Desain ¦ Design | Mengubah sebuah spesifikasi menjadi gambar lapisan-lapisan chip. Semuanya dikerjakan di komputer. ¦ Turning a specification into pictures of the layers of the chip. All of it is done on computers. | Elektro, teknik komputer, Computer Science ¦ Electrical engineering, computer engineering, computer science |
+| Fabrikasi ¦ Fabrication | Ratusan langkah di ruang bersih: memindahkan gambar ke wafer dengan cahaya (litografi), mengikis bahan (etsa), menambah lapisan (deposisi), dan mengukur hasilnya. ¦ Hundreds of steps in a clean room: transferring pictures to the wafer with light (lithography), removing material (etching), adding layers (deposition), and measuring the result. | Kimia, fisika, material, mesin, elektro ¦ Chemistry, physics, materials, mechanical and electrical engineering |
+| Rakit dan uji ¦ Assembly and test | Wafer dipotong, kepingannya dipasang di kemasan dan disambung, lalu setiap chip diuji satu per satu. ¦ The wafer is cut, the pieces are mounted in packages and connected, and then every chip is tested one by one. | Mesin, elektro, industri, material ¦ Mechanical, electrical and industrial engineering, materials |
+. Di fabrikasi dan pengujian juga ada orang software. Mereka menulis otomasi pabrik, menganalisis data produksi, atau membuat program untuk mesin penguji. Tetapi di sana program membantu pekerjaan intinya. Bagian yang pekerjaan **intinya** menulis kode adalah desain, dan terutama verifikasi, yang dijelaskan di [bab tentang verifikasi](#/chips/lessons/kenapa-verifikasi). ¦ There are software people in fabrication and test too. They write factory automation, analyse production data, or make programs for the test machines. But there the programs support the core job. The part where writing code **is** the core job is design, and above all verification, which is explained in the [chapter on verification](#/chips/lessons/kenapa-verifikasi).
 # Jenis perusahaan ¦ Kinds of company
-| Jenis ¦ Kind | Artinya ¦ Meaning | Contoh ¦ Examples
-| Fabless | Merancang sendiri, pembuatannya dititipkan ke pabrik lain ¦ Designs chips, has others make them | Qualcomm, MediaTek, Broadcom, AMD
-| Foundry | Membuat chip rancangan orang lain ¦ Makes chips that others designed | TSMC, GlobalFoundries, UMC
-| IDM | Merancang dan membuat sendiri ¦ Designs and makes its own | Intel, Micron, Infineon
-| OSAT | Jasa perakitan dan pengujian ¦ Assembly and test as a service | ASE, Amkor
-| EDA dan IP ¦ EDA and IP | Alat desain, dan blok siap pakai seperti inti prosesor ¦ Design tools, and ready-made blocks such as processor cores | Synopsys, Cadence, Siemens EDA, Arm
-. Batasnya nggak selalu rapi: Intel juga membuka jasa foundry, dan OSAT bisa ikut merancang kemasan. Yang penting saat membaca lowongan: perusahaan yang **merancang** (fabless, IDM, IP) yang punya lowongan verifikasi. OSAT murni jarang punya. ¦ The borders are not always clean: Intel also offers foundry services, and an OSAT may help design packages. What matters when you read postings: companies that **design** (fabless, IDM, IP) have verification jobs. A pure OSAT rarely does.
+. Membangun sebuah pabrik chip berbiaya miliaran dolar. Karena itu banyak perusahaan hanya mengerjakan sebagian dari ketiga tahap tadi, dan membayar perusahaan lain untuk sisanya. Dari pembagian itu lahir lima jenis perusahaan. Namanya muncul terus di berita dan di lowongan kerja. ¦ Building a chip factory costs billions of dollars. That is why many companies do only part of these three stages, and pay other companies for the rest. This division gives five kinds of company. Their names come up all the time in the news and in job postings.
+: Fab ¦ Fab :: Pabrik yang membuat chip di atas wafer. ¦ A factory that makes chips on wafers.
+| Jenis ¦ Kind | Artinya ¦ Meaning | Contoh ¦ Examples |
+| Fabless | Merancang chip sendiri, tetapi tidak punya fab. Pembuatannya dibayarkan ke perusahaan lain. ¦ Designs its own chips but has no fab. It pays another company to make them. | Qualcomm, MediaTek, Broadcom, AMD |
+| Foundry | Punya fab, dan membuat chip yang dirancang oleh orang lain. ¦ Has fabs, and makes chips that others designed. | TSMC, GlobalFoundries, UMC |
+| IDM (integrated device manufacturer) | Merancang dan membuat chipnya sendiri. ¦ Designs and makes its own chips. | Intel, Micron, Infineon |
+| OSAT (outsourced semiconductor assembly and test) | Menjual jasa perakitan dan pengujian. ¦ Sells assembly and test as a service. | ASE, Amkor |
+| EDA dan IP ¦ EDA and IP | EDA (electronic design automation) adalah software untuk merancang chip. IP di sini berarti blok rancangan siap pakai, misalnya sebuah inti prosesor. ¦ EDA (electronic design automation) is software for designing chips. IP here means ready-made design blocks, such as a processor core. | Synopsys, Cadence, Siemens EDA, Arm |
+. Batas-batas ini tidak selalu rapi. Intel, misalnya, juga membuat chip untuk perusahaan lain, dan sebuah OSAT bisa ikut merancang kemasannya. ¦ These borders are not always clean. Intel, for example, also makes chips for other companies, and an OSAT may take part in designing the package.
+. Untuk membaca lowongan, satu pertanyaan sudah cukup: apakah perusahaan ini **merancang** chip? Kalau ya, seperti pada fabless, IDM, dan perusahaan IP, di sana ada pekerjaan verifikasi. OSAT yang murni jarang membuka lowongan seperti itu, karena pekerjaannya baru mulai setelah rancangannya selesai. ¦ For reading job postings one question is enough: does this company **design** chips? If so, as with fabless companies, IDMs and IP companies, it has verification jobs. A pure OSAT rarely offers them, because its work begins only after the design is finished.
 # Singapura dan Penang ¦ Singapore and Penang
-* **Singapura** punya semuanya dalam satu kota: pabrik wafer (Micron, GlobalFoundries), pembuat mesin, dan kantor desain. Badan ekonominya menyebut Broadcom, Marvell, Realtek, Silicon Labs, Skyworks, Qualcomm, dan MediaTek sebagai perusahaan desain yang ada di sana, dan sekitar seperlima peralatan semikonduktor dunia dibuat di Singapura ([EDB](https://www.edb.gov.sg/en/industries/semiconductor.html)). ¦ **Singapore** has it all in one city: wafer fabs (Micron, GlobalFoundries), equipment makers and design offices. Its economic agency names Broadcom, Marvell, Realtek, Silicon Labs, Skyworks, Qualcomm and MediaTek among the design companies there, and says about a fifth of the world's semiconductor equipment is made in Singapore ([EDB](https://www.edb.gov.sg/en/industries/semiconductor.html)).
-* **Malaysia** kuat di perakitan dan pengujian: sekitar 13% dari kapasitas perakitan, pengujian, dan pengemasan dunia ([Bank Negara Malaysia](https://www.bnm.gov.my/publications/emr2024/box1)). Pusatnya di Penang. ¦ **Malaysia** is strong in assembly and test: about 13% of the world's assembly, testing and packaging ([Bank Negara Malaysia](https://www.bnm.gov.my/publications/emr2024/box1)). Penang is its centre.
-* **Penang** punya sekitar 60 perusahaan semikonduktor, termasuk IDM besar, dan sedang mendorong desain lewat taman desain IC di Bayan Lepas yang didukung pemerintah negara bagian (Penang Institute, Penang Economic Outlook 2026). Intel, AMD, dan Altera pernah memasang lowongan verifikasi di sana. ¦ **Penang** has about 60 semiconductor companies, large IDMs among them, and is pushing into design with a state-backed IC design park in Bayan Lepas (Penang Institute, Penang Economic Outlook 2026). Intel, AMD and Altera have posted verification jobs there.
-! Satu nama perusahaan bisa punya kantor dengan fungsi berbeda. Kantor di Penang bisa berupa pabrik perakitan, tim desain, atau dua-duanya. Baca deskripsi kerjanya, jangan cuma nama dan kotanya. ¦ One company name can cover sites with different jobs. A Penang site may be an assembly plant, a design team, or both. Read the job description, not just the name and the city.
+. Dua tempat di dekat Indonesia punya industri semikonduktor yang besar. Angka-angka di bawah ini berasal dari sumber yang disebut, dan bisa berubah dari tahun ke tahun. ¦ Two places near Indonesia have a large semiconductor industry. The figures below come from the sources named, and may change from year to year.
+* **Singapura** punya semua tahap dalam satu kota: fab (Micron, GlobalFoundries), pembuat mesin untuk fab, dan kantor desain. Badan ekonominya menyebut Broadcom, Marvell, Realtek, Silicon Labs, Skyworks, Qualcomm, dan MediaTek sebagai perusahaan desain yang ada di sana. Menurut badan yang sama sekitar seperlima dari peralatan semikonduktor dunia dibuat di Singapura ([EDB](https://www.edb.gov.sg/en/industries/semiconductor.html)). ¦ **Singapore** has all the stages in one city: fabs (Micron, GlobalFoundries), makers of machines for fabs, and design offices. Its economic agency names Broadcom, Marvell, Realtek, Silicon Labs, Skyworks, Qualcomm and MediaTek among the design companies there. By the same agency about a fifth of the world's semiconductor equipment is made in Singapore ([EDB](https://www.edb.gov.sg/en/industries/semiconductor.html)).
+* **Malaysia** kuat di tahap yang ketiga. Sekitar 13% dari kapasitas perakitan, pengujian, dan pengemasan dunia ada di sana ([Bank Negara Malaysia](https://www.bnm.gov.my/publications/emr2024/box1)), dengan pusatnya di Penang. ¦ **Malaysia** is strong in the third stage. About 13% of the world's assembly, testing and packaging capacity is there ([Bank Negara Malaysia](https://www.bnm.gov.my/publications/emr2024/box1)), with its centre in Penang.
+* **Penang** sendiri punya sekitar 60 perusahaan semikonduktor, termasuk beberapa IDM besar. Pemerintah negara bagiannya juga mendorong desain, dengan sebuah taman desain IC di Bayan Lepas (Penang Institute, Penang Economic Outlook 2026). Intel, AMD, dan Altera pernah memasang lowongan verifikasi di sana. ¦ **Penang** itself has about 60 semiconductor companies, among them several large IDMs. Its state government is also promoting design, with an IC design park in Bayan Lepas (Penang Institute, Penang Economic Outlook 2026). Intel, AMD and Altera have posted verification jobs there.
+! Satu perusahaan bisa punya beberapa kantor dengan pekerjaan yang berbeda. Kantornya di Penang bisa berupa tempat perakitan, tim desain, atau keduanya. Jadi baca uraian pekerjaannya, dan bukan hanya nama perusahaan dan kotanya. ¦ One company can have several sites that do different work. Its Penang site may be an assembly plant, a design team, or both. So read the job description, and not only the name of the company and the city.
 # Perjalanan satu chip ¦ The life of one chip
-@ flow
-. Setelah spesifikasi, desainer menulis **RTL** (register-transfer level): deskripsi perilaku chip per siklus clock, dalam Verilog atau SystemVerilog. Alat sintesis mengubahnya jadi jaringan gerbang, tim fisik menata jutaan gerbang itu di atas silikon, lalu hasilnya dikirim ke pabrik. Pengiriman itu disebut **tape-out**. ¦ After the specification, designers write **RTL** (register-transfer level): what the chip does in each clock cycle, in Verilog or SystemVerilog. A synthesis tool turns it into a network of gates, the physical team places those millions of gates on silicon, and the result goes to the fab. That hand-over is called **tape-out**.
-. Di software, bug yang lolos ditambal besok. Di silikon, bug yang lolos berarti membuat ulang masker, menunggu pabrik berbulan-bulan, dan kehilangan jendela pasar. Makanya verifikasi berjalan **sepanjang** alur, bukan tahap kecil di akhir. ¦ In software, a bug that slips through is patched tomorrow. In silicon, it means new masks, months of waiting for the fab, and a missed market window. That is why verification runs **along the whole** flow instead of being a small step at the end.
-? Perusahaan yang merancang chip sendiri tapi menitipkan pembuatannya ke pabrik lain disebut apa? ¦ What do you call a company that designs its own chips but has others make them?
+. Sekarang kita lihat tahap desain dari dalam, karena di situlah jalur ini berlangsung. Untuk memahaminya kita perlu tiga istilah lagi. ¦ Now we look at the design stage from inside, because that is where this track takes place. To understand it we need three more terms.
+: Clock ¦ Clock :: Sinyal yang naik dan turun secara teratur, misalnya satu miliar kali per detik. Seperti ketukan di sebuah orkestra, ia menentukan kapan semua bagian chip melangkah bersama. ¦ A signal that rises and falls regularly, for example a billion times per second. Like the beat of an orchestra, it decides when all parts of the chip take a step together.
+: Register ¦ Register :: Bagian rangkaian yang mengingat beberapa bit. Isinya hanya berubah di satu saat tertentu dari setiap ketukan clock. ¦ A part of the circuit that remembers a number of bits. Its contents change only at one particular moment of every clock beat.
+: RTL (register-transfer level) ¦ RTL (register-transfer level) :: Cara menuliskan sebuah rangkaian dengan menyebutkan data apa yang berpindah di antara register-registernya, dan perhitungan apa yang terjadi di jalan, di setiap ketukan clock. ¦ A way of writing down a circuit by stating which data moves between its registers, and which computation happens on the way, in every clock beat.
+@ flow Tahap desain, dari spesifikasi sampai berkas untuk pabrik. ¦ The design stage, from the specification to the file for the factory.
+. Desain dimulai dengan **spesifikasi**: sebuah dokumen yang mengatakan apa yang harus dilakukan oleh chip itu. Dari situ desainer menulis RTL, sebagai teks, dalam bahasa Verilog atau SystemVerilog. Kelihatannya seperti program, tetapi ia menggambarkan sebuah rangkaian. ¦ Design begins with a **specification**: a document that says what the chip must do. From it designers write the RTL, as text, in the language Verilog or SystemVerilog. It looks like a program, but it describes a circuit.
+. Sebuah alat lalu mengubah RTL itu menjadi jaringan dari **gerbang**, yaitu rangkaian kecil dari beberapa transistor yang menghitung satu fungsi logika sederhana. Langkah ini disebut **sintesis**. Setelah itu tim lain menentukan letak setiap gerbang di atas silikon dan jalan setiap kabelnya. Hasilnya, gambar semua lapisan, dikirim ke fab. Pengiriman itu disebut **tape-out**. ¦ A tool then turns the RTL into a network of **gates**, small circuits of a few transistors that compute one simple logical function. This step is called **synthesis**. After that another team decides where every gate sits on the silicon and which way every wire runs. The result, the pictures of all layers, is sent to the fab. That hand-over is called **tape-out**.
+. Di software sebuah kesalahan yang lolos bisa diperbaiki dengan pembaruan esok harinya. Setelah tape-out itu tidak mungkin. Masker harus dibuat lagi, wafer harus menunggu berbulan-bulan di fab, dan produknya terlambat sampai ke pasar. Karena itu pemeriksaan rancangan, yaitu **verifikasi**, berjalan **sepanjang** tahap desain, dan bukan sebuah langkah kecil di akhir. ¦ In software a mistake that slips through can be repaired by an update the next day. After tape-out that is impossible. Masks must be made again, wafers must wait for months in the fab, and the product reaches the market late. That is why checking the design, that is **verification**, runs **along the whole** design stage, and is not a small step at the end.
+. Verifikasi mudah tertukar dengan pengujian produksi, karena keduanya sering disebut “tes”. Verifikasi memeriksa **rancangannya**, sekali untuk semua keping, sebelum tape-out. **Pengujian produksi** memeriksa setiap **keping** yang sudah dibuat, untuk menemukan cacat dari pembuatannya. Kalau rancangannya yang salah, semua keping salah dengan cara yang sama, dan pengujian produksi tidak akan menemukannya. ¦ Verification is easily confused with production test, because both are often called “testing”. Verification checks the **design**, once for all pieces, before tape-out. **Production test** checks every **piece** that has been made, to find defects from its manufacture. If the design is wrong, all pieces are wrong in the same way, and production test will not notice.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| Fabless, foundry, IDM, OSAT | Merancang saja; membuat saja; keduanya; merakit dan menguji ¦ Designs only; makes only; both; assembles and tests |
+| RTL | Rancangan sebagai perpindahan data di antara register per ketukan clock ¦ The design as data moving between registers in each clock beat |
+| Sintesis ¦ Synthesis | Mengubah RTL menjadi jaringan gerbang ¦ Turning RTL into a network of gates |
+| Tape-out ¦ Tape-out | Mengirim gambar semua lapisan ke fab ¦ Sending the pictures of all layers to the fab |
+| Verifikasi ¦ Verification | Memeriksa rancangan, sebelum tape-out ¦ Checking the design, before tape-out |
+| Pengujian produksi ¦ Production test | Memeriksa setiap keping, setelah dibuat ¦ Checking every piece, after it is made |
+? Sebuah perusahaan merancang chipnya sendiri, tetapi membayar perusahaan lain untuk membuatnya. Disebut apa perusahaan seperti itu? ¦ A company designs its own chips but pays another company to make them. What is such a company called?
 + Fabless
 - Foundry
 - OSAT
 - IDM
-^ Fabless artinya tanpa fab. Kebalikannya, foundry membuat tanpa merancang, dan IDM melakukan dua-duanya. ¦ Fabless means without a fab. A foundry is the opposite: it makes but does not design. An IDM does both.
-? Apa yang dikirim tim desain ke pabrik saat tape-out? ¦ What does the design team send to the fab at tape-out?
-+ File tata letak lapisan-lapisan chip ¦ Layout files for the chip's layers
-- Kode RTL dalam SystemVerilog ¦ The RTL in SystemVerilog
-- Wafer yang sudah diuji ¦ Tested wafers
-- Laporan coverage ¦ The coverage report
-^ Pabrik membuat masker dari tata letak (GDSII atau OASIS). RTL sudah lama diterjemahkan sebelum titik itu. ¦ The fab makes masks from the layout (GDSII or OASIS). The RTL was translated long before that point.
-? Kamu bisa Python dan C++, belum pernah menyentuh ruang bersih. Bagian mana yang pekerjaan intinya paling dekat dengan kemampuanmu? ¦ You know Python and C++ and have never been in a clean room. Which area's core work is closest to your skills?
-+ Verifikasi desain ¦ Design verification
-- Integrasi proses litografi ¦ Lithography process integration
-- Rekayasa bahan kemasan ¦ Packaging materials engineering
-- Perawatan mesin etsa ¦ Etch equipment maintenance
-^ Verifikasi itu menulis program yang menguji program lain, hanya saja yang diuji adalah perangkat keras. ¦ Verification is writing programs that test another program, except that the thing under test is hardware.
-? Kenapa OSAT murni jarang membuka lowongan verifikasi RTL? ¦ Why does a pure OSAT rarely post RTL verification jobs?
-+ Karena pekerjaannya dimulai setelah wafer jadi, bukan saat RTL ditulis ¦ Because its work starts once wafers are finished, not while RTL is being written
-- Karena chip yang dirakitnya nggak pernah punya bug ¦ Because the chips it assembles never have bugs
-- Karena pengujian di OSAT dilakukan tanpa program ¦ Because testing at an OSAT uses no programs
-- Karena verifikasi dilakukan di foundry ¦ Because verification is done at the foundry
-^ OSAT menguji **tiap keping** untuk cacat produksi. Verifikasi memeriksa **rancangannya**, sekali untuk semua keping, sebelum tape-out. ¦ An OSAT tests **every part** for manufacturing defects. Verification checks **the design**, once for all parts, before tape-out.
-? Apa beda pengujian produksi (test) dan verifikasi desain? ¦ How do production test and design verification differ?
-+ Test mencari cacat pembuatan di tiap chip, verifikasi mencari kesalahan rancangan ¦ Test looks for manufacturing defects in each chip, verification looks for mistakes in the design
-- Test dilakukan sebelum tape-out, verifikasi sesudahnya ¦ Test happens before tape-out, verification after it
-- Keduanya sama, cuma beda istilah antarnegara ¦ They are the same, the word differs by country
-- Test hanya untuk chip analog ¦ Test is only for analog chips
-^ Chip yang rancangannya salah akan lulus test produksi dengan mulus: semua keping salah dengan cara yang sama. ¦ A chip with a wrong design sails through production test: every part is wrong in the same way.
-? RTL menggambarkan apa? ¦ What does RTL describe?
-+ Data apa yang berpindah antar register di tiap siklus clock ¦ Which data moves between registers in each clock cycle
-- Posisi transistor di atas silikon ¦ Where transistors sit on the silicon
-- Urutan langkah kimia di pabrik ¦ The order of chemical steps in the fab
-- Program yang dijalankan prosesor setelah chip jadi ¦ The program a processor runs once the chip exists
-^ Itu asal namanya: register-transfer level. Posisi fisik baru muncul di tahap tata letak. ¦ That is where the name comes from: register-transfer level. Physical position only appears in the layout stage.
+^ Fabless berarti tanpa fab. Sebuah foundry adalah kebalikannya: ia membuat tetapi tidak merancang. Sebuah IDM melakukan keduanya. ¦ Fabless means without a fab. A foundry is the opposite: it makes but does not design. An IDM does both.
+? Apa yang dikirim oleh tim desain ke fab pada saat tape-out? ¦ What does the design team send to the fab at tape-out?
++ Berkas dengan gambar semua lapisan chip ¦ Files with the pictures of all layers of the chip
+- Kode RTL dalam bahasa SystemVerilog ¦ The RTL code in the language SystemVerilog
+- Wafer yang sudah selesai diuji ¦ Wafers that have already been tested
+- Laporan tentang semua tes yang sudah dijalankan ¦ A report on all the tests that were run
+^ Fab membuat masker dari gambar lapisan itu, dalam format seperti GDSII. RTL-nya sudah diterjemahkan jauh sebelum titik ini. ¦ The fab makes masks from those pictures of layers, in a format such as GDSII. The RTL was translated long before this point.
+? Kamu menguasai Python dan C++, dan belum pernah bekerja di ruang bersih. Pekerjaan inti di bagian mana yang paling dekat dengan kemampuanmu? ¦ You know Python and C++, and have never worked in a clean room. In which area is the core work closest to your skills?
++ Verifikasi rancangan ¦ Verification of designs
+- Pengembangan proses litografi ¦ Development of lithography processes
+- Pengembangan bahan untuk kemasan ¦ Development of materials for packages
+- Perawatan mesin etsa ¦ Maintenance of etching machines
+^ Pekerjaan verifikasi adalah menulis program yang memeriksa sebuah rancangan. Yang diperiksa kebetulan adalah perangkat keras. ¦ The work of verification is writing programs that check a design. What is being checked happens to be hardware.
+? Kenapa sebuah OSAT murni jarang membuka lowongan verifikasi RTL? ¦ Why does a pure OSAT rarely post jobs in RTL verification?
++ Karena pekerjaannya dimulai setelah wafer jadi, dan bukan saat RTL ditulis ¦ Because its work starts once wafers are finished, and not while RTL is being written
+- Karena chip yang dirakitnya tidak pernah punya kesalahan ¦ Because the chips it assembles never contain mistakes
+- Karena pengujian di OSAT dilakukan tanpa program ¦ Because testing at an OSAT is done without programs
+- Karena verifikasi selalu dikerjakan oleh foundry ¦ Because verification is always done by the foundry
+^ Sebuah OSAT menguji setiap keping untuk mencari cacat produksi. Verifikasi memeriksa rancangannya, sekali untuk semua keping, sebelum tape-out. ¦ An OSAT tests every piece for manufacturing defects. Verification checks the design, once for all pieces, before tape-out.
+? Apa perbedaan di antara pengujian produksi dan verifikasi rancangan? ¦ What is the difference between production test and design verification?
++ Pengujian produksi mencari cacat di setiap keping, verifikasi mencari kesalahan di rancangannya ¦ Production test looks for defects in each piece, verification looks for mistakes in the design
+- Pengujian produksi dilakukan sebelum tape-out, verifikasi setelahnya ¦ Production test happens before tape-out, verification after it
+- Keduanya sama, dan hanya istilahnya yang berbeda di setiap negara ¦ They are the same, and only the word differs by country
+- Pengujian produksi hanya diperlukan untuk chip analog ¦ Production test is needed only for analogue chips
+^ Chip dengan rancangan yang salah lulus pengujian produksi tanpa masalah, karena semua keping salah dengan cara yang sama. ¦ A chip with a wrong design passes production test without trouble, because all its pieces are wrong in the same way.
+? Apa yang digambarkan oleh kode RTL? ¦ What does RTL code describe?
++ Data apa yang berpindah di antara register di setiap ketukan clock ¦ Which data moves between registers in every clock beat
+- Letak setiap transistor di atas silikon ¦ Where every transistor sits on the silicon
+- Urutan langkah kimia di dalam fab ¦ The order of the chemical steps inside the fab
+- Program yang dijalankan oleh prosesor setelah chipnya jadi ¦ The program that a processor runs once the chip is finished
+^ Itulah arti namanya, register-transfer level: tingkat perpindahan antar register. Letak di atas silikon baru ditentukan setelah sintesis. ¦ That is what the name means, register-transfer level. The place on the silicon is decided only after synthesis.
 `),
 
-lesson('kenapa-verifikasi', 'map', 'Kenapa verifikasi, dan kenapa cocok dari CS ¦ Why verification, and why it suits CS', 'Masalahnya, isi harinya, dan apa yang sudah kamu punya. ¦ The problem, the daily work, and what you already have.', String.raw`
-. Verifikasi menjawab satu pertanyaan: **apakah rancangan ini berperilaku sesuai spesifikasi, di semua keadaan yang mungkin?** Kedengarannya sederhana. Lihat dulu seberapa besar kata "semua" itu. ¦ Verification answers one question: **does this design behave as specified, in every situation that can occur?** It sounds simple. First look at how big "every" is.
-# Kenapa nggak dicoba semua saja ¦ Why not just try everything
-. Penjumlah 32 bit punya dua masukan 32 bit, jadi $2^{64}$ kombinasi. Dengan satu miliar tes per detik: ¦ A 32-bit adder has two 32-bit inputs, so $2^{64}$ combinations. At a billion tests per second:
-= \frac{2^{64}}{10^9\ \text{/s}} \approx 1.8\times10^{10}\ \text{s} \approx 585\ \text{tahun/years}
-. Itu penjumlah, rangkaian tanpa ingatan. Begitu ada register, keluarannya juga bergantung pada **riwayat**. Blok dengan 100 flip-flop punya sampai $2^{100}$ state. Mencoba semua itu mustahil, jadi seluruh keahlian verifikasi adalah: **memilih** apa yang dites, **tahu** apa yang belum tersentuh, dan **membuktikan** secara matematis bagian yang cukup kecil. ¦ And that is an adder, a circuit with no memory. Add registers and the output also depends on **history**. A block with 100 flip-flops has up to $2^{100}$ states. Trying them all is impossible, so the whole craft of verification is: **choosing** what to test, **knowing** what has not been touched, and **proving** mathematically the parts that are small enough.
-! Seberapa sulit? Survei Siemens EDA dan Wilson Research tahun 2024 (597 responden) menemukan hanya 14% proyek IC/ASIC yang silikon pertamanya langsung berhasil, terendah dalam dua dekade ([laporannya](https://verificationacademy.com/topics/planning-measurement-and-analysis/wrg-industry-data-and-trends/2024-siemens-eda-and-wilson-research-group-ic-asic-functional-verification-trend-report/)). ¦ How hard is it? The 2024 Siemens EDA and Wilson Research survey (597 responses) found that only 14% of IC/ASIC projects had first-silicon success, the lowest in two decades ([the report](https://verificationacademy.com/topics/planning-measurement-and-analysis/wrg-industry-data-and-trends/2024-siemens-eda-and-wilson-research-group-ic-asic-functional-verification-trend-report/)).
-# Isi testbench, dalam istilah software ¦ A testbench in software terms
-| Verifikasi ¦ Verification | Padanan di software ¦ Software counterpart
-| DUT (design under test) | Kode yang diuji ¦ The code under test
-| Stimulus acak dengan batasan ¦ Constrained-random stimulus | Property-based testing, fuzzing
-| Scoreboard dengan model acuan ¦ Scoreboard with a reference model | Test oracle, differential testing
-| Assertion (SVA) | Assert, tapi tentang urutan kejadian dalam waktu ¦ Assert, but about sequences over time
-| Functional coverage | Daftar skenario yang wajib pernah terjadi, bukan coverage baris kode ¦ A list of scenarios that must have happened, not line coverage
-| UVM | Framework berorientasi objek, semacam JUnit yang jauh lebih besar ¦ An object-oriented framework, like a much larger JUnit
-| Regresi semalam ¦ Nightly regression | CI dengan ribuan seed ¦ CI with thousands of seeds
-. Hampir semua idenya sudah kamu kenal. Yang baru dua: **waktu** (semuanya terjadi serentak, diatur clock) dan **perangkat kerasnya** sendiri. Itu sebabnya kursus ini mulai dari logika digital, bukan langsung UVM. ¦ You already know most of the ideas. Two things are new: **time** (everything happens at once, paced by a clock) and the **hardware** itself. That is why this course starts with digital logic instead of jumping to UVM.
-# Seperti apa harinya ¦ What a day looks like
-* Membaca spesifikasi dan menulis **rencana verifikasi**: fitur apa saja, bagaimana dites, kapan dianggap selesai. ¦ Reading the specification and writing a **verification plan**: which features, how each is tested, when it counts as done.
-* Menulis komponen testbench, sequence, dan assertion dalam SystemVerilog. ¦ Writing testbench components, sequences and assertions in SystemVerilog.
-* Menyelidiki kegagalan regresi: mulai dari log, buka waveform, telusuri mundur sampai sinyal pertama yang salah. Ini porsi besar dari harinya. ¦ Investigating regression failures: start from the log, open the waveform, trace back to the first wrong signal. This is a large part of the day.
-* Berdebat (dengan sopan) sama desainer: ini bug RTL, bug testbench, atau spesifikasinya yang ambigu? ¦ Arguing (politely) with the designer: is this an RTL bug, a testbench bug, or an ambiguous specification?
-* Menulis skrip Python, Perl, atau shell untuk menjalankan ribuan simulasi dan merangkum hasilnya. ¦ Writing Python, Perl or shell scripts that run thousands of simulations and summarise them.
-# Kerjaan tetangga ¦ Neighbouring jobs
-| Peran ¦ Role | Bedanya dengan verifikasi ¦ How it differs from verification
-| RTL design | Menulis rancangannya. Biasanya lebih menuntut dasar elektro dan pengalaman mikroarsitektur ¦ Writes the design itself. Usually asks for more electrical background and microarchitecture experience
-| Formal verification | Membuktikan properti dengan solver. Dekat dengan logika dan SAT/SMT ¦ Proves properties with solvers. Close to logic and SAT/SMT
-| Emulation | Menjalankan desain di perangkat khusus atau FPGA supaya cukup cepat untuk boot sistem operasi ¦ Runs the design on special hardware or FPGAs, fast enough to boot an operating system
-| Post-silicon validation | Menguji chip sungguhan di lab ¦ Tests real chips in the lab
-| Design for test (DFT) | Menambah rangkaian supaya cacat produksi bisa ditemukan ¦ Adds circuitry so that manufacturing defects can be found
-| CAD / EDA software | Membuat alat yang dipakai semua orang di atas. Paling dekat dengan CS murni ¦ Builds the tools everyone above uses. The closest to pure CS
-. Peran-peran itu saling pindah. Verifikasi sering jadi pintu masuk karena kebutuhannya besar dan keterampilan programnya langsung terpakai. Jujurnya: sebagian besar lowongan minta pengalaman, dan lowongan tingkat pemula bersaing ketat. Proyek yang bisa kamu tunjukkan adalah pembeda yang bisa kamu kendalikan. ¦ People move between these roles. Verification is often the way in, because demand is large and programming skill is used directly. To be honest: most postings ask for experience, and entry-level ones are competitive. Projects you can show are the difference you control.
-{ Penjumlah 4 bit dengan carry masuk punya 512 kombinasi, bisa dicoba semua. Berapa untuk penjumlah 8, 16, dan 32 bit, dan mana yang masih masuk akal dengan satu miliar tes per detik? ¦ A 4-bit adder with carry-in has 512 cases, so all can be tried. How many for 8, 16 and 32 bits, and which are still feasible at a billion tests per second?
-. Dua masukan $n$ bit dan satu carry: $2^{2n+1}$ kombinasi. ¦ Two $n$-bit inputs and one carry: $2^{2n+1}$ combinations.
-| n | Kombinasi ¦ Cases | Waktu ¦ Time
-| 8 | $2^{17} = 131072$ | 0.13 ms
-| 16 | $2^{33} \approx 8.6\times10^9$ | 8.6 s
-| 32 | $2^{65} \approx 3.7\times10^{19}$ | ± 1170 tahun ¦ ± 1170 years
-. Menambah satu bit di tiap masukan mengalikan pekerjaan dengan empat. Simulator RTL juga jauh lebih lambat dari satu miliar kasus per detik, jadi 16 bit pun sudah batasnya. Untuk 32 bit, jalannya adalah formal: solver membuktikan ekuivalensinya tanpa menghitung satu per satu. ¦ Each extra bit per input multiplies the work by four. RTL simulators are also far slower than a billion cases per second, so 16 bits is already the limit. For 32 bits the answer is formal: a solver proves equivalence without enumerating.
+lesson('kenapa-verifikasi', 'map', 'Kenapa verifikasi, dan kenapa cocok dari CS ¦ Why verification, and why it suits CS', 'Bab ini menjelaskan masalah yang dipecahkan verifikasi, isi pekerjaannya, dan apa yang sudah kamu kenal dari software. ¦ This chapter explains the problem that verification solves, what the work consists of, and what you already know from software.', String.raw`
+. Di [bab tentang industrinya](#/chips/lessons/peta-industri) kita melihat bahwa kesalahan yang lolos ke fab sangat mahal. Jadi sebelum tape-out seseorang harus menjawab satu pertanyaan. ¦ In the [chapter on the industry](#/chips/lessons/peta-industri) we saw that a mistake that reaches the fab is very expensive. So before tape-out someone must answer one question.
+: Verifikasi ¦ Verification :: Pekerjaan memeriksa apakah sebuah rancangan berperilaku sesuai spesifikasinya, di semua keadaan yang bisa terjadi. ¦ The work of checking whether a design behaves according to its specification, in every situation that can occur.
+. Kedengarannya sederhana: coba semuanya, dan lihat apakah hasilnya benar. Bab ini mulai dengan menunjukkan bahwa kata “semua” itu tidak mungkin dipenuhi. Dari situ muncul seluruh keahlian verifikasi. ¦ It sounds simple: try everything, and see whether the results are right. This chapter begins by showing that the word “every” cannot be satisfied. The whole craft of verification grows from there.
+# Kenapa tidak dicoba semuanya saja ¦ Why not simply try everything
+. Ambil rangkaian yang sederhana, sebuah **penjumlah 32 bit**. Ia menerima dua bilangan yang masing-masing terdiri dari 32 bit, dan mengeluarkan jumlahnya. Setiap bit bernilai 0 atau 1. Jadi kedua bilangan itu bersama punya 64 bit, dan ada $2^{64}$ masukan yang berbeda. Misalkan kita bisa mencoba satu miliar masukan setiap detik. ¦ Take a simple circuit, a **32-bit adder**. It receives two numbers of 32 bits each, and outputs their sum. Every bit is 0 or 1. So the two numbers together have 64 bits, and there are $2^{64}$ different inputs. Suppose that we can try one billion inputs every second.
+= \frac{2^{64}}{10^9}\approx1.8\times10^{10}\ \text{s}
+. Itu kira-kira 585 tahun, untuk satu penjumlah. ¦ That is about 585 years, for a single adder.
+. Dan penjumlah itu masih mudah, karena ia tidak mengingat apa pun. Hasilnya hanya bergantung pada masukannya sekarang. Begitu sebuah rangkaian punya register, keluarannya juga bergantung pada apa yang terjadi **sebelumnya**. ¦ And that adder is still easy, because it remembers nothing. Its result depends only on its present inputs. As soon as a circuit has registers, its output also depends on what happened **before**.
+: Keadaan (state) ¦ State :: Isi semua register sebuah rangkaian di satu saat. Bersama masukannya, keadaan menentukan semua yang terjadi berikutnya. ¦ The contents of all registers of a circuit at one moment. Together with the inputs, the state determines everything that happens next.
+: Flip-flop ¦ Flip-flop :: Rangkaian yang mengingat satu bit. Sebuah register 8 bit terdiri dari delapan flip-flop. ¦ A circuit that remembers one bit. An 8-bit register consists of eight flip-flops.
+. Sebuah rangkaian dengan 100 flip-flop bisa punya sampai $2^{100}\approx10^{30}$ keadaan, dan 100 flip-flop itu sangat sedikit. Jadi mencoba semuanya bukan sekadar lama. Itu mustahil. ¦ A circuit with 100 flip-flops can have up to $2^{100}\approx10^{30}$ states, and 100 flip-flops are very few. So trying everything is not merely slow. It is impossible.
+. Karena itu verifikasi melakukan tiga hal lain. Ia **memilih** apa yang dicoba, supaya setiap tes berharga. Ia **mencatat** apa yang belum pernah terjadi, supaya kita tahu apa yang belum diperiksa. Dan untuk bagian yang cukup kecil ia **membuktikan** secara matematis bahwa tidak ada kesalahan. ¦ So verification does three other things. It **chooses** what to try, so that every test is worth something. It **records** what has not happened yet, so that we know what has not been checked. And for parts that are small enough it **proves** mathematically that there is no mistake.
+! Seberapa sulit ini di dunia nyata? Siemens EDA dan Wilson Research bertanya ke tim-tim desain pada tahun 2024 (597 jawaban). Hanya 14% dari proyek yang chip pertamanya langsung bekerja dengan benar, angka terendah dalam dua puluh tahun ([laporannya](https://verificationacademy.com/topics/planning-measurement-and-analysis/wrg-industry-data-and-trends/2024-siemens-eda-and-wilson-research-group-ic-asic-functional-verification-trend-report/)). ¦ How hard is this in the real world? Siemens EDA and Wilson Research asked design teams in 2024 (597 responses). In only 14% of the projects did the first chip work correctly straight away, the lowest figure in twenty years ([the report](https://verificationacademy.com/topics/planning-measurement-and-analysis/wrg-industry-data-and-trends/2024-siemens-eda-and-wilson-research-group-ic-asic-functional-verification-trend-report/)).
+# Program yang memeriksa rancangan ¦ The program that checks a design
+. Rancangan dijalankan di sebuah **simulator**, yaitu program yang menghitung apa yang akan dilakukan rangkaian itu, ketukan demi ketukan. Tetapi rancangan itu sendirian tidak melakukan apa-apa. Harus ada yang memberinya masukan dan memeriksa keluarannya. ¦ A design is run in a **simulator**, a program that computes what the circuit would do, beat by beat. But on its own the design does nothing. Something must feed it inputs and check its outputs.
+: DUT (design under test) ¦ DUT (design under test) :: Rancangan yang sedang diperiksa. ¦ The design that is being checked.
+: Testbench ¦ Testbench :: Program di sekeliling DUT. Ia memberi masukan, mengamati keluaran, dan memutuskan apakah hasilnya benar. Testbench tidak ikut menjadi chip. ¦ The program around the DUT. It supplies inputs, watches the outputs, and decides whether the results are right. The testbench does not become part of the chip.
+. Bagian-bagian dari sebuah testbench punya nama sendiri. Hampir semuanya punya padanan di dunia software, dan tabel ini menaruh keduanya berdampingan. ¦ The parts of a testbench have names of their own. Almost all have a counterpart in software, and this table puts the two side by side.
+| Verifikasi ¦ Verification | Apa itu ¦ What it is | Padanannya di software ¦ Its software counterpart |
+| Stimulus acak dengan batasan ¦ Constrained-random stimulus | Masukan yang dipilih secara acak, tetapi hanya di antara yang masuk akal ¦ Inputs chosen at random, but only among sensible ones | Property-based testing, fuzzing |
+| Model acuan ¦ Reference model | Program sederhana yang menghitung jawaban yang benar ¦ A simple program that computes the right answer | Test oracle |
+| Scoreboard ¦ Scoreboard | Bagian yang membandingkan keluaran DUT dengan model acuan ¦ The part that compares the DUT with the reference model | Differential testing |
+| Assertion (SVA) ¦ Assertion (SVA) | Aturan yang harus selalu berlaku, sering tentang urutan kejadian dalam waktu ¦ A rule that must always hold, often about the order of events in time | ‹assert› |
+| Functional coverage ¦ Functional coverage | Daftar kejadian yang harus pernah muncul, beserta mana yang sudah ¦ A list of events that must have occurred, and which of them did | Mirip coverage kode, tetapi daftarnya kita tulis sendiri ¦ Like code coverage, except that we write the list ourselves |
+| UVM ¦ UVM | Pustaka standar untuk menyusun testbench yang besar ¦ A standard library for building large testbenches | Kerangka seperti JUnit, tetapi jauh lebih besar ¦ A framework like JUnit, but much larger |
+| Regresi ¦ Regression | Ribuan tes yang dijalankan setiap malam dengan angka acak yang berbeda ¦ Thousands of tests run every night with different random numbers | Continuous integration (CI) ¦ Continuous integration (CI) |
+. Kamu tidak perlu mengingat semuanya sekarang. Setiap baris mendapat babnya sendiri nanti. Yang penting adalah pesannya: ide-idenya sudah kamu kenal. ¦ You need not remember all of this now. Every row gets its own chapter later. What matters is the message: you already know the ideas.
+. Hanya dua hal yang benar-benar baru. Yang pertama **waktu**: di sebuah rangkaian ribuan hal terjadi serentak, diatur oleh clock, dan tidak satu per satu seperti di program biasa. Yang kedua **perangkat kerasnya** sendiri. Karena itu jalur ini mulai dari [bit dan gerbang](#/chips/lessons/bit-gerbang), dan tidak langsung dari UVM. ¦ Only two things are truly new. The first is **time**: in a circuit thousands of things happen at once, paced by the clock, and not one after another as in an ordinary program. The second is the **hardware** itself. That is why this track starts with [bits and gates](#/chips/lessons/bit-gerbang), and not directly with UVM.
+# Isi satu hari kerja ¦ What a working day contains
+* **Merencanakan.** Kamu membaca spesifikasi dan menulis rencana verifikasi: fitur apa saja yang ada, bagaimana masing-masing dites, dan kapan pekerjaannya dianggap selesai. ¦ **Planning.** You read the specification and write a verification plan: which features there are, how each is tested, and when the work counts as finished.
+* **Menulis kode.** Kamu menulis bagian-bagian testbench dan assertion dalam SystemVerilog. ¦ **Writing code.** You write the parts of the testbench and assertions in SystemVerilog.
+* **Menyelidiki kegagalan.** Kamu membaca pesan dari tes yang gagal, membuka **waveform**, yaitu grafik semua sinyal terhadap waktu, dan berjalan mundur sampai menemukan sinyal pertama yang salah. Ini memakan sebagian besar hari. ¦ **Investigating failures.** You read the messages of a test that failed, open the **waveform**, a plot of all signals against time, and walk back until you find the first signal that is wrong. This takes a large part of the day.
+* **Berdiskusi dengan desainer.** Kalau sebuah tes gagal, bisa jadi RTL-nya yang salah, testbench-nya yang salah, atau spesifikasinya yang bisa dibaca dengan dua cara. ¦ **Talking to the designer.** When a test fails, the RTL may be wrong, the testbench may be wrong, or the specification can be read in two ways.
+* **Membuat skrip.** Kamu menulis program Python, Perl, atau shell yang menjalankan ribuan simulasi dan merangkum hasilnya. ¦ **Scripting.** You write Python, Perl or shell programs that run thousands of simulations and summarise their results.
+# Pekerjaan di sekitarnya ¦ Neighbouring jobs
+. Verifikasi bekerja berdampingan dengan beberapa peran lain. Lowongannya sering muncul di halaman yang sama, jadi baik kalau kamu tahu perbedaannya. ¦ Verification works alongside several other roles. Their postings often appear on the same page, so it helps to know the difference.
+| Peran ¦ Role | Yang dikerjakan ¦ What it does |
+| Desain RTL ¦ RTL design | Menulis rancangannya. Biasanya lebih banyak menuntut dasar elektro dan pengalaman menyusun blok-blok di dalam chip ¦ Writes the design itself. Usually asks for more electrical background and experience in arranging the blocks inside a chip |
+| Verifikasi formal ¦ Formal verification | Membuktikan bahwa sebuah aturan selalu berlaku, dengan program pembukti. Dekat dengan logika matematika ¦ Proves that a rule always holds, using a proving program. Close to mathematical logic |
+| Emulasi ¦ Emulation | Menjalankan rancangan di perangkat keras khusus, supaya cukup cepat untuk menyalakan sistem operasi ¦ Runs the design on special hardware, fast enough to start an operating system |
+| Validasi pasca-silikon ¦ Post-silicon validation | Memeriksa chip yang sungguhan di laboratorium ¦ Checks real chips in the laboratory |
+| Design for test (DFT) ¦ Design for test (DFT) | Menambahkan rangkaian ke dalam chip supaya cacat produksi bisa ditemukan ¦ Adds circuits to the chip so that manufacturing defects can be found |
+| Software EDA ¦ EDA software | Membuat simulator dan alat sintesis yang dipakai semua peran di atas. Ini yang paling dekat dengan Computer Science murni ¦ Builds the simulators and synthesis tools that all the roles above use. This is the closest to pure computer science |
+. Orang sering berpindah di antara peran-peran ini. Verifikasi sering menjadi pintu masuknya, karena kebutuhannya besar dan kemampuan memprogram langsung terpakai. ¦ People often move between these roles. Verification is often the way in, because the demand is large and programming skill is used directly.
+! Perlu dikatakan juga bahwa sebagian besar lowongan meminta pengalaman, dan persaingan untuk lowongan pemula ketat. Yang bisa kamu kendalikan adalah proyek yang bisa kamu tunjukkan. Di jalur ini kamu membuat beberapa. ¦ It must also be said that most postings ask for experience, and that competition for entry-level ones is strong. What you can control is the projects that you can show. You build several in this track.
+# Ringkasan ¦ Summary
+| Gagasan ¦ Idea | Isinya ¦ What it says |
+| Mencoba semuanya ¦ Trying everything | $2^n$ masukan untuk $n$ bit, dan $2^m$ keadaan untuk $m$ flip-flop: mustahil ¦ $2^n$ inputs for $n$ bits, and $2^m$ states for $m$ flip-flops: impossible |
+| Tiga jalan keluar ¦ Three ways out | Memilih masukan, mencatat yang belum terjadi, membuktikan bagian yang kecil ¦ Choosing inputs, recording what has not happened, proving small parts |
+| DUT dan testbench ¦ DUT and testbench | Rancangan yang diperiksa, dan program di sekelilingnya ¦ The design being checked, and the program around it |
+| Banyaknya tes acak ¦ Number of random tests | $n\approx\frac{4.6}p$ untuk menemukan kejadian berpeluang $p$ dengan keyakinan 99% ¦ $n\approx\frac{4.6}p$ to hit an event of probability $p$ with 99% confidence |
+# Tantangan ¦ Challenges
+{ **Berapa lama untuk mencoba semuanya?** Sebuah penjumlah $n$ bit menerima dua bilangan $n$ bit dan satu bit simpanan dari kanan (carry masuk). Berapa masukan yang berbeda untuk $n=4$, 8, 16, dan 32? Mana yang masih masuk akal untuk dicoba semuanya dengan satu miliar tes per detik? ¦ **How long does trying everything take?** An $n$-bit adder receives two $n$-bit numbers and one bit carried over from the right (carry in). How many different inputs are there for $n=4$, 8, 16 and 32? Which can still sensibly be tried completely at one billion tests per second?
+. **Langkah 1: hitung bitnya.** Ada $n+n+1=2n+1$ bit masukan, jadi $2^{2n+1}$ kombinasi. ¦ **Step 1: count the bits.** There are $n+n+1=2n+1$ input bits, so $2^{2n+1}$ combinations.
+. **Langkah 2: bagi dengan $10^9$ per detik.** ¦ **Step 2: divide by $10^9$ per second.**
+| $n$ | Kombinasi ¦ Combinations | Waktu ¦ Time |
+| 4 | $2^9=512$ | 0.5 µs |
+| 8 | $2^{17}=131\,072$ | 0.13 ms |
+| 16 | $2^{33}\approx8.6\times10^9$ | 8.6 s |
+| 32 | $2^{65}\approx3.7\times10^{19}$ | kira-kira 1170 tahun ¦ about 1170 years |
+. **Artinya.** Setiap bit tambahan di kedua bilangan mengalikan pekerjaannya dengan empat. Simulator RTL yang nyata juga jauh lebih lambat dari satu miliar tes per detik, jadi 16 bit sudah batasnya. Untuk 32 bit jalan keluarnya adalah [verifikasi formal](#/chips/lessons/formal): sebuah program membuktikan kebenarannya tanpa mencoba masukan satu per satu. ¦ **What it means.** Every extra bit in both numbers multiplies the work by four. Real RTL simulators are also much slower than one billion tests per second, so 16 bits is already the limit. For 32 bits the way out is [formal verification](#/chips/lessons/formal): a program proves the design correct without trying the inputs one by one.
 }
-{ Sebuah pembanding 32 bit salah hanya kalau $a=b$. Tes memilih $a$ dan $b$ acak merata, 1000 tes per detik. Berapa lama sampai peluang menemukan bug-nya 99%? Lalu 5% tes dipaksa memakai $a=b$. Berapa tes sekarang? ¦ A 32-bit comparator is wrong only when $a=b$. The test picks $a$ and $b$ uniformly at random, 1000 tests per second. How long until the chance of finding the bug is 99%? Then 5% of the tests are forced to use $a=b$. How many tests now?
-= 1-(1-p)^n\ge0.99 \;\Rightarrow\; n=\frac{\ln 0.01}{\ln(1-p)}\approx\frac{4.6}{p}
-. $p=2^{-32}$: $n\approx1.98\times10^{10}$ tes, atau **229 hari**. Dengan $p=0.05$: **90 tes**, kurang dari sepersepuluh detik. ¦ $p=2^{-32}$: $n\approx1.98\times10^{10}$ tests, or **229 days**. With $p=0.05$: **90 tests**, under a tenth of a second.
-. Menambah 100 komputer cuma membeli faktor 100. Satu kalimat yang memahami desainnya membeli faktor 200 juta. Itulah pekerjaan insinyur verifikasi. ¦ Adding 100 computers buys only a factor of 100. One sentence that understands the design buys a factor of 200 million. That is a verification engineer's job.
+{ **Satu kalimat yang memahami rancangannya.** Sebuah pembanding menerima dua bilangan 32 bit, $a$ dan $b$. Ia punya kesalahan yang hanya muncul kalau $a=b$. Testbench memilih $a$ dan $b$ secara acak, saling bebas dan semua sama mungkin, dengan 1000 tes per detik. Berapa lama sampai peluang menemukan kesalahan itu 99%? Lalu kita menambahkan satu aturan: di 5% dari tes $b$ dibuat sama dengan $a$. Berapa tes yang diperlukan sekarang? ¦ **One sentence that understands the design.** A comparator receives two 32-bit numbers, $a$ and $b$. It has a mistake that shows only if $a=b$. The testbench picks $a$ and $b$ at random, independently and all equally likely, with 1000 tests per second. How long until the probability of finding the mistake is 99%? Then we add one rule: in 5% of the tests $b$ is made equal to $a$. How many tests are needed now?
+. **Langkah 1: rumus umumnya.** Tulis $p$ untuk peluang bahwa satu tes mengenai kesalahan itu. $n$ tes semuanya meleset dengan peluang $(1-p)^n$. Kita minta agar itu paling besar 0.01: ¦ **Step 1: the general formula.** Write $p$ for the probability that one test hits the mistake. All $n$ tests miss it with probability $(1-p)^n$. We ask for this to be at most 0.01:
+= (1-p)^n\le0.01\quad\Rightarrow\quad n\ge\frac{\ln0.01}{\ln(1-p)}\approx\frac{4.6}p
+. **Langkah 2: tanpa aturan tambahan.** Berapa pun $a$, $b$ sama dengannya dengan peluang $p=2^{-32}$. Jadi $n\approx1.98\times10^{10}$ tes, atau 229 hari. ¦ **Step 2: without the extra rule.** Whatever $a$ is, $b$ equals it with probability $p=2^{-32}$. So $n\approx1.98\times10^{10}$ tests, or 229 days.
+. **Langkah 3: dengan aturan itu.** Sekarang $p=0.05$, dan $n=90$ tes. Itu kurang dari sepersepuluh detik. ¦ **Step 3: with that rule.** Now $p=0.05$, and $n=90$ tests. That is less than a tenth of a second.
+. **Artinya.** Seratus komputer tambahan hanya mempercepat dengan faktor 100. Satu aturan yang ditulis oleh orang yang memahami rancangannya mempercepat dengan faktor 200 juta. Itulah pekerjaan seorang insinyur verifikasi. ¦ **What it means.** A hundred extra computers speed things up only by a factor of 100. One rule written by someone who understands the design speeds things up by a factor of 200 million. That is the job of a verification engineer.
 }
-? Kenapa mengetes semua masukan nggak cukup untuk rangkaian yang punya register? ¦ Why is trying every input not enough for a circuit with registers?
-+ Keluarannya juga bergantung pada state, yaitu riwayat masukan ¦ Its output also depends on state, that is, on past inputs
-- Register membuat simulasi nggak deterministik ¦ Registers make simulation non-deterministic
-- Register hanya bisa dites setelah chip jadi ¦ Registers can only be tested on real silicon
-- Masukannya selalu lebih dari 64 bit ¦ The inputs are always wider than 64 bits
-^ Bug di FIFO yang kita temukan nanti baru muncul setelah delapan push dalam urutan tertentu. Tiap masukannya sendiri biasa saja. ¦ The FIFO bug we find later only appears after eight pushes in a certain history. Each input on its own is ordinary.
-? Scoreboard dengan model acuan paling mirip dengan apa di software? ¦ What does a scoreboard with a reference model resemble most in software?
-+ Differential testing: jalankan dua implementasi, bandingkan hasilnya ¦ Differential testing: run two implementations and compare
-- Profiling
-- Code review
-- Static typing
-^ Model acuan adalah implementasi kedua yang lebih sederhana dan ditulis terpisah. Beda hasil berarti salah satunya salah, dan belum tentu DUT. ¦ The reference model is a second, simpler implementation written separately. A difference means one of them is wrong, not necessarily the DUT.
-? Functional coverage 100% berarti apa? ¦ What does 100% functional coverage mean?
-+ Semua skenario yang kita daftarkan pernah terjadi ¦ Every scenario we listed has occurred
-- Desainnya bebas bug ¦ The design has no bugs
-- Semua baris RTL pernah dieksekusi ¦ Every line of RTL has run
-- Semua state yang mungkin sudah dikunjungi ¦ Every possible state has been visited
-^ Coverage hanya sebaik daftarnya. Skenario yang lupa ditulis nggak akan muncul sebagai lubang. ¦ Coverage is only as good as its list. A scenario nobody wrote down never shows up as a hole.
-? Regresi gagal. Urutan penyelidikan yang paling masuk akal? ¦ A regression fails. Which order of investigation makes most sense?
-+ Pesan error pertama di log, lalu waveform di waktu itu, lalu telusuri mundur ¦ First error in the log, then the waveform at that time, then trace back
-- Error terakhir di log, karena paling baru ¦ The last error in the log, because it is the newest
-- Baca seluruh RTL dari baris pertama ¦ Read all the RTL from line one
-- Jalankan dengan seed lain sampai lulus ¦ Rerun with other seeds until it passes
-^ Error pertama paling dekat dengan penyebabnya, sisanya sering cuma akibat. Ganti seed sampai lulus cuma menyembunyikan bug. ¦ The first error is closest to the cause; the rest are often consequences. Changing seeds until it passes hides the bug.
-? Yang paling membedakan verifikasi dari testing software biasa? ¦ What sets verification apart from ordinary software testing the most?
-+ Banyak hal terjadi serentak di tiap clock, dan bug yang lolos sangat mahal diperbaiki ¦ Many things happen at once in every clock cycle, and escaped bugs are very expensive to fix
-- Verifikasi nggak memakai bahasa berorientasi objek ¦ Verification uses no object-oriented language
-- Verifikasi nggak perlu model acuan ¦ Verification needs no reference model
-- Verifikasi hanya dilakukan sekali di akhir ¦ Verification is done once, at the end
-^ Kelas, inheritance, dan model acuan justru dipakai setiap hari. Konkurensi dan ongkos kesalahannya yang beda. ¦ Classes, inheritance and reference models are used daily. Concurrency and the price of mistakes are what differ.
-? Peran mana yang membuat alat simulasi dan sintesis itu sendiri? ¦ Which role builds the simulation and synthesis tools themselves?
-+ Engineer software EDA ¦ EDA software engineer
-- Engineer DFT ¦ DFT engineer
-- Engineer validasi pasca-silikon ¦ Post-silicon validation engineer
-- Engineer tata letak fisik ¦ Physical design engineer
-^ Simulator adalah compiler, dan place and route adalah optimasi graf raksasa. Itu masalah CS murni. ¦ A simulator is a compiler, and place and route is a giant graph optimisation. Those are pure CS problems.
+? Kenapa mencoba semua masukan tidak cukup untuk memeriksa rangkaian yang punya register? ¦ Why is trying all inputs not enough to check a circuit that has registers?
++ Karena keluarannya juga bergantung pada keadaan, jadi pada masukan sebelumnya ¦ Because its output also depends on the state, and so on earlier inputs
+- Karena register membuat hasil simulasi berbeda setiap kali ¦ Because registers make the simulation give different results every time
+- Karena register hanya bisa diperiksa di chip yang sudah jadi ¦ Because registers can only be checked on a finished chip
+- Karena masukannya selalu lebih lebar dari 64 bit ¦ Because its inputs are always wider than 64 bits
+^ Di bab tentang FIFO kita akan menemukan kesalahan yang baru muncul setelah delapan penulisan dalam urutan tertentu. Setiap masukannya sendiri biasa saja. ¦ In the chapter on the FIFO we will find a mistake that shows only after eight writes in a certain order. Every input on its own is ordinary.
+? Sebuah scoreboard membandingkan DUT dengan model acuan. Apa yang paling mirip dengan itu di software? ¦ A scoreboard compares the DUT with a reference model. What is most like it in software?
++ Differential testing: menjalankan dua implementasi dan membandingkan hasilnya ¦ Differential testing: running two implementations and comparing their results
+- Profiling: mengukur bagian program yang paling lambat ¦ Profiling: measuring which part of a program is slowest
+- Code review: meminta orang lain membaca kodenya ¦ Code review: asking someone else to read the code
+- Static typing: memeriksa tipe sebelum program berjalan ¦ Static typing: checking types before the program runs
+^ Model acuan adalah implementasi kedua yang lebih sederhana dan ditulis terpisah. Kalau hasilnya berbeda, salah satunya salah, dan itu belum tentu DUT-nya. ¦ The reference model is a second, simpler implementation, written separately. If the results differ, one of them is wrong, and that is not necessarily the DUT.
+? Functional coverage sudah mencapai 100%. Apa yang boleh kita simpulkan? ¦ Functional coverage has reached 100%. What may we conclude?
++ Semua kejadian di daftar yang kita tulis sudah pernah muncul ¦ Every event on the list that we wrote has occurred
+- Rancangannya tidak punya kesalahan lagi ¦ The design has no mistakes left
+- Semua baris RTL sudah pernah dijalankan ¦ Every line of the RTL has been executed
+- Semua keadaan yang mungkin sudah pernah dikunjungi ¦ Every possible state has been visited
+^ Coverage hanya sebaik daftarnya. Kejadian yang lupa ditulis tidak akan kelihatan sebagai lubang. ¦ Coverage is only as good as its list. An event that nobody wrote down does not show up as a hole.
+? Sebuah regresi gagal dengan banyak pesan kesalahan. Bagaimana cara menyelidikinya yang paling masuk akal? ¦ A regression fails with many error messages. What is the most sensible way to investigate it?
++ Mulai dari pesan pertama, buka waveform di waktu itu, lalu telusuri mundur ¦ Start from the first message, open the waveform at that time, then trace back
+- Mulai dari pesan terakhir, karena itulah yang paling baru ¦ Start from the last message, because it is the most recent
+- Baca seluruh RTL dari baris yang pertama ¦ Read the whole RTL from its first line
+- Jalankan lagi dengan angka acak lain sampai tesnya lulus ¦ Run it again with other random numbers until the test passes
+^ Kesalahan pertama paling dekat dengan penyebabnya, dan yang berikutnya sering hanya akibatnya. Mengganti angka acak sampai lulus hanya menyembunyikan kesalahannya. ¦ The first error is closest to the cause, and the later ones are often only its consequences. Changing the random numbers until the test passes only hides the mistake.
+? Apa yang paling membedakan verifikasi perangkat keras dari pengujian software biasa? ¦ What sets hardware verification apart from ordinary software testing the most?
++ Banyak hal terjadi serentak, dan kesalahan yang lolos sangat mahal diperbaiki ¦ Many things happen at once, and mistakes that escape are very expensive to fix
+- Verifikasi tidak memakai bahasa berorientasi objek ¦ Verification does not use an object-oriented language
+- Verifikasi tidak memerlukan model acuan ¦ Verification does not need a reference model
+- Verifikasi hanya dilakukan satu kali, di akhir proyek ¦ Verification is done only once, at the end of the project
+^ Kelas dan model acuan justru dipakai setiap hari di verifikasi. Yang berbeda adalah keserentakan dan harga dari sebuah kesalahan. ¦ Classes and reference models are in fact used every day in verification. What differs is concurrency and the price of a mistake.
+? Peran mana yang membuat simulator dan alat sintesis itu sendiri? ¦ Which role builds the simulators and synthesis tools themselves?
++ Insinyur software EDA ¦ EDA software engineer
+- Insinyur design for test ¦ Design-for-test engineer
+- Insinyur validasi pasca-silikon ¦ Post-silicon validation engineer
+- Insinyur tata letak fisik ¦ Physical design engineer
+^ Sebuah simulator adalah sebuah compiler, dan menata letak gerbang adalah soal optimasi graf yang sangat besar. Keduanya masalah Computer Science. ¦ A simulator is a compiler, and placing gates is a very large graph optimisation problem. Both are problems of computer science.
 `),
 
-lesson('rencana-belajar', 'map', 'Rencana belajar dan alat gratis ¦ Study plan and free tools', 'Urutan yang masuk akal, tanda kamu siap lanjut, dan simulator yang bisa dipakai hari ini. ¦ A sensible order, signs that you are ready to go on, and simulators you can use today.', String.raw`
-. Urutannya bukan selera: tiap tahap memakai yang sebelumnya. UVM tanpa SystemVerilog terasa seperti mantra, dan SystemVerilog tanpa logika digital membuatmu menulis kode yang jalan di simulator tapi nggak berarti apa-apa sebagai perangkat keras. ¦ The order is not a matter of taste: every stage uses the one before. UVM without SystemVerilog feels like incantations, and SystemVerilog without digital logic lets you write code that simulates but means nothing as hardware.
-# Lima tahap dan tanda selesainya ¦ Five stages and how to know you are done
-| Tahap ¦ Stage | Kamu siap lanjut kalau bisa ¦ You are ready to go on when you can
-| Logika digital ¦ Digital logic | Menggambar pendeteksi pola sebagai FSM, dan menghitung frekuensi maksimum dari jeda jalurnya ¦ Draw a pattern detector as an FSM, and compute the maximum frequency from path delays
-| Verilog | Menulis FIFO dan testbench yang mengecek dirinya sendiri, dan menjelaskan beda ‹=› dan ‹<=› ¦ Write a FIFO with a self-checking testbench, and explain ‹=› versus ‹<=›
-| SystemVerilog | Menulis stimulus acak dengan constraint, coverage, dan tiga assertion untuk FIFO itu ¦ Write constrained-random stimulus, coverage and three assertions for that FIFO
-| UVM | Membangun env lengkap dari berkas kosong, dan menjelaskan jalannya satu item dari sequence sampai scoreboard ¦ Build a complete env from an empty file, and explain an item's trip from sequence to scoreboard
-| Proyek ¦ Projects | Punya repositori publik yang bisa dijalankan orang lain dengan satu perintah ¦ Have a public repository that anyone can run with one command
-! Jangan nunggu sempurna di satu tahap. Kalau kolom kanan bisa kamu lakukan tanpa menyontek, lanjut. Yang bolong akan ketahuan sendiri di tahap berikutnya, dan materi lama tinggal dibuka lagi. ¦ Do not wait to be perfect at one stage. If you can do the right column without copying, move on. Gaps show themselves in the next stage, and the old lessons are still here.
+lesson('rencana-belajar', 'map', 'Rencana belajar dan alat gratis ¦ Study plan and free tools', 'Bab ini menjelaskan urutan belajar, tanda bahwa kamu siap lanjut, dan cara menjalankan semua contoh dengan alat gratis. ¦ This chapter explains the order of study, how to tell that you are ready to go on, and how to run every example with free tools.', String.raw`
+. Jalur ini panjang, dan kamu mungkin tergoda untuk langsung membuka bagian yang disebut di lowongan kerja, yaitu UVM. Urutannya tidak dipilih menurut selera. Setiap tahap memakai yang sebelumnya. ¦ This track is long, and you may be tempted to open the part named in job postings, UVM, straight away. The order was not chosen by taste. Every stage uses the one before.
+. UVM adalah kumpulan kelas yang ditulis dalam SystemVerilog. Tanpa bahasa itu ia hanya deretan kata yang harus dihafal. SystemVerilog sendiri menggambarkan rangkaian. Tanpa logika digital kamu akan menulis kode yang berjalan di simulator, tetapi tidak punya arti sebagai perangkat keras. ¦ UVM is a collection of classes written in SystemVerilog. Without that language it is only a row of words to memorise. SystemVerilog itself describes circuits. Without digital logic you will write code that runs in a simulator but has no meaning as hardware.
+# Lima tahap dan tanda selesainya ¦ Five stages, and how to know you are done
+. Untuk setiap tahap ada sesuatu yang harus bisa kamu **lakukan**, dan bukan hanya baca. Istilah di kolom kanan dijelaskan di babnya masing-masing. Sekarang ia hanya penunjuk jalan. ¦ For every stage there is something you should be able to **do**, and not only read. The terms in the right-hand column are explained in their own chapters. For now they are only signposts.
+| Tahap ¦ Stage | Kamu siap lanjut kalau kamu bisa ¦ You are ready to go on when you can |
+| [Logika digital](#/chips/lessons/bit-gerbang) ¦ [Digital logic](#/chips/lessons/bit-gerbang) | Menggambar rangkaian yang mengenali sebuah pola bit, dan menghitung frekuensi clock tertingginya dari tunda jalur-jalurnya ¦ Draw a circuit that recognises a pattern of bits, and compute its highest clock frequency from the delays of its paths |
+| [Verilog](#/chips/lessons/verilog-dasar) ¦ [Verilog](#/chips/lessons/verilog-dasar) | Menulis sebuah antrean (FIFO) dengan testbench yang memeriksa dirinya sendiri, dan menjelaskan perbedaan ‹=› dan ‹<=› ¦ Write a queue (FIFO) with a testbench that checks itself, and explain the difference between ‹=› and ‹<=› |
+| [SystemVerilog](#/chips/lessons/sv-desain) ¦ [SystemVerilog](#/chips/lessons/sv-desain) | Menulis stimulus acak dengan batasan, coverage, dan tiga assertion untuk FIFO itu ¦ Write constrained-random stimulus, coverage and three assertions for that FIFO |
+| [UVM](#/chips/lessons/uvm-arsitektur) ¦ [UVM](#/chips/lessons/uvm-arsitektur) | Membangun testbench UVM dari berkas kosong, dan menjelaskan perjalanan satu data dari awal sampai ke scoreboard ¦ Build a UVM testbench from an empty file, and explain the journey of one item from its start to the scoreboard |
+| [Proyek](#/chips/lessons/fpga-uart) ¦ [Projects](#/chips/lessons/fpga-uart) | Menunjukkan repositori publik yang bisa dijalankan orang lain dengan satu perintah ¦ Show a public repository that others can run with one command |
+! Kamu tidak perlu sempurna di satu tahap. Kalau kamu bisa melakukan kolom kanan tanpa melihat jawabannya, lanjutkan. Bagian yang masih lemah akan kelihatan sendiri di tahap berikutnya, dan bab yang lama selalu bisa dibuka lagi. ¦ You need not be perfect at one stage. If you can do the right-hand column without looking at the answer, go on. Weak spots show themselves in the next stage, and the old chapters can always be opened again.
+. Setelah kelima tahap itu ada bagian-bagian yang lebih dalam: bahasa C dan mesin di bawahnya, arsitektur komputer, pengolahan sinyal di perangkat keras, dan sebuah chip yang ditata sampai menjadi gambar lapisan. Semuanya bisa dibaca setelah tahap Verilog. ¦ After these five stages come deeper parts: the C language and the machine below it, computer architecture, signal processing in hardware, and a chip taken all the way to pictures of its layers. All of them can be read after the Verilog stage.
 # Alat gratis ¦ Free tools
-| Alat ¦ Tool | Untuk apa ¦ What for | Batasnya ¦ Its limits
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Simulasi Verilog, paling gampang dipasang ¦ Verilog simulation, the easiest to install | Sebagian kecil SystemVerilog, tanpa kelas ¦ Little SystemVerilog, no classes
-| [Verilator](https://github.com/verilator/verilator) | SystemVerilog, sangat cepat. Versi terbaru bisa kelas, ‹randomize()›, coverage, SVA, dan UVM ¦ SystemVerilog, very fast. Recent versions run classes, ‹randomize()›, coverage, SVA and UVM | Dua state (tanpa ‹x›), versi dari repositori distro sering ketinggalan ¦ Two-state (no ‹x›), and distro packages are often too old
-| [Yosys](https://github.com/YosysHQ/yosys) dan nextpnr ¦ [Yosys](https://github.com/YosysHQ/yosys) and nextpnr | Sintesis dan place and route untuk FPGA iCE40 dan ECP5, plus formal ¦ Synthesis and place and route for iCE40 and ECP5 FPGAs, plus formal | Bukan alat yang dipakai untuk ASIC komersial ¦ Not what commercial ASIC teams use
-| GTKWave | Melihat waveform ¦ Viewing waveforms | Tampilannya jadul, fungsinya cukup ¦ Looks dated, does the job
-| [EDA Playground](https://www.edaplayground.com) | Simulator komersial lewat browser, setelah daftar ¦ Commercial simulators in the browser, after signing up | Hanya untuk contoh kecil, dan kodemu tersimpan di sana ¦ Small examples only, and your code is stored there
-. Di kantor yang dipakai adalah VCS (Synopsys), Xcelium (Cadence), atau Questa (Siemens). Bahasanya sama, tombolnya beda. Konsep yang kamu pelajari dengan alat gratis tetap terpakai. ¦ At work the simulators are VCS (Synopsys), Xcelium (Cadence) or Questa (Siemens). The language is the same, the buttons differ. What you learn with free tools carries over.
-# Menjalankan contoh di kursus ini ¦ Running this course's examples
-. Semua kode di materi ini adalah berkas sungguhan di folder ‹hdl/› pada repositori situs ini, dan keluaran yang ditampilkan adalah hasil menjalankannya. Untuk bagian Verilog kamu cuma butuh Icarus: ¦ All code in these lessons is real files in the ‹hdl/› folder of this site's repository, and the output shown comes from running them. For the Verilog part you only need Icarus:
+. Software untuk merancang chip yang dipakai perusahaan sangat mahal. Untuk belajar kamu tidak memerlukannya, karena ada alat **sumber terbuka** (open source) yang gratis. Inilah jenis-jenis alatnya. ¦ The software that companies use to design chips is very expensive. You do not need it for learning, because there are free **open-source** tools. These are the kinds of tools.
+: Simulator ¦ Simulator :: Program yang menjalankan sebuah rancangan di komputer, dan menghitung nilai setiap sinyal di setiap saat. ¦ A program that runs a design on a computer, and computes the value of every signal at every moment.
+: Waveform ¦ Waveform :: Grafik nilai sinyal-sinyal terhadap waktu, dari hasil simulasi. ¦ A plot of the values of signals against time, from the results of a simulation.
+: Sintesis ¦ Synthesis :: Langkah yang mengubah RTL menjadi jaringan gerbang. ¦ The step that turns RTL into a network of gates.
+: FPGA ¦ FPGA :: Chip yang rangkaiannya bisa diatur setelah dibeli, dari gerbang dan kabel yang sudah tersedia. Dengan FPGA kamu bisa mencoba rancanganmu sebagai perangkat keras sungguhan tanpa fab. ¦ A chip whose circuit can be configured after you buy it, from gates and wires that are already there. With an FPGA you can try your design as real hardware without a fab.
+| Alat ¦ Tool | Untuk apa ¦ What for | Batasnya ¦ Its limits |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Simulator untuk Verilog, dan yang paling mudah dipasang ¦ A simulator for Verilog, and the easiest to install | Hanya sebagian kecil dari SystemVerilog, dan tanpa kelas ¦ Only a small part of SystemVerilog, and no classes |
+| [Verilator](https://github.com/verilator/verilator) | Simulator untuk SystemVerilog yang sangat cepat. Versi yang baru bisa menjalankan kelas, ‹randomize()›, coverage, assertion, dan UVM ¦ A very fast simulator for SystemVerilog. Recent versions run classes, ‹randomize()›, coverage, assertions and UVM | Setiap bit hanya 0 atau 1, jadi nilai yang “belum diketahui” (‹x›) tidak kelihatan. Versi di paket sistem operasi sering terlalu lama ¦ Every bit is only 0 or 1, so an “unknown” value (‹x›) does not show. The versions in operating system packages are often too old |
+| [Yosys](https://github.com/YosysHQ/yosys) dan nextpnr ¦ [Yosys](https://github.com/YosysHQ/yosys) and nextpnr | Yosys melakukan sintesis dan verifikasi formal, dan nextpnr menata hasilnya di sebuah FPGA dari jenis iCE40 atau ECP5 ¦ Yosys does synthesis and formal verification, and nextpnr places the result on an FPGA of the iCE40 or ECP5 family | Tim chip komersial memakai alat yang lain ¦ Commercial chip teams use other tools |
+| GTKWave | Menampilkan waveform ¦ Displays waveforms | Tampilannya kuno, tetapi cukup ¦ It looks old-fashioned, but does the job |
+| [EDA Playground](https://www.edaplayground.com) | Menjalankan simulator komersial lewat browser, setelah mendaftar ¦ Runs commercial simulators in the browser, after signing up | Hanya untuk contoh kecil, dan kodemu tersimpan di sana ¦ For small examples only, and your code is stored there |
+. Di perusahaan simulatornya adalah VCS dari Synopsys, Xcelium dari Cadence, atau Questa dari Siemens. Bahasanya sama, dan hanya tombolnya yang berbeda. Yang kamu pelajari dengan alat gratis tetap berlaku di sana. ¦ In companies the simulators are VCS from Synopsys, Xcelium from Cadence, or Questa from Siemens. The language is the same, and only the buttons differ. What you learn with free tools still holds there.
+# Menjalankan contoh di jalur ini ¦ Running the examples of this track
+. Semua kode di jalur ini adalah berkas sungguhan di folder ‹hdl/› dari repositori situs ini. Keluaran yang ditampilkan di bab-babnya adalah hasil dari menjalankan berkas itu. Jadi kamu bisa mengulangi semuanya. ¦ All the code in this track is real files in the ‹hdl/› folder of this site's repository. The output shown in the chapters comes from running those files. So you can repeat everything.
+. Untuk tahap Verilog kamu hanya memerlukan Icarus. Perintah di bawah ini diketik di terminal. Dua baris yang pertama memasang alatnya, dan kamu memakai yang cocok dengan sistem operasimu. Dua baris berikutnya mengambil kodenya. Yang terakhir menjalankan contoh bernama ‹adder4›, sebuah penjumlah 4 bit. ¦ For the Verilog stage you only need Icarus. The commands below are typed in a terminal. The first two lines install the tools, and you use the one that fits your operating system. The next two fetch the code. The last one runs the example called ‹adder4›, a 4-bit adder.
 _ sudo apt install iverilog gtkwave make     # Ubuntu, WSL
 _ brew install icarus-verilog gtkwave        # macOS
 _ git clone https://github.com/azzam2912/herakliv-learning
 _ cd herakliv-learning/hdl
 _ make adder4
+. Kalau semuanya terpasang dengan benar, kamu melihat ini. ¦ If everything is installed correctly, you see this.
 > adder4
-. Bagian SystemVerilog dan UVM butuh Verilator versi 5 yang baru, solver ‹z3› untuk ‹randomize()›, dan sumber UVM. Kalau versi dari paket distro gagal, bangun dari sumbernya: ¦ The SystemVerilog and UVM parts need a recent Verilator 5, the ‹z3› solver for ‹randomize()›, and the UVM sources. If your distro's version fails, build from source:
+. Tahap SystemVerilog dan UVM memerlukan Verilator versi 5 yang baru. Ia juga memerlukan ‹z3›, sebuah program yang mencari nilai yang memenuhi syarat-syarat dan dipakai oleh ‹randomize()›, serta kode sumber UVM. Kalau versi dari paket sistem operasimu gagal, bangun Verilator dari kode sumbernya: ¦ The SystemVerilog and UVM stages need a recent version 5 of Verilator. They also need ‹z3›, a program that finds values meeting given conditions and is used by ‹randomize()›, and the source code of UVM. If the version in your operating system's packages fails, build Verilator from its source code:
 _ sudo apt install git help2man perl python3 make autoconf g++ flex bison libfl-dev z3
 _ git clone https://github.com/verilator/verilator
 _ cd verilator && autoconf && ./configure && make -j4 && sudo make install
@@ -183,39 +247,45 @@ _ cd .. && git clone https://github.com/verilator/uvm
 _ cd herakliv-learning/hdl
 _ make types                       # SystemVerilog
 _ make uvm UVM_HOME=../../uvm      # UVM
-# Cara belajar yang jalan ¦ A way of studying that works
-* **Prediksi dulu, baru jalankan.** Tulis keluaran yang kamu duga sebelum menekan enter. Selisihnya itulah yang kamu pelajari. ¦ **Predict, then run.** Write down the output you expect before pressing enter. The difference is what you learn.
-* **Rusak dengan sengaja.** Hapus satu ‹else›, tukar ‹<=› dengan ‹=›, kurangi satu bit pointer. Lalu lihat apakah testbench-mu ketahuan. Kalau nggak, testbench-mu yang kurang. ¦ **Break things on purpose.** Remove an ‹else›, swap ‹<=› for ‹=›, drop a pointer bit. Then see whether your testbench notices. If not, the testbench is the problem.
-* **Gambar rangkaiannya.** Setiap blok ‹always› harus bisa kamu gambar sebagai register dan logika. Kalau nggak bisa digambar, kemungkinan besar nggak bisa disintesis. ¦ **Draw the circuit.** You should be able to draw every ‹always› block as registers and logic. If you cannot draw it, it probably cannot be synthesised.
-? Kenapa kursus ini mulai dari logika digital, bukan langsung UVM? ¦ Why does this course start with digital logic rather than UVM?
-+ Kegagalan di UVM diselidiki di tingkat sinyal dan clock, jadi kamu harus paham rangkaiannya ¦ UVM failures are investigated at the level of signals and clocks, so you must understand the circuit
-- UVM hanya bisa dijalankan setelah punya FPGA ¦ UVM only runs once you own an FPGA
-- UVM ditulis dalam bahasa yang berbeda dari SystemVerilog ¦ UVM is written in a different language from SystemVerilog
-- Lowongan nggak pernah menanyakan UVM ¦ Job postings never ask for UVM
-^ UVM adalah pustaka kelas SystemVerilog. Menulisnya bagian mudah, menemukan kenapa ‹full› salah di 815 ns butuh dasar digital. ¦ UVM is a SystemVerilog class library. Writing it is the easy part; finding out why ‹full› is wrong at 815 ns takes digital basics.
-? Kamu punya kode dengan kelas dan ‹randomize()›. Alat gratis mana yang bisa menjalankannya? ¦ You have code with classes and ‹randomize()›. Which free tool can run it?
-+ Verilator versi baru ¦ A recent Verilator
+# Tiga kebiasaan yang membantu ¦ Three habits that help
+* **Duga dulu, baru jalankan.** Tuliskan keluaran yang kamu harapkan sebelum menekan enter. Kalau hasilnya berbeda, di perbedaan itulah ada sesuatu yang bisa kamu pelajari. ¦ **Predict first, then run.** Write down the output you expect before you press enter. If the result differs, that difference is where you can learn something.
+* **Rusak dengan sengaja.** Hapus satu ‹else›, tukar ‹<=› dengan ‹=›, atau kurangi satu bit dari sebuah penunjuk. Lalu lihat apakah testbench-mu menemukannya. Kalau tidak, testbench-nya yang harus diperbaiki. ¦ **Break things on purpose.** Remove an ‹else›, swap ‹<=› for ‹=›, or take one bit off a pointer. Then see whether your testbench finds it. If not, it is the testbench that needs work.
+* **Gambar rangkaiannya.** Setiap bagian dari RTL-mu harus bisa kamu gambar sebagai register dan gerbang. Kalau kamu tidak bisa menggambarnya, kemungkinan besar alat sintesis juga tidak bisa membuatnya. ¦ **Draw the circuit.** You should be able to draw every part of your RTL as registers and gates. If you cannot draw it, a synthesis tool probably cannot build it either.
+# Ringkasan ¦ Summary
+| Yang kamu perlukan ¦ What you need | Untuk apa ¦ What for |
+| Icarus dan GTKWave ¦ Icarus and GTKWave | Tahap logika digital dan Verilog ¦ The digital logic and Verilog stages |
+| Verilator 5, ‹z3›, sumber UVM ¦ Verilator 5, ‹z3›, the UVM source | Tahap SystemVerilog dan UVM ¦ The SystemVerilog and UVM stages |
+| Yosys dan nextpnr ¦ Yosys and nextpnr | Sintesis, FPGA, dan verifikasi formal ¦ Synthesis, FPGAs and formal verification |
+| ‹make nama› di folder ‹hdl/› ¦ ‹make name› in the ‹hdl/› folder | Mengulang satu contoh dari bab mana pun ¦ Repeating one example from any chapter |
+? Kenapa jalur ini mulai dari logika digital, dan tidak langsung dari UVM? ¦ Why does this track start with digital logic, and not directly with UVM?
++ Karena kegagalan di UVM diselidiki di tingkat sinyal dan clock, jadi rangkaiannya harus dipahami ¦ Because failures in UVM are investigated at the level of signals and clocks, so the circuit must be understood
+- Karena UVM hanya bisa dijalankan kalau kamu punya FPGA ¦ Because UVM can only be run if you own an FPGA
+- Karena UVM ditulis dalam bahasa yang tidak berhubungan dengan SystemVerilog ¦ Because UVM is written in a language unrelated to SystemVerilog
+- Karena lowongan kerja tidak pernah menanyakan UVM ¦ Because job postings never ask for UVM
+^ UVM adalah pustaka kelas dalam SystemVerilog. Menulisnya bagian yang mudah. Menemukan kenapa sebuah sinyal salah pada 815 ns memerlukan dasar digital. ¦ UVM is a library of classes in SystemVerilog. Writing it is the easy part. Finding out why a signal is wrong at 815 ns takes digital basics.
+? Kamu punya kode yang memakai kelas dan ‹randomize()›. Alat gratis mana yang bisa menjalankannya? ¦ You have code that uses classes and ‹randomize()›. Which free tool can run it?
++ Verilator versi yang baru ¦ A recent version of Verilator
 - Icarus Verilog
 - GTKWave
 - nextpnr
-^ Icarus nggak mendukung kelas. GTKWave cuma penampil, dan nextpnr menata letak hasil sintesis. ¦ Icarus does not support classes. GTKWave only displays, and nextpnr places synthesised designs.
-? Kamu menghapus satu baris penting di desain, dan testbench-mu tetap lulus. Kesimpulan terbaik? ¦ You delete an important line of the design and your testbench still passes. Best conclusion?
-+ Testbench-nya nggak mengecek perilaku itu ¦ The testbench does not check that behaviour
-- Baris itu memang nggak perlu ¦ The line was not needed
-- Simulatornya rusak ¦ The simulator is broken
-- Desainnya lebih bagus sekarang ¦ The design is better now
-^ Ini versi tangan dari mutation testing. Bisa saja barisnya memang mubazir, tapi selama kamu tahu baris itu penting, yang bolong adalah pengecekannya. ¦ This is mutation testing by hand. A line can be redundant, but as long as you know it matters, the hole is in the checking.
-? Verilator bekerja dengan dua state. Bug jenis apa yang karena itu lebih gampang lolos? ¦ Verilator is two-state. Which kind of bug slips through more easily because of that?
-+ Register yang lupa di-reset ¦ A register that was never reset
-- Penjumlahan yang salah ¦ A wrong addition
-- FSM dengan transisi yang tertukar ¦ An FSM with swapped transitions
-- Alamat yang salah satu ¦ An address off by one
-^ Simulator empat state menampilkan ‹x› untuk register yang belum diisi. Di dua state nilainya 0 atau 1, jadi kelihatan normal. ¦ A four-state simulator shows ‹x› for an uninitialised register. With two states it is 0 or 1 and looks normal.
-? Mana yang paling meyakinkan sebagai proyek di repositori publik? ¦ Which is the most convincing project in a public repository?
+^ Icarus tidak mendukung kelas. GTKWave hanya menampilkan waveform, dan nextpnr menata hasil sintesis di sebuah FPGA. ¦ Icarus does not support classes. GTKWave only displays waveforms, and nextpnr places the result of synthesis on an FPGA.
+? Kamu menghapus satu baris penting dari rancangan, dan testbench-mu tetap lulus. Apa kesimpulan yang terbaik? ¦ You delete an important line of the design, and your testbench still passes. What is the best conclusion?
++ Testbench itu tidak memeriksa perilaku yang diatur oleh baris itu ¦ The testbench does not check the behaviour that this line controls
+- Baris itu memang tidak pernah diperlukan ¦ That line was never needed at all
+- Simulatornya sedang rusak ¦ The simulator is broken at the moment
+- Rancangannya menjadi lebih baik tanpa baris itu ¦ The design has become better without that line
+^ Ini versi dengan tangan dari mutation testing. Sebuah baris bisa saja mubazir. Tetapi kalau kamu tahu bahwa ia penting, lubangnya ada di pemeriksaannya. ¦ This is mutation testing by hand. A line can of course be superfluous. But if you know that it matters, the hole is in the checking.
+? Di Verilator setiap bit hanya 0 atau 1. Kesalahan jenis apa yang karena itu lebih mudah lolos? ¦ In Verilator every bit is only 0 or 1. Which kind of mistake escapes more easily because of that?
++ Register yang lupa diberi nilai awal ¦ A register that was never given an initial value
+- Penjumlahan yang hasilnya salah ¦ An addition with a wrong result
+- Rangkaian yang berpindah ke keadaan yang salah ¦ A circuit that moves to the wrong state
+- Alamat yang meleset satu ¦ An address that is off by one
+^ Simulator lain menampilkan ‹x›, “tidak diketahui”, untuk register yang belum diisi. Di Verilator nilainya kebetulan 0 atau 1, jadi kelihatan normal. ¦ Other simulators show ‹x›, “unknown”, for a register that has not been filled. In Verilator it happens to be 0 or 1, and so looks normal.
+? Mana yang paling meyakinkan sebagai proyek di repositori publik, untuk pekerjaan verifikasi? ¦ Which is the most convincing project in a public repository, for a verification job?
 + FIFO kecil dengan testbench, coverage, dan satu perintah untuk menjalankannya ¦ A small FIFO with a testbench, coverage and one command to run it
-- Prosesor besar tanpa testbench ¦ A big processor without a testbench
-- Salinan tutorial tanpa perubahan ¦ An unchanged copy of a tutorial
-- Tangkapan layar waveform tanpa kode ¦ Waveform screenshots without code
-^ Untuk peran verifikasi, yang dinilai adalah cara kamu membuktikan sesuatu benar, dan apakah orang lain bisa mengulanginya. ¦ For a verification role, what counts is how you show that something is right, and whether others can repeat it.
+- Prosesor besar yang tidak punya testbench ¦ A large processor that has no testbench
+- Salinan dari sebuah tutorial tanpa perubahan apa pun ¦ A copy of a tutorial without any change
+- Gambar waveform tanpa kode yang menghasilkannya ¦ Pictures of waveforms without the code that produced them
+^ Untuk verifikasi yang dinilai adalah cara kamu menunjukkan bahwa sesuatu benar, dan apakah orang lain bisa mengulanginya. ¦ For verification, what counts is how you show that something is right, and whether others can repeat it.
 `),
 ];
