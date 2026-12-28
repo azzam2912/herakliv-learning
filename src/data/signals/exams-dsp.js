@@ -378,76 +378,294 @@ The extra zeros only fill in points between the old ones. They add no new inform
 
 
   exam('ss-blok', 'konvolusi-melingkar', 30, ['Filter panjang, blok demi blok', 'A long filter, block by block'],
-    [r`$x = (1, 2, 3, 4, 5)$ dan $h = (1, -1, 2)$. Setelah itu: filter 129 koefisien pada rekaman 100 000 sampel di 48 kHz, overlap-save dengan FFT 1024 titik.`, r`$x = (1, 2, 3, 4, 5)$ and $h = (1, -1, 2)$. After that: a 129-coefficient filter on a recording of 100,000 samples at 48 kHz, by overlap-save with 1024-point FFTs.`], {},
-    [r`Konvolusi melingkar adalah konvolusi linear yang ekornya dilipat ke depan.`, r`Circular convolution is linear convolution with its tail folded to the front.`],
-    part([r`$x$ dan $h$ dikalikan lewat DFT 5 titik. Berapa $y[0]$?`, r`$x$ and $h$ are multiplied through 5-point DFTs. What is $y[0]$?`], '', 4, [r`Linear: $(1, 1, 3, 5, 7, 3, 10)$. Dua sampel terakhir terlipat: $y[0] = 1 + 3 = 4$.`, r`Linear: $(1, 1, 3, 5, 7, 3, 10)$. The last two samples fold: $y[0] = 1 + 3 = 4$.`], 0),
-    part([r`Berapa dari kelima keluaran itu yang benar?`, r`How many of those five outputs are right?`], '', 3, [r`Hanya $P - 1 = 2$ yang pertama yang rusak. Overlap-save hidup dari fakta ini.`, r`Only the first $P - 1 = 2$ are spoiled. Overlap-save lives on this fact.`], 0),
-    part([r`Rekaman panjang: berapa blok yang dibutuhkan untuk seluruh keluarannya?`, r`The long recording: how many blocks are needed for the complete output?`], '', 112, [r`Keluarannya $100\,000 + 128$ sampel, tiap blok memberi $1024 - 128 = 896$. $\frac{100\,128}{896} = 111.75$: 112 blok.`, r`The output has $100\,000 + 128$ samples, each block gives $1024 - 128 = 896$. $\frac{100\,128}{896} = 111.75$: 112 blocks.`], 0),
-    part([r`Berapa perkalian kompleks per sampel keluaran (blok penuh, $H$ sudah dihitung)?`, r`How many complex multiplications per output sample (full blocks, $H$ precomputed)?`], '', 11264 / 896, [r`$\frac{1024(10 + 1)}{896} = 12.6$, melawan 129 perkalian real secara langsung. Perkalian kompleks setara 4 yang real, jadi menang sekitar 2.6 kali. Untuk masukan real masih bisa dibagi dua.`, r`$\frac{1024(10 + 1)}{896} = 12.6$, against 129 real multiplications directly. A complex one is worth 4 real ones, so the gain is about 2.6 times. For real input it can be halved again.`]),
-    part([r`Dipakai langsung di panggung: berapa lama paling sedikit suara tertunda karena menunggu blok penuh?`, r`Used live on stage: what is the least delay caused by waiting for a full block?`], 's', 896 / 48000, [r`896 sampel baru harus terkumpul: $\frac{896}{48\,000} = 18.7$ ms. Musisi mulai terganggu di sekitar 10 ms, jadi untuk panggung bloknya harus lebih pendek walaupun lebih mahal.`, r`896 new samples must be collected: $\frac{896}{48\,000} = 18.7$ ms. Musicians start to be bothered at around 10 ms, so on stage blocks must be shorter even if that costs more.`])),
+    [r`Mengalikan dua DFT dengan panjang $N$ menghasilkan **konvolusi melingkar**: sampel hasil yang seharusnya jatuh di indeks $n\ge N$ terlipat kembali ke indeks $n-N$. Hasilnya sama dengan konvolusi biasa (linear) hanya kalau tidak ada yang terlipat.
+
+Dua bagian pertama memakai barisan yang pendek: $x = (1, 2, 3, 4, 5)$ dan $h = (1, -1, 2)$, dengan DFT 5 titik.
+
+Bagian-bagian sesudahnya membahas sebuah filter FIR dengan $P=129$ koefisien, yang dikenakan pada rekaman sepanjang 100 000 sampel dengan 48 000 sampel per detik. Kita memakai metode **overlap-save** dengan FFT $N=1024$ titik. Setiap blok berisi $N$ sampel masukan, dan $P-1$ sampel pertamanya diulang dari akhir blok sebelumnya. $P-1$ keluaran pertama dari setiap blok rusak karena terlipat, dan dibuang.
+
+Sebuah FFT $N$ titik membutuhkan $\frac N2\log_2N$ perkalian kompleks. Setiap blok membutuhkan satu FFT, $N$ perkalian dengan $H[k]$ yang sudah dihitung sebelumnya, dan satu FFT balik.`, r`Multiplying two DFTs of length $N$ gives a **circular convolution**: samples of the result that should fall at an index $n\ge N$ fold back to the index $n-N$. The result equals the ordinary (linear) convolution only if nothing folds.
+
+The first two parts use short sequences: $x = (1, 2, 3, 4, 5)$ and $h = (1, -1, 2)$, with 5-point DFTs.
+
+The later parts deal with an FIR filter of $P=129$ coefficients, applied to a recording of 100,000 samples at 48,000 samples per second. We use the **overlap-save** method with FFTs of $N=1024$ points. Every block holds $N$ input samples, and its first $P-1$ samples repeat the end of the previous block. The first $P-1$ outputs of every block are spoiled by folding, and are thrown away.
+
+An FFT of $N$ points needs $\frac N2\log_2N$ complex multiplications. Every block needs one FFT, $N$ multiplications by the precomputed $H[k]$, and one inverse FFT.`], {},
+    [r`Hitung dulu konvolusi linearnya, lalu lipat ekornya ke depan.`, r`First compute the linear convolution, and then fold its tail to the front.`],
+    part([r`$x$ dan $h$ dikonvolusikan lewat DFT 5 titik. Berapa keluaran $y[0]$?`, r`$x$ and $h$ are convolved through 5-point DFTs. What is the output $y[0]$?`], '', 4, [r`Konvolusi linearnya $(1, 1, 3, 5, 7, 3, 10)$, sepanjang $5+3-1=7$. Dua sampel terakhir terlipat ke indeks 0 dan 1, jadi $y[0] = 1 + 3 = 4$.`, r`The linear convolution is $(1, 1, 3, 5, 7, 3, 10)$, of length $5+3-1=7$. The last two samples fold to the indices 0 and 1, so $y[0] = 1 + 3 = 4$.`], 0),
+    part([r`Berapa dari kelima keluaran itu yang sama dengan konvolusi linearnya?`, r`How many of those five outputs equal the linear convolution?`], '', 3, [r`Panjang $h$ adalah $P=3$, jadi $P - 1 = 2$ keluaran pertama rusak. Tiga yang lain benar. Metode overlap-save memakai kenyataan ini.`, r`The length of $h$ is $P=3$, so the first $P - 1 = 2$ outputs are spoiled. The other three are right. The overlap-save method uses this fact.`], 0),
+    part([r`Untuk rekaman yang panjang: berapa blok yang dibutuhkan untuk mendapat seluruh keluarannya, termasuk ekornya?`, r`For the long recording: how many blocks are needed to get the whole output, including its tail?`], '', 112, [r`Keluarannya sepanjang $100\,000 + 129 - 1 = 100\,128$ sampel. Setiap blok memberi $1024 - 128 = 896$ keluaran yang benar.
+
+$\frac{100\,128}{896} = 111.75$, jadi 112 blok.`, r`The output has $100\,000 + 129 - 1 = 100\,128$ samples. Every block gives $1024 - 128 = 896$ correct outputs.
+
+$\frac{100\,128}{896} = 111.75$, so 112 blocks.`], 0),
+    part([r`Berapa perkalian kompleks yang dibutuhkan untuk setiap sampel keluaran, kalau semua bloknya penuh?`, r`How many complex multiplications are needed for each output sample, if all blocks are full?`], '', 11264 / 896, [r`Dua FFT membutuhkan $1024\cdot10$ perkalian, dan perkalian dengan $H$ 1024 lagi: $\frac{1024(10 + 1)}{896} = 12.6$ per keluaran.
+
+Cara langsung membutuhkan 129 perkalian real. Satu perkalian kompleks setara dengan 4 yang real, jadi overlap-save sekitar 2.6 kali lebih murah.`, r`Two FFTs need $1024\cdot10$ multiplications, and the product with $H$ another 1024: $\frac{1024(10 + 1)}{896} = 12.6$ per output.
+
+The direct way needs 129 real multiplications. One complex multiplication is worth 4 real ones, so overlap-save is about 2.6 times cheaper.`]),
+    part([r`Filter itu dipakai langsung di panggung. Berapa detik suara tertunda karena harus menunggu sampai cukup sampel baru terkumpul untuk satu blok?`, r`The filter is used live on stage. By how many seconds is the sound delayed because it must wait until enough new samples for one block have been collected?`], 's', 896 / 48000, [r`Setiap blok membutuhkan 896 sampel baru: $\frac{896}{48\,000} = 18.7$ ms.
+
+Pemusik mulai terganggu oleh tunda sekitar 10 ms. Untuk panggung bloknya harus lebih pendek, walaupun hitungannya lebih mahal.`, r`Every block needs 896 new samples: $\frac{896}{48\,000} = 18.7$ ms.
+
+Musicians start to be disturbed by a delay of around 10 ms. On stage the blocks must be shorter, even though that costs more computation.`])),
 
   exam('ss-hitung-kupu', 'fft-dit', 30, ['Menghitung kupu-kupu', 'Counting butterflies'],
-    [r`FFT radix-2 dengan $N = 4096$ dijalankan oleh prosesor yang menyelesaikan satu perkalian kompleks per 10 ns. Penjumlahan dan memori diabaikan.`, r`A radix-2 FFT with $N = 4096$ runs on a processor that finishes one complex multiplication every 10 ns. Ignore additions and memory.`], {},
-    [r`Tahap ke-$s$ punya $\frac{N}{2^s}$ kelompok, dan tiap kelompok memakai $W^0$ sekali.`, r`Stage $s$ has $\frac{N}{2^s}$ groups, and each group uses $W^0$ once.`],
-    part([r`Berapa kupu-kupu seluruhnya?`, r`How many butterflies in all?`], '', 24576, [r`$\frac N2\log_2N = 2048\cdot12 = 24\,576$.`, r`$\frac N2\log_2N = 2048\cdot12 = 24\,576$.`], 0.001),
-    part([r`Berapa yang benar-benar butuh perkalian, kalau faktor $1$ dan $-j$ dilewati?`, r`How many truly need a multiplication if the factors $1$ and $-j$ are skipped?`], '', 18434, [r`$W = 1$: $\sum_{s=1}^{12}\frac{N}{2^s} = N - 1 = 4095$. $W = -j$ ada di tahap 2 ke atas, sekali per kelompok: $\sum_{s=2}^{12}\frac{N}{2^s} = \frac N2 - 1 = 2047$. Sisanya 18 434.`, r`$W = 1$: $\sum_{s=1}^{12}\frac{N}{2^s} = N - 1 = 4095$. $W = -j$ occurs from stage 2 on, once per group: $\sum_{s=2}^{12}\frac{N}{2^s} = \frac N2 - 1 = 2047$. That leaves 18,434.`], 0.001),
-    part([r`Di posisi berapa $x[1234]$ ditaruh sebelum tahap pertama?`, r`At which position is $x[1234]$ placed before the first stage?`], '', 1202, [r`$1234 = 010011010010_2$, dibalik $010010110010_2 = 1202$.`, r`$1234 = 010011010010_2$, reversed $010010110010_2 = 1202$.`], 0),
-    part([r`Laju sampling kompleks tertinggi yang bisa diikuti terus-menerus (semua kupu-kupu dihitung)?`, r`The highest complex sampling rate it can keep up with continuously (counting every butterfly)?`], 'Hz', 4096 / (24576 * 1e-8), [r`Satu FFT butuh 246 µs untuk 4096 sampel: $\frac{4096}{245.8\ \mu\text{s}} = 16.7$ MHz. Umumnya $f_s = \frac{2}{t\log_2N}$: panjang FFT hampir nggak berpengaruh.`, r`One FFT takes 246 µs for 4096 samples: $\frac{4096}{245.8\ \mu\text{s}} = 16.7$ MHz. In general $f_s = \frac{2}{t\log_2N}$: the length hardly matters.`]),
-    part([r`Dalam waktu yang sama, DFT langsung ($N^2$ perkalian) bisa sepanjang berapa paling besar?`, r`In the same time, how long can a direct DFT ($N^2$ multiplications) be at most?`], '', 156, [r`$N^2 \le 24\,576$, jadi $N = 156$. Dengan perangkat yang sama, resolusi frekuensinya 26 kali lebih kasar.`, r`$N^2 \le 24\,576$, so $N = 156$. With the same hardware, the frequency resolution is 26 times coarser.`], 0.003)),
+    [r`FFT radix-2 menghitung DFT dengan $N=2^m$ titik dalam $m$ tahap. Setiap tahap terdiri dari $\frac N2$ **kupu-kupu**. Satu kupu-kupu mengambil dua bilangan $a,b$ dan menghasilkan $a+Wb$ dan $a-Wb$, dengan satu perkalian kompleks. Faktor putarnya $W=W_N^k=e^{-j2\pi k/N}$.
+
+Di tahap ke-$s$ kupu-kupunya terbagi dalam $\frac N{2^s}$ kelompok. Setiap kelompok memakai faktor-faktor $e^{-j2\pi k/2^s}$ untuk $k=0,\dots,2^{s-1}-1$, masing-masing sekali. Dalam versi pembagian di waktu, masukan $x[n]$ harus ditaruh lebih dulu di posisi yang didapat dengan membalik urutan $m$ bit dari $n$.
+
+Di sini $N = 4096=2^{12}$. Prosesornya menyelesaikan satu perkalian kompleks setiap 10 ns. Waktu untuk penjumlahan dan untuk memori diabaikan.`, r`A radix-2 FFT computes a DFT of $N=2^m$ points in $m$ stages. Every stage consists of $\frac N2$ **butterflies**. One butterfly takes two numbers $a,b$ and produces $a+Wb$ and $a-Wb$, with one complex multiplication. The twiddle factor is $W=W_N^k=e^{-j2\pi k/N}$.
+
+In stage $s$ the butterflies fall into $\frac N{2^s}$ groups. Every group uses the factors $e^{-j2\pi k/2^s}$ for $k=0,\dots,2^{s-1}-1$, each once. In the decimation-in-time version, the input $x[n]$ must first be placed at the position found by reversing the order of the $m$ bits of $n$.
+
+Here $N = 4096=2^{12}$. The processor finishes one complex multiplication every 10 ns. The time for additions and for memory is ignored.`], {},
+    [r`Perkalian dengan 1 tidak perlu dikerjakan, dan perkalian dengan $-j$ hanya menukar bagian real dan imajiner.`, r`A multiplication by 1 need not be done, and one by $-j$ only swaps the real and imaginary parts.`],
+    part([r`Berapa kupu-kupu yang dikerjakan seluruhnya?`, r`How many butterflies are computed in all?`], '', 24576, [r`Ada 12 tahap dengan $\frac N2=2048$ kupu-kupu: $2048\cdot12 = 24\,576$.`, r`There are 12 stages of $\frac N2=2048$ butterflies: $2048\cdot12 = 24\,576$.`], 0.001),
+    part([r`Berapa di antaranya yang benar-benar membutuhkan perkalian, kalau faktor $W=1$ dan $W=-j$ dilewati?`, r`How many of them truly need a multiplication, if the factors $W=1$ and $W=-j$ are skipped?`], '', 18434, [r`$W = 1$ muncul sekali di setiap kelompok: $\sum_{s=1}^{12}\frac{N}{2^s} = N - 1 = 4095$ kali.
+
+$W = -j$ muncul sekali di setiap kelompok mulai dari tahap 2: $\sum_{s=2}^{12}\frac{N}{2^s} = \frac N2 - 1 = 2047$ kali.
+
+Sisanya $24\,576 - 4095 - 2047 = 18\,434$.`, r`$W = 1$ occurs once in every group: $\sum_{s=1}^{12}\frac{N}{2^s} = N - 1 = 4095$ times.
+
+$W = -j$ occurs once in every group from stage 2 on: $\sum_{s=2}^{12}\frac{N}{2^s} = \frac N2 - 1 = 2047$ times.
+
+What remains is $24\,576 - 4095 - 2047 = 18\,434$.`], 0.001),
+    part([r`Di posisi berapa sampel $x[1234]$ harus ditaruh sebelum tahap yang pertama?`, r`At which position must the sample $x[1234]$ be placed before the first stage?`], '', 1202, [r`Tulis 1234 dengan 12 bit: $010011010010_2$. Kalau urutannya dibalik didapat $010010110010_2 = 1202$.`, r`Write 1234 with 12 bits: $010011010010_2$. Reversing the order gives $010010110010_2 = 1202$.`], 0),
+    part([r`Sinyal kompleks datang terus-menerus dan diolah blok demi blok. Berapa laju sampling tertinggi yang masih bisa diikuti prosesor ini, kalau semua kupu-kupu dihitung?`, r`A complex signal arrives without a pause and is processed block by block. What is the highest sampling rate this processor can keep up with, counting every butterfly?`], 'Hz', 4096 / (24576 * 1e-8), [r`Satu FFT memakan $24\,576\cdot10$ ns $=245.8$ µs, dan dalam waktu itu datang 4096 sampel baru: $\frac{4096}{245.8\ \mu\text{s}} = 16.7$ MHz.
+
+Secara umum $f_s = \frac{2}{t\log_2N}$, dengan $t$ waktu satu perkalian. Panjang FFT-nya jadi hampir tidak berpengaruh.`, r`One FFT takes $24\,576\cdot10$ ns $=245.8$ µs, and in that time 4096 new samples arrive: $\frac{4096}{245.8\ \mu\text{s}} = 16.7$ MHz.
+
+In general $f_s = \frac{2}{t\log_2N}$, with $t$ the time of one multiplication. So the length of the FFT hardly matters.`]),
+    part([r`DFT yang dihitung langsung dari definisinya membutuhkan $N^2$ perkalian. Berapa $N$ terbesar yang selesai dalam waktu yang sama dengan FFT 4096 titik tadi?`, r`A DFT computed directly from its definition needs $N^2$ multiplications. What is the largest $N$ that finishes in the same time as the 4096-point FFT above?`], '', 156, [r`$N^2 \le 24\,576$, jadi $N = 156$. Dengan perangkat yang sama ketajaman frekuensinya 26 kali lebih kasar.`, r`$N^2 \le 24\,576$, so $N = 156$. With the same hardware the frequency resolution is 26 times coarser.`], 0.003)),
 
   exam('ss-segitiga-dif', 'fft-dif', 30, ['Delapan titik dengan tangan', 'Eight points by hand'],
-    [r`$x = (4, 3, 2, 1, 0, 1, 2, 3)$, diolah dengan FFT pembagian di frekuensi.`, r`$x = (4, 3, 2, 1, 0, 1, 2, 3)$, processed by a decimation-in-frequency FFT.`], {},
-    [r`Tahap pertama: $g[n] = x[n] + x[n+4]$ dan $h[n] = (x[n] - x[n+4])W_8^n$.`, r`The first stage: $g[n] = x[n] + x[n+4]$ and $h[n] = (x[n] - x[n+4])W_8^n$.`],
-    part([r`Berapa $|h[1]|$ setelah tahap pertama?`, r`What is $|h[1]|$ after the first stage?`], '', 2, [r`$(3 - 1)W_8 = 2e^{-j\pi/4}$. Perkalian putar nggak mengubah besarnya.`, r`$(3 - 1)W_8 = 2e^{-j\pi/4}$. A twiddle does not change the magnitude.`]),
-    part([r`Berapa $X[0]$?`, r`What is $X[0]$?`], '', 16, [r`$g = (4, 4, 4, 4)$: konstan. Jadi $X[0] = 16$ dan $X[2] = X[4] = X[6] = 0$ langsung terlihat setelah satu tahap.`, r`$g = (4, 4, 4, 4)$: constant. So $X[0] = 16$ and $X[2] = X[4] = X[6] = 0$ are visible after a single stage.`]),
-    part([r`Berapa $X[1]$?`, r`What is $X[1]$?`], '', 4 + 2 * Math.SQRT2, [r`$x$ genap ($x[n] = x[8-n]$), jadi $X$ real. $X[1] = 4 + 2(3\cos45° + 2\cdot0 + \cos135°) = 4 + 2\sqrt2 = 6.83$.`, r`$x$ is even ($x[n] = x[8-n]$), so $X$ is real. $X[1] = 4 + 2(3\cos45° + 2\cdot0 + \cos135°) = 4 + 2\sqrt2 = 6.83$.`]),
-    part([r`Berapa $X[3]$?`, r`What is $X[3]$?`], '', 4 - 2 * Math.SQRT2, [r`$4 + 2(3\cos135° + \cos45°) = 4 - 2\sqrt2 = 1.17$. Segitiga adalah konvolusi melingkar dua kotak, jadi semua $X[k] \ge 0$.`, r`$4 + 2(3\cos135° + \cos45°) = 4 - 2\sqrt2 = 1.17$. A triangle is the circular convolution of two rectangles, so every $X[k] \ge 0$.`]),
-    part([r`$X$ dimasukkan lagi ke FFT **maju** yang sama. Berapa keluaran di indeks 2?`, r`$X$ is fed into the same **forward** FFT again. What is the output at index 2?`], '', 16, [r`FFT maju dua kali memberi $8\,x[-n \bmod 8]$: $8\,x[6] = 16$. Jadi IFFT cuma FFT maju, dibalik indeksnya, dibagi $N$.`, r`Two forward FFTs give $8\,x[-n \bmod 8]$: $8\,x[6] = 16$. So an inverse FFT is just a forward one, index-reversed, divided by $N$.`])),
+    [r`Barisan $x = (4, 3, 2, 1, 0, 1, 2, 3)$, dengan $n=0,\dots,7$, diolah dengan FFT 8 titik versi **pembagian di frekuensi**. Faktor putarnya $W_8=e^{-j2\pi/8}$.
+
+Tahap pertama versi itu menggabungkan sampel yang berjarak 4, untuk $n=0,\dots,3$:
+
+$$g[n] = x[n] + x[n+4],\qquad h[n] = (x[n] - x[n+4])\,W_8^n$$
+
+DFT 4 titik dari $g$ memberi nilai-nilai genap $X[0],X[2],X[4],X[6]$. DFT 4 titik dari $h$ memberi nilai-nilai ganjil $X[1],X[3],X[5],X[7]$.`, r`The sequence $x = (4, 3, 2, 1, 0, 1, 2, 3)$, with $n=0,\dots,7$, is processed by an 8-point FFT of the **decimation-in-frequency** kind. The twiddle factor is $W_8=e^{-j2\pi/8}$.
+
+The first stage of that version combines samples a distance 4 apart, for $n=0,\dots,3$:
+
+$$g[n] = x[n] + x[n+4],\qquad h[n] = (x[n] - x[n+4])\,W_8^n$$
+
+The 4-point DFT of $g$ gives the even values $X[0],X[2],X[4],X[6]$. The 4-point DFT of $h$ gives the odd values $X[1],X[3],X[5],X[7]$.`], {},
+    [r`Barisan itu genap dalam arti melingkar, $x[n]=x[8-n]$, jadi semua $X[k]$ real.`, r`The sequence is even in the circular sense, $x[n]=x[8-n]$, so every $X[k]$ is real.`],
+    part([r`Berapa besar $|h[1]|$ setelah tahap pertama?`, r`What is the size $|h[1]|$ after the first stage?`], '', 2, [r`$h[1] = (3 - 1)W_8 = 2e^{-j\pi/4}$. Faktor putar punya besar 1, jadi $|h[1]|=2$.`, r`$h[1] = (3 - 1)W_8 = 2e^{-j\pi/4}$. A twiddle factor has size 1, so $|h[1]|=2$.`]),
+    part([r`Berapa $X[0]$?`, r`What is $X[0]$?`], '', 16, [r`$g = (4+0,\ 3+1,\ 2+2,\ 1+3) = (4, 4, 4, 4)$. DFT dari barisan yang tetap hanya punya satu nilai yang tidak nol.
+
+Jadi $X[0] = 16$ dan $X[2] = X[4] = X[6] = 0$. Setelah satu tahap saja separuh hasilnya sudah terlihat.`, r`$g = (4+0,\ 3+1,\ 2+2,\ 1+3) = (4, 4, 4, 4)$. The DFT of a constant sequence has only one nonzero value.
+
+So $X[0] = 16$ and $X[2] = X[4] = X[6] = 0$. After a single stage half of the result is already visible.`]),
+    part([r`Berapa $X[1]$?`, r`What is $X[1]$?`], '', 4 + 2 * Math.SQRT2, [r`Pasangan $n$ dan $8-n$ memberi kosinus: $X[1] = 4 + 2(3\cos45° + 2\cos90° + \cos135°) + 0 = 4 + 2\sqrt2 = 6.83$.`, r`The pairs $n$ and $8-n$ give cosines: $X[1] = 4 + 2(3\cos45° + 2\cos90° + \cos135°) + 0 = 4 + 2\sqrt2 = 6.83$.`]),
+    part([r`Berapa $X[3]$?`, r`What is $X[3]$?`], '', 4 - 2 * Math.SQRT2, [r`$X[3] = 4 + 2(3\cos135° + 2\cos270° + \cos405°) = 4 - 2\sqrt2 = 1.17$.
+
+Segitiga ini adalah konvolusi melingkar sebuah kotak dengan kotak yang dibalik. Transformasinya jadi sebuah kuadrat, dan karena itu tidak ada $X[k]$ yang negatif.`, r`$X[3] = 4 + 2(3\cos135° + 2\cos270° + \cos405°) = 4 - 2\sqrt2 = 1.17$.
+
+This triangle is the circular convolution of a rectangle with the reversed rectangle. Its transform is therefore a square, and that is why no $X[k]$ is negative.`]),
+    part([r`Kedelapan nilai $X[k]$ dimasukkan lagi ke FFT **maju** yang sama. Berapa keluaran di indeks 2?`, r`The eight values $X[k]$ are fed into the same **forward** FFT again. What is the output at index 2?`], '', 16, [r`DFT balik hanya berbeda tanda di eksponennya dan faktor $\frac1N$. DFT maju dua kali karena itu memberi $8\,x[-n \bmod 8]$.
+
+Di indeks 2: $8\,x[6] = 8\cdot2=16$. FFT balik jadi bisa dibuat dari FFT maju: balik urutan indeksnya, dan bagi dengan $N$.`, r`The inverse DFT differs only by the sign in the exponent and a factor $\frac1N$. Two forward DFTs therefore give $8\,x[-n \bmod 8]$.
+
+At index 2: $8\,x[6] = 8\cdot2=16$. So an inverse FFT can be made from a forward one: reverse the order of the indices, and divide by $N$.`])),
 
   exam('ss-fft-nyata', 'fft-praktik', 35, ['FFT dalam alat ukur', 'The FFT in an instrument'],
-    [r`Alat ukur menyampel di 48 kHz dan memakai FFT 4096 titik tanpa jendela. Masukannya sinus 1 kHz beramplitudo 0.5.`, r`An instrument samples at 48 kHz and uses a 4096-point FFT without a window. Its input is a 1 kHz sine of amplitude 0.5.`], {},
-    [r`1 kHz jatuh di titik 85.33, bukan di bilangan bulat.`, r`1 kHz falls on bin 85.33, not on a whole number.`],
-    part([r`Jarak antar titik frekuensinya?`, r`The spacing between frequency bins?`], 'Hz', 48000 / 4096, [r`$\frac{48\,000}{4096} = 11.7$ Hz.`, r`$\frac{48\,000}{4096} = 11.7$ Hz.`]),
-    part([r`Berapa kira-kira $|X[85]|$?`, r`What is $|X[85]|$ approximately?`], '', 1024 * sinc(1 / 3), [r`Tepat di titik: $\frac{AN}{2} = 1024$. Meleset $d = \frac13$: $\frac{\sin(\pi/3)}{\pi/3} = 0.827$, jadi 847.`, r`Exactly on a bin: $\frac{AN}{2} = 1024$. Off by $d = \frac13$: $\frac{\sin(\pi/3)}{\pi/3} = 0.827$, so 847.`]),
-    part([r`Datanya ditambah nol sampai 65 536 titik. Berapa galat terbesar kalau frekuensi dibaca dari titik tertinggi?`, r`The data are zero-padded to 65,536 points. What is the largest error when the frequency is read off the highest bin?`], 'Hz', 48000 / 65536 / 2, [r`Setengah jarak titik yang baru: $\frac{0.732}{2} = 0.366$ Hz. Resolusinya (memisahkan dua nada) tetap 11.7 Hz.`, r`Half the new spacing: $\frac{0.732}{2} = 0.366$ Hz. The resolution (separating two tones) is still 11.7 Hz.`]),
-    part([r`Sinyalnya real. Berapa perkalian kompleks kalau FFT 4096 titik dihitung lewat satu FFT kompleks 2048 titik ditambah satu tahap pemisahan (2048 perkalian)?`, r`The signal is real. How many complex multiplications if the 4096-point FFT is done with one complex 2048-point FFT plus one separation stage (2048 multiplications)?`], '', 13312, [r`$1024\cdot11 + 2048 = 13\,312$, dibanding 24 576: hemat 46%.`, r`$1024\cdot11 + 2048 = 13\,312$, against 24,576: 46% saved.`]),
-    part([r`Alat ini juga memfilter dengan 2000 koefisien secara overlap-save. Untuk ukuran FFT pangkat dua **terbaik**, berapa perkalian kompleks per keluaran?`, r`The instrument also filters with 2000 coefficients by overlap-save. At the **best** power-of-two FFT size, how many complex multiplications per output?`], '', (32768 * 16) / (32768 - 1999), [r`$\frac{N(\log_2N+1)}{N-1999}$: 4096 memberi 25.4, 8192: 18.5, 16 384: 17.08, 32 768: **17.04**, 65 536: 17.5. Minimumnya datar, jadi pilih 16 384: tundanya setengah, biayanya sama.`, r`$\frac{N(\log_2N+1)}{N-1999}$: 4096 gives 25.4, 8192: 18.5, 16,384: 17.08, 32,768: **17.04**, 65,536: 17.5. The minimum is flat, so choose 16,384: half the delay at the same cost.`])),
+    [r`Sebuah alat ukur menyampel tegangan 48 000 kali per detik dan menampilkan spektrumnya dari FFT $N=4096$ titik, tanpa jendela. Masukannya sinus 1 kHz dengan amplitudo $A=0.5$ (tanpa satuan).
+
+Titik ke-$k$ dari FFT terletak di frekuensi $\frac{kf_s}N$. Kalau frekuensi sinusnya tepat di sebuah titik, besarnya di titik itu $\frac{AN}2$. Kalau meleset sebesar $d$ titik, besarnya dikalikan
+
+$$\left|\frac{\sin\pi d}{\pi d}\right|$$
+
+FFT kompleks $N$ titik membutuhkan $\frac N2\log_2N$ perkalian kompleks. Untuk bagian terakhir: filter FIR dengan $P$ koefisien yang dikerjakan dengan overlap-save dan FFT $N$ titik memberi $N-P+1$ keluaran per blok, dan setiap blok membutuhkan $N(\log_2N+1)$ perkalian.`, r`An instrument samples a voltage 48,000 times per second and shows its spectrum from an FFT of $N=4096$ points, without a window. The input is a 1 kHz sinusoid of amplitude $A=0.5$ (no unit).
+
+Bin $k$ of the FFT lies at the frequency $\frac{kf_s}N$. If the frequency of the sinusoid is exactly on a bin, the magnitude there is $\frac{AN}2$. If it is off by $d$ bins, the magnitude is multiplied by
+
+$$\left|\frac{\sin\pi d}{\pi d}\right|$$
+
+A complex FFT of $N$ points needs $\frac N2\log_2N$ complex multiplications. For the last part: an FIR filter of $P$ coefficients done by overlap-save with $N$-point FFTs gives $N-P+1$ outputs per block, and every block needs $N(\log_2N+1)$ multiplications.`], {},
+    [r`1 kHz jatuh di titik $\frac{1000\cdot4096}{48\,000} = 85.33$, bukan di bilangan bulat.`, r`1 kHz falls on bin $\frac{1000\cdot4096}{48\,000} = 85.33$, not on a whole number.`],
+    part([r`Berapa jarak antara dua titik frekuensi yang bersebelahan?`, r`What is the spacing between two neighbouring frequency bins?`], 'Hz', 48000 / 4096, [r`$\frac{f_s}N = \frac{48\,000}{4096} = 11.7$ Hz.`, r`$\frac{f_s}N = \frac{48\,000}{4096} = 11.7$ Hz.`]),
+    part([r`Berapa kira-kira besarnya $|X[85]|$, titik yang tertinggi?`, r`What is, approximately, the magnitude $|X[85]|$ of the highest bin?`], '', 1024 * sinc(1 / 3), [r`Tepat di sebuah titik besarnya akan $\frac{0.5\cdot4096}{2} = 1024$. Di sini melesetnya $d = \frac13$ titik: $\frac{\sin(\pi/3)}{\pi/3} = 0.827$, jadi $|X[85]| = 847$.
+
+Kalau alat itu membaca amplitudo dari titik tertinggi, hasilnya 17% terlalu kecil.`, r`Exactly on a bin the magnitude would be $\frac{0.5\cdot4096}{2} = 1024$. Here it is off by $d = \frac13$ of a bin: $\frac{\sin(\pi/3)}{\pi/3} = 0.827$, so $|X[85]| = 847$.
+
+If the instrument reads the amplitude from the highest bin, the result is 17% too small.`]),
+    part([r`Di belakang 4096 sampel itu ditambahkan nol sampai panjangnya 65 536, lalu FFT-nya dihitung. Frekuensinya dibaca dari titik yang tertinggi. Berapa galat terbesarnya?`, r`Zeros are appended to those 4096 samples up to a length of 65,536, and the FFT is computed. The frequency is read off the highest bin. What is its largest error?`], 'Hz', 48000 / 65536 / 2, [r`Jarak titik yang baru $\frac{48\,000}{65\,536} = 0.732$ Hz. Puncaknya paling jauh setengah jarak dari titik terdekat: 0.366 Hz.
+
+Kemampuan memisahkan **dua** nada tidak membaik. Untuk itu jaraknya tetap harus sekitar 11.7 Hz, karena rekamannya tidak lebih panjang.`, r`The new spacing is $\frac{48\,000}{65\,536} = 0.732$ Hz. The peak is at most half a spacing from the nearest bin: 0.366 Hz.
+
+The ability to separate **two** tones does not improve. For that they must still be about 11.7 Hz apart, because the recording is no longer than before.`]),
+    part([r`Karena sinyalnya real, FFT 4096 titik bisa dihitung dengan satu FFT kompleks 2048 titik, ditambah satu tahap pemisahan dengan 2048 perkalian kompleks. Berapa jumlah perkalian kompleksnya?`, r`Because the signal is real, the 4096-point FFT can be computed with one complex 2048-point FFT, plus one separation stage of 2048 complex multiplications. What is the total number of complex multiplications?`], '', 13312, [r`FFT 2048 titik membutuhkan $1024\cdot11 = 11\,264$ perkalian. Ditambah 2048 menjadi 13 312.
+
+FFT kompleks 4096 titik membutuhkan 24 576, jadi yang dihemat 46%.`, r`The 2048-point FFT needs $1024\cdot11 = 11\,264$ multiplications. With the extra 2048 that makes 13,312.
+
+A complex 4096-point FFT needs 24,576, so 46% is saved.`]),
+    part([r`Alat itu juga memfilter dengan $P=2000$ koefisien memakai overlap-save. Untuk $N$ pangkat dua yang **terbaik**, berapa perkalian kompleks per sampel keluaran?`, r`The instrument also filters with $P=2000$ coefficients by overlap-save. For the **best** power of two $N$, how many complex multiplications are needed per output sample?`], '', (32768 * 16) / (32768 - 1999), [r`Hitung $\frac{N(\log_2N+1)}{N-1999}$ untuk beberapa $N$:
+
+| $N$ | Perkalian per keluaran |
+| 4096 | 25.4 |
+| 8192 | 18.5 |
+| 16 384 | 17.08 |
+| 32 768 | 17.04 |
+| 65 536 | 17.5 |
+
+Yang terkecil 17.04, pada $N=32\,768$. Dalam praktik orang akan memilih 16 384, karena tundanya hanya separuh dan biayanya hampir sama.`, r`Compute $\frac{N(\log_2N+1)}{N-1999}$ for several $N$:
+
+| $N$ | Multiplications per output |
+| 4096 | 25.4 |
+| 8192 | 18.5 |
+| 16,384 | 17.08 |
+| 32,768 | 17.04 |
+| 65,536 | 17.5 |
+
+The smallest is 17.04, at $N=32{,}768$. In practice one would choose 16,384, because its delay is only half and its cost almost the same.`])),
 ];
 
 export const SPECTRUM = [
   exam('ss-tombol', 'goertzel', 35, ['Pendeteksi tombol telepon', 'A telephone key detector'],
-    [r`Baris 697, 770, 852, 941 Hz dan kolom 1209, 1336, 1477, 1633 Hz, $f_s = 8$ kHz, jendela persegi, $N = 205$ kecuali disebut lain.`, r`Rows 697, 770, 852, 941 Hz and columns 1209, 1336, 1477, 1633 Hz, $f_s = 8$ kHz, rectangular window, $N = 205$ unless stated otherwise.`], {},
-    [r`Ukur semua jarak frekuensi dalam titik: $d = \frac{N\,\Delta f}{f_s}$.`, r`Measure every frequency difference in bins: $d = \frac{N\,\Delta f}{f_s}$.`],
-    part([r`Koefisien rekursi untuk 770 Hz?`, r`The recursion coefficient for 770 Hz?`], '', 2 * cos((2 * PI * 770) / 8000), [r`$2\cos\frac{2\pi\cdot770}{8000} = 1.645$.`, r`$2\cos\frac{2\pi\cdot770}{8000} = 1.645$.`], 0.004),
-    part([r`$N$ terkecil supaya jarak 697 dan 770 Hz sedikitnya satu titik?`, r`The smallest $N$ for which 697 and 770 Hz are at least one bin apart?`], '', 110, [r`$\frac{8000}{73} = 109.6$, jadi 110, yaitu 13.8 ms.`, r`$\frac{8000}{73} = 109.6$, so 110, that is, 13.8 ms.`], 0),
-    part([r`Penerima harus menerima nada yang meleset 1.5%. Berapa dB daya 1633 Hz turun kalau nadanya 1.5% terlalu tinggi?`, r`A receiver must accept tones that are 1.5% off. By how many dB does the power at 1633 Hz change if the tone is 1.5% too high?`], 'dB', dB(sinc((1633 * 0.015 * 205) / 8000)), [r`$d = \frac{24.5\cdot205}{8000} = 0.628$. $20\log_{10}\frac{\sin\pi d}{\pi d} = -6.6$ dB. Inilah kenapa $N$ nggak boleh terlalu besar: resolusi yang terlalu tajam menolak telepon yang sah.`, r`$d = \frac{24.5\cdot205}{8000} = 0.628$. $20\log_{10}\frac{\sin\pi d}{\pi d} = -6.6$ dB. This is why $N$ must not be too large: resolution that is too sharp rejects legitimate phones.`]),
-    part([r`Nadanya beramplitudo 0.1 dan derau putihnya 0.1 (rms). Berapa dB daya di titik yang tepat berada di atas daya derau rata-rata di titik itu?`, r`The tone has amplitude 0.1 and the white noise 0.1 (rms). How many dB is the power in the right bin above the mean noise power in that bin?`], 'dB', 10 * log10(205 / 4), [r`$\frac{(AN/2)^2}{N\sigma^2} = \frac{N}{4}\cdot\frac{A^2}{\sigma^2} = 51.25$, yaitu 17.1 dB, padahal SNR per sampelnya $-3$ dB.`, r`$\frac{(AN/2)^2}{N\sigma^2} = \frac{N}{4}\cdot\frac{A^2}{\sigma^2} = 51.25$, that is, 17.1 dB, although the SNR per sample is $-3$ dB.`]),
-    part([r`Kedelapan pendeteksi berjalan terus. Berapa perkalian real per detik untuk rekursinya saja?`, r`All eight detectors run continuously. How many real multiplications per second for the recursions alone?`], '', 64000, [r`$8\cdot8000 = 64\,000$. Mikrokontroler tahun 1980-an sudah sanggup.`, r`$8\cdot8000 = 64\,000$. A microcontroller from the 1980s could already do it.`], 0.001)),
+    [r`Setiap tombol telepon mengirim dua nada sekaligus, satu untuk barisnya dan satu untuk kolomnya. Baris memakai 697, 770, 852 atau 941 Hz, dan kolom memakai 1209, 1336, 1477 atau 1633 Hz.
+
+Penerimanya menyampel dengan $f_s = 8$ kHz dan mengukur daya di kedelapan frekuensi itu dengan **algoritma Goertzel**. Untuk setiap frekuensi $f$ ia menjalankan rekursi
+
+$$s[n] = x[n] + 2\cos\frac{2\pi f}{f_s}\,s[n-1] - s[n-2]$$
+
+selama $N$ sampel. Dari dua nilai terakhir ia mendapat satu titik DFT, $|X|^2$, di frekuensi $f$.
+
+Kalau tidak disebut lain $N=205$, tanpa jendela. Jarak frekuensi diukur dalam titik, $d = \frac{N\,\Delta f}{f_s}$. Nada yang berjarak $d$ titik dari $f$ terukur dengan amplitudo $\left|\frac{\sin\pi d}{\pi d}\right|$ kali nilai penuhnya. Nada beramplitudo $A$ tepat di $f$ memberi $|X| = \frac{AN}2$, dan derau putih bervariansi $\sigma^2$ memberi rata-rata $|X|^2=N\sigma^2$.`, r`Every telephone key sends two tones at once, one for its row and one for its column. Rows use 697, 770, 852 or 941 Hz, and columns use 1209, 1336, 1477 or 1633 Hz.
+
+The receiver samples at $f_s = 8$ kHz and measures the power at those eight frequencies with the **Goertzel algorithm**. For each frequency $f$ it runs the recursion
+
+$$s[n] = x[n] + 2\cos\frac{2\pi f}{f_s}\,s[n-1] - s[n-2]$$
+
+for $N$ samples. From the last two values it gets one DFT point, $|X|^2$, at the frequency $f$.
+
+Unless stated otherwise $N=205$, without a window. Frequency distances are measured in bins, $d = \frac{N\,\Delta f}{f_s}$. A tone at a distance of $d$ bins from $f$ is measured with $\left|\frac{\sin\pi d}{\pi d}\right|$ times its full amplitude. A tone of amplitude $A$ exactly at $f$ gives $|X| = \frac{AN}2$, and white noise of variance $\sigma^2$ gives a mean $|X|^2=N\sigma^2$.`], {},
+    [r`Ubahlah setiap selisih frekuensi menjadi $d$ lebih dulu.`, r`First turn every frequency difference into $d$.`],
+    part([r`Berapa koefisien $2\cos\frac{2\pi f}{f_s}$ di rekursi untuk 770 Hz?`, r`What is the coefficient $2\cos\frac{2\pi f}{f_s}$ in the recursion for 770 Hz?`], '', 2 * cos((2 * PI * 770) / 8000), [r`$2\cos\frac{2\pi\cdot770}{8000} = 2\cos0.6048 = 1.645$. Hanya bilangan ini yang harus disimpan untuk setiap nada.`, r`$2\cos\frac{2\pi\cdot770}{8000} = 2\cos0.6048 = 1.645$. This is the only number that must be stored for each tone.`], 0.004),
+    part([r`Dua nada baris yang paling rapat adalah 697 dan 770 Hz. Berapa $N$ terkecil supaya jaraknya paling sedikit satu titik?`, r`The two closest row tones are 697 and 770 Hz. What is the smallest $N$ for which they are at least one bin apart?`], '', 110, [r`$\frac{N\cdot73}{8000}\ge1$, jadi $N\ge109.6$, dan $N=110$. Itu membutuhkan 13.8 ms suara.`, r`$\frac{N\cdot73}{8000}\ge1$, so $N\ge109.6$, and $N=110$. That needs 13.8 ms of sound.`], 0),
+    part([r`Penerima harus tetap menerima nada yang frekuensinya meleset 1.5%. Dengan $N=205$, berapa dB perubahan daya yang terukur di 1633 Hz kalau nadanya 1.5% terlalu tinggi?`, r`The receiver must still accept tones whose frequency is 1.5% off. With $N=205$, by how many dB does the power measured at 1633 Hz change if the tone is 1.5% too high?`], 'dB', dB(sinc((1633 * 0.015 * 205) / 8000)), [r`Nadanya meleset 24.5 Hz, jadi $d = \frac{24.5\cdot205}{8000} = 0.628$. Dayanya berubah $20\log_{10}\frac{\sin\pi d}{\pi d} = -6.6$ dB.
+
+Karena itu $N$ tidak boleh terlalu besar. Pengukuran yang terlalu tajam akan menolak telepon yang sah.`, r`The tone is off by 24.5 Hz, so $d = \frac{24.5\cdot205}{8000} = 0.628$. The power changes by $20\log_{10}\frac{\sin\pi d}{\pi d} = -6.6$ dB.
+
+That is why $N$ must not be too large. A measurement that is too sharp would reject legitimate telephones.`]),
+    part([r`Sebuah nada beramplitudo 0.1 terkubur dalam derau putih dengan nilai rms 0.1. Berapa dB daya di titik yang tepat berada di atas daya derau rata-rata di titik itu?`, r`A tone of amplitude 0.1 is buried in white noise of rms value 0.1. How many dB is the power in the right bin above the mean noise power in that bin?`], 'dB', 10 * log10(205 / 4), [r`$\frac{(AN/2)^2}{N\sigma^2} = \frac{N}{4}\cdot\frac{A^2}{\sigma^2} = \frac{205}4 = 51.25$, yaitu 17.1 dB.
+
+Di setiap sampel daya nadanya $\frac{A^2}2$, 3 dB **di bawah** derau. Penjumlahan 205 sampel yang sefase mengangkat nada itu ke atasnya.`, r`$\frac{(AN/2)^2}{N\sigma^2} = \frac{N}{4}\cdot\frac{A^2}{\sigma^2} = \frac{205}4 = 51.25$, which is 17.1 dB.
+
+In each sample the power of the tone is $\frac{A^2}2$, 3 dB **below** the noise. Adding 205 samples in phase lifts the tone above it.`]),
+    part([r`Kedelapan pendeteksi berjalan terus-menerus. Berapa perkalian real per detik yang dibutuhkan rekursinya?`, r`All eight detectors run without a pause. How many real multiplications per second do the recursions need?`], '', 64000, [r`Setiap rekursi membutuhkan satu perkalian per sampel: $8\cdot8000 = 64\,000$ per detik. Mikrokontroler dari tahun 1980-an sudah sanggup mengerjakannya.`, r`Every recursion needs one multiplication per sample: $8\cdot8000 = 64\,000$ per second. A microcontroller from the 1980s could already do this.`], 0.001)),
 
   exam('ss-nada-lemah', 'analisis-spektrum', 40, ['Retakan di motor', 'A crack in a motor'],
-    [r`Arus motor punya komponen 50 Hz yang kuat. Retakan di rotornya menambah nada di 57 Hz yang 40 dB lebih lemah. $f_s = 1$ kHz.`, r`A motor's current has a strong 50 Hz component. A crack in the rotor adds a tone at 57 Hz that is 40 dB weaker. $f_s = 1$ kHz.`], {},
-    [r`Jarak 7 Hz adalah $d = 7T$ titik untuk rekaman sepanjang $T$. Respons Hann dibagi puncaknya: $\left|\frac{\sin\pi d}{\pi d(1-d^2)}\right|$.`, r`A gap of 7 Hz is $d = 7T$ bins for a recording of length $T$. The Hann response divided by its peak: $\left|\frac{\sin\pi d}{\pi d(1-d^2)}\right|$.`],
-    part([r`Rekaman terpendek supaya jaraknya sampai ke nol pertama jendela **Hann**?`, r`The shortest recording for which the gap reaches the first zero of a **Hann** window?`], 's', 2 / 7, [r`Nol pertamanya di $d = 2$: $T = \frac27 = 286$ ms.`, r`Its first zero is at $d = 2$: $T = \frac27 = 286$ ms.`]),
-    part([r`$T = 0.95$ s, jendela persegi. Berapa kebocoran nada 50 Hz di 57 Hz, terhadap puncaknya?`, r`$T = 0.95$ s, rectangular window. What is the leakage of the 50 Hz tone at 57 Hz, relative to its peak?`], 'dB', dB(Math.abs(sinc(6.65))), [r`$d = 6.65$: $\frac{|\sin6.65\pi|}{6.65\pi} = \frac{0.891}{20.9} = 0.0426$, yaitu $-27.4$ dB. Nada retakan di $-40$ dB tenggelam.`, r`$d = 6.65$: $\frac{|\sin6.65\pi|}{6.65\pi} = \frac{0.891}{20.9} = 0.0426$, that is, $-27.4$ dB. The crack at $-40$ dB drowns.`]),
-    part([r`Hal yang sama dengan jendela Hann?`, r`The same with a Hann window?`], 'dB', dB(Math.abs(sinc(6.65)) / (6.65 ** 2 - 1)), [r`Dibagi lagi dengan $d^2 - 1 = 43.2$ (32.7 dB): $-60.1$ dB. Retakannya menonjol 20 dB ✓.`, r`Divide again by $d^2 - 1 = 43.2$ (32.7 dB): $-60.1$ dB. The crack stands out by 20 dB ✓.`]),
-    part([r`Dengan Hann, titik 47 dan 48 paling tinggi dan $\frac{|X[48]|}{|X[47]|} = 0.8$. Berapa frekuensi jala-jalanya sebenarnya?`, r`With Hann, bins 47 and 48 are the highest and $\frac{|X[48]|}{|X[47]|} = 0.8$. What is the true mains frequency?`], 'Hz', (47 + 1 / 3) / 0.95, [r`$d = \frac{2r-1}{1+r} = \frac{0.6}{1.8} = \frac13$. $f = \frac{47.33}{0.95} = 49.82$ Hz, padahal titiknya berjarak 1.05 Hz.`, r`$d = \frac{2r-1}{1+r} = \frac{0.6}{1.8} = \frac13$. $f = \frac{47.33}{0.95} = 49.82$ Hz, although the bins are 1.05 Hz apart.`], 0.0008),
-    part([r`Derau putihnya 1 mA (rms). Dengan Hann dan $N = 950$, berapa amplitudo terkecil yang masih 10 dB di atas lantai derau?`, r`The white noise is 1 mA (rms). With Hann and $N = 950$, what is the smallest amplitude that is still 10 dB above the noise floor?`], 'A', 1e-3 * sqrt(60 / 950), [r`Puncak: $\left(\frac A2\cdot\frac N2\right)^2$. Lantai: $\sigma^2\sum w^2 = \frac38N\sigma^2$. Rasionya $\frac{A^2N}{6\sigma^2} = 10$, jadi $A = \sigma\sqrt{\frac{60}{950}} = 251$ µA. Seperempat dari deraunya.`, r`Peak: $\left(\frac A2\cdot\frac N2\right)^2$. Floor: $\sigma^2\sum w^2 = \frac38N\sigma^2$. The ratio is $\frac{A^2N}{6\sigma^2} = 10$, so $A = \sigma\sqrt{\frac{60}{950}} = 251$ µA. A quarter of the noise.`])),
+    [r`Arus sebuah motor listrik punya komponen kuat di 50 Hz. Kalau rotornya retak, muncul nada tambahan di 57 Hz yang amplitudonya 40 dB lebih kecil. Teknisi merekam arusnya dengan $f_s = 1$ kHz selama $T$ detik dan mencari nada kecil itu di spektrumnya.
+
+Untuk rekaman sepanjang $T$ jarak antara dua titik DFT adalah $\frac1T$, jadi jarak 7 Hz sama dengan $d = 7T$ titik. Sebuah nada **bocor** ke frekuensi lain menurut transformasi jendelanya. Terhadap puncaknya sendiri, amplitudonya pada jarak $d$ titik adalah
+
+| Jendela | Kebocoran |
+| Persegi | $\left\lvert\frac{\sin\pi d}{\pi d}\right\rvert$ |
+| Hann | $\left\lvert\frac{\sin\pi d}{\pi d(1-d^2)}\right\rvert$ |
+
+Jendela Hann adalah $w[n]=\tfrac12\left(1-\cos\frac{2\pi n}N\right)$. Untuk $N$ sampel jumlahnya $\sum w=\frac N2$ dan $\sum w^2=\frac{3N}8$. Transformasinya pertama kali nol di $d=2$.`, r`The current of an electric motor has a strong component at 50 Hz. If its rotor is cracked, an extra tone appears at 57 Hz, with an amplitude 40 dB smaller. A technician records the current at $f_s = 1$ kHz for $T$ seconds and looks for the small tone in its spectrum.
+
+For a recording of length $T$ the spacing of the DFT bins is $\frac1T$, so a gap of 7 Hz equals $d = 7T$ bins. A tone **leaks** to other frequencies according to the transform of the window. Relative to its own peak, its amplitude at a distance of $d$ bins is
+
+| Window | Leakage |
+| Rectangular | $\left\lvert\frac{\sin\pi d}{\pi d}\right\rvert$ |
+| Hann | $\left\lvert\frac{\sin\pi d}{\pi d(1-d^2)}\right\rvert$ |
+
+The Hann window is $w[n]=\tfrac12\left(1-\cos\frac{2\pi n}N\right)$. For $N$ samples its sums are $\sum w=\frac N2$ and $\sum w^2=\frac{3N}8$. Its transform is first zero at $d=2$.`], {},
+    [r`Di jendela Hann, dua titik tertinggi di kedua sisi puncak memberi letak puncaknya: kalau perbandingannya $\rho=\frac{|X[k+1]|}{|X[k]|}$, puncaknya di $k+\frac{2\rho-1}{1+\rho}$.`, r`With a Hann window, the two highest bins on either side of the peak give its position: if their ratio is $\rho=\frac{|X[k+1]|}{|X[k]|}$, the peak is at $k+\frac{2\rho-1}{1+\rho}$.`],
+    part([r`Berapa panjang rekaman terpendek supaya nada 57 Hz terletak paling sedikit di nol pertama dari jendela **Hann** yang berpusat di 50 Hz?`, r`What is the shortest recording for which the 57 Hz tone lies at least at the first zero of a **Hann** window centred at 50 Hz?`], 's', 2 / 7, [r`Nol pertamanya di $d = 2$, jadi $7T=2$ dan $T = \frac27 = 286$ ms.`, r`The first zero is at $d = 2$, so $7T=2$ and $T = \frac27 = 286$ ms.`]),
+    part([r`Rekamannya $T = 0.95$ s, tanpa jendela (persegi). Berapa kebocoran nada 50 Hz di 57 Hz, dalam dB terhadap puncaknya?`, r`The recording lasts $T = 0.95$ s, without a window (rectangular). What is the leakage of the 50 Hz tone at 57 Hz, in dB relative to its peak?`], 'dB', dB(Math.abs(sinc(6.65))), [r`$d = 7\cdot0.95 = 6.65$, jadi kebocorannya $\frac{|\sin6.65\pi|}{6.65\pi} = \frac{0.891}{20.9} = 0.0426$, yaitu $-27.4$ dB.
+
+Nada retakan hanya $-40$ dB, jadi ia tenggelam di dalam kebocoran itu.`, r`$d = 7\cdot0.95 = 6.65$, so the leakage is $\frac{|\sin6.65\pi|}{6.65\pi} = \frac{0.891}{20.9} = 0.0426$, which is $-27.4$ dB.
+
+The tone of the crack is only $-40$ dB, so it drowns in that leakage.`]),
+    part([r`Berapa kebocoran itu kalau dipakai jendela Hann, dalam dB?`, r`What is that leakage if a Hann window is used, in dB?`], 'dB', dB(Math.abs(sinc(6.65)) / (6.65 ** 2 - 1)), [r`Hasil yang tadi dibagi lagi dengan $d^2 - 1 = 43.2$, yaitu 32.7 dB. Kebocorannya menjadi $-60.1$ dB.
+
+Nada retakan sekarang menonjol 20 dB di atasnya ✓.`, r`The previous result is divided once more by $d^2 - 1 = 43.2$, which is 32.7 dB. The leakage becomes $-60.1$ dB.
+
+The tone of the crack now stands out 20 dB above it ✓.`]),
+    part([r`Dengan jendela Hann dan $T=0.95$ s, titik 47 dan 48 adalah yang tertinggi, dengan $\frac{|X[48]|}{|X[47]|} = 0.8$. Berapa frekuensi listriknya yang sebenarnya?`, r`With the Hann window and $T=0.95$ s, bins 47 and 48 are the highest, with $\frac{|X[48]|}{|X[47]|} = 0.8$. What is the true mains frequency?`], 'Hz', (47 + 1 / 3) / 0.95, [r`Pergeserannya $\frac{2\rho-1}{1+\rho} = \frac{0.6}{1.8} = \frac13$ titik. Frekuensinya $f = \frac{47.33}{0.95} = 49.82$ Hz.
+
+Titik-titiknya berjarak 1.05 Hz, tetapi frekuensi satu nada bisa diketahui jauh lebih teliti dari itu.`, r`The offset is $\frac{2\rho-1}{1+\rho} = \frac{0.6}{1.8} = \frac13$ of a bin. The frequency is $f = \frac{47.33}{0.95} = 49.82$ Hz.
+
+The bins are 1.05 Hz apart, but the frequency of a single tone can be known far more precisely than that.`], 0.0008),
+    part([r`Arusnya juga memuat derau putih dengan nilai rms 1 mA. Dengan jendela Hann dan $N = 950$, berapa amplitudo nada terkecil yang puncaknya masih 10 dB di atas daya derau rata-rata di satu titik?`, r`The current also contains white noise of rms value 1 mA. With the Hann window and $N = 950$, what is the smallest amplitude of a tone whose peak is still 10 dB above the mean noise power in one bin?`], 'A', 1e-3 * sqrt(60 / 950), [r`Puncak nada beramplitudo $A$: $|X| = \frac A2\sum w$, jadi $|X|^2 = \left(\frac{AN}4\right)^2$. Derau di satu titik: $\sigma^2\sum w^2 = \frac38N\sigma^2$.
+
+Perbandingannya $\frac{A^2N}{6\sigma^2}$, dan 10 dB berarti faktor 10. Jadi $A = \sigma\sqrt{\frac{60}{950}} = 251$ µA, seperempat dari nilai rms deraunya.`, r`The peak of a tone of amplitude $A$: $|X| = \frac A2\sum w$, so $|X|^2 = \left(\frac{AN}4\right)^2$. The noise in one bin: $\sigma^2\sum w^2 = \frac38N\sigma^2$.
+
+The ratio is $\frac{A^2N}{6\sigma^2}$, and 10 dB means a factor 10. So $A = \sigma\sqrt{\frac{60}{950}} = 251$ µA, a quarter of the rms value of the noise.`])),
 
   exam('ss-kelelawar', 'stft', 35, ['Suara kelelawar', 'The call of a bat'],
-    [r`Seekor kelelawar menyapu dari 80 ke 40 kHz dalam 5 ms, garis lurus. Rekaman 1 s di 250 kHz diolah dengan STFT: jendela 512 titik, langkah 128.`, r`A bat sweeps from 80 to 40 kHz in 5 ms, in a straight line. A 1 s recording at 250 kHz is processed with an STFT: 512-point window, hop 128.`], {},
-    [r`$\sigma_t\sigma_f \ge \frac{1}{4\pi}$, dan lebar garis kicau kira-kira $\frac1T + |\beta|T$.`, r`$\sigma_t\sigma_f \ge \frac{1}{4\pi}$, and a chirp's line is about $\frac1T + |\beta|T$ wide.`],
-    part([r`Jendela Gauss dengan $\sigma_t = 0.1$ ms (dari $|w|^2$). Berapa $\sigma_f$-nya?`, r`A Gaussian window with $\sigma_t = 0.1$ ms (of $|w|^2$). What is its $\sigma_f$?`], 'Hz', 1 / (4 * PI * 1e-4), [r`Gauss mencapai batasnya: $\sigma_f = \frac{1}{4\pi\sigma_t} = 796$ Hz.`, r`A Gaussian reaches the limit: $\sigma_f = \frac{1}{4\pi\sigma_t} = 796$ Hz.`]),
-    part([r`Panjang jendela terbaik untuk kicau ini?`, r`The best window length for this chirp?`], 's', 1 / sqrt(8e6), [r`$|\beta| = \frac{40\,000}{0.005} = 8\times10^6$ Hz/s, jadi $T = \frac{1}{\sqrt\beta} = 354$ µs, hanya 88 sampel.`, r`$|\beta| = \frac{40\,000}{0.005} = 8\times10^6$ Hz/s, so $T = \frac{1}{\sqrt\beta} = 354$ µs, only 88 samples.`]),
-    part([r`Dengan jendela 512 titik yang dipakai, berapa kali lebih lebar garisnya dari yang terbaik?`, r`With the 512-point window actually used, how many times wider is the line than the best one?`], '', (250000 / 512 + (8e6 * 512) / 250000) / (2 * sqrt(8e6)), [r`$T = 2.05$ ms: $488 + 16\,384 = 16\,872$ Hz, melawan $2\sqrt\beta = 5657$ Hz. Hampir 3 kali: jendelanya terlalu panjang.`, r`$T = 2.05$ ms: $488 + 16\,384 = 16\,872$ Hz, against $2\sqrt\beta = 5657$ Hz. Almost 3 times: the window is too long.`]),
-    part([r`Berapa kolom penuh yang dimiliki spektrogramnya?`, r`How many full columns does the spectrogram have?`], '', 1950, [r`$\left\lfloor\frac{250\,000 - 512}{128}\right\rfloor + 1 = 1949 + 1 = 1950$.`, r`$\left\lfloor\frac{250\,000 - 512}{128}\right\rfloor + 1 = 1949 + 1 = 1950$.`], 0.0002),
-    part([r`Untuk menyusun kembali, jendela Hann dipakai dua kali (analisis dan sintesis). Berapa $\sum_mw^2[n - 128m]$?`, r`To rebuild the signal, the Hann window is used twice (analysis and synthesis). What is $\sum_mw^2[n - 128m]$?`], '', 1.5, [r`$w^2 = \frac38 - \frac12\cos\phi + \frac18\cos2\phi$. Empat geseran masing-masing 90° menghapus kedua kosinusnya: $4\cdot\frac38 = 1.5$, tetap untuk semua $n$. Dengan langkah 256 suku $\cos2\phi$ tersisa dan rekonstruksinya bergelombang.`, r`$w^2 = \frac38 - \frac12\cos\phi + \frac18\cos2\phi$. Four shifts of 90° cancel both cosines: $4\cdot\frac38 = 1.5$ for every $n$. With a hop of 256 the $\cos2\phi$ term survives and the reconstruction ripples.`])),
+    [r`Seekor kelelawar memancarkan kicauan yang frekuensinya turun menurut garis lurus dari 80 kHz ke 40 kHz dalam 5 ms. Kecepatan turunnya $\beta$ (hertz per detik). Suaranya direkam selama 1 detik dengan $f_s=250$ kHz.
+
+Gambar frekuensi terhadap waktu dibuat dengan **transformasi Fourier waktu pendek** (STFT). Sebuah jendela sepanjang 512 sampel digeser 128 sampel setiap kali, dan dari setiap potongan dihitung spektrumnya. Setiap spektrum menjadi satu kolom **spektrogram**.
+
+Ada batas ketelitian yang tidak bisa dihindari. Kalau $\sigma_t$ dan $\sigma_f$ adalah simpangan baku $|w|^2$ di waktu dan $|W|^2$ di frekuensi, maka $\sigma_t\sigma_f \ge \frac{1}{4\pi}$. Hanya jendela Gauss yang mencapai batas itu.
+
+Untuk kicauan, lebar garisnya di spektrogram kira-kira $\frac1T + |\beta|T$ hertz, dengan $T$ panjang jendelanya. Suku pertama adalah ketajaman jendelanya, dan suku kedua adalah perubahan frekuensi selama jendela itu.`, r`A bat emits a call whose frequency falls along a straight line from 80 kHz to 40 kHz in 5 ms. Its rate of fall is $\beta$ (hertz per second). The sound is recorded for 1 second at $f_s=250$ kHz.
+
+A picture of frequency against time is made with the **short-time Fourier transform** (STFT). A window of 512 samples is moved by 128 samples each time, and the spectrum of each piece is computed. Every spectrum becomes one column of the **spectrogram**.
+
+There is a limit of precision that cannot be avoided. If $\sigma_t$ and $\sigma_f$ are the standard deviations of $|w|^2$ in time and of $|W|^2$ in frequency, then $\sigma_t\sigma_f \ge \frac{1}{4\pi}$. Only a Gaussian window reaches that limit.
+
+For a chirp, the width of its line in the spectrogram is about $\frac1T + |\beta|T$ hertz, with $T$ the length of the window. The first term is the resolution of the window, and the second is the change of frequency during that window.`], {},
+    [r`Lebar garis paling kecil kalau kedua sukunya sama besar.`, r`The line is narrowest when the two terms are equal.`],
+    part([r`Sebuah jendela Gauss punya $\sigma_t = 0.1$ ms. Berapa $\sigma_f$-nya?`, r`A Gaussian window has $\sigma_t = 0.1$ ms. What is its $\sigma_f$?`], 'Hz', 1 / (4 * PI * 1e-4), [r`Jendela Gauss mencapai batasnya: $\sigma_f = \frac{1}{4\pi\sigma_t} = \frac1{4\pi\cdot10^{-4}} = 796$ Hz.`, r`A Gaussian window reaches the limit: $\sigma_f = \frac{1}{4\pi\sigma_t} = \frac1{4\pi\cdot10^{-4}} = 796$ Hz.`]),
+    part([r`Berapa panjang jendela $T$ yang memberi garis kicauan paling tipis?`, r`Which window length $T$ gives the thinnest line for this call?`], 's', 1 / sqrt(8e6), [r`$|\beta| = \frac{40\,000}{0.005} = 8\times10^6$ Hz/s. Turunan dari $\frac1T+|\beta|T$ nol kalau $T = \frac{1}{\sqrt{|\beta|}} = 354$ µs. Itu hanya 88 sampel.`, r`$|\beta| = \frac{40\,000}{0.005} = 8\times10^6$ Hz/s. The derivative of $\frac1T+|\beta|T$ is zero when $T = \frac{1}{\sqrt{|\beta|}} = 354$ µs. That is only 88 samples.`]),
+    part([r`Jendela yang dipakai sepanjang 512 sampel. Berapa kali lebih lebar garisnya dibandingkan dengan yang paling tipis tadi?`, r`The window actually used has 512 samples. How many times wider is its line than the thinnest one above?`], '', (250000 / 512 + (8e6 * 512) / 250000) / (2 * sqrt(8e6)), [r`$T = \frac{512}{250\,000} = 2.05$ ms, jadi lebarnya $488 + 16\,384 = 16\,872$ Hz. Yang paling tipis $2\sqrt{|\beta|} = 5657$ Hz.
+
+Perbandingannya 2.98. Jendelanya terlalu panjang untuk suara yang berubah secepat ini.`, r`$T = \frac{512}{250\,000} = 2.05$ ms, so the width is $488 + 16\,384 = 16\,872$ Hz. The thinnest is $2\sqrt{|\beta|} = 5657$ Hz.
+
+The ratio is 2.98. The window is too long for a sound that changes this fast.`]),
+    part([r`Berapa kolom yang dimiliki spektrogram rekaman 1 detik itu, kalau hanya jendela yang terisi penuh yang dihitung?`, r`How many columns does the spectrogram of that 1-second recording have, counting only completely filled windows?`], '', 1950, [r`Rekamannya 250 000 sampel. Jendela pertama mulai di 0, dan yang terakhir harus selesai sebelum rekamannya habis:
+
+$\left\lfloor\frac{250\,000 - 512}{128}\right\rfloor + 1 = 1949 + 1 = 1950$.`, r`The recording has 250,000 samples. The first window starts at 0, and the last must end before the recording does:
+
+$\left\lfloor\frac{250\,000 - 512}{128}\right\rfloor + 1 = 1949 + 1 = 1950$.`], 0.0002),
+    part([r`Untuk menyusun kembali suaranya, jendela Hann $w[n]=\tfrac12\left(1-\cos\frac{2\pi n}{512}\right)$ dipakai dua kali: sekali sebelum FFT, dan sekali sesudah FFT balik. Berapa nilai $\sum_mw^2[n - 128m]$?`, r`To rebuild the sound, the Hann window $w[n]=\tfrac12\left(1-\cos\frac{2\pi n}{512}\right)$ is used twice: once before the FFT, and once after the inverse FFT. What is the value of $\sum_mw^2[n - 128m]$?`], '', 1.5, [r`Dengan $\phi=\frac{2\pi n}{512}$: $w^2 = \frac38 - \frac12\cos\phi + \frac18\cos2\phi$. Di setiap $n$ ada empat jendela yang bertumpuk, dengan fase yang berbeda $90°$.
+
+Jumlah empat kosinus seperti itu nol, untuk $\cos\phi$ maupun $\cos2\phi$. Yang tersisa $4\cdot\frac38 = 1.5$, sama untuk semua $n$, jadi suaranya kembali dengan tepat.
+
+Dengan langkah 256 sampel suku $\cos2\phi$ tidak hilang, dan hasilnya bergelombang.`, r`With $\phi=\frac{2\pi n}{512}$: $w^2 = \frac38 - \frac12\cos\phi + \frac18\cos2\phi$. At every $n$ four windows overlap, with phases $90°$ apart.
+
+The sum of four such cosines is zero, for $\cos\phi$ as well as for $\cos2\phi$. What remains is $4\cdot\frac38 = 1.5$, the same for all $n$, so the sound is recovered exactly.
+
+With a hop of 256 samples the term $\cos2\phi$ does not vanish, and the result ripples.`])),
 
   exam('ss-sigma-delta', 'polyphase', 40, ['Dari satu bit ke suara', 'From one bit to sound'],
-    [r`Modulator sigma-delta mengeluarkan angka 2 bit di 3.072 MHz. Suaranya diturunkan ke 48 kHz dalam dua tahap: CIC dengan $M = 16$, $K = 3$, lalu FIR 240 koefisien dengan desimasi 4.`, r`A sigma-delta modulator outputs 2-bit numbers at 3.072 MHz. The sound is brought down to 48 kHz in two stages: a CIC with $M = 16$, $K = 3$, then a 240-coefficient FIR decimating by 4.`], {},
-    [r`Respons CIC yang dinormalkan: $\left|\frac{\sin(M\pi f/f_s)}{M\sin(\pi f/f_s)}\right|^K$.`, r`The normalised CIC response: $\left|\frac{\sin(M\pi f/f_s)}{M\sin(\pi f/f_s)}\right|^K$.`],
-    part([r`Lebar akumulator CIC-nya, dalam bit?`, r`The width of the CIC accumulators, in bits?`], '', 14, [r`$2 + 3\log_216 = 14$.`, r`$2 + 3\log_216 = 14$.`], 0),
-    part([r`Berapa dB CIC melemahkan 20 kHz?`, r`By how many dB does the CIC change 20 kHz?`], 'dB', 60 * log10(sin((16 * PI * 20) / 3072) / (16 * sin((PI * 20) / 3072))), [r`$\frac{\pi f}{f_s} = 0.02045$: $\left(\frac{0.3214}{0.3272}\right)^3 = 0.948$, yaitu $-0.46$ dB. FIR sesudahnya bisa membetulkannya.`, r`$\frac{\pi f}{f_s} = 0.02045$: $\left(\frac{0.3214}{0.3272}\right)^3 = 0.948$, that is, $-0.46$ dB. The FIR after it can correct this.`]),
-    part([r`Frekuensi terendah yang terlipat ke 20 kHz setelah CIC dilemahkan berapa dB?`, r`By how many dB does the CIC change the lowest frequency that folds onto 20 kHz?`], 'dB', 60 * log10(Math.abs(sin((16 * PI * 172) / 3072)) / (16 * sin((PI * 172) / 3072))), [r`Laju barunya 192 kHz, jadi yang terlipat $192 - 20 = 172$ kHz: $\left(\frac{0.3215}{2.800}\right)^3 = 0.00151$, yaitu $-56.4$ dB. Nol CIC tepat di kelipatan 192 kHz, jadi yang terlipat ke dekat DC jauh lebih teredam.`, r`The new rate is 192 kHz, so what folds is $192 - 20 = 172$ kHz: $\left(\frac{0.3215}{2.800}\right)^3 = 0.00151$, that is, $-56.4$ dB. The CIC's zeros sit exactly at multiples of 192 kHz, so what folds near DC is suppressed far more.`]),
-    part([r`Penjumlahan per detik di CIC?`, r`Additions per second in the CIC?`], '', 3 * 3072000 + 3 * 192000, [r`3 akumulator di 3.072 MHz dan 3 pengurang di 192 kHz: 9.79 juta. Nggak ada satu pun perkalian.`, r`3 accumulators at 3.072 MHz and 3 differences at 192 kHz: 9.79 million. Not a single multiplication.`]),
-    part([r`Perkalian per detik di FIR polyphase-nya?`, r`Multiplications per second in the polyphase FIR?`], '', 240 * 48000, [r`240 per keluaran di 48 kHz: 11.5 juta. Tanpa polyphase, empat kalinya. Tanpa CIC, filter dengan transisi yang sama di 3.072 MHz butuh 16 kali lebih panjang.`, r`240 per output at 48 kHz: 11.5 million. Without polyphase, four times that. Without the CIC, a filter with the same transition at 3.072 MHz would be 16 times longer.`])),
+    [r`ADC jenis sigma-delta menyampel suara jauh lebih cepat dari yang perlu, tetapi hanya dengan beberapa bit. Di soal ini ia mengeluarkan bilangan 2 bit sebanyak 3.072 juta kali per detik. Lajunya harus diturunkan 64 kali menjadi 48 kHz, dan derau di frekuensi tinggi harus dibuang.
+
+Itu dikerjakan dalam dua tahap. Tahap pertama adalah filter **CIC** dengan $K=3$ tingkat dan penurunan laju $M = 16$. Filter ini terdiri dari $K$ akumulator di laju yang tinggi, dan $K$ pengurang di laju yang rendah, tanpa perkalian. Responsnya, dibuat bernilai 1 di frekuensi nol, adalah
+
+$$\left|\frac{\sin(M\pi f/f_s)}{M\sin(\pi f/f_s)}\right|^K,\qquad f_s=3.072\text{ MHz}$$
+
+Supaya tidak meluap, akumulatornya membutuhkan $K\log_2M$ bit lebih banyak daripada masukannya.
+
+Tahap kedua adalah filter FIR dengan 240 koefisien, yang menurunkan laju 4 kali lagi, dari 192 kHz ke 48 kHz. Dalam bentuk **polyphase** hanya keluaran yang disimpan yang dihitung.`, r`An ADC of the sigma-delta kind samples sound much faster than needed, but with only a few bits. In this problem it puts out 2-bit numbers 3.072 million times per second. The rate must be lowered 64 times to 48 kHz, and the noise at high frequencies must be removed.
+
+This is done in two stages. The first stage is a **CIC** filter with $K=3$ sections and a rate reduction of $M = 16$. It consists of $K$ accumulators at the high rate, and $K$ differences at the low rate, without any multiplications. Its response, scaled to 1 at frequency zero, is
+
+$$\left|\frac{\sin(M\pi f/f_s)}{M\sin(\pi f/f_s)}\right|^K,\qquad f_s=3.072\text{ MHz}$$
+
+To avoid overflow, its accumulators need $K\log_2M$ more bits than the input.
+
+The second stage is an FIR filter of 240 coefficients, which lowers the rate 4 times more, from 192 kHz to 48 kHz. In **polyphase** form only the outputs that are kept are computed.`], {},
+    [r`Sesudah CIC lajunya 192 kHz, jadi frekuensi $f$ dan $192\text{ kHz}-f$ menjadi satu.`, r`After the CIC the rate is 192 kHz, so the frequencies $f$ and $192\text{ kHz}-f$ become one.`],
+    part([r`Berapa bit lebar akumulator CIC-nya?`, r`How many bits wide are the accumulators of the CIC?`], '', 14, [r`$2 + K\log_2M = 2+3\log_216 = 14$ bit.`, r`$2 + K\log_2M = 2+3\log_216 = 14$ bits.`], 0),
+    part([r`Berapa dB penguatan CIC di 20 kHz, batas atas pendengaran?`, r`What is the gain of the CIC in dB at 20 kHz, the upper limit of hearing?`], 'dB', 60 * log10(sin((16 * PI * 20) / 3072) / (16 * sin((PI * 20) / 3072))), [r`$\frac{\pi f}{f_s} = 0.02045$, jadi responsnya $\left(\frac{\sin0.3272}{16\sin0.02045}\right)^3 = \left(\frac{0.3214}{0.3272}\right)^3 = 0.948$, yaitu $-0.46$ dB. Filter FIR sesudahnya bisa membetulkan penurunan kecil ini.`, r`$\frac{\pi f}{f_s} = 0.02045$, so the response is $\left(\frac{\sin0.3272}{16\sin0.02045}\right)^3 = \left(\frac{0.3214}{0.3272}\right)^3 = 0.948$, which is $-0.46$ dB. The FIR filter that follows can correct this small loss.`]),
+    part([r`Setelah CIC, derau di suatu frekuensi terlipat ke 20 kHz. Cari frekuensi terendah yang terlipat ke sana. Berapa dB penguatan CIC di frekuensi itu?`, r`After the CIC, noise at some frequency folds onto 20 kHz. Find the lowest frequency that folds there. What is the gain of the CIC at that frequency, in dB?`], 'dB', 60 * log10(Math.abs(sin((16 * PI * 172) / 3072)) / (16 * sin((PI * 172) / 3072))), [r`Laju barunya 192 kHz, jadi frekuensinya $192 - 20 = 172$ kHz. Responsnya $\left(\frac{0.3215}{2.800}\right)^3 = 0.00151$, yaitu $-56.4$ dB.
+
+Nol-nol CIC terletak tepat di kelipatan 192 kHz. Derau yang terlipat ke frekuensi yang lebih rendah karena itu jauh lebih teredam.`, r`The new rate is 192 kHz, so the frequency is $192 - 20 = 172$ kHz. The response is $\left(\frac{0.3215}{2.800}\right)^3 = 0.00151$, which is $-56.4$ dB.
+
+The zeros of the CIC lie exactly at multiples of 192 kHz. Noise that folds onto lower frequencies is therefore suppressed far more.`]),
+    part([r`Berapa penjumlahan (dan pengurangan) per detik yang dikerjakan CIC?`, r`How many additions (and subtractions) per second does the CIC perform?`], '', 3 * 3072000 + 3 * 192000, [r`Tiga akumulator bekerja di 3.072 MHz, dan tiga pengurang di 192 kHz: $3\cdot3.072+3\cdot0.192 = 9.79$ juta per detik. Tidak ada satu pun perkalian.`, r`Three accumulators run at 3.072 MHz, and three differences at 192 kHz: $3\cdot3.072+3\cdot0.192 = 9.79$ million per second. There is not a single multiplication.`]),
+    part([r`Berapa perkalian per detik di filter FIR polyphase-nya?`, r`How many multiplications per second are done in the polyphase FIR filter?`], '', 240 * 48000, [r`Setiap keluaran membutuhkan 240 perkalian, dan ada 48 000 keluaran per detik: 11.5 juta.
+
+Tanpa bentuk polyphase jumlahnya empat kali lipat. Tanpa CIC, filter dengan pita transisi yang sama di 3.072 MHz harus 16 kali lebih panjang.`, r`Every output needs 240 multiplications, and there are 48,000 outputs per second: 11.5 million.
+
+Without the polyphase form the number would be four times as large. Without the CIC, a filter with the same transition band at 3.072 MHz would have to be 16 times as long.`])),
 ];
