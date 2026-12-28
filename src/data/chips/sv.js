@@ -2,36 +2,55 @@
 import { lesson } from '../notation.js';
 
 export const SV = [
-lesson('sv-desain', 'sv', 'SystemVerilog untuk desain ¦ SystemVerilog for design', 'Tipe, enum, struct, package, dan interface: Verilog yang bisa dibaca. ¦ Types, enums, structs, packages and interfaces: Verilog you can read.', String.raw`
-. SystemVerilog adalah Verilog ditambah dua hal: bahasa desain yang lebih rapi, dan bahasa verifikasi berorientasi objek. Materi ini bagian pertama. Isinya kebanyakan soal **menyatakan niat**, supaya alat bisa memprotes saat kode dan niatmu berbeda. ¦ SystemVerilog is Verilog plus two things: a cleaner design language, and an object-oriented verification language. This lesson covers the first. Most of it is about **stating intent**, so tools can object when code and intent differ.
-# logic, bit, dan int ¦ logic, bit and int
-| Tipe ¦ Type | Nilai ¦ Values | Pakai untuk ¦ Use for
-| ‹logic› | 0, 1, x, z | Semua sinyal RTL. Menggantikan ‹reg› dan ‹wire› selama penggeraknya satu ¦ All RTL signals. Replaces ‹reg› and ‹wire› as long as there is one driver
-| ‹bit› | 0, 1 | Data di testbench ¦ Testbench data
-| ‹int› | 32 bit signed, 0/1 | Penghitung di testbench ¦ Counters in testbenches
-| ‹byte› | 8 bit **signed** | Hati-hati: ‹8'hFF› jadi −1 ¦ Careful: ‹8'hFF› becomes −1
-! Menyalin ‹logic› ke ‹bit› mengubah ‹x› jadi 0 tanpa suara. Kalau scoreboard-mu bertipe ‹bit›, keluaran yang ‹x› akan terlihat seperti 0 yang sah. ¦ Copying ‹logic› to ‹bit› silently turns ‹x› into 0. If your scoreboard uses ‹bit›, an ‹x› on the output looks like a valid 0.
-# Tiga macam always ¦ Three kinds of always
-| Blok ¦ Block | Niatnya ¦ Intent | Diprotes kalau ¦ Objected to when
-| ‹always_ff› | Register ¦ Registers | Ada yang menulis sinyal itu dari blok lain ¦ Another block writes the same signal
-| ‹always_comb› | Kombinasional ¦ Combinational | Jadi latch. Juga jalan sekali di waktu 0 ¦ It becomes a latch. Also runs once at time 0
-| ‹always_latch› | Memang mau latch ¦ A latch on purpose | Bukan latch ¦ It is not a latch
-# Contoh lengkap ¦ A full example
+lesson('sv-desain', 'sv', 'SystemVerilog untuk desain ¦ SystemVerilog for design', 'Bab ini menjelaskan tambahan SystemVerilog untuk para perancang: tipe, enum, struct, package, dan interface. ¦ This chapter explains what SystemVerilog adds for designers: types, enums, structs, packages and interfaces.', String.raw`
+. Verilog dibuat pada tahun 1980-an. Chip sesudah itu tumbuh ribuan kali lebih besar, dan dua kekurangan bahasa ini menjadi terasa. Maksud perancangnya sulit dibaca dari kodenya, dan untuk menulis testbench yang besar hampir tidak ada alat. ¦ Verilog was made in the 1980s. Since then chips have grown thousands of times larger, and two weaknesses of the language began to hurt. A designer's intent is hard to read from the code, and there is almost nothing to help with writing a large testbench.
+: SystemVerilog ¦ SystemVerilog :: Perluasan dari Verilog. Semua kode Verilog tetap berlaku di dalamnya. Ia menambahkan cara menulis rancangan yang lebih jelas, dan sebuah bahasa berorientasi objek untuk testbench. ¦ An extension of Verilog. All Verilog code remains valid in it. It adds a clearer way of writing designs, and an object-oriented language for testbenches.
+. Bab ini membahas bagian yang pertama. Benang merahnya adalah **menyatakan maksud**. Kalau maksudmu tertulis di dalam kode, alatnya bisa memprotes begitu kode dan maksud itu berbeda. ¦ This chapter is about the first part. Its thread is **stating intent**. If your intent is written in the code, the tools can object as soon as the code and the intent differ.
+# Tipe: logic, bit, dan int ¦ Types: logic, bit and int
+. Di Verilog kamu harus memilih di antara ‹wire› dan ‹reg›, dan nama ‹reg› itu menyesatkan. SystemVerilog punya satu tipe untuk keduanya, yaitu ‹logic›. Di samping itu ada tipe-tipe yang hanya mengenal 0 dan 1. ¦ In Verilog you had to choose between ‹wire› and ‹reg›, and the name ‹reg› is misleading. SystemVerilog has one type for both, called ‹logic›. Besides that there are types that know only 0 and 1.
+| Tipe ¦ Type | Nilai setiap bit ¦ Values of each bit | Dipakai untuk ¦ Used for |
+| ‹logic› | 0, 1, x, z | Semua sinyal RTL, selama hanya satu tempat yang menggerakkannya ¦ All RTL signals, as long as only one place drives them |
+| ‹bit› | 0, 1 | Data di testbench ¦ Data in a testbench |
+| ‹int› | 0, 1 | Penghitung di testbench, 32 bit dan signed ¦ Counters in a testbench, 32 bits and signed |
+| ‹byte› | 0, 1 | 8 bit dan **signed**, jadi ‹8'hFF› berarti $-1$ ¦ 8 bits and **signed**, so ‹8'hFF› means $-1$ |
+! Menyalin sebuah nilai dari ‹logic› ke ‹bit› mengubah ‹x› menjadi 0 tanpa peringatan. Kalau testbench-mu menyimpan keluaran DUT di sebuah ‹bit›, keluaran yang tidak diketahui kelihatan seperti 0 yang sah. ¦ Copying a value from ‹logic› to ‹bit› turns ‹x› into 0 without a warning. If your testbench stores the DUT's output in a ‹bit›, an unknown output looks like a valid 0.
+# Tiga macam blok always ¦ Three kinds of always block
+. Di [bab tentang sintesis](#/chips/lessons/sintesis) sebuah latch muncul karena alatnya tidak tahu apa yang kamu maksud. SystemVerilog mengganti ‹always› dengan tiga kata, dan masing-masing menyatakan satu maksud. ¦ In the [chapter on synthesis](#/chips/lessons/sintesis) a latch appeared because the tool did not know what you meant. SystemVerilog replaces ‹always› by three words, and each states one intent.
+| Blok ¦ Block | Maksudnya ¦ Intent | Alatnya memprotes kalau ¦ The tool objects if |
+| ‹always_ff› | Register ¦ Registers | Sinyal yang sama ditulis juga dari blok lain ¦ The same signal is also written from another block |
+| ‹always_comb› | Logika kombinasional ¦ Combinational logic | Hasilnya sebuah latch ¦ The result is a latch |
+| ‹always_latch› | Memang sebuah latch ¦ A latch on purpose | Hasilnya bukan latch ¦ The result is not a latch |
+. ‹always_comb› juga dijalankan satu kali di waktu 0, walaupun belum ada masukan yang berubah. Dengan begitu keluarannya sudah benar sejak awal. ¦ ‹always_comb› is also run once at time 0, even if no input has changed yet. That way its outputs are right from the start.
+# Memberi nama kepada bit ¦ Giving names to bits
+. Bayangkan sebuah permintaan ke memori sebagai vektor 16 bit. Bit 15 dan 14 adalah perintahnya, bit 13 sampai 8 alamatnya, dan bit 7 sampai 0 datanya. Kode yang penuh dengan ‹req[13:8]› sulit dibaca dan mudah salah. SystemVerilog punya empat alat untuk ini. ¦ Imagine a request to a memory as a 16-bit vector. Bits 15 and 14 are the command, bits 13 to 8 the address, and bits 7 to 0 the data. Code full of ‹req[13:8]› is hard to read and easy to get wrong. SystemVerilog has four tools for this.
+: enum ¦ enum :: Tipe yang nilainya hanya boleh salah satu dari beberapa nama, misalnya ‹IDLE›, ‹READ›, dan ‹WRITE›. ¦ A type whose value may only be one of a few names, such as ‹IDLE›, ‹READ› and ‹WRITE›.
+: struct packed ¦ struct packed :: Sebuah vektor bit yang bagian-bagiannya punya nama. Bagian yang ditulis pertama ada di bit teratas. ¦ A bit vector whose parts have names. The part that is written first sits in the top bits.
+: package ¦ package :: Tempat menyimpan definisi yang dipakai bersama oleh rancangan dan testbench. ¦ A place for definitions that the design and the testbench share.
+: interface ¦ interface :: Sekumpulan kabel yang selalu dipakai bersama, dengan satu nama. Sebuah **modport** di dalamnya mengatakan, dari sudut pandang satu sisi, kabel mana yang masukan dan mana yang keluaran. ¦ A bundle of wires that are always used together, under one name. A **modport** inside it says, from the point of view of one side, which wires are inputs and which are outputs.
+. Contoh berikut memakai keempatnya. Sebuah blok dengan 64 register menerima permintaan lewat antarmuka [valid/ready](#/chips/lessons/fifo-pipeline). ¦ The next example uses all four. A block with 64 registers accepts requests through a [valid/ready](#/chips/lessons/fifo-pipeline) interface.
 $ sv/types.sv
 > types
-. **enum** memberi nama pada state, dan waveform ikut menampilkan namanya. ‹cmd.name()› mengubahnya jadi teks. ¦ An **enum** names states, and waveforms show the names. ‹cmd.name()› turns one into text.
-. **struct packed** adalah vektor bit dengan nama untuk tiap potongannya. Lihat keluarannya: ‹10 000101 10100111›, yaitu WRITE (2), alamat 5, data A7. Field pertama ada di bit teratas. Format paket dan register di chip nyata ditulis persis begini. ¦ A **packed struct** is a bit vector with named slices. Look at the output: ‹10 000101 10100111›, that is WRITE (2), address 5, data A7. The first field sits in the top bits. Packet and register formats in real chips are written just like this.
-. **package** adalah tempat berbagi tipe antara desain dan testbench. Sekali definisi, dua-duanya pasti sepakat. ¦ A **package** shares types between design and testbench. Defined once, both sides must agree.
-. **interface** membundel kabel yang selalu berpasangan. ‹modport› menentukan arahnya dari sudut pandang tiap sisi. Menambah satu sinyal ke protokol cukup di satu tempat, bukan di sepuluh daftar port. ¦ An **interface** bundles wires that belong together. A ‹modport› sets directions as seen from each side. Adding a signal to the protocol happens in one place instead of ten port lists.
-# unique dan priority ¦ unique and priority
-. ‹unique case› adalah janji: tepat satu cabang cocok. Simulator memperingatkan kalau janji itu dilanggar, dan sintesis memakainya untuk membuang logika prioritas. Janji yang salah berarti simulasi dan silikon berbeda, jadi perlakukan peringatannya sebagai bug. ¦ ‹unique case› is a promise: exactly one branch matches. Simulators warn when it is broken, and synthesis uses it to drop priority logic. A false promise means simulation and silicon differ, so treat the warning as a bug.
-# Array yang bukan rangkaian ¦ Arrays that are not circuits
-| Jenis ¦ Kind | Tulisannya ¦ Notation | Padanannya ¦ Counterpart
-| Queue | ‹int q[$];› ‹push_back›, ‹pop_front› | deque
-| Dynamic array | ‹int d[]; d = new[n];› | Array di heap ¦ Heap array
-| Associative | ‹int m[string];› ‹exists›, ‹foreach› | Hash map
-. Ini untuk testbench. Model memori 4 GB cukup ‹bit [7:0] mem [bit [31:0]]›: hanya alamat yang pernah disentuh yang makan tempat. ¦ These are for testbenches. A 4 GB memory model is just ‹bit [7:0] mem [bit [31:0]]›: only addresses ever touched take space.
-{ Rancang ‹struct packed› untuk instruksi R-type RISC-V (funct7, rs2, rs1, funct3, rd, opcode), lalu jelaskan cara membaca kata 32 bit yang sama sebagai I-type tanpa logika tambahan. ¦ Design a ‹struct packed› for RISC-V R-type instructions (funct7, rs2, rs1, funct3, rd, opcode), then explain how to read the same 32-bit word as I-type with no extra logic.
+. Lihat vektor yang tercetak. Kalau dibagi menurut struct-nya, ia terbaca ‹10 000101 10100111›. Jadi perintahnya 2, yaitu ‹WRITE›, alamatnya 5, dan datanya A7. ‹cmd.name()› mengubah nilai enum menjadi namanya, dan program waveform juga menampilkan nama itu. ¦ Look at the vector that is printed. Divided according to the struct, it reads ‹10 000101 10100111›. So the command is 2, which is ‹WRITE›, the address is 5, and the data are A7. ‹cmd.name()› turns an enum value into its name, and waveform programs show that name too.
+. **Kenapa interface menolong.** Misalkan protokolnya mendapat satu sinyal baru. Tanpa interface kamu harus mengubah daftar kaki dari setiap modul yang dilewatinya. Dengan interface cukup di satu tempat. ¦ **Why an interface helps.** Suppose the protocol gets one new signal. Without an interface you must change the pin list of every module it passes through. With an interface one place is enough.
+# Janji: unique dan priority ¦ Promises: unique and priority
+. Di contoh tadi tertulis ‹unique case›. Kata ‹unique› adalah sebuah janji: **tepat satu** cabang akan cocok. Dengan janji itu alat sintesis boleh memeriksa semua cabang bersamaan, dan tidak perlu memasang logika untuk urutannya. ‹priority› adalah janji yang lebih lemah: setidaknya satu cabang cocok, dan yang pertama menang. ¦ The example above says ‹unique case›. The word ‹unique› is a promise: **exactly one** branch will match. With that promise the synthesis tool may test all branches at once, and need not build logic for their order. ‹priority› is a weaker promise: at least one branch matches, and the first wins.
+. Simulator memberi peringatan kalau janjinya dilanggar. Anggaplah peringatan itu sebagai sebuah kesalahan. Kalau janjinya salah, chipnya akan berbeda dari simulasinya. ¦ The simulator gives a warning when the promise is broken. Treat that warning as a mistake. If the promise is false, the chip will differ from the simulation.
+# Kumpulan data untuk testbench ¦ Collections for a testbench
+. Tiga jenis array berikut tidak bisa menjadi rangkaian, karena ukurannya berubah selama program berjalan. Mereka ada untuk testbench. ¦ The following three kinds of array cannot become a circuit, because their size changes while the program runs. They exist for testbenches.
+| Jenis ¦ Kind | Tulisannya ¦ Notation | Padanannya di bahasa lain ¦ Counterpart in other languages |
+| Queue | ‹int q[$];› dengan ‹push_back› dan ‹pop_front› ¦ ‹int q[$];› with ‹push_back› and ‹pop_front› | deque |
+| Dynamic array | ‹int d[]; d = new[n];› | Array di heap ¦ An array on the heap |
+| Associative array | ‹int m[string];› dengan ‹exists› dan ‹foreach› ¦ ‹int m[string];› with ‹exists› and ‹foreach› | Hash map |
+. Sebuah model dari memori 4 GB misalnya cukup ditulis sebagai ‹bit [7:0] mem [bit [31:0]]›. Hanya alamat yang pernah ditulis yang memakan tempat. ¦ A model of a 4 GB memory, for example, can simply be written as ‹bit [7:0] mem [bit [31:0]]›. Only addresses that were ever written take up space.
+# Ringkasan ¦ Summary
+| Tulisan ¦ Notation | Gunanya ¦ What it is for |
+| ‹logic› | Satu tipe untuk semua sinyal rancangan ¦ One type for all signals of a design |
+| ‹always_ff›, ‹always_comb› | Menyatakan register atau logika kombinasional ¦ State registers or combinational logic |
+| ‹enum›, ‹struct packed› | Memberi nama kepada nilai dan kepada bagian vektor ¦ Give names to values and to parts of a vector |
+| ‹package›, ‹interface› | Berbagi definisi, dan membundel kabel ¦ Share definitions, and bundle wires |
+| ‹unique›, ‹priority› | Janji tentang cabang-cabang sebuah ‹case› ¦ Promises about the branches of a ‹case› |
+# Tantangan ¦ Challenges
+{ **Satu kata, dua cara membaca.** Instruksi dari prosesor RISC-V panjangnya 32 bit. Jenis yang bernama R-type terdiri dari, mulai dari bit teratas: ‹funct7› (7 bit), ‹rs2› (5), ‹rs1› (5), ‹funct3› (3), ‹rd› (5), dan ‹opcode› (7). I-type punya ‹imm› (12 bit) di tempat ‹funct7› dan ‹rs2›. Tulis keduanya sebagai ‹struct packed›. Bagaimana membaca kata yang sama dengan kedua cara, tanpa logika tambahan? ¦ **One word, two ways to read it.** Instructions of a RISC-V processor are 32 bits long. The kind called R-type consists of, starting at the top bit: ‹funct7› (7 bits), ‹rs2› (5), ‹rs1› (5), ‹funct3› (3), ‹rd› (5) and ‹opcode› (7). I-type has ‹imm› (12 bits) in the place of ‹funct7› and ‹rs2›. Write both as a ‹struct packed›. How can the same word be read in both ways, without extra logic?
 _ typedef struct packed {
 _   logic [6:0] funct7;  logic [4:0] rs2, rs1;
 _   logic [2:0] funct3;  logic [4:0] rd;  logic [6:0] opcode;
@@ -41,83 +60,97 @@ _   logic [11:0] imm;    logic [4:0] rs1;
 _   logic [2:0] funct3;  logic [4:0] rd;  logic [6:0] opcode;
 _ } i_t;
 _ typedef union packed { logic [31:0] raw; r_t r; i_t i; } instr_t;
-. Lebarnya $7+5+5+3+5+7=32$ dan $12+5+3+5+7=32$. ‹union packed› cuma memberi beberapa nama untuk kawat yang sama, jadi biayanya nol gerbang. Perhatikan juga desain ISA-nya: ‹rs1›, ‹rd›, ‹funct3›, dan ‹opcode› ada di tempat yang sama di kedua format, sehingga register bisa dibaca sebelum jenis instruksinya diketahui. ¦ The widths are $7+5+5+3+5+7=32$ and $12+5+3+5+7=32$. A ‹union packed› only gives several names to the same wires, so it costs no gates. Notice the ISA design too: ‹rs1›, ‹rd›, ‹funct3› and ‹opcode› sit in the same place in both formats, so registers can be read before the instruction type is known.
+. **Langkah 1: periksa lebarnya.** $7+5+5+3+5+7=32$ dan $12+5+3+5+7=32$. ¦ **Step 1: check the widths.** $7+5+5+3+5+7=32$ and $12+5+3+5+7=32$.
+. **Langkah 2: gabungkan.** Sebuah ‹union packed› memberi beberapa nama kepada kabel yang **sama**. Karena itu ia tidak memerlukan satu gerbang pun. ‹instr.r.rs2› dan ‹instr.i.imm› membaca bit yang sama dengan arti yang berbeda. ¦ **Step 2: combine them.** A ‹union packed› gives several names to the **same** wires. So it does not take a single gate. ‹instr.r.rs2› and ‹instr.i.imm› read the same bits with different meanings.
+. **Artinya.** Lihat juga bagaimana instruksinya dirancang. ‹rs1›, ‹rd›, ‹funct3›, dan ‹opcode› ada di tempat yang sama di kedua jenis. Prosesor karena itu bisa mulai membaca registernya sebelum ia tahu jenis instruksinya. ¦ **What it means.** Notice also how the instructions are designed. ‹rs1›, ‹rd›, ‹funct3› and ‹opcode› are in the same place in both kinds. A processor can therefore start reading its registers before it knows the kind of instruction.
 }
-{ Kamu mau meregister ‹ready› di antarmuka valid/ready supaya jalur panjangnya terputus. Buktikan satu register data nggak cukup untuk throughput penuh, dan dua cukup. ¦ You want to register ‹ready› in a valid/ready interface to cut its long path. Prove that one data register is not enough for full throughput, and that two are.
-. **Satu nggak cukup.** ‹ready› yang teregister diputuskan satu siklus **sebelumnya**, tanpa tahu apakah hilir akan mengambil kata sekarang. Supaya throughput-nya penuh, ‹ready› harus 1 walau satu-satunya register terisi. Kalau tepat saat itu hilir berhenti, kata baru datang dan nggak punya tempat: hilang. Kalau ‹ready› dibuat 0 setiap kali terisi, throughput-nya turun jadi separuh. ¦ **One is not enough.** A registered ‹ready› is decided one cycle **earlier**, without knowing whether downstream will take the current word. For full throughput ‹ready› must be 1 even while the only register is full. If downstream stops at just that moment, a new word arrives with nowhere to go: lost. If ‹ready› is made 0 whenever it is full, throughput drops to half.
-. **Dua cukup.** Aturannya: ‹ready› siklus berikutnya = 1 kalau isi sesudah siklus ini paling banyak 1. Invarian: kalau ‹ready› = 1, isinya $\le1$. Paling banyak satu kata masuk per siklus, jadi isinya $\le2$ dan nggak ada yang hilang. Selama hilir terus mengambil, isinya tetap 1 dan ‹ready› tetap 1: satu kata per siklus. $\blacksquare$ ¦ **Two are.** The rule: next cycle's ‹ready› is 1 if the contents after this cycle are at most 1. Invariant: when ‹ready› = 1, the contents are $\le1$. At most one word enters per cycle, so the contents are $\le2$ and nothing is lost. While downstream keeps taking, the contents stay at 1 and ‹ready› stays 1: one word per cycle. $\blacksquare$
-. Dalam SystemVerilog, letakkan ini sebagai modul dengan dua ‹modport›, bukan disalin ke tiap blok. Invariannya langsung jadi assertion: ‹assert property (@(posedge clk) ready |-> count <= 1);› ¦ In SystemVerilog, make this a module with two ‹modport›s rather than copying it into every block. The invariant turns straight into an assertion: ‹assert property (@(posedge clk) ready |-> count <= 1);›
+{ **Meregister ready.** Di sebuah antarmuka valid/ready sinyal ‹ready› sering berjalan mundur melewati banyak blok, dan jalur itu menjadi terlalu panjang. Obatnya adalah menaruh ‹ready› di sebuah register. Buktikan bahwa blok itu lalu tidak bisa mencapai kecepatan penuh dengan satu register data, dan bisa dengan dua. Kecepatan penuh berarti satu kata per periode. ¦ **Registering ready.** In a valid/ready interface the signal ‹ready› often runs backwards through many blocks, and that path becomes too long. The cure is to put ‹ready› in a register. Prove that the block then cannot reach full speed with one data register, and can with two. Full speed means one word per period.
+. **Langkah 1: satu tidak cukup.** ‹ready› yang teregister sudah ditentukan satu periode **sebelumnya**. Pada saat itu belum diketahui apakah penerima akan mengambil kata yang sekarang. Untuk kecepatan penuh ‹ready› harus 1 juga saat satu-satunya register sedang terisi. ¦ **Step 1: one is not enough.** A registered ‹ready› was decided one period **earlier**. At that moment it was not yet known whether the receiver would take the present word. For full speed ‹ready› must be 1 even while the only register is full.
+. Kalau penerimanya berhenti tepat pada saat itu, sebuah kata baru datang dan tidak punya tempat, jadi ia hilang. Kalau ‹ready› dibuat 0 setiap kali registernya terisi, tidak ada yang hilang, tetapi kecepatannya tinggal setengah. ¦ If the receiver stops at just that moment, a new word arrives and has no place, so it is lost. If ‹ready› is made 0 whenever the register is full, nothing is lost, but only half the speed remains.
+. **Langkah 2: dua sudah cukup.** Pakai aturan ini: ‹ready› untuk periode berikutnya adalah 1 kalau setelah periode ini isinya paling banyak 1 kata. Jadi setiap kali ‹ready› bernilai 1, isinya paling banyak 1. Dalam satu periode paling banyak satu kata masuk, sehingga isinya tidak pernah lebih dari 2, dan tidak ada yang hilang. ¦ **Step 2: two are enough.** Use this rule: ‹ready› for the next period is 1 if after this period the block holds at most 1 word. So whenever ‹ready› is 1, it holds at most 1 word. In one period at most one word enters, so it never holds more than 2, and nothing is lost.
+. Selama penerima terus mengambil, isinya tetap 1 dan ‹ready› tetap 1. Itu satu kata per periode. $\blacksquare$ ¦ As long as the receiver keeps taking, the contents stay at 1 word and ‹ready› stays 1. That is one word per period. $\blacksquare$
+. **Artinya.** Blok ini bernama **skid buffer**. Kalimat “kalau ‹ready› bernilai 1, isinya paling banyak 1” bisa langsung dijadikan pemeriksaan: ‹assert property (@(posedge clk) ready |-> count <= 1);›. Arti dari tulisan itu ada di [bab tentang assertion](#/chips/lessons/assertion). ¦ **What it means.** This block is called a **skid buffer**. The sentence “if ‹ready› is 1, it holds at most 1” can be turned into a check at once: ‹assert property (@(posedge clk) ready |-> count <= 1);›. The meaning of that notation is in the [chapter on assertions](#/chips/lessons/assertion).
 }
-? Kenapa ‹always_comb› lebih baik dari ‹always @*›? ¦ Why is ‹always_comb› better than ‹always @*›?
-+ Alat tahu kamu nggak mau latch, jadi bisa memprotes ¦ Tools know you do not want a latch and can object
-- Rangkaiannya lebih cepat ¦ The circuit is faster
-- Bisa memakai clock ¦ It can use a clock
-- Nggak perlu ‹default› lagi ¦ You no longer need ‹default›
-^ Rangkaiannya sama, yang bertambah adalah niat yang tertulis. Lupa ‹default› tetap menghasilkan latch, cuma sekarang ketahuan. ¦ Same circuit, plus written intent. A missing ‹default› still makes a latch, but now it is noticed.
-? ‹typedef struct packed {logic [3:0] a; logic [3:0] b;} s_t;› dan ‹s_t s = 8'h3C›. Nilai ‹s.b›? ¦ ‹typedef struct packed {logic [3:0] a; logic [3:0] b;} s_t;› and ‹s_t s = 8'h3C›. What is ‹s.b›?
+? Kenapa ‹always_comb› lebih baik daripada ‹always @*›? ¦ Why is ‹always_comb› better than ‹always @*›?
++ Alatnya tahu bahwa kamu tidak mau sebuah latch, jadi ia bisa memprotes ¦ The tool knows that you do not want a latch, so it can object
+- Rangkaian yang dihasilkan lebih cepat ¦ The resulting circuit is faster
+- Di dalamnya boleh dipakai sebuah clock ¦ A clock may be used inside it
+- ‹default› tidak diperlukan lagi ¦ ‹default› is no longer needed
+^ Rangkaiannya sama. Yang bertambah adalah maksud yang tertulis. Tanpa ‹default› tetap muncul sebuah latch, tetapi sekarang itu ketahuan. ¦ The circuit is the same. What is added is a written intent. Without ‹default› a latch still appears, but now it is noticed.
+? Diketahui ‹typedef struct packed {logic [3:0] a; logic [3:0] b;} s_t;› dan ‹s_t s = 8'h3C›. Berapa nilai ‹s.b›? ¦ Given are ‹typedef struct packed {logic [3:0] a; logic [3:0] b;} s_t;› and ‹s_t s = 8'h3C›. What is the value of ‹s.b›?
 + ‹C›
 - ‹3›
 - ‹3C›
 - ‹0›
-^ Field pertama ada di atas, jadi a = 3 dan b = C. ¦ The first field is on top, so a = 3 and b = C.
-? ‹byte b = 8'hF0; int i = b;› Nilai ‹i›? ¦ ‹byte b = 8'hF0; int i = b;› What is ‹i›?
+^ Bagian yang pertama ada di bit teratas, jadi ‹a› adalah 3 dan ‹b› adalah C. ¦ The first part is in the top bits, so ‹a› is 3 and ‹b› is C.
+? Diketahui ‹byte b = 8'hF0; int i = b;›. Berapa nilai ‹i›? ¦ Given is ‹byte b = 8'hF0; int i = b;›. What is the value of ‹i›?
 + −16
 - 240
 - 15
 - 0
-^ ‹byte› itu signed, jadi diperluas dengan tanda. Pakai ‹byte unsigned› atau ‹bit [7:0]› untuk data. ¦ ‹byte› is signed, so it is sign-extended. Use ‹byte unsigned› or ‹bit [7:0]› for data.
-? DUT mengeluarkan ‹x›, testbench menyimpannya di variabel ‹bit› sebelum dibandingkan dengan 0. Hasilnya? ¦ The DUT outputs ‹x›, and the testbench stores it in a ‹bit› before comparing with 0. The result?
-+ Lulus, padahal seharusnya gagal ¦ It passes although it should fail
-- Gagal, seperti seharusnya ¦ It fails, as it should
-- Error kompilasi ¦ A compile error
-- Simulasi berhenti ¦ The simulation stops
-^ Konversi ke dua state mengubah ‹x› jadi 0. Bandingkan dalam ‹logic› dengan ‹!==›. ¦ Conversion to two-state turns ‹x› into 0. Compare in ‹logic› with ‹!==›.
-? Protokolmu butuh satu sinyal baru, dan ada 12 module yang memakainya. Fitur mana yang paling menolong? ¦ Your protocol needs one more signal and 12 modules use it. Which feature helps most?
+^ ‹byte› itu signed, jadi bit tandanya disalin saat diperlebar. Untuk data pakailah ‹byte unsigned› atau ‹bit [7:0]›. ¦ ‹byte› is signed, so its sign bit is copied when it is widened. For data use ‹byte unsigned› or ‹bit [7:0]›.
+? DUT mengeluarkan ‹x›. Testbench menyimpannya di sebuah variabel ‹bit›, lalu membandingkannya dengan 0. Apa hasilnya? ¦ The DUT outputs ‹x›. The testbench stores it in a ‹bit› variable, and then compares it with 0. What is the result?
++ Tesnya lulus, padahal seharusnya gagal ¦ The test passes although it should fail
+- Tesnya gagal, seperti seharusnya ¦ The test fails, as it should
+- Kodenya tidak bisa dikompilasi ¦ The code does not compile
+- Simulasinya berhenti ¦ The simulation stops
+^ Perubahan ke tipe dengan dua nilai membuat ‹x› menjadi 0. Bandingkan dalam ‹logic›, dengan ‹!==›. ¦ The change to a two-valued type turns ‹x› into 0. Compare in ‹logic›, with ‹!==›.
+? Protokolmu memerlukan satu sinyal baru, dan ada 12 modul yang memakainya. Alat mana yang paling menolong? ¦ Your protocol needs one new signal, and 12 modules use it. Which tool helps most?
 + ‹interface›
 - ‹enum›
 - ‹unique case›
 - ‹always_ff›
-^ Sinyal ditambah di satu interface, dan daftar port ke-12 module nggak berubah. ¦ Add the signal to one interface, and the 12 port lists stay as they are.
-? Struktur data mana yang pas untuk model memori 4 GB yang jarang tersentuh? ¦ Which data structure suits a sparsely used 4 GB memory model?
+^ Sinyalnya ditambahkan di satu interface, dan daftar kaki dari 12 modul itu tidak berubah. ¦ The signal is added to one interface, and the pin lists of the 12 modules do not change.
+? Struktur data mana yang cocok untuk model memori 4 GB yang hanya sedikit dipakai? ¦ Which data structure suits a model of a 4 GB memory of which only little is used?
 + Associative array
 - Queue
 - ‹logic [7:0] mem [2**32]›
 - ‹struct packed›
-^ Tempat hanya dipakai untuk alamat yang pernah ditulis. ¦ Space is only used for addresses that were written.
+^ Di sebuah associative array hanya alamat yang pernah ditulis yang memakan tempat. ¦ In an associative array only addresses that were written take up space.
 `),
 
-lesson('sv-oop', 'sv', 'OOP di SystemVerilog, untuk orang CS ¦ OOP in SystemVerilog, for CS people', 'Kelas, polimorfisme, fork-join, dan mailbox. Yang beda dari Java dan Python. ¦ Classes, polymorphism, fork-join and mailboxes. What differs from Java and Python.', String.raw`
-. Di sini kamu punya keunggulan: konsepnya sudah kamu kuasai. Yang perlu dipelajari cuma perbedaan kecilnya, dan justru perbedaan kecil itulah yang ditanyakan di wawancara. ¦ This is where you have an advantage: you already own the concepts. What is left is the small differences, and those are precisely what interviews ask about.
-# Module dan kelas ¦ Modules and classes
-| | ‹module› | ‹class›
-| Kapan ada ¦ When it exists | Sejak waktu 0, selamanya ¦ From time 0, forever | Saat ‹new()›, sampai nggak ada handle ¦ From ‹new()› until no handle remains
-| Isinya ¦ Holds | Kabel dan proses ¦ Wires and processes | Data dan metode ¦ Data and methods
-| Dipakai untuk ¦ Used for | DUT | Transaksi dan komponen testbench ¦ Transactions and testbench components
-# Contohnya ¦ The example
+lesson('sv-oop', 'sv', 'OOP di SystemVerilog, untuk orang CS ¦ OOP in SystemVerilog, for CS people', 'Bab ini menjelaskan kelas, proses yang berjalan bersamaan, dan mailbox di SystemVerilog, dan apa bedanya dari Java, C++, dan Python. ¦ This chapter explains classes, processes that run side by side, and mailboxes in SystemVerilog, and how they differ from Java, C++ and Python.', String.raw`
+. Sebuah testbench untuk FIFO muat di satu blok ‹initial›. Testbench untuk sebuah prosesor tidak. Ia adalah program besar dengan banyak bagian, dan ditulis oleh banyak orang. Untuk program seperti itu SystemVerilog meminjam alat yang sudah kamu kenal, yaitu pemrograman berorientasi objek. ¦ A testbench for a FIFO fits in one ‹initial› block. A testbench for a processor does not. It is a large program with many parts, written by many people. For such programs SystemVerilog borrows a tool that you already know, object-oriented programming.
+. Kalau kamu berasal dari ilmu komputer, konsepnya sudah kamu kuasai. Kita ulang istilahnya sebentar, lalu memusatkan perhatian pada perbedaannya. Justru perbedaan itu yang ditanyakan di wawancara. ¦ If you come from computer science, you already own the concepts. We recall the terms briefly, and then concentrate on the differences. It is precisely those differences that interviews ask about.
+: Kelas dan objek ¦ Class and object :: Sebuah kelas adalah cetakan yang menggabungkan data dan metode. Sebuah objek adalah satu benda yang dibuat darinya dengan ‹new()› selama program berjalan. ¦ A class is a template that combines data and methods. An object is one thing made from it with ‹new()› while the program runs.
+: Handle ¦ Handle :: Variabel yang **menunjuk** sebuah objek. Objeknya sendiri ada di tempat lain. Di bahasa lain ini disebut referensi. ¦ A variable that **points at** an object. The object itself is somewhere else. In other languages this is called a reference.
+: Metode virtual ¦ Virtual method :: Metode yang versinya dipilih menurut jenis **objeknya**, dan bukan menurut jenis handle-nya. ¦ A method whose version is chosen by the kind of the **object**, and not by the kind of the handle.
+# Modul dan kelas ¦ Modules and classes
+. Di SystemVerilog ada dua cara untuk membuat sebuah “benda”, dan keduanya sangat berbeda. ¦ In SystemVerilog there are two ways of making a “thing”, and they are very different.
+| | ‹module› | ‹class› |
+| Kapan ada ¦ When it exists | Sejak waktu 0 dan selamanya, seperti sebuah chip ¦ From time 0 and for ever, like a chip | Sejak ‹new()›, sampai tidak ada handle yang menunjuknya ¦ From ‹new()›, until no handle points at it |
+| Isinya ¦ What it holds | Kabel dan proses ¦ Wires and processes | Data dan metode ¦ Data and methods |
+| Dipakai untuk ¦ Used for | DUT | Transaksi dan bagian-bagian testbench ¦ Transactions and the parts of a testbench |
+. Sebuah **transaksi** adalah satu kejadian utuh dalam bentuk data, misalnya “satu paket dengan isi ini”. Testbench berpikir dalam transaksi, dan bukan dalam bit di setiap periode. ¦ A **transaction** is one complete event in the form of data, such as “one packet with these contents”. A testbench thinks in transactions, and not in bits at every period.
+# Contohnya: produser dan konsumen ¦ The example: a producer and a consumer
+. Di contoh berikut dua proses berjalan bersamaan. Yang satu membuat paket, dan yang lain mengambilnya. Di antara keduanya ada sebuah mailbox. ¦ In the next example two processes run side by side. One makes packets, and the other takes them. Between them is a mailbox.
+: Mailbox ¦ Mailbox :: Antrean di antara dua proses. ‹put› menaruh sebuah nilai dan menunggu kalau antreannya penuh. ‹get› mengambil sebuah nilai dan menunggu kalau antreannya kosong. ¦ A queue between two processes. ‹put› stores a value, and waits if the queue is full. ‹get› takes a value, and waits if the queue is empty.
 $ sv/oop.sv
 > oop
-. Beberapa hal yang patut dilihat di keluarannya: ¦ What to see in the output:
-* ‹box› cuma muat 2. Produser mengirim paket 0 dan 1 di t=0, lalu **tertahan** sampai konsumen mengambil satu. Ini back-pressure, gratis. ¦ ‹box› holds only 2. The producer puts packets 0 and 1 at t=0, then **blocks** until the consumer takes one. Back-pressure for free.
-* Paket 2 adalah ‹bad_packet› yang disimpan di handle ‹packet›. Karena ‹checksum› itu ‹virtual›, versi anak yang jalan: ‹10^20^02 = 32›, dibalik jadi ‹cd›. ¦ Packet 2 is a ‹bad_packet› held in a ‹packet› handle. Since ‹checksum› is ‹virtual›, the child's version runs: ‹10^20^02 = 32›, inverted to ‹cd›.
-* Konsumen nggak tahu apa-apa soal ‹bad_packet›. Menyuntikkan error tanpa mengubah kode lain adalah inti dari factory UVM nanti. ¦ The consumer knows nothing about ‹bad_packet›. Injecting errors without touching other code is the heart of the UVM factory later.
-# Yang beda dari bahasa yang kamu kenal ¦ What differs from languages you know
-* **Metode nggak virtual secara default.** Seperti C++, beda dari Java dan Python. Lupa ‹virtual› dan override-mu diam-diam diabaikan saat dipanggil lewat handle induk. ¦ **Methods are not virtual by default.** Like C++, unlike Java and Python. Forget ‹virtual› and your override is silently ignored when called through a parent handle.
-* **Handle adalah referensi.** ‹p2 = p1› menunjuk objek yang sama. ‹p2 = new p1› menyalin **dangkal**: objek di dalamnya tetap dibagi. ¦ **Handles are references.** ‹p2 = p1› points at the same object. ‹p2 = new p1› copies **shallowly**: nested objects stay shared.
-* **Task dan function berbeda.** Task boleh memakan waktu simulasi (‹#›, ‹@›), function nggak boleh. ¦ **Tasks and functions differ.** A task may consume simulation time (‹#›, ‹@›), a function may not.
-* **‹static› dan ‹automatic›.** Di dalam module, variabel di task bersifat ‹static› secara default: dipakai bersama semua pemanggilan! Karena itu contoh di atas menulis ‹task automatic›. Di kelas, default-nya sudah automatic. ¦ **‹static› versus ‹automatic›.** Inside a module, task variables are ‹static› by default: shared by all calls! That is why the example writes ‹task automatic›. In classes the default is automatic.
-# Bug klasik: satu objek untuk semua ¦ The classic bug: one object for all
+. Mari kita baca keluarannya. ¦ Let us read the output.
+. **Produsernya tertahan.** ‹box› hanya muat 2. Paket 0 dan 1 masuk di $t=0$. ‹put› yang ketiga menunggu sampai konsumen mengambil sesuatu, yaitu di $t=10$. Ini tekanan balik yang sama dengan di sebuah FIFO, dan kita tidak perlu menulis apa pun untuk itu. ¦ **The producer is held up.** ‹box› holds only 2. Packets 0 and 1 enter at $t=0$. The third ‹put› waits until the consumer takes something, at $t=10$. This is the same back-pressure as in a FIFO, and we did not have to write anything for it.
+. **Paket 2 berbeda.** Ia adalah sebuah ‹bad_packet› yang ditunjuk oleh handle berjenis ‹packet›. Karena ‹checksum› itu ‹virtual›, versi dari ‹bad_packet› yang dijalankan. XOR dari isinya adalah ‹10 ^ 20 ^ 02 = 32›, dan setelah semua bitnya dibalik menjadi ‹cd›. ¦ **Packet 2 is different.** It is a ‹bad_packet› that is pointed at by a handle of type ‹packet›. Because ‹checksum› is ‹virtual›, the version of ‹bad_packet› is run. The XOR of its contents is ‹10 ^ 20 ^ 02 = 32›, and with all bits inverted that becomes ‹cd›.
+. **Konsumennya tidak tahu apa-apa.** Tidak satu baris pun di konsumen menyebut ‹bad_packet›. Memasukkan kesalahan ke dalam tes tanpa mengubah kode yang lain adalah inti dari factory di UVM, yang kita temui [nanti](#/chips/lessons/uvm-arsitektur). ¦ **The consumer knows nothing.** Not a single line of the consumer mentions ‹bad_packet›. Putting errors into a test without changing the other code is the heart of the factory in UVM, which we meet [later](#/chips/lessons/uvm-arsitektur).
+# Yang berbeda dari bahasa lain ¦ What differs from other languages
+* **Metode tidak virtual dengan sendirinya.** Itu sama dengan C++, dan berbeda dari Java dan Python. Kalau kamu lupa menulis ‹virtual›, versi dari kelas anak diam-diam diabaikan saat dipanggil lewat handle kelas induk. ¦ **Methods are not virtual by themselves.** That is as in C++, and different from Java and Python. If you forget to write ‹virtual›, the child's version is silently ignored when it is called through a parent handle.
+* **Menyalin handle bukan menyalin objek.** Setelah ‹p2 = p1› keduanya menunjuk objek yang sama. ‹p2 = new p1› membuat objek baru, tetapi salinannya **dangkal**: objek lain yang ditunjuk dari dalamnya tetap dipakai bersama. ¦ **Copying a handle is not copying an object.** After ‹p2 = p1› both point at the same object. ‹p2 = new p1› makes a new object, but the copy is **shallow**: other objects that it points at are still shared.
+* **Task dan function tidak sama.** Sebuah **task** boleh memakan waktu simulasi, dengan ‹#› atau ‹@›. Sebuah **function** harus selesai dalam waktu nol. ¦ **Tasks and functions are not the same.** A **task** may take simulation time, with ‹#› or ‹@›. A **function** must finish in zero time.
+* **Variabel bisa dipakai bersama tanpa kamu sadari.** Variabel di dalam sebuah task di sebuah modul bersifat ‹static›: semua pemanggilannya memakai **satu** variabel yang sama. Karena itu contoh di atas menulis ‹task automatic›, yang memberi setiap pemanggilan variabelnya sendiri. Di dalam kelas itu sudah berlaku dengan sendirinya. ¦ **Variables may be shared without your noticing.** Variables inside a task of a module are ‹static›: all its calls use **one** and the same variable. That is why the example above writes ‹task automatic›, which gives every call its own variables. Inside a class that already holds by itself.
+# Kesalahan klasik: satu objek untuk semuanya ¦ The classic mistake: one object for everything
+. Kode berikut ingin mengirim empat paket acak yang berbeda. ¦ The following code is meant to send four different random packets.
 _ packet p = new();
 _ repeat (4) begin
 _   void'(p.randomize());
 _   box.put(p);              // puts the SAME handle four times
 _ end
-. Isi mailbox adalah empat handle ke satu objek, dan semuanya menunjukkan nilai terakhir. Buat objek baru di **dalam** loop. Bug ini bakal kamu temui di monitor UVM buatan orang lain, atau buatanmu sendiri. ¦ The mailbox holds four handles to one object, and all show the last value. Create a new object **inside** the loop. You will meet this bug in someone's UVM monitor, or in your own.
-# Proses: fork dan join ¦ Processes: fork and join
-| Penutup ¦ Ending | Induknya lanjut saat ¦ The parent continues when
-| ‹join› | Semua anak selesai ¦ All children are done
-| ‹join_any› | Satu anak selesai, sisanya **tetap jalan** ¦ One child is done, the rest **keep running**
-| ‹join_none› | Langsung ¦ At once
-. Pola batas waktu memakai ‹join_any› diikuti ‹disable fork›. Bungkus dengan ‹fork begin ... end join› supaya yang dimatikan cuma anak-anak dari pola ini, bukan semua proses milik induknya. ¦ A timeout uses ‹join_any› followed by ‹disable fork›. Wrap it in ‹fork begin ... end join› so it kills only this pattern's children, not everything the parent ever started.
+. Tetapi ‹new()› hanya dipanggil satu kali. Jadi hanya ada satu objek, dan mailbox berisi empat handle yang semuanya menunjuk objek itu. Keempatnya menunjukkan nilai yang **terakhir**. Perbaikannya adalah membuat objek baru di **dalam** putaran. Kesalahan ini sangat sering ditemukan di bagian testbench yang bernama monitor. ¦ But ‹new()› is called only once. So there is only one object, and the mailbox holds four handles that all point at it. All four show the **last** value. The repair is to create a new object **inside** the loop. This mistake is found very often in the part of a testbench called the monitor.
+# Proses yang berjalan bersamaan ¦ Processes that run side by side
+. Kata ‹fork› memulai beberapa proses anak yang berjalan bersamaan. Kata penutupnya menentukan kapan induknya boleh lanjut. ¦ The word ‹fork› starts several child processes that run side by side. The word that closes it decides when the parent may go on.
+| Penutup ¦ Ending | Induknya lanjut ¦ The parent goes on |
+| ‹join› | Setelah semua anak selesai ¦ After all children are done |
+| ‹join_any› | Setelah satu anak selesai. Yang lain **tetap berjalan** ¦ After one child is done. The others **keep running** |
+| ‹join_none› | Seketika ¦ At once |
+. Pemakaian yang paling umum adalah batas waktu: tunggu jawaban, tetapi tidak lebih dari 1000 satuan waktu. ¦ The most common use is a time limit: wait for an answer, but no longer than 1000 units of time.
 _ fork begin
 _   fork
 _     wait_for_response();
@@ -125,137 +158,167 @@ _     begin #1000; $error("timeout"); end
 _   join_any
 _   disable fork;
 _ end join
-{ Apa yang dicetak, dan bagaimana memperbaikinya? ‹for (int i = 0; i < 3; i++) fork $display(i); join_none› ¦ What does it print, and how do you fix it? ‹for (int i = 0; i < 3; i++) fork $display(i); join_none›
-. Mencetak ‹3 3 3›. Proses anak baru mulai saat induknya berhenti menunggu, yaitu setelah loop selesai, dan ketiganya melihat variabel ‹i› yang **sama**. Persis jebakan closure di JavaScript (‹var›) dan Python. ¦ It prints ‹3 3 3›. The children only start when the parent blocks, after the loop is done, and all three see the **same** ‹i›. Exactly the closure trap of JavaScript (‹var›) and Python.
+. Yang selesai pertama mengakhiri ‹join_any›, dan ‹disable fork› menghentikan yang lain. Perintah itu menghentikan **semua** anak dari proses yang memanggilnya. Karena itu semuanya dibungkus dalam satu ‹fork begin ... end join› tambahan, supaya hanya dua anak ini yang ikut terhenti. ¦ Whichever finishes first ends the ‹join_any›, and ‹disable fork› stops the other. That command stops **all** children of the process that calls it. That is why everything is wrapped in one more ‹fork begin ... end join›, so that only these two children are stopped.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Yang perlu diingat ¦ What to remember |
+| Handle | Menunjuk sebuah objek. Menyalinnya tidak menyalin objeknya ¦ Points at an object. Copying it does not copy the object |
+| ‹virtual› | Harus ditulis, supaya versi kelas anak dijalankan ¦ Must be written for the child's version to run |
+| Task, function | Task boleh menunggu, function tidak ¦ A task may wait, a function may not |
+| Mailbox | Antrean yang menunggu dengan sendirinya ¦ A queue that waits by itself |
+| ‹join_any› | Yang lain tetap berjalan, sampai ‹disable fork› ¦ The others keep running, until ‹disable fork› |
+# Tantangan ¦ Challenges
+{ **Tiga proses, satu variabel.** Apa yang dicetak oleh ‹for (int i = 0; i < 3; i++) fork $display(i); join_none›? Bagaimana memperbaikinya supaya mencetak 0, 1, dan 2? ¦ **Three processes, one variable.** What is printed by ‹for (int i = 0; i < 3; i++) fork $display(i); join_none›? How can it be repaired so that it prints 0, 1 and 2?
+. **Langkah 1: kapan anak-anaknya mulai?** Sebuah proses anak baru berjalan saat induknya menunggu atau selesai. Di sini itu terjadi setelah seluruh putarannya selesai, dan saat itu ‹i› bernilai 3. ¦ **Step 1: when do the children start?** A child process runs only when its parent waits or ends. Here that happens after the whole loop is done, and by then ‹i› is 3.
+. **Langkah 2: apa yang mereka lihat?** Ketiganya membaca variabel ‹i› yang **sama**. Jadi tercetak ‹3 3 3›. Ini jebakan yang sama dengan closure di JavaScript (dengan ‹var›) dan di Python. ¦ **Step 2: what do they see?** All three read the **same** variable ‹i›. So it prints ‹3 3 3›. This is the same trap as closures in JavaScript (with ‹var›) and in Python.
+. **Langkah 3: perbaikannya.** Beri setiap anak salinannya sendiri. ¦ **Step 3: the repair.** Give every child its own copy.
 _ for (int i = 0; i < 3; i++)
 _   fork
 _     automatic int k = i;     // copied when the fork is reached
 _     $display(k);
 _   join_none
-. Deklarasi di awal blok ‹fork› dijalankan oleh **induk**, sebelum anaknya mulai, jadi tiap anak punya salinannya sendiri. Keluarannya 0, 1, 2, tapi urutannya nggak dijamin. ¦ Declarations at the start of a ‹fork› are executed by the **parent**, before the children start, so each child has its own copy. It prints 0, 1, 2, in no guaranteed order.
+. Deklarasi di awal sebuah ‹fork› dijalankan oleh **induknya**, sebelum anak-anaknya mulai. Sekarang 0, 1, dan 2 tercetak, tetapi urutannya tidak dijamin. ¦ Declarations at the start of a ‹fork› are carried out by the **parent**, before the children start. Now 0, 1 and 2 are printed, but their order is not guaranteed.
 }
-{ Temukan bug-nya: ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end› Penerima mengambil ketiganya **setelah** loop selesai. Apa yang ia lihat? Kenapa bug ini sering lolos, dan kenapa ‹new tr› belum tentu menyelesaikannya? ¦ Find the bug: ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end› The receiver takes all three **after** the loop. What does it see? Why does this bug often slip through, and why might ‹new tr› not fix it?
-. Mailbox menyimpan **handle**, bukan isi. Hanya ada satu objek, jadi penerima melihat tiga handle ke objek yang sama, berisi hasil ‹randomize› yang terakhir. Dua transaksi pertama hilang tanpa jejak. ¦ A mailbox stores **handles**, not contents. There is only one object, so the receiver sees three handles to the same object, holding the last ‹randomize› result. The first two transactions vanish without a trace.
-. Bug ini lolos kalau penerima kebetulan selesai memakai objeknya sebelum ‹randomize› berikutnya, misalnya karena ada ‹#10› di loop. Begitu driver-nya diperlambat, tes yang tadinya lulus jadi gagal. ¦ It slips through when the receiver happens to finish with the object before the next ‹randomize›, for example because of a ‹#10› in the loop. Slow the driver down and a passing test starts failing.
-. Perbaikannya: buat objek baru **di dalam** loop. ‹copy = new tr› menyalin isinya, tapi dangkal: kalau ‹tr› punya handle ke objek lain (misalnya ‹hdr›), kedua salinan tetap berbagi ‹hdr› yang sama. Untuk itu tulis ‹copy()› yang juga menyalin objek di dalamnya. Persis perbedaan shallow dan deep copy di Python atau Java. ¦ The fix: create a new object **inside** the loop. ‹copy = new tr› copies the contents, but shallowly: if ‹tr› holds a handle to another object (say ‹hdr›), both copies still share that ‹hdr›. For that, write a ‹copy()› that also copies the objects inside. Exactly the shallow versus deep copy distinction of Python or Java.
+{ **Transaksi yang hilang.** Diketahui kode ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end›. Penerimanya mengambil ketiganya **setelah** putaran itu selesai. Apa yang ia lihat? Kenapa kesalahan ini sering lolos, dan kenapa ‹new tr› belum tentu memperbaikinya? ¦ **Transactions that vanish.** Given is the code ‹tr = new(); repeat (3) begin tr.randomize(); mbx.put(tr); end›. The receiver takes all three **after** the loop is done. What does it see? Why does this mistake often slip through, and why does ‹new tr› not necessarily repair it?
+. **Yang terlihat.** Mailbox menyimpan **handle**, dan bukan isinya. Hanya ada satu objek. Penerima jadi melihat tiga kali objek yang sama, dengan nilai dari ‹randomize› yang terakhir. Dua transaksi yang pertama hilang tanpa jejak. ¦ **What it sees.** A mailbox stores **handles**, and not contents. There is only one object. So the receiver sees the same object three times, with the values of the last ‹randomize›. The first two transactions vanish without a trace.
+. **Kenapa lolos.** Kalau di putaran itu ada ‹#10›, penerima mungkin selesai memakai objeknya sebelum ‹randomize› berikutnya, dan semuanya kelihatan benar. Begitu penerimanya diperlambat, tes yang tadinya lulus menjadi gagal. ¦ **Why it slips through.** If there is a ‹#10› in the loop, the receiver may finish with the object before the next ‹randomize›, and all looks right. As soon as the receiver is slowed down, a test that used to pass starts to fail.
+. **Perbaikannya.** Panggil ‹new()› di dalam putaran. ‹copy = new tr› juga membuat objek baru, tetapi salinannya dangkal. Kalau ‹tr› menunjuk objek lain, misalnya ‹hdr›, kedua salinan tetap memakai ‹hdr› yang sama. Untuk itu tulis sebuah metode ‹copy()› yang juga menyalin objek di dalamnya. Di Java dan Python bedanya sama, di antara salinan dangkal dan salinan dalam. ¦ **The repair.** Call ‹new()› inside the loop. ‹copy = new tr› also makes a new object, but the copy is shallow. If ‹tr› points at another object, say ‹hdr›, both copies still use the same ‹hdr›. For that, write a method ‹copy()› that also copies the objects inside. It is the same difference as between a shallow and a deep copy in Java and Python.
 }
-? Handle bertipe ‹packet› menunjuk objek ‹bad_packet›. ‹checksum› di induk **tidak** ‹virtual›. Yang jalan? ¦ A ‹packet› handle points at a ‹bad_packet› object. The parent's ‹checksum› is **not** ‹virtual›. Which runs?
-+ Versi ‹packet› ¦ The ‹packet› version
-- Versi ‹bad_packet› ¦ The ‹bad_packet› version
-- Dua-duanya ¦ Both
-- Error saat simulasi ¦ A simulation error
-^ Tanpa ‹virtual›, tipe handle yang menentukan, dan itu diputuskan saat kompilasi. ¦ Without ‹virtual› the handle's type decides, at compile time.
-? Setelah ‹fork A; B; join_any›, A selesai duluan. Apa yang terjadi pada B? ¦ After ‹fork A; B; join_any›, A finishes first. What happens to B?
-+ Tetap berjalan di latar ¦ It keeps running in the background
-- Dihentikan ¦ It is stopped
-- Dijeda sampai induknya selesai ¦ It is paused until the parent ends
-- Diulang dari awal ¦ It restarts
-^ Menghentikannya butuh ‹disable fork›. Proses yang terlupa adalah sumber bug yang susah dicari. ¦ Stopping it takes ‹disable fork›. Forgotten processes cause bugs that are hard to find.
-? ‹mailbox #(packet) box = new(2)› sudah berisi 2. ‹box.put(p)› akan? ¦ ‹mailbox #(packet) box = new(2)› already holds 2. ‹box.put(p)› will?
-+ Menunggu sampai ada yang mengambil ¦ Wait until someone takes one
-- Membuang paket terlama ¦ Drop the oldest packet
-- Mengembalikan 0 ¦ Return 0
-- Memperbesar mailbox ¦ Grow the mailbox
-^ Yang nggak menunggu adalah ‹try_put›. ¦ The one that does not wait is ‹try_put›.
-? Monitor membuat satu objek transaksi di luar loop lalu mengirimnya tiap siklus. Gejalanya? ¦ A monitor creates one transaction object outside its loop and sends it every cycle. The symptom?
-+ Semua transaksi yang disimpan scoreboard berisi nilai terakhir ¦ Every transaction kept by the scoreboard shows the last value
-- Scoreboard cuma menerima satu transaksi ¦ The scoreboard receives only one transaction
-- Error null handle ¦ A null handle error
-- Simulasi jadi lambat ¦ The simulation slows down
-^ Yang dikirim adalah referensi. Objeknya cuma satu dan terus ditimpa. ¦ What is sent is a reference. There is one object and it keeps being overwritten.
-? Mana yang boleh memuat ‹@(posedge clk)›? ¦ Which may contain ‹@(posedge clk)›?
-+ ‹task›
-- ‹function›
-- Dua-duanya ¦ Both
-- Cuma ‹module› ¦ Only a ‹module›
-^ Function harus selesai dalam waktu nol. Itu juga yang membedakan build phase dan run phase di UVM. ¦ A function must finish in zero time. This also separates build phases from the run phase in UVM.
-? ‹p2 = new p1;› dengan ‹p1› berisi handle ke objek header. Setelah ‹p2.hdr.len = 9›, ‹p1.hdr.len›? ¦ ‹p2 = new p1;› where ‹p1› contains a handle to a header object. After ‹p2.hdr.len = 9›, what is ‹p1.hdr.len›?
+? Sebuah handle berjenis ‹packet› menunjuk objek ‹bad_packet›. Di kelas induknya ‹checksum› **tidak** ‹virtual›. Versi mana yang dijalankan? ¦ A handle of type ‹packet› points at a ‹bad_packet› object. In the parent class ‹checksum› is **not** ‹virtual›. Which version is run?
++ Versi dari ‹packet› ¦ The version of ‹packet›
+- Versi dari ‹bad_packet› ¦ The version of ‹bad_packet›
+- Kedua versinya, satu per satu ¦ Both versions, one after the other
+- Tidak satu pun, dan simulasinya berhenti ¦ Neither, and the simulation stops
+^ Tanpa ‹virtual› jenis handle-nya yang menentukan, dan itu sudah diputuskan saat kompilasi. ¦ Without ‹virtual› the type of the handle decides, and that is settled at compile time.
+? Setelah ‹fork A; B; join_any›, A selesai lebih dulu. Apa yang terjadi pada B? ¦ After ‹fork A; B; join_any›, A finishes first. What happens to B?
++ B tetap berjalan di latar belakang ¦ B keeps running in the background
+- B dihentikan ¦ B is stopped
+- B dijeda sampai induknya selesai ¦ B is paused until the parent is done
+- B diulang dari awal ¦ B is started again from the beginning
+^ Untuk menghentikannya diperlukan ‹disable fork›. Proses yang terlupakan menyebabkan kesalahan yang sulit dicari. ¦ To stop it you need ‹disable fork›. Forgotten processes cause mistakes that are hard to find.
+? ‹mailbox #(packet) box = new(2)› sudah berisi 2 paket. Apa yang dilakukan ‹box.put(p)›? ¦ ‹mailbox #(packet) box = new(2)› already holds 2 packets. What does ‹box.put(p)› do?
++ Menunggu sampai ada yang mengambil sebuah paket ¦ It waits until someone takes a packet
+- Membuang paket yang paling lama ¦ It drops the oldest packet
+- Mengembalikan nilai 0 ¦ It returns the value 0
+- Memperbesar mailbox-nya ¦ It makes the mailbox larger
+^ Metode yang tidak menunggu bernama ‹try_put›. ¦ The method that does not wait is called ‹try_put›.
+? Sebuah monitor membuat satu objek transaksi di luar putarannya, lalu mengirimnya di setiap periode. Apa gejalanya? ¦ A monitor creates one transaction object outside its loop, and then sends it in every period. What is the symptom?
++ Semua transaksi yang disimpan penerima berisi nilai yang terakhir ¦ All transactions kept by the receiver contain the last value
+- Penerima hanya mendapat satu transaksi ¦ The receiver gets only one transaction
+- Muncul pesan tentang handle yang kosong ¦ A message about a null handle appears
+- Simulasinya menjadi jauh lebih lambat ¦ The simulation becomes much slower
+^ Yang dikirim adalah handle. Objeknya hanya satu, dan terus ditimpa. ¦ What is sent is a handle. There is only one object, and it keeps being overwritten.
+? Di mana ‹@(posedge clk)› boleh ditulis? ¦ Where may ‹@(posedge clk)› be written?
++ Di dalam sebuah ‹task› ¦ Inside a ‹task›
+- Di dalam sebuah ‹function› ¦ Inside a ‹function›
+- Di dalam keduanya ¦ Inside both
+- Hanya langsung di dalam ‹module› ¦ Only directly inside a ‹module›
+^ Sebuah function harus selesai dalam waktu nol. Di UVM perbedaan ini memisahkan fase pembangunan dari fase menjalankan. ¦ A function must finish in zero time. In UVM this difference separates the building phases from the run phase.
+? Diketahui ‹p2 = new p1;›, dan ‹p1› berisi handle ke sebuah objek ‹hdr›. Setelah ‹p2.hdr.len = 9›, berapa nilai ‹p1.hdr.len›? ¦ Given is ‹p2 = new p1;›, where ‹p1› contains a handle to an object ‹hdr›. After ‹p2.hdr.len = 9›, what is the value of ‹p1.hdr.len›?
 + 9
-- Nilai lamanya ¦ Its old value
+- Nilainya yang lama ¦ Its old value
 - 0
 - ‹null›
-^ Salinannya dangkal: handle ‹hdr› disalin, objeknya dibagi. ¦ The copy is shallow: the ‹hdr› handle is copied, the object is shared.
+^ Salinannya dangkal. Handle ‹hdr› disalin, tetapi objek yang ditunjuknya dipakai bersama. ¦ The copy is shallow. The handle ‹hdr› is copied, but the object it points at is shared.
 `),
 
-lesson('randomisasi', 'sv', 'Stimulus acak dengan batasan ¦ Constrained-random stimulus', '‹rand›, ‹constraint›, distribusi, dan solver di balik ‹randomize()›. ¦ ‹rand›, ‹constraint›, distributions, and the solver behind ‹randomize()›.', String.raw`
-. Menulis tes satu per satu hanya menemukan bug yang **kamu pikirkan**. Stimulus acak menemukan yang nggak terpikirkan, asal tetap sah. Kuncinya: kamu mendeskripsikan **aturan** masukan yang sah, dan solver yang mencari contohnya. ¦ Hand-written tests only find bugs **you thought of**. Random stimulus finds the others, as long as it stays legal. The key: you describe the **rules** for legal inputs, and a solver finds examples.
-# Contoh: burst di bus ¦ Example: bursts on a bus
+lesson('randomisasi', 'sv', 'Stimulus acak dengan batasan ¦ Constrained-random stimulus', 'Bab ini menjelaskan cara menggambarkan masukan yang sah dengan aturan, dan membiarkan sebuah program mencari contoh acaknya. ¦ This chapter explains how to describe legal inputs by rules, and let a program find random examples of them.', String.raw`
+. Kalau kamu menulis setiap tes dengan tangan, kamu hanya menemukan kesalahan yang **terpikirkan** olehmu. Masukan acak juga menemukan yang tidak terpikirkan. Tetapi masukan yang sepenuhnya acak hampir tidak pernah sah. Bayangkan sebuah permintaan ke memori dengan alamat dan panjang yang sembarang: kebanyakan melanggar aturan dari protokolnya, dan tidak menguji apa pun. ¦ If you write every test by hand, you only find mistakes that you **thought of**. Random inputs also find those you did not think of. But completely random inputs are hardly ever legal. Imagine a memory request with an arbitrary address and length: most of them break the rules of the protocol, and test nothing.
+. Jalan keluarnya adalah menggambarkan **aturan** dari masukan yang sah, dan membiarkan sebuah program mencari contohnya. ¦ The way out is to describe the **rules** for legal inputs, and let a program find examples.
+: Stimulus ¦ Stimulus :: Semua masukan yang diberikan sebuah testbench kepada DUT. ¦ All inputs that a testbench gives to the DUT.
+: Constraint ¦ Constraint :: Sebuah aturan yang harus dipenuhi oleh nilai-nilai acaknya. ¦ A rule that the random values must satisfy.
+: Solver ¦ Solver :: Program di dalam simulator yang mencari nilai yang memenuhi semua constraint sekaligus. ¦ The program inside the simulator that finds values which satisfy all constraints at once.
+# Contohnya: burst di sebuah bus ¦ The example: bursts on a bus
+. Sebuah **burst** adalah satu permintaan untuk beberapa kata yang berurutan di memori. Di sini setiap kata 4 byte. Aturannya ada tiga: alamatnya kelipatan 4, panjangnya 1 sampai 16 kata, dan burst itu tidak boleh melewati batas sebuah halaman 4 KB. Kelas berikut menuliskan ketiga aturan itu, dan satu keinginan: tiga dari empat burst menulis. ¦ A **burst** is one request for several consecutive words of memory. Here every word is 4 bytes. There are three rules: its address is a multiple of 4, its length is 1 to 16 words, and the burst must not cross the edge of a 4 KB page. The next class writes down these three rules, and one wish: three out of four bursts write.
 $ sv/rand.sv
 > rand
-. ‹constraint› bersifat **deklaratif** dan dua arah. ‹in_page› nggak berarti "pilih alamat, lalu sesuaikan panjangnya". Solver mencari pasangan yang memenuhi semuanya sekaligus. Kalau kamu pernah memakai Prolog, SQL, atau solver SAT, ini rasa yang sama. ¦ Constraints are **declarative** and work both ways. ‹in_page› does not mean "pick an address, then adjust the length". The solver finds a pair that satisfies everything at once. If you have used Prolog, SQL or a SAT solver, it feels the same.
-! Lebar ikut berlaku di constraint. ‹addr[11:0] + len * 4 <= 4096› aman karena konstantanya 32 bit. Kalau semuanya 12 bit, jumlahnya wrap dan burst ilegal akan lolos. ¦ Width rules apply in constraints too. ‹addr[11:0] + len * 4 <= 4096› is safe because the constant is 32 bits. If everything were 12 bits, the sum would wrap and illegal bursts would slip through.
-# Alat yang tersedia ¦ The toolbox
-| Tulisan ¦ Notation | Arti ¦ Meaning
-| ‹x inside {[1:16], 32}› | Anggota himpunan ¦ Member of a set
-| ‹x dist {1 := 3, 0 := 1}› | Bobot 3 banding 1 ¦ Weights 3 to 1
-| ‹x dist {[1:4] :/ 8, 9 := 2}› | ‹:/› membagi bobot ke seluruh rentang, ‹:=› memberi bobot itu ke tiap nilai ¦ ‹:/› splits the weight over the range, ‹:=› gives it to every value
-| ‹a -> b == 0› | Implikasi ¦ Implication
-| ‹solve a before b› | Mengubah **distribusi**, bukan himpunan solusinya ¦ Changes the **distribution**, not the set of solutions
-| ‹randc› | Acak tanpa ulang sampai semua nilai keluar ¦ Random without repeats until every value has appeared
-| ‹soft› | Boleh dikalahkan ‹with› ¦ May be overridden by ‹with›
-| ‹constraint_mode(0)› | Matikan satu constraint, misalnya untuk tes error ¦ Switch off a constraint, for error tests
-# Distribusi yang mengejutkan ¦ A surprising distribution
+. Kata ‹rand› menandai variabel yang diisi oleh solver, dan ‹randomize()› menjalankannya. Aturan ‹addr[11:0] + len * 4 <= 4096› mengatakan bahwa posisi di dalam halaman ditambah panjangnya dalam byte tidak melebihi ukuran halaman. ¦ The word ‹rand› marks variables that are filled by the solver, and ‹randomize()› runs it. The rule ‹addr[11:0] + len * 4 <= 4096› says that the position inside the page plus the length in bytes does not exceed the size of the page.
+. Aturan-aturan ini tidak punya urutan. ‹in_page› **tidak** berarti “pilih alamatnya dulu, lalu sesuaikan panjangnya”. Solver mencari pasangan yang memenuhi semuanya sekaligus. Kalau kamu pernah memakai Prolog, SQL, atau solver SAT, cara berpikirnya sama. ¦ These rules have no order. ‹in_page› does **not** mean “choose the address first, then adjust the length”. The solver finds a pair that satisfies everything at once. If you have used Prolog, SQL or a SAT solver, the way of thinking is the same.
+! Aturan lebar dari [bab tentang Verilog](#/chips/lessons/verilog-dasar) juga berlaku di dalam constraint. Di sini semuanya aman, karena konstanta 4096 punya 32 bit. Kalau semua bilangannya hanya 12 bit, jumlahnya akan terpotong, dan burst yang tidak sah akan lolos. ¦ The width rule of the [Verilog chapter](#/chips/lessons/verilog-dasar) applies inside constraints too. Here all is safe, because the constant 4096 has 32 bits. If all numbers had only 12 bits, the sum would be cut off, and illegal bursts would slip through.
+# Alat-alat yang tersedia ¦ The tools available
+| Tulisan ¦ Notation | Artinya ¦ Meaning |
+| ‹x inside {[1:16], 32}› | ‹x› adalah 1 sampai 16, atau 32 ¦ ‹x› is 1 to 16, or 32 |
+| ‹x dist {1 := 3, 0 := 1}› | 1 tiga kali lebih sering daripada 0 ¦ 1 is three times as frequent as 0 |
+| ‹x dist {[1:4] :/ 8, 9 := 2}› | ‹:/› membagi bobotnya ke seluruh rentang, dan ‹:=› memberi bobot itu kepada setiap nilai ¦ ‹:/› divides the weight over the whole range, and ‹:=› gives the weight to every value |
+| ‹a -> b == 0› | Kalau ‹a› benar, ‹b› harus 0 ¦ If ‹a› is true, ‹b› must be 0 |
+| ‹solve a before b› | Mengubah **peluangnya**, dan bukan nilai mana yang mungkin ¦ Changes the **probabilities**, and not which values are possible |
+| ‹randc› | Tidak ada nilai yang berulang sebelum semuanya pernah keluar ¦ No value repeats before all have appeared |
+| ‹soft› | Boleh dikalahkan oleh aturan di ‹with› ¦ May be overruled by a rule in ‹with› |
+| ‹constraint_mode(0)› | Mematikan sebuah constraint, misalnya untuk menguji masukan yang tidak sah ¦ Switches a constraint off, for example to test illegal inputs |
+# Peluang yang mengejutkan ¦ Surprising probabilities
+. Aturan menentukan nilai mana yang mungkin. Tetapi seberapa **sering** masing-masing muncul? Lihat aturan yang kelihatan sederhana ini: kalau ‹mode› bernilai 0, ‹data› harus 0. ¦ Rules decide which values are possible. But how **often** does each appear? Look at this rule, which seems simple: if ‹mode› is 0, ‹data› must be 0.
 _ rand bit mode;
 _ rand bit [7:0] data;
 _ constraint c { mode == 0 -> data == 0; }
-. Berapa peluang ‹mode = 0›? Bukan setengah. Solver memilih merata dari semua **solusi**: ada 1 solusi dengan mode 0, dan 256 dengan mode 1. ¦ How likely is ‹mode = 0›? Not a half. The solver picks uniformly among **solutions**: there is 1 with mode 0 and 256 with mode 1.
+. Berapa peluang bahwa ‹mode› bernilai 0? Banyak orang menjawab setengah. Tetapi solver memilih merata di antara semua **solusi**, yaitu semua pasangan ‹(mode, data)› yang sah. Dengan ‹mode = 0› hanya ada 1 solusi. Dengan ‹mode = 1› ada $2^8=256$. Jadi ¦ What is the probability that ‹mode› is 0? Many people answer one half. But the solver chooses uniformly among all **solutions**, meaning all legal pairs ‹(mode, data)›. With ‹mode = 0› there is only 1 solution. With ‹mode = 1› there are $2^8=256$. So
 = P(\text{mode}=0)=\frac{1}{257}\approx0.4\%
-. ‹solve mode before data› membuatnya jadi 50%. Himpunan solusinya nggak berubah sama sekali. Tanpa sadar akan hal ini, separuh fiturmu bisa hampir nggak pernah dites, dan cuma coverage yang memberi tahu. ¦ ‹solve mode before data› makes it 50%. The set of solutions does not change at all. If you are unaware of this, half of a feature may hardly ever be tested, and only coverage tells you.
-# Menembak sudut ¦ Aiming at corners
-. Burst yang berakhir **persis** di batas 4 KB adalah tempat bug bersembunyi. Dengan alamat acak merata, tiap panjang punya satu alamat yang pas dari sekitar 1024 kemungkinan: kira-kira 0.1%. Dengan ‹randomize() with { ... }› kamu mendapatkannya 50 dari 50. ¦ Bursts ending **exactly** on a 4 KB boundary are where bugs hide. With uniform random addresses, each length has one fitting address out of about 1024: roughly 0.1%. With ‹randomize() with { ... }› you get 50 out of 50.
-. Resep yang jalan di praktik: sebagian besar tes acak lebar, sebagian kecil acak **terarah** ke sudut, dan segelintir tes tulisan tangan untuk hal yang harus persis (reset, urutan inisialisasi). ¦ A recipe that works in practice: mostly broad random tests, a smaller part **directed** random at corners, and a handful of hand-written tests for things that must be exact (reset, initialisation order).
-# Kalau nggak ada solusi ¦ When there is no solution
-. ‹randomize()› mengembalikan 0 dan **membiarkan nilai lama**. Kalau hasilnya nggak dicek, tesmu mengulang transaksi yang sama ribuan kali sambil terlihat sibuk. Selalu tulis ‹if (!t.randomize()) $fatal(...)›. ¦ ‹randomize()› returns 0 and **keeps the old values**. If you ignore the result, your test repeats one transaction thousands of times while looking busy. Always write ‹if (!t.randomize()) $fatal(...)›.
-{ Tulis constraint untuk array 8 elemen ‹rand bit [3:0] a[8]› yang: terurut naik, tanpa duplikat, dan jumlahnya genap. Berapa banyak solusi yang ada? ¦ Write constraints for ‹rand bit [3:0] a[8]› that is sorted ascending, without duplicates, and has an even sum. How many solutions exist?
+. Dengan tambahan ‹solve mode before data› solver memilih ‹mode› dulu, merata, dan peluangnya menjadi 50%. Nilai yang mungkin tidak berubah sama sekali. ¦ With the addition ‹solve mode before data› the solver chooses ‹mode› first, uniformly, and the probability becomes 50%. The possible values do not change at all.
+. **Artinya.** Tanpa menyadari hal ini, satu dari dua cara kerja rancanganmu bisa hampir tidak pernah diuji, dan semua tes tetap lulus. Hanya [coverage](#/chips/lessons/coverage) yang akan memberitahumu. ¦ **What it means.** If you are not aware of this, one of the two ways your design works may hardly ever be tested, and all tests still pass. Only [coverage](#/chips/lessons/coverage) will tell you.
+# Mengarahkan ke sudut ¦ Aiming at corners
+. Burst yang berakhir **persis** di batas halaman adalah tempat di mana kesalahan suka bersembunyi. Dengan alamat acak itu hampir tidak pernah terjadi. Sebuah halaman punya $\frac{4096}{4}=1024$ alamat, dan untuk setiap panjang hanya satu di antaranya yang pas. Jadi peluangnya sekitar 0.1%. ¦ Bursts that end **exactly** at the edge of a page are where mistakes like to hide. With random addresses that hardly ever happens. A page has $\frac{4096}{4}=1024$ addresses, and for every length only one of them fits. So the probability is about 0.1%.
+. Dengan ‹randomize() with { ... }› kita menambahkan sebuah aturan untuk satu panggilan saja. Di contoh tadi aturan itu memberi 50 dari 50. ¦ With ‹randomize() with { ... }› we add a rule for one call only. In the example above that rule gave 50 out of 50.
+. Dalam praktik orang memakai campuran. Sebagian besar tesnya acak dan luas. Sebagian kecil acak tetapi **diarahkan** ke sudut-sudut. Dan beberapa ditulis dengan tangan, untuk hal-hal yang harus persis, seperti reset dan urutan menyalakan chip. ¦ In practice people use a mixture. Most tests are random and broad. A smaller part is random but **directed** at the corners. And a few are written by hand, for things that must be exact, such as reset and the order of starting up the chip.
+# Kalau tidak ada solusi ¦ When there is no solution
+. Kalau aturan-aturannya saling bertentangan, ‹randomize()› mengembalikan 0 dan **membiarkan nilai yang lama**. Kalau hasil itu tidak diperiksa, tesmu mengulang transaksi yang sama ribuan kali, dan kelihatan sibuk. Karena itu tulis selalu ‹if (!t.randomize()) $fatal(...)›. ¦ If the rules contradict each other, ‹randomize()› returns 0 and **leaves the old values**. If that result is not checked, your test repeats the same transaction thousands of times, and looks busy. So always write ‹if (!t.randomize()) $fatal(...)›.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Constraint | Aturan untuk masukan yang sah, tanpa urutan ¦ A rule for legal inputs, without an order |
+| Solver | Memilih merata di antara semua solusi ¦ Chooses uniformly among all solutions |
+| ‹dist›, ‹solve ... before› | Mengubah peluangnya ¦ Change the probabilities |
+| ‹randomize() with› | Aturan tambahan untuk satu panggilan ¦ An extra rule for one call |
+| ‹randomize()› = 0 | Tidak ada solusi, dan nilai yang lama tetap ada ¦ There is no solution, and the old values remain |
+# Tantangan ¦ Challenges
+{ **Menghitung solusi.** Tulis constraint untuk array ‹rand bit [3:0] a[8]›, supaya isinya naik, tanpa nilai yang sama, dan jumlahnya genap. Berapa solusi yang ada? ¦ **Counting solutions.** Write constraints for the array ‹rand bit [3:0] a[8]›, so that its contents rise, without equal values, and have an even sum. How many solutions are there?
 _ constraint sorted { foreach (a[i]) if (i > 0) a[i] > a[i-1]; }
 _ constraint even   { a.sum() with (int'(item)) % 2 == 0; }
-. Naik tegas sudah berarti tanpa duplikat. Tanpa ‹int'(item)›, ‹sum()› dihitung selebar elemennya (4 bit). Paritasnya kebetulan tetap benar, tapi batas seperti "jumlah < 50" akan rusak. ¦ Strictly ascending already means no duplicates. Without ‹int'(item)›, ‹sum()› is computed in the element width (4 bits). Parity happens to survive, but a limit like "sum < 50" would break.
-. Banyaknya: pilih 8 dari 16 nilai dengan jumlah genap. Ada 8 nilai ganjil dan 8 genap, dan banyaknya angka ganjil harus genap: ¦ Counting: choose 8 of 16 values with an even sum. There are 8 odd and 8 even values, and the number of odd ones must be even:
-= \sum_{k\ \text{genap/even}}\binom{8}{k}\binom{8}{8-k}=1+784+4900+784+1=6470
-. dari total $\binom{16}{8}=12870$. ¦ out of $\binom{16}{8}=12870$ in total.
+. **Langkah 1: kedua aturannya.** Kalau setiap elemen **lebih besar** dari yang sebelumnya, nilai yang sama sudah tidak mungkin. ‹int'(item)› memperlebar setiap elemen menjadi 32 bit sebelum dijumlahkan. Tanpa itu ‹sum()› dihitung hanya dalam 4 bit. Genap atau ganjilnya kebetulan tetap benar, tetapi batas seperti “jumlahnya kurang dari 50” akan rusak. ¦ **Step 1: the two rules.** If every element is **larger** than the one before, equal values are already impossible. ‹int'(item)› widens every element to 32 bits before the addition. Without it ‹sum()› is computed in only 4 bits. Whether it is even or odd happens to survive, but a limit such as “the sum is less than 50” would break.
+. **Langkah 2: ubah menjadi soal memilih.** Karena urutannya sudah pasti, sebuah solusi adalah sebuah pilihan 8 dari 16 nilai. Di antaranya ada 8 nilai genap dan 8 ganjil. Jumlahnya genap kalau banyaknya nilai ganjil, $k$, genap. ¦ **Step 2: turn it into a matter of choosing.** As the order is fixed, a solution is a choice of 8 out of 16 values. Among them are 8 even and 8 odd values. The sum is even if the number of odd values, $k$, is even.
+. **Langkah 3: hitung.** Pilih $k$ dari 8 yang ganjil dan $8-k$ dari 8 yang genap, untuk $k=0,2,4,6,8$: ¦ **Step 3: count.** Choose $k$ of the 8 odd and $8-k$ of the 8 even ones, for $k=0,2,4,6,8$:
+= \sum_{k}\binom{8}{k}\binom{8}{8-k}=1+784+4900+784+1=6470
+. Itu kira-kira setengah dari semua $\binom{16}{8}=12870$ pilihan. ¦ That is about half of all $\binom{16}{8}=12870$ choices.
 }
-{ ‹rand bit [3:0] x, y; constraint c { x < y; }› Berapa peluang $x=0$ dan peluang $y=15$? Lalu ditambah ‹solve x before y›. Berapa sekarang? ¦ ‹rand bit [3:0] x, y; constraint c { x < y; }› What are the chances of $x=0$ and of $y=15$? Now add ‹solve x before y›. What are they then?
-. Semua **pasangan** yang sah berpeluang sama: $\binom{16}{2}=120$. $x=0$ punya 15 pasangan, $y=15$ juga 15: masing-masing **12.5%**. ¦ All legal **pairs** are equally likely: $\binom{16}{2}=120$. $x=0$ has 15 pairs, and so has $y=15$: **12.5%** each.
-. Dengan ‹solve x before y›, $x$ merata di 0 sampai 14, jadi $x=0$ turun jadi $\frac1{15}=6.7\%$. Lalu $y$ merata di antara $15-x$ pilihan: ¦ With ‹solve x before y›, $x$ is uniform over 0 to 14, so $x=0$ falls to $\frac1{15}=6.7\%$. Then $y$ is uniform over $15-x$ choices:
+{ **Peluang di sudut.** Diketahui ‹rand bit [3:0] x, y; constraint c { x < y; }›. Berapa peluang bahwa $x=0$, dan bahwa $y=15$? Berapa peluangnya kalau ditambahkan ‹solve x before y›? ¦ **Probabilities at the corners.** Given is ‹rand bit [3:0] x, y; constraint c { x < y; }›. What is the probability that $x=0$, and that $y=15$? What do they become if ‹solve x before y› is added?
+. **Langkah 1: tanpa urutan.** Semua **pasangan** yang sah berpeluang sama, dan jumlahnya $\binom{16}{2}=120$. Untuk $x=0$ ada 15 pasangan, dan untuk $y=15$ juga 15. Jadi masing-masing $\frac{15}{120}=$ **12.5%**. ¦ **Step 1: without an order.** All legal **pairs** are equally likely, and there are $\binom{16}{2}=120$ of them. For $x=0$ there are 15 pairs, and for $y=15$ also 15. So each has $\frac{15}{120}=$ **12.5%**.
+. **Langkah 2: $x$ dulu.** Sekarang $x$ dipilih merata dari 0 sampai 14, jadi $x=0$ turun ke $\frac1{15}=$ **6.7%**. ¦ **Step 2: $x$ first.** Now $x$ is chosen uniformly from 0 to 14, so $x=0$ falls to $\frac1{15}=$ **6.7%**.
+. **Langkah 3: lalu $y$.** Untuk setiap $x$ ada $15-x$ pilihan untuk $y$, dan salah satunya 15. Rata-ratanya, dengan $k=15-x$: ¦ **Step 3: then $y$.** For every $x$ there are $15-x$ choices for $y$, one of which is 15. On average, with $k=15-x$:
 = P(y=15)=\frac1{15}\sum_{k=1}^{15}\frac1k=\frac{3.318}{15}=22.1\%
-. Batasannya sama dan himpunan solusinya sama, tapi satu kasus pojok jadi separuhnya dan yang lain hampir dua kali. Jangan menebak: ukur dengan coverage, atau tentukan sendiri dengan ‹dist›. ¦ The constraint is the same and so is the solution set, but one corner case halved and the other nearly doubled. Do not guess: measure it with coverage, or set it yourself with ‹dist›.
+. **Artinya.** Aturannya sama dan solusinya sama. Tetapi satu kasus sudut menjadi separuhnya, dan yang lain hampir dua kali lipat. Jangan menebak peluang. Ukurlah dengan coverage, atau tentukan sendiri dengan ‹dist›. ¦ **What it means.** The rule is the same and so are the solutions. But one corner case became half as frequent, and the other almost twice. Do not guess probabilities. Measure them with coverage, or set them yourself with ‹dist›.
 }
-? ‹constraint c { a -> b == 5; }› dengan ‹rand bit a; rand bit [2:0] b›. Berapa solusi, dan P(a = 1)? ¦ ‹constraint c { a -> b == 5; }› with ‹rand bit a; rand bit [2:0] b›. How many solutions, and P(a = 1)?
-+ 9 dan 1/9 ¦ 9 and 1/9
-- 16 dan 1/2 ¦ 16 and 1/2
-- 9 dan 1/2 ¦ 9 and 1/2
-- 8 dan 1/8 ¦ 8 and 1/8
-^ a = 0: 8 nilai b. a = 1: satu. Semua solusi berpeluang sama. ¦ a = 0 allows 8 values of b, a = 1 just one. All solutions are equally likely.
-? Apa efek ‹solve a before b›? ¦ What does ‹solve a before b› do?
-+ Mengubah peluang, himpunan solusinya tetap ¦ Changes the probabilities, the set of solutions stays
-- Menambah solusi baru ¦ Adds new solutions
-- Membuat b tergantung waktu ¦ Makes b depend on time
-- Mempercepat simulasi saja ¦ Only speeds up simulation
-^ ‹a› dipilih dulu dari nilai yang mungkin, merata, lalu ‹b› menyusul. ¦ ‹a› is chosen first, uniformly from its feasible values, then ‹b› follows.
-? ‹x dist {[0:3] := 1, 7 := 4}›. Peluang ‹x == 7›? ¦ ‹x dist {[0:3] := 1, 7 := 4}›. Probability of ‹x == 7›?
+? Diketahui ‹constraint c { a -> b == 5; }› dengan ‹rand bit a; rand bit [2:0] b›. Berapa banyak solusinya, dan berapa peluang bahwa ‹a› bernilai 1? ¦ Given is ‹constraint c { a -> b == 5; }› with ‹rand bit a; rand bit [2:0] b›. How many solutions are there, and what is the probability that ‹a› is 1?
++ 9 solusi, peluangnya 1/9 ¦ 9 solutions, probability 1/9
+- 16 solusi, peluangnya 1/2 ¦ 16 solutions, probability 1/2
+- 9 solusi, peluangnya 1/2 ¦ 9 solutions, probability 1/2
+- 8 solusi, peluangnya 1/8 ¦ 8 solutions, probability 1/8
+^ Dengan ‹a = 0› ada 8 nilai ‹b›, dan dengan ‹a = 1› hanya satu. Semua solusi berpeluang sama. ¦ With ‹a = 0› there are 8 values of ‹b›, and with ‹a = 1› just one. All solutions are equally likely.
+? Apa yang dilakukan ‹solve a before b›? ¦ What does ‹solve a before b› do?
++ Mengubah peluangnya, sedangkan solusi yang mungkin tetap sama ¦ It changes the probabilities, while the possible solutions stay the same
+- Menambahkan solusi baru ¦ It adds new solutions
+- Membuat ‹b› bergantung pada waktu ¦ It makes ‹b› depend on time
+- Hanya mempercepat simulasinya ¦ It only speeds up the simulation
+^ ‹a› dipilih dulu, merata dari nilai-nilainya yang mungkin, dan setelah itu ‹b›. ¦ ‹a› is chosen first, uniformly from its possible values, and after that ‹b›.
+? Diketahui ‹x dist {[0:3] := 1, 7 := 4}›. Berapa peluang bahwa ‹x› bernilai 7? ¦ Given is ‹x dist {[0:3] := 1, 7 := 4}›. What is the probability that ‹x› is 7?
 + 1/2
 - 4/5
 - 1/5
 - 1/4
-^ ‹:=› memberi bobot 1 ke **tiap** nilai: total 4 + 4. Dengan ‹:/› jawabannya 4/5. ¦ ‹:=› gives weight 1 to **each** value: 4 + 4 in total. With ‹:/› it would be 4/5.
-? ‹randomize()› gagal dan hasilnya diabaikan. Apa isi objeknya? ¦ ‹randomize()› fails and the result is ignored. What does the object contain?
-+ Nilai sebelumnya ¦ Its previous values
-- Semua nol ¦ All zeros
-- Semua ‹x› ¦ All ‹x›
-- Nilai acak yang melanggar constraint ¦ Random values that break the constraints
-^ Tesnya tetap jalan dan terlihat sehat. Itulah bahayanya. ¦ The test goes on and looks healthy. That is the danger.
-? Kapan ‹randc› lebih cocok dari ‹rand›? ¦ When does ‹randc› fit better than ‹rand›?
-+ Saat semua nilai dari himpunan kecil harus muncul sebelum ada yang berulang ¦ When every value of a small set must appear before any repeats
-- Saat rentangnya 32 bit ¦ When the range is 32 bits wide
-- Saat butuh bobot ¦ When you need weights
-- Saat nilainya harus sama tiap kali ¦ When the value must be the same each time
-^ Seperti mengocok kartu dan membagikannya. Untuk rentang besar mustahil diingat semuanya. ¦ Like shuffling and dealing cards. For large ranges it is impossible to remember them all.
-? Tes acak lebar jarang menyentuh batas halaman. Perbaikan yang paling efisien? ¦ Broad random tests rarely hit page boundaries. The most efficient fix?
-+ Tambah sebagian transaksi dengan ‹randomize() with› yang mengarah ke batas ¦ Add some transactions with ‹randomize() with› aimed at the boundary
-- Jalankan seribu kali lebih lama ¦ Run a thousand times longer
-- Hapus semua constraint ¦ Remove all constraints
-- Ganti ke ‹randc› ¦ Switch to ‹randc›
-^ Waktu simulasi itu mahal. Arahkan bobot ke tempat yang menarik. ¦ Simulation time is expensive. Put the weight where it is interesting.
+^ ‹:=› memberi bobot 1 kepada **setiap** nilai dari 0 sampai 3, jadi totalnya $4+4$. Dengan ‹:/› jawabannya 4/5. ¦ ‹:=› gives weight 1 to **every** value from 0 to 3, so the total is $4+4$. With ‹:/› the answer would be 4/5.
+? ‹randomize()› gagal, dan hasilnya tidak diperiksa. Apa isi objeknya? ¦ ‹randomize()› fails, and its result is not checked. What does the object contain?
++ Nilai-nilainya yang sebelumnya ¦ Its previous values
+- Nol di semua variabelnya ¦ Zero in all its variables
+- ‹x› di semua variabelnya ¦ ‹x› in all its variables
+- Nilai acak yang melanggar aturannya ¦ Random values that break the rules
+^ Tesnya berjalan terus dan kelihatan sehat, dan itulah bahayanya. ¦ The test goes on and looks healthy, and that is the danger.
+? Kapan ‹randc› lebih cocok daripada ‹rand›? ¦ When is ‹randc› a better choice than ‹rand›?
++ Kalau setiap nilai dari sebuah himpunan kecil harus muncul sebelum ada yang berulang ¦ When every value of a small set must appear before any is repeated
+- Kalau rentangnya selebar 32 bit ¦ When the range is 32 bits wide
+- Kalau setiap nilai perlu bobot sendiri ¦ When every value needs its own weight
+- Kalau nilainya harus sama setiap kali ¦ When the value must be the same every time
+^ Seperti mengocok setumpuk kartu dan membagikannya. Untuk rentang yang besar semua nilai yang sudah keluar tidak mungkin diingat. ¦ Like shuffling a deck of cards and dealing it. For a large range it is impossible to remember all values that have appeared.
+? Tes acak yang luas jarang menyentuh batas halaman. Apa perbaikan yang paling efisien? ¦ Broad random tests rarely touch the page edges. What is the most efficient remedy?
++ Tambahkan transaksi dengan ‹randomize() with› yang diarahkan ke batas itu ¦ Add transactions with ‹randomize() with› that are aimed at that edge
+- Jalankan tesnya seribu kali lebih lama ¦ Run the test a thousand times longer
+- Hapus semua constraint-nya ¦ Remove all constraints
+- Ganti semua ‹rand› dengan ‹randc› ¦ Replace every ‹rand› by ‹randc›
+^ Waktu simulasi itu mahal. Arahkan tesnya ke tempat-tempat yang menarik. ¦ Simulation time is expensive. Aim the tests at the interesting places.
 `),
 
 lesson('coverage', 'sv', 'Functional coverage: tahu apa yang belum dites ¦ Functional coverage: knowing what you have not tested', 'Covergroup, cross, closure, dan kenapa 100% bisa menipu. ¦ Covergroups, crosses, closure, and why 100% can mislead.', String.raw`
