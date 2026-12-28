@@ -176,23 +176,126 @@ export const CONTROL_REAL_EXAMS = [
 
 export const CONTROL_OLYMPIAD = [
   exam('ko-o-neuristor', 'ko-deskripsi', 70, ['Elemen yang membentuk denyut', 'An element that makes pulses'],
-    [r`Elemen X punya karakteristik berbentuk S. Selama "mati" ia resistor 10 Ω, sampai tegangannya naik ke 10 V. Lalu ia pindah ke "hidup": resistor 1 Ω, sampai tegangannya turun ke 4 V. Di antara kedua cabang ada garis $I = 6 - \frac U2$ (A, V). X dipasang seri dengan resistor $R = 4$ Ω dan sumber 16 V. (Diadaptasi dari IPhO 2016, soal 2, dengan angka lain.)`, r`Element X has an S-shaped characteristic. While "off" it is a 10 Ω resistor, until its voltage climbs to 10 V. Then it switches "on": a 1 Ω resistor, until its voltage falls to 4 V. Between the two branches lies the line $I = 6 - \frac U2$ (A, V). X is in series with a resistor $R = 4$ Ω and a 16 V source. (Adapted from IPhO 2016, problem 2, with other numbers.)`],
-    { source: { name: 'IPhO 2016 T2', url: 'https://ipho.physics.bme.hu/pdfs/ipho_probs/2016/T2_solution_marking_scheme.pdf' } },
-    [r`Kapasitor menjaga tegangan X, arusnya boleh melompat. Di tiap cabang rangkaiannya RC biasa dengan tujuan dan $\tau$ sendiri.`, r`The capacitor holds the voltage of X, its current may jump. On each branch it is a plain RC circuit with its own target and $\tau$.`],
-    part([r`Tegangan X di titik kerja tunak yang ada di garis tengah?`, r`The voltage of X at the steady operating point on the middle line?`], 'V', 8, [r`$U = 16 - 4\left(6 - \frac U2\right)$.`, r`$U = 16 - 4\left(6 - \frac U2\right)$.`]),
-    part([r`Sekarang kapasitor 1 µF dipasang paralel dengan X. Untuk $R$ di atas berapa titik di garis tengah nggak stabil?`, r`Now a 1 µF capacitor is put across X. Above which $R$ is a point on the middle line unstable?`], 'Ω', 2, [r`$C\dot u = -\frac uR + \frac u2$ untuk simpangan kecil $u$: tumbuh kalau $\frac12 > \frac1R$. Resistansi negatif mengalahkan resistansi positif.`, r`$C\dot u = -\frac uR + \frac u2$ for a small deviation $u$: it grows if $\frac12 > \frac1R$. Negative resistance beats positive resistance.`]),
-    part([r`Di siklus batasnya, berapa lama X mati?`, r`On the limit cycle, how long is X off?`], 's', (40 / 14) * 1e-6 * log((160 / 14 - 4) / (160 / 14 - 10)), [r`Tujuannya $16\cdot\frac{10}{14} = 11.43$ V, $\tau = 2.857$ µs, dari 4 V ke 10 V: $\tau\ln5.2$.`, r`The target is $16\cdot\frac{10}{14} = 11.43$ V, $\tau = 2.857$ µs, from 4 V to 10 V: $\tau\ln5.2$.`]),
-    part([r`Berapa lama X hidup?`, r`How long is X on?`], 's', 0.8e-6 * log(8.5), [r`Tujuannya 3.2 V, $\tau = 0.8$ µs, dari 10 V ke 4 V: $\tau\ln8.5$.`, r`The target is 3.2 V, $\tau = 0.8$ µs, from 10 V to 4 V: $\tau\ln8.5$.`]),
-    part([r`Arus X tepat setelah ia hidup?`, r`The current of X just after it switches on?`], 'A', 10, [r`$\frac{10}{1}$, padahal sesaat sebelumnya 1 A. Kapasitor yang memasoknya.`, r`$\frac{10}{1}$, although it was 1 A a moment before. The capacitor supplies it.`]),
-    part([r`Sumbernya sekarang bisa diatur. Tegangan sumber paling kecil yang masih memberi ayunan terus-menerus?`, r`The source can now be adjusted. The smallest source voltage that still gives a steady oscillation?`], 'V', 14, [r`Tujuan cabang mati harus melewati 10 V: $\frac{10}{14}E > 10$. Tepat di bawahnya X diam, tapi satu dorongan kecil memicu satu denyut penuh: itulah neuristor, neuron buatan.`, r`The off branch must aim beyond 10 V: $\frac{10}{14}E > 10$. Just below that X sits still, but a small kick triggers one full pulse: that is the neuristor, an artificial neuron.`])),
+    [r`**Elemennya.** Elemen X adalah komponen dua kaki dengan dua keadaan. Dalam keadaan **mati** ia berperilaku seperti resistor 10 Ω. Kalau tegangannya naik sampai 10 V, ia berpindah ke keadaan **hidup** dan berperilaku seperti resistor 1 Ω. Ia tetap hidup sampai tegangannya turun ke 4 V, lalu mati lagi. Di grafik arus $I$ terhadap tegangan $U$, kedua ruas garis itu dihubungkan oleh ruas ketiga, $I=6-\frac U2$ dengan $I$ dalam ampere dan $U$ dalam volt. Di ruas tengah ini arusnya turun kalau tegangannya naik. Elemen seperti itu dikatakan punya **resistansi negatif**.
+
+**Rangkaiannya.** X dipasang seri dengan resistor $R=4$ Ω dan sumber tegangan tetap 16 V. Mulai bagian (b) sebuah kapasitor $C=1$ µF dipasang paralel dengan X. Tegangan kapasitor tidak bisa melompat, jadi tegangan X juga tidak. Arus X boleh melompat.
+
+**Kegunaannya.** Rangkaian ini bisa berayun terus-menerus dan menjadi pemancar radio. Dengan tegangan sumber yang sedikit lebih kecil ia diam, tetapi satu dorongan membuatnya mengirim satu denyut penuh, seperti sel saraf. Rangkaian seperti itu disebut **neuristor**. Kecepatan cahaya $3.00\times10^8$ m/s.`, r`**The element.** Element X is a two-terminal component with two states. In the **off** state it behaves like a 10 Ω resistor. If its voltage rises to 10 V, it switches to the **on** state and behaves like a 1 Ω resistor. It stays on until its voltage falls to 4 V, and then switches off again. On the graph of the current $I$ against the voltage $U$, these two line segments are joined by a third one, $I=6-\frac U2$ with $I$ in amperes and $U$ in volts. On this middle segment the current falls as the voltage rises. Such an element is said to have a **negative resistance**.
+
+**The circuit.** X is in series with a resistor $R=4$ Ω and a constant voltage source of 16 V. From part (b) on, a capacitor $C=1$ µF is connected in parallel with X. The voltage of a capacitor cannot jump, so the voltage of X cannot either. The current of X may jump.
+
+**What it is for.** This circuit can oscillate steadily and become a radio transmitter. With a slightly smaller source voltage it is at rest, but one push makes it send a single full pulse, like a nerve cell. Such a circuit is called a **neuristor**. The speed of light is $3.00\times10^8$ m/s.`],
+    { source: { name: 'IPhO 2016, soal 2 (ditulis ulang, angka diganti; daya pemancar tidak diambil)', url: 'https://ipho.physics.bme.hu/pdfs/ipho_probs/2016/T2_solution_marking_scheme.pdf' } },
+    [r`Di setiap keadaan rangkaian ini RC biasa, dengan tegangan tujuan $U_\infty$ dan tetapan waktu $\tau$ sendiri. Waktu dari $U_1$ ke $U_2$ adalah $\tau\ln\frac{U_\infty-U_1}{U_\infty-U_2}$.`, r`In each state this is an ordinary RC circuit, with its own target voltage $U_\infty$ and time constant $\tau$. The time from $U_1$ to $U_2$ is $\tau\ln\frac{U_\infty-U_1}{U_\infty-U_2}$.`],
+    part([r`Tanpa kapasitor: rangkaian ini punya satu titik kerja di ruas tengah. Berapa tegangan X di sana?`, r`Without the capacitor: this circuit has one operating point on the middle segment. What is the voltage of X there?`], 'V', 8, [r`Hukum tegangan memberi $16=4I+U$, dan di ruas tengah $I=6-\frac U2$. Jadi
+
+$$16=24-2U+U\quad\Rightarrow\quad U=8\text{ V},\quad I=2\text{ A}$$
+
+Titik ini memang ada di antara 4 V dan 10 V. Ruas mati memerlukan $U=16\cdot\frac{10}{14}=11.4$ V, di luar daerahnya, dan ruas hidup $U=3.2$ V, juga di luar. Jadi hanya ada satu titik kerja.`, r`The voltage law gives $16=4I+U$, and on the middle segment $I=6-\frac U2$. So
+
+$$16=24-2U+U\quad\Rightarrow\quad U=8\text{ V},\quad I=2\text{ A}$$
+
+This point does lie between 4 V and 10 V. The off segment would need $U=16\cdot\frac{10}{14}=11.4$ V, outside its range, and the on segment $U=3.2$ V, also outside. So there is only one operating point.`]),
+    part([r`Sekarang kapasitornya dipasang. Di atas nilai $R$ berapa sebuah titik kerja di ruas tengah menjadi tidak stabil?`, r`Now the capacitor is connected. Above which value of $R$ does an operating point on the middle segment become unstable?`], 'Ω', 2, [r`Tulis $u$ untuk simpangan kecil tegangan X dari titik kerjanya. Arus lewat $R$ berkurang sebesar $\frac uR$, dan arus X berubah sebesar $-\frac u2$. Arus yang mengisi kapasitor
+
+$$C\dot u=-\frac uR+\frac u2=\left(\frac12-\frac1R\right)u$$
+
+Simpangannya membesar kalau $\frac12>\frac1R$, jadi kalau $R>2$ Ω. Di rangkaian kita $R=4$ Ω, jadi titik kerjanya tidak stabil. Rangkaian ini tidak bisa diam, dan karena itu berayun.`, r`Write $u$ for a small deviation of the voltage of X from its operating point. The current through $R$ falls by $\frac uR$, and the current of X changes by $-\frac u2$. The current that charges the capacitor is
+
+$$C\dot u=-\frac uR+\frac u2=\left(\frac12-\frac1R\right)u$$
+
+The deviation grows if $\frac12>\frac1R$, so if $R>2$ Ω. In our circuit $R=4$ Ω, so the operating point is unstable. The circuit cannot rest, and therefore it oscillates.`]),
+    part([r`Selama ayunan itu, berapa lama X mati di setiap periode?`, r`During this oscillation, how long is X off in each period?`], 's', (40 / 14) * 1e-6 * log((160 / 14 - 4) / (160 / 14 - 10)), [r`X baru saja mati di 4 V, dan akan hidup di 10 V. Selama itu ia resistor 10 Ω. Kapasitornya melihat pembagi tegangan dengan tujuan dan resistansi
+
+$$U_\infty=16\cdot\frac{10}{14}=11.43\text{ V},\qquad\frac{4\cdot10}{14}=2.857\text{ Ω},\qquad\tau=2.857\text{ µs}$$
+
+Jadi waktunya $\tau\ln\frac{11.43-4}{11.43-10}=2.857\cdot\ln5.2=4.71$ µs.`, r`X has just switched off at 4 V, and will switch on at 10 V. During this time it is a 10 Ω resistor. The capacitor sees a voltage divider with the target and the resistance
+
+$$U_\infty=16\cdot\frac{10}{14}=11.43\text{ V},\qquad\frac{4\cdot10}{14}=2.857\text{ Ω},\qquad\tau=2.857\text{ µs}$$
+
+So the time is $\tau\ln\frac{11.43-4}{11.43-10}=2.857\cdot\ln5.2=4.71$ µs.`]),
+    part([r`Berapa lama X hidup di setiap periode?`, r`How long is X on in each period?`], 's', 0.8e-6 * log(8.5), [r`Sekarang X resistor 1 Ω. Tujuannya $16\cdot\frac15=3.2$ V, dan $\tau=\frac{4\cdot1}5\cdot1$ µs $=0.8$ µs. Tegangannya turun dari 10 V ke 4 V:
+
+$$0.8\cdot\ln\frac{10-3.2}{4-3.2}=0.8\cdot\ln8.5=1.71\text{ µs}$$
+
+Seluruh periodenya 6.42 µs.`, r`X is now a 1 Ω resistor. The target is $16\cdot\frac15=3.2$ V, and $\tau=\frac{4\cdot1}5\cdot1$ µs $=0.8$ µs. The voltage falls from 10 V to 4 V:
+
+$$0.8\cdot\ln\frac{10-3.2}{4-3.2}=0.8\cdot\ln8.5=1.71\text{ µs}$$
+
+The whole period is 6.42 µs.`]),
+    part([r`Berapa arus X tepat setelah ia hidup?`, r`What is the current of X just after it switches on?`], 'A', 10, [r`Tegangannya tetap 10 V, karena kapasitor menahannya. Resistansinya sekarang 1 Ω, jadi arusnya 10 A. Sesaat sebelumnya arusnya hanya $\frac{10}{10}=1$ A. Sumber lewat $R$ hanya memberi $\frac{16-10}4=1.5$ A. Selebihnya datang dari kapasitor.`, r`The voltage is still 10 V, because the capacitor holds it. The resistance is now 1 Ω, so the current is 10 A. A moment before it was only $\frac{10}{10}=1$ A. The source supplies only $\frac{16-10}4=1.5$ A through $R$. The rest comes from the capacitor.`]),
+    part([r`Tegangan sumbernya sekarang bisa diatur. Berapa tegangan sumber paling kecil yang masih membuat rangkaian ini berayun terus?`, r`The source voltage can now be adjusted. What is the smallest source voltage that still keeps this circuit oscillating?`], 'V', 14, [r`Dalam keadaan mati kapasitornya diisi menuju $\frac{10}{14}E$. X hanya bisa hidup kalau tujuan itu di atas 10 V, jadi $E>14$ V. Di bawah itu tegangannya berhenti sebelum 10 V, dan rangkaian diam dalam keadaan mati.`, r`In the off state the capacitor charges towards $\frac{10}{14}E$. X can switch on only if this target is above 10 V, so $E>14$ V. Below that the voltage stops short of 10 V, and the circuit rests in the off state.`]),
+    part([r`Sumbernya sudah lama 12 V, jadi rangkaiannya diam. Lalu sumber itu dinaikkan menjadi 16 V selama waktu $T$, dan setelah itu kembali ke 12 V. Berapa $T$ paling pendek supaya X mengirim satu denyut?`, r`The source has been at 12 V for a long time, so the circuit is at rest. Then the source is raised to 16 V for a time $T$, and afterwards returns to 12 V. What is the shortest $T$ for which X sends a pulse?`], 's', (40 / 14) * 1e-6 * log(2), [r`Dalam keadaan diam $U=12\cdot\frac{10}{14}=8.57$ V. Selama dorongan itu tujuannya 11.43 V. X hidup kalau tegangannya sempat mencapai 10 V:
+
+$$T=2.857\cdot\ln\frac{11.43-8.57}{11.43-10}=2.857\cdot\ln2=1.98\text{ µs}$$
+
+Dorongan yang lebih pendek tidak menghasilkan denyut sama sekali. Dorongan yang lebih panjang menghasilkan denyut yang penuh, lalu rangkaiannya kembali diam. Perilaku "semua atau tidak sama sekali" ini juga dimiliki sel saraf.`, r`At rest $U=12\cdot\frac{10}{14}=8.57$ V. During the push the target is 11.43 V. X switches on if the voltage reaches 10 V in time:
+
+$$T=2.857\cdot\ln\frac{11.43-8.57}{11.43-10}=2.857\cdot\ln2=1.98\text{ µs}$$
+
+A shorter push gives no pulse at all. A longer one gives a full pulse, and then the circuit returns to rest. Nerve cells show the same "all or nothing" behaviour.`]),
+    part([r`Dengan sumber 16 V rangkaian ini dipakai sebagai pemancar radio. Antena tegak bekerja baik kalau panjangnya seperempat panjang gelombang dari frekuensi ayunannya. Berapa panjang antena itu, dalam meter?`, r`With the 16 V source this circuit is used as a radio transmitter. A vertical antenna works well if its length is a quarter of the wavelength of the oscillation frequency. How long is this antenna, in metres?`], '', (3e8 / 4) * ((40 / 14) * 1e-6 * log(5.2) + 0.8e-6 * log(8.5)), [r`Periodenya $T_0=4.71+1.71=6.42$ µs, jadi frekuensinya 156 kHz. Panjang gelombangnya $cT_0=1.93$ km, dan seperempatnya 482 m. Itu daerah gelombang panjang, dan antenanya memang besar sekali.`, r`The period is $T_0=4.71+1.71=6.42$ µs, so the frequency is 156 kHz. The wavelength is $cT_0=1.93$ km, and a quarter of it is 482 m. This is the long-wave band, and its antennas are indeed very large.`])),
   exam('ko-o-panas', 'ko-deskripsi', 70, ['Resistor yang mengatur suhunya sendiri', 'A resistor that regulates its own temperature'],
-    [r`Resistor kecil punya $R_1 = 4$ Ω di bawah suhu kritis 70 °C dan $R_2 = 36$ Ω di atasnya. Ia melepas panas $\alpha(T - T_0)$ dengan $\alpha = 20$ mW/K dan $T_0 = 20$ °C, dan kapasitas panasnya bisa diabaikan. Ia dipasang seri dengan induktor 0.2 H dan sumber tegangan tetap $V$. (Diadaptasi dari EuPhO 2022, soal 2, dengan angka sendiri.)`, r`A small resistor has $R_1 = 4$ Ω below a critical temperature of 70 °C and $R_2 = 36$ Ω above it. It sheds heat $\alpha(T - T_0)$ with $\alpha = 20$ mW/K and $T_0 = 20$ °C, and its heat capacity is negligible. It is in series with a 0.2 H inductor and a constant voltage source $V$. (Adapted from EuPhO 2022, problem 2, with our own numbers.)`],
-    { source: { name: 'EuPhO 2022 T2', url: 'https://ipho.physics.bme.hu/pdfs/eupho_probs/2022/T_solution.pdf' } },
-    [r`Suhunya mengikuti $I^2R$ seketika, tapi arusnya nggak bisa melompat. Cari arus saat ia berpindah di tiap arah.`, r`The temperature follows $I^2R$ at once, but the current cannot jump. Find the current at which it switches in each direction.`],
-    part([r`Dari dingin, arus saat ia pertama kali mencapai 70 °C?`, r`Starting cold, the current at which it first reaches 70 °C?`], 'A', 0.5, [r`$I^2\cdot4 = 0.02\cdot50 = 1$ W.`, r`$I^2\cdot4 = 0.02\cdot50 = 1$ W.`]),
-    part([r`Tegangan sumber paling besar yang masih memberi ayunan?`, r`The largest source voltage that still gives an oscillation?`], 'V', 6, [r`Di atas suhu kritis arusnya menuju $\frac{V}{36}$. Ia kembali dingin hanya kalau itu di bawah $\sqrt{\frac{1}{36}} = \frac16$ A. Batas bawahnya $4\cdot\frac12 = 2$ V.`, r`Above the critical temperature the current heads for $\frac{V}{36}$. It cools again only if that is below $\sqrt{\frac{1}{36}} = \frac16$ A. The lower limit is $4\cdot\frac12 = 2$ V.`]),
-    part([r`Suhu tertingginya selama berayun, dalam °C?`, r`The highest temperature during the oscillation, in °C?`], '', 470, [r`Tepat setelah berpindah: $0.5^2\cdot36 = 9$ W, jadi $T_0 + 450$.`, r`Just after switching: $0.5^2\cdot36 = 9$ W, so $T_0 + 450$.`]),
-    part([r`Suhu terendahnya, dalam °C?`, r`The lowest temperature, in °C?`], '', 20 + 50 / 9, [r`$\frac{1}{36}\cdot4 = 0.111$ W. Rasio kenaikan suhunya $\left(\frac{R_2}{R_1}\right)^2 = 81$, apa pun $V$-nya.`, r`$\frac{1}{36}\cdot4 = 0.111$ W. The ratio of temperature rises is $\left(\frac{R_2}{R_1}\right)^2 = 81$, whatever $V$ is.`]),
-    part([r`Untuk $V = \sqrt{12}$ V, berapa lama fase dinginnya per periode?`, r`For $V = \sqrt{12}$ V, how long is the cold phase per period?`], 's', RISE, [r`$\tau = 50$ ms, dari $\frac16$ A ke $\frac12$ A dengan tujuan $\frac{V}{4} = 0.866$ A.`, r`$\tau = 50$ ms, from $\frac16$ A to $\frac12$ A with target $\frac{V}{4} = 0.866$ A.`]),
-    part([r`Periode lengkapnya?`, r`The full period?`], 's', RISE + FALL, [r`Fase panasnya $\frac{0.2}{36}\ln\frac{0.5 - 0.0962}{0.1667 - 0.0962} = 9.7$ ms. Ini relay dengan histeresis yang dibuat dari fisika bahan, bukan dari rangkaian.`, r`The hot phase is $\frac{0.2}{36}\ln\frac{0.5 - 0.0962}{0.1667 - 0.0962} = 9.7$ ms. It is a relay with hysteresis made by the physics of a material, not by a circuit.`])),
+    [r`Resistansi sebuah resistor kecil bergantung pada suhunya $T$ dengan cara yang tiba-tiba. Di bawah suhu kritis $T_c=70$ °C resistansinya $R_1=4$ Ω. Di atas suhu itu $R_2=36$ Ω.
+
+Resistor itu melepas panas ke udara dengan daya $\alpha(T-T_0)$, dengan $\alpha=20$ mW/K dan suhu udara $T_0=20$ °C. Kapasitas panasnya sangat kecil, jadi suhunya selalu langsung menyesuaikan diri: di setiap saat daya listriknya $I^2R$ sama dengan panas yang dilepas.
+
+Resistor itu dihubungkan seri dengan induktor $L=0.2$ H dan sumber tegangan tetap $V$. Resistansi lain diabaikan. Arus di induktor tidak bisa melompat.
+
+Untuk nilai $V$ tertentu arus dan suhunya tidak pernah menjadi tetap, tetapi berayun terus-menerus. Soal ini mencari kapan itu terjadi, seberapa jauh suhunya berayun, dan berapa periodenya.`, r`The resistance of a small resistor depends on its temperature $T$ in an abrupt way. Below the critical temperature $T_c=70$ °C its resistance is $R_1=4$ Ω. Above this temperature it is $R_2=36$ Ω.
+
+The resistor gives heat to the air with the power $\alpha(T-T_0)$, with $\alpha=20$ mW/K and the air temperature $T_0=20$ °C. Its heat capacity is very small, so its temperature always adjusts at once: at every moment the electrical power $I^2R$ equals the heat given off.
+
+The resistor is connected in series with an inductor $L=0.2$ H and a constant voltage source $V$. Other resistances are neglected. The current in the inductor cannot jump.
+
+For certain values of $V$ the current and the temperature never become constant, but oscillate forever. This problem finds when this happens, how far the temperature swings, and what the period is.`],
+    { source: { name: 'EuPhO 2022, soal 2 (ditulis ulang, dengan angka)', url: 'https://ipho.physics.bme.hu/pdfs/eupho_probs/2022/T_solution.pdf' } },
+    [r`Cari arus tempat resistornya berpindah dari dingin ke panas, dan arus tempat ia kembali dingin. Di antara dua perpindahan, rangkaian ini RL biasa dengan tujuan $\frac VR$ dan tetapan waktu $\frac LR$.`, r`Find the current at which the resistor changes from cold to hot, and the current at which it becomes cold again. Between two changes this is an ordinary RL circuit with the target $\frac VR$ and the time constant $\frac LR$.`],
+    part([r`Resistornya mula-mula dingin, dan arusnya naik perlahan. Pada arus berapa suhunya mencapai 70 °C?`, r`The resistor is cold at first, and the current rises slowly. At which current does its temperature reach 70 °C?`], 'A', 0.5, [r`Di 70 °C panas yang dilepas $0.020\cdot(70-20)=1.0$ W. Dalam keadaan dingin $R=4$ Ω:
+
+$$I_1=\sqrt{\frac{\alpha(T_c-T_0)}{R_1}}=\sqrt{\frac{1.0}4}=0.50\text{ A}$$`, r`At 70 °C the heat given off is $0.020\cdot(70-20)=1.0$ W. In the cold state $R=4$ Ω:
+
+$$I_1=\sqrt{\frac{\alpha(T_c-T_0)}{R_1}}=\sqrt{\frac{1.0}4}=0.50\text{ A}$$`]),
+    part([r`Berapa tegangan sumber paling besar yang masih memberi ayunan?`, r`What is the largest source voltage that still gives an oscillation?`], 'V', 6, [r`Dalam keadaan panas arusnya menuju $\frac V{36}$. Supaya resistornya kembali dingin, arusnya harus turun sampai
+
+$$I_2=\sqrt{\frac{1.0}{36}}=\frac16\text{ A}$$
+
+Itu hanya terjadi kalau tujuannya lebih rendah, $\frac V{36}<\frac16$, jadi $V<6$ V. Kalau $V$ lebih besar, resistornya tetap panas selamanya. Umumnya batas ini $V_2=\sqrt{R_2\,\alpha(T_c-T_0)}$.`, r`In the hot state the current heads for $\frac V{36}$. For the resistor to become cold again, the current must fall to
+
+$$I_2=\sqrt{\frac{1.0}{36}}=\frac16\text{ A}$$
+
+This happens only if the target is lower, $\frac V{36}<\frac16$, so $V<6$ V. If $V$ is larger, the resistor stays hot forever. In general this limit is $V_2=\sqrt{R_2\,\alpha(T_c-T_0)}$.`]),
+    part([r`Berapa suhu tertinggi selama ayunan, dalam °C?`, r`What is the highest temperature during the oscillation, in °C?`], '', 470, [r`Di antara dua perpindahan arusnya berubah secara halus. Saat resistansinya melompat dari 4 Ω ke 36 Ω arusnya masih 0.50 A. Selama keadaan panas arusnya hanya turun, jadi dayanya paling besar tepat setelah lompatan:
+
+$$T_{\max}=T_0+\frac{I_1^2R_2}\alpha=20+\frac{0.25\cdot36}{0.020}=470\text{ °C}$$`, r`Between two changes the current varies smoothly. When the resistance jumps from 4 Ω to 36 Ω the current is still 0.50 A. During the hot state the current only falls, so the power is largest just after the jump:
+
+$$T_{\max}=T_0+\frac{I_1^2R_2}\alpha=20+\frac{0.25\cdot36}{0.020}=470\text{ °C}$$`]),
+    part([r`Berapa suhu terendah selama ayunan, dalam °C?`, r`What is the lowest temperature during the oscillation, in °C?`], '', 20 + 50 / 9, [r`Suhunya paling rendah tepat setelah resistansinya kembali ke 4 Ω, dengan arus $\frac16$ A:
+
+$$T_{\min}=T_0+\frac{I_2^2R_1}\alpha=20+\frac{0.111}{0.020}=25.6\text{ °C}$$
+
+Perbandingan kedua kenaikan suhu itu $\frac{T_{\max}-T_0}{T_{\min}-T_0}=\left(\frac{R_2}{R_1}\right)^2=81$. Hasil ini tidak bergantung pada $V$ atau $L$.`, r`The temperature is lowest just after the resistance has returned to 4 Ω, with the current $\frac16$ A:
+
+$$T_{\min}=T_0+\frac{I_2^2R_1}\alpha=20+\frac{0.111}{0.020}=25.6\text{ °C}$$
+
+The ratio of the two temperature rises is $\frac{T_{\max}-T_0}{T_{\min}-T_0}=\left(\frac{R_2}{R_1}\right)^2=81$. This result does not depend on $V$ or $L$.`]),
+    part([r`Ambil $V=\sqrt{12}$ V, rata-rata geometris dari kedua tegangan batasnya. Berapa lama resistor itu dingin di setiap periode?`, r`Take $V=\sqrt{12}$ V, the geometric mean of the two limiting voltages. How long is the resistor cold in each period?`], 's', RISE, [r`Dalam keadaan dingin tetapan waktunya $\frac L{R_1}=50$ ms, dan arusnya menuju $\frac V4=0.866$ A. Arus itu naik dari $\frac16$ A sampai $\frac12$ A:
+
+$$t_1=50\text{ ms}\cdot\ln\frac{0.866-0.1667}{0.866-0.5}=32.4\text{ ms}$$`, r`In the cold state the time constant is $\frac L{R_1}=50$ ms, and the current heads for $\frac V4=0.866$ A. It rises from $\frac16$ A to $\frac12$ A:
+
+$$t_1=50\text{ ms}\cdot\ln\frac{0.866-0.1667}{0.866-0.5}=32.4\text{ ms}$$`]),
+    part([r`Berapa periode seluruhnya?`, r`What is the full period?`], 's', RISE + FALL, [r`Dalam keadaan panas tetapan waktunya $\frac L{R_2}=5.56$ ms, dan arusnya menuju $\frac V{36}=0.0962$ A. Arus itu turun dari $\frac12$ A sampai $\frac16$ A:
+
+$$t_2=5.56\text{ ms}\cdot\ln\frac{0.5-0.0962}{0.1667-0.0962}=9.7\text{ ms}$$
+
+Periodenya $32.4+9.7=42.1$ ms. Ini sebuah relay dengan histeresis, seperti di termostat. Bedanya, di sini histeresisnya berasal dari bahan resistornya, bukan dari rangkaian tambahan.`, r`In the hot state the time constant is $\frac L{R_2}=5.56$ ms, and the current heads for $\frac V{36}=0.0962$ A. It falls from $\frac12$ A to $\frac16$ A:
+
+$$t_2=5.56\text{ ms}\cdot\ln\frac{0.5-0.0962}{0.1667-0.0962}=9.7\text{ ms}$$
+
+The period is $32.4+9.7=42.1$ ms. This is a relay with hysteresis, as in a thermostat. The difference is that here the hysteresis comes from the material of the resistor, not from an extra circuit.`]),
+    part([r`Di bawah tegangan sumber berapa ayunannya juga berhenti, karena resistornya tidak pernah menjadi panas?`, r`Below which source voltage does the oscillation also stop, because the resistor never becomes hot?`], 'V', 2, [r`Dalam keadaan dingin arusnya menuju $\frac V4$. Resistornya menjadi panas hanya kalau tujuan itu di atas $I_1=0.50$ A, jadi $V>2$ V. Umumnya $V_1=\sqrt{R_1\,\alpha(T_c-T_0)}$.
+
+Jadi rangkaian ini berayun untuk $2\text{ V}<V<6\text{ V}$.`, r`In the cold state the current heads for $\frac V4$. The resistor becomes hot only if this target is above $I_1=0.50$ A, so $V>2$ V. In general $V_1=\sqrt{R_1\,\alpha(T_c-T_0)}$.
+
+So this circuit oscillates for $2\text{ V}<V<6\text{ V}$.`])),
 ];

@@ -43,16 +43,74 @@ const PROGRAMS = [
 ];
 
 const OLYMPIAD = [
-  exam('py-o-lumbung', 'py-cari', 50, ['Lumbung di jalan panjang', 'A barn on a long road'],
-    [r`Dua belas sawah ada di jalan lurus, di kilometer 3, 7, 8, 15, 16, 18, 24, 30, 31, 33, 47, dan 60. Satu lumbung akan dibangun di jalan itu. Tiap sawah yang dilayani menghasilkan satu truk padi, dan ongkosnya satu keping per kilometer ke lumbung. Anggarannya $B$ keping; kamu bebas memilih sawah mana yang dilayani.`, r`Twelve fields lie along a straight road, at kilometres 3, 7, 8, 15, 16, 18, 24, 30, 31, 33, 47 and 60. One barn will be built on the road. Every field it serves yields one truckload, which costs one coin per kilometre to the barn. The budget is $B$ coins, and you may choose which fields to serve.`],
-    { source: { name: 'IOI 2011, Ricehub', url: 'https://ioinformatics.org/page/ioi-2011/37' } },
-    [r`Buktikan dulu dua hal: lumbung terbaik ada di **median**, dan sawah yang dilayani selalu berurutan.`, r`First prove two things: the best barn is at the **median**, and the served fields are always consecutive.`],
-    part([r`Ongkos paling murah untuk melayani lima sawah pertama?`, r`The lowest cost of serving the first five fields?`], '', 21, [r`Geser lumbung ke kanan 1 km: ongkos naik sebanyak sawah di kiri dan turun sebanyak sawah di kanan. Jadi terbaik di median, kilometer 8: $5+1+0+7+8=21$.`, r`Move the barn 1 km to the right: the cost rises by the number of fields on the left and falls by those on the right. So the median is best, kilometre 8: $5+1+0+7+8=21$.`], 0),
-    part([r`Ongkos paling murah untuk melayani semuanya?`, r`The lowest cost of serving all of them?`], '', 158, [r`Di mana saja antara 18 dan 24. Pasangkan dari luar: $57+40+25+16+14+6=158$.`, r`Anywhere between 18 and 24. Pair them from the outside: $57+40+25+16+14+6=158$.`], 0),
-    part([r`Paling banyak berapa sawah yang bisa dilayani dengan $B=50$?`, r`At most how many fields can be served with $B=50$?`], '', 7, [r`Sawah yang berurutan selalu paling murah: mengganti sawah di luar dengan yang di dalam celah nggak pernah menambah jarak. Tujuh dari kilometer 3 sampai 24 berongkos $21+11+8=40$. Delapan yang termurah, 3 sampai 30, berongkos $27+17+10+1=55$.`, r`Consecutive fields are always cheapest: swapping an outer field for one inside a gap never adds distance. The seven from kilometre 3 to 24 cost $21+11+8=40$. The cheapest eight, 3 to 30, cost $27+17+10+1=55$.`], 0),
-    part([r`Anggaran terkecil yang cukup untuk **sembilan** sawah?`, r`The smallest budget that is enough for **nine** fields?`], '', 70, [r`Ada empat jendela. Kilometer 3 sampai 31: $28+23+16+3=70$; yang lain 72, 84, dan 98.`, r`There are four windows. Kilometres 3 to 31: $28+23+16+3=70$; the others cost 72, 84 and 98.`], 0),
-    part([r`Untuk 100 000 sawah: dengan jumlah kumulatif, ongkos satu jendela dihitung dalam $O(1)$. Kalau **ukuran** jendela dicari dengan cari biner (dari 1 sampai 100 000), paling banyak berapa ukuran yang perlu dicoba?`, r`For 100 000 fields: with running sums the cost of a window takes $O(1)$. If the window **size** is found by binary search (from 1 to 100 000), at most how many sizes have to be tried?`], '', 17, [r`Kalau $m$ sawah terjangkau, $m-1$ juga, jadi cari biner sah: $\lfloor\log_2 10^5\rfloor+1=17$ ukuran, masing-masing paling banyak $10^5$ jendela. Dua penunjuk bahkan cukup $2\cdot10^5$ langkah.`, r`If $m$ fields are affordable, so are $m-1$, so binary search is valid: $\lfloor\log_2 10^5\rfloor+1=17$ sizes of at most $10^5$ windows each. Two pointers need only $2\cdot10^5$ steps.`], 0),
-    part([r`Kalau 100 000 sawah tersebar sampai kilometer $10^9$, berapa bit yang dibutuhkan ongkos terbesar yang mungkin (untuk memilih tipe bilangan di C)?`, r`If 100 000 fields are spread up to kilometre $10^9$, how many bits does the largest possible cost need (to choose a number type in C)?`], '', 46, [r`Separuh di 0 dan separuh di $10^9$: $5\cdot10^4\cdot10^9=5\cdot10^{13}$, $\log_2=45.5$. ‹int› 32 bit meluap.`, r`Half at 0 and half at $10^9$: $5\cdot10^4\cdot10^9=5\cdot10^{13}$, $\log_2=45.5$. A 32-bit ‹int› overflows.`], 0)),
+  exam('py-o-lumbung', 'py-cari', 60, ['Lumbung di jalan panjang', 'A barn on a long road'],
+    [r`Di sepanjang sebuah jalan lurus ada 12 sawah. Letaknya, dalam kilometer dari ujung jalan:
+
+| Sawah | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| km | 3 | 7 | 8 | 15 | 16 | 18 | 24 | 30 | 31 | 33 | 47 | 60 |
+
+Setiap sawah menghasilkan satu truk padi. Satu lumbung akan dibangun di sebuah kilometer yang bulat di jalan itu, juga boleh di tempat yang sudah ada sawahnya. Mengangkut satu truk padi ke lumbung berongkos satu keping per kilometer. Jadi ongkos sebuah sawah sama dengan jaraknya ke lumbung.
+
+Anggaran untuk mengangkut paling banyak $B$ keping. Kamu memilih letak lumbung, dan memilih sawah mana yang padinya diangkut. Sawah lainnya tidak dilayani dan tidak berongkos.
+
+Yang dicari: berapa sawah paling banyak yang bisa dilayani dengan anggaran $B$? Di soal aslinya banyaknya sawah sampai 100 000 dan letaknya sampai kilometer $10^9$, jadi mencoba semua kemungkinan terlalu lambat.`, r`Along a straight road there are 12 fields. Their positions, in kilometres from the end of the road:
+
+| Field | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| km | 3 | 7 | 8 | 15 | 16 | 18 | 24 | 30 | 31 | 33 | 47 | 60 |
+
+Every field yields one truckload of rice. One barn will be built at a whole kilometre of this road, possibly at a place where there is already a field. Transporting one truckload to the barn costs one coin per kilometre. So the cost of a field equals its distance to the barn.
+
+The budget for transport is at most $B$ coins. You choose the place of the barn, and you choose the fields whose rice is transported. The other fields are not served and cost nothing.
+
+The question: at most how many fields can be served with the budget $B$? In the original problem there are up to 100,000 fields at positions up to kilometre $10^9$, so trying all possibilities is too slow.`],
+    { source: { name: 'IOI 2011, Ricehub (ditulis ulang; letak sawah dan pertanyaan (a) sampai (f) dari kami)', url: 'https://ioinformatics.org/page/ioi-2011/37' } },
+    [r`Buktikan dahulu dua hal. Untuk sekelompok sawah yang sudah dipilih, letak lumbung terbaik adalah **mediannya**, yaitu sawah yang di tengah. Dan kelompok sawah yang terbaik selalu berurutan di sepanjang jalan.`, r`First prove two things. For a group of fields that has been chosen, the best place of the barn is the **median**, the field in the middle. And the best group of fields is always consecutive along the road.`],
+    part([r`Kamu melayani lima sawah pertama. Berapa ongkos paling murah, dalam keping?`, r`You serve the first five fields. What is the lowest cost, in coins?`], '', 21, [r`**Letak terbaik.** Geser lumbung 1 km ke kanan. Ongkos setiap sawah di kirinya (atau tepat di tempatnya) naik 1, dan ongkos setiap sawah di kanannya turun 1. Jadi menggeser ke kanan menguntungkan selama lebih banyak sawah ada di kanan. Itu berhenti di sawah yang di tengah, yaitu mediannya.
+
+**Hitung.** Median dari kilometer 3, 7, 8, 15, 16 adalah 8. Ongkosnya $5+1+0+7+8=21$ keping.`, r`**The best place.** Move the barn 1 km to the right. The cost of every field to its left (or exactly at its place) rises by 1, and that of every field to its right falls by 1. So moving right pays as long as more fields are on the right. This stops at the field in the middle, the median.
+
+**Compute.** The median of the kilometres 3, 7, 8, 15, 16 is 8. The cost is $5+1+0+7+8=21$ coins.`], 0),
+    part([r`Berapa ongkos paling murah untuk melayani kedua belas sawah?`, r`What is the lowest cost of serving all twelve fields?`], '', 158, [r`Dengan 12 sawah ada dua sawah di tengah, di kilometer 18 dan 24. Setiap tempat di antara keduanya sama baiknya. Pasangkan sawah dari luar ke dalam. Kalau lumbung ada di antara dua sawah, jumlah jarak keduanya sama dengan jarak antara kedua sawah itu:
+
+$$(60-3)+(47-7)+(33-8)+(31-15)+(30-16)+(24-18)=57+40+25+16+14+6=158$$`, r`With 12 fields there are two in the middle, at the kilometres 18 and 24. Every place between them is equally good. Pair the fields from the outside inwards. If the barn is between two fields, their two distances add up to the distance between the fields:
+
+$$(60-3)+(47-7)+(33-8)+(31-15)+(30-16)+(24-18)=57+40+25+16+14+6=158$$`], 0),
+    part([r`Anggarannya $B=50$ keping. Berapa sawah paling banyak yang bisa dilayani?`, r`The budget is $B=50$ coins. At most how many fields can be served?`], '', 7, [r`**Sawah terpilih berurutan.** Misalkan sebuah sawah di dalam daerah layanan dilewati, dan sawah yang lebih jauh di sisi yang sama dilayani. Tukar keduanya: jaraknya tidak bertambah. Jadi cukup periksa kelompok yang berurutan, yang kita sebut jendela.
+
+**Tujuh sawah.** Jendela dari kilometer 3 sampai 24 berisi 7 sawah, dengan pasangan $(24-3)+(18-7)+(16-8)=21+11+8=40$ keping. Itu masih dalam anggaran.
+
+**Delapan sawah.** Dari kelima jendelanya, yang termurah dari kilometer 3 sampai 30: $27+17+10+1=55$ keping. Itu melebihi anggaran. Jadi jawabannya 7.`, r`**The chosen fields are consecutive.** Suppose a field inside the served region is skipped while a farther one on the same side is served. Exchange the two: the distance does not grow. So it is enough to examine consecutive groups, which we call windows.
+
+**Seven fields.** The window from kilometre 3 to 24 holds 7 fields, with the pairs $(24-3)+(18-7)+(16-8)=21+11+8=40$ coins. This is within the budget.
+
+**Eight fields.** The cheapest of the five windows runs from kilometre 3 to 30: $27+17+10+1=55$ coins. This exceeds the budget. So the answer is 7.`], 0),
+    part([r`Berapa anggaran terkecil yang cukup untuk **sembilan** sawah?`, r`What is the smallest budget that is enough for **nine** fields?`], '', 70, [r`Ada empat jendela dengan 9 sawah. Ongkosnya:
+
+| Jendela (km) | Ongkos |
+| 3 sampai 31 | $28+23+16+3=70$ |
+| 7 sampai 33 | 72 |
+| 8 sampai 47 | 84 |
+| 15 sampai 60 | 98 |
+
+Yang termurah 70 keping.`, r`There are four windows of 9 fields. Their costs:
+
+| Window (km) | Cost |
+| 3 to 31 | $28+23+16+3=70$ |
+| 7 to 33 | 72 |
+| 8 to 47 | 84 |
+| 15 to 60 | 98 |
+
+The cheapest costs 70 coins.`], 0),
+    part([r`Sekarang ada 100 000 sawah. Dengan jumlah kumulatif, ongkos satu jendela bisa dihitung dalam waktu yang tetap. Program mencari ukuran jendela terbesar yang terjangkau dengan pencarian biner di antara 1 dan 100 000. Paling banyak berapa ukuran yang harus dicobanya?`, r`Now there are 100,000 fields. With cumulative sums the cost of one window can be computed in constant time. A program looks for the largest affordable window size by binary search between 1 and 100,000. At most how many sizes must it try?`], '', 17, [r`**Kenapa pencarian biner boleh.** Kalau $m$ sawah terjangkau, $m-1$ sawah juga: buang saja satu sawah. Jadi jawabannya "ya" sampai sebuah ukuran tertentu, dan "tidak" di atasnya.
+
+**Banyaknya percobaan.** Setiap percobaan membagi dua daerah yang tersisa: $\lfloor\log_2100\,000\rfloor+1=17$. Setiap ukuran memerlukan paling banyak 100 000 jendela, jadi seluruhnya kira-kira 1.7 juta langkah. Cara dengan dua penunjuk yang bergeser bersama bahkan hanya memerlukan sekitar 200 000 langkah.`, r`**Why binary search is allowed.** If $m$ fields are affordable, so are $m-1$: just drop one field. So the answer is "yes" up to a certain size, and "no" above it.
+
+**The number of trials.** Each trial halves what is left: $\lfloor\log_2100{,}000\rfloor+1=17$. Each size needs at most 100,000 windows, so about 1.7 million steps in all. A method with two pointers that move together needs only about 200,000 steps.`], 0),
+    part([r`Ke-100 000 sawah itu boleh ada di mana saja dari kilometer 0 sampai $10^9$. Berapa bit yang diperlukan untuk menyimpan ongkos terbesar yang mungkin?`, r`These 100,000 fields may be anywhere from kilometre 0 to $10^9$. How many bits are needed to store the largest possible cost?`], '', 46, [r`Ongkosnya paling besar kalau separuh sawah ada di kilometer 0 dan separuhnya di $10^9$. Menurut pasangan di (b) ongkosnya $50\,000\cdot10^9=5\cdot10^{13}$. Logaritma basis duanya 45.5, jadi diperlukan 46 bit.
+
+Tipe ‹int› 32 bit di C meluap. Yang aman tipe 64 bit, ‹long long›. Di Python bilangan bulat boleh sebesar apa pun, jadi masalah ini tidak muncul.`, r`The cost is largest if half of the fields are at kilometre 0 and half at $10^9$. By the pairs of (b) it is $50{,}000\cdot10^9=5\cdot10^{13}$. Its base-two logarithm is 45.5, so 46 bits are needed.
+
+The 32-bit type ‹int› of C overflows. The 64-bit type ‹long long› is safe. In Python whole numbers may be as large as you like, so this problem does not appear.`], 0)),
 ];
 
 export const PY_EXAM_TOPICS = [

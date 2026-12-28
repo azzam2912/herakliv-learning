@@ -131,42 +131,284 @@ const SYSTEM = [
 const K60 = (tan(60 * D) / cos(60 * D)) ** (1 / 6) / 2 ** (1 / 12);
 const OLYMPIAD = [
   exam('pd-o-tiga-fungsi', 'pd-otonom', 45, ['Tiga fungsi, satu hasil kali', 'Three functions, one product'],
-    [r`$f'=2f^2gh+\frac1{gh}$, $g'=fg^2h+\frac4{fh}$, $h'=3fgh^2+\frac1{fg}$, dengan $f(0)=g(0)=h(0)=1$. Soal aslinya meminta rumus untuk $f$ di sekitar 0.`, r`$f'=2f^2gh+\frac1{gh}$, $g'=fg^2h+\frac4{fh}$, $h'=3fgh^2+\frac1{fg}$, with $f(0)=g(0)=h(0)=1$. The original problem asks for a formula for $f$ near 0.`], putnam(2009),
-    [r`Hitung turunan $k=fgh$.`, r`Differentiate $k=fgh$.`],
-    part(same(r`$k'(0)$?`), '', 12, [r`$\frac{k'}k=\frac{f'}f+\frac{g'}g+\frac{h'}h=(2+1+3)k+\frac{1+4+1}k$, jadi $k'=6k^2+6$.`, r`$\frac{k'}k=\frac{f'}f+\frac{g'}g+\frac{h'}h=(2+1+3)k+\frac{1+4+1}k$, so $k'=6k^2+6$.`], 0),
-    part(same(r`$k\left(\frac\pi{72}\right)$?`), '', sqrt(3), [r`$k=\tan\left(6x+\frac\pi4\right)$, dan $\frac\pi{12}+\frac\pi4=60°$.`, r`$k=\tan\left(6x+\frac\pi4\right)$, and $\frac\pi{12}+\frac\pi4=60°$.`]),
-    part([r`Di $x>0$ berapa ketiganya meledak?`, r`At which $x>0$ do the functions blow up?`], '', PI / 24, [r`$6x+\frac\pi4=\frac\pi2$.`, r`$6x+\frac\pi4=\frac\pi2$.`]),
-    part(same(r`$f\left(\frac\pi{72}\right)$?`), '', K60, [r`$\frac{f'}f=2k+\frac1k$. Integralkan $2\tan u+\cot u$ dengan $u=6x+\frac\pi4$: $f=2^{-1/12}\left(\frac{\sin u}{\cos^2u}\right)^{1/6}$. Itu jawaban soal aslinya.`, r`$\frac{f'}f=2k+\frac1k$. Integrate $2\tan u+\cot u$ with $u=6x+\frac\pi4$: $f=2^{-1/12}\left(\frac{\sin u}{\cos^2u}\right)^{1/6}$. That is the answer to the original problem.`])),
+    [r`Fungsi $f$, $g$, dan $h$ bernilai real dan bisa diturunkan di sebuah selang terbuka yang memuat 0. Di selang itu berlaku
+
+$$f'=2f^2gh+\frac1{gh},\qquad g'=fg^2h+\frac4{fh},\qquad h'=3fgh^2+\frac1{fg}$$
+
+dan $f(0)=g(0)=h(0)=1$. Tanda aksen menyatakan turunan terhadap $x$.
+
+Soal aslinya: cari rumus eksplisit untuk $f(x)$ di sekitar 0. Ketiga persamaan itu saling terkait, jadi tidak bisa diselesaikan satu per satu. Tetapi ada satu gabungan dari ketiga fungsi yang memenuhi persamaan sendiri.`, r`The functions $f$, $g$ and $h$ are real and differentiable on an open interval that contains 0. On this interval
+
+$$f'=2f^2gh+\frac1{gh},\qquad g'=fg^2h+\frac4{fh},\qquad h'=3fgh^2+\frac1{fg}$$
+
+and $f(0)=g(0)=h(0)=1$. The prime denotes the derivative with respect to $x$.
+
+The original problem: find an explicit formula for $f(x)$ near 0. The three equations are linked, so they cannot be solved one by one. But there is one combination of the three functions that satisfies an equation of its own.`], putnam(2009),
+    [r`Tulis $k=fgh$ dan hitung $\frac{k'}k=\frac{f'}f+\frac{g'}g+\frac{h'}h$.`, r`Write $k=fgh$ and compute $\frac{k'}k=\frac{f'}f+\frac{g'}g+\frac{h'}h$.`],
+    part([r`Cari persamaan diferensial untuk $k=fgh$. Berapa $k'(0)$?`, r`Find a differential equation for $k=fgh$. What is $k'(0)$?`], '', 12, [r`Bagi setiap persamaan dengan fungsinya sendiri:
+
+$$\frac{f'}f=2k+\frac1k,\qquad\frac{g'}g=k+\frac4k,\qquad\frac{h'}h=3k+\frac1k$$
+
+Menurut aturan hasil kali, jumlah ketiganya adalah $\frac{k'}k$. Jadi $\frac{k'}k=6k+\frac6k$, atau
+
+$$k'=6k^2+6$$
+
+Persamaan ini hanya memuat $k$. Di $x=0$ berlaku $k=1$, jadi $k'(0)=12$.`, r`Divide every equation by its own function:
+
+$$\frac{f'}f=2k+\frac1k,\qquad\frac{g'}g=k+\frac4k,\qquad\frac{h'}h=3k+\frac1k$$
+
+By the product rule the sum of the three is $\frac{k'}k$. So $\frac{k'}k=6k+\frac6k$, or
+
+$$k'=6k^2+6$$
+
+This equation contains only $k$. At $x=0$ we have $k=1$, so $k'(0)=12$.`], 0),
+    part([r`Selesaikan persamaan untuk $k$. Berapa $k\left(\frac\pi{72}\right)$?`, r`Solve the equation for $k$. What is $k\left(\frac\pi{72}\right)$?`], '', sqrt(3), [r`Pisahkan variabelnya: $\frac{dk}{k^2+1}=6\,dx$. Integralnya $\arctan k=6x+c$. Dari $k(0)=1$ didapat $c=\frac\pi4$, jadi
+
+$$k(x)=\tan\left(6x+\frac\pi4\right)$$
+
+Di $x=\frac\pi{72}$ sudutnya $\frac\pi{12}+\frac\pi4=\frac\pi3$, dan $\tan60°=\sqrt3=1.732$.`, r`Separate the variables: $\frac{dk}{k^2+1}=6\,dx$. The integral is $\arctan k=6x+c$. From $k(0)=1$ we get $c=\frac\pi4$, so
+
+$$k(x)=\tan\left(6x+\frac\pi4\right)$$
+
+At $x=\frac\pi{72}$ the angle is $\frac\pi{12}+\frac\pi4=\frac\pi3$, and $\tan60°=\sqrt3=1.732$.`]),
+    part([r`Solusinya tidak ada untuk semua $x$. Di $x>0$ berapa solusi itu berakhir karena nilainya menuju tak hingga?`, r`The solution does not exist for all $x$. At which $x>0$ does it end because its value tends to infinity?`], '', PI / 24, [r`Tangen menuju tak hingga kalau sudutnya mendekati $\frac\pi2$. Jadi $6x+\frac\pi4=\frac\pi2$, dan $x=\frac\pi{24}=0.131$. Karena $k$ menuju tak hingga dan $\frac{f'}f$ positif, $f$, $g$, dan $h$ juga menuju tak hingga di sana. Rumus yang dicari berlaku untuk $-\frac\pi{24}<x<\frac\pi{24}$.`, r`The tangent tends to infinity when its angle approaches $\frac\pi2$. So $6x+\frac\pi4=\frac\pi2$, and $x=\frac\pi{24}=0.131$. Since $k$ tends to infinity and $\frac{f'}f$ is positive, $f$, $g$ and $h$ also tend to infinity there. The formula we look for holds for $-\frac\pi{24}<x<\frac\pi{24}$.`]),
+    part([r`Cari rumus untuk $f(x)$. Berapa $f\left(\frac\pi{72}\right)$?`, r`Find the formula for $f(x)$. What is $f\left(\frac\pi{72}\right)$?`], '', K60, [r`Dari (a) $\frac{f'}f=2k+\frac1k$ dengan $k$ yang sudah diketahui. Tulis $u=6x+\frac\pi4$, jadi $dx=\frac{du}6$:
+
+$$\ln f=\frac16\int(2\tan u+\cot u)\,du=\frac16\left(-2\ln\cos u+\ln\sin u\right)+c$$
+
+Di $x=0$ berlaku $u=\frac\pi4$ dan $f=1$. Di sana $\frac{\sin u}{\cos^2u}=\sqrt2$, jadi
+
+$$f(x)=2^{-1/12}\left(\frac{\sin(6x+\frac\pi4)}{\cos^2(6x+\frac\pi4)}\right)^{1/6}\qquad\blacksquare$$
+
+Di $u=60°$ kurungnya $\frac{0.866}{0.25}=3.464$, dan $f=1.161$.`, r`From (a) $\frac{f'}f=2k+\frac1k$ with $k$ now known. Write $u=6x+\frac\pi4$, so $dx=\frac{du}6$:
+
+$$\ln f=\frac16\int(2\tan u+\cot u)\,du=\frac16\left(-2\ln\cos u+\ln\sin u\right)+c$$
+
+At $x=0$ we have $u=\frac\pi4$ and $f=1$. There $\frac{\sin u}{\cos^2u}=\sqrt2$, so
+
+$$f(x)=2^{-1/12}\left(\frac{\sin(6x+\frac\pi4)}{\cos^2(6x+\frac\pi4)}\right)^{1/6}\qquad\blacksquare$$
+
+At $u=60°$ the bracket is $\frac{0.866}{0.25}=3.464$, and $f=1.161$.`])),
   exam('pd-o-tumbuh', 'pd-arah', 45, ['Tumbuh tanpa rumus', 'Growing without a formula'],
-    [r`$f'(x)=\frac{x^2-f(x)^2}{x^2\left(f(x)^2+1\right)}$ untuk $x>1$. Soal aslinya: buktikan $f(x)\to\infty$.`, r`$f'(x)=\frac{x^2-f(x)^2}{x^2\left(f(x)^2+1\right)}$ for $x>1$. The original problem: prove that $f(x)\to\infty$.`], putnam(2009),
-    [r`Lihat tandanya di dalam dan di luar $|f|=x$. Kalau $f$ terbatas, seberapa besar $f'$ nantinya?`, r`Look at the sign inside and outside $|f|=x$. If $f$ is bounded, how large must $f'$ be in the end?`],
-    part([r`$f(2)=1$. $f'(2)$?`, r`$f(2)=1$. $f'(2)$?`], '', 0.375, [r`$\frac{4-1}{4\cdot2}$.`, r`$\frac{4-1}{4\cdot2}$.`], 0),
-    part([r`Kalau $f(2)=10$, solusinya mulai di luar $|f|<x$ dan turun. $f'>-\frac1{x^2}$ membatasi jumlah turunnya sampai paling banyak berapa?`, r`If $f(2)=10$, the solution starts outside $|f|<x$ and falls. $f'>-\frac1{x^2}$ limits its total fall to at most how much?`], '', 0.5, [r`$\frac{f^2-x^2}{x^2(f^2+1)}<\frac1{x^2}$, dan $\int_2^\infty\frac{dx}{x^2}=\frac12$. Sementara itu $x$ terus naik, jadi $f$ akhirnya masuk ke $|f|<x$.`, r`$\frac{f^2-x^2}{x^2(f^2+1)}<\frac1{x^2}$, and $\int_2^\infty\frac{dx}{x^2}=\frac12$. Meanwhile $x$ keeps growing, so $f$ finally enters $|f|<x$.`]),
-    part([r`Andaikan $|f|\le3$ selamanya. Untuk $x\ge3\sqrt2$, $f'$ paling kecil berapa?`, r`Suppose $|f|\le3$ forever. For $x\ge3\sqrt2$, how small can $f'$ be?`], '', 0.05, [r`$\frac{1-f^2/x^2}{f^2+1}\ge\frac{1-1/2}{10}$. Kemiringan positif yang tetap membuat $f$ lewat dari 3: bertentangan. Bilangan 3 bisa diganti $M$ berapa pun, jadi $f$ nggak terbatas. Di dalam $|f|<x$, $f$ selalu naik, dan solusi nggak bisa keluar lagi lewat $f=x$ (di sana kemiringannya 0) maupun $f=-x$. Kalau mulai dari luar, $-\frac1{x^2}<f'\le0$, jadi $f$ turun paling banyak 1 sementara $x$ terus naik, dan akhirnya masuk. Jadi $f\to\infty$. $\blacksquare$`, r`$\frac{1-f^2/x^2}{f^2+1}\ge\frac{1-1/2}{10}$. A fixed positive slope takes $f$ past 3: a contradiction. The 3 can be any $M$, so $f$ is unbounded. Inside $|f|<x$, $f$ always rises, and a solution cannot leave again through $f=x$ (where the slope is 0) or $f=-x$. From outside, $-\frac1{x^2}<f'\le0$, so $f$ falls by at most 1 while $x$ keeps growing, and in the end it enters. So $f\to\infty$. $\blacksquare$`]),
-    part([r`(Tambahan) $\lim_{x\to\infty}\frac{f(x)^3}x$?`, r`(Extra) $\lim_{x\to\infty}\frac{f(x)^3}x$?`], '', 3, [r`$\frac fx\to0$, karena $f'\le\frac1{f^2+1}\to0$. Jadi $(f^2+1)f'=\left(\frac{f^3}3+f\right)'\to1$.`, r`$\frac fx\to0$, because $f'\le\frac1{f^2+1}\to0$. So $(f^2+1)f'=\left(\frac{f^3}3+f\right)'\to1$.`], 0)),
+    [r`Fungsi $f$ terdefinisi untuk $x>1$, bisa diturunkan, dan memenuhi
+
+$$f'(x)=\frac{x^2-f(x)^2}{x^2\left(f(x)^2+1\right)}$$
+
+Soal aslinya: buktikan bahwa $\lim_{x\to\infty}f(x)=\infty$, apa pun nilai awalnya.
+
+Persamaan ini tidak punya solusi yang bisa ditulis dengan rumus. Jadi buktinya harus memakai persamaan itu sendiri: tanda dan besar kemiringannya di setiap daerah bidang $(x,f)$. Bagian (a) sampai (c) menyiapkan langkah-langkahnya, dan buktinya lengkap di (c). Bagian (d) adalah tambahan.`, r`The function $f$ is defined for $x>1$, is differentiable, and satisfies
+
+$$f'(x)=\frac{x^2-f(x)^2}{x^2\left(f(x)^2+1\right)}$$
+
+The original problem: prove that $\lim_{x\to\infty}f(x)=\infty$, whatever its starting value is.
+
+This equation has no solution that can be written as a formula. So the proof must use the equation itself: the sign and the size of the slope in each region of the $(x,f)$ plane. Parts (a) to (c) prepare the steps, and the proof is completed in (c). Part (d) is an addition.`], putnam(2009),
+    [r`Lihat tanda $f'$ di daerah $\lvert f\rvert<x$ dan di daerah $\lvert f\rvert>x$. Lalu tanyakan: kalau $f$ terbatas, seberapa besar $f'$ untuk $x$ yang besar?`, r`Look at the sign of $f'$ in the region $\lvert f\rvert<x$ and in the region $\lvert f\rvert>x$. Then ask: if $f$ is bounded, how large is $f'$ for large $x$?`],
+    part([r`Sebuah solusi melewati titik $f(2)=1$. Berapa kemiringannya di sana, $f'(2)$?`, r`A solution passes through the point $f(2)=1$. What is its slope there, $f'(2)$?`], '', 0.375, [r`Masukkan $x=2$ dan $f=1$:
+
+$$f'(2)=\frac{4-1}{4\cdot(1+1)}=\frac38$$
+
+Kemiringannya positif di seluruh daerah $\lvert f\rvert<x$, sebab di sana pembilangnya positif.`, r`Insert $x=2$ and $f=1$:
+
+$$f'(2)=\frac{4-1}{4\cdot(1+1)}=\frac38$$
+
+The slope is positive in the whole region $\lvert f\rvert<x$, because the numerator is positive there.`], 0),
+    part([r`Solusi lain mulai di $f(2)=10$, jadi di luar daerah $\lvert f\rvert<x$. Di sana $f$ turun. Tunjukkan bahwa $f'>-\frac1{x^2}$. Paling banyak berapa $f$ bisa turun seluruhnya untuk $x\ge2$?`, r`Another solution starts at $f(2)=10$, so outside the region $\lvert f\rvert<x$. There $f$ falls. Show that $f'>-\frac1{x^2}$. By how much can $f$ fall at most in total for $x\ge2$?`], '', 0.5, [r`Untuk $\lvert f\rvert>x$ berlaku
+
+$$-f'=\frac{f^2-x^2}{x^2(f^2+1)}<\frac{f^2+1}{x^2(f^2+1)}=\frac1{x^2}$$
+
+Jadi seluruh penurunannya kurang dari $\int_2^\infty\frac{dx}{x^2}=\frac12$. Sementara itu $x$ terus membesar, jadi pada suatu saat $x$ menyusul $f$, dan solusinya masuk ke daerah $\lvert f\rvert<x$. Kalau $f<-x$, $f$ juga turun dengan jumlah yang terbatas, dan solusinya masuk dengan cara yang sama.`, r`For $\lvert f\rvert>x$ we have
+
+$$-f'=\frac{f^2-x^2}{x^2(f^2+1)}<\frac{f^2+1}{x^2(f^2+1)}=\frac1{x^2}$$
+
+So the total fall is less than $\int_2^\infty\frac{dx}{x^2}=\frac12$. Meanwhile $x$ keeps growing, so at some moment $x$ catches up with $f$, and the solution enters the region $\lvert f\rvert<x$. If $f<-x$, $f$ also falls by a limited amount, and the solution enters in the same way.`]),
+    part([r`Andaikan $\lvert f(x)\rvert\le3$ untuk semua $x$. Berapa nilai terkecil yang mungkin untuk $f'$ kalau $x\ge3\sqrt2$? Lalu selesaikan bukti soal aslinya.`, r`Suppose $\lvert f(x)\rvert\le3$ for all $x$. What is the smallest possible value of $f'$ if $x\ge3\sqrt2$? Then complete the proof of the original problem.`], '', 0.05, [r`Bagi pembilang dan penyebut dengan $x^2$. Untuk $x\ge3\sqrt2$ berlaku $\frac{f^2}{x^2}\le\frac9{18}=\frac12$, dan $f^2+1\le10$:
+
+$$f'=\frac{1-f^2/x^2}{f^2+1}\ge\frac{1-\frac12}{10}=0.05$$
+
+**Langkah 1: solusinya masuk.** Menurut (b) setiap solusi akhirnya ada di daerah $\lvert f\rvert<x$.
+
+**Langkah 2: solusinya tidak keluar lagi.** Di garis $f=x$ kemiringannya 0, sedangkan garis itu naik dengan kemiringan 1. Jadi solusi tidak bisa menembus garis itu ke atas. Di $f=-x$ kemiringannya juga 0, sedangkan garis itu turun, jadi ke bawah pun tidak bisa. Di dalam daerah itu $f$ selalu naik.
+
+**Langkah 3: $f$ tidak terbatas.** Andaikan $\lvert f\rvert\le M$ untuk semua $x$. Perhitungan di atas, dengan $M$ di tempat 3, memberi $f'\ge\frac1{2(M^2+1)}$ untuk $x\ge M\sqrt2$. Kemiringan yang selalu lebih besar dari bilangan positif yang tetap membawa $f$ melewati $M$. Itu bertentangan dengan pengandaian.
+
+Jadi $f$ naik dan tidak terbatas, artinya $f(x)\to\infty$. $\blacksquare$`, r`Divide numerator and denominator by $x^2$. For $x\ge3\sqrt2$ we have $\frac{f^2}{x^2}\le\frac9{18}=\frac12$, and $f^2+1\le10$:
+
+$$f'=\frac{1-f^2/x^2}{f^2+1}\ge\frac{1-\frac12}{10}=0.05$$
+
+**Step 1: the solution enters.** By (b) every solution ends up in the region $\lvert f\rvert<x$.
+
+**Step 2: it does not leave again.** On the line $f=x$ the slope is 0, while the line itself rises with slope 1. So a solution cannot cross that line upwards. On $f=-x$ the slope is also 0, while the line falls, so it cannot leave downwards either. Inside this region $f$ always rises.
+
+**Step 3: $f$ is unbounded.** Suppose $\lvert f\rvert\le M$ for all $x$. The calculation above, with $M$ in place of 3, gives $f'\ge\frac1{2(M^2+1)}$ for $x\ge M\sqrt2$. A slope that always exceeds a fixed positive number takes $f$ beyond $M$. This contradicts the assumption.
+
+So $f$ rises and is unbounded, which means that $f(x)\to\infty$. $\blacksquare$`]),
+    part([r`Seberapa cepat $f$ tumbuh? Berapa $\lim_{x\to\infty}\frac{f(x)^3}x$?`, r`How fast does $f$ grow? What is $\lim_{x\to\infty}\frac{f(x)^3}x$?`], '', 3, [r`Di dalam daerah $\lvert f\rvert<x$ berlaku $f'\le\frac1{f^2+1}$. Karena $f\to\infty$, kemiringannya menuju 0, jadi $\frac fx\to0$. Maka
+
+$$(f^2+1)\,f'=1-\frac{f^2}{x^2}\longrightarrow1$$
+
+Ruas kiri adalah turunan dari $\frac{f^3}3+f$. Kalau turunan sebuah fungsi menuju 1, fungsi itu dibagi $x$ juga menuju 1. Suku $\frac fx$ menuju 0, jadi $\frac{f^3}{3x}\to1$, dan limitnya 3. Untuk $x$ besar $f\approx\sqrt[3]{3x}$.`, r`Inside the region $\lvert f\rvert<x$ we have $f'\le\frac1{f^2+1}$. Since $f\to\infty$, the slope tends to 0, so $\frac fx\to0$. Hence
+
+$$(f^2+1)\,f'=1-\frac{f^2}{x^2}\longrightarrow1$$
+
+The left side is the derivative of $\frac{f^3}3+f$. If the derivative of a function tends to 1, the function divided by $x$ also tends to 1. The term $\frac fx$ tends to 0, so $\frac{f^3}{3x}\to1$, and the limit is 3. For large $x$, $f\approx\sqrt[3]{3x}$.`], 0)),
   exam('pd-o-lima-nol', 'pd-linear', 45, ['Lima nol menyisakan dua', 'Five zeros leave two'],
-    [r`$f$ real punya turunan ketiga di seluruh garis dan paling sedikit lima nol yang berbeda. Soal aslinya: buktikan $f+6f'+12f''+8f'''$ punya paling sedikit dua nol yang berbeda.`, r`A real $f$ has a third derivative on the whole line and at least five distinct zeros. The original problem: prove that $f+6f'+12f''+8f'''$ has at least two distinct zeros.`], putnam(2015),
-    [r`Faktorkan $1+6D+12D^2+8D^3$, lalu pakai faktor integrasi dan teorema Rolle.`, r`Factor $1+6D+12D^2+8D^3$, then use an integrating factor and Rolle's theorem.`],
-    part([r`Akar rangkap tiga $1+6r+12r^2+8r^3$?`, r`The triple root of $1+6r+12r^2+8r^3$?`], '', -0.5, [r`$(1+2r)^3$.`, r`$(1+2r)^3$.`], 0),
-    part([r`$f+6f'+12f''+8f'''=c\,e^{-x/2}\left(e^{x/2}f\right)'''$. $c$?`, r`$f+6f'+12f''+8f'''=c\,e^{-x/2}\left(e^{x/2}f\right)'''$. $c$?`], '', 8, [r`$(1+2D)f=2e^{-x/2}\left(e^{x/2}f\right)'$, tiga kali. $e^{x/2}f$ punya lima nol, jadi menurut Rolle turunan pertamanya punya empat, kedua tiga, ketiga dua. $\blacksquare$`, r`$(1+2D)f=2e^{-x/2}\left(e^{x/2}f\right)'$, three times. $e^{x/2}f$ has five zeros, so by Rolle its first derivative has four, its second three, its third two. $\blacksquare$`], 0),
-    part([r`Untuk $f=x(x^2-1)(x^2-4)$, nilai $f+6f'+12f''+8f'''$ di 0?`, r`For $f=x(x^2-1)(x^2-4)$, the value of $f+6f'+12f''+8f'''$ at 0?`], '', -216, [r`$f=x^5-5x^3+4x$: $6\cdot4+8\cdot(-30)$.`, r`$f=x^5-5x^3+4x$: $6\cdot4+8\cdot(-30)$.`], 0),
-    part([r`(Tambahan) $f$ punya 9 nol berbeda. Paling sedikit berapa nol $(1+2D)^5f$?`, r`(Extra) $f$ has 9 distinct zeros. At least how many zeros has $(1+2D)^5f$?`], '', 4, [r`Satu hilang tiap faktor: $9-5$.`, r`One is lost per factor: $9-5$.`], 0)),
+    [r`Fungsi $f$ bernilai real dan punya turunan ketiga di seluruh garis bilangan. Fungsi itu punya paling sedikit lima **nol** yang berbeda, artinya ada paling sedikit lima bilangan $x$ dengan $f(x)=0$.
+
+Soal aslinya: buktikan bahwa fungsi
+
+$$f+6f'+12f''+8f'''$$
+
+punya paling sedikit dua nol yang berbeda.
+
+Yang diperlukan ada dua. Yang pertama **teorema Rolle**: di antara dua nol sebuah fungsi yang bisa diturunkan selalu ada paling sedikit satu nol turunannya. Yang kedua notasi operator $D=\frac d{dx}$, sehingga ungkapan di atas bisa ditulis $(1+6D+12D^2+8D^3)f$.`, r`The function $f$ is real and has a third derivative on the whole number line. It has at least five distinct **zeros**, which means that there are at least five numbers $x$ with $f(x)=0$.
+
+The original problem: prove that the function
+
+$$f+6f'+12f''+8f'''$$
+
+has at least two distinct zeros.
+
+Two things are needed. The first is **Rolle's theorem**: between two zeros of a differentiable function there is always at least one zero of its derivative. The second is the operator notation $D=\frac d{dx}$, so that the expression above can be written as $(1+6D+12D^2+8D^3)f$.`], putnam(2015),
+    [r`Faktorkan $1+6D+12D^2+8D^3$. Lalu tulis setiap faktor sebagai sebuah turunan dengan bantuan faktor integrasi $e^{x/2}$.`, r`Factor $1+6D+12D^2+8D^3$. Then write each factor as a derivative with the help of the integrating factor $e^{x/2}$.`],
+    part([r`Polinom $1+6r+12r^2+8r^3$ punya satu akar yang rangkap tiga. Berapa akar itu?`, r`The polynomial $1+6r+12r^2+8r^3$ has a single triple root. What is it?`], '', -0.5, [r`Koefisien $1,6,12,8$ adalah koefisien binomial $1,3,3,1$ dikali $1,2,4,8$. Jadi polinom itu $(1+2r)^3$, dengan akar rangkap tiga $r=-\frac12$. Operatornya juga terurai: $(1+2D)^3$.`, r`The coefficients $1,6,12,8$ are the binomial coefficients $1,3,3,1$ times $1,2,4,8$. So the polynomial is $(1+2r)^3$, with the triple root $r=-\frac12$. The operator factors in the same way: $(1+2D)^3$.`], 0),
+    part([r`Tunjukkan bahwa $f+6f'+12f''+8f'''=c\,e^{-x/2}\left(e^{x/2}f\right)'''$ dengan sebuah bilangan $c$. Berapa $c$? Lalu buktikan soal aslinya.`, r`Show that $f+6f'+12f''+8f'''=c\,e^{-x/2}\left(e^{x/2}f\right)'''$ with a number $c$. What is $c$? Then prove the original problem.`], '', 8, [r`**Satu faktor.** Menurut aturan hasil kali $\left(e^{x/2}f\right)'=e^{x/2}\left(\frac12f+f'\right)$. Jadi
+
+$$(1+2D)f=f+2f'=2e^{-x/2}\left(e^{x/2}f\right)'$$
+
+**Tiga faktor.** Pakai rumus itu tiga kali. Faktor $e^{-x/2}$ dan $e^{x/2}$ di tengah saling menghapus, dan yang tersisa
+
+$$(1+2D)^3f=8\,e^{-x/2}\left(e^{x/2}f\right)'''$$
+
+**Bukti.** Tulis $F=e^{x/2}f$. Karena $e^{x/2}$ tidak pernah nol, $F$ punya nol yang sama dengan $f$, jadi paling sedikit lima. Menurut teorema Rolle $F'$ punya paling sedikit empat nol, $F''$ paling sedikit tiga, dan $F'''$ paling sedikit dua. Faktor $8e^{-x/2}$ tidak pernah nol, jadi fungsi di soal punya paling sedikit dua nol. $\blacksquare$`, r`**One factor.** By the product rule $\left(e^{x/2}f\right)'=e^{x/2}\left(\frac12f+f'\right)$. So
+
+$$(1+2D)f=f+2f'=2e^{-x/2}\left(e^{x/2}f\right)'$$
+
+**Three factors.** Use this formula three times. The factors $e^{-x/2}$ and $e^{x/2}$ in the middle cancel, and what is left is
+
+$$(1+2D)^3f=8\,e^{-x/2}\left(e^{x/2}f\right)'''$$
+
+**Proof.** Write $F=e^{x/2}f$. Since $e^{x/2}$ is never zero, $F$ has the same zeros as $f$, so at least five. By Rolle's theorem $F'$ has at least four zeros, $F''$ at least three, and $F'''$ at least two. The factor $8e^{-x/2}$ is never zero, so the function of the problem has at least two zeros. $\blacksquare$`], 0),
+    part([r`Sebuah contoh dengan lima nol adalah $f(x)=x(x^2-1)(x^2-4)$. Berapa nilai $f+6f'+12f''+8f'''$ di $x=0$?`, r`An example with five zeros is $f(x)=x(x^2-1)(x^2-4)$. What is the value of $f+6f'+12f''+8f'''$ at $x=0$?`], '', -216, [r`Uraikan $f(x)=x^5-5x^3+4x$. Di 0 berlaku $f=0$, $f'=4$, $f''=0$, dan $f'''=-5\cdot6=-30$. Jadi nilainya $6\cdot4+8\cdot(-30)=-216$.
+
+Untuk $x$ positif yang besar nilainya positif, sebab $x^5$ menang. Jadi di kanan 0 memang ada perubahan tanda, sesuai dengan (b).`, r`Expand $f(x)=x^5-5x^3+4x$. At 0 we have $f=0$, $f'=4$, $f''=0$ and $f'''=-5\cdot6=-30$. So the value is $6\cdot4+8\cdot(-30)=-216$.
+
+For large positive $x$ the value is positive, because $x^5$ wins. So there is indeed a change of sign to the right of 0, as (b) says.`], 0),
+    part([r`Sebuah fungsi yang bisa diturunkan lima kali punya 9 nol yang berbeda. Paling sedikit berapa nol yang dimiliki $(1+2D)^5f$?`, r`A function that can be differentiated five times has 9 distinct zeros. At least how many zeros does $(1+2D)^5f$ have?`], '', 4, [r`Seperti di (b), $(1+2D)^5f=32\,e^{-x/2}\left(e^{x/2}f\right)^{(5)}$. Setiap turunan menghilangkan paling banyak satu nol, jadi yang pasti tersisa $9-5=4$.`, r`As in (b), $(1+2D)^5f=32\,e^{-x/2}\left(e^{x/2}f\right)^{(5)}$. Every derivative loses at most one zero, so $9-5=4$ are sure to be left.`], 0)),
   exam('pd-o-mulai-lagi', 'pd-impuls', 50, ['Percepatan yang naik, kecepatan yang hilang', 'Rising acceleration, lost velocity'],
-    [r`$f(t_0)=\frac12$ dan $f$ kontinu. Di waktu $t_0<t_1<\dots<t_n$, yang berjarak **paling sedikit 1**, kecepatan $f'$ mulai lagi dari 0. Di antara $t_k$ dan $t_{k+1}$ percepatannya $f''=k+1$, dan setelah $t_n$ percepatannya $n+1$. Kamu memilih $n$ dan waktu-waktunya. Berapa $T$ terkecil dengan $f(t_0+T)=2023$?`, r`$f(t_0)=\frac12$ and $f$ is continuous. At times $t_0<t_1<\dots<t_n$, spaced **at least 1** apart, the velocity $f'$ restarts from 0. Between $t_k$ and $t_{k+1}$ the acceleration is $f''=k+1$, and after $t_n$ it is $n+1$. You choose $n$ and the times. What is the smallest $T$ with $f(t_0+T)=2023$?`], putnam(2023),
-    [r`Tulis kenaikan tiap potongan lewat panjangnya $s_k$. Kapan sebaiknya potongan awal sesingkat mungkin?`, r`Write the rise of each stretch in terms of its length $s_k$. When should the early stretches be as short as possible?`],
-    part([r`Kenaikan $f$ selama potongan dengan $k=2$ yang panjangnya 3?`, r`The rise of $f$ over a stretch with $k=2$ of length 3?`], '', 13.5, [r`$\frac{(k+1)s^2}2$.`, r`$\frac{(k+1)s^2}2$.`], 0),
-    part([r`Jadi $\sum_k(k+1)s_k^2$ harus berapa?`, r`So what must $\sum_k(k+1)s_k^2$ be?`], '', 4045, [r`$2\left(2023-\frac12\right)$.`, r`$2\left(2023-\frac12\right)$.`], 0),
-    part([r`$T$ kalau $n=0$?`, r`$T$ for $n=0$?`], '', sqrt(4045), [r`$s_0^2=4045$.`, r`$s_0^2=4045$.`]),
-    part([r`$T$ terbaik dengan $n=1$?`, r`The best $T$ with $n=1$?`], '', 1 + sqrt(2022), [r`$s_0=1$, $2s_1^2=4044$.`, r`$s_0=1$, $2s_1^2=4044$.`]),
-    part([r`$T$ terkecil dari semuanya?`, r`The smallest $T$ of all?`], '', 29, [r`Dengan $s_0=\dots=s_{n-1}=1$: $T=n+\sqrt{\frac{4045-n(n+1)/2}{n+1}}$. Di $n=9$: $9+\sqrt{\frac{4000}{10}}=29$, sedangkan $n=8$ dan $n=10$ memberi 29.11 dan 29.05. Nggak ada yang lebih baik: untuk $T$ tetap, jumlah kuadrat berbobot itu cembung, jadi nilai terbesarnya ada di pojok, yaitu semua potongan 1 kecuali satu, dan yang terbaik yang terakhir. $\blacksquare$`, r`With $s_0=\dots=s_{n-1}=1$: $T=n+\sqrt{\frac{4045-n(n+1)/2}{n+1}}$. At $n=9$: $9+\sqrt{\frac{4000}{10}}=29$, while $n=8$ and $n=10$ give 29.11 and 29.05. Nothing is better: for fixed $T$ the weighted sum of squares is convex, so its largest value is at a corner, with all stretches 1 except one, best the last. $\blacksquare$`], 0)),
+    [r`Kamu memilih sebuah bilangan bulat $n\ge0$ dan waktu $t_0<t_1<\dots<t_n$ yang berjarak **paling sedikit 1**: $t_{k+1}\ge t_k+1$. Setelah itu fungsi $f$ ditentukan oleh aturan berikut.
+
+Pertama, $f(t)$ kontinu untuk $t\ge t_0$, dan $f(t_0)=\frac12$. Kedua, di setiap $t_k$ kecepatannya mulai lagi dari nol: $f'(t)\to0$ kalau $t\to t_k$ dari kanan. Ketiga, di antara $t_k$ dan $t_{k+1}$ percepatannya tetap, $f''(t)=k+1$. Setelah $t_n$ percepatannya $n+1$ seterusnya.
+
+Bayangkan sebuah mobil dengan gigi yang makin kuat. Setiap pindah gigi percepatannya bertambah 1, tetapi kecepatannya hilang, dan kamu harus menunggu paling sedikit satu satuan waktu sebelum pindah lagi.
+
+Yang dicari: dari semua pilihan $n$ dan $t_0,\dots,t_n$, berapa $T$ terkecil dengan $f(t_0+T)=2023$?`, r`You choose a whole number $n\ge0$ and times $t_0<t_1<\dots<t_n$ that are **at least 1** apart: $t_{k+1}\ge t_k+1$. The function $f$ is then determined by the following rules.
+
+First, $f(t)$ is continuous for $t\ge t_0$, and $f(t_0)=\frac12$. Second, at every $t_k$ the velocity starts again from zero: $f'(t)\to0$ as $t\to t_k$ from the right. Third, between $t_k$ and $t_{k+1}$ the acceleration is constant, $f''(t)=k+1$. After $t_n$ the acceleration stays $n+1$.
+
+Think of a car with stronger and stronger gears. With every change of gear the acceleration grows by 1, but the velocity is lost, and you must wait at least one unit of time before changing again.
+
+The aim: over all choices of $n$ and $t_0,\dots,t_n$, what is the smallest $T$ with $f(t_0+T)=2023$?`], putnam(2023),
+    [r`Tulis kenaikan $f$ di setiap potongan dengan panjangnya, $s_k$. Lalu tanyakan: potongan mana yang sebaiknya sesingkat mungkin?`, r`Write the rise of $f$ in each stretch in terms of its length $s_k$. Then ask: which stretches should be as short as possible?`],
+    part([r`Berapa kenaikan $f$ selama potongan dengan $k=2$ yang panjangnya 3?`, r`By how much does $f$ rise during a stretch with $k=2$ of length 3?`], '', 13.5, [r`Kecepatannya mulai dari 0 dan percepatannya $k+1=3$. Jadi kecepatan setelah waktu $s$ adalah $(k+1)s$, dan kenaikannya
+
+$$\frac{(k+1)s^2}2=\frac{3\cdot9}2=13.5$$`, r`The velocity starts from 0 and the acceleration is $k+1=3$. So the velocity after the time $s$ is $(k+1)s$, and the rise is
+
+$$\frac{(k+1)s^2}2=\frac{3\cdot9}2=13.5$$`], 0),
+    part([r`Tulis $s_k$ untuk panjang potongan ke-$k$, dan $s_n$ untuk waktu dari $t_n$ sampai $f$ mencapai 2023. Berapa $\sum_{k=0}^n(k+1)s_k^2$ seharusnya?`, r`Write $s_k$ for the length of the $k$-th stretch, and $s_n$ for the time from $t_n$ until $f$ reaches 2023. What must $\sum_{k=0}^n(k+1)s_k^2$ be?`], '', 4045, [r`Jumlah semua kenaikan harus $2023-\frac12$. Menurut (a) jumlah itu $\frac12\sum(k+1)s_k^2$. Jadi
+
+$$\sum_{k=0}^n(k+1)s_k^2=2\left(2023-\tfrac12\right)=4045$$
+
+Yang harus dibuat sekecil mungkin adalah $T=s_0+s_1+\dots+s_n$, dengan $s_k\ge1$ untuk $k<n$.`, r`All rises together must be $2023-\frac12$. By (a) this sum is $\frac12\sum(k+1)s_k^2$. So
+
+$$\sum_{k=0}^n(k+1)s_k^2=2\left(2023-\tfrac12\right)=4045$$
+
+What must be made as small as possible is $T=s_0+s_1+\dots+s_n$, with $s_k\ge1$ for $k<n$.`], 0),
+    part([r`Berapa $T$ kalau kamu tidak pernah memulai lagi, jadi $n=0$?`, r`What is $T$ if you never start again, so $n=0$?`], '', sqrt(4045), [r`Hanya ada satu potongan dengan percepatan 1: $s_0^2=4045$, jadi $T=63.6$.`, r`There is only one stretch, with acceleration 1: $s_0^2=4045$, so $T=63.6$.`]),
+    part([r`Berapa $T$ terbaik dengan $n=1$?`, r`What is the best $T$ with $n=1$?`], '', 1 + sqrt(2022), [r`Potongan pertama hanya punya percepatan 1, jadi buat sesingkat mungkin: $s_0=1$. Lalu $2s_1^2=4045-1$, jadi $s_1=\sqrt{2022}=44.97$ dan $T=45.97$. Itu sudah jauh lebih cepat daripada (c).`, r`The first stretch has only the acceleration 1, so make it as short as possible: $s_0=1$. Then $2s_1^2=4045-1$, so $s_1=\sqrt{2022}=44.97$ and $T=45.97$. This is already much faster than (c).`]),
+    part([r`Berapa $T$ terkecil dari semua pilihan? Buktikan juga bahwa semua potongan kecuali yang terakhir sebaiknya sepanjang 1.`, r`What is the smallest $T$ over all choices? Prove also that all stretches except the last should have length 1.`], '', 29, [r`**Kenapa potongannya 1.** Balik pertanyaannya: untuk $T$ dan $n$ yang tetap, buat $\sum(k+1)s_k^2$ sebesar mungkin. Ungkapan ini cembung di setiap $s_k$. Kalau dua potongan $s_i$ dan $s_j$ sama-sama masih bisa dipendekkan, memindahkan waktu dari yang satu ke yang lain memperbesar jumlah itu di salah satu arahnya. Jadi di pilihan terbaik paling banyak satu potongan yang lebih panjang dari batas bawahnya. Yang paling menguntungkan untuk dipanjangkan adalah yang percepatannya terbesar, yaitu yang terakhir.
+
+**Hitung.** Dengan $s_0=\dots=s_{n-1}=1$ jumlah $n$ suku pertama $1+2+\dots+n=\frac{n(n+1)}2$. Jadi
+
+$$T(n)=n+\sqrt{\frac{4045-\frac{n(n+1)}2}{n+1}}$$
+
+| $n$ | $T(n)$ |
+| 7 | 29.38 |
+| 8 | 29.11 |
+| 9 | $9+\sqrt{\frac{4000}{10}}=29$ |
+| 10 | 29.05 |
+| 11 | 29.21 |
+
+Yang terkecil $T=29$, di $n=9$. Untuk $n$ yang lebih kecil atau lebih besar $T(n)$ terus naik. $\blacksquare$`, r`**Why the lengths are 1.** Turn the question around: for fixed $T$ and $n$, make $\sum(k+1)s_k^2$ as large as possible. This expression is convex in every $s_k$. If two stretches $s_i$ and $s_j$ can both still be shortened, moving time from one to the other increases the sum in one of the two directions. So in the best choice at most one stretch is longer than its lower limit. The one worth lengthening is the one with the largest acceleration, the last.
+
+**Compute.** With $s_0=\dots=s_{n-1}=1$ the first $n$ terms add up to $1+2+\dots+n=\frac{n(n+1)}2$. So
+
+$$T(n)=n+\sqrt{\frac{4045-\frac{n(n+1)}2}{n+1}}$$
+
+| $n$ | $T(n)$ |
+| 7 | 29.38 |
+| 8 | 29.11 |
+| 9 | $9+\sqrt{\frac{4000}{10}}=29$ |
+| 10 | 29.05 |
+| 11 | 29.21 |
+
+The smallest is $T=29$, at $n=9$. For smaller or larger $n$, $T(n)$ keeps growing. $\blacksquare$`], 0)),
   exam('pd-o-tolak', 'pd-homogen', 40, ['Pegas yang menolak', 'A spring that repels'],
-    [r`Partikel ditolak dari titik asal: $x''=\alpha^2x$ dengan $\alpha=0.5$ per detik. Partikel pertama dilepas diam dari $x_0=4$ m.`, r`A particle is repelled from the origin: $x''=\alpha^2x$ with $\alpha=0.5$ per second. The first particle is released at rest from $x_0=4$ m.`], { source: { name: 'USAPhO 2012 B1', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2012-Solutions.pdf' } },
-    [r`$x=Ae^{\alpha t}+Be^{-\alpha t}$. Dua partikel saling mendekat kalau bagian yang tumbuh sama.`, r`$x=Ae^{\alpha t}+Be^{-\alpha t}$. Two particles approach each other if their growing parts are equal.`],
-    part([r`Di mana ia setelah 3 detik, dalam meter?`, r`Where is it after 3 seconds, in metres?`], '', 4 * cosh(1.5), [r`$x_0\cosh\alpha t$.`, r`$x_0\cosh\alpha t$.`]),
-    part([r`Partikel kedua berangkat dari titik asal di saat yang sama. Dengan kecepatan berapa (m/s) ia akhirnya mendekati yang pertama?`, r`A second particle leaves the origin at the same moment. With which speed (m/s) does it end up approaching the first?`], '', 2, [r`$\frac{v_0}\alpha\sinh\alpha t$ dan $x_0\cosh\alpha t$: $v_0=\alpha x_0$.`, r`$\frac{v_0}\alpha\sinh\alpha t$ and $x_0\cosh\alpha t$: $v_0=\alpha x_0$.`], 0),
-    part([r`Jarak keduanya setelah 4 detik, dalam meter?`, r`The distance between them after 4 seconds, in metres?`], '', 4 * exp(-2), [r`$x_0(\cosh\alpha t-\sinh\alpha t)=x_0e^{-\alpha t}$.`, r`$x_0(\cosh\alpha t-\sinh\alpha t)=x_0e^{-\alpha t}$.`]),
-    part([r`(Tambahan) Kapan partikel pertama tiga kali lebih jauh dari awalnya (detik)?`, r`(Extra) When is the first particle three times as far out as at the start (seconds)?`], '', acosh(3) / 0.5, [r`$\frac{\operatorname{arccosh}3}\alpha$.`, r`$\frac{\operatorname{arccosh}3}\alpha$.`]),
-    part([r`(Tambahan) Partikel ketiga dilempar dari 4 m ke arah titik asal dengan 1.5 m/s. Seberapa dekat ia sampai (meter)?`, r`(Extra) A third particle is thrown from 4 m towards the origin at 1.5 m/s. How close does it get (metres)?`], '', sqrt(7), [r`$x'^2-\alpha^2x^2$ tetap: $x^2=16-\frac{1.5^2}{0.25}=7$. Dengan 2 m/s ia menuju titik asal selamanya tanpa pernah sampai.`, r`$x'^2-\alpha^2x^2$ is conserved: $x^2=16-\frac{1.5^2}{0.25}=7$. At 2 m/s it heads for the origin forever without ever arriving.`])),
+    [r`Sebuah pegas biasa menarik benda kembali ke titik setimbangnya. Di soal ini gayanya terbalik: sebuah partikel bermassa $m$ di garis lurus **ditolak** dari titik asal dengan gaya $F=+m\alpha^2x$. Jadi makin jauh partikelnya, makin kuat ia didorong menjauh. Di sini $\alpha=0.5$ per detik.
+
+Menurut hukum Newton
+
+$$x''=\alpha^2x$$
+
+Partikel pertama dilepas dari keadaan diam di $x_0=4$ m. Partikel lain muncul di bagian (b) dan (e). Partikel-partikel itu tidak saling mempengaruhi.
+
+Yang berguna di sini adalah fungsi hiperbolik $\cosh u=\frac{e^u+e^{-u}}2$ dan $\sinh u=\frac{e^u-e^{-u}}2$. Turunan $\cosh$ adalah $\sinh$, dan sebaliknya.`, r`An ordinary spring pulls a body back to its equilibrium. In this problem the force is reversed: a particle of mass $m$ on a straight line is **repelled** from the origin with the force $F=+m\alpha^2x$. So the farther the particle is, the harder it is pushed away. Here $\alpha=0.5$ per second.
+
+By Newton's law
+
+$$x''=\alpha^2x$$
+
+The first particle is released from rest at $x_0=4$ m. Other particles appear in parts (b) and (e). The particles do not influence each other.
+
+Useful here are the hyperbolic functions $\cosh u=\frac{e^u+e^{-u}}2$ and $\sinh u=\frac{e^u-e^{-u}}2$. The derivative of $\cosh$ is $\sinh$, and the other way round.`], { source: { name: 'USAPhO 2012, soal B1 (ditulis ulang, dengan angka; (d) dan (e) ditambahkan)', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2012-Solutions.pdf' } },
+    [r`Solusi umumnya $x=Ae^{\alpha t}+Be^{-\alpha t}$. Dua partikel saling mendekat dalam jangka panjang kalau bagian yang tumbuh, $Ae^{\alpha t}$, sama untuk keduanya.`, r`The general solution is $x=Ae^{\alpha t}+Be^{-\alpha t}$. Two particles approach each other in the long run if the growing part, $Ae^{\alpha t}$, is the same for both.`],
+    part([r`Berapa jarak partikel pertama dari titik asal setelah 3 detik, dalam meter?`, r`How far from the origin is the first particle after 3 seconds, in metres?`], '', 4 * cosh(1.5), [r`Coba $x=e^{rt}$ di persamaannya: $r^2=\alpha^2$, jadi $r=\pm\alpha$. Syarat awalnya $x(0)=4$ dan $x'(0)=0$ memberi $A=B=2$:
+
+$$x(t)=x_0\cosh\alpha t=4\cosh1.5=9.41\text{ m}$$`, r`Try $x=e^{rt}$ in the equation: $r^2=\alpha^2$, so $r=\pm\alpha$. The initial conditions $x(0)=4$ and $x'(0)=0$ give $A=B=2$:
+
+$$x(t)=x_0\cosh\alpha t=4\cosh1.5=9.41\text{ m}$$`]),
+    part([r`Partikel kedua berangkat dari titik asal pada saat yang sama, dengan kecepatan $v_0$ ke arah partikel pertama. Untuk $v_0$ berapa (dalam m/s) jarak kedua partikel itu menuju nol dalam jangka panjang?`, r`A second particle leaves the origin at the same moment, with the velocity $v_0$ towards the first particle. For which $v_0$ (in m/s) does the distance between the two particles tend to zero in the long run?`], '', 2, [r`Untuk partikel kedua $x(0)=0$ dan $x'(0)=v_0$, jadi $x=\frac{v_0}\alpha\sinh\alpha t$. Bagian yang tumbuh di sini $\frac{v_0}{2\alpha}e^{\alpha t}$, dan untuk partikel pertama $\frac{x_0}2e^{\alpha t}$. Keduanya sama kalau
+
+$$v_0=\alpha x_0=0.5\cdot4=2\text{ m/s}$$
+
+Untuk $v_0$ yang lebih kecil partikel kedua tertinggal makin jauh, dan untuk yang lebih besar ia menyusul.`, r`For the second particle $x(0)=0$ and $x'(0)=v_0$, so $x=\frac{v_0}\alpha\sinh\alpha t$. The growing part here is $\frac{v_0}{2\alpha}e^{\alpha t}$, and for the first particle $\frac{x_0}2e^{\alpha t}$. The two are equal if
+
+$$v_0=\alpha x_0=0.5\cdot4=2\text{ m/s}$$
+
+For a smaller $v_0$ the second particle falls farther and farther behind, and for a larger one it overtakes.`], 0),
+    part([r`Dengan $v_0$ dari (b), berapa jarak kedua partikel itu setelah 4 detik, dalam meter?`, r`With the $v_0$ of (b), how far apart are the two particles after 4 seconds, in metres?`], '', 4 * exp(-2), [r`Kurangkan kedua solusinya. Yang tersisa hanya bagian yang meluruh:
+
+$$x_0(\cosh\alpha t-\sinh\alpha t)=x_0e^{-\alpha t}=4e^{-2}=0.541\text{ m}$$
+
+Padahal kedua partikel itu sendiri sudah berada sekitar 15 m dari titik asal.`, r`Subtract the two solutions. Only the decaying part is left:
+
+$$x_0(\cosh\alpha t-\sinh\alpha t)=x_0e^{-\alpha t}=4e^{-2}=0.541\text{ m}$$
+
+Yet the two particles themselves are already about 15 m from the origin.`]),
+    part([r`Setelah berapa detik jarak partikel pertama dari titik asal menjadi tiga kali jarak awalnya?`, r`After how many seconds is the first particle three times as far from the origin as at the start?`], '', acosh(3) / 0.5, [r`Syaratnya $\cosh\alpha t=3$. Dengan $e^{\alpha t}=y$ ini menjadi $y^2-6y+1=0$, jadi $y=3+\sqrt8=5.83$:
+
+$$t=\frac{\ln5.83}{0.5}=3.53\text{ s}$$`, r`The condition is $\cosh\alpha t=3$. With $e^{\alpha t}=y$ this becomes $y^2-6y+1=0$, so $y=3+\sqrt8=5.83$:
+
+$$t=\frac{\ln5.83}{0.5}=3.53\text{ s}$$`]),
+    part([r`Partikel ketiga dilempar dari 4 m ke arah titik asal dengan kecepatan 1.5 m/s. Seberapa dekat ia sampai ke titik asal sebelum berbalik, dalam meter?`, r`A third particle is thrown from 4 m towards the origin at 1.5 m/s. How close to the origin does it get before it turns back, in metres?`], '', sqrt(7), [r`Kalikan persamaannya dengan $x'$ dan integralkan: $x'^2-\alpha^2x^2$ tidak berubah. Ini hukum kekekalan energi. Di titik baliknya $x'=0$:
+
+$$-\alpha^2x^2=1.5^2-\alpha^2\cdot16\quad\Rightarrow\quad x^2=16-\frac{2.25}{0.25}=7$$
+
+Jadi jarak terdekatnya $\sqrt7=2.65$ m. Dengan kecepatan tepat 2 m/s hasilnya $x^2=0$: partikel itu mendekati titik asal selamanya tanpa pernah sampai.`, r`Multiply the equation by $x'$ and integrate: $x'^2-\alpha^2x^2$ does not change. This is the conservation of energy. At the turning point $x'=0$:
+
+$$-\alpha^2x^2=1.5^2-\alpha^2\cdot16\quad\Rightarrow\quad x^2=16-\frac{2.25}{0.25}=7$$
+
+So the closest distance is $\sqrt7=2.65$ m. With a speed of exactly 2 m/s the result is $x^2=0$: this particle approaches the origin forever without ever arriving.`])),
 ];
 
 export const ODE_EXAM_TOPICS = [

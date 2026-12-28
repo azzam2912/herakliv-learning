@@ -142,12 +142,64 @@ export const INFER_DECIDE_EXAMS = [
 
 export const INFER_OLYMPIAD = [
   exam('in-x-melingkar', 'in-korelasi', 60, ['Tanda yang melingkar', 'Signs around a circle'],
-    [r`$x_1,\dots,x_N$ masing-masing $\pm1$ dan disusun melingkar ($x_{N+1} = x_1$, dan seterusnya). Autokorelasi melingkarnya $r[m] = \sum_ix_ix_{i+m}$. Di soal aslinya kamu diminta membuktikan: kalau $\sum_ix_ix_{i+1}x_{i+2}x_{i+3} = 0$, maka $N$ kelipatan 4.`, r`$x_1,\dots,x_N$ are each $\pm1$, placed around a circle ($x_{N+1} = x_1$, and so on). Their circular autocorrelation is $r[m] = \sum_ix_ix_{i+m}$. The original problem asks for a proof: if $\sum_ix_ix_{i+1}x_{i+2}x_{i+3} = 0$, then $N$ is a multiple of 4.`],
-    { source: { name: 'IMO Shortlist 1985, 11', url: 'https://prase.cz/kalva/short/soln/sh8511.html' } },
-    [r`Kalikan semua suku jumlahnya. Tiap $x_i$ muncul genap kali, jadi hasil kalinya 1. Apa artinya untuk banyaknya suku $-1$?`, r`Multiply all terms of the sum. Each $x_i$ appears an even number of times, so the product is 1. What does that say about how many terms are $-1$?`],
-    part([r`$N$ terkecil yang punya barisan dengan jumlah hasil kali empat-empat itu nol?`, r`The smallest $N$ for which some sequence makes that sum of fourfold products zero?`], '', 8, [r`Separuh sukunya $-1$, dan banyaknya harus genap karena hasil kali semuanya 1: $\frac N2$ genap, jadi $4\mid N$ ✓. Untuk $N=4$ keempat sukunya sama. Untuk 8 ada, misalnya $x = [-1,1,1,1,1,1,1,1]$: empat jendela berisi $-1$, empat nggak.`, r`Half of the terms are $-1$, and their number is even because all terms multiply to 1: $\frac N2$ is even, so $4\mid N$ ✓. For $N=4$ all four terms are equal. For 8 it works, for example $x = [-1,1,1,1,1,1,1,1]$: four windows contain the $-1$, four do not.`], 0),
-    part([r`Berapa barisan sepanjang 8 yang punya $r[1] = 0$?`, r`How many sequences of length 8 have $r[1] = 0$?`], '', 140, [r`Tanda harus berganti tepat di 4 dari 8 sambungan: $\binom84 = 70$, kali 2 untuk tanda pertamanya. Banyak pergantian di lingkaran selalu genap, dan 4 genap ✓.`, r`The sign must change at exactly 4 of the 8 joints: $\binom84 = 70$, times 2 for the first sign. The number of changes around a circle is always even, and 4 is even ✓.`], 0),
-    part([r`Berapa barisan sepanjang 12 yang punya $r[1] = 0$?`, r`How many sequences of length 12 have $r[1] = 0$?`], '', 1848, [r`$2\binom{12}6$. Untuk $N=6$ perlu 3 pergantian, ganjil: nggak ada.`, r`$2\binom{12}6$. For $N=6$ it takes 3 changes, which is odd: none.`], 0),
-    part([r`Barisan **sempurna** punya $r[m] = 0$ untuk semua $m = 1,\dots,N-1$. Berapa banyak yang sepanjang 4?`, r`A **perfect** sequence has $r[m] = 0$ for all $m = 1,\dots,N-1$. How many have length 4?`], '', 8, [r`$S^2 = \sum_mr[m] = N = 4$, jadi $S = \pm2$: tepat satu yang tandanya berbeda. $4\cdot2$, dan semuanya memenuhi.`, r`$S^2 = \sum_mr[m] = N = 4$, so $S = \pm2$: exactly one sign differs. $4\cdot2$, and all of them work.`], 0),
-    part([r`Dua syarat itu, $N$ kelipatan 4 dan $N$ kuadrat sempurna, meloloskan berapa panjang $N$ di bawah 200?`, r`Those two conditions, $N$ a multiple of 4 and $N$ a perfect square, let through how many lengths $N$ below 200?`], '', 7, [r`4, 16, 36, 64, 100, 144, 196. Sejauh ini belum ada yang menemukan barisan sempurna selain sepanjang 4, dan orang menduga memang nggak ada. Karena itu radar puas dengan $|r|\le1$.`, r`4, 16, 36, 64, 100, 144, 196. Nobody has found a perfect sequence of any length but 4, and it is conjectured that there is none. So radars settle for $|r|\le1$.`], 0)),
+    [r`Bilangan $x_1,x_2,\dots,x_N$ masing-masing $+1$ atau $-1$. Kita menyusunnya melingkar, jadi setelah $x_N$ kembali ke $x_1$: $x_{N+1}=x_1$, $x_{N+2}=x_2$, dan seterusnya.
+
+Soal aslinya: misalkan
+
+$$x_1x_2x_3x_4+x_2x_3x_4x_5+\dots+x_Nx_1x_2x_3=0$$
+
+Jumlah ini punya $N$ suku, dan setiap suku adalah hasil kali empat bilangan yang berurutan. Buktikan bahwa $N$ kelipatan 4. Buktinya ada di pembahasan (a).
+
+**Hubungannya dengan bab ini.** Barisan seperti itu dipakai sebagai sinyal radar dan sebagai kode. Yang penting di sana adalah **autokorelasi melingkar**
+
+$$r[m]=\sum_{i=1}^Nx_i\,x_{i+m}$$
+
+Untuk $m=0$ nilainya selalu $N$. Untuk pergeseran lain kita ingin nilainya nol, supaya pantulan yang datang pada waktu yang berbeda tidak tertukar. Bagian (b) sampai (e) membahas barisan seperti itu dan kami tambahkan.`, r`The numbers $x_1,x_2,\dots,x_N$ are each $+1$ or $-1$. We arrange them in a circle, so after $x_N$ comes $x_1$ again: $x_{N+1}=x_1$, $x_{N+2}=x_2$, and so on.
+
+The original problem: suppose that
+
+$$x_1x_2x_3x_4+x_2x_3x_4x_5+\dots+x_Nx_1x_2x_3=0$$
+
+This sum has $N$ terms, and every term is the product of four consecutive numbers. Prove that $N$ is a multiple of 4. The proof is in the solution of (a).
+
+**The connection with this chapter.** Sequences of this kind are used as radar signals and as codes. What matters there is the **circular autocorrelation**
+
+$$r[m]=\sum_{i=1}^Nx_i\,x_{i+m}$$
+
+For $m=0$ it is always $N$. For other shifts we want it to be zero, so that echoes arriving at different times are not confused. Parts (b) to (e) deal with such sequences and were added by us.`],
+    { source: { name: 'IMO Shortlist 1985, 11 (ditulis ulang; (b) sampai (e) ditambahkan)', url: 'https://prase.cz/kalva/short/soln/sh8511.html' } },
+    [r`Kalikan semua suku di jumlah itu. Setiap $x_i$ muncul di empat suku, jadi hasil kalinya 1. Apa artinya untuk banyaknya suku yang bernilai $-1$?`, r`Multiply all terms of the sum. Every $x_i$ appears in four terms, so the product is 1. What does this say about the number of terms equal to $-1$?`],
+    part([r`Buktikan pernyataan soal aslinya. Lalu cari $N$ terkecil yang benar-benar punya barisan dengan jumlah nol itu.`, r`Prove the statement of the original problem. Then find the smallest $N$ that really has a sequence with this sum equal to zero.`], '', 8, [r`**Bukti.** Setiap suku $+1$ atau $-1$. Jumlahnya nol, jadi tepat separuhnya $-1$. Maka $N$ genap, dan banyaknya suku $-1$ adalah $\frac N2$.
+
+Kalikan semua suku. Setiap $x_i$ ada di tepat empat suku, jadi di hasil kalinya muncul $x_i^4=1$. Hasil kali seluruhnya 1. Itu berarti banyaknya suku $-1$ genap. Jadi $\frac N2$ genap, dan $N$ kelipatan 4. $\blacksquare$
+
+**Yang terkecil.** Untuk $N=4$ keempat sukunya sama, yaitu $x_1x_2x_3x_4$, jadi jumlahnya $\pm4$. Untuk $N=8$ ambil $x=(-1,1,1,1,1,1,1,1)$. Tepat empat dari delapan hasil kali memuat $x_1$ dan bernilai $-1$, jadi jumlahnya nol. Jawabannya 8.`, r`**Proof.** Every term is $+1$ or $-1$. The sum is zero, so exactly half of them are $-1$. Hence $N$ is even, and the number of terms $-1$ is $\frac N2$.
+
+Multiply all terms. Every $x_i$ is in exactly four terms, so in the product it appears as $x_i^4=1$. The whole product is 1. This means that the number of terms $-1$ is even. So $\frac N2$ is even, and $N$ is a multiple of 4. $\blacksquare$
+
+**The smallest.** For $N=4$ all four terms are equal to $x_1x_2x_3x_4$, so the sum is $\pm4$. For $N=8$ take $x=(-1,1,1,1,1,1,1,1)$. Exactly four of the eight products contain $x_1$ and equal $-1$, so the sum is zero. The answer is 8.`], 0),
+    part([r`Dari semua barisan sepanjang $N=8$, berapa banyak yang punya $r[1]=0$?`, r`Of all sequences of length $N=8$, how many have $r[1]=0$?`], '', 140, [r`Hasil kali $x_ix_{i+1}$ bernilai $-1$ kalau tandanya berganti di antara kedua tetangga itu. Supaya jumlah delapan hasil kali nol, tandanya harus berganti di tepat 4 dari 8 sambungan. Ada $\binom84=70$ cara memilih sambungannya.
+
+Di sekeliling lingkaran banyaknya pergantian harus genap, karena kita kembali ke tanda semula. Empat memang genap, jadi semua pilihan itu mungkin. Tanda $x_1$ bebas, jadi ada $2\cdot70=140$ barisan.`, r`The product $x_ix_{i+1}$ is $-1$ if the sign changes between the two neighbours. For the sum of the eight products to be zero, the sign must change at exactly 4 of the 8 joints. There are $\binom84=70$ ways to choose the joints.
+
+Around a circle the number of changes must be even, since we return to the first sign. Four is even, so all these choices are possible. The sign of $x_1$ is free, so there are $2\cdot70=140$ sequences.`], 0),
+    part([r`Berapa banyak barisan sepanjang $N=12$ yang punya $r[1]=0$?`, r`How many sequences of length $N=12$ have $r[1]=0$?`], '', 1848, [r`Sekarang diperlukan 6 pergantian di 12 sambungan. Enam genap, jadi banyaknya $2\binom{12}6=2\cdot924=1848$.
+
+Untuk $N=6$ diperlukan 3 pergantian. Itu ganjil, jadi tidak ada barisan seperti itu. Umumnya $r[1]=0$ hanya mungkin kalau $N$ kelipatan 4.`, r`Now 6 changes at 12 joints are needed. Six is even, so the number is $2\binom{12}6=2\cdot924=1848$.
+
+For $N=6$ it would take 3 changes. This is odd, so there is no such sequence. In general $r[1]=0$ is possible only if $N$ is a multiple of 4.`], 0),
+    part([r`Sebuah barisan disebut **sempurna** kalau $r[m]=0$ untuk semua $m=1,2,\dots,N-1$. Berapa banyak barisan sempurna yang panjangnya 4?`, r`A sequence is called **perfect** if $r[m]=0$ for all $m=1,2,\dots,N-1$. How many perfect sequences of length 4 are there?`], '', 8, [r`Tulis $S=x_1+\dots+x_N$. Uraikan kuadratnya: setiap pasangan $x_ix_j$ masuk ke satu $r[m]$, jadi
+
+$$S^2=\sum_{m=0}^{N-1}r[m]=N$$
+
+Untuk $N=4$ berarti $S=\pm2$, jadi tepat satu bilangan punya tanda yang berbeda dari tiga lainnya. Ada 4 tempat untuk bilangan itu dan 2 pilihan tanda, jadi 8 barisan. Semuanya memang sempurna. Contohnya $(-1,1,1,1)$: $r[1]=-1+1+1-1=0$, $r[2]=-1+1-1+1=0$, dan $r[3]=r[1]=0$.`, r`Write $S=x_1+\dots+x_N$. Expand its square: every pair $x_ix_j$ belongs to one $r[m]$, so
+
+$$S^2=\sum_{m=0}^{N-1}r[m]=N$$
+
+For $N=4$ this means $S=\pm2$, so exactly one number has a sign different from the other three. There are 4 places for this number and 2 choices of sign, so 8 sequences. All of them are perfect. For example $(-1,1,1,1)$: $r[1]=-1+1+1-1=0$, $r[2]=-1+1-1+1=0$, and $r[3]=r[1]=0$.`], 0),
+    part([r`Sebuah barisan sempurna memerlukan $N$ yang kelipatan 4 dan sekaligus kuadrat sempurna. Berapa banyak $N$ di bawah 200 yang memenuhi kedua syarat itu?`, r`A perfect sequence needs an $N$ that is a multiple of 4 and a perfect square at the same time. How many $N$ below 200 satisfy both conditions?`], '', 7, [r`Syarat pertama berasal dari (c), dan syarat kedua dari $S^2=N$ di (d). Sebuah kuadrat adalah kelipatan 4 kalau akarnya genap: $2^2,4^2,\dots,14^2$, yaitu 4, 16, 36, 64, 100, 144, dan 196. Jadi ada 7.
+
+Kedua syarat ini perlu, tetapi tidak cukup. Sampai sekarang orang hanya menemukan barisan sempurna dengan panjang 4, dan diduga memang tidak ada yang lain. Karena itu radar memakai barisan dengan $\lvert r[m]\rvert\le1$, yang banyak tersedia.`, r`The first condition comes from (c), and the second from $S^2=N$ in (d). A square is a multiple of 4 if its root is even: $2^2,4^2,\dots,14^2$, which are 4, 16, 36, 64, 100, 144 and 196. So there are 7.
+
+The two conditions are necessary but not sufficient. So far only perfect sequences of length 4 have been found, and it is conjectured that there are no others. That is why radars use sequences with $\lvert r[m]\rvert\le1$, of which there are many.`], 0)),
 ];
