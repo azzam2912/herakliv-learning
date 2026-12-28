@@ -14,9 +14,25 @@ import Schematic from '../components/Schematic.jsx';
 const NONE = [];
 const meta = 'font-mono text-[12px] text-ink-mute';
 
-/** Text with a blank line between its paragraphs. */
+/** Text with a blank line between its paragraphs. A paragraph of lines "| a | b |" is a table with its header first. */
 function Paragraphs({ text, className }) {
-  return <div className={`${className} space-y-3`}>{text.split(/\n\s*\n/).map((x) => <p key={x}><RichText text={x} /></p>)}</div>;
+  return (
+    <div className={`${className} space-y-3`}>
+      {text.split(/\n\s*\n/).map((x) => (x.trim()[0] === '|' ? <Rows key={x} text={x} /> : <p key={x}><RichText text={x} /></p>))}
+    </div>
+  );
+}
+
+function Rows({ text }) {
+  const [head, ...rows] = text.trim().split('\n').map((line) => line.trim().slice(1, -1).split(' | ').map((c) => c.trim()));
+  return (
+    <div className="overflow-x-auto">
+      <table className="text-[15px] leading-[1.6] text-left">
+        <thead><tr>{head.map((c, i) => <th key={i} scope="col" className="pr-6 py-1.5 font-medium border-b border-hairline whitespace-nowrap"><RichText text={c} /></th>)}</tr></thead>
+        <tbody>{rows.map((row, k) => <tr key={k}>{row.map((c, i) => <td key={i} className="pr-6 py-1.5 border-b border-hairline-soft whitespace-nowrap"><RichText text={c} /></td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
 }
 
 /** `topics` is a list of { id, items }. Every exam id is unique across tracks, because it is saved progress. */
