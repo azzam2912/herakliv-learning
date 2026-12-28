@@ -16071,233 +16071,334 @@ _ min = y ^ ((x ^ y) & (M + g))       // M + g = 1023 / 1024
 - Hitung a + b, lalu balikkan semua bit hasilnya ¦ Compute a + b, and then invert all bits of the result
 - Tukar a dan b kalau sub bernilai 1 ¦ Swap a and b if sub is 1
 ^ XOR dengan 1 membalik sebuah bit, dan XOR dengan 0 membiarkannya. Kalau sub = 1 yang dihitung a + ~b + 1 = a − b. ¦ XOR with 1 inverts a bit, and XOR with 0 leaves it alone. If sub = 1, what is computed is a + ~b + 1 = a − b.
-`),f("sekuensial","digital","Register, clock, dan timing ¦ Registers, clocks and timing","Setup, hold, slack, dan kenapa desain punya batas frekuensi. ¦ Setup, hold, slack, and why a design has a top frequency.",String.raw`
-. Flip-flop D menyalin masukannya ke keluaran **hanya pada tepi naik clock**, lalu memegangnya sampai tepi berikutnya. Itu satu bit ingatan, dan itu juga yang membuat seluruh chip bergerak serempak. ¦ A D flip-flop copies its input to its output **only at the rising clock edge**, then holds it until the next one. That is one bit of memory, and it is also what makes a whole chip move in step.
+`),f("sekuensial","digital","Register, clock, dan timing ¦ Registers, clocks and timing","Bab ini menjelaskan bagaimana sebuah rangkaian mengingat, kapan data harus tiba, dan apa yang membatasi frekuensi clock. ¦ This chapter explains how a circuit remembers, when data must arrive, and what limits the clock frequency.",String.raw`
+. Rangkaian di [bab tentang logika kombinasional](#/chips/lessons/kombinasional) tidak mengingat apa pun. Ia tidak bisa menghitung sampai sepuluh, karena untuk itu ia harus tahu sudah sampai di mana. Ia juga punya masalah lain: selama sinyalnya merambat, keluarannya bisa salah. Jadi kita memerlukan sesuatu yang **mengingat**, dan sesuatu yang mengatakan **kapan** sebuah nilai boleh dibaca. Satu benda menyelesaikan keduanya. ¦ The circuits in the [chapter on combinational logic](#/chips/lessons/kombinasional) remember nothing. Such a circuit cannot count to ten, because for that it must know how far it has got. It has another problem too: while its signals travel, its output can be wrong. So we need something that **remembers**, and something that says **when** a value may be read. One thing solves both.
+# Flip-flop ¦ The flip-flop
+: Clock ¦ Clock :: Sinyal yang berganti di antara 0 dan 1 secara teratur. Waktu dari satu tepi naik ke tepi naik berikutnya adalah **periode** $T$, dan $f=\frac1T$ adalah **frekuensinya**. Untuk $T=1$ ns frekuensinya 1 GHz. ¦ A signal that alternates between 0 and 1 regularly. The time from one rising edge to the next is the **period** $T$, and $f=\frac1T$ is its **frequency**. For $T=1$ ns the frequency is 1 GHz.
+: Tepi naik ¦ Rising edge :: Saat sebuah sinyal berganti dari 0 ke 1. ¦ The moment at which a signal changes from 0 to 1.
+: Flip-flop D ¦ D flip-flop :: Rangkaian dengan masukan $d$, clock, dan keluaran $q$. Di setiap tepi naik clock ia menyalin $d$ ke $q$. Di antara dua tepi $q$ tidak berubah, apa pun yang terjadi dengan $d$. ¦ A circuit with an input $d$, a clock and an output $q$. At every rising edge of the clock it copies $d$ to $q$. Between two edges $q$ does not change, whatever happens to $d$.
+. Jadi sebuah flip-flop mengingat satu bit selama satu periode. Beberapa flip-flop dengan clock yang sama membentuk sebuah **register**. ¦ So a flip-flop remembers one bit for one period. Several flip-flops with the same clock form a **register**.
+. Rangkaian dengan register disebut **rangkaian sekuensial**, karena keluarannya bergantung pada urutan kejadian sebelumnya. Kalau semua registernya memakai clock yang sama, seluruh rangkaian melangkah bersama-sama. Rancangan seperti itu disebut **sinkron**. ¦ A circuit with registers is called a **sequential circuit**, because its output depends on the sequence of earlier events. If all its registers use the same clock, the whole circuit takes its steps together. Such a design is called **synchronous**.
 ~ clk p.......
 ~ d 0.1.01..
 ~ q 0..1.01.
 % ‹q› selalu tertinggal satu tepi: yang disalin adalah nilai ‹d› sesaat **sebelum** tepi. ¦ ‹q› is always one edge behind: what gets copied is ‹d› just **before** the edge.
-. Bacaan paling berguna dari gambar itu: pada sebuah tepi, semua flip-flop membaca nilai **lama**, dan semua nilai baru muncul bersamaan sesudahnya. Ini nanti menjelaskan kenapa Verilog punya dua macam penugasan. ¦ The most useful reading of this picture: at an edge, all flip-flops read the **old** values, and all new values appear together afterwards. This will explain why Verilog has two kinds of assignment.
-# Setup dan hold ¦ Setup and hold
+. Perhatikan apa yang terjadi di satu tepi kalau ada banyak flip-flop. Semuanya membaca nilai yang **lama**, dan setelah itu semua nilai baru muncul bersamaan. Kalau keluaran flip-flop pertama masuk ke flip-flop kedua, yang kedua menerima nilai sebelum tepi, dan bukan nilai yang baru saja muncul. Karena itu sebuah bit memerlukan dua tepi untuk melewati dua flip-flop. ¦ Look at what happens at one edge when there are many flip-flops. All of them read the **old** values, and after that all new values appear together. If the output of the first flip-flop feeds the second, the second receives the value from before the edge, and not the one that has just appeared. That is why a bit needs two edges to pass through two flip-flops.
+# Berlomba dengan clock ¦ Racing against the clock
+. Di antara dua register biasanya ada logika kombinasional. Setelah sebuah tepi, data baru keluar dari register pertama, merambat melewati logika itu, dan harus sudah siap di register kedua sebelum tepi yang berikutnya. ¦ Between two registers there is usually combinational logic. After an edge, new data leaves the first register, travels through that logic, and must be ready at the second register before the next edge.
 @ reg Data harus menempuh logika dan tiba sebelum tepi berikutnya. ¦ Data must cross the logic and arrive before the next edge.
-. Flip-flop butuh masukannya tenang sebentar sebelum tepi (**setup**, $t_{su}$) dan sebentar sesudahnya (**hold**, $t_h$). Dari tepi sampai ‹Q› berubah ada jeda $t_{cq}$. ¦ A flip-flop needs its input stable for a moment before the edge (**setup**, $t_{su}$) and a moment after it (**hold**, $t_h$). From the edge until ‹Q› changes there is a delay $t_{cq}$.
-= T \ge t_{cq} + t_{\text{logic,max}} + t_{su} - t_{\text{skew}}
-= t_{cq} + t_{\text{logic,min}} \ge t_h + t_{\text{skew}}
-. $t_{\text{skew}}$ adalah seberapa telat clock sampai di register tujuan dibanding asal. Skew positif menolong setup dan **merugikan** hold. **Slack** adalah sisa waktunya: positif berarti lolos. ¦ $t_{\text{skew}}$ is how much later the clock reaches the destination register than the source. Positive skew helps setup and **hurts** hold. **Slack** is the time left over: positive means it passes.
-! Perhatikan: $T$ nggak ada di persamaan hold. Pelanggaran setup bisa disembuhkan dengan melambatkan clock. Pelanggaran hold nggak bisa disembuhkan dengan clock apa pun, chipnya mati. ¦ Note that $T$ does not appear in the hold equation. A setup violation can be cured by slowing the clock. A hold violation cannot be cured by any clock: the chip is dead.
-# Contoh hitungan ¦ Worked example
-. $t_{cq}=0.10$, $t_{su}=0.10$, $t_h=0.05$ ns. Logika terlama 1.50 ns, tercepat 0.02 ns, skew +0.05 ns. ¦ $t_{cq}=0.10$, $t_{su}=0.10$, $t_h=0.05$ ns. Slowest logic 1.50 ns, fastest 0.02 ns, skew +0.05 ns.
-= T_{\min}=0.10+1.50+0.10-0.05=1.65\ \text{ns}\;\Rightarrow\; f_{\max}=606\ \text{MHz}
-= \text{hold slack}=(0.10+0.02)-(0.05+0.05)=+0.02\ \text{ns}
-. Alat **static timing analysis** (STA) menghitung ini untuk jutaan jalur sekaligus, tanpa simulasi. Karena itu simulasi RTL biasanya mengabaikan jeda sama sekali: fungsi dan waktu diperiksa terpisah. ¦ **Static timing analysis** (STA) tools compute this for millions of paths at once, without simulation. That is why RTL simulation usually ignores delays entirely: function and timing are checked separately.
+. Untuk menghitungnya kita memerlukan empat waktu. Tiga yang pertama adalah sifat dari flip-flop itu sendiri, dan disebutkan di data teknisnya. ¦ To compute this we need four times. The first three are properties of the flip-flop itself, and are given in its data sheet.
+: Waktu setup $t_{su}$ ¦ Setup time $t_{su}$ :: Berapa lama **sebelum** tepi clock masukannya harus sudah tetap. ¦ How long **before** the clock edge the input must already be steady.
+: Waktu hold $t_h$ ¦ Hold time $t_h$ :: Berapa lama **setelah** tepi clock masukannya harus masih tetap. ¦ How long **after** the clock edge the input must still be steady.
+: Tunda clock ke keluaran $t_{cq}$ ¦ Clock-to-output delay $t_{cq}$ :: Waktu dari tepi clock sampai nilai baru muncul di $q$. ¦ The time from the clock edge until the new value appears at $q$.
+: Skew $t_{\text{skew}}$ ¦ Skew $t_{\text{skew}}$ :: Berapa lebih lambat tepi clock tiba di register tujuan daripada di register asal, karena kabel clock-nya tidak sama panjang. ¦ How much later the clock edge arrives at the destination register than at the source register, because the clock wires are not equally long.
+{! Data dari satu register tiba dengan benar di register berikutnya tepat kalau dua syarat ini terpenuhi: $T\ge t_{cq}+t_{\max}+t_{su}-t_{\text{skew}}$ (syarat setup) dan $t_{cq}+t_{\min}\ge t_h+t_{\text{skew}}$ (syarat hold). ¦ Data from one register arrives correctly at the next exactly if these two conditions are met: $T\ge t_{cq}+t_{\max}+t_{su}-t_{\text{skew}}$ (the setup condition) and $t_{cq}+t_{\min}\ge t_h+t_{\text{skew}}$ (the hold condition).
+. **Asumsi:** $t_{\max}$ dan $t_{\min}$ adalah tunda dari jalan yang paling lama dan yang paling singkat lewat logika di antara kedua register. Kita hitung waktu dari sebuah tepi di register asal, saat 0. ¦ **Assumption:** $t_{\max}$ and $t_{\min}$ are the delays of the slowest and the fastest way through the logic between the two registers. We count time from an edge at the source register, at 0.
+. **Langkah 1: data yang paling lambat.** Ia keluar dari register asal pada $t_{cq}$, dan tiba pada $t_{cq}+t_{\max}$. Tepi berikutnya di register tujuan datang pada $T+t_{\text{skew}}$. Datanya harus tetap selama $t_{su}$ sebelum itu, jadi $t_{cq}+t_{\max}\le T+t_{\text{skew}}-t_{su}$. Itu syarat yang pertama. ¦ **Step 1: the slowest data.** It leaves the source register at $t_{cq}$, and arrives at $t_{cq}+t_{\max}$. The next edge at the destination register comes at $T+t_{\text{skew}}$. The data must be steady for $t_{su}$ before that, so $t_{cq}+t_{\max}\le T+t_{\text{skew}}-t_{su}$. That is the first condition.
+. **Langkah 2: data yang paling cepat.** Pada tepi yang **sama**, yang tiba di register tujuan pada $t_{\text{skew}}$, register itu masih menyimpan data yang lama. Data yang baru tidak boleh datang selama $t_h$ setelahnya. Paling cepat ia datang pada $t_{cq}+t_{\min}$, jadi $t_{cq}+t_{\min}\ge t_{\text{skew}}+t_h$. Itu syarat yang kedua. $\blacksquare$ ¦ **Step 2: the fastest data.** At the **same** edge, which reaches the destination register at $t_{\text{skew}}$, that register is still storing the old data. The new data may not come during $t_h$ after that. At the earliest it comes at $t_{cq}+t_{\min}$, so $t_{cq}+t_{\min}\ge t_{\text{skew}}+t_h$. That is the second condition. $\blacksquare$
+. **Artinya.** Syarat setup membandingkan dua tepi yang berurutan, dan mengatakan seberapa cepat clock boleh berjalan. Syarat hold tentang satu tepi yang sama, dan $T$ tidak muncul di dalamnya. ¦ **What it means.** The setup condition compares two edges in a row, and says how fast the clock may run. The hold condition is about one and the same edge, and $T$ does not appear in it.
+. **Batas berlakunya:** kedua register harus memakai clock yang sama. Untuk dua clock yang tidak berhubungan lihat [bab tentang melintasi clock](#/chips/lessons/cdc). ¦ **Where it stops:** both registers must use the same clock. For two unrelated clocks see the [chapter on crossing clocks](#/chips/lessons/cdc).
+}
+! Ini perbedaan yang penting. Kalau syarat setup dilanggar, chipnya masih bisa dipakai dengan clock yang lebih lambat. Kalau syarat hold dilanggar, tidak ada clock yang menolong, dan chipnya tidak bisa dipakai. ¦ This difference matters. If the setup condition is violated, the chip can still be used with a slower clock. If the hold condition is violated, no clock helps, and the chip is unusable.
+. Selisih di antara waktu yang tersedia dan waktu yang diperlukan disebut **slack**. Slack yang positif berarti syaratnya terpenuhi dengan sisa sebanyak itu, dan slack yang negatif berarti syaratnya dilanggar. ¦ The difference between the time available and the time needed is called **slack**. A positive slack means that the condition is met with that much to spare, and a negative slack that it is violated.
+{= Frekuensi tertinggi dari satu jalur. Diketahui $t_{cq}=0.10$, $t_{su}=0.10$, dan $t_h=0.05$ ns. Logika di antara kedua register memerlukan 0.02 sampai 1.50 ns, dan skew-nya $+0.05$ ns. Berapa frekuensi tertingginya, dan apakah syarat hold terpenuhi? ¦ The highest frequency of one path. Given are $t_{cq}=0.10$, $t_{su}=0.10$ and $t_h=0.05$ ns. The logic between the two registers takes 0.02 to 1.50 ns, and the skew is $+0.05$ ns. What is the highest frequency, and is the hold condition met?
+. **Setup.** Periode yang terkecil: ¦ **Setup.** The smallest period:
+= T_{\min}=0.10+1.50+0.10-0.05=1.65\ \text{ns}
+. Jadi $f_{\max}=\frac1{1.65\text{ ns}}=606$ MHz. ¦ So $f_{\max}=\frac1{1.65\text{ ns}}=606$ MHz.
+. **Hold.** Data yang paling cepat tiba pada $0.10+0.02=0.12$ ns, dan harus menunggu sampai $0.05+0.05=0.10$ ns. Slack-nya $+0.02$ ns, jadi syaratnya terpenuhi, tetapi hampir tidak ada cadangan. ¦ **Hold.** The fastest data arrives at $0.10+0.02=0.12$ ns, and must wait until $0.05+0.05=0.10$ ns. The slack is $+0.02$ ns, so the condition is met, but with hardly any margin.
+. **Artinya.** Skew yang positif menolong setup dan merugikan hold, dengan jumlah yang sama. ¦ **What it means.** Positive skew helps setup and hurts hold, by the same amount.
+}
+: Static timing analysis (STA) ¦ Static timing analysis (STA) :: Program yang memeriksa kedua syarat ini untuk semua jalur di sebuah chip, bisa jutaan, tanpa menjalankan simulasi. ¦ A program that checks these two conditions for all the paths of a chip, possibly millions, without running a simulation.
+. Karena STA menjamin waktunya, simulasi RTL boleh mengabaikan semua tunda. Fungsi dan waktu diperiksa secara terpisah. Di jalur ini cara kerja STA dibahas lengkap di [bab tentang STA](#/chips/lessons/sk-sta). ¦ Because STA guarantees the timing, RTL simulation may ignore all delays. Function and timing are checked separately. In this track the workings of STA are treated fully in the [chapter on STA](#/chips/lessons/sk-sta).
 # Metastabilitas ¦ Metastability
-. Kalau ‹d› berubah tepat di jendela setup-hold, flip-flop bisa tersangkut di tengah, bukan 0 bukan 1, untuk waktu yang nggak terbatas secara pasti, tapi peluangnya turun eksponensial. Rata-rata waktu antar kegagalan: ¦ If ‹d› changes inside the setup-hold window, the flip-flop can hang in the middle, neither 0 nor 1, for a time without a firm limit but with exponentially falling probability. Mean time between failures:
+. Apa yang terjadi kalau masukannya berubah tepat di sekitar tepi clock, sehingga syarat setup atau hold dilanggar? Ini tidak selalu bisa dihindari. Sebuah tombol, misalnya, ditekan kapan saja. ¦ What happens if the input changes right around the clock edge, so that the setup or the hold condition is violated? This cannot always be avoided. A push button, for example, is pressed at any time.
+: Metastabilitas ¦ Metastability :: Keadaan di mana keluaran sebuah flip-flop untuk sementara ada di antara 0 dan 1, seperti pensil yang berdiri di ujungnya. Ia akan jatuh ke salah satu sisi, tetapi tidak ada batas waktu yang pasti. ¦ A condition in which the output of a flip-flop stays between 0 and 1 for a while, like a pencil standing on its tip. It will fall to one side, but there is no definite time limit.
+. Peluang bahwa ia masih belum jatuh turun secara eksponensial dengan waktu. Jadi yang bisa kita hitung adalah berapa lama rata-rata di antara dua kegagalan, atau **MTBF** (mean time between failures): ¦ The probability that it has not yet fallen drops exponentially with time. So what we can compute is the average time between two failures, or **MTBF** (mean time between failures):
 = \text{MTBF}=\frac{e^{t_r/\tau}}{T_w\,f_{clk}\,f_{data}}
-. Dengan $\tau=T_w=20$ ps, $f_{clk}=500$ MHz, dan data berubah 50 juta kali per detik: kalau waktu pulih $t_r$ cuma 0.4 ns, MTBF-nya $e^{20}/(5\times10^5)\approx 970$ detik, alias rusak tiap 16 menit. Beri satu siklus penuh ($t_r\approx1.9$ ns) dan hasilnya sekitar $10^{35}$ detik. Satu flip-flop tambahan membeli semua itu. ¦ With $\tau=T_w=20$ ps, $f_{clk}=500$ MHz and data changing 50 million times a second: if the recovery time $t_r$ is only 0.4 ns, the MTBF is $e^{20}/(5\times10^5)\approx 970$ seconds, a failure every 16 minutes. Give it a full cycle ($t_r\approx1.9$ ns) and it becomes about $10^{35}$ seconds. One extra flip-flop buys all of that.
-# Reset
-. Register bangun dengan nilai nggak menentu, jadi butuh **reset**. Sinkron: reset dibaca di tepi clock seperti sinyal biasa. Asinkron: bekerja seketika, bahkan tanpa clock, tapi **pelepasannya** harus disinkronkan, kalau nggak sebagian register lepas satu siklus lebih dulu dari yang lain. ¦ Registers wake up with undefined values, so they need a **reset**. Synchronous: read at the clock edge like any signal. Asynchronous: acts at once, even without a clock, but its **release** must be synchronised, or some registers leave reset a cycle before others.
-{ Sebuah jalur punya $t_{cq}+t_{su}=0.2$ ns dan logika 6.0 ns. Kamu boleh membaginya dengan register jadi $k$ tahap, tapi potongannya nggak bisa rata: potongan terbesar selalu 15% lebih lama dari rata-rata. Berapa tahap untuk 500 MHz, dan berapa latensinya? ¦ A path has $t_{cq}+t_{su}=0.2$ ns and 6.0 ns of logic. You may split it into $k$ stages with registers, but the cuts are never even: the largest piece is always 15% longer than average. How many stages reach 500 MHz, and what is the latency?
-= 0.2+1.15\cdot\frac{6.0}{k}\le 2.0 \;\Rightarrow\; k\ge\frac{6.9}{1.8}=3.83
-. Jadi $k=4$, dan $T_{\min}=0.2+6.9/4=1.925$ ns. Pada 500 MHz latensinya $4\times2.0=8.0$ ns, lebih lama dari 6.2 ns semula. Pipeline menambah **throughput**, bukan mempercepat satu data. ¦ So $k=4$, with $T_{\min}=0.2+6.9/4=1.925$ ns. At 500 MHz the latency is $4\times2.0=8.0$ ns, longer than the original 6.2 ns. A pipeline raises **throughput**; it does not speed up a single item.
+. Di sini $t_r$ adalah waktu yang kita berikan sebelum hasilnya dibaca, $\tau$ adalah konstanta waktu flip-flop itu, dan $T_w$ adalah lebar selang waktu yang berbahaya di sekitar tepi. $f_{clk}$ adalah frekuensi clock, dan $f_{data}$ adalah seberapa sering masukannya berubah. ¦ Here $t_r$ is the time we allow before the result is read, $\tau$ is the time constant of the flip-flop, and $T_w$ is the width of the dangerous interval around the edge. $f_{clk}$ is the clock frequency, and $f_{data}$ is how often the input changes.
+{= Seberapa sering sebuah masukan asinkron gagal? Diketahui $\tau=T_w=20$ ps, $f_{clk}=500$ MHz, dan masukannya berubah 50 juta kali per detik. Bandingkan waktu tunggu $t_r=0.4$ ns dengan $t_r=1.9$ ns. ¦ How often does an asynchronous input fail? Given are $\tau=T_w=20$ ps, $f_{clk}=500$ MHz, and the input changes 50 million times per second. Compare the waiting time $t_r=0.4$ ns with $t_r=1.9$ ns.
+. **Penyebutnya:** $20\cdot10^{-12}\cdot5\cdot10^8\cdot5\cdot10^7=5\cdot10^5$ per detik. ¦ **The denominator:** $20\cdot10^{-12}\cdot5\cdot10^8\cdot5\cdot10^7=5\cdot10^5$ per second.
+. **Dengan 0.4 ns:** $\frac{e^{20}}{5\cdot10^5}\approx970$ s. Rangkaiannya gagal setiap 16 menit. ¦ **With 0.4 ns:** $\frac{e^{20}}{5\cdot10^5}\approx970$ s. The circuit fails every 16 minutes.
+. **Dengan 1.9 ns:** $\frac{e^{95}}{5\cdot10^5}\approx4\cdot10^{35}$ s, jauh lebih lama dari umur alam semesta. ¦ **With 1.9 ns:** $\frac{e^{95}}{5\cdot10^5}\approx4\cdot10^{35}$ s, far longer than the age of the universe.
+. **Artinya.** Waktu tunggu yang lebih lama itu didapat dengan menaruh satu flip-flop tambahan, supaya nilainya punya hampir satu periode penuh untuk jatuh ke salah satu sisi. ¦ **What it means.** That longer waiting time is obtained by adding one more flip-flop, so that the value has almost a full period to fall to one side.
 }
-{ Dua register membentuk loop. FF1 → FF2: logika 0.10 sampai 1.80 ns. FF2 → FF1: 0.05 sampai 1.10 ns. $t_{cq}=0.10$, $t_{su}=0.08$, $t_h=0.06$ ns. Kamu boleh sengaja menunda clock FF2 sebesar $\delta$. Berapa periode terkecil, dan apa yang membatasinya? ¦ Two registers form a loop. FF1 → FF2: logic of 0.10 to 1.80 ns. FF2 → FF1: 0.05 to 1.10 ns. $t_{cq}=0.10$, $t_{su}=0.08$, $t_h=0.06$ ns. You may delay FF2's clock on purpose by $\delta$. What is the smallest period, and what limits it?
-= 1.98\le T+\delta,\qquad 1.28\le T-\delta \quad\Rightarrow\quad 2T\ge 3.26
-. Setup saja mengizinkan $T=1.63$ ns dengan $\delta=0.35$. Perhatikan $\delta$ hilang saat dijumlahkan: **skew nggak pernah bisa mengalahkan rata-rata jeda di sebuah loop**. ¦ Setup alone allows $T=1.63$ ns with $\delta=0.35$. Notice that $\delta$ cancels in the sum: **skew can never beat the average delay around a loop**.
-. Tapi hold di FF2 menuntut $0.10+0.10\ge0.06+\delta$, jadi $\delta\le0.14$ dan $T=1.98-0.14=1.84$ ns. Tanpa skew: 1.98 ns. ¦ But hold at FF2 demands $0.10+0.10\ge0.06+\delta$, so $\delta\le0.14$ and $T=1.98-0.14=1.84$ ns. Without skew: 1.98 ns.
-. Mau 1.63 ns? Tambahkan buffer 0.21 ns di jalur **tercepat** FF1 → FF2 tanpa menyentuh yang terlambat. Itulah kenapa alat place-and-route menambah buffer di desain yang kamu kira terlalu lambat. ¦ Want 1.63 ns? Add 0.21 ns of buffers to the **fastest** FF1 → FF2 path without touching the slowest. This is why place-and-route tools add buffers to a design you thought was too slow.
+# Reset: nilai awal ¦ Reset: the first value
+. Saat chip dinyalakan, setiap flip-flop bangun dengan nilai yang kebetulan. Supaya rangkaiannya mulai dari keadaan yang diketahui, ia memerlukan sebuah sinyal **reset**. Ada dua jenis. ¦ When a chip is switched on, every flip-flop wakes up with a value that is a matter of chance. For the circuit to start from a known state it needs a **reset** signal. There are two kinds.
+* **Reset sinkron** dibaca di tepi clock, seperti masukan biasa. Kalau clock-nya belum berjalan, ia belum bekerja. ¦ A **synchronous reset** is read at the clock edge, like an ordinary input. If the clock is not running yet, it does not work yet.
+* **Reset asinkron** bekerja seketika, juga tanpa clock. Yang berbahaya adalah saat ia dilepas. Kalau itu terjadi di dekat sebuah tepi clock, sebagian register mulai satu periode lebih dulu daripada yang lain. Jadi **pelepasannya** harus diselaraskan dengan clock. ¦ An **asynchronous reset** acts at once, even without a clock. The danger is the moment when it is released. If that happens close to a clock edge, some registers start one period before the others. So its **release** must be aligned with the clock.
+# Ringkasan ¦ Summary
+| Lambang atau istilah ¦ Symbol or term | Artinya ¦ Meaning |
+| $T$, $f$ | Periode clock dan frekuensinya, $f=\frac1T$ ¦ The period of the clock and its frequency, $f=\frac1T$ |
+| $t_{su}$, $t_h$ | Waktu di mana masukan harus tetap, sebelum dan setelah tepi ¦ The time during which the input must be steady, before and after the edge |
+| Syarat setup ¦ Setup condition | $T\ge t_{cq}+t_{\max}+t_{su}-t_{\text{skew}}$ |
+| Syarat hold ¦ Hold condition | $t_{cq}+t_{\min}\ge t_h+t_{\text{skew}}$, tidak bergantung pada $T$ ¦ $t_{cq}+t_{\min}\ge t_h+t_{\text{skew}}$, independent of $T$ |
+| Slack ¦ Slack | Sisa waktu, harus positif ¦ Time to spare, must be positive |
+| MTBF ¦ MTBF | Tumbuh eksponensial dengan waktu tunggu $t_r$ ¦ Grows exponentially with the waiting time $t_r$ |
+# Tantangan ¦ Challenges
+{ **Memotong jalur yang terlalu lama.** Di antara dua register ada logika yang memerlukan 6.0 ns, dan $t_{cq}+t_{su}=0.2$ ns. Kita boleh memotong logika itu menjadi $k$ tahap dengan register di antaranya. Potongannya tidak pernah persis sama: yang terpanjang selalu 15% lebih lama dari rata-rata. Berapa tahap yang diperlukan untuk 500 MHz? Berapa lama satu data sekarang berada di dalamnya? ¦ **Cutting a path that is too slow.** Between two registers there is logic that takes 6.0 ns, and $t_{cq}+t_{su}=0.2$ ns. We may cut that logic into $k$ stages with registers in between. The pieces are never exactly equal: the longest one always takes 15% more than the average. How many stages are needed for 500 MHz? How long does one item now stay inside?
+. **Langkah 1: syaratnya.** Periode untuk 500 MHz adalah 2.0 ns. Tahap yang terpanjang harus muat di dalamnya: ¦ **Step 1: the condition.** The period for 500 MHz is 2.0 ns. The longest stage must fit into it:
+= 0.2+1.15\cdot\frac{6.0}k\le2.0\quad\Rightarrow\quad k\ge\frac{6.9}{1.8}=3.83
+. **Langkah 2: pilih $k=4$.** Maka $T_{\min}=0.2+\frac{6.9}4=1.925$ ns, dan 500 MHz memang tercapai. ¦ **Step 2: choose $k=4$.** Then $T_{\min}=0.2+\frac{6.9}4=1.925$ ns, and 500 MHz is indeed reached.
+. **Langkah 3: waktu untuk satu data.** Ia melewati empat periode, $4\cdot2.0=8.0$ ns. Sebelum dipotong itu hanya $6.0+0.2=6.2$ ns. ¦ **Step 3: the time for one item.** It goes through four periods, $4\cdot2.0=8.0$ ns. Before the cut it was only $6.0+0.2=6.2$ ns.
+. **Artinya.** Cara ini disebut **pipeline**. Ia menaikkan banyaknya data yang selesai per detik (throughput), tetapi satu data malah memerlukan waktu lebih lama (latensi). ¦ **What it means.** This method is called a **pipeline**. It raises the number of items finished per second (throughput), but a single item takes even longer (latency).
 }
-? Dua flip-flop berantai, masukan ‹d› jadi 1. Kapan keluaran kedua jadi 1? ¦ Two chained flip-flops, and input ‹d› goes to 1. When does the second output become 1?
+{ **Menunda clock dengan sengaja.** Dua register membentuk sebuah lingkaran. Logika dari FF1 ke FF2 memerlukan 0.10 sampai 1.80 ns, dan logika dari FF2 kembali ke FF1 memerlukan 0.05 sampai 1.10 ns. Diketahui $t_{cq}=0.10$, $t_{su}=0.08$, dan $t_h=0.06$ ns. Kita boleh menunda clock dari FF2 sebesar $\delta$. Berapa periode terkecil yang bisa dicapai, dan apa yang membatasinya? ¦ **Delaying the clock on purpose.** Two registers form a loop. The logic from FF1 to FF2 takes 0.10 to 1.80 ns, and the logic from FF2 back to FF1 takes 0.05 to 1.10 ns. Given are $t_{cq}=0.10$, $t_{su}=0.08$ and $t_h=0.06$ ns. We may delay the clock of FF2 by $\delta$. What is the smallest period that can be reached, and what limits it?
+. **Langkah 1: syarat setup di kedua arah.** Dari FF1 ke FF2 skew-nya $+\delta$, dan kembali $-\delta$: ¦ **Step 1: the setup conditions in both directions.** From FF1 to FF2 the skew is $+\delta$, and on the way back $-\delta$:
+= 0.10+1.80+0.08=1.98\le T+\delta\qquad0.10+1.10+0.08=1.28\le T-\delta
+. **Langkah 2: jumlahkan.** $\delta$ hilang, dan $2T\ge3.26$, jadi $T\ge1.63$ ns, dengan $\delta=0.35$ ns. Menggeser clock tidak pernah bisa mengalahkan **rata-rata** tunda di sepanjang sebuah lingkaran. ¦ **Step 2: add them.** $\delta$ cancels, and $2T\ge3.26$, so $T\ge1.63$ ns, with $\delta=0.35$ ns. Shifting the clock can never beat the **average** delay around a loop.
+. **Langkah 3: syarat hold di FF2.** $0.10+0.10\ge0.06+\delta$, jadi $\delta\le0.14$ ns. Itu lebih ketat. Dengan $\delta=0.14$ kita dapat $T=1.98-0.14=1.84$ ns, dibandingkan dengan 1.98 ns tanpa penundaan. ¦ **Step 3: the hold condition at FF2.** $0.10+0.10\ge0.06+\delta$, so $\delta\le0.14$ ns. That is tighter. With $\delta=0.14$ we get $T=1.98-0.14=1.84$ ns, compared with 1.98 ns without the delay.
+. **Langkah 4: melonggarkan hold.** Untuk mencapai 1.63 ns jalan yang **tercepat** dari FF1 ke FF2 harus diperlambat dengan 0.21 ns, tanpa menyentuh jalan yang terlama. ¦ **Step 4: loosening the hold.** To reach 1.63 ns the **fastest** way from FF1 to FF2 must be slowed down by 0.21 ns, without touching the slowest way.
+. **Artinya.** Karena itu alat yang menata sebuah chip kadang menambahkan gerbang penunda, juga di rancangan yang kita kira sudah terlalu lambat. ¦ **What it means.** That is why the tools that lay out a chip sometimes add delay gates, even in a design that we thought was too slow already.
+}
+? Dua flip-flop dirangkai berurutan, dan masukan yang pertama berubah menjadi 1. Kapan keluaran yang kedua menjadi 1? ¦ Two flip-flops are chained, and the input of the first changes to 1. When does the output of the second become 1?
 + Setelah dua tepi naik ¦ After two rising edges
 - Setelah satu tepi naik ¦ After one rising edge
-- Seketika ¦ Immediately
-- Setelah tepi turun berikutnya ¦ After the next falling edge
-^ Di tepi pertama flip-flop kedua masih membaca nilai lama dari yang pertama. ¦ At the first edge the second flip-flop still reads the first one's old value.
-? $t_{cq}=0.2$, logika terlama 2.6, $t_{su}=0.2$ ns, tanpa skew. Frekuensi maksimumnya? ¦ $t_{cq}=0.2$, slowest logic 2.6, $t_{su}=0.2$ ns, no skew. Maximum frequency?
+- Seketika itu juga ¦ At that very moment
+- Setelah tepi turun yang berikutnya ¦ After the next falling edge
+^ Di tepi yang pertama flip-flop kedua masih membaca nilai lama dari yang pertama. Baru di tepi berikutnya ia membaca 1. ¦ At the first edge the second flip-flop still reads the old value of the first. Only at the next edge does it read 1.
+? Sebuah jalur punya $t_{cq}=0.2$ ns, logika terlama 2.6 ns, dan $t_{su}=0.2$ ns, tanpa skew. Berapa frekuensi tertingginya? ¦ A path has $t_{cq}=0.2$ ns, slowest logic 2.6 ns and $t_{su}=0.2$ ns, without skew. What is its highest frequency?
 + 333 MHz
 - 385 MHz
 - 357 MHz
 - 300 MHz
-^ $T=3.0$ ns. 385 MHz hanya menghitung logikanya, 357 MHz lupa setup. ¦ $T=3.0$ ns. 385 MHz counts only the logic, 357 MHz forgets setup.
-? Chip kembali dari pabrik dengan pelanggaran hold. Apa yang terjadi kalau clock dilambatkan? ¦ A chip comes back from the fab with a hold violation. What does a slower clock do?
-+ Nggak menolong, karena hold nggak bergantung pada periode ¦ Nothing, because hold does not depend on the period
-- Masalahnya hilang ¦ The problem disappears
-- Hold jadi pelanggaran setup ¦ Hold turns into a setup violation
-- Skew-nya jadi nol ¦ The skew becomes zero
-^ Balapannya terjadi di sekitar satu tepi yang sama, bukan antara dua tepi. ¦ The race happens around one and the same edge, not between two edges.
-? Clock sampai lebih telat di register tujuan. Efeknya? ¦ The clock arrives later at the destination register. The effect?
-+ Setup lebih longgar, hold lebih ketat ¦ Setup gets easier, hold gets harder
-- Setup lebih ketat, hold lebih longgar ¦ Setup gets harder, hold gets easier
-- Keduanya lebih longgar ¦ Both get easier
-- Keduanya lebih ketat ¦ Both get harder
-^ Data punya waktu lebih untuk tiba, tapi data baru dari tepi yang sama juga punya waktu lebih untuk menyerobot. ¦ Data has more time to arrive, but new data from the same edge also has more time to barge in.
-? Kenapa simulasi RTL biasanya boleh mengabaikan jeda gerbang? ¦ Why may RTL simulation usually ignore gate delays?
-+ Karena timing diperiksa terpisah oleh static timing analysis ¦ Because timing is checked separately by static timing analysis
-- Karena gerbang modern nggak punya jeda ¦ Because modern gates have no delay
-- Karena simulator menebak jedanya ¦ Because the simulator guesses the delays
-- Karena jeda hanya penting di FPGA ¦ Because delays only matter on FPGAs
-^ Kalau semua jalur lolos STA, di tiap tepi nilainya sudah tenang, dan model tanpa jeda memberi jawaban yang sama. ¦ If every path passes STA, values have settled at every edge and the delay-free model gives the same answer.
-? Menambah tahap pipeline biasanya mengubah apa? ¦ What does adding pipeline stages usually change?
-+ Throughput naik, latensi satu data nggak turun ¦ Throughput rises, one item's latency does not fall
-- Throughput dan latensi dua-duanya membaik ¦ Throughput and latency both improve
-- Latensi turun, throughput tetap ¦ Latency falls, throughput stays
-- Jumlah register berkurang ¦ Fewer registers are needed
-^ Tiap register menambah $t_{cq}+t_{su}$, jadi satu data malah sedikit lebih lama. ¦ Every register adds $t_{cq}+t_{su}$, so a single item takes slightly longer.
-`),f("fsm","digital","Finite state machine ¦ Finite state machines","Dari spesifikasi kalimat ke diagram, tabel, lalu register. ¦ From a sentence of specification to a diagram, a table, then registers.",String.raw`
-. Kamu mengenal automata dari teori komputasi. Di sini automata itu jadi benda: state disimpan di flip-flop, dan fungsi transisinya adalah logika kombinasional. Hampir semua kontrol di chip berbentuk FSM. ¦ You know automata from theory of computation. Here the automaton becomes an object: the state sits in flip-flops, and the transition function is combinational logic. Almost all control in a chip is an FSM.
-# Moore dan Mealy ¦ Moore and Mealy
-| Jenis ¦ Kind | Keluaran bergantung pada ¦ Output depends on | Akibatnya ¦ Consequence
-| Moore | State saja ¦ State only | Stabil sepanjang siklus, tapi terlihat satu siklus setelah masukan ¦ Stable for the whole cycle, but seen one cycle after the input
-| Mealy | State dan masukan ¦ State and input | Bereaksi di siklus yang sama, tapi bisa ikut glitch dan memperpanjang jalur kritis ¦ Reacts in the same cycle, but passes on glitches and lengthens the critical path
-. Kompromi yang paling sering dipakai: keluaran Mealy yang diregister. Lebih sedikit state, tetap bersih, tertunda satu siklus. ¦ The usual compromise is a registered Mealy output: fewer states, still clean, one cycle late.
-# Pendeteksi 1011 ¦ A 1011 detector
-. Spesifikasi: masukan satu bit per siklus, ‹found› = 1 kalau empat bit terakhir ‹1011›. Tumpang tindih dihitung, jadi ‹1011011› berisi dua. ¦ Specification: one bit per cycle, ‹found› = 1 when the last four bits were ‹1011›. Overlaps count, so ‹1011011› contains two.
-. Kuncinya: state = **awalan terpanjang dari pola yang jadi akhiran dari yang sudah dibaca**. Itu persis fungsi kegagalan algoritma KMP. ¦ The key: state = **the longest prefix of the pattern that is a suffix of what was read**. That is exactly the failure function of the KMP algorithm.
+^ $T=0.2+2.6+0.2=3.0$ ns. Kalau hanya logikanya yang dihitung didapat 385 MHz, dan tanpa waktu setup 357 MHz. ¦ $T=0.2+2.6+0.2=3.0$ ns. Counting only the logic gives 385 MHz, and leaving out the setup time gives 357 MHz.
+? Sebuah chip datang dari pabrik dengan pelanggaran syarat hold. Apa pengaruhnya kalau clock-nya dilambatkan? ¦ A chip comes from the factory with a violation of the hold condition. What is the effect of slowing the clock down?
++ Tidak menolong, karena syarat hold tidak bergantung pada periode ¦ It does not help, because the hold condition does not depend on the period
+- Pelanggarannya hilang, karena datanya punya lebih banyak waktu ¦ The violation disappears, because the data has more time
+- Pelanggaran hold berubah menjadi pelanggaran setup ¦ The hold violation turns into a setup violation
+- Skew di antara kedua register menjadi nol ¦ The skew between the two registers becomes zero
+^ Perlombaannya terjadi di sekitar satu tepi yang sama, dan bukan di antara dua tepi. Periodenya tidak ikut berperan. ¦ The race happens around one and the same edge, and not between two edges. The period plays no part.
+? Clock tiba sedikit lebih lambat di register tujuan. Apa pengaruhnya? ¦ The clock arrives a little later at the destination register. What is the effect?
++ Syarat setup menjadi lebih longgar dan syarat hold lebih ketat ¦ The setup condition becomes looser and the hold condition tighter
+- Syarat setup menjadi lebih ketat dan syarat hold lebih longgar ¦ The setup condition becomes tighter and the hold condition looser
+- Kedua syarat menjadi lebih longgar ¦ Both conditions become looser
+- Kedua syarat menjadi lebih ketat ¦ Both conditions become tighter
+^ Datanya punya lebih banyak waktu untuk tiba. Tetapi data baru dari tepi yang sama juga punya lebih banyak waktu untuk datang terlalu cepat. ¦ The data has more time to arrive. But new data from the same edge also has more time to come too early.
+? Kenapa simulasi RTL biasanya boleh mengabaikan tunda gerbang? ¦ Why may RTL simulation usually ignore the delays of gates?
++ Karena waktunya diperiksa secara terpisah oleh static timing analysis ¦ Because the timing is checked separately by static timing analysis
+- Karena gerbang yang modern tidak punya tunda ¦ Because modern gates have no delay
+- Karena simulator menebak tundanya dengan cukup baik ¦ Because the simulator guesses the delays well enough
+- Karena tunda hanya penting di sebuah FPGA ¦ Because delays matter only on an FPGA
+^ Kalau semua jalur memenuhi kedua syarat, semua nilai sudah tenang di setiap tepi. Model tanpa tunda lalu memberi hasil yang sama. ¦ If all paths meet both conditions, all values have settled at every edge. A model without delays then gives the same result.
+? Apa yang biasanya berubah kalau kita menambah tahap di sebuah pipeline? ¦ What usually changes when we add stages to a pipeline?
++ Throughput naik, tetapi latensi satu data tidak turun ¦ Throughput rises, but the latency of one item does not fall
+- Throughput dan latensi keduanya membaik ¦ Throughput and latency both improve
+- Latensi turun, dan throughput tetap sama ¦ Latency falls, and throughput stays the same
+- Banyaknya register yang diperlukan berkurang ¦ The number of registers needed goes down
+^ Setiap register menambah $t_{cq}+t_{su}$ ke jalannya. Jadi satu data malah memerlukan waktu sedikit lebih lama. ¦ Every register adds $t_{cq}+t_{su}$ to the way. So a single item even takes slightly longer.
+`),f("fsm","digital","Finite state machine ¦ Finite state machines","Bab ini menjelaskan bagaimana sebuah kalimat dari spesifikasi menjadi diagram keadaan, lalu tabel, lalu rangkaian. ¦ This chapter explains how a sentence of a specification becomes a state diagram, then a table, then a circuit.",String.raw`
+. Sebuah lampu lalu lintas selalu ada di salah satu dari beberapa keadaan: hijau, kuning, atau merah. Dari setiap keadaan ada aturan kapan ia berpindah, dan ke mana. Banyak bagian di dalam chip bekerja persis seperti itu: menunggu permintaan, mengirim data, menunggu jawaban, lalu kembali ke awal. ¦ A traffic light is always in one of a few states: green, yellow or red. For every state there is a rule for when it moves on, and where to. Many parts of a chip work in exactly this way: wait for a request, send data, wait for the answer, then return to the start.
+: Finite state machine (FSM) ¦ Finite state machine (FSM) :: Rangkaian yang selalu ada di salah satu dari sejumlah **keadaan** (state) yang terbatas. Di setiap tepi clock ia pindah ke keadaan berikutnya, yang ditentukan oleh keadaan sekarang dan masukannya. ¦ A circuit that is always in one of a limited number of **states**. At every clock edge it moves to the next state, which is determined by the present state and the inputs.
+. Kalau kamu pernah belajar teori komputasi, ini sama dengan automata terbatas. Di sini ia menjadi benda sungguhan. Keadaannya disimpan di flip-flop, dan aturan perpindahannya adalah logika kombinasional. ¦ If you have studied the theory of computation, this is the same as a finite automaton. Here it becomes a real object. Its state is stored in flip-flops, and the rule for moving is combinational logic.
+# Dari mana keluarannya? ¦ Where does the output come from?
+. Sebuah FSM juga harus mengeluarkan sesuatu, misalnya “lampu merah menyala”. Ada dua cara, dan namanya diambil dari orang yang mengusulkannya. ¦ An FSM must also output something, such as “the red light is on”. There are two ways, named after the people who proposed them.
+| Jenis ¦ Kind | Keluarannya bergantung pada ¦ Its output depends on | Akibatnya ¦ Consequence |
+| Moore | Keadaan saja ¦ The state only | Tetap selama satu periode penuh, tetapi baru terlihat satu periode setelah masukannya ¦ Steady for a full period, but visible only one period after the input |
+| Mealy | Keadaan dan masukan ¦ The state and the input | Bereaksi di periode yang sama, tetapi glitch dari masukan ikut keluar, dan jalur kritisnya memanjang ke blok di sebelahnya ¦ Reacts in the same period, but glitches of the input pass through, and its critical path runs on into the next block |
+. Yang paling sering dipakai adalah jalan tengahnya: keluaran Mealy yang disimpan dulu di sebuah flip-flop. Ia tenang seperti Moore, memerlukan lebih sedikit keadaan, dan terlambat satu periode. ¦ The most common choice lies in between: a Mealy output that is first stored in a flip-flop. It is steady like Moore, needs fewer states, and is one period late.
+# Contoh: mengenali 1011 ¦ An example: recognising 1011
+. Sekarang kita rancang satu FSM dari awal. Spesifikasinya: di setiap periode datang satu bit, $x$. Keluaran ‹found› harus 1 kalau empat bit terakhir adalah ‹1011›. Pola yang saling tumpang tindih juga dihitung, jadi di dalam ‹1011011› ada dua. ¦ Now we design an FSM from scratch. The specification: in every period one bit arrives, $x$. The output ‹found› must be 1 if the last four bits were ‹1011›. Patterns that overlap count as well, so ‹1011011› contains two.
+. **Apa yang harus diingat?** Bukan semua bit yang sudah lewat. Yang penting hanya seberapa jauh kita sudah ada di dalam pola itu. Jadi keadaannya adalah **awalan pola yang terpanjang yang juga merupakan akhir dari bit-bit yang sudah dibaca**. Setelah membaca ‹…0010›, misalnya, kita sudah punya ‹10›, dua bit pertama dari pola. ¦ **What must be remembered?** Not all the bits that have gone by. All that matters is how far we are into the pattern. So the state is **the longest beginning of the pattern that is also the end of the bits read so far**. After reading ‹…0010›, for example, we have ‹10›, the first two bits of the pattern.
+. Ada empat keadaan seperti itu: belum ada apa-apa (S0), ‹1› (S1), ‹10› (S10), dan ‹101› (S101). Di diagram berikut setiap lingkaran adalah satu keadaan, dan setiap panah satu perpindahan. Di panahnya tertulis masukan yang menyebabkannya. ¦ There are four such states: nothing yet (S0), ‹1› (S1), ‹10› (S10) and ‹101› (S101). In the next diagram every circle is a state, and every arrow a move. The input that causes it is written on the arrow.
 @ fsm1011 Setelah ‹101›, bit 1 menyelesaikan pola, dan ‹1› terakhirnya sudah jadi awal pola berikutnya. ¦ After ‹101›, a 1 completes the pattern, and its last ‹1› already starts the next one.
-| State | Sudah cocok ¦ Matched so far | x = 0 | x = 1
-| S0 | (kosong) ¦ (nothing) | S0 | S1
-| S1 | ‹1› | S10 | S1
-| S10 | ‹10› | S0 | S101
-| S101 | ‹101› | S10 | S1, found
-. Transisi yang paling sering salah: dari S101 dengan x = 0. Yang terbaca ‹1010›, dan akhiran ‹10› masih awalan pola, jadi ke **S10**, bukan S0. ¦ The transition people get wrong most: from S101 on x = 0. What was read is ‹1010›, and its suffix ‹10› is still a prefix of the pattern, so go to **S10**, not S0.
+. Tabel ini mengatakan hal yang sama, dan dari tabel inilah rangkaiannya dibuat. ¦ This table says the same, and it is from this table that the circuit is made.
+| Keadaan ¦ State | Sudah cocok ¦ Matched so far | Kalau x = 0 ¦ If x = 0 | Kalau x = 1 ¦ If x = 1 |
+| S0 | belum ada ¦ nothing | S0 | S1 |
+| S1 | ‹1› | S10 | S1 |
+| S10 | ‹10› | S0 | S101 |
+| S101 | ‹101› | S10 | S1, ‹found› = 1 |
+. Satu perpindahan sering salah: dari S101 dengan $x=0$. Kita sudah membaca ‹1010›. Pola itu gagal, tetapi dua bit terakhirnya, ‹10›, masih merupakan awal dari pola. Jadi kita pindah ke **S10**, dan bukan kembali ke S0. ¦ One move is often done wrong: from S101 on $x=0$. We have read ‹1010›. The pattern has failed, but its last two bits, ‹10›, are still the beginning of the pattern. So we move to **S10**, and not back to S0.
 ~ clk p.........
 ~ x 101101100.
 ~ found 0...10.10.
 % ‹found› diregister, jadi muncul satu siklus setelah bit terakhir pola. ¦ ‹found› is registered, so it appears one cycle after the pattern's last bit.
-# Mengkodekan state ¦ Encoding the states
-| Pengkodean ¦ Encoding | Flip-flop untuk N state ¦ Flip-flops for N states | Cocok untuk ¦ Good for
-| Biner ¦ Binary | $\lceil\log_2 N\rceil$ | Luas kecil, banyak state ¦ Small area, many states
-| One-hot | $N$ | FPGA (register melimpah), logika transisi dangkal ¦ FPGAs (registers are plentiful), shallow transition logic
-| Gray | $\lceil\log_2 N\rceil$ | State yang berurutan, melintasi domain clock ¦ States visited in order, crossing clock domains
-. Dengan 5 state dan pengkodean biner 3 bit, ada 3 kode yang **nggak sah**. Kalau FSM tersesat ke sana (reset kurang rapi, radiasi), apakah bisa keluar? Pertanyaan ini wajib ada di rencana verifikasi. ¦ With 5 states in 3 binary bits, 3 codes are **illegal**. If the FSM ends up there (a sloppy reset, radiation), can it get out? This question belongs in every verification plan.
-# Memecah FSM dan data ¦ Splitting control and data
-. Jangan taruh semuanya di state. Penghitung sampai 1000 nggak butuh 1000 state: cukup beberapa state kontrol plus satu register penghitung. Pola **FSM + datapath** inilah kerangka hampir semua blok: FSM mengirim sinyal kontrol, datapath membalas dengan status seperti ‹count == 0›. ¦ Do not put everything into the state. Counting to 1000 does not take 1000 states: a few control states plus a counter register do. This **FSM + datapath** pattern is the skeleton of almost every block: the FSM sends control signals, the datapath answers with status such as ‹count == 0›.
-{ Rancang FSM yang menerima bilangan biner, MSB dulu, dan mengeluarkan 1 kalau bilangan yang sudah dibaca habis dibagi 3. Berapa state minimum, dan kenapa nggak bisa kurang? ¦ Design an FSM that receives a binary number, MSB first, and outputs 1 when the number read so far is divisible by 3. What is the minimum number of states, and why not fewer?
-. Membaca bit $x$ mengubah nilai $v$ jadi $2v+x$. Yang perlu diingat cuma $r=v \bmod 3$: ¦ Reading a bit $x$ turns the value $v$ into $2v+x$. All that must be remembered is $r=v \bmod 3$:
-| r | x = 0 | x = 1
-| 0 | 0 | 1
-| 1 | 2 | 0
-| 2 | 1 | 2
-. Tiga state cukup, keluarannya 1 di $r=0$. Minimum menurut Myhill-Nerode: untuk tiap pasang sisa berbeda ada akhiran yang membedakan. Sisa 0 dan lainnya dibedakan akhiran kosong, dan sisa 1 dan 2 dibedakan akhiran ‹1› (jadi 0 dan 2). $\blacksquare$ ¦ Three states suffice, with output 1 at $r=0$. It is minimal by Myhill-Nerode: every pair of different remainders is separated by some suffix. Remainder 0 differs from the others on the empty suffix, and 1 and 2 differ on the suffix ‹1› (giving 0 and 2). $\blacksquare$
+# Keadaan sebagai bit ¦ States as bits
+. Nama seperti S10 harus disimpan sebagai pola bit. Memilih pola itu disebut **mengodekan** keadaan. Ada tiga cara yang umum, untuk $N$ keadaan. ¦ A name such as S10 must be stored as a pattern of bits. Choosing that pattern is called **encoding** the states. There are three common ways, for $N$ states.
+| Pengodean ¦ Encoding | Flip-flop | Kapan dipakai ¦ When it is used |
+| Biner ¦ Binary | $\lceil\log_2N\rceil$ | Kalau luasnya harus kecil, atau keadaannya banyak ¦ When the area must be small, or there are many states |
+| One-hot ¦ One-hot | $N$, satu untuk setiap keadaan ¦ $N$, one for each state | Di FPGA, yang punya banyak flip-flop. Logika perpindahannya sederhana, jadi cepat ¦ On FPGAs, which have many flip-flops. The logic for moving is simple, so it is fast |
+| Gray ¦ Gray | $\lceil\log_2N\rceil$ | Hanya satu bit yang berubah di setiap langkah. Berguna kalau nilainya dibaca oleh clock yang lain ¦ Only one bit changes in each step. Useful if the value is read by another clock |
+. Dengan lima keadaan dan pengodean biner kita memerlukan 3 bit, dan itu punya 8 pola. Tiga pola tidak mewakili keadaan mana pun, dan disebut **keadaan yang tidak sah**. Kalau FSM-nya pernah sampai di sana, misalnya karena reset yang tidak rapi, apakah ia bisa keluar lagi? Pertanyaan ini harus ada di setiap rencana verifikasi. ¦ With five states and binary encoding we need 3 bits, and these have 8 patterns. Three patterns represent no state at all, and are called **illegal states**. If the FSM ever gets there, for example through an untidy reset, can it get out again? This question belongs in every verification plan.
+# Memisahkan kendali dan data ¦ Separating control and data
+. Misalkan sebuah blok harus menunggu 1000 periode. Haruskah ia punya 1000 keadaan? Tidak. Cukup sedikit keadaan untuk mengendalikan, dan sebuah register yang menghitung. ¦ Suppose a block must wait for 1000 periods. Must it have 1000 states? No. A few states for control are enough, and one register that counts.
+: FSM dan datapath ¦ FSM and datapath :: Susunan di mana sebuah FSM memberi perintah, dan bagian lain, **datapath**, menyimpan dan menghitung data. Datapath mengirim kembali tanda-tanda sederhana seperti “hitungannya sudah nol”. ¦ An arrangement in which an FSM gives commands, and another part, the **datapath**, stores and computes the data. The datapath sends back simple signals such as “the count is zero”.
+. Hampir setiap blok di dalam chip disusun seperti ini. Keuntungannya adalah bahwa FSM-nya cukup kecil untuk digambar di satu halaman dan diperiksa keadaan demi keadaan. ¦ Almost every block in a chip is arranged like this. The advantage is that the FSM is small enough to be drawn on one page and checked state by state.
+# Ringkasan ¦ Summary
+| Gagasan ¦ Idea | Isinya ¦ What it says |
+| FSM ¦ FSM | Keadaan di flip-flop, perpindahan di logika kombinasional ¦ States in flip-flops, moves in combinational logic |
+| Moore dan Mealy ¦ Moore and Mealy | Keluaran dari keadaan saja, atau dari keadaan dan masukan ¦ Output from the state only, or from the state and the input |
+| Mengenali pola ¦ Recognising a pattern | Keadaan = awalan terpanjang yang masih cocok ¦ State = the longest beginning that still matches |
+| Biner dan one-hot ¦ Binary and one-hot | $\lceil\log_2N\rceil$ atau $N$ flip-flop ¦ $\lceil\log_2N\rceil$ or $N$ flip-flops |
+| FSM dan datapath ¦ FSM and datapath | Kendali di FSM, bilangan di register ¦ Control in the FSM, numbers in registers |
+# Tantangan ¦ Challenges
+{ **Habis dibagi 3.** Sebuah bilangan biner datang bit demi bit, dari bit yang teratas. Rancang sebuah FSM yang setelah setiap bit mengeluarkan 1 kalau bilangan yang sudah dibaca habis dibagi 3. Paling sedikit berapa keadaan yang diperlukannya? Buktikan bahwa kurang dari itu tidak bisa. ¦ **Divisible by 3.** A binary number arrives bit by bit, top bit first. Design an FSM that after every bit outputs 1 if the number read so far is divisible by 3. What is the smallest number of states it needs? Prove that fewer are impossible.
+. **Langkah 1: apa yang dilakukan satu bit.** Kalau yang sudah dibaca bernilai $v$ dan datang bit $x$, nilainya menjadi $2v+x$. Untuk sisa pembagiannya kita hanya memerlukan sisa yang lama, $r=v\bmod3$: sisa yang baru adalah $(2r+x)\bmod3$. ¦ **Step 1: what one bit does.** If what has been read has the value $v$ and the bit $x$ arrives, the value becomes $2v+x$. For its remainder we need only the old remainder, $r=v\bmod3$: the new remainder is $(2r+x)\bmod3$.
+| $r$ | Kalau x = 0 ¦ If x = 0 | Kalau x = 1 ¦ If x = 1 |
+| 0 | 0 | 1 |
+| 1 | 2 | 0 |
+| 2 | 1 | 2 |
+. Jadi tiga keadaan cukup, dan keluarannya 1 di $r=0$. ¦ So three states are enough, and the output is 1 at $r=0$.
+. **Langkah 2: kurang dari tiga tidak bisa.** Dua sisa yang berbeda boleh memakai keadaan yang sama hanya kalau tidak ada lanjutan bit yang membedakannya. Sisa 0 sudah berbeda dari sisa 1 dan 2 tanpa bit lagi, karena hanya sisa 0 yang mengeluarkan 1. Sisa 1 dan 2 dibedakan oleh satu bit ‹1› lagi: yang pertama menjadi 0 dan yang kedua tetap 2. Jadi ketiganya harus terpisah. Cara membuktikan ini dikenal sebagai teorema Myhill-Nerode. $\blacksquare$ ¦ **Step 2: fewer than three are impossible.** Two different remainders may share a state only if no continuation of bits tells them apart. Remainder 0 already differs from 1 and 2 without any further bit, because only remainder 0 outputs 1. Remainders 1 and 2 are told apart by one more ‹1›: the first becomes 0 and the second stays 2. So all three must be separate. This way of proving it is known as the Myhill-Nerode theorem. $\blacksquare$
 }
-{ Bilangan biner masuk **LSB dulu**, dan keluarannya 1 kalau yang sudah dibaca habis dibagi 5. Rancangan pertama menyimpan sisa $r$ dan bobot $w=2^k \bmod 5$: 20 state. Buktikan 5 state sudah cukup, dan nggak bisa kurang. ¦ A binary number arrives **LSB first**, and the output is 1 when what has been read is divisible by 5. A first design stores the remainder $r$ and the weight $w=2^k \bmod 5$: 20 states. Prove that 5 states are enough and that fewer will not do.
-. **Cukup.** Bit berikutnya $b_0,b_1,\dots$ membentuk bilangan $s$, dan totalnya $r+ws$. Itu habis dibagi 5 tepat saat $s\equiv-rw^{-1}$. Jadi masa depan hanya bergantung pada $q=rw^{-1}\bmod5$, bukan pada $r$ dan $w$ sendiri-sendiri. ¦ **Enough.** The next bits $b_0,b_1,\dots$ form a number $s$, and the total is $r+ws$. That is divisible by 5 exactly when $s\equiv-rw^{-1}$. So the future depends only on $q=rw^{-1}\bmod5$, not on $r$ and $w$ separately.
-= q'=\frac{r+wb}{2w}=\frac{q+b}{2}\equiv 3(q+b)\pmod 5,\qquad \text{out}=(q=0)
-. **Nggak bisa kurang.** Kalau $q_1\ne q_2$, kirim $s\equiv-q_1$: yang pertama menerima, yang kedua menolak. Lima state itu semuanya bisa dibedakan (Myhill-Nerode). $\blacksquare$ ¦ **No fewer.** If $q_1\ne q_2$, send an $s\equiv-q_1$: the first accepts and the second rejects. All five states can be told apart (Myhill-Nerode). $\blacksquare$
-. Buktinya hanya memakai bahwa 2 punya invers, jadi untuk setiap $n$ **ganjil** jawabannya $n$ state. Kalau kamu menemukan 20 state di RTL orang lain, ini jenis penyederhanaan yang nggak dilakukan alat sintesis untukmu. ¦ The proof only uses that 2 has an inverse, so for every **odd** $n$ the answer is $n$ states. If you find those 20 states in someone's RTL, this is the kind of simplification a synthesis tool will not do for you.
+{ **Habis dibagi 5, dari bit terendah.** Sekarang bilangan binernya datang dari bit yang **terendah**, dan keluarannya harus 1 kalau yang sudah dibaca habis dibagi 5. Seseorang membuat FSM yang menyimpan sisa $r$ dan bobot bit berikutnya, $w=2^k\bmod5$. $r$ punya 5 nilai dan $w$ 4 nilai, jadi 20 keadaan. Buktikan bahwa 5 keadaan sudah cukup, dan bahwa kurang dari itu tidak bisa. ¦ **Divisible by 5, from the lowest bit.** Now the binary number arrives from its **lowest** bit on, and the output must be 1 if what has been read is divisible by 5. Someone builds an FSM that stores the remainder $r$ and the weight of the next bit, $w=2^k\bmod5$. $r$ has 5 values and $w$ has 4, so 20 states. Prove that 5 states are enough, and that fewer are impossible.
+. **Langkah 1: apa yang penting untuk nanti.** Bit-bit yang masih akan datang membentuk sebuah bilangan $s$. Nilai seluruhnya lalu $r+ws$ modulo 5. Itu nol tepat kalau $s\equiv-rw^{-1}$, dengan $w^{-1}$ bilangan yang dikali $w$ memberi 1 modulo 5. Jadi masa depannya hanya bergantung pada $q=rw^{-1}\bmod5$, dan bukan pada $r$ dan $w$ masing-masing. ¦ **Step 1: what matters for later.** The bits that are still to come form a number $s$. The whole value is then $r+ws$ modulo 5. That is zero exactly if $s\equiv-rw^{-1}$, with $w^{-1}$ the number that times $w$ gives 1 modulo 5. So the future depends only on $q=rw^{-1}\bmod5$, and not on $r$ and $w$ separately.
+. **Langkah 2: aturan perpindahannya.** Sebuah bit $b$ mengubah $r$ menjadi $r+wb$ dan $w$ menjadi $2w$. Membagi dengan 2 modulo 5 sama dengan mengalikan dengan 3, karena $2\cdot3=6\equiv1$: ¦ **Step 2: the rule for moving.** A bit $b$ changes $r$ into $r+wb$ and $w$ into $2w$. Dividing by 2 modulo 5 is the same as multiplying by 3, because $2\cdot3=6\equiv1$:
+= q'=\frac{r+wb}{2w}=\frac{q+b}2\equiv3(q+b)\pmod5
+. Keluarannya 1 tepat kalau $q=0$. Jadi lima keadaan cukup. ¦ The output is 1 exactly if $q=0$. So five states are enough.
+. **Langkah 3: kurang dari lima tidak bisa.** Misalkan $q_1\ne q_2$. Kirimkan bit-bit dari sebuah $s\equiv-q_1$. Untuk yang pertama hasilnya habis dibagi 5, dan untuk yang kedua tidak. Jadi setiap dua keadaan bisa dibedakan. $\blacksquare$ ¦ **Step 3: fewer than five are impossible.** Let $q_1\ne q_2$. Send the bits of some $s\equiv-q_1$. For the first the result is divisible by 5, and for the second it is not. So any two states can be told apart. $\blacksquare$
+. **Artinya.** Bukti ini hanya memakai bahwa 2 bisa dibagi modulo 5. Itu berlaku untuk setiap pembagi yang ganjil, jadi untuk pembagi ganjil $n$ jawabannya selalu $n$ keadaan. Alat sintesis tidak menemukan penyederhanaan seperti ini untukmu. ¦ **What it means.** This proof only uses that we can divide by 2 modulo 5. That holds for every odd divisor, so for an odd divisor $n$ the answer is always $n$ states. A synthesis tool will not find a simplification like this for you.
 }
-? Pendeteksi 1011 dengan tumpang tindih membaca ‹10110111011›. Berapa kali ‹found›? ¦ The overlapping 1011 detector reads ‹10110111011›. How many times is ‹found› raised?
-+ 3
-- 2
-- 1
-- 4
-^ Pola selesai di bit ke-4, ke-7, dan ke-11. Yang kedua memakai 1 terakhir dari yang pertama. ¦ The pattern ends at bits 4, 7 and 11. The second one reuses the last 1 of the first.
-? Dari state S101, masukannya 0. Kenapa ke S10 dan bukan S0? ¦ From state S101 the input is 0. Why go to S10 and not S0?
-+ Akhiran ‹10› dari ‹1010› masih awalan pola ¦ The suffix ‹10› of ‹1010› is still a prefix of the pattern
-- Karena S0 hanya untuk reset ¦ Because S0 is only for reset
-- Karena keluarannya harus 1 dulu ¦ Because the output must be 1 first
-- Supaya jumlah state genap ¦ To keep the number of states even
-^ Kalau ke S0, masukan ‹101011› akan terlewat. ¦ Going to S0 would miss the match in ‹101011›.
-? FSM dengan 12 state dan pengkodean biner. Flip-flop minimum dan kode yang nggak terpakai? ¦ An FSM with 12 states in binary encoding. Minimum flip-flops and unused codes?
-+ 4 dan 4 ¦ 4 and 4
-- 4 dan 0 ¦ 4 and 0
-- 12 dan 0 ¦ 12 and 0
-- 3 dan 4 ¦ 3 and 4
-^ $\lceil\log_2 12\rceil=4$, dan $16-12=4$ kode tersisa. ¦ $\lceil\log_2 12\rceil=4$, and $16-12=4$ codes are left over.
-? Kenapa one-hot populer di FPGA? ¦ Why is one-hot popular on FPGAs?
-+ Flip-flop melimpah, dan logika transisinya jadi sederhana ¦ Flip-flops are plentiful, and the transition logic gets simple
-- Selalu memakai flip-flop paling sedikit ¦ It always uses the fewest flip-flops
-- FPGA nggak bisa menyimpan angka biner ¦ FPGAs cannot store binary numbers
-- One-hot nggak punya state ilegal ¦ One-hot has no illegal states
-^ Justru state ilegalnya paling banyak: $2^N-N$. Yang dibeli adalah kecepatan. ¦ It has the most illegal states of all: $2^N-N$. What it buys is speed.
-? Keluaran Mealy yang nggak diregister berisiko apa? ¦ What is the risk of an unregistered Mealy output?
-+ Glitch dari masukan diteruskan, dan jalur kritis memanjang ke blok sebelah ¦ Input glitches pass through, and the critical path runs into the next block
-- Selalu terlambat dua siklus ¦ It is always two cycles late
-- State-nya bertambah dua kali lipat ¦ The number of states doubles
-- Nggak bisa di-reset ¦ It cannot be reset
-^ Masukan bisa langsung menembus ke keluaran dalam satu siklus tanpa register di antaranya. ¦ The input reaches the output within a cycle, with no register in between.
-? Blok harus menunggu 5000 siklus lalu mengirim pulsa. Rancangan paling wajar? ¦ A block must wait 5000 cycles and then send a pulse. The sensible design?
-+ Beberapa state kontrol plus penghitung 13 bit ¦ A few control states plus a 13-bit counter
-- FSM dengan 5000 state ¦ An FSM with 5000 states
-- Rantai 5000 flip-flop ¦ A chain of 5000 flip-flops
-- Logika kombinasional dengan jeda 5000 siklus ¦ Combinational logic with 5000 cycles of delay
-^ $2^{13}=8192\ge5000$. Kontrol di FSM, hitungan di datapath. ¦ $2^{13}=8192\ge5000$. Control goes in the FSM, counting in the datapath.
-`),f("fifo-pipeline","digital","Memori, FIFO, pipeline, dan handshake ¦ Memories, FIFOs, pipelines and handshakes","Cara blok-blok saling bicara tanpa kehilangan data. ¦ How blocks talk to each other without losing data.",String.raw`
-. Chip nyata adalah puluhan blok yang bekerja dengan kecepatan berbeda. Bug yang paling mahal jarang ada **di dalam** satu blok. Biasanya ada di antaranya: data yang hilang, terkirim dua kali, atau tertukar urutannya. ¦ A real chip is dozens of blocks working at different speeds. The most expensive bugs are rarely **inside** one block. They sit between blocks: data lost, sent twice, or out of order.
-# Memori ¦ Memories
-| Jenis ¦ Kind | Baca ¦ Read | Catatan ¦ Notes
-| Register file | Seketika (kombinasional) ¦ Immediate (combinational) | Kecil, banyak port ¦ Small, many ports
-| SRAM / block RAM | Data keluar satu siklus setelah alamat ¦ Data comes one cycle after the address | Padat, satu atau dua port ¦ Dense, one or two ports
-| DRAM | Puluhan nanodetik, tergantung baris yang terbuka ¦ Tens of nanoseconds, depends on the open row | Di luar chip, butuh pengontrol ¦ Off chip, needs a controller
-. Pertanyaan yang harus dijawab spesifikasi, dan jadi kasus uji pertamamu: kalau alamat yang sama dibaca dan ditulis di siklus yang sama, yang keluar data **lama** atau **baru**? ¦ A question the specification must answer, and your first test case: if one address is read and written in the same cycle, does the **old** or the **new** data come out?
-# Handshake valid/ready ¦ The valid/ready handshake
-. Kesepakatan paling umum antar blok (dipakai AXI dan banyak lainnya): pengirim menaikkan ‹valid› saat datanya sah, penerima menaikkan ‹ready› saat sanggup menerima. Data berpindah **tepat di tepi clock saat dua-duanya 1**. ¦ The most common agreement between blocks (AXI uses it, and many others): the sender raises ‹valid› when its data is good, the receiver raises ‹ready› when it can take it. Data moves **exactly at the clock edge where both are 1**.
+? FSM yang mengenali 1011, dengan tumpang tindih, membaca ‹10110111011›. Berapa kali ‹found› menjadi 1? ¦ The FSM that recognises 1011, overlaps included, reads ‹10110111011›. How many times does ‹found› become 1?
++ 3 kali ¦ 3 times
+- 2 kali ¦ 2 times
+- 1 kali ¦ once
+- 4 kali ¦ 4 times
+^ Polanya selesai di bit ke-4, ke-7, dan ke-11. Pola yang kedua memakai angka 1 terakhir dari yang pertama. ¦ The pattern ends at bits 4, 7 and 11. The second one reuses the last 1 of the first.
+? FSM itu ada di keadaan S101, dan datang masukan 0. Kenapa ia pindah ke S10, dan bukan ke S0? ¦ The FSM is in state S101, and the input 0 arrives. Why does it move to S10, and not to S0?
++ Karena akhir ‹10› dari ‹1010› masih merupakan awal dari pola ¦ Because the end ‹10› of ‹1010› is still the beginning of the pattern
+- Karena S0 hanya boleh dipakai setelah reset ¦ Because S0 may only be used after a reset
+- Karena keluarannya harus menjadi 1 lebih dulu ¦ Because the output must become 1 first
+- Karena banyaknya keadaan harus tetap genap ¦ Because the number of states must stay even
+^ Kalau ia pindah ke S0, pola di dalam ‹101011› akan terlewat. ¦ If it moved to S0, the pattern inside ‹101011› would be missed.
+? Sebuah FSM dengan 12 keadaan dikodekan secara biner. Berapa flip-flop yang diperlukan, dan berapa pola yang tidak sah? ¦ An FSM with 12 states is encoded in binary. How many flip-flops are needed, and how many patterns are illegal?
++ 4 flip-flop dan 4 pola ¦ 4 flip-flops and 4 patterns
+- 4 flip-flop dan 0 pola ¦ 4 flip-flops and 0 patterns
+- 12 flip-flop dan 0 pola ¦ 12 flip-flops and 0 patterns
+- 3 flip-flop dan 4 pola ¦ 3 flip-flops and 4 patterns
+^ $\lceil\log_212\rceil=4$ bit punya 16 pola, dan $16-12=4$ di antaranya tidak dipakai. ¦ $\lceil\log_212\rceil=4$ bits have 16 patterns, and $16-12=4$ of these are unused.
+? Kenapa pengodean one-hot sering dipilih di FPGA? ¦ Why is one-hot encoding often chosen on FPGAs?
++ Flip-flop tersedia banyak, dan logika perpindahannya menjadi sederhana ¦ Flip-flops are plentiful, and the logic for moving becomes simple
+- Ia selalu memakai flip-flop yang paling sedikit ¦ It always uses the fewest flip-flops
+- Sebuah FPGA tidak bisa menyimpan bilangan biner ¦ An FPGA cannot store binary numbers
+- One-hot tidak punya keadaan yang tidak sah ¦ One-hot has no illegal states
+^ Justru pola yang tidak sah paling banyak di one-hot, yaitu $2^N-N$. Yang didapat adalah kecepatan. ¦ One-hot in fact has the most illegal patterns, $2^N-N$. What it gains is speed.
+? Apa risikonya kalau keluaran Mealy tidak disimpan dulu di sebuah flip-flop? ¦ What is the risk if a Mealy output is not first stored in a flip-flop?
++ Glitch dari masukan ikut keluar, dan jalur kritisnya berlanjut ke blok berikutnya ¦ Glitches of the input pass through, and the critical path continues into the next block
+- Keluarannya selalu terlambat dua periode ¦ The output is always two periods late
+- Banyaknya keadaan menjadi dua kali lipat ¦ The number of states doubles
+- FSM itu tidak bisa di-reset lagi ¦ The FSM can no longer be reset
+^ Dari masukan ke keluaran hanya ada logika kombinasional. Jadi perubahan apa pun langsung lewat di periode yang sama. ¦ From the input to the output there is only combinational logic. So any change passes straight through in the same period.
+? Sebuah blok harus menunggu 5000 periode, lalu mengirim satu pulsa. Rancangan mana yang paling wajar? ¦ A block must wait for 5000 periods, and then send one pulse. Which design is the most sensible?
++ Beberapa keadaan untuk kendali, dan sebuah penghitung 13 bit ¦ A few states for control, and a 13-bit counter
+- Sebuah FSM dengan 5000 keadaan ¦ An FSM with 5000 states
+- Sebuah rantai dari 5000 flip-flop ¦ A chain of 5000 flip-flops
+- Logika kombinasional dengan tunda 5000 periode ¦ Combinational logic with a delay of 5000 periods
+^ $2^{13}=8192$, jadi 13 bit cukup untuk menghitung sampai 5000. Kendalinya di FSM, dan hitungannya di datapath. ¦ $2^{13}=8192$, so 13 bits are enough to count to 5000. The control is in the FSM, and the counting in the datapath.
+`),f("fifo-pipeline","digital","Memori, FIFO, pipeline, dan handshake ¦ Memories, FIFOs, pipelines and handshakes","Bab ini menjelaskan bagaimana blok-blok yang bekerja dengan kecepatan berbeda saling mengirim data tanpa ada yang hilang. ¦ This chapter explains how blocks that work at different speeds send data to each other without losing any.",String.raw`
+. Sebuah chip terdiri dari puluhan blok, dan masing-masing bekerja dengan kecepatannya sendiri. Yang satu menghasilkan data secara mendadak dan banyak, dan yang lain mengambilnya pelan-pelan. Kesalahan yang paling mahal jarang ada di **dalam** satu blok. Biasanya ia ada di antaranya: data yang hilang, terkirim dua kali, atau tiba dalam urutan yang salah. ¦ A chip consists of dozens of blocks, and each works at its own speed. One produces a lot of data in a sudden burst, and another takes it slowly. The most expensive mistakes are rarely **inside** one block. They usually sit between blocks: data that is lost, sent twice, or arrives in the wrong order.
+. Bab ini membahas alat-alat yang dipakai di antara blok: tempat menyimpan data, sebuah perjanjian untuk menyerahkannya, dan sebuah antrean. Selain itu ada satu gagasan untuk mempercepat blok itu sendiri. ¦ This chapter covers the tools used between blocks: places to store data, an agreement for handing it over, and a queue. There is also one idea for speeding up the block itself.
+# Tempat menyimpan data ¦ Places to store data
+: Memori ¦ Memory :: Sekumpulan tempat penyimpanan yang bernomor. Nomornya disebut **alamat**, dan isi satu tempat disebut satu **kata** (word), misalnya 32 bit. ¦ A set of numbered storage places. The number is called the **address**, and the contents of one place one **word**, for example 32 bits.
+: Port ¦ Port :: Satu jalan masuk ke memori. Setiap port bisa membaca atau menulis satu alamat per periode clock. ¦ One way into a memory. Every port can read or write one address per clock period.
+| Jenis ¦ Kind | Kapan datanya keluar ¦ When the data comes out | Sifatnya ¦ Its character |
+| Register file ¦ Register file | Di periode yang sama ¦ In the same period | Dibuat dari flip-flop: kecil, cepat, bisa punya banyak port ¦ Made of flip-flops: small, fast, may have many ports |
+| SRAM ¦ SRAM | Satu periode setelah alamatnya diberikan ¦ One period after the address is given | Padat, satu atau dua port. Di FPGA disebut block RAM ¦ Dense, one or two ports. On an FPGA it is called block RAM |
+| DRAM ¦ DRAM | Setelah puluhan nanodetik ¦ After tens of nanoseconds | Sangat besar, di luar chip, dan memerlukan pengendali sendiri ¦ Very large, outside the chip, and needs a controller of its own |
+. Untuk setiap memori spesifikasinya harus menjawab satu pertanyaan: kalau alamat yang sama dibaca dan ditulis di periode yang sama, apakah yang keluar data yang **lama** atau yang **baru**? Itu kasus uji pertama yang harus kamu tulis. ¦ For every memory the specification must answer one question: if the same address is read and written in the same period, does the **old** or the **new** data come out? That is the first test case you should write.
+# Menyerahkan data: valid dan ready ¦ Handing over data: valid and ready
+. Bayangkan dua orang yang memindahkan kotak dari tangan ke tangan. Yang memberi hanya melepas kotaknya kalau yang menerima sudah memegangnya. Di antara dua blok berlaku perjanjian yang sama, dan disebut **handshake**. ¦ Imagine two people passing boxes from hand to hand. The giver lets go of a box only when the receiver has hold of it. Between two blocks the same kind of agreement applies, and it is called a **handshake**.
+: Handshake valid/ready ¦ Valid/ready handshake :: Pengirim menaikkan ‹valid› kalau datanya sah. Penerima menaikkan ‹ready› kalau ia sanggup menerima. Satu data berpindah di setiap tepi clock di mana keduanya bernilai 1. ¦ The sender raises ‹valid› when its data is good. The receiver raises ‹ready› when it can take data. One item moves at every clock edge at which both are 1.
 ~ clk p.......
 ~ valid 01...01.
 ~ data x=..=x=. A B C
 ~ ready 0..1....
-% ‹A› pindah saat ‹ready› naik, ‹B› tepat di siklus berikutnya. Selama ‹valid› = 1 dan belum diterima, datanya nggak boleh berubah. ¦ ‹A› moves once ‹ready› rises, ‹B› in the very next cycle. While ‹valid› = 1 and not yet accepted, the data must not change.
-. Tiga aturan yang kelak kamu tulis sebagai assertion: ¦ Three rules you will later write as assertions:
-* Sekali ‹valid› naik, ia tetap naik sampai diterima. ¦ Once ‹valid› rises it stays up until accepted.
-* Data stabil selama menunggu. ¦ Data is stable while waiting.
-* ‹valid› nggak boleh menunggu ‹ready›. Kalau penerima juga menunggu ‹valid›, dua-duanya diam selamanya: **deadlock**. ¦ ‹valid› must not wait for ‹ready›. If the receiver also waits for ‹valid›, both sit still forever: **deadlock**.
-# FIFO
-. FIFO adalah ring buffer yang kamu kenal, dengan dua pointer. Triknya di perangkat keras: beri pointer **satu bit ekstra**. Untuk kedalaman 4, pointernya 3 bit: ¦ A FIFO is the ring buffer you know, with two pointers. The hardware trick: give the pointers **one extra bit**. For depth 4, use 3-bit pointers:
-= \text{empty}: wp=rp \qquad \text{full}: wp-rp=\text{depth} \pmod{2\,\text{depth}}
-. Tanpa bit itu, ‹wp == rp› berarti kosong **dan** penuh, dan nggak ada cara membedakannya. ¦ Without it, ‹wp == rp› means both empty **and** full, and nothing tells them apart.
-. **Seberapa dalam?** Pengirim memasukkan burst $B$ kata pada $f_w$, penerima mengambil satu kata per siklus pada $f_r<f_w$. Selama burst berlangsung, yang sudah terambil $B f_r/f_w$: ¦ **How deep?** The sender writes a burst of $B$ words at $f_w$, the receiver takes one word per cycle at $f_r<f_w$. During the burst $B f_r/f_w$ words leave:
-= \text{depth} \ge B\left(1-\frac{f_r}{f_w}\right)
-. Contoh: 120 kata pada 80 MHz, dibaca pada 50 MHz: $120(1-50/80)=45$. Ini soal wawancara klasik. Kalau burst datang terus tanpa jeda, nggak ada kedalaman yang cukup: laju rata-rata masuk harus lebih kecil dari laju keluar. ¦ Example: 120 words at 80 MHz, read at 50 MHz: $120(1-50/80)=45$. A classic interview question. If bursts never pause, no depth is enough: the average rate in must stay below the rate out.
-# Pipeline yang bisa berhenti ¦ Pipelines that can stall
-. Dengan ‹valid/ready›, tiap tahap pipeline boleh maju kalau tahap depannya kosong atau sedang maju: ¦ With ‹valid/ready›, a pipeline stage may advance when the stage ahead is empty or advancing:
+% ‹A› pindah saat ‹ready› naik, ‹B› tepat di siklus berikutnya. Selama ‹valid› = 1 dan belum diterima, datanya tidak boleh berubah. ¦ ‹A› moves once ‹ready› rises, ‹B› in the very next cycle. While ‹valid› = 1 and not yet accepted, the data must not change.
+. Supaya perjanjian ini bekerja, ada tiga aturan. Nanti kamu menuliskannya sebagai [assertion](#/chips/lessons/assertion). ¦ For this agreement to work there are three rules. Later you will write them as [assertions](#/chips/lessons/assertion).
+* Kalau ‹valid› sudah naik, ia harus tetap naik sampai datanya diterima. ¦ Once ‹valid› has risen it must stay up until the data is accepted.
+* Selama menunggu, datanya tidak boleh berubah. ¦ While waiting, the data may not change.
+* Pengirim tidak boleh menunggu ‹ready› sebelum menaikkan ‹valid›. ¦ The sender may not wait for ‹ready› before raising ‹valid›.
+: Deadlock ¦ Deadlock :: Keadaan di mana dua pihak saling menunggu, sehingga tidak ada yang pernah maju. ¦ A situation in which two parties wait for each other, so that neither ever moves on.
+. Aturan yang ketiga mencegah deadlock. Penerima **boleh** menunggu ‹valid› sebelum menaikkan ‹ready›. Kalau pengirimnya juga menunggu, keduanya diam selamanya. ¦ The third rule prevents a deadlock. The receiver **may** wait for ‹valid› before raising ‹ready›. If the sender waited as well, both would stand still for ever.
+# Antrean: FIFO ¦ A queue: the FIFO
+. Kalau pengirim sesaat lebih cepat dari penerima, datanya harus menunggu di suatu tempat, dan urutannya harus tetap. ¦ If the sender is faster than the receiver for a while, the data must wait somewhere, and its order must be kept.
+: FIFO (first in, first out) ¦ FIFO (first in, first out) :: Sebuah antrean di perangkat keras. Data yang pertama masuk adalah yang pertama keluar. Banyaknya tempat di dalamnya disebut **kedalaman**. ¦ A queue in hardware. The data that enters first is the first to leave. Its number of places is called its **depth**.
+. Di dalamnya ada sebuah memori dan dua penunjuk. Penunjuk tulis $wp$ (write pointer) mengatakan di mana data berikutnya ditaruh. Penunjuk baca $rp$ (read pointer) mengatakan dari mana data berikutnya diambil. Setelah tempat terakhir keduanya kembali ke tempat 0. Di pemrograman ini disebut ring buffer. ¦ Inside it are a memory and two pointers. The write pointer $wp$ says where the next item is put. The read pointer $rp$ says where the next item is taken from. After the last place both return to place 0. In programming this is called a ring buffer.
+. Ada satu masalah kecil. Kalau $wp=rp$, FIFO itu bisa jadi kosong, atau justru penuh, karena $wp$ sudah berputar satu kali. Jalan keluarnya adalah memberi kedua penunjuk **satu bit tambahan** yang mencatat putarannya. Untuk kedalaman 4 penunjuknya jadi 3 bit. ¦ There is one small problem. If $wp=rp$, the FIFO may be empty, or it may be full, because $wp$ has gone round once. The way out is to give both pointers **one extra bit** that records the round. For a depth of 4 the pointers then have 3 bits.
+{! Dengan kedalaman $D=2^k$ dan penunjuk selebar $k+1$ bit, banyaknya data di dalam FIFO selalu $wp-rp$ modulo $2D$. Jadi ia kosong tepat kalau $wp=rp$, dan penuh tepat kalau $wp-rp\equiv D$. ¦ With depth $D=2^k$ and pointers of $k+1$ bits, the number of items in the FIFO is always $wp-rp$ modulo $2D$. So it is empty exactly if $wp=rp$, and full exactly if $wp-rp\equiv D$.
+. **Asumsi:** kedua penunjuk mulai dari 0. Penulisan hanya terjadi kalau FIFO tidak penuh, dan pembacaan hanya kalau tidak kosong. ¦ **Assumption:** both pointers start at 0. A write happens only if the FIFO is not full, and a read only if it is not empty.
+. **Langkah 1: hitung tanpa batas.** Misalkan sudah ada $W$ penulisan dan $R$ pembacaan. Isi FIFO adalah $W-R$, dan itu selalu di antara 0 dan $D$. ¦ **Step 1: count without limits.** Suppose there have been $W$ writes and $R$ reads. The FIFO holds $W-R$ items, and that is always between 0 and $D$.
+. **Langkah 2: sekarang dengan lebar terbatas.** Penunjuknya menyimpan $wp=W\bmod2D$ dan $rp=R\bmod2D$, jadi $wp-rp\equiv W-R$ modulo $2D$. Karena $0\le W-R\le D<2D$, sisa itu **sama** dengan $W-R$. $\blacksquare$ ¦ **Step 2: now with limited width.** The pointers store $wp=W\bmod2D$ and $rp=R\bmod2D$, so $wp-rp\equiv W-R$ modulo $2D$. Because $0\le W-R\le D<2D$, that remainder **equals** $W-R$. $\blacksquare$
+. **Artinya.** Tanpa bit tambahan kita menghitung modulo $D$, dan di sana 0 dan $D$ sama. Karena itu kosong dan penuh tidak bisa dibedakan. ¦ **What it means.** Without the extra bit we count modulo $D$, and there 0 and $D$ are the same. That is why empty and full cannot be told apart.
+. **Batas berlakunya:** kedalamannya harus pangkat dua, supaya penunjuknya berputar dengan sendirinya. ¦ **Where it stops:** the depth must be a power of two, so that the pointers go round by themselves.
+}
+# Seberapa dalam? ¦ How deep?
+. FIFO yang terlalu kecil meluap, dan yang terlalu besar membuang luas. Misalkan pengirim mengirim sekaligus $B$ kata, satu kata per periode, dengan frekuensi $f_w$. Kiriman seperti itu disebut **burst**. Penerima mengambil satu kata per periode dengan frekuensi $f_r$ yang lebih rendah. ¦ A FIFO that is too small overflows, and one that is too large wastes area. Suppose the sender sends $B$ words at once, one word per period, at the frequency $f_w$. Such a delivery is called a **burst**. The receiver takes one word per period at a lower frequency $f_r$.
+. Burst itu berlangsung selama $\frac B{f_w}$. Selama itu penerima mengambil $f_r\cdot\frac B{f_w}$ kata. Yang tersisa harus muat di dalam FIFO: ¦ The burst lasts for $\frac B{f_w}$. During that time the receiver takes $f_r\cdot\frac B{f_w}$ words. What is left must fit into the FIFO:
+= D\ge B\left(1-\frac{f_r}{f_w}\right)
+{= Kedalaman untuk satu burst. Sebuah pengirim menulis 120 kata pada 80 MHz, dan penerima membaca pada 50 MHz, keduanya satu kata per periode. Berapa kedalaman yang diperlukan? ¦ The depth for one burst. A sender writes 120 words at 80 MHz, and the receiver reads at 50 MHz, both one word per period. What depth is needed?
+. Burst-nya berlangsung $\frac{120}{80\text{ MHz}}=1.5$ µs. Selama itu $1.5\cdot50=75$ kata keluar. ¦ The burst lasts $\frac{120}{80\text{ MHz}}=1.5$ µs. During that time $1.5\cdot50=75$ words leave.
+. Yang tersisa $120-75=45$ kata, dan rumusnya memberi hal yang sama: $120\left(1-\frac{50}{80}\right)=45$. ¦ What is left is $120-75=45$ words, and the formula gives the same: $120\left(1-\frac{50}{80}\right)=45$.
+. Soal seperti ini sering muncul di wawancara kerja. ¦ Questions like this are common in job interviews.
+}
+! Sebuah FIFO hanya meratakan lonjakan. Kalau **rata-rata** data yang masuk lebih banyak daripada yang keluar, tidak ada kedalaman yang cukup. Isinya terus bertambah sampai meluap. ¦ A FIFO only smooths out bursts. If on **average** more data comes in than goes out, no depth is enough. Its contents keep growing until it overflows.
+# Pipeline yang bisa berhenti ¦ A pipeline that can stop
+. Di [bab tentang register](#/chips/lessons/sekuensial) kita memotong sebuah perhitungan menjadi tahap-tahap dengan register di antaranya. Sekarang penerima di ujungnya bisa berkata “belum siap”. Kapan sebuah tahap boleh menerima data baru? Kalau ia kosong, atau kalau datanya yang sekarang sedang pergi: ¦ In the [chapter on registers](#/chips/lessons/sekuensial) we cut a computation into stages with registers in between. Now the receiver at the end may say “not ready”. When may a stage accept new data? If it is empty, or if its present data is just leaving:
 _ assign ready_in = !valid_out || ready_out;
-. Satu baris itu benar, tapi ‹ready› merambat kombinasional dari ujung ke ujung. Dengan 20 tahap, dialah jalur kritisnya. Obatnya **skid buffer**: satu register cadangan per potongan, supaya ‹ready› bisa diregister tanpa kehilangan kata yang sudah telanjur terkirim. ¦ That line is correct, but ‹ready› ripples combinationally from end to end. With 20 stages it becomes the critical path. The cure is a **skid buffer**: one spare register per cut, so that ‹ready› can be registered without losing the word already on its way.
-# Hazard
-. Di prosesor pipeline, instruksi berikutnya bisa butuh hasil yang belum ditulis. Solusinya menahan (stall), atau **forwarding**: ambil hasil langsung dari tahap berikutnya. Setiap jalur forwarding adalah kombinasi kasus yang harus dites. Ini alasan prosesor diverifikasi dengan program acak. ¦ In a pipelined processor the next instruction may need a result that is not written yet. Either stall, or **forward**: take it straight from a later stage. Every forwarding path is another combination of cases to test. This is why processors are verified with random programs.
-{ Pengirim: burst 100 kata pada 200 MHz, tapi cuma 4 dari tiap 5 siklus yang berisi data. Penerima: 100 MHz, dan butuh 2 siklus per kata. Jeda antar burst 1 µs. Berapa kedalaman FIFO minimum, dan apakah FIFO sempat kosong sebelum burst berikutnya? ¦ Sender: bursts of 100 words at 200 MHz, but only 4 of every 5 cycles carry data. Receiver: 100 MHz, 2 cycles per word. The gap between bursts is 1 µs. What minimum FIFO depth, and does it drain before the next burst?
-. Menulis 100 kata butuh $100\cdot\frac54=125$ siklus = 0.625 µs. Pembaca mengeluarkan satu kata per 20 ns, jadi selama itu $0.625/0.020=31.25$, yaitu 31 kata utuh. Kedalaman minimum $100-31=69$. ¦ Writing 100 words takes $100\cdot\frac54=125$ cycles = 0.625 µs. The reader takes one word per 20 ns, so 31 whole words leave ($31.25$ rounded down). Minimum depth $100-31=69$.
-. Sisa 69 kata butuh $69\times20=1380$ ns, lebih dari jeda 1000 ns. FIFO **nggak sempat kosong**, sisanya menumpuk tiap burst, dan cepat atau lambat meluap. Kedalaman 69 cuma aman untuk satu burst. Rata-ratanya: masuk 100 kata per 1.625 µs = 61.5 juta/s, keluar 50 juta/s. Ini masalah arsitektur, bukan masalah kedalaman. ¦ The 69 left need $69\times20=1380$ ns, more than the 1000 ns gap. The FIFO **does not drain**, the remainder grows with each burst, and sooner or later it overflows. Depth 69 is only safe for one burst. On average 100 words arrive per 1.625 µs = 61.5 M/s and 50 M/s leave. That is an architecture problem, not a depth problem.
+. Baris Verilog ini berbunyi: ‹ready_in› bernilai 1 kalau ‹valid_out› bernilai 0, atau kalau ‹ready_out› bernilai 1. Ia benar, tetapi punya satu kelemahan. ‹ready› dari tahap terakhir merambat lewat semua tahap di periode yang sama. Dengan 20 tahap itulah jalur kritisnya. ¦ This line of Verilog reads: ‹ready_in› is 1 if ‹valid_out› is 0, or if ‹ready_out› is 1. It is right, but it has one weakness. The ‹ready› of the last stage travels through all the stages in the same period. With 20 stages that is the critical path.
+: Skid buffer ¦ Skid buffer :: Satu register cadangan yang menampung kata yang sudah telanjur dikirim, supaya ‹ready› boleh disimpan dulu di sebuah flip-flop. ¦ One spare register that catches the word that is already on its way, so that ‹ready› may first be stored in a flip-flop.
+. Dengan skid buffer jalan ‹ready› yang panjang terpotong, tanpa kata yang hilang. Namanya berasal dari mobil yang direm: ia masih meluncur sedikit sebelum berhenti. ¦ With a skid buffer the long way of ‹ready› is cut, without losing a word. The name comes from a car that brakes: it still slides a little before it stops.
+# Kalau satu tahap memerlukan hasil tahap lain ¦ When one stage needs the result of another
+. Di sebuah prosesor dengan pipeline beberapa instruksi dikerjakan sekaligus, masing-masing di tahap yang berbeda. Instruksi yang berikutnya bisa memerlukan hasil yang belum selesai ditulis. ¦ In a processor with a pipeline several instructions are worked on at once, each in a different stage. The next instruction may need a result that has not been written yet.
+: Hazard ¦ Hazard :: Keadaan di mana sebuah instruksi di dalam pipeline memerlukan sesuatu yang belum tersedia. ¦ A situation in which an instruction in a pipeline needs something that is not yet available.
+. Ada dua jalan keluar. Kita bisa menahan instruksi itu (**stall**), atau mengambil hasilnya langsung dari tahap yang sudah menghitungnya (**forwarding**). Setiap jalan forwarding menambah kasus yang harus diperiksa. Karena itu prosesor diverifikasi dengan jutaan program acak, seperti di [bab tentang verifikasi prosesor](#/chips/lessons/cpu-verifikasi). ¦ There are two ways out. We can hold that instruction back (**stall**), or take the result directly from the stage that has already computed it (**forwarding**). Every forwarding path adds cases that must be checked. That is why processors are verified with millions of random programs, as in the [chapter on verifying a processor](#/chips/lessons/cpu-verifikasi).
+# Ringkasan ¦ Summary
+| Alat ¦ Tool | Aturannya ¦ Its rule |
+| Valid/ready ¦ Valid/ready | Data berpindah di tepi clock di mana keduanya 1 ¦ Data moves at a clock edge where both are 1 |
+| FIFO ¦ FIFO | Penunjuk punya satu bit tambahan. Kosong: $wp=rp$. Penuh: $wp-rp\equiv D$ ¦ The pointers have one extra bit. Empty: $wp=rp$. Full: $wp-rp\equiv D$ |
+| Kedalaman ¦ Depth | $B\left(1-\frac{f_r}{f_w}\right)$ untuk satu burst ¦ $B\left(1-\frac{f_r}{f_w}\right)$ for one burst |
+| Skid buffer ¦ Skid buffer | Memotong jalan ‹ready› yang panjang ¦ Cuts the long way of ‹ready› |
+| Stall dan forwarding ¦ Stall and forwarding | Dua jalan keluar dari sebuah hazard ¦ Two ways out of a hazard |
+# Tantangan ¦ Challenges
+{ **Kedalaman yang ternyata tidak cukup.** Sebuah pengirim bekerja pada 200 MHz dan mengirim burst 100 kata, tetapi hanya 4 dari setiap 5 periode berisi data. Penerimanya bekerja pada 100 MHz dan memerlukan 2 periode untuk setiap kata. Di antara akhir satu burst dan awal burst berikutnya ada jeda 1 µs. Berapa kedalaman yang diperlukan untuk satu burst? Apakah FIFO itu sempat kosong sebelum burst berikutnya datang? ¦ **A depth that turns out not to be enough.** A sender works at 200 MHz and sends bursts of 100 words, but only 4 of every 5 periods carry data. Its receiver works at 100 MHz and needs 2 periods for each word. Between the end of one burst and the start of the next there is a gap of 1 µs. What depth is needed for one burst? Does the FIFO become empty before the next burst arrives?
+. **Langkah 1: lama burst-nya.** 100 kata memerlukan $100\cdot\frac54=125$ periode dari 5 ns, jadi 0.625 µs. ¦ **Step 1: the length of the burst.** 100 words take $100\cdot\frac54=125$ periods of 5 ns, so 0.625 µs.
+. **Langkah 2: yang keluar selama itu.** Satu kata keluar setiap 20 ns, jadi 31 kata utuh. Kedalamannya $100-31=69$. ¦ **Step 2: what leaves in the meantime.** One word leaves every 20 ns, so 31 whole words. The depth is $100-31=69$.
+. **Langkah 3: apa yang terjadi di jeda itu.** Mengeluarkan 69 kata memerlukan $69\cdot20=1380$ ns, lebih lama dari jeda 1000 ns. Jadi FIFO-nya tidak sempat kosong. Sisanya bertambah di setiap burst, dan cepat atau lambat ia meluap. ¦ **Step 3: what happens in the gap.** Emptying 69 words takes $69\cdot20=1380$ ns, longer than the gap of 1000 ns. So the FIFO does not become empty. What remains grows with every burst, and sooner or later it overflows.
+. **Langkah 4: periksa dengan rata-rata.** Yang masuk 100 kata per 1.625 µs, atau 61.5 juta per detik. Yang keluar 50 juta per detik. ¦ **Step 4: check with averages.** What comes in is 100 words per 1.625 µs, or 61.5 million per second. What goes out is 50 million per second.
+. **Artinya.** Ini bukan soal kedalaman. Penerimanya harus lebih cepat, atau pengirimnya harus bisa ditahan. Selalu periksa rata-ratanya dulu. ¦ **What it means.** This is not a matter of depth. The receiver must be faster, or it must be possible to hold the sender back. Always check the averages first.
 }
-{ Dua blok di ujung chip yang berjauhan: data butuh 4 siklus, dan tanda balik juga 4 siklus. Penerima mengambil kata dari buffer satu siklus setelah tiba. ‹ready› biasa akan terlambat 4 siklus. Rancang kontrol aliran berbasis **kredit**. Berapa kredit untuk throughput penuh, berapa throughput dengan 6 kredit, dan kenapa buffernya nggak mungkin meluap? ¦ Two blocks sit at far ends of a chip: data takes 4 cycles, and the return signal takes 4 cycles too. The receiver takes a word from its buffer one cycle after arrival. An ordinary ‹ready› would be 4 cycles late. Design **credit**-based flow control. How many credits give full throughput, what is the throughput with 6, and why can the buffer never overflow?
-. Pengirim mulai dengan $N$ kredit, sebanyak tempat di buffer. Mengirim satu kata memakai satu kredit. Penerima mengembalikan satu setiap kali buffernya melepas satu kata. ¦ The sender starts with $N$ credits, one per buffer slot. Sending a word spends one. The receiver returns one whenever a word leaves its buffer.
-. **Invarian:** kredit + data di jalan + isi buffer + kredit di jalan pulang $=N$. Tiap kejadian memindahkan satu dari satu suku ke suku lain, jadi jumlahnya tetap. Semua suku $\ge0$, maka isi buffer $\le N$. $\blacksquare$ Buktinya nggak menyebut jeda sama sekali, jadi tetap benar walau penerimanya macet selamanya. ¦ **Invariant:** credits + data in flight + buffer contents + credits on their way back $=N$. Each event moves one from one term to another, so the sum stays put. Every term is $\ge0$, hence buffer contents $\le N$. $\blacksquare$ The proof never mentions delay, so it holds even if the receiver stalls for ever.
-. **Throughput:** satu kredit dipakai lagi setelah $4+1+4=9$ siklus. Jadi $\min(1,\frac N9)$: penuh dengan 9 kredit, dan $\frac23$ dengan 6. Ini hukum Little, dan rumus yang sama dengan jendela TCP. PCIe dan jaringan di dalam chip memakai cara ini. ¦ **Throughput:** a credit is reused after $4+1+4=9$ cycles. So $\min(1,\frac N9)$: full with 9 credits, $\frac23$ with 6. This is Little's law, the same formula as TCP's window. PCIe and on-chip networks work this way.
+{ **Mengirim dengan kredit.** Dua blok ada di ujung chip yang berlawanan. Data memerlukan 4 periode di jalan, dan sinyal kembali juga 4 periode. Penerima mengambil sebuah kata dari buffernya satu periode setelah kata itu tiba. Sebuah ‹ready› biasa akan sampai 4 periode terlambat. Rancang sebuah cara di mana buffernya tidak pernah meluap. Berapa besar buffernya supaya satu kata bisa dikirim di setiap periode? Berapa throughput-nya dengan buffer 6 kata? ¦ **Sending with credits.** Two blocks are at opposite ends of a chip. Data takes 4 periods on the way, and a signal back also takes 4 periods. The receiver takes a word out of its buffer one period after the word arrives. An ordinary ‹ready› would arrive 4 periods late. Design a method in which the buffer never overflows. How large must the buffer be for one word to be sent in every period? What is the throughput with a buffer of 6 words?
+. **Langkah 1: caranya.** Pengirim mulai dengan $N$ **kredit**, sebanyak tempat di buffer penerima. Setiap kata yang dikirim menghabiskan satu kredit. Setiap kali sebuah kata meninggalkan buffer, penerima mengirim satu kredit kembali. Tanpa kredit pengirim menunggu. ¦ **Step 1: the method.** The sender starts with $N$ **credits**, as many as there are places in the receiver's buffer. Every word that is sent uses up one credit. Every time a word leaves the buffer, the receiver sends one credit back. Without a credit the sender waits.
+. **Langkah 2: kenapa tidak pernah meluap.** Jumlahkan kredit di pengirim, kata di jalan, kata di buffer, dan kredit di jalan pulang. Setiap kejadian memindahkan satu dari satu kelompok ke kelompok lain, jadi jumlahnya selalu $N$. Tidak ada kelompok yang negatif, jadi isi buffernya paling banyak $N$. $\blacksquare$ ¦ **Step 2: why it never overflows.** Add up the credits at the sender, the words on the way, the words in the buffer, and the credits on their way back. Every event moves one from one group to another, so the sum is always $N$. No group is negative, so the buffer holds at most $N$. $\blacksquare$
+. Bukti ini tidak menyebut lamanya perjalanan. Jadi ia tetap berlaku kalau penerimanya berhenti selama apa pun. ¦ This proof does not mention the travel times. So it still holds if the receiver stops for however long.
+. **Langkah 3: throughput-nya.** Satu kredit bisa dipakai lagi setelah $4+1+4=9$ periode. Dengan $N$ kredit throughput-nya $\min\left(1,\frac N9\right)$ kata per periode. Jadi perlu 9 tempat untuk satu kata per periode, dan dengan 6 tempat hanya $\frac23$. ¦ **Step 3: the throughput.** One credit can be used again after $4+1+4=9$ periods. With $N$ credits the throughput is $\min\left(1,\frac N9\right)$ words per period. So 9 places are needed for one word per period, and with 6 places it is only $\frac23$.
+. **Artinya.** Hubungan ini dikenal sebagai hukum Little, dan rumus yang sama menentukan ukuran jendela di TCP. PCI Express dan jaringan di dalam chip memakai kredit seperti ini. ¦ **What it means.** This relation is known as Little's law, and the same formula sets the size of the window in TCP. PCI Express and the networks inside chips use credits like these.
 }
-? Kapan data berpindah pada handshake valid/ready? ¦ When does data move in a valid/ready handshake?
-+ Di tepi clock saat ‹valid› dan ‹ready› sama-sama 1 ¦ At a clock edge where ‹valid› and ‹ready› are both 1
-- Begitu ‹valid› naik ¦ As soon as ‹valid› rises
-- Satu siklus setelah ‹ready› naik ¦ One cycle after ‹ready› rises
-- Saat ‹valid› turun ¦ When ‹valid› falls
-^ Satu tepi dengan dua-duanya 1 berarti satu kata. Tiga tepi berturut-turut berarti tiga kata. ¦ One edge with both at 1 is one word. Three edges in a row are three words.
-? FIFO sedalam 16 dengan trik satu bit ekstra. Berapa bit tiap pointer? ¦ A 16-deep FIFO with the extra-bit trick. How wide is each pointer?
+? Kapan sebuah data berpindah di handshake valid/ready? ¦ When does an item move in a valid/ready handshake?
++ Di tepi clock di mana ‹valid› dan ‹ready› keduanya bernilai 1 ¦ At a clock edge at which ‹valid› and ‹ready› are both 1
+- Segera setelah ‹valid› naik ¦ As soon as ‹valid› rises
+- Satu periode setelah ‹ready› naik ¦ One period after ‹ready› rises
+- Pada saat ‹valid› turun lagi ¦ At the moment when ‹valid› falls again
+^ Satu tepi dengan keduanya 1 berarti satu kata. Tiga tepi seperti itu berturut-turut berarti tiga kata. ¦ One edge with both at 1 means one word. Three such edges in a row mean three words.
+? Sebuah FIFO dengan kedalaman 16 memakai cara satu bit tambahan. Berapa bit lebar setiap penunjuknya? ¦ A FIFO of depth 16 uses the method of one extra bit. How many bits wide is each of its pointers?
 + 5
 - 4
 - 16
 - 6
-^ Empat bit untuk alamat, satu untuk membedakan penuh dari kosong. ¦ Four for the address, one to tell full from empty.
-? Kenapa pengirim nggak boleh menunggu ‹ready› sebelum menaikkan ‹valid›? ¦ Why must a sender not wait for ‹ready› before raising ‹valid›?
-+ Penerima boleh menunggu ‹valid›, jadi keduanya bisa saling tunggu selamanya ¦ The receiver may wait for ‹valid›, so both could wait forever
-- Karena ‹ready› selalu 1 ¦ Because ‹ready› is always 1
-- Karena datanya jadi terbalik ¦ Because the data would be reversed
+^ Empat bit untuk alamatnya, dan satu bit untuk membedakan penuh dari kosong. ¦ Four bits for the address, and one bit to tell full from empty.
+? Kenapa pengirim tidak boleh menunggu ‹ready› sebelum menaikkan ‹valid›? ¦ Why may a sender not wait for ‹ready› before raising ‹valid›?
++ Karena penerima boleh menunggu ‹valid›, jadi keduanya bisa saling menunggu selamanya ¦ Because the receiver may wait for ‹valid›, so both could wait for each other for ever
+- Karena ‹ready› selalu bernilai 1 ¦ Because ‹ready› is always 1
+- Karena urutan bit di datanya akan terbalik ¦ Because the order of the bits in the data would be reversed
 - Karena clock-nya akan berhenti ¦ Because the clock would stop
-^ Ini deadlock yang sama seperti dua thread yang saling menunggu lock. ¦ It is the same deadlock as two threads waiting for each other's lock.
-? Burst 80 kata ditulis pada 100 MHz dan dibaca pada 60 MHz, satu kata per siklus. Kedalaman minimum? ¦ A burst of 80 words is written at 100 MHz and read at 60 MHz, one word per cycle. Minimum depth?
+^ Ini deadlock, sama seperti dua thread yang masing-masing menunggu lock milik yang lain. ¦ This is a deadlock, just like two threads that each wait for the other's lock.
+? Sebuah burst 80 kata ditulis pada 100 MHz dan dibaca pada 60 MHz, satu kata per periode. Berapa kedalaman yang diperlukan? ¦ A burst of 80 words is written at 100 MHz and read at 60 MHz, one word per period. What depth is needed?
 + 32
 - 48
 - 80
 - 20
-^ $80(1-0.6)=32$. Yang 48 adalah kata yang keluar selama burst. ¦ $80(1-0.6)=32$. The 48 is how many words leave during the burst.
-? Laju masuk rata-rata lebih besar dari laju keluar. Berapa kedalaman FIFO yang cukup? ¦ The average input rate exceeds the output rate. How deep a FIFO is enough?
-+ Nggak ada, FIFO hanya meratakan burst ¦ None, a FIFO only smooths bursts
-- Dua kali burst terbesar ¦ Twice the largest burst
-- 1024
-- Sama dengan burst terbesar ¦ Equal to the largest burst
-^ Isi FIFO naik terus tanpa batas. Yang harus diubah lajunya, atau pengirim ditahan. ¦ The fill level grows without bound. Change the rates, or hold back the sender.
-? Skid buffer dipakai untuk apa? ¦ What is a skid buffer for?
-+ Memotong jalur ‹ready› yang panjang tanpa kehilangan data ¦ Cutting a long ‹ready› path without losing data
-- Mengubah domain clock ¦ Changing the clock domain
-- Mengurutkan ulang data ¦ Reordering data
-- Mengoreksi bit yang salah ¦ Correcting bit errors
-^ Kalau ‹ready› diregister, pengirim telat satu siklus tahu bahwa ia harus berhenti. Kata yang telanjur dikirim butuh tempat. ¦ Once ‹ready› is registered, the sender learns one cycle late that it must stop. The word already sent needs a place.
+^ $80(1-0.6)=32$. Angka 48 adalah banyaknya kata yang keluar selama burst itu. ¦ $80(1-0.6)=32$. The number 48 is how many words leave during the burst.
+? Rata-rata data yang masuk ke sebuah FIFO lebih banyak daripada yang keluar. Berapa kedalaman yang cukup? ¦ On average more data enters a FIFO than leaves it. What depth is enough?
++ Tidak ada, karena sebuah FIFO hanya meratakan lonjakan ¦ None, because a FIFO only smooths out bursts
+- Dua kali burst yang terbesar ¦ Twice the largest burst
+- 1024 tempat ¦ 1024 places
+- Sama dengan burst yang terbesar ¦ Equal to the largest burst
+^ Isinya terus bertambah tanpa batas. Yang harus diubah adalah kecepatannya, atau pengirimnya harus bisa ditahan. ¦ Its contents keep growing without limit. What must change are the speeds, or it must be possible to hold the sender back.
+? Untuk apa sebuah skid buffer dipakai? ¦ What is a skid buffer used for?
++ Memotong jalan ‹ready› yang panjang tanpa kehilangan data ¦ Cutting a long way of ‹ready› without losing data
+- Memindahkan data ke clock yang lain ¦ Moving data to another clock
+- Mengubah urutan data yang masuk ¦ Changing the order of incoming data
+- Memperbaiki bit yang salah ¦ Correcting bits that are wrong
+^ Kalau ‹ready› disimpan dulu di flip-flop, pengirim tahu satu periode terlambat bahwa ia harus berhenti. Kata yang sudah telanjur dikirim memerlukan tempat. ¦ If ‹ready› is first stored in a flip-flop, the sender learns one period late that it must stop. The word already sent needs a place.
 `)],Taa=[f("verilog-dasar","verilog","Verilog: kode yang jadi rangkaian ¦ Verilog: code that becomes a circuit","Module, wire, assign, always, dan jebakan lebar bit. ¦ Modules, wires, assign, always, and the traps of bit width.",String.raw`
 . Verilog kelihatan seperti C, dan kemiripan itu menipu. Program C adalah daftar langkah. Berkas Verilog adalah **daftar benda** yang semuanya ada dan bekerja bersamaan. Urutan ‹assign› di berkas nggak ada artinya, sama seperti urutan kamu menyebut komponen di papan rangkaian. ¦ Verilog looks like C, and the likeness is misleading. A C program is a list of steps. A Verilog file is **a list of things** that all exist and work at once. The order of ‹assign› lines means nothing, just like the order in which you name parts on a circuit board.
 # Module dan instansiasi ¦ Modules and instances
