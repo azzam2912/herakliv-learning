@@ -301,79 +301,314 @@ Their ratio is $\left|\frac\beta\alpha\right| = \tan2.5°=0.0437$, which is 27.2
 export const COMM_DETECT_EXAMS = [
 
   exam('kd-x-derau', 'kd-derau', 40, ['Mengukur derau putih', 'Measuring white noise'],
-    [r`Derau putih Gauss dengan rapat dua sisi $\frac{N_0}2 = 10^{-9}$ V²/Hz.`, r`White Gaussian noise with a two-sided density $\frac{N_0}2 = 10^{-9}$ V²/Hz.`], {},
-    [r`Variansi keluaran filter $h$ adalah $\frac{N_0}2\int h^2dt$. $Q(\sqrt5) = 0.01267$.`, r`The output variance of a filter $h$ is $\frac{N_0}2\int h^2dt$. $Q(\sqrt5) = 0.01267$.`],
-    part([r`Ia lewat RC satu kutub dengan $RC = 1$ µs. Tegangan rms keluarannya?`, r`It passes a one-pole RC filter with $RC = 1$ µs. The rms output voltage?`], 'V', sqrt(5e-4), [r`$\frac{N_0}2\int_0^\infty\frac{1}{\tau^2}e^{-2t/\tau}dt = \frac{N_0}{4\tau} = 5\cdot10^{-4}$ V².`, r`$\frac{N_0}2\int_0^\infty\frac{1}{\tau^2}e^{-2t/\tau}dt = \frac{N_0}{4\tau} = 5\cdot10^{-4}$ V².`]),
-    part([r`Peluang sebuah cuplikannya melebihi 50 mV besarnya (tanda apa pun)?`, r`The chance that a sample exceeds 50 mV in magnitude (either sign)?`], '', 2 * Q(sqrt(5)), [r`$\frac{50}{22.36} = \sqrt5$, jadi $2Q(\sqrt5)$.`, r`$\frac{50}{22.36} = \sqrt5$, so $2Q(\sqrt5)$.`]),
-    part([r`Korelasi (koefisien, 0 sampai 1) antara dua cuplikan berjarak 2 µs?`, r`The correlation (coefficient, 0 to 1) between two samples 2 µs apart?`], '', exp(-2), [r`$e^{-|\Delta t|/\tau}$.`, r`$e^{-|\Delta t|/\tau}$.`]),
-    part([r`Dua proyeksi ortonormal $Z_1, Z_2$. Peluang $\sqrt{Z_1^2+Z_2^2} > 3\sigma$?`, r`Two orthonormal projections $Z_1, Z_2$. The chance that $\sqrt{Z_1^2+Z_2^2} > 3\sigma$?`], '', exp(-4.5), [r`$e^{-9/2}$, empat kali lebih sering daripada $2Q(3)$.`, r`$e^{-9/2}$, four times as often as $2Q(3)$.`]),
-    part([r`Di 200 dimensi, simpangan baku $\|\mathbf Z\|^2$ dibagi rata-ratanya?`, r`In 200 dimensions, the standard deviation of $\|\mathbf Z\|^2$ over its mean?`], '', 0.1, [r`$\sqrt{\frac{2}{200}}$.`, r`$\sqrt{\frac{2}{200}}$.`])),
+    [r`**Derau putih** punya kerapatan daya yang sama di semua frekuensi. Di soal ini kerapatannya, kalau frekuensi positif dan negatif dihitung terpisah, adalah $\frac{N_0}2 = 10^{-9}$ V²/Hz, dan sebarannya Gauss.
+
+Kalau derau itu lewat filter dengan respons impuls $h(t)$, keluarannya Gauss dengan rata-rata nol dan variansi
+
+$$\sigma^2=\frac{N_0}2\int h^2(t)\,dt$$
+
+Di tiga pertanyaan pertama filternya sebuah RC satu kutub dengan $\tau=RC = 1$ µs, jadi $h(t)=\frac1\tau e^{-t/\tau}$ untuk $t\ge0$.
+
+Dua pertanyaan terakhir tentang **proyeksi**. Derau itu dikalikan dengan fungsi-fungsi ortonormal $\phi_1,\phi_2,\dots$ dan diintegralkan. Hasilnya $Z_1,Z_2,\dots$ saling bebas, dan masing-masing Gauss dengan rata-rata nol dan variansi $\sigma^2$ yang sama.
+
+$Q(x)$ adalah peluang bahwa variabel Gauss baku melebihi $x$. Diketahui $Q(\sqrt5) = 0.01267$.`, r`**White noise** has the same power density at all frequencies. In this problem that density, counting positive and negative frequencies separately, is $\frac{N_0}2 = 10^{-9}$ V²/Hz, and its distribution is Gaussian.
+
+If the noise passes a filter with impulse response $h(t)$, the output is Gaussian with mean zero and variance
+
+$$\sigma^2=\frac{N_0}2\int h^2(t)\,dt$$
+
+In the first three questions the filter is a one-pole RC with $\tau=RC = 1$ µs, so $h(t)=\frac1\tau e^{-t/\tau}$ for $t\ge0$.
+
+The last two questions are about **projections**. The noise is multiplied by orthonormal functions $\phi_1,\phi_2,\dots$ and integrated. The results $Z_1,Z_2,\dots$ are independent, and each is Gaussian with mean zero and the same variance $\sigma^2$.
+
+$Q(x)$ is the probability that a standard Gaussian variable exceeds $x$. It is given that $Q(\sqrt5) = 0.01267$.`], {},
+    [r`Hitung dulu simpangan baku keluaran filternya, lalu ukur setiap ambang dalam simpangan baku.`, r`First find the standard deviation of the filter output, and then measure every threshold in standard deviations.`],
+    part([r`Berapa tegangan rms di keluaran filter RC?`, r`What is the rms voltage at the output of the RC filter?`], 'V', sqrt(5e-4), [r`$\sigma^2=\frac{N_0}2\int_0^\infty\frac{1}{\tau^2}e^{-2t/\tau}dt = \frac{N_0}2\cdot\frac1{2\tau} = \frac{10^{-9}}{2\cdot10^{-6}}=5\cdot10^{-4}$ V². Akarnya 22.4 mV.`, r`$\sigma^2=\frac{N_0}2\int_0^\infty\frac{1}{\tau^2}e^{-2t/\tau}dt = \frac{N_0}2\cdot\frac1{2\tau} = \frac{10^{-9}}{2\cdot10^{-6}}=5\cdot10^{-4}$ V². Its root is 22.4 mV.`]),
+    part([r`Keluaran itu dicuplik sekali. Berapa peluang bahwa besarnya melebihi 50 mV, dengan tanda apa pun?`, r`That output is sampled once. What is the probability that its magnitude exceeds 50 mV, with either sign?`], '', 2 * Q(sqrt(5)), [r`$\frac{50}{22.36} = 2.236=\sqrt5$ simpangan baku. Kedua ekornya bersama $2Q(\sqrt5)=0.0253$.`, r`$\frac{50}{22.36} = 2.236=\sqrt5$ standard deviations. The two tails together are $2Q(\sqrt5)=0.0253$.`]),
+    part([r`Dua cuplikan diambil dengan jarak 2 µs. Berapa koefisien korelasinya, dari 0 sampai 1?`, r`Two samples are taken 2 µs apart. What is their correlation coefficient, from 0 to 1?`], '', exp(-2), [r`Autokorelasi keluarannya $\frac{N_0}2\int h(t)h(t+\Delta t)\,dt=\sigma^2e^{-|\Delta t|/\tau}$. Koefisiennya $e^{-2}=0.135$, jadi setelah dua konstanta waktu kedua cuplikan hampir tidak berhubungan lagi.`, r`The autocorrelation of the output is $\frac{N_0}2\int h(t)h(t+\Delta t)\,dt=\sigma^2e^{-|\Delta t|/\tau}$. The coefficient is $e^{-2}=0.135$, so after two time constants the samples are almost unrelated.`]),
+    part([r`Ambil dua proyeksi ortonormal, $Z_1$ dan $Z_2$. Berapa peluang bahwa $\sqrt{Z_1^2+Z_2^2} > 3\sigma$?`, r`Take two orthonormal projections, $Z_1$ and $Z_2$. What is the probability that $\sqrt{Z_1^2+Z_2^2} > 3\sigma$?`], '', exp(-4.5), [r`Kerapatan gabungannya hanya bergantung pada jarak $\rho$ dari asal. Dalam koordinat kutub
+
+$$\int_{3\sigma}^\infty\frac\rho{\sigma^2}e^{-\rho^2/2\sigma^2}d\rho=e^{-9/2}=0.0111$$
+
+Itu empat kali lebih sering daripada satu variabel yang besarnya melebihi $3\sigma$, $2Q(3)=0.0027$.`, r`The joint density depends only on the distance $\rho$ from the origin. In polar coordinates
+
+$$\int_{3\sigma}^\infty\frac\rho{\sigma^2}e^{-\rho^2/2\sigma^2}d\rho=e^{-9/2}=0.0111$$
+
+That is four times as often as a single variable exceeds $3\sigma$ in size, $2Q(3)=0.0027$.`]),
+    part([r`Sekarang ambil 200 proyeksi, dan sebut $S=Z_1^2+\dots+Z_{200}^2$. Berapa simpangan baku $S$ dibagi rata-ratanya?`, r`Now take 200 projections, and call $S=Z_1^2+\dots+Z_{200}^2$. What is the standard deviation of $S$ divided by its mean?`], '', 0.1, [r`Rata-rata $S$ adalah $200\sigma^2$. Variansi satu $Z^2$ adalah $2\sigma^4$, jadi simpangan baku $S$ adalah $\sqrt{400}\,\sigma^2=20\sigma^2$. Perbandingannya $\sqrt{\frac{2}{200}}=0.1$.
+
+Di dimensi yang tinggi panjang vektor derau hampir selalu sama. Batas kapasitas Shannon berdiri di atas kenyataan ini.`, r`The mean of $S$ is $200\sigma^2$. The variance of one $Z^2$ is $2\sigma^4$, so the standard deviation of $S$ is $\sqrt{400}\,\sigma^2=20\sigma^2$. The ratio is $\sqrt{\frac{2}{200}}=0.1$.
+
+In many dimensions the length of a noise vector is almost always the same. Shannon's capacity limit rests on this fact.`])),
+
   exam('kd-x-penerima', 'kd-tebak', 50, ['Merancang penerima', 'Designing a receiver'],
-    [r`Empat penerima yang terpisah, semuanya di derau Gauss.`, r`Four separate receivers, all in Gaussian noise.`], {},
-    [r`Untuk vektor $\mathbf hs + \mathbf z$ dengan kovariansi $\Sigma$, SNR terbaiknya $\mathbf h^T\Sigma^{-1}\mathbf h$. $Q(1.374) = 0.0847$, $Q(1.892) = 0.0292$.`, r`For a vector $\mathbf hs + \mathbf z$ with covariance $\Sigma$ the best SNR is $\mathbf h^T\Sigma^{-1}\mathbf h$. $Q(1.374) = 0.0847$, $Q(1.892) = 0.0292$.`],
-    part([r`$\pm2$ V, $\sigma^2 = 1.5$ V², dan $+2$ V hanya dikirim 30% dari waktu. Ambang MAP-nya?`, r`$\pm2$ V, $\sigma^2 = 1.5$ V², and $+2$ V is sent only 30% of the time. The MAP threshold?`], 'V', G3, [r`$\frac{\sigma^2}{2A}\ln\frac{0.7}{0.3}$.`, r`$\frac{\sigma^2}{2A}\ln\frac{0.7}{0.3}$.`]),
-    part([r`Peluang salahnya?`, r`Its error probability?`], '', 0.3 * Q((2 - G3) / S15) + 0.7 * Q((2 + G3) / S15), [r`$0.3Q(1.374) + 0.7Q(1.892)$. Dengan ambang 0: $Q(1.633) = 0.0512$.`, r`$0.3Q(1.374) + 0.7Q(1.892)$. With threshold 0: $Q(1.633) = 0.0512$.`]),
-    part([r`Pulsa segitiga setinggi 2 V sepanjang 3 µs, $N_0 = 10^{-6}$ V²/Hz. SNR filter cocoknya, dalam dB?`, r`A triangular pulse 2 V high and 3 µs long, $N_0 = 10^{-6}$ V²/Hz. The SNR of its matched filter, in dB?`], 'dB', dB(8), [r`$E = \frac{A^2T}3 = 4\cdot10^{-6}$, $\frac{2E}{N_0} = 8$.`, r`$E = \frac{A^2T}3 = 4\cdot10^{-6}$, $\frac{2E}{N_0} = 8$.`]),
-    part([r`Pulsa kotak sepanjang $T$ dideteksi dengan RC satu kutub biasa, dicuplik di akhir pulsa. $\frac{T}{RC}$ yang memberi SNR terbesar?`, r`A box pulse of length $T$ is detected with a plain one-pole RC filter, sampled at its end. Which $\frac{T}{RC}$ gives the greatest SNR?`], '', XRC, [r`Dengan $x = \frac{T}{RC}$: SNR $= \frac{2E}{N_0}\cdot\frac{2(1-e^{-x})^2}{x}$. Turunannya nol di $e^x = 1 + 2x$.`, r`With $x = \frac{T}{RC}$: SNR $= \frac{2E}{N_0}\cdot\frac{2(1-e^{-x})^2}{x}$. Its derivative vanishes at $e^x = 1 + 2x$.`]),
-    part([r`Berapa dB ruginya dibanding filter cocok?`, r`How many dB does it lose against the matched filter?`], 'dB', -dB((2 * (1 - exp(-XRC)) ** 2) / XRC), [r`$\frac{2(1-e^{-1.256})^2}{1.256} = 0.815$. Satu resistor dan satu kapasitor hampir cukup.`, r`$\frac{2(1-e^{-1.256})^2}{1.256} = 0.815$. One resistor and one capacitor are almost enough.`], 0.03),
-    part([r`$r_1 = s + z_1$, $r_2 = 0.5s + z_2$, variansi derau 1, korelasi 0.6, $E[s^2] = 1$. SNR gabungan terbaiknya?`, r`$r_1 = s + z_1$, $r_2 = 0.5s + z_2$, noise variances 1, correlation 0.6, $E[s^2] = 1$. The SNR of the best combination?`], '', 0.65 / 0.64, [r`$\frac{1 - 2\cdot0.6\cdot0.5 + 0.25}{1 - 0.36}$. Hampir nggak ada untungnya: $r_2$ kebetulan membawa hampir persis $\rho$ kali sinyalnya.`, r`$\frac{1 - 2\cdot0.6\cdot0.5 + 0.25}{1 - 0.36}$. Hardly any gain: $r_2$ happens to carry almost exactly $\rho$ times the signal.`], 0.01)),
+    [r`Soal ini tentang tiga penerima yang terpisah, semuanya di derau Gauss dengan rata-rata nol.
+
+**Penerima 1** (pertanyaan 1 dan 2) menerima satu tegangan $r=\pm A+z$ dengan $A=2$ V dan variansi derau $\sigma^2 = 1.5$ V². Nilai $+2$ V hanya dikirim 30% dari waktu, dan $-2$ V 70%. Penerimanya MAP: ia memilih yang paling mungkin setelah melihat $r$, jadi ia membandingkan $r$ dengan sebuah ambang.
+
+**Penerima 2** (pertanyaan 3 sampai 5) mendeteksi sebuah pulsa dalam derau putih dengan kerapatan dua sisi $\frac{N_0}2$. Ukurannya adalah SNR di saat pencuplikan: kuadrat sinyal dibagi variansi derau. Yang terbaik adalah **filter cocok**, dan SNR-nya $\frac{2E}{N_0}$, dengan $E$ energi pulsa.
+
+**Penerima 3** (pertanyaan 6) punya dua antena: $r_1 = s + z_1$ dan $r_2 = 0.5s + z_2$. Kedua derau punya variansi 1, tetapi saling berhubungan dengan koefisien korelasi 0.6. Lambangnya punya $E[s^2] = 1$.
+
+$Q(x)$ adalah peluang bahwa variabel Gauss baku melebihi $x$. Diketahui $Q(1.374) = 0.0847$ dan $Q(1.892) = 0.0292$.`, r`This problem is about three separate receivers, all in Gaussian noise of mean zero.
+
+**Receiver 1** (questions 1 and 2) receives one voltage $r=\pm A+z$ with $A=2$ V and noise variance $\sigma^2 = 1.5$ V². The value $+2$ V is sent only 30% of the time, and $-2$ V 70%. It is a MAP receiver: it chooses what is most likely after seeing $r$, so it compares $r$ with a threshold.
+
+**Receiver 2** (questions 3 to 5) detects a pulse in white noise of two-sided density $\frac{N_0}2$. Its measure is the SNR at the moment of sampling: the square of the signal divided by the variance of the noise. The best is the **matched filter**, and its SNR is $\frac{2E}{N_0}$, with $E$ the energy of the pulse.
+
+**Receiver 3** (question 6) has two antennas: $r_1 = s + z_1$ and $r_2 = 0.5s + z_2$. Both noises have variance 1, but they are related, with a correlation coefficient of 0.6. The symbol has $E[s^2] = 1$.
+
+$Q(x)$ is the probability that a standard Gaussian variable exceeds $x$. It is given that $Q(1.374) = 0.0847$ and $Q(1.892) = 0.0292$.`], {},
+    [r`Untuk vektor $\mathbf r=\mathbf hs + \mathbf z$ dengan kovariansi derau $\Sigma$, SNR dari kombinasi yang terbaik adalah $\mathbf h^T\Sigma^{-1}\mathbf h$.`, r`For a vector $\mathbf r=\mathbf hs + \mathbf z$ with noise covariance $\Sigma$, the SNR of the best combination is $\mathbf h^T\Sigma^{-1}\mathbf h$.`],
+    part([r`Berapa ambang penerima 1?`, r`What is the threshold of receiver 1?`], 'V', G3, [r`Di ambang $0.3\,e^{-(r-A)^2/2\sigma^2}=0.7\,e^{-(r+A)^2/2\sigma^2}$. Ambil logaritmanya: $\frac{2Ar}{\sigma^2}=\ln\frac{0.7}{0.3}$.
+
+$r=\frac{\sigma^2}{2A}\ln\frac{0.7}{0.3}=0.318$ V. Ambangnya bergeser ke arah lambang yang lebih jarang.`, r`At the threshold $0.3\,e^{-(r-A)^2/2\sigma^2}=0.7\,e^{-(r+A)^2/2\sigma^2}$. Take logarithms: $\frac{2Ar}{\sigma^2}=\ln\frac{0.7}{0.3}$.
+
+$r=\frac{\sigma^2}{2A}\ln\frac{0.7}{0.3}=0.318$ V. The threshold moves towards the rarer symbol.`]),
+    part([r`Berapa peluang salah penerima 1 dengan ambang itu?`, r`What is the probability of error of receiver 1 with that threshold?`], '', 0.3 * Q((2 - G3) / S15) + 0.7 * Q((2 + G3) / S15), [r`Jarak ke ambang dalam simpangan baku: $\frac{2-0.318}{1.225}=1.374$ dan $\frac{2+0.318}{1.225}=1.892$. Peluangnya $0.3Q(1.374) + 0.7Q(1.892)=0.0459$.
+
+Dengan ambang di 0 peluangnya $Q(1.633) = 0.0512$.`, r`The distances to the threshold in standard deviations: $\frac{2-0.318}{1.225}=1.374$ and $\frac{2+0.318}{1.225}=1.892$. The probability is $0.3Q(1.374) + 0.7Q(1.892)=0.0459$.
+
+With the threshold at 0 it would be $Q(1.633) = 0.0512$.`]),
+    part([r`Pulsa di penerima 2 naik sebagai garis lurus dari 0 ke 2 V selama 3 µs, lalu kembali ke nol, dan $N_0 = 10^{-6}$ V²/Hz. Berapa SNR filter cocoknya, dalam dB?`, r`The pulse in receiver 2 rises as a straight line from 0 to 2 V during 3 µs, and then returns to zero, with $N_0 = 10^{-6}$ V²/Hz. What is the SNR of its matched filter, in dB?`], 'dB', dB(8), [r`Energinya $E=\int_0^T\left(\frac{At}T\right)^2dt = \frac{A^2T}3 = 4\cdot10^{-6}$ V²s. $\frac{2E}{N_0} = 8$, yaitu 9.0 dB.`, r`Its energy is $E=\int_0^T\left(\frac{At}T\right)^2dt = \frac{A^2T}3 = 4\cdot10^{-6}$ V²s. $\frac{2E}{N_0} = 8$, which is 9.0 dB.`]),
+    part([r`Sekarang pulsanya kotak dengan panjang $T$. Alih-alih filter cocok dipakai RC satu kutub biasa, dan keluarannya dicuplik tepat di akhir pulsa. Berapa $\frac{T}{RC}$ yang memberi SNR terbesar?`, r`Now the pulse is rectangular with length $T$. Instead of a matched filter a plain one-pole RC is used, and its output is sampled exactly at the end of the pulse. Which $\frac{T}{RC}$ gives the largest SNR?`], '', XRC, [r`Tulis $x = \frac{T}{RC}$. Di akhir pulsa setinggi $A$ sinyalnya $A(1-e^{-x})$, dan variansi deraunya $\frac{N_0}{4RC}$. Dengan $E=A^2T$ SNR-nya $\frac{2E}{N_0}\cdot\frac{2(1-e^{-x})^2}{x}$.
+
+Turunannya nol kalau $e^x = 1 + 2x$. Selesaikan secara numerik: $x=1.256$.`, r`Write $x = \frac{T}{RC}$. At the end of a pulse of height $A$ the signal is $A(1-e^{-x})$, and the noise variance is $\frac{N_0}{4RC}$. With $E=A^2T$ the SNR is $\frac{2E}{N_0}\cdot\frac{2(1-e^{-x})^2}{x}$.
+
+Its derivative vanishes when $e^x = 1 + 2x$. Solve numerically: $x=1.256$.`]),
+    part([r`Berapa dB ruginya filter RC terbaik itu dibandingkan dengan filter cocok? Jawab dengan bilangan positif.`, r`How many dB does that best RC filter lose against the matched filter? Answer with a positive number.`], 'dB', -dB((2 * (1 - exp(-XRC)) ** 2) / XRC), [r`$\frac{2(1-e^{-1.256})^2}{1.256} = 0.815$, yaitu rugi 0.89 dB. Satu resistor dan satu kapasitor sudah hampir sebaik yang terbaik.`, r`$\frac{2(1-e^{-1.256})^2}{1.256} = 0.815$, which is a loss of 0.89 dB. One resistor and one capacitor are almost as good as the best.`], 0.03),
+    part([r`Berapa SNR dari kombinasi linear terbaik kedua antena di penerima 3?`, r`What is the SNR of the best linear combination of the two antennas in receiver 3?`], '', 0.65 / 0.64, [r`$\Sigma=\begin{pmatrix}1&0.6\\0.6&1\end{pmatrix}$ dan $\mathbf h=(1,0.5)$. Hasilnya $\mathbf h^T\Sigma^{-1}\mathbf h=\frac{1 - 2\cdot0.6\cdot0.5 + 0.25}{1 - 0.36}=1.016$.
+
+Antena pertama sendiri sudah memberi 1, jadi hampir tidak ada untungnya. Sebabnya, bagian sinyal di antena kedua hampir sama dengan korelasi deraunya. Kalau deraunya bebas, SNR-nya 1.25.`, r`$\Sigma=\begin{pmatrix}1&0.6\\0.6&1\end{pmatrix}$ and $\mathbf h=(1,0.5)$. The result is $\mathbf h^T\Sigma^{-1}\mathbf h=\frac{1 - 2\cdot0.6\cdot0.5 + 0.25}{1 - 0.36}=1.016$.
+
+The first antenna alone already gives 1, so there is hardly any gain. The reason is that the share of the signal in the second antenna is almost equal to the correlation of the noises. With independent noises the SNR would be 1.25.`], 0.01)),
+
   exam('kd-x-konstelasi', 'kd-galat', 45, ['Konstelasi di 8 dB', 'Constellations at 8 dB'],
-    [r`Bandingkan beberapa modulasi. $\frac{E_b}{N_0} = 8$ dB kecuali disebut lain.`, r`Compare a few modulations. $\frac{E_b}{N_0} = 8$ dB unless stated otherwise.`], {},
-    [r`$Q(3.552) = 1.91\cdot10^{-4}$, $Q(2.842) = 2.24\cdot10^{-3}$, $Q(4.263) = 1.01\cdot10^{-5}$, $Q(2.515) = 5.95\cdot10^{-3}$.`, r`$Q(3.552) = 1.91\cdot10^{-4}$, $Q(2.842) = 2.24\cdot10^{-3}$, $Q(4.263) = 1.01\cdot10^{-5}$, $Q(2.515) = 5.95\cdot10^{-3}$.`],
-    part([r`Galat bit BPSK?`, r`The bit error rate of BPSK?`], '', Q(sqrt(2 * E8)), [r`$Q\left(\sqrt{2\cdot6.31}\right)$.`, r`$Q\left(\sqrt{2\cdot6.31}\right)$.`]),
-    part([r`Galat bit BPSK kalau ambangnya salah pasang 20% dari amplitudo?`, r`The bit error rate of BPSK if the threshold is misplaced by 20% of the amplitude?`], '', (Q(0.8 * sqrt(2 * E8)) + Q(1.2 * sqrt(2 * E8))) / 2, [r`$\frac12\left[Q(0.8\cdot3.552) + Q(1.2\cdot3.552)\right]$: enam kali lebih buruk.`, r`$\frac12\left[Q(0.8\cdot3.552) + Q(1.2\cdot3.552)\right]$: six times worse.`]),
-    part([r`Galat bit DBPSK?`, r`The bit error rate of DBPSK?`], '', exp(-E8) / 2, [r`$\frac12e^{-6.31}$.`, r`$\frac12e^{-6.31}$.`]),
-    part([r`Berapa dB lebih mahal 8-PSK daripada QPSK, per bit di SNR tinggi?`, r`How many dB dearer is 8-PSK than QPSK, per bit at high SNR?`], 'dB', dB(1 / (3 * sin(PI / 8) ** 2)), [r`$d^2 = 4\cdot3E_b\sin^2\frac\pi8 = 1.757E_b$ lawan $4E_b$.`, r`$d^2 = 4\cdot3E_b\sin^2\frac\pi8 = 1.757E_b$ against $4E_b$.`]),
-    part([r`Galat **simbol** 16-QAM yang tepat di $\frac{E_s}{N_0} = 15$ dB?`, r`The exact **symbol** error rate of 16-QAM at $\frac{E_s}{N_0} = 15$ dB?`], '', 1 - (1 - PQ) ** 2, [r`$p = \frac32Q\left(\sqrt{\frac{3\cdot31.6}{15}}\right)$, $1 - (1-p)^2$.`, r`$p = \frac32Q\left(\sqrt{\frac{3\cdot31.6}{15}}\right)$, $1 - (1-p)^2$.`]),
-    part([r`Konstelasi besar di kisi segi enam alih-alih kisi persegi, dengan jarak dan batas lingkaran yang sama. Berapa dB energinya lebih hemat?`, r`A large constellation on a hexagonal grid instead of a square one, with equal distance and the same round outline. How many dB of energy does it save?`], 'dB', dB(2 / sqrt(3)), [r`Luas per titik $\frac{\sqrt3}2d^2$ lawan $d^2$. Untuk jumlah titik yang sama luasnya, jadi energinya, turun $\frac{\sqrt3}2$.`, r`The area per point is $\frac{\sqrt3}2d^2$ against $d^2$. For equal numbers of points the area, and so the energy, drops by $\frac{\sqrt3}2$.`], 0.01)),
+    [r`Kita membandingkan beberapa **modulasi**, yaitu cara memetakan bit ke titik di bidang kompleks. Deraunya Gauss, dengan variansi $\frac{N_0}2$ di setiap sumbu, dan penerimanya memilih titik yang terdekat. $E_b$ adalah energi rata-rata per bit, dan $E_s$ per lambang. Kecuali disebut lain $\frac{E_b}{N_0} = 8$ dB, jadi perbandingannya $10^{0.8}=6.31$.
+
+| Modulasi | Titiknya | Bit per lambang |
+| BPSK | $\pm\sqrt{E_b}$ di satu sumbu | 1 |
+| QPSK | empat titik di lingkaran | 2 |
+| 8-PSK | delapan titik di lingkaran | 3 |
+| 16-QAM | kisi $4\times4$ | 4 |
+
+**DBPSK** mengirim bit sebagai perubahan tanda dari satu lambang ke lambang berikutnya. Penerimanya tidak perlu mengetahui fase, dan galat bitnya $\frac12e^{-E_b/N_0}$.
+
+Dua titik yang berjarak $d$ tertukar dengan peluang $Q\left(\frac d{\sqrt{2N_0}}\right)$. Diketahui $Q(3.552) = 1.91\cdot10^{-4}$, $Q(2.842) = 2.24\cdot10^{-3}$, $Q(4.263) = 1.01\cdot10^{-5}$ dan $Q(2.515) = 5.95\cdot10^{-3}$.`, r`We compare several **modulations**, ways of mapping bits to points in the complex plane. The noise is Gaussian, with variance $\frac{N_0}2$ on each axis, and the receiver chooses the nearest point. $E_b$ is the mean energy per bit, and $E_s$ per symbol. Unless stated otherwise $\frac{E_b}{N_0} = 8$ dB, so the ratio is $10^{0.8}=6.31$.
+
+| Modulation | Its points | Bits per symbol |
+| BPSK | $\pm\sqrt{E_b}$ on one axis | 1 |
+| QPSK | four points on a circle | 2 |
+| 8-PSK | eight points on a circle | 3 |
+| 16-QAM | a $4\times4$ grid | 4 |
+
+**DBPSK** sends a bit as a change of sign from one symbol to the next. Its receiver need not know the phase, and its bit error rate is $\frac12e^{-E_b/N_0}$.
+
+Two points a distance $d$ apart are confused with probability $Q\left(\frac d{\sqrt{2N_0}}\right)$. It is given that $Q(3.552) = 1.91\cdot10^{-4}$, $Q(2.842) = 2.24\cdot10^{-3}$, $Q(4.263) = 1.01\cdot10^{-5}$ and $Q(2.515) = 5.95\cdot10^{-3}$.`], {},
+    [r`Tulis jarak terdekat setiap konstelasi dalam $E_b$.`, r`Write the smallest distance of every constellation in terms of $E_b$.`],
+    part([r`Berapa laju galat bit BPSK?`, r`What is the bit error rate of BPSK?`], '', Q(sqrt(2 * E8)), [r`Jaraknya $2\sqrt{E_b}$, jadi galatnya $Q\left(\sqrt{\frac{2E_b}{N_0}}\right)=Q\left(\sqrt{2\cdot6.31}\right)=Q(3.552)=1.91\cdot10^{-4}$.`, r`The distance is $2\sqrt{E_b}$, so the error rate is $Q\left(\sqrt{\frac{2E_b}{N_0}}\right)=Q\left(\sqrt{2\cdot6.31}\right)=Q(3.552)=1.91\cdot10^{-4}$.`]),
+    part([r`Ambang penerima BPSK salah dipasang: tidak di 0, tetapi di 20% dari amplitudo $\sqrt{E_b}$. Berapa galat bitnya, kalau kedua bit sama mungkin?`, r`The threshold of the BPSK receiver is misplaced: not at 0, but at 20% of the amplitude $\sqrt{E_b}$. What is the bit error rate, if both bits are equally likely?`], '', (Q(0.8 * sqrt(2 * E8)) + Q(1.2 * sqrt(2 * E8))) / 2, [r`Satu titik sekarang berjarak 0.8 kali yang semula dari ambang, dan yang lain 1.2 kali: $\frac12\left[Q(2.842) + Q(4.263)\right]=1.13\cdot10^{-3}$. Itu enam kali lebih buruk.`, r`One point is now 0.8 times its former distance from the threshold, and the other 1.2 times: $\frac12\left[Q(2.842) + Q(4.263)\right]=1.13\cdot10^{-3}$. That is six times worse.`]),
+    part([r`Berapa laju galat bit DBPSK?`, r`What is the bit error rate of DBPSK?`], '', exp(-E8) / 2, [r`$\frac12e^{-6.31}=9.1\cdot10^{-4}$, hampir lima kali galat BPSK. Itu harga dari penerima yang tidak perlu mengetahui fase.`, r`$\frac12e^{-6.31}=9.1\cdot10^{-4}$, almost five times that of BPSK. That is the price of a receiver that need not know the phase.`]),
+    part([r`Di SNR yang tinggi galat ditentukan oleh jarak yang terdekat. Berapa dB lebih banyak energi per bit yang dibutuhkan 8-PSK dibandingkan dengan QPSK?`, r`At high SNR the errors are set by the smallest distance. How many dB more energy per bit does 8-PSK need than QPSK?`], 'dB', dB(1 / (3 * sin(PI / 8) ** 2)), [r`Di lingkaran dengan $M$ titik $d=2\sqrt{E_s}\sin\frac\pi M$. Untuk 8-PSK $E_s=3E_b$, jadi $d^2 = 12E_b\sin^2\frac\pi8 = 1.757E_b$. Untuk QPSK $d^2=4E_b$.
+
+$10\log_{10}\frac4{1.757}=3.6$ dB.`, r`On a circle with $M$ points $d=2\sqrt{E_s}\sin\frac\pi M$. For 8-PSK $E_s=3E_b$, so $d^2 = 12E_b\sin^2\frac\pi8 = 1.757E_b$. For QPSK $d^2=4E_b$.
+
+$10\log_{10}\frac4{1.757}=3.6$ dB.`]),
+    part([r`Berapa peluang salah **lambang** 16-QAM yang tepat, bukan hampiran, di $\frac{E_s}{N_0} = 15$ dB?`, r`What is the exact **symbol** error rate of 16-QAM, not an approximation, at $\frac{E_s}{N_0} = 15$ dB?`], '', 1 - (1 - PQ) ** 2, [r`Di setiap sumbu ada 4 nilai. Dua yang di tengah bisa salah ke dua arah, dan dua yang di tepi ke satu arah, jadi rata-rata $\frac32$: $p = \frac32Q\left(\sqrt{\frac{3E_s}{15N_0}}\right)=\frac32Q(2.515)=8.9\cdot10^{-3}$.
+
+Lambangnya benar kalau kedua sumbunya benar. Peluang salahnya $1 - (1-p)^2=0.0178$.`, r`On every axis there are 4 values. The two in the middle can err in two directions, and the two at the edges in one, so $\frac32$ on average: $p = \frac32Q\left(\sqrt{\frac{3E_s}{15N_0}}\right)=\frac32Q(2.515)=8.9\cdot10^{-3}$.
+
+The symbol is right if both axes are right. The error rate is $1 - (1-p)^2=0.0178$.`]),
+    part([r`Sebuah konstelasi yang besar mengisi lingkaran. Titik-titiknya bisa disusun dalam kisi persegi, atau dalam kisi segi enam seperti sarang lebah, dengan jarak terdekat dan banyaknya titik yang sama. Berapa dB lebih hemat energinya kisi segi enam?`, r`A large constellation fills a circle. Its points can be laid out on a square grid, or on a hexagonal grid like a honeycomb, with the same smallest distance and the same number of points. How many dB of energy does the hexagonal grid save?`], 'dB', dB(2 / sqrt(3)), [r`Luas per titik $\frac{\sqrt3}2d^2$ di kisi segi enam, dan $d^2$ di kisi persegi. Untuk titik yang sama banyak luas lingkarannya, jadi juga kuadrat jari-jarinya dan energinya, berkurang dengan faktor $\frac{\sqrt3}2$.
+
+Itu 0.62 dB, terlalu kecil untuk penerima yang lebih rumit.`, r`The area per point is $\frac{\sqrt3}2d^2$ on the hexagonal grid, and $d^2$ on the square one. For the same number of points the area of the circle, and so the square of its radius and the energy, shrink by a factor $\frac{\sqrt3}2$.
+
+That is 0.62 dB, too little to justify a more complicated receiver.`], 0.01)),
+
   exam('kd-x-kapasitas', 'kd-kapasitas', 50, ['Lima kanal', 'Five channels'],
-    [r`Hitung batas untuk kanal yang berbeda-beda.`, r`Find the limits of a variety of channels.`], {},
-    [r`Untuk kanal Z tulis $I = h(q(1-p)) - qh(p)$ dan turunkan terhadap $q$. Menuang air: cek dulu kanal mana yang kering.`, r`For the Z channel write $I = h(q(1-p)) - qh(p)$ and differentiate in $q$. For water pouring, first check which channels stay dry.`],
-    part([r`Kanal Z: 0 selalu sampai benar, 1 berubah jadi 0 dengan peluang $\frac12$. Kapasitasnya, dalam bit?`, r`The Z channel: 0 always arrives correctly, 1 turns into 0 with probability $\frac12$. Its capacity, in bits?`], '', log2(1.25), [r`$I = h(\frac q2) - q$. $\frac12\log_2\frac{1-q/2}{q/2} = 1$, jadi $q = \frac25$ dan $C = \log_2\frac54$.`, r`$I = h(\frac q2) - q$. $\frac12\log_2\frac{1-q/2}{q/2} = 1$, so $q = \frac25$ and $C = \log_2\frac54$.`]),
-    part([r`Dua BSC dengan $p = 0.1$ berurutan, tanpa pengolahan di tengah. Kapasitasnya?`, r`Two BSCs with $p = 0.1$ in a row, with no processing in between. The capacity?`], '', 1 - h2(0.18), [r`$p' = 2\cdot0.1\cdot0.9 = 0.18$. Dengan penyandian ulang di tengah tetap 0.531.`, r`$p' = 2\cdot0.1\cdot0.9 = 0.18$. With decoding and re-encoding in between it stays 0.531.`]),
-    part([r`Wahana antariksa: daya terima $2\cdot10^{-19}$ W, derau $N_0 = 2.76\cdot10^{-22}$ W/Hz (20 K). Laju terbesar dengan pita 1 kHz, dalam bit/s?`, r`A spacecraft: received power $2\cdot10^{-19}$ W, noise $N_0 = 2.76\cdot10^{-22}$ W/Hz (20 K). The largest rate with 1 kHz of bandwidth, in bit/s?`], '', 1000 * log2(1 + 2e-19 / 2.76e-19), [r`SNR $= 0.725$, $1000\log_21.725$.`, r`SNR $= 0.725$, $1000\log_21.725$.`]),
-    part([r`Dan dengan pita tak hingga?`, r`And with infinite bandwidth?`], '', 2e-19 / 2.76e-22 / log(2), [r`$\frac{P}{N_0\ln2}$: hanya 33% lebih banyak.`, r`$\frac{P}{N_0\ln2}$: only 33% more.`]),
-    part([r`$\frac{E_b}{N_0}$ terkecil untuk 3 bit/s/Hz, dalam dB?`, r`The least $\frac{E_b}{N_0}$ for 3 bit/s/Hz, in dB?`], 'dB', dB(7 / 3), [r`$\frac{2^3-1}{3}$.`, r`$\frac{2^3-1}{3}$.`]),
-    part([r`Tiga kanal Gauss sejajar dengan derau 1, 2, dan 6, daya total 5. Kapasitas totalnya, dalam bit per pemakaian?`, r`Three parallel Gaussian channels with noise 1, 2 and 6, total power 5. The total capacity, in bits per use?`], '', 1.5, [r`Dengan tiga kanal $\nu = \frac{14}3 < 6$: yang ketiga kering. $\nu = 4$, daya 3 dan 2: $\frac12\log_24 + \frac12\log_22$.`, r`With all three $\nu = \frac{14}3 < 6$: the third stays dry. $\nu = 4$, powers 3 and 2: $\frac12\log_24 + \frac12\log_22$.`])),
+    [r`**Kapasitas** sebuah kanal adalah laju terbesar yang bisa dikirim dengan peluang salah sekecil apa pun. Ia sama dengan informasi timbal balik $I$ antara masukan dan keluaran yang terbesar, dimaksimumkan terhadap sebaran masukannya. Soal ini menghitungnya untuk kanal yang berbeda-beda.
+
+Rumus-rumus yang dipakai, dengan $h(p)=-p\log_2p-(1-p)\log_2(1-p)$:
+
+| Kanal | Kapasitas |
+| BSC, setiap bit terbalik dengan peluang $p$ | $1-h(p)$ bit per bit yang dikirim |
+| Gauss dengan pita $W$ dan daya $P$ | $W\log_2\left(1+\frac P{N_0W}\right)$ bit/s |
+| Gauss dengan daya $P$ dan variansi derau $N$ | $\frac12\log_2\left(1+\frac PN\right)$ bit per pemakaian |
+
+Untuk beberapa kanal Gauss yang sejajar daya totalnya dibagi menurut aturan **menuang air**: kanal $i$ mendapat $P_i=\max(\nu-N_i,0)$, dengan tinggi air $\nu$ yang sama untuk semua. Kanal dengan derau di atas $\nu$ tidak dipakai.`, r`The **capacity** of a channel is the largest rate that can be sent with as small a probability of error as desired. It equals the largest mutual information $I$ between input and output, maximised over the distribution of the input. This problem computes it for a variety of channels.
+
+The formulas used, with $h(p)=-p\log_2p-(1-p)\log_2(1-p)$:
+
+| Channel | Capacity |
+| BSC, every bit is flipped with probability $p$ | $1-h(p)$ bits per bit sent |
+| Gaussian with bandwidth $W$ and power $P$ | $W\log_2\left(1+\frac P{N_0W}\right)$ bit/s |
+| Gaussian with power $P$ and noise variance $N$ | $\frac12\log_2\left(1+\frac PN\right)$ bits per use |
+
+For several parallel Gaussian channels the total power is divided by the rule of **water pouring**: channel $i$ gets $P_i=\max(\nu-N_i,0)$, with the same water level $\nu$ for all. A channel whose noise is above $\nu$ is not used.`], {},
+    [r`Untuk kanal Z, sebut $q$ peluang mengirim 1. Maka $I = h(q(1-p)) - qh(p)$, dan turunannya terhadap $q$ harus nol. Untuk menuang air, periksa dulu kanal mana yang tidak dipakai.`, r`For the Z channel, call $q$ the probability of sending a 1. Then $I = h(q(1-p)) - qh(p)$, and its derivative in $q$ must be zero. For water pouring, first check which channels are not used.`],
+    part([r`Di **kanal Z**, 0 selalu sampai dengan benar, tetapi 1 berubah menjadi 0 dengan peluang $\frac12$. Berapa kapasitasnya, dalam bit per lambang?`, r`In the **Z channel**, 0 always arrives correctly, but 1 turns into 0 with probability $\frac12$. What is its capacity, in bits per symbol?`], '', log2(1.25), [r`$I = h\left(\frac q2\right) - q$. Turunannya nol kalau $\frac12\log_2\frac{1-q/2}{q/2} = 1$, jadi $\frac{1-q/2}{q/2}=4$ dan $q = \frac25$.
+
+$C=h(0.2)-0.4=\log_2\frac54=0.322$ bit. Lambang yang tidak andal dikirim lebih jarang.`, r`$I = h\left(\frac q2\right) - q$. Its derivative is zero when $\frac12\log_2\frac{1-q/2}{q/2} = 1$, so $\frac{1-q/2}{q/2}=4$ and $q = \frac25$.
+
+$C=h(0.2)-0.4=\log_2\frac54=0.322$ bits. The unreliable symbol is sent less often.`]),
+    part([r`Dua BSC, masing-masing dengan $p = 0.1$, dipasang berurutan. Bit diteruskan begitu saja di antaranya. Berapa kapasitasnya, dalam bit?`, r`Two BSCs, each with $p = 0.1$, are placed one after the other. The bits are passed on in between without any processing. What is the capacity, in bits?`], '', 1 - h2(0.18), [r`Bitnya salah kalau tepat satu dari kedua kanal membaliknya: $2\cdot0.1\cdot0.9 = 0.18$. Jadi $C=1-h(0.18)=0.320$.
+
+Kalau di tengahnya ada stasiun yang mendekode lalu mengode lagi, kapasitasnya tetap $1-h(0.1)=0.531$.`, r`A bit is wrong if exactly one of the two channels flips it: $2\cdot0.1\cdot0.9 = 0.18$. So $C=1-h(0.18)=0.320$.
+
+If a station in between decodes and encodes again, the capacity stays $1-h(0.1)=0.531$.`]),
+    part([r`Sinyal dari sebuah wahana antariksa tiba dengan daya $2\cdot10^{-19}$ W. Derau penerimanya $N_0 = 2.76\cdot10^{-22}$ W/Hz, sesuai dengan suhu 20 K. Berapa laju terbesar dengan pita 1 kHz, dalam bit/s?`, r`The signal of a spacecraft arrives with a power of $2\cdot10^{-19}$ W. The noise of the receiver is $N_0 = 2.76\cdot10^{-22}$ W/Hz, which corresponds to a temperature of 20 K. What is the largest rate with a bandwidth of 1 kHz, in bit/s?`], '', 1000 * log2(1 + 2e-19 / 2.76e-19), [r`SNR-nya $\frac{2\cdot10^{-19}}{2.76\cdot10^{-22}\cdot1000}= 0.725$, jadi $C=1000\log_21.725=786$ bit/s. Sinyalnya lebih lemah dari deraunya, tetapi datanya tetap bisa sampai.`, r`The SNR is $\frac{2\cdot10^{-19}}{2.76\cdot10^{-22}\cdot1000}= 0.725$, so $C=1000\log_21.725=786$ bit/s. The signal is weaker than the noise, and yet the data can get through.`]),
+    part([r`Berapa laju terbesarnya kalau pitanya boleh selebar apa pun, dalam bit/s?`, r`What is the largest rate if the bandwidth may be as wide as you like, in bit/s?`], '', 2e-19 / 2.76e-22 / log(2), [r`Untuk $W\to\infty$ logaritmanya mendekati $\frac{P}{N_0W\ln2}$, jadi $C=\frac{P}{N_0\ln2}=1045$ bit/s. Itu hanya 33% lebih banyak daripada dengan 1 kHz: yang membatasi adalah daya, bukan pita.`, r`For $W\to\infty$ the logarithm tends to $\frac{P}{N_0W\ln2}$, so $C=\frac{P}{N_0\ln2}=1045$ bit/s. That is only 33% more than with 1 kHz: what limits the link is power, not bandwidth.`]),
+    part([r`Berapa $\frac{E_b}{N_0}$ terkecil yang memungkinkan 3 bit/s untuk setiap hertz pita, dalam dB?`, r`What is the smallest $\frac{E_b}{N_0}$ that allows 3 bit/s for every hertz of bandwidth, in dB?`], 'dB', dB(7 / 3), [r`Tulis $\eta=\frac CW=3$ dan $P=E_bC$. Maka $\eta=\log_2\left(1+\eta\frac{E_b}{N_0}\right)$, jadi $\frac{E_b}{N_0}=\frac{2^3-1}{3}=2.33$, yaitu 3.7 dB.`, r`Write $\eta=\frac CW=3$ and $P=E_bC$. Then $\eta=\log_2\left(1+\eta\frac{E_b}{N_0}\right)$, so $\frac{E_b}{N_0}=\frac{2^3-1}{3}=2.33$, which is 3.7 dB.`]),
+    part([r`Tiga kanal Gauss yang sejajar punya variansi derau 1, 2 dan 6. Daya totalnya 5. Berapa kapasitas totalnya, dalam bit per pemakaian?`, r`Three parallel Gaussian channels have noise variances 1, 2 and 6. The total power is 5. What is the total capacity, in bits per use?`], '', 1.5, [r`Kalau ketiganya dipakai, tinggi airnya $\nu = \frac{5+1+2+6}3=4.67$. Itu di bawah 6, jadi kanal ketiga tidak dipakai.
+
+Dengan dua kanal $\nu = \frac{5+1+2}2=4$, dan dayanya 3 dan 2. $C=\frac12\log_2\frac41 + \frac12\log_2\frac42=1.5$.`, r`If all three are used, the water level is $\nu = \frac{5+1+2+6}3=4.67$. That is below 6, so the third channel is not used.
+
+With two channels $\nu = \frac{5+1+2}2=4$, and the powers are 3 and 2. $C=\frac12\log_2\frac41 + \frac12\log_2\frac42=1.5$.`])),
 ];
 
 export const COMM_CODE_EXAMS = [
   exam('kd-x-golay', 'kd-linear', 45, ['Dari Hamming ke Golay', 'From Hamming to Golay'],
-    [r`Kode Hamming (15, 11) punya kolom $H$ ke-$i$ sama dengan $i$ dalam biner. Kode Golay (23, 12) berjarak 7. Kode $C$ berpanjang 6 dibangkitkan 100110, 010011, 001101.`, r`The (15, 11) Hamming code has column $i$ of $H$ equal to $i$ in binary. The Golay code (23, 12) has distance 7. A code $C$ of length 6 is generated by 100110, 010011, 001101.`], {},
-    [r`Daftar kedelapan kata $C$. Kalau kode dipakai untuk mendeteksi saja, galat lolos tepat saat polanya kata kode.`, r`List all eight words of $C$. If a code is used only for detection, an error passes exactly when its pattern is a codeword.`],
-    part([r`Hamming (15, 11): yang diterima berisi 1 tepat di posisi 2, 5, 9, 11, 14, 15. Posisi yang salah?`, r`Hamming (15, 11): the received word has ones exactly at positions 2, 5, 9, 11, 14, 15. Which position is wrong?`], '', 4, [r`$2\oplus5\oplus9\oplus11\oplus14\oplus15$.`, r`$2\oplus5\oplus9\oplus11\oplus14\oplus15$.`], 0),
-    part([r`Peluang bloknya rusak setelah koreksi, untuk $p = 0.02$?`, r`The chance that its block is damaged after correction, for $p = 0.02$?`], '', 1 - 0.98 ** 15 - 15 * 0.02 * 0.98 ** 14, [r`Dua galat atau lebih: $1 - 0.98^{15} - 15\cdot0.02\cdot0.98^{14}$.`, r`Two or more errors: $1 - 0.98^{15} - 15\cdot0.02\cdot0.98^{14}$.`]),
-    part([r`Banyak kata $C$ yang berbobot 4?`, r`How many words of $C$ have weight 4?`], '', 3, [r`Pembangkitnya berbobot 3, jumlah berpasangan 110101, 101011, 011110 berbobot 4, jumlah ketiganya 111000 berbobot 3.`, r`The generators have weight 3, the pairwise sums 110101, 101011, 011110 weight 4, and the sum of all three, 111000, weight 3.`], 0),
-    part([r`Banyak titik di satu bola berjari-jari 3 di $\mathbb F_2^{23}$?`, r`The number of points in one ball of radius 3 in $\mathbb F_2^{23}$?`], '', 2048, [r`$1 + 23 + 253 + 1771 = 2^{11}$, dan $2^{12}\cdot2^{11} = 2^{23}$: Golay sempurna.`, r`$1 + 23 + 253 + 1771 = 2^{11}$, and $2^{12}\cdot2^{11} = 2^{23}$: the Golay code is perfect.`], 0),
-    part([r`Penguatan kode Golay dengan keputusan lunak di SNR tinggi?`, r`The coding gain of the Golay code with soft decisions at high SNR?`], 'dB', dB((12 / 23) * 7), [r`$10\log(Rd)$.`, r`$10\log(Rd)$.`]),
-    part([r`Hamming (7, 4) dipakai untuk **mendeteksi** saja di $p = 0.05$. Peluang galat yang lolos?`, r`Hamming (7, 4) is used for **detection** only at $p = 0.05$. The chance of an undetected error?`], '', 7 * 0.05 ** 3 * 0.95 ** 4 + 7 * 0.05 ** 4 * 0.95 ** 3 + 0.05 ** 7, [r`Bobotnya $A_3 = A_4 = 7$, $A_7 = 1$: $7p^3q^4 + 7p^4q^3 + p^7$.`, r`Its weights are $A_3 = A_4 = 7$, $A_7 = 1$: $7p^3q^4 + 7p^4q^3 + p^7$.`])),
+    [r`Sebuah **kode linear** $(n,k)$ mengirim $k$ bit pesan dalam kata sepanjang $n$ bit. Kata-katanya adalah semua $c$ yang memenuhi $Hc=0$, dihitung modulo 2, dengan $H$ **matriks pemeriksa**. **Bobot** sebuah kata adalah banyaknya angka satu di dalamnya, dan **jarak** $d$ kode itu adalah bobot terkecil dari kata yang bukan nol. Kode dengan jarak $d$ bisa membetulkan sampai $\left\lfloor\frac{d-1}2\right\rfloor$ galat.
+
+Ada empat kode di soal ini:
+
+| Kode | Sifatnya |
+| Hamming (15, 11) | kolom ke-$i$ dari $H$ adalah bilangan $i$ dalam biner, membetulkan 1 galat |
+| $C$, panjang 6 | dibangkitkan oleh 100110, 010011 dan 001101 |
+| Golay (23, 12) | jaraknya 7 |
+| Hamming (7, 4) | punya 7 kata berbobot 3, 7 kata berbobot 4, dan 1 kata berbobot 7 |
+
+Kanalnya BSC: setiap bit terbalik dengan peluang $p$, dan bit-bitnya saling bebas.`, r`A **linear code** $(n,k)$ sends $k$ message bits in words of $n$ bits. Its words are all $c$ that satisfy $Hc=0$, computed modulo 2, with $H$ the **parity-check matrix**. The **weight** of a word is the number of ones in it, and the **distance** $d$ of the code is the smallest weight of a nonzero word. A code of distance $d$ can correct up to $\left\lfloor\frac{d-1}2\right\rfloor$ errors.
+
+There are four codes in this problem:
+
+| Code | Its properties |
+| Hamming (15, 11) | column $i$ of $H$ is the number $i$ in binary, corrects 1 error |
+| $C$, length 6 | generated by 100110, 010011 and 001101 |
+| Golay (23, 12) | its distance is 7 |
+| Hamming (7, 4) | has 7 words of weight 3, 7 of weight 4, and 1 of weight 7 |
+
+The channel is a BSC: every bit is flipped with probability $p$, independently of the others.`], {},
+    [r`Untuk kode Hamming $Hr$ adalah jumlah biner (XOR) dari semua posisi yang berisi 1. Untuk kode $C$, daftarlah kedelapan katanya.`, r`For a Hamming code $Hr$ is the binary sum (XOR) of all positions that hold a 1. For the code $C$, list all eight of its words.`],
+    part([r`Kode Hamming (15, 11): kata yang diterima berisi 1 tepat di posisi 2, 5, 9, 11, 14 dan 15. Satu bit terbalik. Di posisi mana?`, r`Hamming (15, 11): the received word has ones exactly at the positions 2, 5, 9, 11, 14 and 15. One bit was flipped. At which position?`], '', 4, [r`$2\oplus5\oplus9\oplus11\oplus14\oplus15$ dihitung langkah demi langkah: 7, 14, 5, 11, 4. Sindromnya 4, jadi bit di posisi 4 yang salah.`, r`$2\oplus5\oplus9\oplus11\oplus14\oplus15$ step by step: 7, 14, 5, 11, 4. The syndrome is 4, so the bit at position 4 is wrong.`], 0),
+    part([r`Untuk $p = 0.02$, berapa peluang bahwa sebuah kata Hamming (15, 11) masih salah setelah dibetulkan?`, r`For $p = 0.02$, what is the probability that a word of Hamming (15, 11) is still wrong after correction?`], '', 1 - 0.98 ** 15 - 15 * 0.02 * 0.98 ** 14, [r`Katanya rusak kalau ada dua galat atau lebih: $1 - 0.98^{15} - 15\cdot0.02\cdot0.98^{14}=0.0353$.`, r`The word is damaged if there are two errors or more: $1 - 0.98^{15} - 15\cdot0.02\cdot0.98^{14}=0.0353$.`]),
+    part([r`Berapa kata dari kode $C$ yang berbobot 4?`, r`How many words of the code $C$ have weight 4?`], '', 3, [r`Ketiga pembangkitnya berbobot 3. Jumlah setiap pasangnya 110101, 101011 dan 011110, semuanya berbobot 4. Jumlah ketiganya 111000, berbobot 3. Jadi ada 3.`, r`The three generators have weight 3. The sums of the pairs are 110101, 101011 and 011110, all of weight 4. The sum of all three is 111000, of weight 3. So there are 3.`], 0),
+    part([r`Kode Golay membetulkan sampai 3 galat. Berapa banyak barisan sepanjang 23 bit yang berjarak paling jauh 3 dari satu kata kode?`, r`The Golay code corrects up to 3 errors. How many sequences of 23 bits lie within a distance 3 of one codeword?`], '', 2048, [r`$1 + \binom{23}1+\binom{23}2+\binom{23}3=1+23 + 253 + 1771 = 2048=2^{11}$.
+
+Ada $2^{12}$ kata kode, dan $2^{12}\cdot2^{11} = 2^{23}$. Bola-bola itu jadi mengisi seluruh ruang tanpa sisa. Kode seperti itu disebut **sempurna**.`, r`$1 + \binom{23}1+\binom{23}2+\binom{23}3=1+23 + 253 + 1771 = 2048=2^{11}$.
+
+There are $2^{12}$ codewords, and $2^{12}\cdot2^{11} = 2^{23}$. So those balls fill the whole space with nothing left over. Such a code is called **perfect**.`], 0),
+    part([r`Dengan keputusan lunak penerima memakai tegangan yang diterima, bukan bit yang sudah diputuskan. Di SNR tinggi penguatan kodenya $10\log_{10}\left(\frac knd\right)$. Berapa itu untuk kode Golay?`, r`With soft decisions the receiver uses the received voltages, not bits already decided. At high SNR the coding gain is then $10\log_{10}\left(\frac knd\right)$. What is it for the Golay code?`], 'dB', dB((12 / 23) * 7), [r`$10\log_{10}\left(\frac{12}{23}\cdot7\right)=10\log_{10}3.65=5.6$ dB.`, r`$10\log_{10}\left(\frac{12}{23}\cdot7\right)=10\log_{10}3.65=5.6$ dB.`]),
+    part([r`Kode Hamming (7, 4) dipakai hanya untuk **mendeteksi** galat, tanpa membetulkannya, di $p = 0.05$. Berapa peluang bahwa sebuah kata salah tetapi galatnya tidak terdeteksi?`, r`Hamming (7, 4) is used only to **detect** errors, without correcting them, at $p = 0.05$. What is the probability that a word is wrong but the error goes undetected?`], '', 7 * 0.05 ** 3 * 0.95 ** 4 + 7 * 0.05 ** 4 * 0.95 ** 3 + 0.05 ** 7, [r`Galat lolos tepat kalau pola galatnya sendiri sebuah kata kode yang bukan nol. Jumlahkan menurut bobotnya, dengan $q=1-p$: $7p^3q^4 + 7p^4q^3 + p^7=7.5\cdot10^{-4}$.`, r`An error goes unseen exactly if the error pattern is itself a nonzero codeword. Add them up by weight, with $q=1-p$: $7p^3q^4 + 7p^4q^3 + p^7=7.5\cdot10^{-4}$.`])),
+
   exam('kd-x-viterbi', 'kd-viterbi', 55, ['Trellis di mana-mana', 'Trellises everywhere'],
-    [r`Kode $A$ = (7, 5) laju $\frac12$. Kode $B$ = (7, 7, 5) laju $\frac13$ dengan register yang sama. Keduanya mulai dan berakhir di 00.`, r`Code $A$ = (7, 5) of rate $\frac12$. Code $B$ = (7, 7, 5) of rate $\frac13$ with the same register. Both start and end in 00.`], {},
-    [r`Untuk kanal bergema, bandingkan $\|h * e\|^2$ untuk pola beda $e$ yang pendek, dengan $e_k \in \{0, \pm2\}$.`, r`For the echo channel compare $\|h * e\|^2$ for short difference patterns $e$, with $e_k \in \{0, \pm2\}$.`],
-    part([r`Jarak bebas kode $B$?`, r`The free distance of code $B$?`], '', 8, [r`Setiap jalan mulai dan berakhir dengan cabang berbobot 3. Di tengahnya, langsung dari 10 ke 01 berbobot 2, dan lewat 11 berbobot $1 + 1$. Keduanya 8.`, r`Every path starts and ends with a branch of weight 3. In between, going straight from 10 to 01 has weight 2, and going through 11 has $1 + 1$. Both give 8.`], 0),
-    part([r`Penguatan kode $B$ dengan keputusan lunak?`, r`The coding gain of code $B$ with soft decisions?`], 'dB', dB(8 / 3), [r`$10\log\frac83$, hanya 0.3 dB lebih baik dari $A$ untuk 50% pita tambahan.`, r`$10\log\frac83$, only 0.3 dB better than $A$ for 50% more bandwidth.`]),
-    part([r`Kode $A$: diterima 11 00 11 11 01 11 11. Baca lima bit pesan yang paling mungkin sebagai bilangan biner. Nilainya dalam desimal?`, r`Code $A$: received 11 00 11 11 01 11 11. Read the five most likely message bits as a binary number. Its decimal value?`], '', 19, [r`Pesan 10011 menghasilkan 11 10 11 11 01 01 11, berjarak 2. Jarak bebasnya 5, jadi nggak ada yang lebih dekat.`, r`The message 10011 gives 11 10 11 11 01 01 11, at distance 2. The free distance is 5, so nothing is closer.`], 0),
-    part([r`Kode $A$: banyak jalan berbobot 9 yang meninggalkan 00 lalu kembali?`, r`Code $A$: how many paths of weight 9 leave 00 and return?`], '', 16, [r`$\frac{D^5}{1-2D}$: koefisien $D^9$ adalah $2^4$.`, r`$\frac{D^5}{1-2D}$: the coefficient of $D^9$ is $2^4$.`], 0),
-    part([r`Kanal $r_k = 0.5x_k + x_{k-1} + 0.5x_{k-2} + z_k$, $x = \pm1$. Berapa dB ruginya deteksi barisan terbaik dibanding satu simbol yang dikirim sendirian?`, r`The channel $r_k = 0.5x_k + x_{k-1} + 0.5x_{k-2} + z_k$, $x = \pm1$. How many dB does the best sequence detector lose against a symbol sent on its own?`], 'dB', dB(1.5), [r`Sendirian $\|h * e\|^2 = 4\cdot1.5 = 6$. Pola $(2, -2)$: $4\left\|(0.5, 0.5, -0.5, -0.5)\right\|^2 = 4$.`, r`Alone: $\|h * e\|^2 = 4\cdot1.5 = 6$. The pattern $(2, -2)$: $4\left\|(0.5, 0.5, -0.5, -0.5)\right\|^2 = 4$.`])),
+    [r`Sebuah **kode konvolusi** menyimpan dua bit pesan yang terakhir di register: keadaannya (bit terakhir, bit sebelumnya). Untuk setiap bit pesan $m_k$ yang baru, keluarannya adalah beberapa jumlah modulo 2. Generator 7 (biner 111) berarti $m_k\oplus m_{k-1}\oplus m_{k-2}$, dan generator 5 (biner 101) berarti $m_k\oplus m_{k-2}$.
+
+Kode $A$ = (7, 5) mengeluarkan dua bit per bit pesan. Kode $B$ = (7, 7, 5) mengeluarkan tiga. Keduanya mulai di keadaan 00, dan di akhir pesan dikirim dua bit nol supaya kembali ke 00.
+
+Semua urutan yang mungkin digambarkan sebagai jalan di sebuah **trellis**, dan algoritma **Viterbi** mencari jalan yang paling dekat dengan yang diterima. **Jarak bebas** adalah bobot terkecil dari jalan yang meninggalkan 00 lalu kembali. Untuk keputusan lunak penguatan kodenya $10\log_{10}(R\,d)$, dengan $R$ laju kode dan $d$ jarak bebas.
+
+Pertanyaan terakhir memakai trellis untuk hal yang lain: sebuah kanal yang punya gema.`, r`A **convolutional code** keeps the last two message bits in a register: its state is (last bit, the bit before). For every new message bit $m_k$ its outputs are several sums modulo 2. The generator 7 (binary 111) means $m_k\oplus m_{k-1}\oplus m_{k-2}$, and the generator 5 (binary 101) means $m_k\oplus m_{k-2}$.
+
+Code $A$ = (7, 5) puts out two bits per message bit. Code $B$ = (7, 7, 5) puts out three. Both start in the state 00, and at the end of the message two zero bits are sent to return to 00.
+
+All possible sequences are drawn as paths in a **trellis**, and the **Viterbi** algorithm finds the path closest to what was received. The **free distance** is the smallest weight of a path that leaves 00 and returns. For soft decisions the coding gain is $10\log_{10}(R\,d)$, with $R$ the rate of the code and $d$ its free distance.
+
+The last question uses a trellis for something else: a channel with an echo.`], {},
+    [r`Untuk kanal yang bergema, hitung $\|h * e\|^2$ untuk pola beda $e$ yang pendek. Selisih dua barisan $\pm1$ punya $e_k \in \{0, \pm2\}$.`, r`For the channel with an echo, compute $\|h * e\|^2$ for short difference patterns $e$. The difference of two $\pm1$ sequences has $e_k \in \{0, \pm2\}$.`],
+    part([r`Berapa jarak bebas kode $B$?`, r`What is the free distance of code $B$?`], '', 8, [r`Setiap jalan meninggalkan 00 dengan keluaran 111 dan kembali dari 01 ke 00 dengan 111, masing-masing berbobot 3. Di antaranya jalan itu harus pergi dari keadaan 10 ke 01.
+
+Jalan langsungnya berkeluaran 110, berbobot 2. Lewat keadaan 11 keluarannya 001 lalu 001, berbobot $1 + 1$. Keduanya memberi 8.`, r`Every path leaves 00 with the output 111 and returns from 01 to 00 with 111, each of weight 3. In between it must go from the state 10 to 01.
+
+The direct way has the output 110, of weight 2. Through the state 11 the outputs are 001 and then 001, of weight $1 + 1$. Both give 8.`], 0),
+    part([r`Berapa penguatan kode $B$ dengan keputusan lunak di SNR tinggi?`, r`What is the coding gain of code $B$ with soft decisions at high SNR?`], 'dB', dB(8 / 3), [r`$10\log_{10}\left(\frac13\cdot8\right)=4.26$ dB. Kode $A$ punya jarak bebas 5 dan penguatan $10\log_{10}\frac52=3.98$ dB. Kode $B$ jadi hanya 0.3 dB lebih baik, dan untuk itu ia memakai 50% lebih banyak pita.`, r`$10\log_{10}\left(\frac13\cdot8\right)=4.26$ dB. Code $A$ has a free distance of 5 and a gain of $10\log_{10}\frac52=3.98$ dB. So code $B$ is only 0.3 dB better, and for that it uses 50% more bandwidth.`]),
+    part([r`Kode $A$: yang diterima 11 00 11 11 01 11 11, untuk lima bit pesan dan dua bit nol. Cari pesan yang paling mungkin, dan baca kelima bitnya sebagai bilangan biner. Berapa nilainya dalam desimal?`, r`Code $A$: received is 11 00 11 11 01 11 11, for five message bits and two zero bits. Find the most likely message, and read its five bits as a binary number. What is its decimal value?`], '', 19, [r`Pesan 10011 menghasilkan 11 10 11 11 01 01 11. Itu berbeda dari yang diterima di dua bit. Karena jarak bebasnya 5, tidak ada kata lain yang berjarak 2 atau kurang.
+
+$10011_2=19$.`, r`The message 10011 gives 11 10 11 11 01 01 11. That differs from what was received in two bits. Because the free distance is 5, no other word lies at a distance of 2 or less.
+
+$10011_2=19$.`], 0),
+    part([r`Kode $A$: berapa banyak jalan berbobot 9 yang meninggalkan 00 dan kembali ke sana untuk pertama kali?`, r`Code $A$: how many paths of weight 9 leave 00 and return to it for the first time?`], '', 16, [r`Fungsi pembangkit kode ini $T(D)=\frac{D^5}{1-2D}=D^5+2D^6+4D^7+\dots$, dengan koefisien $D^w$ sama dengan banyaknya jalan berbobot $w$. Koefisien $D^9$ adalah $2^4=16$.`, r`The generating function of this code is $T(D)=\frac{D^5}{1-2D}=D^5+2D^6+4D^7+\dots$, where the coefficient of $D^w$ is the number of paths of weight $w$. The coefficient of $D^9$ is $2^4=16$.`], 0),
+    part([r`Lambang $x_k = \pm1$ lewat kanal yang bergema, $r_k = 0.5x_k + x_{k-1} + 0.5x_{k-2} + z_k$, dengan $z_k$ derau Gauss yang saling bebas. Berapa dB ruginya deteksi barisan yang terbaik, di SNR tinggi, dibandingkan dengan satu lambang yang dikirim sendirian lewat kanal itu?`, r`Symbols $x_k = \pm1$ pass a channel with an echo, $r_k = 0.5x_k + x_{k-1} + 0.5x_{k-2} + z_k$, with $z_k$ independent Gaussian noise. How many dB does the best sequence detector lose, at high SNR, against a single symbol sent on its own through that channel?`], 'dB', dB(1.5), [r`Untuk satu lambang $e=(2)$, dan $\|h * e\|^2 = 4(0.25+1+0.25) = 6$. Untuk pola beda $e=(2, -2)$ keluarannya $2\,(0.5, 0.5, -0.5, -0.5)$, dengan kuadrat jarak hanya 4.
+
+Pola yang lebih panjang tidak lebih dekat. Ruginya $10\log_{10}\frac64=1.76$ dB.`, r`For a single symbol $e=(2)$, and $\|h * e\|^2 = 4(0.25+1+0.25) = 6$. For the difference pattern $e=(2, -2)$ the output is $2\,(0.5, 0.5, -0.5, -0.5)$, with a squared distance of only 4.
+
+Longer patterns are not closer. The loss is $10\log_{10}\frac64=1.76$ dB.`])),
+
   exam('kd-x-arq', 'kd-crc', 45, ['Sambungan jarak jauh', 'A long-distance link'],
-    [r`Sambungan 10 Mbit/s dengan bingkai 10 000 bit. Jawaban kembali 25 ms setelah bingkai selesai dikirim. Bingkai hilang 2% dari waktu.`, r`A 10 Mbit/s link with frames of 10 000 bits. An answer returns 25 ms after the frame has been sent. Frames are lost 2% of the time.`], {},
-    [r`Setiap tempat di jendela *selective repeat* bekerja seperti satu *stop-and-wait* sendiri.`, r`Every slot in a selective repeat window works like a stop-and-wait of its own.`],
-    part([r`Data 10110101, generator 10011. Sisanya dalam desimal?`, r`Data 10110101, generator 10011. The remainder, in decimal?`], '', 14, [r`Bagi 101101010000 dengan 10011: sisanya 1110.`, r`Divide 101101010000 by 10011: the remainder is 1110.`], 0),
-    part([r`$g = x^5 + x^2 + 1$. Bingkai terpanjang (dalam bit) yang semua galat gandanya tertangkap?`, r`$g = x^5 + x^2 + 1$. The longest frame (in bits) in which every double error is caught?`], '', 31, [r`$g$ tak tereduksi dan 31 prima, jadi orde $x$ pasti 31. Dua galat berjarak paling jauh 30.`, r`$g$ is irreducible and 31 is prime, so $x$ must have order 31. Two errors are at most 30 apart.`], 0),
-    part([r`Efisiensi *stop-and-wait*, dalam persen?`, r`The efficiency of stop-and-wait, in percent?`], '%', 98 / 26, [r`$T_f = 1$ ms, $a = 25$, $\frac{0.98}{26}$.`, r`$T_f = 1$ ms, $a = 25$, $\frac{0.98}{26}$.`]),
-    part([r`*Go-back-N* dengan jendela penuh, dalam persen?`, r`Go-back-N with a full window, in percent?`], '%', 98 / 1.5, [r`$\frac{1-P}{1+aP}$.`, r`$\frac{1-P}{1+aP}$.`]),
-    part([r`*Selective repeat* dengan jendela 16, dalam persen?`, r`Selective repeat with a window of 16, in percent?`], '%', (98 * 16) / 26, [r`$\frac{16}{26}\cdot0.98$: kalah dari *go-back-N* yang jendelanya penuh.`, r`$\frac{16}{26}\cdot0.98$: it loses to go-back-N with a full window.`]),
-    part([r`Untuk radio dengan galat bit $10^{-4}$ dan kepala bingkai 320 bit: panjang data yang memaksimalkan bagian berguna, dalam bit?`, r`For a radio link with a bit error rate of $10^{-4}$ and a 320-bit header: the data length that maximises the useful share, in bits?`], '', BEST, [r`$L(L+320) = \frac{320}{10^{-4}}$.`, r`$L(L+320) = \frac{320}{10^{-4}}$.`])),
+    [r`Sebuah sambungan mengirim data dalam **bingkai**. Setiap bingkai diberi sisa pembagian **CRC**, supaya penerima tahu kalau ada bit yang rusak. Bit-bit bingkai dianggap sebagai koefisien polinom modulo 2, lalu dibagi dengan polinom generator $g$. Untuk $g$ berderajat $m$, di belakang data ditambahkan $m$ nol sebelum dibagi.
+
+Bingkai yang rusak dikirim ulang. Ada tiga cara:
+
+| Cara | Pengirim | Efisiensi |
+| Stop-and-wait | menunggu jawaban setelah setiap bingkai | $\frac{1-P}{1+a}$ |
+| Go-back-N | terus mengirim, dan mengulang semuanya mulai dari bingkai yang hilang | $\frac{1-P}{1+aP}$, dengan jendela yang cukup besar |
+| Selective repeat | terus mengirim, dan mengulang hanya yang hilang | $(1-P)\cdot\min\left(1,\frac W{1+a}\right)$ |
+
+$P$ adalah peluang bingkai hilang, dan $a$ waktu tunggu jawaban dibagi lama satu bingkai. $W$ adalah **jendela**: banyaknya bingkai yang boleh dikirim sebelum yang pertama dijawab.
+
+Sambungan ini 10 Mbit/s dengan bingkai 10 000 bit. Jawabannya kembali 25 ms setelah bingkai selesai dikirim, dan 2% dari bingkai hilang.`, r`A link sends data in **frames**. Every frame carries the remainder of a **CRC** division, so that the receiver knows if any bits were damaged. The bits of the frame are taken as the coefficients of a polynomial modulo 2, which is divided by a generator polynomial $g$. For $g$ of degree $m$, $m$ zeros are appended to the data before dividing.
+
+A damaged frame is sent again. There are three ways:
+
+| Way | The sender | Efficiency |
+| Stop-and-wait | waits for the answer after every frame | $\frac{1-P}{1+a}$ |
+| Go-back-N | keeps sending, and repeats everything from the lost frame on | $\frac{1-P}{1+aP}$, with a large enough window |
+| Selective repeat | keeps sending, and repeats only what was lost | $(1-P)\cdot\min\left(1,\frac W{1+a}\right)$ |
+
+$P$ is the probability that a frame is lost, and $a$ the waiting time for an answer divided by the length of one frame. $W$ is the **window**: the number of frames that may be sent before the first is answered.
+
+This link runs at 10 Mbit/s with frames of 10,000 bits. The answer returns 25 ms after a frame has been sent, and 2% of the frames are lost.`], {},
+    [r`Lama satu bingkai $\frac{10\,000}{10^7}=1$ ms, jadi $a=25$.`, r`One frame lasts $\frac{10\,000}{10^7}=1$ ms, so $a=25$.`],
+    part([r`Datanya 10110101 dan generatornya 10011. Berapa sisa CRC-nya, dalam desimal?`, r`The data are 10110101 and the generator is 10011. What is the CRC remainder, in decimal?`], '', 14, [r`Generatornya berderajat 4, jadi bagilah 101101010000 dengan 10011, dengan pengurangan modulo 2. Sisanya $1110_2=14$.`, r`The generator has degree 4, so divide 101101010000 by 10011, subtracting modulo 2. The remainder is $1110_2=14$.`], 0),
+    part([r`Untuk $g = x^5 + x^2 + 1$, berapa bit panjang bingkai terpanjang, termasuk sisanya, yang semua galat gandanya pasti terdeteksi?`, r`For $g = x^5 + x^2 + 1$, how many bits long is the longest frame, remainder included, in which every double error is certain to be detected?`], '', 31, [r`Dua galat berjarak $j$ lolos kalau $g$ membagi $x^j+1$. $g$ tidak bisa difaktorkan, jadi $j$ terkecil yang seperti itu membagi $2^5-1=31$. Karena 31 prima, $j=31$.
+
+Dalam bingkai 31 bit dua galat berjarak paling jauh 30, jadi semuanya terdeteksi.`, r`Two errors a distance $j$ apart go unseen if $g$ divides $x^j+1$. $g$ cannot be factored, so the smallest such $j$ divides $2^5-1=31$. Because 31 is prime, $j=31$.
+
+In a frame of 31 bits two errors are at most 30 apart, so all of them are detected.`], 0),
+    part([r`Berapa persen efisiensi stop-and-wait di sambungan ini?`, r`What is the efficiency of stop-and-wait on this link, in percent?`], '%', 98 / 26, [r`$\frac{1-P}{1+a}=\frac{0.98}{26}=3.8\%$. Sambungannya menganggur hampir sepanjang waktu.`, r`$\frac{1-P}{1+a}=\frac{0.98}{26}=3.8\%$. The link is idle almost all the time.`]),
+    part([r`Berapa persen efisiensi go-back-N dengan jendela yang cukup besar?`, r`What is the efficiency of go-back-N with a large enough window, in percent?`], '%', 98 / 1.5, [r`$\frac{1-P}{1+aP}=\frac{0.98}{1+25\cdot0.02}=\frac{0.98}{1.5}=65\%$. Setiap bingkai yang hilang membuang 25 bingkai lain yang sudah terkirim.`, r`$\frac{1-P}{1+aP}=\frac{0.98}{1+25\cdot0.02}=\frac{0.98}{1.5}=65\%$. Every lost frame throws away 25 others that were already sent.`]),
+    part([r`Berapa persen efisiensi selective repeat dengan jendela 16 bingkai?`, r`What is the efficiency of selective repeat with a window of 16 frames, in percent?`], '%', (98 * 16) / 26, [r`Jendelanya kurang dari $1+a=26$, jadi $\frac{16}{26}\cdot0.98=60\%$. Cara yang lebih pintar ini kalah dari go-back-N, hanya karena jendelanya terlalu kecil.`, r`The window is less than $1+a=26$, so $\frac{16}{26}\cdot0.98=60\%$. This smarter way loses to go-back-N, only because its window is too small.`]),
+    part([r`Di sebuah sambungan radio setiap bit rusak dengan peluang $10^{-4}$, dan setiap bingkai membawa 320 bit kepala selain datanya. Berapa panjang data $L$ yang membuat bagian yang berguna sebesar mungkin, dalam bit?`, r`On a radio link every bit is damaged with probability $10^{-4}$, and every frame carries 320 header bits besides its data. Which data length $L$ makes the useful share as large as possible, in bits?`], '', BEST, [r`Yang dimaksimumkan adalah $\frac L{L+320}(1-p)^{L+320}$. Turunan logaritmanya $\frac1L-\frac1{L+320}+\ln(1-p)=0$ memberi $L(L+320) \approx \frac{320}{10^{-4}}=3.2\cdot10^6$, jadi $L\approx1636$ bit.
+
+Bingkai yang terlalu pendek hanya berisi kepala, dan yang terlalu panjang hampir selalu rusak.`, r`What is maximised is $\frac L{L+320}(1-p)^{L+320}$. The derivative of its logarithm, $\frac1L-\frac1{L+320}+\ln(1-p)=0$, gives $L(L+320) \approx \frac{320}{10^{-4}}=3.2\cdot10^6$, so $L\approx1636$ bits.
+
+A frame that is too short is mostly header, and one that is too long is almost always damaged.`])),
+
   exam('kd-x-kereta', 'kd-nirkabel', 45, ['Sinyal di kereta cepat', 'Signal on a fast train'],
-    [r`Kereta 300 km/jam, pembawa 3.5 GHz, kanal Rayleigh, $c = 3\cdot10^8$ m/s.`, r`A train at 300 km/h, a 3.5 GHz carrier, a Rayleigh channel, $c = 3\cdot10^8$ m/s.`], {},
-    [r`Jumlah dua daya eksponensial bebas berkerapatan $xe^{-x}$.`, r`The sum of two independent exponential powers has density $xe^{-x}$.`],
-    part([r`Geseran Doppler terbesar?`, r`The largest Doppler shift?`], 'Hz', ((300 / 3.6) * 3.5e9) / 3e8, [r`$\frac{v}{c}f_c$. Kanalnya berubah setiap setengah milidetik.`, r`$\frac{v}{c}f_c$. The channel changes every half millisecond.`]),
-    part([r`Sambungan putus kalau dayanya 15 dB di bawah rata-rata. Peluangnya, dalam persen?`, r`The link breaks when the power is 15 dB below its mean. The chance, in percent?`], '%', 100 * (1 - exp(-M15)), [r`$1 - e^{-0.0316}$.`, r`$1 - e^{-0.0316}$.`]),
-    part([r`Dua antena bebas, daya keduanya **dijumlahkan**, ambang yang sama. Peluang putusnya, dalam persen?`, r`Two independent antennas, their powers **added**, the same threshold. The outage probability, in percent?`], '%', 100 * (1 - exp(-M15) * (1 + M15)), [r`$1 - e^{-x}(1+x) \approx \frac{x^2}2$. Memilih yang terkuat saja memberi $x^2$, dua kali lebih buruk.`, r`$1 - e^{-x}(1+x) \approx \frac{x^2}2$. Merely picking the stronger gives $x^2$, twice as bad.`]),
-    part([r`Rata-rata galat bit BPSK di SNR rata-rata 15 dB?`, r`The mean bit error rate of BPSK at a mean SNR of 15 dB?`], '', (1 - sqrt(1 / (1 + M15))) / 2, [r`$\frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right)$, $\bar\gamma = 31.6$.`, r`$\frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right)$, $\bar\gamma = 31.6$.`]),
-    part([r`Cadangan daya (margin) yang dibutuhkan satu antena untuk peluang putus 1%?`, r`The power margin a single antenna needs for a 1% outage?`], 'dB', -dB(-log(0.99)), [r`$x = -\ln0.99 = 0.01005$.`, r`$x = -\ln0.99 = 0.01005$.`]),
-    part([r`CDMA dengan 64 chip per bit dan 9 pengguna yang sama kuat, tanpa derau termal. SNR setelah korelator?`, r`CDMA with 64 chips per bit and 9 equally strong users, without thermal noise. The SNR after the correlator?`], 'dB', dB(8), [r`$\frac{N}{K-1} = \frac{64}8$.`, r`$\frac{N}{K-1} = \frac{64}8$.`])),
+    [r`Sebuah telepon di kereta berkecepatan 300 km/jam memakai pembawa 3.5 GHz. Kecepatan cahaya $c = 3\cdot10^8$ m/s.
+
+Sinyalnya datang lewat banyak pantulan, yang kadang saling menguatkan dan kadang saling meniadakan. Di **kanal Rayleigh** daya sesaatnya acak: perbandingan $x$ antara daya sesaat dan daya rata-rata punya kerapatan $e^{-x}$, untuk $x\ge0$.
+
+Sambungan **putus** kalau daya sesaatnya di bawah sebuah ambang. Ambangnya dinyatakan dalam dB di bawah daya rata-rata. Itu juga cadangan daya, atau **margin**, yang dimiliki sambungan.
+
+Pertanyaan terakhir tentang **CDMA**: semua pengguna memancar bersamaan di pita yang sama. Setiap bit dikalikan dengan kode acak dari $N$ potongan kecil (chip), dan penerima mengorelasikan yang diterimanya dengan kode pengguna yang diinginkan.`, r`A phone on a train travelling at 300 km/h uses a 3.5 GHz carrier. The speed of light is $c = 3\cdot10^8$ m/s.
+
+Its signal arrives over many reflections, which sometimes add up and sometimes cancel. In a **Rayleigh channel** the instantaneous power is random: the ratio $x$ between the instantaneous and the mean power has the density $e^{-x}$, for $x\ge0$.
+
+The link **breaks** when the instantaneous power is below a threshold. The threshold is given in dB below the mean power. That is also the reserve of power, or **margin**, that the link has.
+
+The last question is about **CDMA**: all users transmit at the same time in the same band. Every bit is multiplied by a random code of $N$ small pieces (chips), and the receiver correlates what it gets with the code of the wanted user.`], {},
+    [r`Jumlah dua daya yang saling bebas, masing-masing dengan kerapatan $e^{-x}$, punya kerapatan $xe^{-x}$.`, r`The sum of two independent powers, each with density $e^{-x}$, has the density $xe^{-x}$.`],
+    part([r`Berapa geseran Doppler terbesar, yaitu kalau kereta bergerak tepat ke arah pemancar?`, r`What is the largest Doppler shift, when the train moves straight towards the transmitter?`], 'Hz', ((300 / 3.6) * 3.5e9) / 3e8, [r`$\frac{v}{c}f_c=\frac{83.3}{3\cdot10^8}\cdot3.5\cdot10^9=972$ Hz. Kanalnya karena itu berubah banyak dalam waktu sekitar setengah milidetik.`, r`$\frac{v}{c}f_c=\frac{83.3}{3\cdot10^8}\cdot3.5\cdot10^9=972$ Hz. The channel therefore changes a lot within about half a millisecond.`]),
+    part([r`Sambungannya putus kalau dayanya lebih dari 15 dB di bawah rata-rata. Berapa persen peluangnya?`, r`The link breaks when its power is more than 15 dB below the mean. What is the probability, in percent?`], '%', 100 * (1 - exp(-M15)), [r`Ambangnya $x=10^{-1.5}=0.0316$. Peluangnya $\int_0^{0.0316}e^{-x}dx=1 - e^{-0.0316}=3.1\%$.`, r`The threshold is $x=10^{-1.5}=0.0316$. The probability is $\int_0^{0.0316}e^{-x}dx=1 - e^{-0.0316}=3.1\%$.`]),
+    part([r`Teleponnya punya dua antena yang saling bebas, dan daya keduanya **dijumlahkan**. Ambangnya tetap sama. Berapa persen peluang putusnya sekarang?`, r`The phone has two independent antennas, and their powers are **added**. The threshold stays the same. What is the outage probability now, in percent?`], '%', 100 * (1 - exp(-M15) * (1 + M15)), [r`$\int_0^{x}te^{-t}dt=1 - e^{-x}(1+x) \approx \frac{x^2}2=0.049\%$, enam puluh kali lebih jarang.
+
+Kalau hanya antena yang terkuat yang dipakai, peluangnya sekitar $x^2$, dua kali lebih buruk.`, r`$\int_0^{x}te^{-t}dt=1 - e^{-x}(1+x) \approx \frac{x^2}2=0.049\%$, sixty times rarer.
+
+If only the stronger antenna is used, the probability is about $x^2$, twice as bad.`]),
+    part([r`BPSK dengan satu antena punya SNR rata-rata $\bar\gamma=15$ dB per bit. Berapa rata-rata laju galat bitnya, dirata-ratakan atas semua keadaan kanal?`, r`BPSK with one antenna has a mean SNR of $\bar\gamma=15$ dB per bit. What is its mean bit error rate, averaged over all states of the channel?`], '', (1 - sqrt(1 / (1 + M15))) / 2, [r`Rata-ratakan $Q(\sqrt{2\bar\gamma x})$ dengan kerapatan $e^{-x}$. Hasilnya $\frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right)=7.7\cdot10^{-3}$, dengan $\bar\gamma = 31.6$.
+
+Tanpa pemudaran galatnya di SNR ini hanya sekitar $10^{-15}$. Hampir semua galat terjadi di saat-saat sinyalnya lemah.`, r`Average $Q(\sqrt{2\bar\gamma x})$ over the density $e^{-x}$. The result is $\frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right)=7.7\cdot10^{-3}$, with $\bar\gamma = 31.6$.
+
+Without fading the error rate at this SNR would be only about $10^{-15}$. Almost all errors happen in the moments when the signal is weak.`]),
+    part([r`Berapa margin yang dibutuhkan satu antena supaya sambungannya putus hanya 1% dari waktu?`, r`Which margin does a single antenna need so that the link is broken only 1% of the time?`], 'dB', -dB(-log(0.99)), [r`$1-e^{-x}=0.01$ memberi $x = -\ln0.99 = 0.01005$, jadi marginnya 20 dB.`, r`$1-e^{-x}=0.01$ gives $x = -\ln0.99 = 0.01005$, so the margin is 20 dB.`]),
+    part([r`Sebuah sel CDMA memakai $N=64$ chip per bit dan punya 9 pengguna yang diterima sama kuat. Derau termal diabaikan. Berapa SNR setelah korelator, untuk pengguna yang diinginkan?`, r`A CDMA cell uses $N=64$ chips per bit and has 9 users that are received with equal strength. Thermal noise is neglected. What is the SNR after the correlator, for the wanted user?`], 'dB', dB(8), [r`Korelator menjumlahkan sinyal yang diinginkan $N$ kali sefase, jadi dayanya $N^2$. Setiap pengguna lain menyumbang $N$ suku yang acak tandanya, dengan daya $N$.
+
+SNR-nya $\frac{N^2}{8N} = \frac{64}8=8$, yaitu 9.0 dB. Setiap pengguna baru menurunkan mutu semua yang lain sedikit.`, r`The correlator adds the wanted signal $N$ times in phase, so its power is $N^2$. Every other user contributes $N$ terms of random sign, with a power of $N$.
+
+The SNR is $\frac{N^2}{8N} = \frac{64}8=8$, which is 9.0 dB. Every new user lowers the quality of all the others a little.`])),
 ];
+
 
 export const COMM_OLYMPIAD = [
   exam('kd-x-pesan', 'kd-crc', 70, ['Kabel yang dibajak', 'Hijacked wires'],
