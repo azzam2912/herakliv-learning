@@ -2,233 +2,317 @@
 import { lesson } from '../notation.js';
 
 export const MULTI_SPACE = [
-lesson('mv-vektor', 'mv-vektor', 'Vektor, dot, dan cross ¦ Vectors, dot and cross', 'Dua cara mengalikan vektor. Yang satu mengukur searahnya, yang lain mengukur luasnya. ¦ Two ways to multiply vectors. One measures how aligned they are, the other the area between them.', String.raw`
-. Semua soal geometri di ruang bisa dikerjakan dengan dua operasi. Dot menjawab "berapa banyak ke arah itu". Cross menjawab "seberapa luas, dan menghadap ke mana". ¦ Every geometry problem in space can be done with two operations. Dot answers "how much in that direction". Cross answers "how large an area, and facing which way".
-# Dot: panjang dan sudut ¦ Dot: length and angle
-{! $\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3=|\vec a||\vec b|\cos\theta$. ¦ $\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3=|\vec a||\vec b|\cos\theta$.
-. **Asumsi:** koordinat tegak lurus dengan satuan sama, dan kedua vektor bukan nol. ¦ **Assumption:** perpendicular coordinates with equal units, and neither vector is zero.
-. Aturan kosinus di segitiga bersisi $\vec a,\vec b,\vec a-\vec b$: $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$. Jabarkan sisi kiri per komponen: $|\vec a|^2+|\vec b|^2-2\sum a_ib_i$. Bandingkan. $\blacksquare$ ¦ The cosine rule in the triangle with sides $\vec a,\vec b,\vec a-\vec b$: $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$. Expand the left side by components: $|\vec a|^2+|\vec b|^2-2\sum a_ib_i$. Compare. $\blacksquare$
-. **Batas berlakunya:** di sumbu miring rumus $\sum a_ib_i$ salah. Di dimensi lebih tinggi rumus ini justru jadi **definisi** sudut. ¦ **Where it stops:** on slanted axes $\sum a_ib_i$ is wrong. In higher dimensions this formula becomes the **definition** of angle.
+lesson('mv-vektor', 'mv-vektor', 'Vektor, dot, dan cross ¦ Vectors, dot and cross', 'Bab ini menjelaskan apa itu vektor di ruang, lalu dua cara mengalikan dua vektor: hasil kali titik, yang mengukur panjang dan sudut, dan hasil kali silang, yang mengukur luas dan arah tegak lurus. ¦ This chapter explains what a vector in space is, and then two ways of multiplying two vectors: the dot product, which measures lengths and angles, and the cross product, which measures areas and perpendicular directions.', String.raw`
+. Untuk menyebut suhu sebuah ruangan satu bilangan cukup. Untuk menyebut angin tidak: kita harus mengatakan seberapa kencang **dan** ke mana. Gaya, kecepatan dan medan listrik juga begitu. Besaran seperti ini disebut vektor. ¦ To state the temperature of a room one number is enough. To state the wind it is not: we must say how strong **and** in which direction. Force, velocity and electric field are the same. Such quantities are called vectors.
+: Vektor ¦ Vector :: besaran dengan panjang dan arah, digambar sebagai anak panah. Di ruang ia ditulis dengan tiga bilangan, $\vec a=(a_1,a_2,a_3)$, yaitu seberapa jauh ia berjalan ke arah $x$, $y$ dan $z$. Ketiga bilangan itu disebut **komponen**. ¦ a quantity with a length and a direction, drawn as an arrow. In space it is written with three numbers, $\vec a=(a_1,a_2,a_3)$, which say how far it goes in the $x$, $y$ and $z$ directions. Those three numbers are called its **components**.
+. Dua vektor dijumlahkan komponen demi komponen: berjalan menurut $\vec a$, lalu menurut $\vec b$. Mengalikan dengan bilangan $t$ mengalikan semua komponennya, jadi panjangnya berubah dan arahnya tidak (kalau $t>0$). Panjang $\vec a$ ditulis $|\vec a|$, dan menurut teorema Pythagoras sama dengan $\sqrt{a_1^2+a_2^2+a_3^2}$. ¦ Two vectors are added component by component: walk along $\vec a$, then along $\vec b$. Multiplying by a number $t$ multiplies all components, so the length changes and the direction does not (if $t>0$). The length of $\vec a$ is written $|\vec a|$, and by Pythagoras’ theorem equals $\sqrt{a_1^2+a_2^2+a_3^2}$.
+. Vektor dengan panjang 1 disebut **vektor satuan** dan ditulis dengan topi. $\hat i=(1,0,0)$, $\hat j=(0,1,0)$ dan $\hat k=(0,0,1)$ menunjuk ke arah ketiga sumbunya, jadi $\vec a=a_1\hat i+a_2\hat j+a_3\hat k$. ¦ A vector of length 1 is called a **unit vector** and written with a hat. $\hat i=(1,0,0)$, $\hat j=(0,1,0)$ and $\hat k=(0,0,1)$ point along the three axes, so $\vec a=a_1\hat i+a_2\hat j+a_3\hat k$.
+# Hasil kali titik: panjang dan sudut ¦ The dot product: lengths and angles
+. Pertanyaan yang pertama: seberapa searah dua vektor? Kalau kita menarik kereta dengan tali yang miring, hanya bagian gaya yang searah dengan rel yang membantu. Hasil kali berikut mengukur hal itu. ¦ The first question: how aligned are two vectors? If we pull a cart with a slanted rope, only the part of the force along the rails helps. The following product measures that.
+: Hasil kali titik (dot) ¦ Dot product :: $\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3$. Hasilnya sebuah **bilangan**, bukan vektor. Khususnya $\vec a\cdot\vec a=|\vec a|^2$. ¦ $\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3$. The result is a **number**, not a vector. In particular $\vec a\cdot\vec a=|\vec a|^2$.
+{! $\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta$, dengan $\theta$ sudut di antara kedua vektor. ¦ $\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta$, with $\theta$ the angle between the two vectors.
+. **Asumsi:** ketiga sumbunya saling tegak lurus dengan satuan yang sama, dan kedua vektor bukan nol. ¦ **Assumption:** the three axes are perpendicular with equal units, and neither vector is zero.
+. **Langkah 1: aturan kosinus.** Gambar $\vec a$ dan $\vec b$ dari satu titik. Sisi ketiga segitiganya adalah $\vec a-\vec b$, dan aturan kosinus mengatakan ¦ **Step 1: the cosine rule.** Draw $\vec a$ and $\vec b$ from one point. The third side of the triangle is $\vec a-\vec b$, and the cosine rule says
+= |\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a|\,|\vec b|\cos\theta
+. **Langkah 2: hitung dengan komponen.** $|\vec a-\vec b|^2=\sum(a_i-b_i)^2=|\vec a|^2+|\vec b|^2-2\sum a_ib_i$. Lambang $\sum$ menjumlahkan ketiga komponennya. ¦ **Step 2: compute with components.** $|\vec a-\vec b|^2=\sum(a_i-b_i)^2=|\vec a|^2+|\vec b|^2-2\sum a_ib_i$. The symbol $\sum$ adds the three components.
+. **Langkah 3: bandingkan.** Kedua ruas kanan sama, jadi $\sum a_ib_i=|\vec a|\,|\vec b|\cos\theta$. $\blacksquare$ ¦ **Step 3: compare.** The two right sides are equal, so $\sum a_ib_i=|\vec a|\,|\vec b|\cos\theta$. $\blacksquare$
+. **Artinya.** Sudut antara dua vektor bisa dihitung dari komponennya tanpa menggambar. Dua vektor tegak lurus tepat kalau $\vec a\cdot\vec b=0$. ¦ **What it means.** The angle between two vectors can be computed from their components without a drawing. Two vectors are perpendicular exactly when $\vec a\cdot\vec b=0$.
+. **Batas berlakunya:** kalau sumbunya miring, rumus $\sum a_ib_i$ salah. Di ruang dengan lebih dari tiga dimensi sudut tidak bisa digambar, dan rumus ini dipakai sebagai **definisi** sudut. ¦ **Where it stops:** if the axes are slanted, the formula $\sum a_ib_i$ is wrong. In spaces of more than three dimensions an angle cannot be drawn, and this formula is used as the **definition** of the angle.
 }
-* Proyeksi $\vec a$ ke arah $\vec b$: panjangnya $\frac{\vec a\cdot\vec b}{|\vec b|}$. ¦ The projection of $\vec a$ on $\vec b$ has length $\frac{\vec a\cdot\vec b}{|\vec b|}$.
-* Tegak lurus tepat ketika $\vec a\cdot\vec b=0$. ¦ Perpendicular exactly when $\vec a\cdot\vec b=0$.
-{= Berapa sudut antara diagonal kubus dan rusuknya? Antara dua diagonal ruangnya? ¦ What is the angle between a cube's diagonal and an edge? Between two space diagonals?
-. $(1,1,1)\cdot(1,0,0)=1=\sqrt3\cos\theta$: $54.7°$. Dua diagonal $(1,1,1)$ dan $(1,1,-1)$: $\cos\theta=\frac13$, $70.5°$. Itu $180°$ dikurangi sudut ikatan metana, $109.5°$. ¦ $(1,1,1)\cdot(1,0,0)=1=\sqrt3\cos\theta$: $54.7°$. Two diagonals $(1,1,1)$ and $(1,1,-1)$: $\cos\theta=\frac13$, $70.5°$. That is $180°$ minus the bond angle of methane, $109.5°$.
+: Proyeksi ¦ Projection :: bagian dari $\vec a$ yang searah dengan $\vec b$. Panjangnya $|\vec a|\cos\theta=\frac{\vec a\cdot\vec b}{|\vec b|}$, dan negatif kalau arahnya berlawanan. ¦ the part of $\vec a$ in the direction of $\vec b$. Its length is $|\vec a|\cos\theta=\frac{\vec a\cdot\vec b}{|\vec b|}$, negative if the direction is opposite.
+{= (a) Berapa sudut antara diagonal ruang sebuah kubus dan salah satu rusuknya? (b) Berapa sudut antara dua diagonal ruang? ¦ (a) What is the angle between a space diagonal of a cube and one of its edges? (b) What is the angle between two space diagonals?
+. **(a)** Ambil kubus dengan rusuk 1. Diagonalnya $(1,1,1)$ dengan panjang $\sqrt3$, dan sebuah rusuk $(1,0,0)$. Hasil kali titiknya 1, jadi $\cos\theta=\frac1{\sqrt3}$ dan $\theta=54.7°$. ¦ **(a)** Take a cube with edge 1. Its diagonal is $(1,1,1)$ with length $\sqrt3$, and an edge is $(1,0,0)$. The dot product is 1, so $\cos\theta=\frac1{\sqrt3}$ and $\theta=54.7°$.
+. **(b)** Diagonal yang lain searah dengan $(1,1,-1)$. Hasil kali titiknya $1+1-1=1$, jadi $\cos\theta=\frac1{\sqrt3\sqrt3}=\frac13$ dan $\theta=70.5°$. ¦ **(b)** Another diagonal has the direction $(1,1,-1)$. The dot product is $1+1-1=1$, so $\cos\theta=\frac1{\sqrt3\sqrt3}=\frac13$ and $\theta=70.5°$.
+. **Artinya.** $180°-70.5°=109.5°$ adalah sudut di antara ikatan-ikatan molekul metana. Keempat atom hidrogennya terletak di sudut-sudut sebuah kubus, berselang-seling. ¦ **What it means.** $180°-70.5°=109.5°$ is the angle between the bonds of a methane molecule. Its four hydrogen atoms sit on alternate corners of a cube.
 }
-# Cross: luas dan arah tegak ¦ Cross: area and the perpendicular
-= \vec a\times\vec b=\begin{vmatrix}\hat i&\hat j&\hat k\\a_1&a_2&a_3\\b_1&b_2&b_3\end{vmatrix}=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1)
-{! $\vec a\times\vec b$ tegak lurus keduanya, dan panjangnya luas jajar genjang $|\vec a||\vec b|\sin\theta$. ¦ $\vec a\times\vec b$ is perpendicular to both, and its length is the area of the parallelogram $|\vec a||\vec b|\sin\theta$.
-. **Asumsi:** tiga dimensi, sumbu tangan kanan. ¦ **Assumption:** three dimensions, right-handed axes.
-. $\vec a\cdot(\vec a\times\vec b)$ adalah determinan dengan dua baris sama, jadi nol. Begitu juga $\vec b$. ¦ $\vec a\cdot(\vec a\times\vec b)$ is a determinant with two equal rows, so it is zero. The same for $\vec b$.
-. Jabarkan (identitas Lagrange): $|\vec a\times\vec b|^2=|\vec a|^2|\vec b|^2-(\vec a\cdot\vec b)^2=|\vec a|^2|\vec b|^2(1-\cos^2\theta)$. $\blacksquare$ ¦ Expand (Lagrange's identity): $|\vec a\times\vec b|^2=|\vec a|^2|\vec b|^2-(\vec a\cdot\vec b)^2=|\vec a|^2|\vec b|^2(1-\cos^2\theta)$. $\blacksquare$
-. **Batas berlakunya:** $\vec a\times\vec b=-\vec b\times\vec a$, dan nggak asosiatif: $\hat i\times(\hat i\times\hat j)=-\hat j$ tapi $(\hat i\times\hat i)\times\hat j=0$. Operasi ini hanya ada di 3 dimensi (dan 7). ¦ **Where it stops:** $\vec a\times\vec b=-\vec b\times\vec a$, and it is not associative: $\hat i\times(\hat i\times\hat j)=-\hat j$ but $(\hat i\times\hat i)\times\hat j=0$. It exists only in 3 dimensions (and 7).
+# Hasil kali silang: luas dan arah tegak ¦ The cross product: area and the perpendicular
+. Pertanyaan yang kedua: seberapa luas jajar genjang yang dibentuk dua vektor, dan ke mana ia menghadap? Jawabannya sebuah vektor lagi: panjangnya adalah luas itu, dan arahnya tegak lurus pada jajar genjangnya. ¦ The second question: how large is the parallelogram spanned by two vectors, and which way does it face? The answer is another vector: its length is that area, and its direction is perpendicular to the parallelogram.
+: Hasil kali silang (cross) ¦ Cross product :: $\vec a\times\vec b=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1)$. Setiap komponen memakai dua komponen yang **lain**, dalam urutan berputar 1, 2, 3, 1, 2. ¦ $\vec a\times\vec b=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1)$. Each component uses the two **other** components, in the cyclic order 1, 2, 3, 1, 2.
+{! $\vec a\times\vec b$ tegak lurus pada $\vec a$ dan pada $\vec b$, dan panjangnya $|\vec a|\,|\vec b|\sin\theta$, yaitu luas jajar genjang yang dibentuk keduanya. ¦ $\vec a\times\vec b$ is perpendicular to $\vec a$ and to $\vec b$, and its length is $|\vec a|\,|\vec b|\sin\theta$, the area of the parallelogram they span.
+. **Asumsi:** ruang berdimensi tiga dengan sumbu yang saling tegak lurus. ¦ **Assumption:** a three-dimensional space with perpendicular axes.
+. **Langkah 1: tegak lurus.** Hitung hasil kali titik dengan $\vec a$. Keenam sukunya saling menghapus dua-dua: ¦ **Step 1: perpendicular.** Compute the dot product with $\vec a$. Its six terms cancel in pairs:
+= a_1(a_2b_3-a_3b_2)+a_2(a_3b_1-a_1b_3)+a_3(a_1b_2-a_2b_1)=0
+. Untuk $\vec b$ perhitungannya sama. ¦ For $\vec b$ the computation is the same.
+. **Langkah 2: panjangnya.** Kuadratkan ketiga komponennya dan jabarkan. Hasilnya bisa disusun menjadi (identitas Lagrange) ¦ **Step 2: the length.** Square the three components and expand. The result can be arranged into (Lagrange’s identity)
+= |\vec a\times\vec b|^2=|\vec a|^2|\vec b|^2-(\vec a\cdot\vec b)^2=|\vec a|^2|\vec b|^2\left(1-\cos^2\theta\right)
+. **Langkah 3: luasnya.** Jadi panjangnya $|\vec a|\,|\vec b|\sin\theta$. Jajar genjang dengan alas $|\vec a|$ punya tinggi $|\vec b|\sin\theta$. $\blacksquare$ ¦ **Step 3: the area.** So the length is $|\vec a|\,|\vec b|\sin\theta$. A parallelogram with the base $|\vec a|$ has the height $|\vec b|\sin\theta$. $\blacksquare$
+. **Arahnya.** Ada dua arah yang tegak lurus. **Aturan tangan kanan** memilih satu: kalau jari-jari tangan kanan menutup dari $\vec a$ ke $\vec b$, ibu jarinya menunjuk ke arah $\vec a\times\vec b$. Contohnya $\hat i\times\hat j=\hat k$. ¦ **Its direction.** There are two perpendicular directions. The **right-hand rule** picks one: if the fingers of the right hand curl from $\vec a$ to $\vec b$, the thumb points along $\vec a\times\vec b$. For example $\hat i\times\hat j=\hat k$.
+. **Batas berlakunya:** urutannya penting, karena $\vec b\times\vec a=-\vec a\times\vec b$. Letak kurungnya juga: $\hat i\times(\hat i\times\hat j)=-\hat j$, tetapi $(\hat i\times\hat i)\times\hat j=0$. Operasi ini juga hanya ada di ruang berdimensi tiga (dan tujuh). ¦ **Where it stops:** the order matters, because $\vec b\times\vec a=-\vec a\times\vec b$. So do the brackets: $\hat i\times(\hat i\times\hat j)=-\hat j$, but $(\hat i\times\hat i)\times\hat j=0$. The operation also exists only in spaces of three (and seven) dimensions.
 }
-. Volume balok miring adalah $|\vec a\cdot(\vec b\times\vec c)|$: luas alas kali tinggi. Itu determinan $3\times3$. ¦ The volume of a slanted box is $|\vec a\cdot(\vec b\times\vec c)|$: base area times height. It is the $3\times3$ determinant.
-{= Seberapa jauh titik $(1,1,1)$ dari bidang lewat $(1,0,0),(0,2,0),(0,0,3)$? ¦ How far is $(1,1,1)$ from the plane through $(1,0,0),(0,2,0),(0,0,3)$?
-. Dua sisi: $(-1,2,0)$ dan $(-1,0,3)$. Normal: $(6,3,2)$, panjangnya 7. Bidangnya $6x+3y+2z=6$. ¦ Two sides: $(-1,2,0)$ and $(-1,0,3)$. Normal: $(6,3,2)$, length 7. The plane is $6x+3y+2z=6$.
-. Jarak: $\frac{|6+3+2-6|}7=\frac57$. Bonus: luas segitiganya $\frac72$. ¦ Distance: $\frac{|6+3+2-6|}7=\frac57$. A bonus: the triangle's area is $\frac72$.
+. Dari kedua hasil kali itu kita bisa membuat volume. Tiga vektor membentuk sebuah balok miring. Luas alasnya $|\vec b\times\vec c|$, dan tingginya proyeksi $\vec a$ ke arah yang tegak lurus pada alas itu. ¦ From the two products we can make a volume. Three vectors span a slanted box. The area of its base is $|\vec b\times\vec c|$, and its height the projection of $\vec a$ on the direction perpendicular to that base.
+: Determinan ¦ Determinant :: bilangan $\det(\vec a,\vec b,\vec c)=\vec a\cdot(\vec b\times\vec c)$. Besarnya adalah volume balok miring yang dibentuk ketiga vektor. Ia nol tepat kalau ketiganya terletak di satu bidang. ¦ the number $\det(\vec a,\vec b,\vec c)=\vec a\cdot(\vec b\times\vec c)$. Its size is the volume of the slanted box spanned by the three vectors. It is zero exactly when all three lie in one plane.
+{= Sebuah bidang melewati tiga titik $(1,0,0)$, $(0,2,0)$ dan $(0,0,3)$. Seberapa jauh titik $(1,1,1)$ dari bidang itu? ¦ A plane passes through the three points $(1,0,0)$, $(0,2,0)$ and $(0,0,3)$. How far is the point $(1,1,1)$ from that plane?
+. **Arah yang tegak lurus.** Dua vektor di dalam bidang, mulai dari titik pertama, adalah $(-1,2,0)$ dan $(-1,0,3)$. Hasil kali silangnya $\vec n=(6,3,2)$, dengan panjang $\sqrt{36+9+4}=7$. ¦ **The perpendicular direction.** Two vectors in the plane, starting at the first point, are $(-1,2,0)$ and $(-1,0,3)$. Their cross product is $\vec n=(6,3,2)$, with length $\sqrt{36+9+4}=7$.
+. **Jaraknya.** Ambil vektor dari titik pertama ke $(1,1,1)$, yaitu $(0,1,1)$, dan proyeksikan ke $\vec n$: ¦ **The distance.** Take the vector from the first point to $(1,1,1)$, which is $(0,1,1)$, and project it on $\vec n$:
+= \frac{(0,1,1)\cdot(6,3,2)}7=\frac57
+. **Bonusnya.** Luas segitiga di antara ketiga titik adalah separuh jajar genjangnya, $\frac72$. ¦ **A bonus.** The area of the triangle between the three points is half of the parallelogram, $\frac72$.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Rumus ¦ Formula | Artinya ¦ Meaning |
+| $\lvert\vec a\rvert$ | $\sqrt{a_1^2+a_2^2+a_3^2}$ | Panjang ¦ Length |
+| $\vec a\cdot\vec b$ | $\sum a_ib_i=\lvert\vec a\rvert\lvert\vec b\rvert\cos\theta$ | Bilangan; nol kalau tegak lurus ¦ A number; zero if perpendicular |
+| $\vec a\times\vec b$ | $(a_2b_3-a_3b_2,\dots)$ | Vektor yang tegak lurus; panjangnya luas jajar genjang ¦ A perpendicular vector; its length is the area of the parallelogram |
+| $\vec a\cdot(\vec b\times\vec c)$ | $\det(\vec a,\vec b,\vec c)$ | Volume balok miring; nol kalau sebidang ¦ Volume of the slanted box; zero if in one plane |
 # Tantangan ¦ Challenges
-{ Buktikan $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$, lalu pakai untuk $\vec\omega\times(\vec\omega\times\vec r)$. ¦ Prove $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$, then use it for $\vec\omega\times(\vec\omega\times\vec r)$.
-. Kedua sisi linear di tiap vektor, jadi cukup periksa vektor basis. Kalau $\vec b=\vec c$ keduanya nol. Untuk $\vec b=\hat i$, $\vec c=\hat j$: kiri $\vec a\times\hat k=(a_2,-a_1,0)$, kanan $\hat i a_2-\hat ja_1$. Sisanya dari rotasi sumbu. $\blacksquare$ ¦ Both sides are linear in every vector, so checking basis vectors is enough. If $\vec b=\vec c$ both vanish. For $\vec b=\hat i$, $\vec c=\hat j$: the left is $\vec a\times\hat k=(a_2,-a_1,0)$, the right $\hat i a_2-\hat ja_1$. The rest follow by rotating the axes. $\blacksquare$
-. $\vec\omega(\vec\omega\cdot\vec r)-\omega^2\vec r=-\omega^2\vec r_\perp$: percepatan sentripetal. ¦ $\vec\omega(\vec\omega\cdot\vec r)-\omega^2\vec r=-\omega^2\vec r_\perp$: the centripetal acceleration.
+{ **Dua kali silang.** Buktikan bahwa $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$. Pakai rumus itu untuk menyederhanakan $\vec\omega\times(\vec\omega\times\vec r)$. ¦ **A double cross.** Prove that $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$. Use the formula to simplify $\vec\omega\times(\vec\omega\times\vec r)$.
+. **Langkah 1: cukup vektor satuan.** Kedua ruas linear di setiap vektornya, jadi cukup memeriksa $\vec b$ dan $\vec c$ di antara $\hat i,\hat j,\hat k$. Kalau $\vec b=\vec c$, kedua ruasnya nol. ¦ **Step 1: unit vectors are enough.** Both sides are linear in each vector, so it is enough to check $\vec b$ and $\vec c$ among $\hat i,\hat j,\hat k$. If $\vec b=\vec c$, both sides are zero.
+. **Langkah 2: satu kasus.** Untuk $\vec b=\hat i$ dan $\vec c=\hat j$ ruas kirinya $\vec a\times\hat k=(a_2,-a_1,0)$. Ruas kanannya $\hat i\,a_2-\hat j\,a_1$, vektor yang sama. Kasus yang lain didapat dengan memutar nama sumbunya, atau menukar $\vec b$ dan $\vec c$. $\blacksquare$ ¦ **Step 2: one case.** For $\vec b=\hat i$ and $\vec c=\hat j$ the left side is $\vec a\times\hat k=(a_2,-a_1,0)$. The right side is $\hat i\,a_2-\hat j\,a_1$, the same vector. The other cases follow by rotating the names of the axes, or swapping $\vec b$ and $\vec c$. $\blacksquare$
+. **Pemakaiannya.** $\vec\omega\times(\vec\omega\times\vec r)=\vec\omega(\vec\omega\cdot\vec r)-\omega^2\vec r=-\omega^2\vec r_\perp$, dengan $\vec r_\perp$ bagian $\vec r$ yang tegak lurus pada $\vec\omega$. Ini percepatan sentripetal benda yang berputar dengan kecepatan sudut $\vec\omega$. ¦ **Using it.** $\vec\omega\times(\vec\omega\times\vec r)=\vec\omega(\vec\omega\cdot\vec r)-\omega^2\vec r=-\omega^2\vec r_\perp$, with $\vec r_\perp$ the part of $\vec r$ perpendicular to $\vec\omega$. This is the centripetal acceleration of a body rotating with the angular velocity $\vec\omega$.
 }
-{ (Pythagoras untuk tetrahedron) Tiga muka tetrahedron saling tegak lurus dengan luas $A,B,C$. Buktikan muka keempatnya $D^2=A^2+B^2+C^2$. ¦ (Pythagoras for a tetrahedron) Three faces of a tetrahedron are mutually perpendicular with areas $A,B,C$. Prove that the fourth has $D^2=A^2+B^2+C^2$.
-. Titik sudut $(a,0,0),(0,b,0),(0,0,c)$: normal muka keempat $\frac12(-a,b,0)\times(-a,0,c)=\frac12(bc,ac,ab)$. Komponennya persis ketiga luas itu. $\blacksquare$ ¦ With vertices $(a,0,0),(0,b,0),(0,0,c)$ the fourth face has normal $\frac12(-a,b,0)\times(-a,0,c)=\frac12(bc,ac,ab)$. Its components are exactly the three areas. $\blacksquare$
+{ **Pythagoras di ruang.** Sebuah tetrahedron (limas segitiga) punya tiga muka yang saling tegak lurus, dengan luas $A$, $B$ dan $C$. Buktikan bahwa luas $D$ dari muka keempat memenuhi $D^2=A^2+B^2+C^2$. ¦ **Pythagoras in space.** A tetrahedron (a triangular pyramid) has three mutually perpendicular faces, with the areas $A$, $B$ and $C$. Prove that the area $D$ of the fourth face satisfies $D^2=A^2+B^2+C^2$.
+. **Letakkan di sumbu.** Titik sudut muka keempat adalah $(a,0,0)$, $(0,b,0)$ dan $(0,0,c)$. Ketiga muka yang tegak lurus punya luas $\frac{bc}2$, $\frac{ac}2$ dan $\frac{ab}2$. ¦ **Place it on the axes.** The corners of the fourth face are $(a,0,0)$, $(0,b,0)$ and $(0,0,c)$. The three perpendicular faces have the areas $\frac{bc}2$, $\frac{ac}2$ and $\frac{ab}2$.
+. **Muka keempat.** Vektor luasnya $\frac12(-a,b,0)\times(-a,0,c)=\frac12(bc,ac,ab)$. Komponennya tepat ketiga luas itu, jadi kuadrat panjangnya jumlah kuadratnya. $\blacksquare$ ¦ **The fourth face.** Its area vector is $\frac12(-a,b,0)\times(-a,0,c)=\frac12(bc,ac,ab)$. Its components are exactly those three areas, so its squared length is the sum of their squares. $\blacksquare$
 }
-{ Cari jarak dua garis bersilangan $(t,0,0)$ dan $(0,s,s+2)$, dan rumus umumnya. ¦ Find the distance between the skew lines $(t,0,0)$ and $(0,s,s+2)$, and the general formula.
-. Arah tegak lurus keduanya: $\vec n=(1,0,0)\times(0,1,1)=(0,-1,1)$. Proyeksikan penghubung mana pun: $\frac{|(0,0,2)\cdot\vec n|}{\sqrt2}=\sqrt2$. ¦ The direction perpendicular to both: $\vec n=(1,0,0)\times(0,1,1)=(0,-1,1)$. Project any connecting vector: $\frac{|(0,0,2)\cdot\vec n|}{\sqrt2}=\sqrt2$.
-. Umumnya $d=\frac{|(\vec p-\vec q)\cdot(\vec u\times\vec v)|}{|\vec u\times\vec v|}$: volume dibagi luas alas. ¦ In general $d=\frac{|(\vec p-\vec q)\cdot(\vec u\times\vec v)|}{|\vec u\times\vec v|}$: volume over base area.
+{ **Dua garis yang tidak bertemu.** Garis pertama terdiri dari titik $(t,0,0)$, dan garis kedua dari titik $(0,s,s+2)$, untuk semua bilangan $t$ dan $s$. Berapa jarak terpendek di antara keduanya? Cari juga rumus umumnya. ¦ **Two lines that never meet.** The first line consists of the points $(t,0,0)$, and the second of the points $(0,s,s+2)$, for all numbers $t$ and $s$. What is the shortest distance between them? Find the general formula as well.
+. **Arah yang tegak lurus pada keduanya.** $\vec n=(1,0,0)\times(0,1,1)=(0,-1,1)$, dengan panjang $\sqrt2$. ¦ **The direction perpendicular to both.** $\vec n=(1,0,0)\times(0,1,1)=(0,-1,1)$, with length $\sqrt2$.
+. **Proyeksikan.** Ambil penghubung mana pun, misalnya dari $(0,0,0)$ ke $(0,0,2)$. Bergerak di sepanjang salah satu garis tidak mengubah proyeksinya ke $\vec n$. Jaraknya $\frac{(0,0,2)\cdot\vec n}{\sqrt2}=\sqrt2$. ¦ **Project.** Take any connecting vector, for example from $(0,0,0)$ to $(0,0,2)$. Moving along either line does not change its projection on $\vec n$. The distance is $\frac{(0,0,2)\cdot\vec n}{\sqrt2}=\sqrt2$.
+. **Umumnya**, untuk garis lewat $\vec p$ dengan arah $\vec u$ dan garis lewat $\vec q$ dengan arah $\vec v$: ¦ **In general**, for a line through $\vec p$ with direction $\vec u$ and a line through $\vec q$ with direction $\vec v$:
+= d=\frac{|(\vec p-\vec q)\cdot(\vec u\times\vec v)|}{|\vec u\times\vec v|}
+. Itu volume sebuah balok miring dibagi luas alasnya, jadi tingginya. ¦ That is the volume of a slanted box divided by the area of its base, so its height.
 }
-? $(1,2,2)\cdot(2,-1,2)$ dan sudutnya? ¦ $(1,2,2)\cdot(2,-1,2)$ and the angle?
-+ 4, $63.6°$
-- 4, $26.4°$
-- 6, $48.2°$
-- 0, $90°$
-^ $\cos\theta=\frac49$.
-? $|\vec a+\vec b|=|\vec a-\vec b|$ berarti? ¦ $|\vec a+\vec b|=|\vec a-\vec b|$ means?
-+ $\vec a\perp\vec b$
-- $\vec a\parallel\vec b$
-- $|\vec a|=|\vec b|$
-- $\vec a=\vec b$
-^ Selisih kuadratnya $4\vec a\cdot\vec b$: jajar genjang dengan diagonal sama panjang adalah persegi panjang. ¦ The squares differ by $4\vec a\cdot\vec b$: a parallelogram with equal diagonals is a rectangle.
-? Luas segitiga $(0,0,0),(1,2,0),(0,1,2)$? ¦ The area of the triangle $(0,0,0),(1,2,0),(0,1,2)$?
+? Berapa $(1,2,2)\cdot(2,-1,2)$, dan berapa sudut di antara kedua vektor? ¦ What is $(1,2,2)\cdot(2,-1,2)$, and what is the angle between the two vectors?
++ 4, dengan sudut $63.6°$ ¦ 4, with the angle $63.6°$
+- 4, dengan sudut $26.4°$ ¦ 4, with the angle $26.4°$
+- 6, dengan sudut $48.2°$ ¦ 6, with the angle $48.2°$
+- 0, dengan sudut $90°$ ¦ 0, with the angle $90°$
+^ $2-2+4=4$. Kedua vektor punya panjang 3, jadi $\cos\theta=\frac49$. ¦ $2-2+4=4$. Both vectors have length 3, so $\cos\theta=\frac49$.
+? Untuk dua vektor yang bukan nol berlaku $|\vec a+\vec b|=|\vec a-\vec b|$. Apa artinya? ¦ For two nonzero vectors $|\vec a+\vec b|=|\vec a-\vec b|$. What does this mean?
++ Kedua vektor saling tegak lurus ¦ The two vectors are perpendicular
+- Kedua vektor sejajar ¦ The two vectors are parallel
+- Kedua vektor sama panjang ¦ The two vectors have the same length
+- Kedua vektor sama ¦ The two vectors are equal
+^ Selisih kuadrat kedua panjang itu $4\,\vec a\cdot\vec b$, jadi hasil kali titiknya nol. Secara geometris: jajar genjang dengan dua diagonal yang sama panjang adalah persegi panjang. ¦ The squares of those lengths differ by $4\,\vec a\cdot\vec b$, so the dot product is zero. Geometrically: a parallelogram with two equal diagonals is a rectangle.
+? Berapa luas segitiga dengan titik sudut $(0,0,0)$, $(1,2,0)$ dan $(0,1,2)$? ¦ What is the area of the triangle with corners $(0,0,0)$, $(1,2,0)$ and $(0,1,2)$?
 + $\frac{\sqrt{21}}2$
 - $\sqrt{21}$
 - $\frac52$
 - 2
-^ $(4,-2,1)$.
-? Tiga vektor sebidang kalau... ¦ Three vectors lie in one plane when...
-+ $\vec a\cdot(\vec b\times\vec c)=0$
-- $\vec a\cdot\vec b=\vec b\cdot\vec c$
-- $\vec a\times\vec b=\vec c$
-- $\vec a+\vec b+\vec c\ne0$
-^ Volumenya nol. ¦ Zero volume.
-? $\hat j\times\hat i$?
+^ Hasil kali silang kedua sisinya $(4,-2,1)$, dengan panjang $\sqrt{21}$. Luas segitiganya separuh dari jajar genjangnya. ¦ The cross product of the two sides is $(4,-2,1)$, with length $\sqrt{21}$. The area of the triangle is half of the parallelogram.
+? Kapan tiga vektor yang bukan nol terletak di satu bidang? ¦ When do three nonzero vectors lie in one plane?
++ Kalau $\vec a\cdot(\vec b\times\vec c)=0$ ¦ If $\vec a\cdot(\vec b\times\vec c)=0$
+- Kalau $\vec a\cdot\vec b=\vec b\cdot\vec c$ ¦ If $\vec a\cdot\vec b=\vec b\cdot\vec c$
+- Kalau $\vec a\times\vec b=\vec c$ ¦ If $\vec a\times\vec b=\vec c$
+- Kalau $\vec a+\vec b+\vec c\ne0$ ¦ If $\vec a+\vec b+\vec c\ne0$
+^ Bilangan itu adalah volume balok miring di antara ketiganya. Balok yang gepeng punya volume nol. ¦ That number is the volume of the slanted box between them. A flat box has zero volume.
+? Berapa $\hat j\times\hat i$? ¦ What is $\hat j\times\hat i$?
 + $-\hat k$
 - $\hat k$
 - 0
 - 1
-^ Aturan tangan kanan. ¦ The right-hand rule.
-? $\vec a\cdot\vec b=\vec a\cdot\vec c$ untuk satu $\vec a\ne0$. Maka? ¦ $\vec a\cdot\vec b=\vec a\cdot\vec c$ for one $\vec a\ne0$. Then?
-+ $\vec b-\vec c\perp\vec a$
-- $\vec b=\vec c$
-- $\vec b\parallel\vec c$
-- $|\vec b|=|\vec c|$
-^ Vektor nggak bisa "dicoret". ¦ Vectors cannot be cancelled.
+^ $\hat i\times\hat j=\hat k$ menurut aturan tangan kanan, dan menukar urutannya membalik tandanya. ¦ $\hat i\times\hat j=\hat k$ by the right-hand rule, and swapping the order reverses the sign.
+? Untuk satu vektor $\vec a\ne0$ berlaku $\vec a\cdot\vec b=\vec a\cdot\vec c$. Apa yang bisa disimpulkan? ¦ For one vector $\vec a\ne0$ we have $\vec a\cdot\vec b=\vec a\cdot\vec c$. What can be concluded?
++ $\vec b-\vec c$ tegak lurus pada $\vec a$ ¦ $\vec b-\vec c$ is perpendicular to $\vec a$
+- $\vec b$ sama dengan $\vec c$ ¦ $\vec b$ equals $\vec c$
+- $\vec b$ sejajar dengan $\vec c$ ¦ $\vec b$ is parallel to $\vec c$
+- $\vec b$ dan $\vec c$ sama panjang ¦ $\vec b$ and $\vec c$ have the same length
+^ $\vec a\cdot(\vec b-\vec c)=0$. Sebuah vektor tidak boleh "dicoret" dari kedua ruas seperti sebuah bilangan. ¦ $\vec a\cdot(\vec b-\vec c)=0$. A vector may not be "cancelled" from both sides like a number.
 `),
 
-lesson('mv-bidang', 'mv-vektor', 'Garis, bidang, dan sistem 3 × 3 ¦ Lines, planes and 3 × 3 systems', 'Tiga persamaan adalah tiga bidang. Berpotongan di satu titik, satu garis, atau nggak sama sekali. ¦ Three equations are three planes. They meet in a point, in a line, or not at all.', String.raw`
-. Bidang ditentukan oleh satu vektor normal dan satu titik: $\vec n\cdot(\vec r-\vec r_0)=0$, yaitu $ax+by+cz=d$. Koefisiennya **adalah** normalnya. Garis ditentukan oleh satu arah: $\vec r=\vec r_0+t\vec v$. ¦ A plane is fixed by a normal and a point: $\vec n\cdot(\vec r-\vec r_0)=0$, that is $ax+by+cz=d$. The coefficients **are** the normal. A line is fixed by a direction: $\vec r=\vec r_0+t\vec v$.
-# Jarak dan perpotongan ¦ Distances and intersections
-{! Jarak titik $\vec p$ ke bidang $\vec n\cdot\vec r=d$ adalah $\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$. ¦ The distance from $\vec p$ to the plane $\vec n\cdot\vec r=d$ is $\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$.
-. **Asumsi:** $\vec n\ne0$. ¦ **Assumption:** $\vec n\ne0$.
-. Untuk titik $\vec q$ mana pun di bidang, $\vec n\cdot(\vec p-\vec q)=\vec n\cdot\vec p-d$. Jadi $|\vec n||\vec p-\vec q|\ge|\vec n\cdot\vec p-d|$ (Cauchy-Schwarz), dan sama kalau $\vec p-\vec q\parallel\vec n$, yang selalu bisa dicapai. $\blacksquare$ ¦ For any $\vec q$ on the plane, $\vec n\cdot(\vec p-\vec q)=\vec n\cdot\vec p-d$. So $|\vec n||\vec p-\vec q|\ge|\vec n\cdot\vec p-d|$ (Cauchy-Schwarz), with equality when $\vec p-\vec q\parallel\vec n$, which can always be reached. $\blacksquare$
-. **Batas berlakunya:** berlaku di dimensi berapa pun. Di pembelajaran mesin, $\vec n\cdot\vec p-d$ tanpa nilai mutlak memberi tahu sisi mana titik itu berada. ¦ **Where it stops:** it holds in any dimension. In machine learning, $\vec n\cdot\vec p-d$ without the bars says which side of the plane the point is on.
+lesson('mv-bidang', 'mv-vektor', 'Garis, bidang, dan sistem 3 × 3 ¦ Lines, planes and 3 × 3 systems', 'Bab ini menjelaskan cara menulis garis dan bidang di ruang dengan vektor, cara menghitung jarak dan perpotongannya, dan apa arti geometris dari tiga persamaan dengan tiga bilangan yang tidak diketahui. ¦ This chapter explains how to write lines and planes in space with vectors, how to compute their distances and intersections, and what three equations with three unknowns mean geometrically.', String.raw`
+. Di sekolah kita menyelesaikan persamaan seperti $x+y+z=2$ bersama dua persamaan lain, dengan menghapus satu huruf setiap kali. Bab ini menunjukkan apa yang sebenarnya terjadi: setiap persamaan adalah sebuah bidang di ruang, dan penyelesaiannya adalah titik tempat ketiga bidang bertemu. Gambar itu menjelaskan mengapa kadang ada satu jawaban, kadang banyak, dan kadang tidak ada. ¦ At school we solve an equation like $x+y+z=2$ together with two others by eliminating one letter at a time. This chapter shows what really happens: each equation is a plane in space, and the solution is the point where the three planes meet. That picture explains why there is sometimes one answer, sometimes many, and sometimes none.
+# Garis dan bidang ¦ Lines and planes
+. Sebuah titik di ruang kita sebut dengan vektor $\vec r=(x,y,z)$ dari titik asal ke titik itu. Untuk menentukan sebuah **garis** kita membutuhkan satu titik $\vec r_0$ di garis itu dan satu arah $\vec v$. Semua titik yang lain dicapai dengan berjalan searah $\vec v$ sejauh $t$ kali. ¦ We name a point in space by the vector $\vec r=(x,y,z)$ from the origin to that point. To fix a **line** we need one point $\vec r_0$ on it and one direction $\vec v$. All other points are reached by walking along $\vec v$, $t$ times.
+= \vec r=\vec r_0+t\,\vec v
+. Sebuah **bidang** punya tak hingga banyaknya arah di dalamnya, tetapi hanya satu arah yang tegak lurus padanya. Jadi lebih mudah menentukannya dengan arah yang tegak lurus itu. ¦ A **plane** has infinitely many directions within it, but only one direction perpendicular to it. So it is easier to fix it by that perpendicular direction.
+: Vektor normal ¦ Normal vector :: vektor $\vec n$ yang tegak lurus pada sebuah bidang. Sebuah titik $\vec r$ terletak di bidang yang melewati $\vec r_0$ tepat kalau $\vec r-\vec r_0$ tegak lurus pada $\vec n$, jadi kalau $\vec n\cdot(\vec r-\vec r_0)=0$. ¦ a vector $\vec n$ perpendicular to a plane. A point $\vec r$ lies in the plane through $\vec r_0$ exactly when $\vec r-\vec r_0$ is perpendicular to $\vec n$, so when $\vec n\cdot(\vec r-\vec r_0)=0$.
+. Dengan $\vec n=(a,b,c)$ dan $d=\vec n\cdot\vec r_0$ ini menjadi $ax+by+cz=d$. Koefisien di depan $x$, $y$ dan $z$ langsung memberi vektor normalnya. [Hasil kali titik dan silang](#/math/lessons/mv-vektor) dari bab yang lalu sekarang menjadi alat kita. ¦ With $\vec n=(a,b,c)$ and $d=\vec n\cdot\vec r_0$ this becomes $ax+by+cz=d$. The coefficients of $x$, $y$ and $z$ give the normal vector at once. The [dot and cross products](#/math/lessons/mv-vektor) of the previous chapter now become our tools.
+{! Jarak dari titik $\vec p$ ke bidang $\vec n\cdot\vec r=d$ adalah $\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$. ¦ The distance from the point $\vec p$ to the plane $\vec n\cdot\vec r=d$ is $\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$.
+. **Asumsi:** $\vec n\ne0$. "Jarak" berarti jarak ke titik bidang yang **terdekat**. ¦ **Assumption:** $\vec n\ne0$. "Distance" means the distance to the **nearest** point of the plane.
+. **Langkah 1: bandingkan dengan titik mana pun.** Ambil titik $\vec q$ di bidang, jadi $\vec n\cdot\vec q=d$. Maka $\vec n\cdot(\vec p-\vec q)=\vec n\cdot\vec p-d$, bilangan yang sama untuk semua $\vec q$. ¦ **Step 1: compare with any point.** Take a point $\vec q$ in the plane, so $\vec n\cdot\vec q=d$. Then $\vec n\cdot(\vec p-\vec q)=\vec n\cdot\vec p-d$, the same number for all $\vec q$.
+. **Langkah 2: batasi.** Hasil kali titik adalah $|\vec n|\,|\vec p-\vec q|\cos\theta$, jadi besarnya paling banyak $|\vec n|\,|\vec p-\vec q|$. Maka $|\vec p-\vec q|\ge\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$. ¦ **Step 2: bound.** The dot product is $|\vec n|\,|\vec p-\vec q|\cos\theta$, so its size is at most $|\vec n|\,|\vec p-\vec q|$. Hence $|\vec p-\vec q|\ge\frac{|\vec n\cdot\vec p-d|}{|\vec n|}$.
+. **Langkah 3: batas itu tercapai.** Tanda sama dengan berlaku kalau $\vec p-\vec q$ sejajar dengan $\vec n$, yaitu kalau kita berjalan tegak lurus dari $\vec p$ ke bidang. Titik seperti itu selalu ada. $\blacksquare$ ¦ **Step 3: that bound is reached.** Equality holds if $\vec p-\vec q$ is parallel to $\vec n$, that is, if we walk perpendicularly from $\vec p$ to the plane. Such a point always exists. $\blacksquare$
+. **Artinya.** Tanpa nilai mutlaknya, tanda dari $\vec n\cdot\vec p-d$ memberi tahu di sisi mana dari bidang titik itu berada. Banyak metode klasifikasi di pembelajaran mesin memakai tanda ini. ¦ **What it means.** Without the absolute value, the sign of $\vec n\cdot\vec p-d$ tells on which side of the plane the point lies. Many classification methods in machine learning use this sign.
+. **Batas berlakunya:** rumus ini berlaku untuk sebuah bidang yang tak terbatas. Untuk sepotong bidang, misalnya sebuah segitiga, titik kaki garis tegak lurusnya bisa jatuh di luar potongan itu, dan titik terdekatnya ada di tepi. ¦ **Where it stops:** this formula is for an unlimited plane. For a piece of a plane, such as a triangle, the foot of the perpendicular may fall outside that piece, and then the nearest point is on its edge.
 }
-{= Cari garis potong $x+y+z=3$ dan $x-y+2z=2$, dan sudut kedua bidangnya. ¦ Find the line where $x+y+z=3$ meets $x-y+2z=2$, and the angle between the planes.
-. Arah garis tegak lurus kedua normal: $(1,1,1)\times(1,-1,2)=(3,-1,-2)$. Satu titik, dengan $z=1$: $(1,1,1)$. ¦ The direction is perpendicular to both normals: $(1,1,1)\times(1,-1,2)=(3,-1,-2)$. One point, with $z=1$: $(1,1,1)$.
-. Sudut bidang = sudut normal: $\cos\theta=\frac{2}{\sqrt3\sqrt6}=0.471$, $61.9°$. ¦ The angle between planes is that between normals: $\cos\theta=\frac{2}{\sqrt3\sqrt6}=0.471$, $61.9°$.
+{= Bidang $x+y+z=3$ dan $x-y+2z=2$ berpotongan. Cari garis potongnya, dan sudut di antara kedua bidang. ¦ The planes $x+y+z=3$ and $x-y+2z=2$ intersect. Find their line of intersection, and the angle between the planes.
+. **Arah garisnya.** Garis itu terletak di kedua bidang, jadi ia tegak lurus pada kedua normal. Arahnya $(1,1,1)\times(1,-1,2)=(3,-1,-2)$. ¦ **The direction of the line.** The line lies in both planes, so it is perpendicular to both normals. Its direction is $(1,1,1)\times(1,-1,2)=(3,-1,-2)$.
+. **Satu titiknya.** Pilih $z=1$. Yang tersisa $x+y=2$ dan $x-y=0$, jadi $x=y=1$. Garisnya $(1,1,1)+t\,(3,-1,-2)$. ¦ **A point on it.** Choose $z=1$. What remains is $x+y=2$ and $x-y=0$, so $x=y=1$. The line is $(1,1,1)+t\,(3,-1,-2)$.
+. **Sudutnya.** Sudut antara dua bidang sama dengan sudut antara kedua normalnya: $\cos\theta=\frac{1-1+2}{\sqrt3\sqrt6}=0.471$, jadi $\theta=61.9°$. ¦ **The angle.** The angle between two planes equals the angle between their normals: $\cos\theta=\frac{1-1+2}{\sqrt3\sqrt6}=0.471$, so $\theta=61.9°$.
 }
-# Tiga bidang ¦ Three planes
-{! Sistem $A\vec x=\vec b$ berukuran $3\times3$ punya tepat satu solusi untuk setiap $\vec b$ kalau dan hanya kalau $\det A\ne0$, dan $x_1=\frac{\det(\vec b,\vec a_2,\vec a_3)}{\det A}$ (Cramer). ¦ A $3\times3$ system $A\vec x=\vec b$ has exactly one solution for every $\vec b$ if and only if $\det A\ne0$, and $x_1=\frac{\det(\vec b,\vec a_2,\vec a_3)}{\det A}$ (Cramer).
-. **Asumsi:** $\vec a_1,\vec a_2,\vec a_3$ kolom $A$. ¦ **Assumption:** $\vec a_1,\vec a_2,\vec a_3$ are the columns of $A$.
-. Tulis $x_1\vec a_1+x_2\vec a_2+x_3\vec a_3=\vec b$. Dot dengan $\vec a_2\times\vec a_3$: dua suku hilang, sisanya $x_1\det A=\vec b\cdot(\vec a_2\times\vec a_3)$. Begitu juga $x_2,x_3$. Jadi solusinya tunggal, dan vektor yang dibangun begitu memang memenuhi. ¦ Write $x_1\vec a_1+x_2\vec a_2+x_3\vec a_3=\vec b$. Dot with $\vec a_2\times\vec a_3$: two terms vanish, leaving $x_1\det A=\vec b\cdot(\vec a_2\times\vec a_3)$. Likewise $x_2,x_3$. So the solution is unique, and the vector built this way does satisfy the system.
-. Kalau $\det A=0$, ketiga kolom sebidang, dan $\vec b$ di luar bidang itu nggak bisa dicapai. $\blacksquare$ ¦ If $\det A=0$ the columns lie in a plane, and a $\vec b$ outside it cannot be reached. $\blacksquare$
-. **Batas berlakunya:** determinan kecil bukan ukuran "hampir gagal": kalikan semua persamaan dengan $0.01$, dan determinannya turun sejuta kali tanpa mengubah apa pun. ¦ **Where it stops:** a small determinant does not measure "almost singular": multiply all the equations by $0.01$ and it shrinks a millionfold while nothing changes.
+# Tiga persamaan, tiga bidang ¦ Three equations, three planes
+. Tiga persamaan dengan tiga bilangan yang tidak diketahui ditulis singkat sebagai $A\vec x=\vec b$. Di sini $\vec x=(x_1,x_2,x_3)$ berisi yang dicari, $\vec b$ ruas kanan ketiga persamaan, dan $A$ tabel koefisiennya, yang disebut **matriks**. Kolom-kolomnya kita sebut $\vec a_1,\vec a_2,\vec a_3$: kolom pertama berisi koefisien $x_1$ dari ketiga persamaan, dan seterusnya. ¦ Three equations with three unknowns are written briefly as $A\vec x=\vec b$. Here $\vec x=(x_1,x_2,x_3)$ holds the unknowns, $\vec b$ the right sides of the three equations, and $A$ is the table of coefficients, called a **matrix**. We call its columns $\vec a_1,\vec a_2,\vec a_3$: the first column holds the coefficients of $x_1$ in the three equations, and so on.
+. Ditulis dengan kolom, sistem itu berbunyi $x_1\vec a_1+x_2\vec a_2+x_3\vec a_3=\vec b$. Pertanyaannya jadi: seberapa jauh kita harus berjalan ke ketiga arah itu untuk sampai di $\vec b$? Determinan $\det A=\vec a_1\cdot(\vec a_2\times\vec a_3)$ adalah volume balok miring di antara ketiga kolom. ¦ Written with columns the system reads $x_1\vec a_1+x_2\vec a_2+x_3\vec a_3=\vec b$. So the question is: how far must we walk in those three directions to arrive at $\vec b$? The determinant $\det A=\vec a_1\cdot(\vec a_2\times\vec a_3)$ is the volume of the slanted box between the three columns.
+{! Sistem $A\vec x=\vec b$ punya tepat satu penyelesaian untuk **setiap** $\vec b$ tepat kalau $\det A\ne0$. Maka $x_1=\frac{\det(\vec b,\vec a_2,\vec a_3)}{\det A}$, dan $x_2$ dan $x_3$ didapat dengan mengganti kolom kedua dan ketiga (aturan Cramer). ¦ The system $A\vec x=\vec b$ has exactly one solution for **every** $\vec b$ exactly when $\det A\ne0$. Then $x_1=\frac{\det(\vec b,\vec a_2,\vec a_3)}{\det A}$, and $x_2$ and $x_3$ follow by replacing the second and third columns (Cramer’s rule).
+. **Asumsi:** tiga persamaan dengan tiga bilangan yang tidak diketahui; $\vec a_1,\vec a_2,\vec a_3$ kolom-kolom $A$. ¦ **Assumption:** three equations with three unknowns; $\vec a_1,\vec a_2,\vec a_3$ are the columns of $A$.
+. **Langkah 1: kalau $\det A\ne0$, hanya ada satu calon.** Ambil hasil kali titik kedua ruas dengan $\vec a_2\times\vec a_3$. Vektor ini tegak lurus pada $\vec a_2$ dan $\vec a_3$, jadi dua suku hilang: ¦ **Step 1: if $\det A\ne0$ there is only one candidate.** Take the dot product of both sides with $\vec a_2\times\vec a_3$. This vector is perpendicular to $\vec a_2$ and $\vec a_3$, so two terms vanish:
+= x_1\,\vec a_1\cdot(\vec a_2\times\vec a_3)=\vec b\cdot(\vec a_2\times\vec a_3)
+. Ini rumus untuk $x_1$. Untuk $x_2$ dan $x_3$ caranya sama. ¦ This is the formula for $x_1$. For $x_2$ and $x_3$ the method is the same.
+. **Langkah 2: calon itu memang memenuhi.** Ketiga kolom tidak sebidang, jadi setiap $\vec b$ bisa dicapai dengan suatu gabungan ketiganya. Menurut langkah 1 gabungan itu harus yang diberikan rumusnya. ¦ **Step 2: that candidate does satisfy it.** The three columns do not lie in one plane, so every $\vec b$ can be reached by some combination of them. By step 1 that combination must be the one given by the formula.
+. **Langkah 3: kalau $\det A=0$.** Ketiga kolom terletak di satu bidang, dan semua gabungannya juga. Sebuah $\vec b$ di luar bidang itu tidak bisa dicapai. $\blacksquare$ ¦ **Step 3: if $\det A=0$.** The three columns lie in one plane, and so do all their combinations. A $\vec b$ outside that plane cannot be reached. $\blacksquare$
+. **Batas berlakunya:** determinan yang kecil **tidak** berarti bahwa sistemnya hampir gagal. Kalikan semua persamaan dengan 0.01. Penyelesaiannya tidak berubah, tetapi determinannya menjadi sejuta kali lebih kecil. ¦ **Where it stops:** a small determinant does **not** mean that the system almost fails. Multiply all the equations by 0.01. The solution does not change, but the determinant becomes a million times smaller.
 }
-| $\det A=0$, lalu ¦ $\det A=0$, and | Gambarnya ¦ The picture
-| Ada solusi ¦ There is a solution | Tiga bidang berbagi satu garis: tak hingga solusi ¦ Three planes share a line: infinitely many
-| Nggak ada solusi ¦ There is none | Prisma segitiga, atau ada bidang sejajar ¦ A triangular prism, or parallel planes
-{= Untuk $a$ dan $b$ berapa $x+y+z=2$, $x+2y+3z=5$, $x+3y+az=b$ punya nol, satu, atau banyak solusi? ¦ For which $a$ and $b$ do $x+y+z=2$, $x+2y+3z=5$, $x+3y+az=b$ have none, one or many solutions?
-. Kurangkan: $y+2z=3$ dan $2y+(a-1)z=b-2$, lalu $(a-5)z=b-8$. ¦ Subtract: $y+2z=3$ and $2y+(a-1)z=b-2$, then $(a-5)z=b-8$.
-. $a\ne5$: satu. $a=5,b=8$: satu garis $(z-1,3-2z,z)$. $a=5,b\ne8$: nggak ada, prisma. ¦ $a\ne5$: one. $a=5,b=8$: the line $(z-1,3-2z,z)$. $a=5,b\ne8$: none, a prism.
+. Sekarang gambarnya. Kalau $\det A\ne0$, ketiga bidang bertemu di satu titik, seperti dua dinding dan lantai di sudut kamar. Kalau $\det A=0$, ada dua kemungkinan. ¦ Now the picture. If $\det A\ne0$, the three planes meet in one point, like two walls and the floor in the corner of a room. If $\det A=0$, there are two possibilities.
+| Kalau $\det A=0$ dan... ¦ If $\det A=0$ and... | Gambarnya ¦ The picture | Banyaknya penyelesaian ¦ Number of solutions |
+| ada penyelesaian ¦ there is a solution | Ketiga bidang berbagi satu garis, seperti halaman buku ¦ The three planes share a line, like the pages of a book | Tak hingga ¦ Infinitely many |
+| tidak ada penyelesaian ¦ there is no solution | Prisma segitiga, atau ada bidang yang sejajar ¦ A triangular prism, or some planes are parallel | Nol ¦ Zero |
+{= Untuk nilai $a$ dan $b$ yang mana sistem $x+y+z=2$, $x+2y+3z=5$, $x+3y+az=b$ punya nol, satu, atau tak hingga banyaknya penyelesaian? ¦ For which values of $a$ and $b$ does the system $x+y+z=2$, $x+2y+3z=5$, $x+3y+az=b$ have none, one or infinitely many solutions?
+. **Hapus $x$.** Kurangkan persamaan pertama dari kedua yang lain: $y+2z=3$ dan $2y+(a-1)z=b-2$. ¦ **Eliminate $x$.** Subtract the first equation from the other two: $y+2z=3$ and $2y+(a-1)z=b-2$.
+. **Hapus $y$.** Kurangkan dua kali yang pertama dari yang kedua: $(a-5)z=b-8$. ¦ **Eliminate $y$.** Subtract twice the first of these from the second: $(a-5)z=b-8$.
+. **Baca hasilnya.** Kalau $a\ne5$, $z$ tertentu, lalu $y$ dan $x$ juga: satu penyelesaian. Kalau $a=5$ dan $b=8$, persamaan terakhir berbunyi $0=0$. $z$ boleh dipilih bebas, dan penyelesaiannya garis $(z-1,\ 3-2z,\ z)$. Kalau $a=5$ dan $b\ne8$, tidak ada penyelesaian: bidangnya membentuk sebuah prisma. ¦ **Read the result.** If $a\ne5$, $z$ is fixed, and then $y$ and $x$ too: one solution. If $a=5$ and $b=8$, the last equation reads $0=0$. $z$ can be chosen freely, and the solutions form the line $(z-1,\ 3-2z,\ z)$. If $a=5$ and $b\ne8$, there is no solution: the planes form a prism.
 }
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Rumus ¦ Formula |
+| Garis ¦ Line | $\vec r=\vec r_0+t\,\vec v$ |
+| Bidang ¦ Plane | $\vec n\cdot\vec r=d$, atau $ax+by+cz=d$ dengan $\vec n=(a,b,c)$ ¦ $\vec n\cdot\vec r=d$, or $ax+by+cz=d$ with $\vec n=(a,b,c)$ |
+| Jarak titik ke bidang ¦ Distance from point to plane | $\frac{\lvert\vec n\cdot\vec p-d\rvert}{\lvert\vec n\rvert}$ |
+| Arah garis potong dua bidang ¦ Direction of the line where two planes meet | $\vec n_1\times\vec n_2$ |
+| Satu penyelesaian untuk setiap $\vec b$ ¦ One solution for every $\vec b$ | Tepat kalau $\det A\ne0$ ¦ Exactly when $\det A\ne0$ |
 # Tantangan ¦ Challenges
-{ Cahaya datang dengan arah $\vec d$ memantul di cermin bernormal satuan $\hat n$. Tulis arah pantulnya, dan buktikan tiga cermin saling tegak lurus selalu mengembalikan cahaya ke arah asalnya. ¦ Light in direction $\vec d$ reflects off a mirror with unit normal $\hat n$. Write the reflected direction, and prove that three perpendicular mirrors always send light back where it came from.
-. $\vec d'=\vec d-2(\vec d\cdot\hat n)\hat n$: hanya komponen normalnya berbalik. Tiga cermin membalik ketiga komponen, jadi $\vec d'''=-\vec d$. $\blacksquare$ Reflektor di Bulan dan di belakang sepeda bekerja begini. ¦ $\vec d'=\vec d-2(\vec d\cdot\hat n)\hat n$: only the normal part flips. Three mirrors flip all three components, so $\vec d'''=-\vec d$. $\blacksquare$ The reflectors on the Moon and on bicycles work this way.
+{ **Cermin sudut.** Cahaya yang bergerak searah $\vec d$ mengenai cermin dengan normal satuan $\hat n$. Tulis arah pantulannya. Lalu buktikan bahwa tiga cermin yang saling tegak lurus selalu mengembalikan cahaya ke arah asalnya. ¦ **The corner mirror.** Light travelling in the direction $\vec d$ hits a mirror with unit normal $\hat n$. Write the direction of the reflected light. Then prove that three mutually perpendicular mirrors always send light back in the direction it came from.
+. **Satu cermin.** Bagian $\vec d$ yang tegak lurus pada cermin, $(\vec d\cdot\hat n)\hat n$, berbalik arah. Bagian yang sejajar dengan cermin tetap. Jadi $\vec d'=\vec d-2(\vec d\cdot\hat n)\hat n$. ¦ **One mirror.** The part of $\vec d$ perpendicular to the mirror, $(\vec d\cdot\hat n)\hat n$, reverses. The part parallel to the mirror stays. So $\vec d'=\vec d-2(\vec d\cdot\hat n)\hat n$.
+. **Tiga cermin.** Letakkan ketiganya tegak lurus pada sumbu $x$, $y$ dan $z$. Setiap cermin membalik satu komponen, jadi setelah ketiganya arahnya $-\vec d$. $\blacksquare$ Reflektor di sepeda dan yang ditinggalkan astronaut di Bulan bekerja seperti ini. ¦ **Three mirrors.** Place them perpendicular to the $x$, $y$ and $z$ axes. Each mirror reverses one component, so after all three the direction is $-\vec d$. $\blacksquare$ The reflectors on bicycles and those left on the Moon by astronauts work this way.
 }
-{ Buktikan semua bidang yang lewat garis potong $P_1=0$ dan $P_2=0$ berbentuk $\lambda P_1+\mu P_2=0$. Cari yang lewat titik asal untuk contoh di atas. ¦ Prove that every plane through the line where $P_1=0$ and $P_2=0$ meet has the form $\lambda P_1+\mu P_2=0$. Find the one through the origin for the example above.
-. Normalnya harus tegak lurus arah garis $\vec n_1\times\vec n_2$, jadi ada di bidang yang direntang $\vec n_1,\vec n_2$: $\vec n=\lambda\vec n_1+\mu\vec n_2$. Lewat satu titik garis itu, konstantanya ikut tertentu. $\blacksquare$ ¦ Its normal must be perpendicular to $\vec n_1\times\vec n_2$, so it lies in the span of $\vec n_1,\vec n_2$: $\vec n=\lambda\vec n_1+\mu\vec n_2$. Passing through a point of the line fixes the constant. $\blacksquare$
-. $2(x+y+z-3)-3(x-y+2z-2)=0$: $-x+5y-4z=0$. ¦ $2(x+y+z-3)-3(x-y+2z-2)=0$: $-x+5y-4z=0$.
+{ **Semua bidang lewat satu garis.** Dua bidang $P_1=0$ dan $P_2=0$ berpotongan di sebuah garis, dengan $P_i=\vec n_i\cdot\vec r-d_i$. Buktikan bahwa setiap bidang lewat garis itu berbentuk $\lambda P_1+\mu P_2=0$, dengan bilangan $\lambda$ dan $\mu$. Cari bidang yang juga melewati titik asal untuk $x+y+z=3$ dan $x-y+2z=2$. ¦ **All planes through one line.** Two planes $P_1=0$ and $P_2=0$ meet in a line, with $P_i=\vec n_i\cdot\vec r-d_i$. Prove that every plane through that line has the form $\lambda P_1+\mu P_2=0$, with numbers $\lambda$ and $\mu$. Find the plane that also passes through the origin for $x+y+z=3$ and $x-y+2z=2$.
+. **Normalnya.** Normal bidang yang dicari tegak lurus pada garis itu, jadi pada $\vec n_1\times\vec n_2$. Semua vektor seperti itu terletak di bidang yang dibentuk $\vec n_1$ dan $\vec n_2$, jadi $\vec n=\lambda\vec n_1+\mu\vec n_2$. ¦ **Its normal.** The normal of the plane we want is perpendicular to that line, so to $\vec n_1\times\vec n_2$. All such vectors lie in the plane spanned by $\vec n_1$ and $\vec n_2$, so $\vec n=\lambda\vec n_1+\mu\vec n_2$.
+. **Tetapannya.** Bidangnya harus melewati sebuah titik garis itu, dan di sana $P_1=P_2=0$. Jadi persamaannya $\lambda P_1+\mu P_2=0$. $\blacksquare$ ¦ **Its constant.** The plane must pass through a point of the line, where $P_1=P_2=0$. So its equation is $\lambda P_1+\mu P_2=0$. $\blacksquare$
+. **Contohnya.** Di titik asal $P_1=-3$ dan $P_2=-2$. Pilih $\lambda=2$ dan $\mu=-3$, supaya $-6+6=0$: $2(x+y+z-3)-3(x-y+2z-2)=0$, yaitu $-x+5y-4z=0$. ¦ **The example.** At the origin $P_1=-3$ and $P_2=-2$. Choose $\lambda=2$ and $\mu=-3$, so that $-6+6=0$: $2(x+y+z-3)-3(x-y+2z-2)=0$, which is $-x+5y-4z=0$.
 }
-{ Empat bidang membentuk tetrahedron. Tunjukkan jumlah keempat vektor luas (mengarah ke luar) selalu nol, dan artikan sebagai tekanan air. ¦ Four planes form a tetrahedron. Show that the four outward area vectors always sum to zero, and read it as water pressure.
-. Dengan sisi $\vec a,\vec b,\vec c$ dari satu titik: $\frac12(\vec b\times\vec a+\vec c\times\vec b+\vec a\times\vec c+(\vec b-\vec a)\times(\vec c-\vec a))=0$ setelah dijabarkan. $\blacksquare$ ¦ With edges $\vec a,\vec b,\vec c$ from one vertex: $\frac12(\vec b\times\vec a+\vec c\times\vec b+\vec a\times\vec c+(\vec b-\vec a)\times(\vec c-\vec a))=0$ once expanded. $\blacksquare$
-. Tekanan seragam nggak mendorong benda ke mana-mana. Nanti teorema divergensi mengatakannya untuk bentuk apa pun. ¦ Uniform pressure pushes a body nowhere. The divergence theorem will later say so for any shape.
+{ **Tekanan yang tidak mendorong.** Untuk setiap muka sebuah tetrahedron ambil vektor yang tegak lurus padanya, mengarah ke luar, dengan panjang sama dengan luasnya. Tunjukkan bahwa jumlah keempat vektor itu nol. Apa artinya untuk benda di dalam air? ¦ **Pressure that does not push.** For each face of a tetrahedron take the vector perpendicular to it, pointing outwards, with a length equal to its area. Show that the sum of the four vectors is zero. What does this mean for a body in water?
+. **Tulis dengan tiga rusuk.** Sebut $\vec a,\vec b,\vec c$ rusuk-rusuk dari satu titik sudut. Tiga muka di titik itu punya vektor luas $\frac12\vec b\times\vec a$, $\frac12\vec c\times\vec b$ dan $\frac12\vec a\times\vec c$. Muka yang di seberangnya punya $\frac12(\vec b-\vec a)\times(\vec c-\vec a)$. ¦ **Write it with three edges.** Call $\vec a,\vec b,\vec c$ the edges from one corner. The three faces at that corner have the area vectors $\frac12\vec b\times\vec a$, $\frac12\vec c\times\vec b$ and $\frac12\vec a\times\vec c$. The opposite face has $\frac12(\vec b-\vec a)\times(\vec c-\vec a)$.
+. **Jabarkan.** Yang terakhir sama dengan $\frac12(\vec b\times\vec c-\vec b\times\vec a-\vec a\times\vec c)$, dan itu tepat menghapus ketiga yang lain. $\blacksquare$ ¦ **Expand.** The last equals $\frac12(\vec b\times\vec c-\vec b\times\vec a-\vec a\times\vec c)$, which exactly cancels the other three. $\blacksquare$
+. **Artinya.** Tekanan $p$ mendorong setiap muka dengan gaya $p$ kali luasnya, ke dalam. Kalau tekanannya sama di mana-mana, jumlah gayanya nol. Gaya apung ada hanya karena tekanan air bertambah dengan kedalaman. ¦ **What it means.** A pressure $p$ pushes each face with a force $p$ times its area, inwards. If the pressure is the same everywhere, the total force is zero. Buoyancy exists only because water pressure increases with depth.
 }
-? Normal bidang $2x-z=5$? ¦ The normal of the plane $2x-z=5$?
+? Apa vektor normal dari bidang $2x-z=5$? ¦ What is a normal vector of the plane $2x-z=5$?
 + $(2,0,-1)$
 - $(2,-1,5)$
 - $(2,-1,0)$
 - $(0,5,0)$
-^ Koefisien $y$ nol: bidangnya sejajar sumbu $y$. ¦ The coefficient of $y$ is zero: the plane is parallel to the $y$ axis.
-? Jarak titik asal ke $2x+3y+6z=14$? ¦ The distance from the origin to $2x+3y+6z=14$?
+^ Normalnya berisi koefisien $x$, $y$ dan $z$. Koefisien $y$ di sini nol, jadi bidangnya sejajar dengan sumbu $y$. ¦ The normal holds the coefficients of $x$, $y$ and $z$. Here the coefficient of $y$ is zero, so the plane is parallel to the $y$ axis.
+? Berapa jarak dari titik asal ke bidang $2x+3y+6z=14$? ¦ What is the distance from the origin to the plane $2x+3y+6z=14$?
 + 2
 - 14
 - $\frac{14}{11}$
 - 7
-^ $\frac{14}7$.
-? Jarak bidang $x+2y+2z=3$ dan $x+2y+2z=9$? ¦ The distance between $x+2y+2z=3$ and $x+2y+2z=9$?
+^ Panjang normalnya $\sqrt{4+9+36}=7$, jadi jaraknya $\frac{|0-14|}7=2$. ¦ The length of the normal is $\sqrt{4+9+36}=7$, so the distance is $\frac{|0-14|}7=2$.
+? Berapa jarak antara bidang $x+2y+2z=3$ dan $x+2y+2z=9$? ¦ What is the distance between the planes $x+2y+2z=3$ and $x+2y+2z=9$?
 + 2
 - 6
 - 3
 - $\frac65$
-^ $\frac{9-3}3$.
-? Garis $(1+t,2t,3-t)$ menembus $x+y+z=6$ di $t=$? ¦ The line $(1+t,2t,3-t)$ meets $x+y+z=6$ at $t=$?
+^ Keduanya punya normal yang sama, dengan panjang 3. Titik di bidang pertama punya $\vec n\cdot\vec p=3$, jadi jaraknya ke yang kedua $\frac{|3-9|}3$. ¦ They have the same normal, of length 3. A point in the first plane has $\vec n\cdot\vec p=3$, so its distance to the second is $\frac{|3-9|}3$.
+? Garis $(1+t,\ 2t,\ 3-t)$ menembus bidang $x+y+z=6$. Pada nilai $t$ berapa? ¦ The line $(1+t,\ 2t,\ 3-t)$ passes through the plane $x+y+z=6$. At which value of $t$?
 + 1
 - 2
 - 0
-- Nggak pernah ¦ Never
-^ $4+2t=6$.
-? $\det A=0$ dan $A\vec x=\vec b$ punya solusi. Banyaknya? ¦ $\det A=0$ and $A\vec x=\vec b$ has a solution. How many?
-+ Tak hingga ¦ Infinitely many
-- Satu ¦ One
-- Dua ¦ Two
-- Tiga ¦ Three
-^ Tambahkan solusi $A\vec x=0$ mana pun. ¦ Add any solution of $A\vec x=0$.
-? Sistem $A\vec x=0$ dengan $\det A\ne0$? ¦ The system $A\vec x=0$ with $\det A\ne0$?
+- Garis itu tidak pernah menembusnya ¦ The line never passes through it
+^ Masukkan koordinatnya: $(1+t)+2t+(3-t)=4+2t=6$, jadi $t=1$. ¦ Insert the coordinates: $(1+t)+2t+(3-t)=4+2t=6$, so $t=1$.
+? Diketahui $\det A=0$, dan $A\vec x=\vec b$ punya paling sedikit satu penyelesaian. Berapa banyak penyelesaiannya? ¦ Given is $\det A=0$, and $A\vec x=\vec b$ has at least one solution. How many solutions are there?
++ Tak hingga banyaknya ¦ Infinitely many
+- Tepat satu ¦ Exactly one
+- Tepat dua ¦ Exactly two
+- Tepat tiga ¦ Exactly three
+^ Karena $\det A=0$, ada $\vec x\ne0$ dengan $A\vec x=0$. Setiap kelipatannya boleh ditambahkan pada penyelesaian yang sudah ada. ¦ Because $\det A=0$, there is an $\vec x\ne0$ with $A\vec x=0$. Any multiple of it may be added to a solution we already have.
+? Apa penyelesaian dari $A\vec x=0$ kalau $\det A\ne0$? ¦ What are the solutions of $A\vec x=0$ if $\det A\ne0$?
 + Hanya $\vec x=0$ ¦ Only $\vec x=0$
-- Nggak ada solusi ¦ No solution
-- Tak hingga solusi ¦ Infinitely many solutions
-- Bergantung pada $A$ ¦ It depends on $A$
-^ Ketiga bidang lewat titik asal dan hanya bertemu di sana. ¦ All three planes pass through the origin and meet only there.
+- Tidak ada penyelesaian ¦ There is no solution
+- Tak hingga banyaknya penyelesaian ¦ There are infinitely many solutions
+- Itu bergantung pada isi $A$ ¦ That depends on the entries of $A$
+^ Ketiga bidangnya melewati titik asal, dan karena $\det A\ne0$ mereka hanya bertemu di satu titik. ¦ All three planes pass through the origin, and because $\det A\ne0$ they meet in only one point.
 `),
 
-lesson('mv-kurva', 'mv-vektor', 'Kurva dan gerak di ruang ¦ Curves and motion in space', 'Satu parameter, tiga koordinat. Turunannya kecepatan, dan dari cross product keluar kelengkungan dan hukum Kepler. ¦ One parameter, three coordinates. The derivative is velocity, and the cross product yields curvature and Kepler\'s law.', String.raw`
-. $\vec r(t)=(x(t),y(t),z(t))$. Turunkan per komponen: $\vec v=\vec r'$, $\vec a=\vec r''$. Aturan hasil kali tetap berlaku untuk dot dan cross, asal urutan cross-nya dijaga. ¦ $\vec r(t)=(x(t),y(t),z(t))$. Differentiate by components: $\vec v=\vec r'$, $\vec a=\vec r''$. The product rule holds for dot and cross alike, as long as you keep the order in the cross.
-# Laju dan belokan ¦ Speed and turning
+lesson('mv-kurva', 'mv-vektor', 'Kurva dan gerak di ruang ¦ Curves and motion in space', 'Bab ini menjelaskan gerak sebuah titik di ruang dengan vektor: kecepatan, percepatan, dan kelengkungan lintasannya. Hukum Kepler yang kedua mengikuti dari hasil kali silang. ¦ This chapter describes the motion of a point in space with vectors: velocity, acceleration and the curvature of its path. Kepler’s second law follows from the cross product.', String.raw`
+. Di mobil yang menikung dengan kelajuan tetap kamu terdorong ke samping, walaupun jarum spedometernya tidak bergerak. Jadi ada percepatan, padahal kelajuannya tidak berubah. Untuk mengerti ini kita harus memperlakukan kecepatan sebagai [vektor](#/math/lessons/mv-vektor), yang bisa berubah panjangnya dan bisa berubah arahnya. ¦ In a car taking a bend at constant speed you are pushed sideways, although the needle of the speedometer does not move. So there is an acceleration, while the speed does not change. To understand this we must treat velocity as a [vector](#/math/lessons/mv-vektor), which can change in length and can change in direction.
+# Letak, kecepatan, percepatan ¦ Position, velocity, acceleration
+. Letak sebuah titik yang bergerak kita tulis sebagai $\vec r(t)=(x(t),y(t),z(t))$. Turunannya dihitung komponen demi komponen. Di bab ini aksen dan titik sama-sama berarti turunan terhadap waktu. ¦ We write the position of a moving point as $\vec r(t)=(x(t),y(t),z(t))$. Its derivative is computed component by component. In this chapter a prime and a dot both mean the derivative with respect to time.
+: Kecepatan dan kelajuan ¦ Velocity and speed :: kecepatan adalah vektor $\vec v=\dot{\vec r}$, yang menyinggung lintasan. Kelajuan adalah panjangnya, $v=|\vec v|$. ¦ velocity is the vector $\vec v=\dot{\vec r}$, which is tangent to the path. Speed is its length, $v=|\vec v|$.
+: Percepatan ¦ Acceleration :: turunan dari kecepatan, $\vec a=\dot{\vec v}$. ¦ the derivative of the velocity, $\vec a=\dot{\vec v}$.
+. Aturan hasil kali berlaku juga untuk vektor: $\frac d{dt}(\vec a\cdot\vec b)=\dot{\vec a}\cdot\vec b+\vec a\cdot\dot{\vec b}$, dan sama untuk hasil kali silang, asalkan urutannya dijaga. Ini mengikuti dari aturan biasa untuk setiap komponen. ¦ The product rule holds for vectors too: $\frac d{dt}(\vec a\cdot\vec b)=\dot{\vec a}\cdot\vec b+\vec a\cdot\dot{\vec b}$, and likewise for the cross product, provided the order is kept. This follows from the ordinary rule for each component.
 & mv-trokoid Titik di roda yang menggelinding, sejauh $a$ dari porosnya. Di $a=1$ (tepi roda) ia berhenti sesaat di tanah. ¦ A point on a rolling wheel, a distance $a$ from the axle. At $a=1$ (the rim) it stops for an instant on the ground.
-{! $\vec a=\frac{dv}{dt}\hat T+\kappa v^2\hat N$, dengan kelengkungan $\kappa=\frac{|\vec v\times\vec a|}{v^3}$. ¦ $\vec a=\frac{dv}{dt}\hat T+\kappa v^2\hat N$, with curvature $\kappa=\frac{|\vec v\times\vec a|}{v^3}$.
-. **Asumsi:** $\vec r$ bisa diturunkan dua kali dan $v\ne0$. $\hat T=\frac{\vec v}v$, $\kappa=\left|\frac{d\hat T}{ds}\right|$. ¦ **Assumption:** $\vec r$ is twice differentiable and $v\ne0$. $\hat T=\frac{\vec v}v$, $\kappa=\left|\frac{d\hat T}{ds}\right|$.
-. $\vec v=v\hat T$, jadi $\vec a=\dot v\hat T+v\frac{d\hat T}{dt}$. Karena $\hat T\cdot\hat T=1$, turunannya memberi $\hat T\cdot\frac{d\hat T}{dt}=0$: tegak lurus. Besarnya $\kappa\frac{ds}{dt}=\kappa v$. ¦ $\vec v=v\hat T$, so $\vec a=\dot v\hat T+v\frac{d\hat T}{dt}$. Since $\hat T\cdot\hat T=1$, differentiating gives $\hat T\cdot\frac{d\hat T}{dt}=0$: perpendicular. Its size is $\kappa\frac{ds}{dt}=\kappa v$.
-. $\vec v\times\vec a=\kappa v^3\,\hat T\times\hat N$. $\blacksquare$ ¦ $\vec v\times\vec a=\kappa v^3\,\hat T\times\hat N$. $\blacksquare$
-. **Batas berlakunya:** di titik $v=0$ kurvanya bisa punya sudut tajam walau $\vec r(t)$ mulus: sikloida di tanah. ¦ **Where it stops:** where $v=0$ the curve may have a sharp corner although $\vec r(t)$ is smooth: a cycloid on the ground.
+# Mempercepat dan membelok ¦ Speeding up and turning
+. Sekarang kita memisahkan percepatan menjadi dua bagian: yang mengubah kelajuan, dan yang mengubah arah. Untuk itu kita membutuhkan ukuran seberapa tajam sebuah lintasan membelok. ¦ We now split the acceleration into two parts: one that changes the speed, and one that changes the direction. For that we need a measure of how sharply a path turns.
+: Arah singgung dan kelengkungan ¦ Tangent direction and curvature :: $\hat T=\frac{\vec v}v$ adalah vektor satuan searah gerak. Kelengkungan $\kappa$ (kappa) adalah seberapa cepat $\hat T$ berubah per satuan **jarak** $s$ di sepanjang lintasan, $\kappa=\left|\frac{d\hat T}{ds}\right|$. ¦ $\hat T=\frac{\vec v}v$ is the unit vector along the motion. The curvature $\kappa$ (kappa) is how fast $\hat T$ changes per unit of **distance** $s$ along the path, $\kappa=\left|\frac{d\hat T}{ds}\right|$.
+. Untuk lingkaran berjari-jari $R$, $\hat T$ berputar $2\pi$ radian di jarak $2\pi R$, jadi $\kappa=\frac1R$. Untuk kurva yang lain $\frac1\kappa$ disebut **jari-jari kelengkungan**: jari-jari lingkaran yang paling cocok di titik itu. ¦ For a circle of radius $R$, $\hat T$ turns by $2\pi$ radians over the distance $2\pi R$, so $\kappa=\frac1R$. For other curves $\frac1\kappa$ is called the **radius of curvature**: the radius of the circle that fits best at that point.
+{! $\vec a=\dot v\,\hat T+\kappa v^2\hat N$, dengan $\hat N$ vektor satuan yang tegak lurus pada $\hat T$ dan mengarah ke bagian dalam tikungan. Karena itu $\kappa=\frac{|\vec v\times\vec a|}{v^3}$. ¦ $\vec a=\dot v\,\hat T+\kappa v^2\hat N$, with $\hat N$ the unit vector perpendicular to $\hat T$ and pointing to the inside of the bend. Therefore $\kappa=\frac{|\vec v\times\vec a|}{v^3}$.
+. **Asumsi:** $\vec r(t)$ bisa diturunkan dua kali, dan $v\ne0$. ¦ **Assumption:** $\vec r(t)$ can be differentiated twice, and $v\ne0$.
+. **Langkah 1: turunkan $\vec v=v\hat T$.** Aturan hasil kali memberi $\vec a=\dot v\,\hat T+v\frac{d\hat T}{dt}$. ¦ **Step 1: differentiate $\vec v=v\hat T$.** The product rule gives $\vec a=\dot v\,\hat T+v\frac{d\hat T}{dt}$.
+. **Langkah 2: arah suku kedua.** Panjang $\hat T$ selalu 1, jadi $\hat T\cdot\hat T=1$. Turunkan: $2\hat T\cdot\frac{d\hat T}{dt}=0$. Perubahannya jadi tegak lurus pada $\hat T$. Arah itulah yang kita sebut $\hat N$. ¦ **Step 2: the direction of the second term.** The length of $\hat T$ is always 1, so $\hat T\cdot\hat T=1$. Differentiate: $2\hat T\cdot\frac{d\hat T}{dt}=0$. So the change is perpendicular to $\hat T$. That direction is what we call $\hat N$.
+. **Langkah 3: besarnya.** Dalam waktu $dt$ ditempuh jarak $ds=v\,dt$, jadi $\left|\frac{d\hat T}{dt}\right|=\kappa v$. Suku kedua menjadi $\kappa v^2\hat N$. ¦ **Step 3: its size.** In the time $dt$ the distance $ds=v\,dt$ is covered, so $\left|\frac{d\hat T}{dt}\right|=\kappa v$. The second term becomes $\kappa v^2\hat N$.
+. **Langkah 4: rumus untuk $\kappa$.** $\vec v\times\vec a=v\hat T\times(\dot v\hat T+\kappa v^2\hat N)=\kappa v^3\,\hat T\times\hat N$, dan panjang $\hat T\times\hat N$ adalah 1. $\blacksquare$ ¦ **Step 4: the formula for $\kappa$.** $\vec v\times\vec a=v\hat T\times(\dot v\hat T+\kappa v^2\hat N)=\kappa v^3\,\hat T\times\hat N$, and the length of $\hat T\times\hat N$ is 1. $\blacksquare$
+. **Artinya.** Suku pertama adalah gas dan rem. Suku kedua adalah belokan, dan dengan $\kappa=\frac1R$ ia menjadi $\frac{v^2}R$ yang kita kenal dari gerak melingkar. ¦ **What it means.** The first term is accelerator and brake. The second is the bend, and with $\kappa=\frac1R$ it becomes the $\frac{v^2}R$ we know from circular motion.
+. **Batas berlakunya:** di titik dengan $v=0$ arah $\hat T$ tidak terdefinisi. Lintasannya bisa punya sudut tajam di sana, seperti titik di tepi roda saat menyentuh tanah. ¦ **Where it stops:** at a point with $v=0$ the direction $\hat T$ is undefined. The path may have a sharp corner there, like the point on the rim of a wheel when it touches the ground.
 }
-{= Heliks $(3\cos t,3\sin t,4t)$: laju, panjang satu putaran, dan jari-jari kelengkungannya? ¦ The helix $(3\cos t,3\sin t,4t)$: its speed, the length of one turn, and its radius of curvature?
-. $\vec v=(-3\sin t,3\cos t,4)$, $v=5$, panjangnya $10\pi$. $\vec a=(-3\cos t,-3\sin t,0)$ tegak lurus $\vec v$, jadi $\kappa=\frac{3}{25}$ dan jari-jarinya $\frac{25}3=8.33$, lebih besar dari 3. ¦ $\vec v=(-3\sin t,3\cos t,4)$, $v=5$, length $10\pi$. $\vec a=(-3\cos t,-3\sin t,0)$ is perpendicular to $\vec v$, so $\kappa=\frac{3}{25}$ and the radius is $\frac{25}3=8.33$, larger than 3.
+{= Sebuah titik bergerak di heliks (bentuk pegas) $\vec r=(3\cos t,\ 3\sin t,\ 4t)$. Cari kelajuannya, panjang satu putaran, dan jari-jari kelengkungannya. ¦ A point moves on the helix (the shape of a coil spring) $\vec r=(3\cos t,\ 3\sin t,\ 4t)$. Find its speed, the length of one turn, and its radius of curvature.
+. **Kelajuannya.** $\vec v=(-3\sin t,\ 3\cos t,\ 4)$, jadi $v=\sqrt{9+16}=5$, selalu sama. ¦ **Its speed.** $\vec v=(-3\sin t,\ 3\cos t,\ 4)$, so $v=\sqrt{9+16}=5$, always the same.
+. **Panjangnya.** Satu putaran memakan waktu $2\pi$, jadi panjangnya $5\cdot2\pi=10\pi$. ¦ **The length.** One turn takes the time $2\pi$, so its length is $5\cdot2\pi=10\pi$.
+. **Kelengkungannya.** $\vec a=(-3\cos t,\ -3\sin t,\ 0)$ punya panjang 3 dan tegak lurus pada $\vec v$. Maka $\kappa=\frac{5\cdot3}{5^3}=\frac3{25}$, dan jari-jari kelengkungannya $\frac{25}3=8.33$. ¦ **The curvature.** $\vec a=(-3\cos t,\ -3\sin t,\ 0)$ has length 3 and is perpendicular to $\vec v$. So $\kappa=\frac{5\cdot3}{5^3}=\frac3{25}$, and the radius of curvature is $\frac{25}3=8.33$.
+. **Artinya.** Jari-jari itu lebih besar dari 3, jari-jari silindernya. Pegas yang ditarik lebih panjang membelok lebih landai. ¦ **What it means.** That radius is larger than 3, the radius of the cylinder. A spring that is stretched out bends more gently.
 }
-# Gaya sentral ¦ Central forces
-{! (Kepler kedua) Kalau $\vec a$ selalu sejajar $\vec r$, geraknya di satu bidang dan $\vec r$ menyapu luas dengan laju tetap $\frac12|\vec r\times\vec v|$. ¦ (Kepler's second law) If $\vec a$ is always parallel to $\vec r$, the motion stays in a plane and $\vec r$ sweeps area at the constant rate $\frac12|\vec r\times\vec v|$.
-. **Asumsi:** gayanya menuju atau menjauhi titik tetap, sebesar apa pun. ¦ **Assumption:** the force points towards or away from a fixed point, with any strength.
-. $\frac d{dt}(\vec r\times\vec v)=\vec v\times\vec v+\vec r\times\vec a=0$. Jadi $\vec r\times\vec v=\vec h$ tetap, dan $\vec r\cdot\vec h=0$: bidang. ¦ $\frac d{dt}(\vec r\times\vec v)=\vec v\times\vec v+\vec r\times\vec a=0$. So $\vec r\times\vec v=\vec h$ is constant, and $\vec r\cdot\vec h=0$: a plane.
-. Dalam $dt$ disapu segitiga $\vec r,\vec v\,dt$ seluas $\frac12|\vec r\times\vec v|dt$. $\blacksquare$ ¦ In $dt$ the triangle $\vec r,\vec v\,dt$ of area $\frac12|\vec r\times\vec v|dt$ is swept. $\blacksquare$
-. **Batas berlakunya:** hukum pertama dan ketiga Kepler butuh $\frac1{r^2}$. Yang kedua nggak: ia berlaku juga untuk pegas. ¦ **Where it stops:** Kepler's first and third laws need $\frac1{r^2}$. The second does not: it holds for a spring too.
+# Gaya yang menuju ke satu pusat ¦ Forces towards one centre
+. Matahari menarik planet selalu ke arahnya. Menurut hukum Newton percepatannya searah dengan gaya, jadi percepatan planet selalu sejajar dengan $\vec r$, kalau titik asalnya kita letakkan di Matahari. Dari keterangan itu saja sudah mengikuti dua hal. ¦ The Sun always pulls a planet towards itself. By Newton’s law the acceleration has the direction of the force, so the acceleration of a planet is always parallel to $\vec r$, if we put the origin at the Sun. From that fact alone two things already follow.
+{! (Hukum Kepler kedua) Kalau $\vec a$ selalu sejajar dengan $\vec r$, geraknya tetap di satu bidang, dan garis dari titik asal ke benda itu menyapu luas dengan laju tetap $\frac12|\vec r\times\vec v|$. ¦ (Kepler’s second law) If $\vec a$ is always parallel to $\vec r$, the motion stays in one plane, and the line from the origin to the body sweeps area at the constant rate $\frac12|\vec r\times\vec v|$.
+. **Asumsi:** gayanya mengarah ke titik asal atau menjauhinya, dengan besar apa pun. ¦ **Assumption:** the force points towards the origin or away from it, with any strength.
+. **Langkah 1: sebuah vektor yang tetap.** Ambil $\vec h=\vec r\times\vec v$. Aturan hasil kali memberi $\dot{\vec h}=\vec v\times\vec v+\vec r\times\vec a$. Kedua sukunya nol, karena hasil kali silang dari dua vektor yang sejajar nol. Jadi $\vec h$ tetap. ¦ **Step 1: a constant vector.** Take $\vec h=\vec r\times\vec v$. The product rule gives $\dot{\vec h}=\vec v\times\vec v+\vec r\times\vec a$. Both terms are zero, because the cross product of two parallel vectors is zero. So $\vec h$ is constant.
+. **Langkah 2: satu bidang.** $\vec r$ selalu tegak lurus pada $\vec h$, dan $\vec h$ tidak berubah. Jadi $\vec r$ selalu di bidang yang tegak lurus pada $\vec h$. ¦ **Step 2: one plane.** $\vec r$ is always perpendicular to $\vec h$, and $\vec h$ does not change. So $\vec r$ always lies in the plane perpendicular to $\vec h$.
+. **Langkah 3: luasnya.** Dalam waktu $dt$ garis itu menyapu segitiga dengan sisi $\vec r$ dan $\vec v\,dt$. Luasnya $\frac12|\vec r\times\vec v|\,dt=\frac12|\vec h|\,dt$. $\blacksquare$ ¦ **Step 3: the area.** In the time $dt$ the line sweeps a triangle with the sides $\vec r$ and $\vec v\,dt$. Its area is $\frac12|\vec r\times\vec v|\,dt=\frac12|\vec h|\,dt$. $\blacksquare$
+. **Artinya.** Sebuah planet bergerak lebih cepat kalau ia lebih dekat ke Matahari. Massanya kali $\vec h$ disebut momentum sudut. ¦ **What it means.** A planet moves faster when it is closer to the Sun. Its mass times $\vec h$ is called angular momentum.
+. **Batas berlakunya:** hukum Kepler yang pertama dan ketiga membutuhkan gaya yang mengecil seperti $\frac1{r^2}$. Yang kedua tidak, dan berlaku juga untuk benda di ujung pegas. ¦ **Where it stops:** Kepler’s first and third laws need a force that falls off like $\frac1{r^2}$. The second does not, and holds for a body on a spring as well.
 }
-{= Sikloida $x=t-\sin t$, $y=1-\cos t$: panjang satu lengkung dan luas di bawahnya? ¦ The cycloid $x=t-\sin t$, $y=1-\cos t$: the length of one arch and the area under it?
-. $v^2=2-2\cos t=4\sin^2\frac t2$, jadi panjangnya $\int_0^{2\pi}2\sin\frac t2dt=8$. ¦ $v^2=2-2\cos t=4\sin^2\frac t2$, so the length is $\int_0^{2\pi}2\sin\frac t2dt=8$.
-. $\int y\,dx=\int_0^{2\pi}(1-\cos t)^2dt=3\pi$: tiga kali luas rodanya. ¦ $\int y\,dx=\int_0^{2\pi}(1-\cos t)^2dt=3\pi$: three times the area of the wheel.
+{= Tepi sebuah roda berjari-jari 1 menggambar sikloid $x=t-\sin t$, $y=1-\cos t$. Berapa panjang satu lengkungan, dan berapa luas di bawahnya? ¦ The rim of a wheel of radius 1 draws the cycloid $x=t-\sin t$, $y=1-\cos t$. What is the length of one arch, and the area under it?
+. **Kelajuannya.** $\vec v=(1-\cos t,\ \sin t)$, jadi $v^2=2-2\cos t=4\sin^2\frac t2$. ¦ **The speed.** $\vec v=(1-\cos t,\ \sin t)$, so $v^2=2-2\cos t=4\sin^2\frac t2$.
+. **Panjangnya.** Jarak adalah integral dari kelajuan: $\int_0^{2\pi}2\sin\frac t2\,dt=8$. ¦ **The length.** Distance is the integral of speed: $\int_0^{2\pi}2\sin\frac t2\,dt=8$.
+. **Luasnya.** $\int y\,dx=\int_0^{2\pi}(1-\cos t)^2dt=3\pi$, tepat tiga kali luas rodanya. ¦ **The area.** $\int y\,dx=\int_0^{2\pi}(1-\cos t)^2dt=3\pi$, exactly three times the area of the wheel.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning | Rumus ¦ Formula |
+| $\vec v$, $v$ | Kecepatan dan kelajuan ¦ Velocity and speed | $\dot{\vec r}$, $\lvert\dot{\vec r}\rvert$ |
+| $\hat T$ | Arah gerak ¦ Direction of motion | $\frac{\vec v}v$ |
+| $\kappa$ | Kelengkungan, $\frac1R$ untuk lingkaran ¦ Curvature, $\frac1R$ for a circle | $\frac{\lvert\vec v\times\vec a\rvert}{v^3}$ |
+| $\vec a$ | Percepatan ¦ Acceleration | $\dot v\,\hat T+\kappa v^2\hat N$ |
+| $\vec r\times\vec v$ | Tetap untuk gaya yang menuju satu pusat ¦ Constant for a force towards one centre | Laju luas $\frac12\lvert\vec r\times\vec v\rvert$ ¦ Rate of area $\frac12\lvert\vec r\times\vec v\rvert$ |
 # Tantangan ¦ Challenges
-{ Buktikan sikloida terbalik adalah lintasan **isokron**: dilepas dari titik mana pun, benda sampai di dasar dalam waktu sama. ¦ Prove that an upside-down cycloid is **isochronous**: released from any point, a body reaches the bottom in the same time.
-. Ukur panjang busur $s$ dari dasar. Untuk roda berjari-jari $R$: $s=4R\sin\frac\phi2$ dan tingginya $h=2R\sin^2\frac\phi2=\frac{s^2}{8R}$. ¦ Measure arc length $s$ from the bottom. For a wheel of radius $R$: $s=4R\sin\frac\phi2$ and the height is $h=2R\sin^2\frac\phi2=\frac{s^2}{8R}$.
-. Energi potensialnya tepat kuadrat di $s$, jadi $\ddot s=-\frac g{4R}s$: periode $4\pi\sqrt{\frac Rg}$ apa pun amplitudonya. $\blacksquare$ Huygens membuat jam dari ini pada 1673. ¦ The potential energy is exactly quadratic in $s$, so $\ddot s=-\frac g{4R}s$: a period of $4\pi\sqrt{\frac Rg}$ at any amplitude. $\blacksquare$ Huygens built clocks on this in 1673.
+{ **Jam yang tidak peduli ayunannya.** Sebuah benda meluncur tanpa gesekan di sikloid yang terbalik. Buktikan bahwa ia sampai di titik terendah dalam waktu yang sama, dari titik mana pun ia dilepas. ¦ **A clock that does not mind its swing.** A body slides without friction on an upside-down cycloid. Prove that it reaches the lowest point in the same time, wherever it is released.
+. **Ukur jarak di sepanjang kurva.** Untuk roda berjari-jari $R$, sebut $\phi$ sudut putarnya dari titik terendah. Jarak di sepanjang kurva dari titik itu $s=4R\sin\frac\phi2$, dan tingginya $h=R(1-\cos\phi)=2R\sin^2\frac\phi2=\frac{s^2}{8R}$. ¦ **Measure distance along the curve.** For a wheel of radius $R$, call $\phi$ the angle turned from the lowest point. The distance along the curve from that point is $s=4R\sin\frac\phi2$, and the height $h=R(1-\cos\phi)=2R\sin^2\frac\phi2=\frac{s^2}{8R}$.
+. **Persamaan geraknya.** Percepatan di sepanjang kurva adalah $-g\frac{dh}{ds}=-\frac g{4R}s$. Ini persamaan sebuah pegas, dengan periode $4\pi\sqrt{\frac Rg}$ yang tidak bergantung pada lebar ayunannya. Waktu sampai ke titik terendah selalu seperempatnya. $\blacksquare$ Huygens membuat jam dengan prinsip ini pada tahun 1673. ¦ **The equation of motion.** The acceleration along the curve is $-g\frac{dh}{ds}=-\frac g{4R}s$. This is the equation of a spring, with the period $4\pi\sqrt{\frac Rg}$, which does not depend on the width of the swing. The time to the lowest point is always a quarter of it. $\blacksquare$ Huygens built clocks on this principle in 1673.
 }
-{ Kalau $|\vec r(t)|$ tetap, buktikan $\vec v\perp\vec r$. Lalu buktikan gaya magnet $\vec a=\vec v\times\vec B$ nggak mengubah laju, dan di $\vec B$ seragam lintasannya heliks. ¦ If $|\vec r(t)|$ is constant, prove $\vec v\perp\vec r$. Then prove that a magnetic force $\vec a=\vec v\times\vec B$ never changes the speed, and that in a uniform $\vec B$ the path is a helix.
-. $\frac d{dt}\vec r\cdot\vec r=2\vec r\cdot\vec v=0$. Sama untuk $\vec v$: $\vec v\cdot\vec a=\vec v\cdot(\vec v\times\vec B)=0$. ¦ $\frac d{dt}\vec r\cdot\vec r=2\vec r\cdot\vec v=0$. The same for $\vec v$: $\vec v\cdot\vec a=\vec v\cdot(\vec v\times\vec B)=0$.
-. Komponen sepanjang $\vec B$ tetap, karena $\vec a\perp\vec B$. Komponen lainnya berlaju tetap dengan percepatan tegak lurus tetap: lingkaran. $\blacksquare$ ¦ The component along $\vec B$ is constant, since $\vec a\perp\vec B$. The rest has constant speed and constant perpendicular acceleration: a circle. $\blacksquare$
+{ **Gaya magnet.** (a) Kalau $|\vec r(t)|$ tetap, buktikan bahwa $\vec v$ tegak lurus pada $\vec r$. (b) Sebuah muatan di medan magnet punya percepatan $\vec a=\vec v\times\vec B$, dalam satuan yang cocok. Buktikan bahwa kelajuannya tidak pernah berubah. (c) Tunjukkan bahwa di medan $\vec B$ yang sama di mana-mana lintasannya sebuah heliks. ¦ **Magnetic force.** (a) If $|\vec r(t)|$ is constant, prove that $\vec v$ is perpendicular to $\vec r$. (b) A charge in a magnetic field has the acceleration $\vec a=\vec v\times\vec B$, in suitable units. Prove that its speed never changes. (c) Show that in a field $\vec B$ that is the same everywhere the path is a helix.
+. **(a)** $\frac d{dt}(\vec r\cdot\vec r)=2\vec r\cdot\vec v$. Kalau $\vec r\cdot\vec r$ tetap, ini nol. ¦ **(a)** $\frac d{dt}(\vec r\cdot\vec r)=2\vec r\cdot\vec v$. If $\vec r\cdot\vec r$ is constant, this is zero.
+. **(b)** Dengan cara yang sama $\frac d{dt}(v^2)=2\vec v\cdot\vec a=2\vec v\cdot(\vec v\times\vec B)=0$, karena hasil kali silang tegak lurus pada $\vec v$. ¦ **(b)** In the same way $\frac d{dt}(v^2)=2\vec v\cdot\vec a=2\vec v\cdot(\vec v\times\vec B)=0$, because the cross product is perpendicular to $\vec v$.
+. **(c)** $\vec a$ juga tegak lurus pada $\vec B$, jadi komponen kecepatan yang searah $\vec B$ tetap. Komponen yang lain, $\vec v_\perp$, jadi juga punya kelajuan yang tetap, dengan percepatan tegak lurus yang besarnya tetap $v_\perp B$. Kelengkungannya tetap, jadi itu lingkaran. Lingkaran ditambah gerak lurus yang tegak lurus padanya adalah heliks. $\blacksquare$ ¦ **(c)** $\vec a$ is also perpendicular to $\vec B$, so the velocity component along $\vec B$ is constant. So the other component, $\vec v_\perp$, has a constant speed as well, with a perpendicular acceleration of constant size $v_\perp B$. Its curvature is constant, so it is a circle. A circle plus a straight motion perpendicular to it is a helix. $\blacksquare$
 }
-{ Seekor anjing di $(0,0)$ mengejar kucing yang lari dari $(1,0)$ ke arah $+y$ dengan laju sama $1$, selalu mengarah ke kucing. Sedekat apa ia akhirnya? ¦ A dog at $(0,0)$ chases a cat running from $(1,0)$ in the $+y$ direction at the same speed $1$, always aiming at it. How close does it get in the end?
-. Sebut jaraknya $\rho$ dan sudut antara arah kejar dan $+y$ adalah $\alpha$. $\dot\rho=\cos\alpha-1$. Proyeksi jarak ke $y$: $p=\rho\cos\alpha$, $\dot p=1-\cos\alpha$. ¦ Call the distance $\rho$ and the angle between the chase and $+y$ $\alpha$. $\dot\rho=\cos\alpha-1$. The $y$ projection $p=\rho\cos\alpha$ has $\dot p=1-\cos\alpha$.
-. $\rho+p$ tetap: di awal $1+0$, di akhir $\alpha\to0$ dan $2\rho=1$. Jaraknya menuju $\frac12$. ¦ $\rho+p$ is constant: $1+0$ at the start, and at the end $\alpha\to0$ and $2\rho=1$. The distance tends to $\frac12$.
+{ **Anjing dan kucing.** Seekor kucing lari dari $(1,0)$ ke arah $+y$ dengan kelajuan 1. Pada saat yang sama seekor anjing mulai dari $(0,0)$ dengan kelajuan yang sama, dan selalu berlari tepat ke arah kucing. Sedekat apa anjing itu akhirnya? ¦ **The dog and the cat.** A cat runs from $(1,0)$ in the $+y$ direction with speed 1. At the same moment a dog starts from $(0,0)$ with the same speed, always running straight towards the cat. How close does the dog get in the end?
+. **Dua jarak.** Sebut $\rho$ jarak antara keduanya, dan $\alpha$ sudut antara arah lari anjing dan arah $+y$. Anjing mendekat dengan kelajuan 1, dan kucing menjauh dengan $\cos\alpha$, jadi $\dot\rho=\cos\alpha-1$. ¦ **Two distances.** Call $\rho$ the distance between them, and $\alpha$ the angle between the dog’s direction and $+y$. The dog approaches at speed 1, and the cat recedes at $\cos\alpha$, so $\dot\rho=\cos\alpha-1$.
+. Sebut $p=\rho\cos\alpha$ ketertinggalan anjing dalam arah $y$. Kucing maju 1 dan anjing $\cos\alpha$, jadi $\dot p=1-\cos\alpha$. ¦ Call $p=\rho\cos\alpha$ how far the dog lags behind in the $y$ direction. The cat advances by 1 and the dog by $\cos\alpha$, so $\dot p=1-\cos\alpha$.
+. **Jumlahnya tetap.** $\dot\rho+\dot p=0$. Di awal $\rho=1$ dan $p=0$, jadi $\rho+p=1$ selamanya. Akhirnya anjing berlari tepat di belakang kucing, $\alpha\to0$ dan $p\to\rho$, jadi $2\rho=1$. Jaraknya mendekati $\frac12$. ¦ **Their sum is constant.** $\dot\rho+\dot p=0$. At the start $\rho=1$ and $p=0$, so $\rho+p=1$ for ever. In the end the dog runs right behind the cat, $\alpha\to0$ and $p\to\rho$, so $2\rho=1$. The distance approaches $\frac12$.
 }
-? Laju $\vec r=(2t,t^2,\frac13t^3)$ di $t=1$? ¦ The speed of $\vec r=(2t,t^2,\frac13t^3)$ at $t=1$?
+? Berapa kelajuan dari $\vec r=(2t,\ t^2,\ \frac13t^3)$ di $t=1$? ¦ What is the speed of $\vec r=(2t,\ t^2,\ \frac13t^3)$ at $t=1$?
 + 3
 - $\sqrt5$
 - 9
 - 5
-^ $\sqrt{4+4t^2+t^4}=t^2+2$.
-? $\vec v\cdot\vec a>0$ berarti? ¦ $\vec v\cdot\vec a>0$ means?
-+ Lajunya naik ¦ The speed grows
-- Berbelok ke kiri ¦ Turning left
-- Lajunya tetap ¦ The speed is constant
-- Lintasannya lurus ¦ The path is straight
-^ $\frac d{dt}\frac{v^2}2=\vec v\cdot\vec a$.
-? Kelengkungan lingkaran berjari-jari 5? ¦ The curvature of a circle of radius 5?
+^ $\vec v=(2,2t,t^2)$, jadi $v=\sqrt{4+4t^2+t^4}=t^2+2$, dan di $t=1$ nilainya 3. ¦ $\vec v=(2,2t,t^2)$, so $v=\sqrt{4+4t^2+t^4}=t^2+2$, and at $t=1$ its value is 3.
+? Pada suatu saat $\vec v\cdot\vec a>0$. Apa artinya untuk geraknya? ¦ At some moment $\vec v\cdot\vec a>0$. What does this mean for the motion?
++ Kelajuannya sedang bertambah ¦ Its speed is increasing
+- Ia sedang berbelok ke kiri ¦ It is turning left
+- Kelajuannya tetap ¦ Its speed is constant
+- Lintasannya sebuah garis lurus ¦ Its path is a straight line
+^ $\frac d{dt}\frac{v^2}2=\vec v\cdot\vec a$. Belokannya tidak terlihat dari hasil kali titik ini, tetapi dari hasil kali silangnya. ¦ $\frac d{dt}\frac{v^2}2=\vec v\cdot\vec a$. The turning is not visible in this dot product, but in the cross product.
+? Berapa kelengkungan sebuah lingkaran berjari-jari 5? ¦ What is the curvature of a circle of radius 5?
 + 0.2
 - 5
 - 25
 - $10\pi$
-^ $\frac1R$.
-? Kurva $(\cos t,\sin t)$ dan $(\cos2t,\sin2t)$? ¦ The curves $(\cos t,\sin t)$ and $(\cos2t,\sin2t)$?
-+ Jejak sama, laju beda ¦ Same track, different speed
-- Jejak beda ¦ Different tracks
-- Sama persis ¦ Identical
+^ $\kappa=\frac1R$. Lingkaran yang lebih besar membelok lebih landai, jadi kelengkungannya lebih kecil. ¦ $\kappa=\frac1R$. A larger circle bends more gently, so its curvature is smaller.
+? Bandingkan gerak $(\cos t,\sin t)$ dan $(\cos2t,\sin2t)$. Apa yang benar? ¦ Compare the motions $(\cos t,\sin t)$ and $(\cos2t,\sin2t)$. What is true?
++ Lintasannya sama, tetapi kelajuannya berbeda ¦ The path is the same, but the speeds differ
+- Lintasannya berbeda ¦ The paths differ
+- Kedua gerak itu sama persis ¦ The two motions are identical
 - Yang kedua berjari-jari 2 ¦ The second has radius 2
-^ Lajunya 1 dan 2. ¦ Speeds 1 and 2.
-? $\frac d{dt}(\vec r\times\vec v)$?
+^ Keduanya berjalan di lingkaran berjari-jari 1, dengan kelajuan 1 dan 2. ¦ Both run along the circle of radius 1, with the speeds 1 and 2.
+? Dengan apa $\frac d{dt}(\vec r\times\vec v)$ sama? ¦ What does $\frac d{dt}(\vec r\times\vec v)$ equal?
 + $\vec r\times\vec a$
 - $\vec v\times\vec a$
-- 0 selalu ¦ 0 always
+- Selalu 0 ¦ It is always 0
 - $2\vec r\times\vec v$
-^ $\vec v\times\vec v=0$.
-? Titik roda yang menyentuh jalan, saat mobil melaju 100 km/jam, berlaju? ¦ The point of a tyre touching the road, on a car at 100 km/h, moves at?
+^ Aturan hasil kali memberi $\vec v\times\vec v+\vec r\times\vec a$, dan $\vec v\times\vec v=0$. Hasilnya nol hanya kalau $\vec a$ sejajar dengan $\vec r$. ¦ The product rule gives $\vec v\times\vec v+\vec r\times\vec a$, and $\vec v\times\vec v=0$. The result is zero only if $\vec a$ is parallel to $\vec r$.
+? Sebuah mobil melaju 100 km/jam tanpa selip. Berapa kelajuan titik ban yang sedang menyentuh jalan? ¦ A car drives at 100 km/h without slipping. What is the speed of the point of the tyre that is touching the road?
 + 0
 - 100 km/jam ¦ 100 km/h
 - 200 km/jam ¦ 200 km/h
 - 50 km/jam ¦ 50 km/h
-^ Titik balik sikloida. ¦ The cusp of the cycloid.
+^ Titik itu berada di ujung tajam sebuah sikloid, tempat $\vec v=0$. Titik di puncak ban bergerak dengan 200 km/jam. ¦ That point is at the sharp tip of a cycloid, where $\vec v=0$. The point at the top of the tyre moves at 200 km/h.
 `),
 ];
+
 
 export const MULTI_CHANGE = [
 lesson('mv-parsial', 'mv-turunan', 'Turunan parsial dan bidang singgung ¦ Partial derivatives and tangent planes', 'Bekukan semua variabel kecuali satu. Lalu kumpulkan hasilnya jadi satu hampiran linear. ¦ Freeze every variable but one. Then gather the results into one linear approximation.', String.raw`
