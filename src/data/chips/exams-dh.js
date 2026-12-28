@@ -100,15 +100,75 @@ export const HARD_ENGINE_EXAMS = [
 ];
 
 export const HARD_OLYMPIAD = [
-  exam('dh-x-register', 'dh-memori', 75, ['Seratus register raksasa', 'A hundred giant registers'],
-    [r`Sebuah mesin punya 100 register berisi 2000 bit, dan cuma bisa: menyalin, mengisi konstanta, AND, OR, XOR, NOT, geser kiri dan kanan, dan ADD (modulo $2^{2000}$). Nggak ada cabang. Di register 0 ada $n$ bilangan $k$ bit berdempetan ($n \le 100$, $k \le 10$). Soal aslinya minta program yang menulis bilangan **terkecil**, dan program yang **mengurutkan** semuanya, dengan paling banyak 4000 instruksi. Ini persis cara berpikir perangkat keras: satu operasi, banyak jalur.`, r`A machine has 100 registers of 2000 bits and can only: copy, load a constant, AND, OR, XOR, NOT, shift left and right, and ADD (modulo $2^{2000}$). There are no branches. Register 0 holds $n$ packed numbers of $k$ bits ($n \le 100$, $k \le 10$). The original problem asks for a program that writes the **smallest** number, and one that **sorts** them all, with at most 4000 instructions. It is hardware thinking exactly: one operation, many lanes.`],
-    { source: { name: 'IOI 2021, Bit Shift Registers', url: 'https://dmoj.ca/problem/ioi21p6' } },
-    [r`Beri tiap bilangan satu bit kosong di atasnya. Lalu satu ADD membandingkan **semua** pasangan sekaligus: $a + \overline b$ meluap ke bit kosong itu tepat kalau $a > b$.`, r`Give each number one empty bit on top. Then a single ADD compares **all** pairs at once: $a + \overline b$ carries into that empty bit exactly when $a > b$.`],
-    part([r`$k = 10$, jadi tiap bilangan memakai petak 11 bit. Berapa petak muat di satu register?`, r`$k = 10$, so each number uses a slot of 11 bits. How many slots fit in one register?`], '', 181, [r`$\left\lfloor\frac{2000}{11}\right\rfloor$: cukup untuk 100 bilangan, jadi tiap babak cuma butuh beberapa instruksi, berapa pun $n$.`, r`$\left\lfloor\frac{2000}{11}\right\rfloor$: room for 100 numbers, so each round takes only a few instructions, whatever $n$ is.`], 0),
-    part([r`$a = 700$ dan $b = 300$. Berapa isi petaknya setelah ADD, $a + (1023 - b)$?`, r`$a = 700$ and $b = 300$. What does the slot hold after the ADD, $a + (1023 - b)$?`], '', 1423, [r`$1423 \ge 1024$: bit kosongnya 1, jadi $a > b$ ✓. Paling besar 2046, jadi petak tetangganya nggak pernah terganggu ✓.`, r`$1423 \ge 1024$: the empty bit is 1, so $a > b$ ✓. The maximum is 2046, so the next slot is never disturbed ✓.`], 0),
-    part([r`Untuk mencari yang terkecil dari 100 bilangan: tiap babak membandingkan pasangan dan menyimpan yang lebih kecil. Berapa babak?`, r`To find the smallest of 100 numbers: each round compares pairs and keeps the smaller ones. How many rounds?`], '', 7, [r`$\left\lceil\log_2100\right\rceil$. Bandingkan bilangan ke-$i$ dengan ke-$(i + 2^j)$ dengan sekali geser.`, r`$\left\lceil\log_2100\right\rceil$. Compare number $i$ with number $i + 2^j$ using one shift.`], 0),
-    part([r`Untuk mengurutkan: babak genap menukar pasangan $(0,1), (2,3), \dots$ yang salah urutan, babak ganjil $(1,2), (3,4), \dots$. Berapa perbandingan seluruhnya dalam 100 babak untuk $n = 100$?`, r`To sort: even rounds swap misordered pairs $(0,1), (2,3), \dots$, odd rounds $(1,2), (3,4), \dots$. How many comparisons in all in 100 rounds with $n = 100$?`], '', 4950, [r`$50\cdot50 + 50\cdot49 = \binom{100}2$. Pantas: urutan terbalik punya $\binom{100}2$ pasangan salah, dan tiap tukar tetangga memperbaiki tepat satu.`, r`$50\cdot50 + 50\cdot49 = \binom{100}2$. As it should be: a reversed order has $\binom{100}2$ misordered pairs, and each swap of neighbours repairs exactly one.`], 0),
-    part([r`$n$ babak selalu cukup. Berapa babak paling sedikit yang menjamin urutan benar untuk $n = 8$, kalau mulai dengan babak genap?`, r`$n$ rounds always suffice. For $n = 8$, starting with an even round, what is the smallest number of rounds that guarantees a sorted result?`], '', 8, [r`Coba $1,1,0,0,0,0,0,0$. Angka 1 yang kiri terhalang di dua babak pertama, lalu butuh 6 langkah ke tempat ke-7: $2 + 6 = 8$. Jadi 7 nggak cukup, dan $n$ babak selalu cukup.`, r`Try $1,1,0,0,0,0,0,0$. The left 1 is blocked for the first two rounds and then needs 6 steps to reach the 7th place: $2 + 6 = 8$. So 7 are too few, and $n$ rounds always suffice.`], 0),
-    part([r`Kamu menghabiskan 60 instruksi untuk persiapan. Paling banyak berapa instruksi per babak supaya 100 babak muat dalam 4000?`, r`You spend 60 instructions on preparation. At most how many instructions per round let 100 rounds fit into 4000?`], '', 39, [r`$\left\lfloor\frac{3940}{100}\right\rfloor$. Cukup longgar: satu babak butuh sekitar 20.`, r`$\left\lfloor\frac{3940}{100}\right\rfloor$. That is ample: a round takes about 20.`], 0),
-    part([r`Jaringan bitonik mengurutkan 128 jalur dengan $\frac{L(L+1)}2$ babak, $L = \log_2128$. Berapa?`, r`A bitonic network sorts 128 lanes in $\frac{L(L+1)}2$ rounds, $L = \log_2128$. How many is that?`], '', 28, [r`$\frac{7\cdot8}2$: jauh kurang dari 100. Di FPGA, jaringan inilah yang dipakai, dengan alasan yang sama.`, r`$\frac{7\cdot8}2$: far fewer than 100. On an FPGA this is the network people use, for the same reason.`], 0)),
+  exam('dh-x-register', 'dh-memori', 90, ['Seratus register raksasa', 'A hundred giant registers'],
+    [r`Sebuah prosesor punya 100 register, $r_0$ sampai $r_{99}$. Setiap register berisi 2000 bit. Bit ke-0 adalah bit yang paling kanan, yaitu bit satuan.
+
+Prosesor itu hanya mengenal instruksi berikut. Semuanya bekerja pada seluruh register sekaligus:
+
+| Instruksi | Hasil |
+| move | menyalin satu register ke register lain |
+| store | mengisi register dengan 2000 bit yang tetap |
+| and, or, xor | menggabungkan dua register bit demi bit |
+| not | membalik setiap bit |
+| left, right | menggeser isi register sejauh bilangan yang tetap, dan mengisi tempat yang kosong dengan 0 |
+| add | menjumlahkan dua register sebagai bilangan, modulo $2^{2000}$ |
+
+Tidak ada lompatan dan tidak ada percabangan. Instruksi yang sama selalu dijalankan, apa pun datanya.
+
+Di awal $r_0$ berisi $n$ bilangan bulat yang masing-masing $k$ bit: bilangan ke-0 di bit 0 sampai $k-1$, bilangan ke-1 di $k$ bit berikutnya, dan seterusnya. Di sini $n\le100$ dan $k\le10$. Bit lainnya dan semua register lain berisi 0.
+
+Ada dua tugas. Tugas pertama: tulis program yang menaruh bilangan **terkecil** di $k$ bit pertama $r_0$. Tugas kedua: tulis program yang **mengurutkan** semua bilangan itu di $r_0$, dari yang terkecil. Program boleh berisi paling banyak 4000 instruksi.
+
+Cara berpikirnya sama dengan perangkat keras: satu operasi bekerja di banyak jalur sekaligus.`, r`A processor has 100 registers, $r_0$ to $r_{99}$. Every register holds 2000 bits. Bit 0 is the rightmost bit, the units bit.
+
+The processor knows only the following instructions. All of them work on whole registers at once:
+
+| Instruction | Result |
+| move | copies one register to another |
+| store | fills a register with 2000 fixed bits |
+| and, or, xor | combines two registers bit by bit |
+| not | inverts every bit |
+| left, right | shifts the contents of a register by a fixed number, and fills the empty places with 0 |
+| add | adds two registers as numbers, modulo $2^{2000}$ |
+
+There are no jumps and no branches. The same instructions are always executed, whatever the data.
+
+At the start $r_0$ holds $n$ whole numbers of $k$ bits each: number 0 in bits 0 to $k-1$, number 1 in the next $k$ bits, and so on. Here $n\le100$ and $k\le10$. The other bits and all other registers contain 0.
+
+There are two tasks. The first: write a program that puts the **smallest** number into the first $k$ bits of $r_0$. The second: write a program that **sorts** all the numbers in $r_0$, starting from the smallest. A program may contain at most 4000 instructions.
+
+The way of thinking is that of hardware: one operation works on many lanes at once.`],
+    { source: { name: 'IOI 2021, Bit Shift Registers (ditulis ulang; pertanyaan (a) sampai (g) dari kami)', url: 'https://dmoj.ca/problem/ioi21p6' } },
+    [r`Beri setiap bilangan satu bit kosong di atasnya. Maka satu instruksi add membandingkan **semua** pasangan sekaligus: $a+(2^k-1-b)$ meluap ke bit kosong itu tepat kalau $a>b$. Bilangan $2^k-1-b$ adalah $b$ yang semua bitnya dibalik.`, r`Give every number one empty bit above it. Then a single add compares **all** pairs at once: $a+(2^k-1-b)$ overflows into this empty bit exactly when $a>b$. The number $2^k-1-b$ is $b$ with all its bits inverted.`],
+    part([r`Setiap bilangan 10 bit mendapat petak 11 bit, dengan bit teratas yang kosong. Berapa petak yang muat di satu register?`, r`Every 10-bit number gets a slot of 11 bits, whose top bit is empty. How many slots fit into one register?`], '', 181, [r`$\left\lfloor\frac{2000}{11}\right\rfloor=181$. Jadi 100 bilangan muat di satu register. Satu instruksi mengolah semuanya, dan banyaknya instruksi per babak tidak bergantung pada $n$.`, r`$\left\lfloor\frac{2000}{11}\right\rfloor=181$. So 100 numbers fit into one register. One instruction handles all of them, and the number of instructions per round does not depend on $n$.`], 0),
+    part([r`Di sebuah petak $a=700$ dibandingkan dengan $b=300$. Berapa isi petak itu setelah menghitung $a+(1023-b)$?`, r`In one slot $a=700$ is compared with $b=300$. What does the slot contain after computing $a+(1023-b)$?`], '', 1423, [r`$700+723=1423$. Bit ke-10 bernilai 1024, dan $1423\ge1024$, jadi bit itu menyala.
+
+**Kenapa ini membandingkan.** $a+1023-b\ge1024$ sama artinya dengan $a-b\ge1$, yaitu $a>b$.
+
+**Kenapa petak tetangganya aman.** Hasil terbesar $1023+1023=2046$ masih muat di 11 bit. Jadi tidak ada yang meluap ke petak berikutnya.
+
+Dari bit penanda itu dibuat topeng berisi sepuluh angka 1 atau sepuluh angka 0, dan dengan topeng itu yang lebih kecil dipilih: $\min=a\oplus\left((a\oplus b)\wedge\text{t}\right)$, dengan t topengnya.`, r`$700+723=1423$. Bit 10 is worth 1024, and $1423\ge1024$, so that bit is on.
+
+**Why this compares.** $a+1023-b\ge1024$ means the same as $a-b\ge1$, that is $a>b$.
+
+**Why the neighbouring slot is safe.** The largest result, $1023+1023=2046$, still fits into 11 bits. So nothing overflows into the next slot.
+
+From this flag bit a mask of ten ones or ten zeros is made, and with the mask the smaller number is chosen: $\min=a\oplus\left((a\oplus b)\wedge\text{t}\right)$, with t the mask.`], 0),
+    part([r`Tugas pertama: di setiap babak bilangan-bilangan yang tersisa dibandingkan berpasangan, dan yang lebih kecil disimpan. Berapa babak yang diperlukan untuk 100 bilangan?`, r`The first task: in every round the remaining numbers are compared in pairs, and the smaller ones are kept. How many rounds are needed for 100 numbers?`], '', 7, [r`Setiap babak membagi dua banyaknya bilangan, dibulatkan ke atas: 100, 50, 25, 13, 7, 4, 2, 1. Itu 7 babak, atau $\lceil\log_2100\rceil$.
+
+Pasangannya didapat dengan sekali geser: di babak ke-$j$ bilangan ke-$i$ dibandingkan dengan bilangan ke-$(i+2^j)$. Tempat yang kosong diisi lebih dahulu dengan bilangan terbesar, supaya tidak ikut menang.`, r`Every round halves the number of numbers, rounded up: 100, 50, 25, 13, 7, 4, 2, 1. That is 7 rounds, or $\lceil\log_2100\rceil$.
+
+The pairs are made with a single shift: in round $j$ number $i$ is compared with number $i+2^j$. The empty places are first filled with the largest number, so that they never win.`], 0),
+    part([r`Tugas kedua: babak genap membandingkan pasangan $(0,1),(2,3),\dots$ dan menukar yang salah urutan. Babak ganjil melakukan hal yang sama untuk $(1,2),(3,4),\dots$. Berapa perbandingan seluruhnya dalam 100 babak untuk $n=100$?`, r`The second task: even rounds compare the pairs $(0,1),(2,3),\dots$ and swap those in the wrong order. Odd rounds do the same for $(1,2),(3,4),\dots$. How many comparisons are made in all in 100 rounds with $n=100$?`], '', 4950, [r`Babak genap punya 50 pasangan dan babak ganjil 49. Jadi $50\cdot50+50\cdot49=4950$.
+
+Bilangan ini sama dengan $\binom{100}2$, dan itu bukan kebetulan. Kalau urutannya terbalik, semua $\binom{100}2$ pasangan salah letak. Satu pertukaran tetangga memperbaiki tepat satu pasangan. Jadi paling sedikit diperlukan sebanyak itu, dan 100 babak menyediakannya dengan pas.`, r`Even rounds have 50 pairs and odd rounds 49. So $50\cdot50+50\cdot49=4950$.
+
+This number equals $\binom{100}2$, and that is no accident. If the order is reversed, all $\binom{100}2$ pairs are misplaced. One swap of neighbours repairs exactly one pair. So at least that many are needed, and 100 rounds provide exactly enough.`], 0),
+    part([r`Untuk $n$ bilangan $n$ babak selalu cukup. Berapa babak paling sedikit yang menjamin urutan benar untuk $n=8$, kalau dimulai dengan babak genap?`, r`For $n$ numbers $n$ rounds are always enough. What is the smallest number of rounds that guarantees a sorted result for $n=8$, starting with an even round?`], '', 8, [r`Cari masukan yang memerlukan waktu paling lama. Ambil $1,1,0,0,0,0,0,0$, dengan angka 1 pertama di tempat ke-0. Angka itu harus sampai ke tempat ke-6.
+
+Di babak pertama, pasangan $(0,1)$ berisi dua angka 1, jadi tidak ada yang bergerak. Di babak kedua angka 1 yang kanan pindah ke tempat ke-2, dan tempat ke-0 tidak punya pasangan. Baru dari babak ketiga angka 1 yang kiri maju satu tempat setiap babak. Ia memerlukan 6 langkah, jadi selesai setelah $2+6=8$ babak. Maka 7 babak tidak cukup, dan 8 selalu cukup.`, r`Look for the input that takes longest. Take $1,1,0,0,0,0,0,0$, with the first 1 at place 0. This 1 must reach place 6.
+
+In the first round the pair $(0,1)$ holds two ones, so nothing moves. In the second round the right 1 moves to place 2, and place 0 has no partner. Only from the third round does the left 1 advance by one place per round. It needs 6 steps, so it is done after $2+6=8$ rounds. So 7 rounds are not enough, and 8 always are.`], 0),
+    part([r`Persiapannya memerlukan 60 instruksi. Paling banyak berapa instruksi per babak supaya 100 babak muat dalam batas 4000?`, r`The preparation takes 60 instructions. At most how many instructions per round let 100 rounds fit into the limit of 4000?`], '', 39, [r`$\left\lfloor\frac{4000-60}{100}\right\rfloor=39$. Satu babak memerlukan sekitar 20: memisahkan kedua anggota pasangan, membandingkan, membuat topeng, dan menggabungkan hasilnya. Jadi batas itu cukup longgar.`, r`$\left\lfloor\frac{4000-60}{100}\right\rfloor=39$. One round takes about 20: separating the two members of each pair, comparing, making the mask, and joining the results. So the limit is generous.`], 0),
+    part([r`Sebuah **jaringan bitonik** mengurutkan 128 jalur dalam $\frac{L(L+1)}2$ babak, dengan $L=\log_2128$. Berapa babak itu?`, r`A **bitonic network** sorts 128 lanes in $\frac{L(L+1)}2$ rounds, with $L=\log_2128$. How many rounds is that?`], '', 28, [r`$L=7$, jadi $\frac{7\cdot8}2=28$ babak. Itu jauh lebih sedikit daripada 100, sebab jaringan ini juga membandingkan bilangan yang berjauhan. Di FPGA jaringan seperti ini dipakai karena alasan yang sama.`, r`$L=7$, so $\frac{7\cdot8}2=28$ rounds. That is far fewer than 100, because this network also compares numbers that are far apart. On an FPGA networks like this are used for the same reason.`], 0)),
 ];

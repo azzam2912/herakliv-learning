@@ -93,25 +93,173 @@ const LAB_IMAGE_EXAMS = [
 ];
 
 const LAB_OLYMPIAD = [
-  exam('lb-x-visi', 'lb-fpga', 75, ['Mata yang terbuat dari gerbang', 'An eye made of gates'],
-    [r`Sebuah gambar $H\times W$ punya tepat **dua** piksel hitam. Jaraknya $|\Delta r| + |\Delta c|$. Kamu merancang rangkaian dari AND, OR, XOR, dan NOT dengan masukan sebanyak apa pun, yang menjawab: apakah jaraknya tepat $K$? Di soal aslinya $H, W \le 200$, paling banyak 10 000 gerbang dan 1 000 000 masukan gerbang.`, r`An $H\times W$ picture has exactly **two** black pixels. Their distance is $|\Delta r| + |\Delta c|$. You design a circuit of AND, OR, XOR and NOT gates with any number of inputs that answers: is the distance exactly $K$? In the original problem $H, W \le 200$, with at most 10 000 gates and 1 000 000 gate inputs.`],
-    { source: { name: 'IOI 2019, Vision Program', url: 'https://dmoj.ca/problem/ioi19p5' } },
-    [r`Putar 45°: dengan $u = r + c$ dan $v = r - c$, jaraknya $\max(|\Delta u|, |\Delta v|)$. "Dua piksel ada di jendela ini" bisa dibaca dari OR dan XOR diagonal-diagonalnya.`, r`Turn by 45°: with $u = r + c$ and $v = r - c$ the distance is $\max(|\Delta u|, |\Delta v|)$. "Both pixels lie in this window" can be read from the ORs and XORs of its diagonals.`],
-    part([r`Cara lugu: satu AND untuk tiap pasangan piksel yang berjarak $K$. Berapa pasangan untuk gambar 6×6 dan $K = 3$?`, r`The naive way: one AND for each pair of pixels at distance $K$. How many pairs for a 6×6 picture and $K = 3$?`], '', 116, [r`Lurus: $2\cdot6\cdot3 = 36$. Miring (1, 2) dan (2, 1): $2\cdot2\cdot5\cdot4 = 80$. Untuk 200×200 dan $K = 100$ jumlahnya jutaan.`, r`Straight: $2\cdot6\cdot3 = 36$. Slanted (1, 2) and (2, 1): $2\cdot2\cdot5\cdot4 = 80$. For 200×200 and $K = 100$ there are millions.`], 0),
-    part([r`Satu XOR saja memberi tahu apakah jaraknya ganjil. Berapa piksel masukannya untuk 200×200?`, r`A single XOR tells whether the distance is odd. How many pixels does it take in for 200×200?`], '', 20000, [r`Piksel di petak papan catur yang sewarna. Jaraknya ganjil tepat kalau satu di antara keduanya ada di sana.`, r`The pixels on one colour of a chessboard. The distance is odd exactly when one of the two lies there.`], 0),
-    part([r`Berapa diagonal $u$ di gambar 200×200?`, r`How many diagonals $u$ has a 200×200 picture?`], '', 399, [r`$r + c$ dari 0 sampai 398. Sama banyaknya untuk $v$.`, r`$r + c$ from 0 to 398. As many for $v$.`], 0),
-    part([r`Rancangan untuk "jarak paling banyak $K$": per arah, OR dan XOR tiap diagonal; lalu untuk tiap jendela berisi $K+1$ diagonal berurutan: OR dari OR-nya, XOR dari XOR-nya, NOT dari XOR itu, dan AND keduanya; satu OR untuk semua jendela. Terakhir satu AND untuk kedua arah. Berapa gerbang untuk $K = 100$?`, r`A design for "distance at most $K$": per direction, the OR and the XOR of each diagonal; then for each window of $K+1$ consecutive diagonals the OR of the ORs, the XOR of the XORs, the NOT of that XOR, and the AND of the two; one OR over all windows. Finally one AND for the two directions. How many gates for $K = 100$?`], '', 3991, [r`Jendelanya $399 - 100 = 299$. Per arah $2\cdot399 + 4\cdot299 + 1 = 1995$, dan $2\cdot1995 + 1$. Jendela berisi keduanya tepat kalau ada piksel (OR 1) dan banyaknya genap (XOR 0).`, r`There are $399 - 100 = 299$ windows. Per direction $2\cdot399 + 4\cdot299 + 1 = 1995$, and $2\cdot1995 + 1$. A window holds both exactly when it has a pixel (OR 1) and their number is even (XOR 0).`], 0),
-    part([r`Jarak tepat $K$ berarti paling banyak $K$ dan **bukan** paling banyak $K-1$. Gerbang diagonalnya dipakai bersama. Berapa gerbang seluruhnya untuk $K = 100$?`, r`Distance exactly $K$ means at most $K$ and **not** at most $K-1$. The diagonal gates are shared. How many gates in all for $K = 100$?`], '', 6396, [r`Untuk $K - 1$ ada 300 jendela: $2(4\cdot300 + 1) + 1 = 2403$. Lalu NOT dan AND: $3991 + 2403 + 2$. Di bawah 10 000 ✓.`, r`For $K - 1$ there are 300 windows: $2(4\cdot300 + 1) + 1 = 2403$. Then a NOT and an AND: $3991 + 2403 + 2$. Below 10 000 ✓.`], 0),
-    part([r`Dan berapa masukan gerbang seluruhnya? (NOT punya satu, AND di sini dua.)`, r`And how many gate inputs in all? (A NOT has one, each AND here two.)`], '', 4 * 40000 + 4 * 299 * 101 + 4 * 300 * 100 + 2 * 3 * 599 + 2 * 599 + 2 + 2 + 1 + 2, [r`Diagonal: $4\cdot40000$. Jendela: $4\cdot299\cdot101 + 4\cdot300\cdot100$. NOT dan AND jendela: $2\cdot3\cdot599$. OR akhir: $2\cdot599$. Sisanya $2 + 2 + 1 + 2$. Kurang dari separuh batasnya.`, r`Diagonals: $4\cdot40000$. Windows: $4\cdot299\cdot101 + 4\cdot300\cdot100$. NOT and AND per window: $2\cdot3\cdot599$. Final ORs: $2\cdot599$. The rest: $2 + 2 + 1 + 2$. Under half of the limit.`], 0)),
-  exam('lb-x-lampu', 'lb-lfsr', 75, ['Lampu yang melingkar', 'Lamps in a circle'],
-    [r`$n$ lampu $L_0,\dots,L_{n-1}$ disusun melingkar dan semuanya menyala. Langkah ke-$j$ ($j = 0, 1, 2, \dots$, indeks modulo $n$): kalau $L_{j-1}$ menyala, ubah $L_j$; kalau mati, biarkan. Setelah $M(n)$ langkah semuanya menyala lagi untuk pertama kalinya. Soal aslinya minta bukti bahwa $M(n)$ ada, dan nilainya untuk $n = 2^k$ dan $n = 2^k+1$.`, r`$n$ lamps $L_0,\dots,L_{n-1}$ stand in a circle, all lit. Step $j$ ($j = 0, 1, 2, \dots$, indices modulo $n$): if $L_{j-1}$ is lit, change $L_j$; if it is dark, leave it. After $M(n)$ steps all are lit again for the first time. The original problem asks for a proof that $M(n)$ exists, and its value for $n = 2^k$ and $n = 2^k+1$.`],
-    { source: { name: 'IMO 1993, 6', url: 'https://wiki.artofproblemsolving.com/wiki/index.php/1993_IMO_Problems/Problem_6' } },
-    [r`Tulis $a_j$ untuk nilai yang dihasilkan langkah ke-$j$: $a_j = a_{j-n} + a_{j-1}$ modulo 2. Itu LFSR dengan $x^n = x^{n-1} + 1$. Kuadratkan persamaannya berkali-kali.`, r`Write $a_j$ for the value that step $j$ produces: $a_j = a_{j-n} + a_{j-1}$ modulo 2. That is an LFSR with $x^n = x^{n-1} + 1$. Square the equation again and again.`],
-    part([r`$M(4)$?`, r`$M(4)$?`], '', 15, [r`$x^4 = x^3 + 1$ primitif, jadi periodenya $2^4 - 1$. Semua keadaan bukan nol dilewati.`, r`$x^4 = x^3 + 1$ is primitive, so the period is $2^4 - 1$. Every nonzero state is visited.`], 0),
-    part([r`$M(8)$?`, r`$M(8)$?`], '', 63, [r`Untuk $n = 2^k$, pangkatkan $x^n = x^{n-1}+1$ dengan $n$: $x^{n^2} = x^{n^2-n} + 1$. Kalikan persamaan aslinya dengan $x^{n^2-n}$: $x^{n^2} = x^{n^2-1} + x^{n^2-n}$. Samakan: $x^{n^2-1} = 1$ ✓. Lebih awal nggak bisa: $x^{21}$ dan $x^9$ bukan 1.`, r`For $n = 2^k$ raise $x^n = x^{n-1}+1$ to the power $n$: $x^{n^2} = x^{n^2-n} + 1$. Multiply the original equation by $x^{n^2-n}$: $x^{n^2} = x^{n^2-1} + x^{n^2-n}$. Compare: $x^{n^2-1} = 1$ ✓. No earlier return: $x^{21}$ and $x^9$ are not 1.`], 0),
-    part([r`$M(9)$?`, r`$M(9)$?`], '', 73, [r`Untuk $n = 2^k + 1$, pangkatkan dengan $n-1$: $x^{n^2-n} = x^{(n-1)^2} + 1$. Kalikan persamaan aslinya dengan $x^{(n-1)^2}$: $x^{n^2-n+1} = x^{n^2-n} + x^{(n-1)^2} = 1$ ✓. 73 prima, jadi nggak ada yang lebih awal.`, r`For $n = 2^k + 1$ raise to the power $n-1$: $x^{n^2-n} = x^{(n-1)^2} + 1$. Multiply the original equation by $x^{(n-1)^2}$: $x^{n^2-n+1} = x^{n^2-n} + x^{(n-1)^2} = 1$ ✓. 73 is prime, so there is no earlier return.`], 0),
-    part([r`$M(7)$?`, r`$M(7)$?`], '', 127, [r`$x^7 + x^6 + 1$ primitif: periode penuh $2^7 - 1$, lebih lama daripada untuk 8 atau 9 lampu.`, r`$x^7 + x^6 + 1$ is primitive: the full period $2^7 - 1$, longer than for 8 or 9 lamps.`], 0),
-    part([r`$M(32)$?`, r`$M(32)$?`], '', 1023, [r`$32^2 - 1$. Untuk $n$ besar ini jauh lebih pendek daripada $2^{32} - 1$: sebagai pengacak, polinom ini buruk sekali.`, r`$32^2 - 1$. For large $n$ this is far shorter than $2^{32} - 1$: as a scrambler this polynomial is terrible.`], 0)),
+  exam('lb-x-visi', 'lb-fpga', 90, ['Mata yang terbuat dari gerbang', 'An eye made of gates'],
+    [r`Sebuah robot punya kamera yang memberi gambar dengan $H$ baris dan $W$ kolom. Setiap piksel putih (0) atau hitam (1), dan di setiap gambar tepat **dua** piksel yang hitam. Piksel di baris $r$ dan kolom $c$ kita tulis $(r,c)$, dengan $r$ dan $c$ mulai dari 0.
+
+**Jarak Manhattan** antara $(r_1,c_1)$ dan $(r_2,c_2)$ adalah $\lvert r_1-r_2\rvert+\lvert c_1-c_2\rvert$: banyaknya langkah kalau kita hanya boleh berjalan mendatar dan tegak.
+
+Kamu merancang rangkaian yang menerima semua $HW$ piksel sekaligus dan menjawab satu pertanyaan: apakah jarak kedua piksel hitam itu tepat $K$? Kalau ya keluarannya 1, kalau tidak 0. Bilangan $K$ diketahui saat merancang.
+
+Yang tersedia ada empat jenis gerbang. AND memberi 1 kalau semua masukannya 1. OR memberi 1 kalau paling sedikit satu masukannya 1. XOR memberi 1 kalau banyaknya masukan yang 1 ganjil. NOT membalik satu masukan. Ketiga gerbang pertama boleh punya masukan **sebanyak apa pun**, dan satu keluaran boleh dipakai oleh banyak gerbang.
+
+Di soal aslinya $H$ dan $W$ paling besar 200. Rangkaiannya boleh memakai paling banyak 10 000 gerbang, dan semua gerbang bersama-sama paling banyak 1 000 000 masukan.`, r`A robot has a camera that gives pictures of $H$ rows and $W$ columns. Every pixel is white (0) or black (1), and in every picture exactly **two** pixels are black. We write $(r,c)$ for the pixel in row $r$ and column $c$, with $r$ and $c$ starting from 0.
+
+The **Manhattan distance** between $(r_1,c_1)$ and $(r_2,c_2)$ is $\lvert r_1-r_2\rvert+\lvert c_1-c_2\rvert$: the number of steps if we may only walk horizontally and vertically.
+
+You design a circuit that receives all $HW$ pixels at once and answers one question: is the distance of the two black pixels exactly $K$? If so the output is 1, otherwise 0. The number $K$ is known at design time.
+
+Four kinds of gate are available. AND gives 1 if all its inputs are 1. OR gives 1 if at least one input is 1. XOR gives 1 if the number of inputs that are 1 is odd. NOT inverts one input. The first three may have **any number** of inputs, and one output may be used by many gates.
+
+In the original problem $H$ and $W$ are at most 200. The circuit may use at most 10,000 gates, and all gates together at most 1,000,000 inputs.`],
+    { source: { name: 'IOI 2019, Vision Program (ditulis ulang; pertanyaan (a) sampai (f) dari kami)', url: 'https://dmoj.ca/problem/ioi19p5' } },
+    [r`Putar gambarnya 45°. Dengan $u=r+c$ dan $v=r-c$ jarak Manhattan menjadi $\max(\lvert\Delta u\rvert,\lvert\Delta v\rvert)$. Lalu "kedua piksel ada di daerah ini" bisa dibaca dari satu OR dan satu XOR.`, r`Turn the picture by 45°. With $u=r+c$ and $v=r-c$ the Manhattan distance becomes $\max(\lvert\Delta u\rvert,\lvert\Delta v\rvert)$. Then "both pixels are in this region" can be read from one OR and one XOR.`],
+    part([r`Cara yang paling langsung memakai satu gerbang AND untuk setiap pasangan piksel yang jaraknya $K$, lalu satu OR. Berapa pasangan seperti itu di gambar $6\times6$ dengan $K=3$?`, r`The most direct way uses one AND gate for every pair of pixels at distance $K$, then one OR. How many such pairs are there in a $6\times6$ picture with $K=3$?`], '', 116, [r`Bagi menurut selisih baris dan kolomnya.
+
+**Selisih (0, 3) dan (3, 0).** Di setiap baris ada $6-3=3$ pasangan yang berjarak 3, jadi $6\cdot3=18$ untuk semua baris. Untuk kolom juga 18. Seluruhnya 36.
+
+**Selisih (1, 2) dan (2, 1).** Kotak yang memuat pasangan seperti itu berukuran $2\times3$, dan ada $5\cdot4=20$ tempat untuknya. Setiap kotak punya dua pasangan, menurut kedua diagonalnya. Jadi $40$, dan untuk (2, 1) juga 40.
+
+Jumlahnya $36+80=116$. Untuk gambar $200\times200$ dan $K=100$ ada jutaan pasangan, jauh melewati batas 10 000 gerbang.`, r`Split by the difference in rows and columns.
+
+**Differences (0, 3) and (3, 0).** Every row has $6-3=3$ pairs at distance 3, so $6\cdot3=18$ for all rows. The columns give another 18. Together 36.
+
+**Differences (1, 2) and (2, 1).** The box that holds such a pair has the size $2\times3$, and there are $5\cdot4=20$ places for it. Every box has two pairs, along its two diagonals. So 40, and another 40 for (2, 1).
+
+The sum is $36+80=116$. For a $200\times200$ picture and $K=100$ there are millions of pairs, far beyond the limit of 10,000 gates.`], 0),
+    part([r`Satu gerbang XOR saja sudah bisa memberi tahu apakah jaraknya ganjil. Berapa piksel yang masuk ke gerbang itu untuk gambar $200\times200$?`, r`A single XOR gate can already tell whether the distance is odd. How many pixels enter this gate for a $200\times200$ picture?`], '', 20000, [r`Warnai piksel seperti papan catur menurut $r+c$ yang genap atau ganjil. Setiap langkah mendatar atau tegak mengganti warna. Jadi jaraknya ganjil tepat kalau kedua piksel hitam ada di warna yang berbeda.
+
+Masukkan semua piksel dari satu warna ke XOR. Keluarannya 1 kalau tepat satu piksel hitam ada di sana. Separuh dari 40 000 piksel adalah 20 000.`, r`Colour the pixels like a chessboard, by whether $r+c$ is even or odd. Every horizontal or vertical step changes the colour. So the distance is odd exactly when the two black pixels are on different colours.
+
+Feed all pixels of one colour into an XOR. Its output is 1 if exactly one black pixel is among them. Half of the 40,000 pixels is 20,000.`], 0),
+    part([r`Semua piksel dengan $u=r+c$ yang sama membentuk satu diagonal. Berapa diagonal seperti itu di gambar $200\times200$? Tunjukkan juga bahwa jarak Manhattan sama dengan $\max(\lvert\Delta u\rvert,\lvert\Delta v\rvert)$.`, r`All pixels with the same $u=r+c$ form one diagonal. How many such diagonals does a $200\times200$ picture have? Show also that the Manhattan distance equals $\max(\lvert\Delta u\rvert,\lvert\Delta v\rvert)$.`], '', 399, [r`**Banyaknya.** $r+c$ berjalan dari 0 sampai 398, jadi ada 399 diagonal. Untuk $v=r-c$ juga ada 399, dari $-199$ sampai 199.
+
+**Rumus jaraknya.** $\Delta u=\Delta r+\Delta c$ dan $\Delta v=\Delta r-\Delta c$. Kalau $\Delta r$ dan $\Delta c$ bertanda sama, $\lvert\Delta u\rvert=\lvert\Delta r\rvert+\lvert\Delta c\rvert$, dan $\lvert\Delta v\rvert$ lebih kecil atau sama. Kalau tandanya berbeda, keduanya bertukar peran. Jadi yang terbesar selalu jarak Manhattannya.
+
+Akibatnya "jarak paling banyak $K$" berarti $\lvert\Delta u\rvert\le K$ **dan** $\lvert\Delta v\rvert\le K$. Kedua pertanyaan ini bisa dijawab terpisah.`, r`**The number.** $r+c$ runs from 0 to 398, so there are 399 diagonals. For $v=r-c$ there are also 399, from $-199$ to 199.
+
+**The distance formula.** $\Delta u=\Delta r+\Delta c$ and $\Delta v=\Delta r-\Delta c$. If $\Delta r$ and $\Delta c$ have the same sign, $\lvert\Delta u\rvert=\lvert\Delta r\rvert+\lvert\Delta c\rvert$, and $\lvert\Delta v\rvert$ is smaller or equal. If the signs differ, the two change roles. So the larger one is always the Manhattan distance.
+
+As a result, "distance at most $K$" means $\lvert\Delta u\rvert\le K$ **and** $\lvert\Delta v\rvert\le K$. These two questions can be answered separately.`], 0),
+    part([r`Rangkaian untuk "jarak paling banyak $K$" dibuat begini. Untuk setiap arah ($u$ dan $v$), setiap diagonal mendapat satu OR dan satu XOR atas semua pikselnya. Lalu untuk setiap **jendela**, yaitu $K+1$ diagonal yang berurutan, ada empat gerbang: OR dari semua OR-nya, XOR dari semua XOR-nya, NOT dari XOR itu, dan AND dari hasil OR dan hasil NOT. Satu OR menggabungkan semua jendela di arah itu. Terakhir satu AND menggabungkan kedua arah. Berapa gerbang untuk gambar $200\times200$ dan $K=100$?`, r`The circuit for "distance at most $K$" is built as follows. For each direction ($u$ and $v$) every diagonal gets one OR and one XOR over all its pixels. Then for every **window**, $K+1$ consecutive diagonals, there are four gates: the OR of all its ORs, the XOR of all its XORs, the NOT of that XOR, and the AND of the OR result and the NOT result. One OR combines all windows of the direction. Finally one AND combines the two directions. How many gates does it need for a $200\times200$ picture and $K=100$?`], '', 3991, [r`**Kenapa benar.** Di sebuah jendela ada 0, 1, atau 2 piksel hitam. XOR-nya 1 hanya untuk 1 piksel, dan OR-nya 0 hanya untuk 0 piksel. Jadi "OR 1 dan XOR 0" berarti tepat 2 piksel. Kedua piksel muat di salah satu jendela tepat kalau $\lvert\Delta u\rvert\le K$.
+
+**Hitungannya.** Ada $399-100=299$ letak jendela. Per arah:
+
+$$2\cdot399+4\cdot299+1=1995$$
+
+Dua arah dan satu AND memberi $2\cdot1995+1=3991$.`, r`**Why it is right.** A window contains 0, 1 or 2 black pixels. Its XOR is 1 only for 1 pixel, and its OR is 0 only for 0 pixels. So "OR 1 and XOR 0" means exactly 2 pixels. Both pixels fit into one of the windows exactly when $\lvert\Delta u\rvert\le K$.
+
+**The count.** There are $399-100=299$ window positions. Per direction:
+
+$$2\cdot399+4\cdot299+1=1995$$
+
+Two directions and one AND give $2\cdot1995+1=3991$.`], 0),
+    part([r`Jarak **tepat** $K$ berarti: paling banyak $K$, dan **tidak** paling banyak $K-1$. Gerbang untuk diagonal dipakai bersama oleh kedua bagian. Berapa gerbang seluruhnya untuk $K=100$?`, r`A distance of **exactly** $K$ means: at most $K$, and **not** at most $K-1$. The gates of the diagonals are shared by both halves. How many gates are there in all for $K=100$?`], '', 6396, [r`Untuk $K-1=99$ satu jendela berisi 100 diagonal, jadi ada $399-99=300$ letak. Gerbang tambahannya $2(4\cdot300+1)+1=2403$, sebab OR dan XOR setiap diagonal sudah ada.
+
+Terakhir satu NOT membalik jawaban "paling banyak $K-1$", dan satu AND menggabungkan keduanya:
+
+$$3991+2403+2=6396$$
+
+Itu di bawah batas 10 000.`, r`For $K-1=99$ a window holds 100 diagonals, so there are $399-99=300$ positions. The extra gates are $2(4\cdot300+1)+1=2403$, because the OR and XOR of every diagonal already exist.
+
+Finally one NOT inverts the answer "at most $K-1$", and one AND combines the two:
+
+$$3991+2403+2=6396$$
+
+This is below the limit of 10,000.`], 0),
+    part([r`Berapa masukan gerbang seluruhnya di rangkaian (e)? NOT punya satu masukan, dan setiap AND di sini punya dua.`, r`How many gate inputs does the circuit of (e) have in all? A NOT has one input, and every AND here has two.`], '', 4 * 40000 + 4 * 299 * 101 + 4 * 300 * 100 + 2 * 3 * 599 + 2 * 599 + 2 + 2 + 1 + 2, [r`Jumlahkan menurut jenisnya:
+
+| Bagian | Masukan |
+| OR dan XOR diagonal, dua arah | $4\cdot40\,000=160\,000$ |
+| OR dan XOR jendela untuk $K$ | $4\cdot299\cdot101=120\,796$ |
+| OR dan XOR jendela untuk $K-1$ | $4\cdot300\cdot100=120\,000$ |
+| NOT dan AND setiap jendela | $2\cdot3\cdot599=3594$ |
+| OR atas semua jendela | $2\cdot599=1198$ |
+| AND, AND, NOT, AND terakhir | $2+2+1+2=7$ |
+
+Jumlahnya 405 595, kurang dari separuh batasnya. Kalau setiap jendela membaca pikselnya langsung, jumlahnya jauh melewati satu juta. Itu gunanya menghitung setiap diagonal hanya sekali.`, r`Add up by kind:
+
+| Part | Inputs |
+| OR and XOR of the diagonals, two directions | $4\cdot40{,}000=160{,}000$ |
+| OR and XOR of the windows for $K$ | $4\cdot299\cdot101=120{,}796$ |
+| OR and XOR of the windows for $K-1$ | $4\cdot300\cdot100=120{,}000$ |
+| NOT and AND of every window | $2\cdot3\cdot599=3594$ |
+| OR over all windows | $2\cdot599=1198$ |
+| last AND, AND, NOT, AND | $2+2+1+2=7$ |
+
+The sum is 405,595, less than half of the limit. If every window read its pixels directly, the number would go far beyond a million. That is the use of computing every diagonal only once.`], 0)),
+  exam('lb-x-lampu', 'lb-lfsr', 90, ['Lampu yang melingkar', 'Lamps in a circle'],
+    [r`Misalkan $n>1$. Ada $n$ lampu $L_0,L_1,\dots,L_{n-1}$ yang disusun melingkar. Setiap lampu menyala atau mati. Mula-mula **semuanya menyala**.
+
+Kemudian dilakukan langkah ke-0, ke-1, ke-2, dan seterusnya. Langkah ke-$j$ hanya bisa mengubah satu lampu, yaitu $L_j$, dengan aturan berikut. Kalau $L_{j-1}$ menyala, ubah keadaan $L_j$: dari menyala menjadi mati, atau dari mati menjadi menyala. Kalau $L_{j-1}$ mati, tidak ada yang berubah. Nomor lampu dihitung melingkar, jadi $L_{-1}=L_{n-1}$, $L_n=L_0$, dan seterusnya.
+
+Soal aslinya minta tiga bukti. Pertama, ada bilangan positif $M(n)$ sehingga setelah $M(n)$ langkah semua lampu menyala lagi. Kedua, kalau $n=2^k$, semua lampu menyala setelah $n^2-1$ langkah. Ketiga, kalau $n=2^k+1$, semua lampu menyala setelah $n^2-n+1$ langkah.
+
+Di sini $M(n)$ berarti yang **terkecil**: banyaknya langkah sampai semua lampu menyala lagi untuk pertama kalinya. Buktinya ada di pembahasan (a), (b), dan (c).`, r`Let $n>1$. There are $n$ lamps $L_0,L_1,\dots,L_{n-1}$ arranged in a circle. Every lamp is lit or dark. At first **all are lit**.
+
+Then step 0, step 1, step 2 and so on are carried out. Step $j$ can change only one lamp, $L_j$, by the following rule. If $L_{j-1}$ is lit, change the state of $L_j$: from lit to dark, or from dark to lit. If $L_{j-1}$ is dark, nothing changes. The lamps are numbered around the circle, so $L_{-1}=L_{n-1}$, $L_n=L_0$, and so on.
+
+The original problem asks for three proofs. First, there is a positive number $M(n)$ such that after $M(n)$ steps all lamps are lit again. Second, if $n=2^k$, all lamps are lit after $n^2-1$ steps. Third, if $n=2^k+1$, all lamps are lit after $n^2-n+1$ steps.
+
+Here $M(n)$ means the **smallest** one: the number of steps until all lamps are lit again for the first time. The proofs are in the solutions of (a), (b) and (c).`],
+    { source: { name: 'IMO 1993, soal 6 (ditulis ulang; (a), (d), dan (e) ditambahkan)', url: 'https://wiki.artofproblemsolving.com/wiki/index.php/1993_IMO_Problems/Problem_6' } },
+    [r`Tulis 1 untuk menyala dan 0 untuk mati, dan $a_j$ untuk keadaan $L_j$ sesudah langkah ke-$j$. Maka $a_j=a_{j-n}+a_{j-1}$ modulo 2. Itu sebuah LFSR dengan polinom $x^n=x^{n-1}+1$. Kuadratkan persamaan itu berkali-kali.`, r`Write 1 for lit and 0 for dark, and $a_j$ for the state of $L_j$ after step $j$. Then $a_j=a_{j-n}+a_{j-1}$ modulo 2. This is an LFSR with the polynomial $x^n=x^{n-1}+1$. Square this equation again and again.`],
+    part([r`Buktikan bahwa $M(n)$ selalu ada. Berapa $M(4)$?`, r`Prove that $M(n)$ always exists. What is $M(4)$?`], '', 15, [r`**$M(n)$ ada.** Keadaan lengkapnya adalah $n$ nilai terakhir, $(a_{j-n+1},\dots,a_j)$. Setiap langkah bisa dibalik: dari $a_j$ dan $a_{j-1}$ didapat kembali $a_{j-n}=a_j+a_{j-1}$. Hanya ada $2^n$ keadaan, jadi suatu keadaan pasti terulang. Karena langkahnya bisa dibalik, keadaan pertama yang terulang adalah keadaan awalnya.
+
+**Hubungannya dengan polinom.** Mundurlah dari keadaan awal $(1,1,\dots,1)$. Nilai sebelumnya $1+1=0$, dan itu terjadi $n-1$ kali. Jadi keadaan $(0,\dots,0,1)$ ada di lintasan yang sama. Dari keadaan itu barisannya terulang tepat setelah orde $x$, yaitu $m$ terkecil dengan $x^m=1$ di bawah aturan $x^n=x^{n-1}+1$ dengan koefisien modulo 2.
+
+**Untuk $n=4$.** $M(4)$ membagi $15$: menurut (b) $x^{15}=1$. Periksa pembaginya: $x^3\ne1$, dan $x^5=x\cdot x^4=x^4+x=x^3+x+1\ne1$. Jadi $M(4)=15$. Semua $2^4-1$ keadaan yang tidak nol dilewati.`, r`**$M(n)$ exists.** The complete state is given by the last $n$ values, $(a_{j-n+1},\dots,a_j)$. Every step can be reversed: from $a_j$ and $a_{j-1}$ we recover $a_{j-n}=a_j+a_{j-1}$. There are only $2^n$ states, so some state must repeat. Since the steps can be reversed, the first state to repeat is the initial one.
+
+**The link with the polynomial.** Go backwards from the initial state $(1,1,\dots,1)$. The value before is $1+1=0$, and this happens $n-1$ times. So the state $(0,\dots,0,1)$ lies on the same path. From that state the sequence repeats exactly after the order of $x$, the smallest $m$ with $x^m=1$ under the rule $x^n=x^{n-1}+1$ with coefficients modulo 2.
+
+**For $n=4$.** $M(4)$ divides $15$: by (b) $x^{15}=1$. Check the divisors: $x^3\ne1$, and $x^5=x\cdot x^4=x^4+x=x^3+x+1\ne1$. So $M(4)=15$. All $2^4-1$ nonzero states are visited.`], 0),
+    part([r`Buktikan bahwa untuk $n=2^k$ semua lampu menyala setelah $n^2-1$ langkah. Berapa $M(8)$?`, r`Prove that for $n=2^k$ all lamps are lit after $n^2-1$ steps. What is $M(8)$?`], '', 63, [r`Modulo 2 berlaku $(A+B)^2=A^2+B^2$, sebab $2AB=0$. Dengan mengkuadratkan $k$ kali didapat $(A+B)^n=A^n+B^n$ untuk $n=2^k$.
+
+**Langkah 1.** Pangkatkan $x^n=x^{n-1}+1$ dengan $n$: $x^{n^2}=x^{n^2-n}+1$.
+
+**Langkah 2.** Kalikan $x^n=x^{n-1}+1$ dengan $x^{n^2-n}$: $x^{n^2}=x^{n^2-1}+x^{n^2-n}$.
+
+**Langkah 3.** Samakan keduanya. Suku $x^{n^2-n}$ hilang, dan yang tersisa $x^{n^2-1}=1$. $\blacksquare$
+
+Untuk $n=8$ periodenya membagi 63. Pembagi yang lebih kecil semuanya membagi 21 atau 9, dan $x^{21}$ maupun $x^9$ bukan 1. Jadi $M(8)=63$.`, r`Modulo 2 we have $(A+B)^2=A^2+B^2$, because $2AB=0$. Squaring $k$ times gives $(A+B)^n=A^n+B^n$ for $n=2^k$.
+
+**Step 1.** Raise $x^n=x^{n-1}+1$ to the power $n$: $x^{n^2}=x^{n^2-n}+1$.
+
+**Step 2.** Multiply $x^n=x^{n-1}+1$ by $x^{n^2-n}$: $x^{n^2}=x^{n^2-1}+x^{n^2-n}$.
+
+**Step 3.** Compare the two. The term $x^{n^2-n}$ cancels, and what is left is $x^{n^2-1}=1$. $\blacksquare$
+
+For $n=8$ the period divides 63. All smaller divisors divide 21 or 9, and neither $x^{21}$ nor $x^9$ is 1. So $M(8)=63$.`], 0),
+    part([r`Buktikan bahwa untuk $n=2^k+1$ semua lampu menyala setelah $n^2-n+1$ langkah. Berapa $M(9)$?`, r`Prove that for $n=2^k+1$ all lamps are lit after $n^2-n+1$ steps. What is $M(9)$?`], '', 73, [r`Sekarang $n-1$ adalah pangkat dua, jadi pangkatkan dengan $n-1$.
+
+**Langkah 1.** $\left(x^n\right)^{n-1}=\left(x^{n-1}+1\right)^{n-1}$ memberi $x^{n^2-n}=x^{(n-1)^2}+1$.
+
+**Langkah 2.** Kalikan $x^n=x^{n-1}+1$ dengan $x^{(n-1)^2}$. Karena $(n-1)^2+n=n^2-n+1$ dan $(n-1)^2+n-1=n^2-n$:
+
+$$x^{n^2-n+1}=x^{n^2-n}+x^{(n-1)^2}$$
+
+**Langkah 3.** Masukkan langkah 1. Kedua suku $x^{(n-1)^2}$ saling menghapus, jadi $x^{n^2-n+1}=1$. $\blacksquare$
+
+Untuk $n=9$ periodenya membagi $81-9+1=73$. Bilangan itu prima, jadi $M(9)=73$.`, r`Now $n-1$ is a power of two, so raise to the power $n-1$.
+
+**Step 1.** $\left(x^n\right)^{n-1}=\left(x^{n-1}+1\right)^{n-1}$ gives $x^{n^2-n}=x^{(n-1)^2}+1$.
+
+**Step 2.** Multiply $x^n=x^{n-1}+1$ by $x^{(n-1)^2}$. Since $(n-1)^2+n=n^2-n+1$ and $(n-1)^2+n-1=n^2-n$:
+
+$$x^{n^2-n+1}=x^{n^2-n}+x^{(n-1)^2}$$
+
+**Step 3.** Insert step 1. The two terms $x^{(n-1)^2}$ cancel, so $x^{n^2-n+1}=1$. $\blacksquare$
+
+For $n=9$ the period divides $81-9+1=73$. This number is prime, so $M(9)=73$.`], 0),
+    part([r`Berapa $M(7)$?`, r`What is $M(7)$?`], '', 127, [r`7 bukan $2^k$ dan bukan $2^k+1$, jadi rumus di atas tidak berlaku. Polinom $x^7+x^6+1$ tidak bisa difaktorkan modulo 2, jadi orde $x$ membagi $2^7-1=127$. Bilangan itu prima, dan $x\ne1$. Jadi $M(7)=127$.
+
+Tujuh lampu memerlukan waktu lebih lama daripada delapan atau sembilan lampu.`, r`7 is neither $2^k$ nor $2^k+1$, so the formulas above do not apply. The polynomial $x^7+x^6+1$ cannot be factored modulo 2, so the order of $x$ divides $2^7-1=127$. That number is prime, and $x\ne1$. So $M(7)=127$.
+
+Seven lamps take longer than eight or nine lamps.`], 0),
+    part([r`Berapa $M(32)$? Apa artinya kalau rangkaian ini dipakai untuk membuat bit acak?`, r`What is $M(32)$? What does it mean if this circuit is used to make random bits?`], '', 1023, [r`$32=2^5$, jadi menurut (b) periodenya membagi $32^2-1=1023$. Menghitung semua langkahnya menunjukkan bahwa tidak ada pengulangan yang lebih awal, jadi $M(32)=1023$.
+
+LFSR 32 bit dengan polinom yang baik baru berulang setelah $2^{32}-1$, lebih dari empat miliar langkah. Polinom $x^{32}+x^{31}+1$ berulang setelah 1023 langkah saja, jadi tidak cocok untuk membuat bit acak.`, r`$32=2^5$, so by (b) the period divides $32^2-1=1023$. Computing all steps shows that there is no earlier repetition, so $M(32)=1023$.
+
+A 32-bit LFSR with a good polynomial repeats only after $2^{32}-1$, more than four billion steps. The polynomial $x^{32}+x^{31}+1$ repeats after just 1023 steps, so it is not suitable for making random bits.`], 0)),
 ];
 
 export const CHIP_EXAM_TOPICS = [

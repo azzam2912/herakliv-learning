@@ -67,45 +67,183 @@ export const STRUCT_SYSTEM_EXAMS = [
 ];
 
 export const STRUCT_OLYMPIAD_EXAMS = [
-  exam('st-x-ambang', 'st-lengkap', 60, ['Pohon gerbang ambang', 'A tree of threshold gates'],
-    [r`Gerbang ambang dengan $c$ masukan punya parameter $p$ dari 1 sampai $c$, dan keluarannya 1 kalau paling sedikit $p$ masukannya 1. Pohon: akar menerima $G_1$, $G_2$, dan sumber $a$. $G_1$ menerima empat sumber $b_1..b_4$. $G_2$ menerima $G_3$ dan sumber $e_1, e_2$. $G_3$ menerima sumber $h_1, h_2$. Yang dihitung: berapa pilihan semua parameter yang membuat akarnya 1.`, r`A threshold gate with $c$ inputs has a parameter $p$ from 1 to $c$ and outputs 1 if at least $p$ of its inputs are 1. The tree: the root takes $G_1$, $G_2$ and a source $a$. $G_1$ takes four sources $b_1..b_4$. $G_2$ takes $G_3$ and the sources $e_1, e_2$. $G_3$ takes the sources $h_1, h_2$. We count the choices of all parameters that make the root 1.`],
-    src('IOI 2022, Digital Circuit', 'https://www2.ioi-jp.org/ioi/2022/tasks/day2/circuit-en.pdf'),
-    [r`Pilih tiap $p$ secara acak dan merata. Dengan $k$ masukan bernilai 1, keluarannya 1 dengan peluang $\frac kc$. Linear!`, r`Choose each $p$ uniformly at random. With $k$ inputs at 1, the output is 1 with probability $\frac kc$. Linear!`],
-    part([r`Berapa pilihan parameter seluruhnya?`, r`How many choices of parameters are there in all?`], '', 72, [r`$3\cdot4\cdot3\cdot2$.`, r`$3\cdot4\cdot3\cdot2$.`], 0),
-    part([r`Cuma $a$ yang bernilai 1. Berapa pilihan yang membuat akarnya 1?`, r`Only $a$ is 1. How many choices make the root 1?`], '', 24, [r`Akar harus punya $p=1$: $\frac{72}3$.`, r`The root must have $p=1$: $\frac{72}3$.`], 0),
-    part([r`Sekarang $b_1 = b_2 = b_4 = 1$, $e_1 = 1$, $h_1 = 1$, dan yang lain 0. Berapa pilihan?`, r`Now $b_1 = b_2 = b_4 = 1$, $e_1 = 1$, $h_1 = 1$, and the others are 0. How many choices?`], '', 30, [r`Peluang akar 1 adalah jumlah atas sumber yang 1 dari hasil kali $\frac1c$ di jalurnya. Tiap $b$ menyumbang $\frac{72}{12} = 6$, tiap $e$ $\frac{72}9 = 8$, tiap $h$ $\frac{72}{18} = 4$: $18 + 8 + 4$.`, r`The probability that the root is 1 is the sum, over sources at 1, of the product of $\frac1c$ along the path. Each $b$ adds $\frac{72}{12} = 6$, each $e$ $\frac{72}9 = 8$, each $h$ $\frac{72}{18} = 4$: $18 + 8 + 4$.`], 0),
-    part([r`Lalu semua sumber $b$ dibalik. Berapa pilihan sekarang?`, r`Then all sources $b$ are flipped. How many choices now?`], '', 18, [r`Tiga yang 1 jadi 0, satu yang 0 jadi 1: $6 + 8 + 4$. Cukup menyimpan sumbangan tiap sumber, jadi perubahan sepanjang selang bisa memakai pohon segmen.`, r`Three ones become 0 and one zero becomes 1: $6 + 8 + 4$. Storing each source's contribution is enough, so changes over a range can use a segment tree.`], 0),
-    part([r`Pohon biner penuh dengan 32 sumber dan 31 gerbang, 12 sumber bernilai 1. Berapa pilihan?`, r`A full binary tree of 32 sources and 31 gates, with 12 sources at 1. How many choices?`], '', 805306368, [r`Semua sumber di kedalaman 5: $12\cdot\frac{2^{31}}{32}$. Letaknya nggak berpengaruh.`, r`All sources are at depth 5: $12\cdot\frac{2^{31}}{32}$. Where they are does not matter.`], 0),
-    part([r`Akar dengan 5 masukan: satu sumber bernilai 1, dan empat gerbang yang masing-masing punya 3 sumber, dengan 0, 1, 2, dan 3 di antaranya bernilai 1. Berapa persen pilihan membuat akar 1?`, r`A root of 5 inputs: one source at 1, and four gates with 3 sources each, of which 0, 1, 2 and 3 are at 1. What percentage of choices make the root 1?`], '%', 60, [r`$\frac15\left(1 + 0 + \frac13 + \frac23 + 1\right)$.`, r`$\frac15\left(1 + 0 + \frac13 + \frac23 + 1\right)$.`])),
-  exam('st-x-geser', 'st-paralel', 60, ['Mengurutkan di dalam satu register', 'Sorting inside one register'],
-    [r`100 bilangan 10 bit disimpan berdampingan di satu register yang sangat lebar, tiap bilangan di kolom 11 bit: bit ke-10 selalu 0. Instruksinya cuma geser, AND, OR, XOR, NOT, dan tambah, semuanya selebar register. Yang dibandingkan selalu banyak pasangan sekaligus.`, r`100 numbers of 10 bits lie side by side in one very wide register, each in a field of 11 bits: bit 10 is always 0. The instructions are only shift, AND, OR, XOR, NOT and add, all as wide as the register. Many pairs are always compared at once.`],
-    src('IOI 2021, Bit Shift Registers', 'https://dmoj.ca/problem/ioi21p6'),
-    [r`$x + (2^{10} - 1 - y)$: kapan bit ke-10 menyala?`, r`$x + (2^{10} - 1 - y)$: when does bit 10 light up?`],
-    part([r`Berapa bit yang dipakai semua kolom?`, r`How many bits do all fields take?`], '', 1100, [r`$100\cdot11$. Bit tambahan itu menahan carry supaya nggak masuk ke tetangganya.`, r`$100\cdot11$. The extra bit keeps carries out of the neighbour.`], 0),
-    part([r`Di sebuah kolom $x = 700$ dan $y = 345$. Berapa $x + (1023 - y)$?`, r`In one field $x = 700$ and $y = 345$. What is $x + (1023 - y)$?`], '', 1378, [r`Lebih dari 1023, jadi bit ke-10 menyala: tepat kalau $x > y$. NOT memberi $1023 - y$ tanpa pengurangan.`, r`It exceeds 1023, so bit 10 lights up: exactly when $x > y$. NOT gives $1023 - y$ without subtracting.`], 0),
-    part([r`Bit penanda $h$ itu diubah jadi topeng $h - \frac h{2^{10}}$. Berapa nilainya kalau penandanya menyala?`, r`That flag bit $h$ is turned into a mask $h - \frac h{2^{10}}$. What is its value if the flag is on?`], '', 1023, [r`$1024 - 1$: sepuluh angka 1. Kalau mati, 0. Lalu $\min = x \oplus ((x\oplus y)\,\&\,\text{topeng})$.`, r`$1024 - 1$: ten ones. If off, 0. Then $\min = x \oplus ((x\oplus y)\,\&\,\text{mask})$.`], 0),
-    part([r`Berapa putaran untuk mencari yang terkecil, kalau tiap putaran membandingkan separuh yang tersisa dengan separuh yang lain?`, r`How many rounds find the smallest, if each round compares half of what is left with the other half?`], '', 7, [r`$\lceil\log_2100\rceil$: sama dengan batas bawah untuk pohon apa pun.`, r`$\lceil\log_2100\rceil$: the same as the lower bound for any tree.`], 0),
-    part([r`Untuk mengurutkan, putaran ganjil membandingkan tetangga $(0,1),(2,3),\dots$ dan putaran genap $(1,2),(3,4),\dots$. Berapa putaran yang pasti cukup?`, r`To sort, odd rounds compare neighbours $(0,1),(2,3),\dots$ and even rounds $(1,2),(3,4),\dots$. How many rounds surely suffice?`], '', 100, [r`$n$ putaran selalu cukup untuk $n$ bilangan, dan sebuah yang terkecil di ujung yang salah butuh paling sedikit 99.`, r`$n$ rounds always suffice for $n$ numbers, and a smallest one at the wrong end needs at least 99.`], 0),
-    part([r`Dan dengan jaringan Batcher, sesudah ditambah 28 kolom berisi bilangan terbesar?`, r`And with Batcher's network, after adding 28 fields that hold the largest number?`], '', 28, [r`$\frac{7\cdot8}2$ putaran untuk 128 kolom. Tiap putarannya lebih mahal: jaraknya berbeda-beda, jadi butuh topeng dan geseran tersendiri.`, r`$\frac{7\cdot8}2$ rounds for 128 fields. Each round costs more: distances vary, so it needs its own masks and shifts.`], 0)),
-  exam('st-x-dua-titik', 'st-pendek', 60, ['Dua titik hitam', 'Two black pixels'],
-    [r`Gambar $H\times W$ berisi tepat dua piksel hitam. Rangkaian dari AND, OR, XOR, dan NOT (dengan masukan sebanyak apa pun) harus memberi 1 tepat kalau jarak Manhattan keduanya $K$: selisih baris ditambah selisih kolom.`, r`An $H\times W$ image holds exactly two black pixels. A circuit of AND, OR, XOR and NOT (with any number of inputs) must give 1 exactly if their Manhattan distance is $K$: the difference in rows plus that in columns.`],
-    src('IOI 2019, Vision Program', 'https://dmoj.ca/problem/ioi19p5'),
-    [r`Jarak Manhattan adalah yang terbesar dari selisih $r+c$ dan selisih $r-c$. Jadi "jarak paling banyak $K$" terpisah jadi dua pertanyaan tentang diagonal.`, r`The Manhattan distance is the larger of the difference in $r+c$ and that in $r-c$. So "distance at most $K$" splits into two questions about diagonals.`],
-    part([r`Cara kasar: satu AND untuk tiap pasangan yang jaraknya pas. Berapa AND untuk gambar $8\times8$ dan $K=3$?`, r`The crude way: one AND for each pair at the right distance. How many ANDs for an $8\times8$ image and $K=3$?`], '', 248, [r`Selisih $(0,3)$ dan $(3,0)$: masing-masing $8\cdot5$. Selisih $(1,2)$ dan $(2,1)$: masing-masing $2\cdot7\cdot6$.`, r`Differences $(0,3)$ and $(3,0)$: $8\cdot5$ each. Differences $(1,2)$ and $(2,1)$: $2\cdot7\cdot6$ each.`], 0),
-    part([r`Dua piksel dipilih acak di gambar $8\times8$ itu. Berapa persen peluang jaraknya 3?`, r`Two pixels are chosen at random in that $8\times8$ image. What is the probability, in percent, that their distance is 3?`], '%', (100 * 248) / 2016, [r`$\frac{248}{\binom{64}2}$.`, r`$\frac{248}{\binom{64}2}$.`]),
-    part([r`Sekarang $200\times200$. Berapa diagonal, kedua arah dijumlahkan?`, r`Now $200\times200$. How many diagonals, both directions together?`], '', 798, [r`$2(H + W - 1)$. Satu OR per diagonal memberi tahu apakah ada titik di sana.`, r`$2(H + W - 1)$. One OR per diagonal says whether it holds a pixel.`], 0),
-    part([r`"Kedua titik ada di antara $K+1$ diagonal berurutan" diperiksa untuk tiap letak jendelanya. Berapa jendela untuk satu arah dan $K = 50$?`, r`"Both pixels lie within $K+1$ consecutive diagonals" is checked for each position of the window. How many windows for one direction and $K = 50$?`], '', 349, [r`$399 - 51 + 1$.`, r`$399 - 51 + 1$.`], 0),
-    part([r`Di sebuah jendela ada tepat dua titik di dua diagonal yang berbeda. Berapa keluaran XOR dari OR semua diagonalnya?`, r`A window holds exactly two pixels, on two different diagonals. What does the XOR of all its diagonal ORs give?`], '', 0, [r`Dua angka 1: genap. Jadi "OR tapi bukan XOR" berarti kedua titik ada di dalam. Kalau keduanya di diagonal yang **sama**, OR dan XOR-nya sama-sama 1, dan itu harus diperiksa sendiri dengan XOR atas pikselnya.`, r`Two ones: even. So "OR but not XOR" means both pixels are inside. If both are on the **same** diagonal, OR and XOR are both 1, and this needs its own check with an XOR over pixels.`], 0),
-    part([r`Jawabannya "paling banyak $K$" dan bukan "paling banyak $K-1$". Berapa jendela seluruhnya, untuk kedua arah dan kedua pertanyaan, dengan $K = 50$?`, r`The answer is "at most $K$" and not "at most $K-1$". How many windows in all, for both directions and both questions, with $K = 50$?`], '', 1398, [r`$2(349 + 350)$. Cara kasar butuh hampir empat juta AND.`, r`$2(349 + 350)$. The crude way takes almost four million ANDs.`], 0)),
-  exam('st-x-pesan', 'st-setara', 60, ['Lima belas kabel yang berbohong', 'Fifteen lying wires'],
-    [r`Paket berisi 31 bit. Lawan menguasai 15 posisi tetap dan boleh mengubah isinya semaunya. Pengirim tahu posisi mana, **penerima nggak**. Sebuah pesan $S$ bit harus sampai dengan pasti.`, r`A packet holds 31 bits. An opponent controls 15 fixed positions and may change them at will. The sender knows which, the **receiver does not**. A message of $S$ bits must surely arrive.`],
-    src('IOI 2024, Message', 'https://ioinformatics.org/files/ioi2024problem2.pdf'),
-    [r`Posisi yang jujur 16, satu lebih banyak dari yang bohong. Biarkan tiap posisi jujur menunjuk ke posisi jujur berikutnya, melingkar.`, r`There are 16 honest positions, one more than the lying ones. Let each honest position point to the next honest one, in a circle.`],
-    part([r`Cara paling sederhana: satu bit per paket, diulang di semua 31 posisi, dan penerima memakai mayoritas. Berapa paket untuk 1024 bit?`, r`The simplest way: one bit per packet, repeated in all 31 positions, and the receiver takes the majority. How many packets for 1024 bits?`], '', 1024, [r`16 lawan 15: mayoritas selalu benar.`, r`16 against 15: the majority is always right.`], 0),
-    part([r`Kalau penerima **tahu** posisi yang jujur, berapa paket untuk 1024 bit?`, r`If the receiver **knew** the honest positions, how many packets for 1024 bits?`], '', 64, [r`$\frac{1024}{16}$.`, r`$\frac{1024}{16}$.`], 0),
-    part([r`Kirim dulu daftar posisi yang jujur dengan mayoritas, satu bit per posisi, lalu pesannya. Berapa paket seluruhnya?`, r`First send the list of honest positions by majority, one bit per position, then the message. How many packets in all?`], '', 95, [r`$31 + 64$.`, r`$31 + 64$.`], 0),
-    part([r`Paling sedikit berapa bit untuk menyebut satu dari semua daftar yang mungkin?`, r`At least how many bits name one of all possible lists?`], '', 29, [r`$\log_2\binom{31}{15} = 28.2$.`, r`$\log_2\binom{31}{15} = 28.2$.`], 0),
-    part([r`Sekarang tiap posisi jujur mengirim jaraknya ke posisi jujur berikutnya: jarak $g$ sebagai $g-1$ nol lalu satu. Berapa bit jujur yang terpakai seluruhnya?`, r`Now each honest position sends its distance to the next honest one: a distance $g$ as $g-1$ zeros and a one. How many honest bits does this take in all?`], '', 31, [r`Jaraknya melingkar, jadi jumlahnya 31, di mana pun posisinya. Penerima mengikuti penunjuk dari tiap posisi: cuma posisi jujur yang bisa membentuk lingkaran berisi 16, karena yang bohong cuma 15 dan posisi jujur nggak pernah menunjuk ke yang bohong.`, r`The distances go once around, so they add up to 31, wherever the positions are. The receiver follows the pointers from each position: only the honest ones can form a circle of 16, as there are just 15 liars and honest positions never point to a liar.`], 0),
-    part([r`Pesannya mengisi bit jujur yang tersisa, ditutup dengan satu angka 1 lalu nol sampai penuh. Berapa paket untuk 1024 bit?`, r`The message fills the remaining honest bits, closed by a one and then zeros until full. How many packets for 1024 bits?`], '', 66, [r`$\frac{1024 + 31 + 1}{16} = 66$, tanpa sisa. Itu persis batas untuk nilai penuh di lombanya.`, r`$\frac{1024 + 31 + 1}{16} = 66$, with nothing left over. That is exactly the limit for full marks in the contest.`], 0),
-    part([r`Dan untuk 4096 bit?`, r`And for 4096 bits?`], '', 258, [r`$\frac{4096 + 32}{16}$.`, r`$\frac{4096 + 32}{16}$.`], 0)),
+  exam('st-x-ambang', 'st-lengkap', 75, ['Pohon gerbang ambang', 'A tree of threshold gates'],
+    [r`Sebuah rangkaian berbentuk pohon. Di ujung cabang-cabangnya ada **sumber**, yang nilainya 0 atau 1. Titik lainnya adalah **gerbang ambang**. Akar pohon adalah gerbang yang terakhir, dan keluarannya adalah keluaran rangkaian.
+
+Gerbang ambang dengan $c$ masukan punya sebuah **parameter** $p$, bilangan bulat dari 1 sampai $c$. Keluarannya 1 kalau paling sedikit $p$ dari masukannya bernilai 1, dan 0 kalau tidak. Jadi $p=1$ membuatnya OR, dan $p=c$ membuatnya AND.
+
+Nilai semua sumber diketahui, tetapi parameternya belum dipilih. Yang dihitung: **berapa banyak cara** memilih parameter semua gerbang supaya keluaran akarnya 1? Di soal aslinya pohonnya berisi sampai 100 000 gerbang. Berkali-kali nilai sekelompok sumber dibalik, dan jawaban yang baru harus segera diberikan.
+
+Pohon untuk bagian (a) sampai (d):
+
+| Gerbang | Masukan |
+| akar | $G_1$, $G_2$, dan sumber $a$ |
+| $G_1$ | sumber $b_1,b_2,b_3,b_4$ |
+| $G_2$ | $G_3$, dan sumber $e_1,e_2$ |
+| $G_3$ | sumber $h_1,h_2$ |`, r`A circuit has the shape of a tree. At the ends of its branches are **sources**, whose value is 0 or 1. The other points are **threshold gates**. The root of the tree is the last gate, and its output is the output of the circuit.
+
+A threshold gate with $c$ inputs has a **parameter** $p$, a whole number from 1 to $c$. Its output is 1 if at least $p$ of its inputs are 1, and 0 otherwise. So $p=1$ makes it an OR, and $p=c$ makes it an AND.
+
+The values of all sources are known, but the parameters have not been chosen yet. What we count is this: in **how many ways** can the parameters of all gates be chosen so that the output of the root is 1? In the original problem the tree has up to 100,000 gates. Again and again the values of a group of sources are flipped, and the new answer must be given at once.
+
+The tree for parts (a) to (d):
+
+| Gate | Inputs |
+| root | $G_1$, $G_2$ and the source $a$ |
+| $G_1$ | the sources $b_1,b_2,b_3,b_4$ |
+| $G_2$ | $G_3$ and the sources $e_1,e_2$ |
+| $G_3$ | the sources $h_1,h_2$ |`],
+    src('IOI 2022, Digital Circuit (ditulis ulang; pohon dan pertanyaannya dari kami)', 'https://www2.ioi-jp.org/ioi/2022/tasks/day2/circuit-en.pdf'),
+    [r`Pilih setiap $p$ secara acak dan merata. Kalau $k$ dari $c$ masukan bernilai 1, keluaran gerbang itu 1 dengan peluang $\frac kc$. Peluang ini linear terhadap $k$, jadi sumbangan setiap sumber bisa dijumlahkan.`, r`Choose every $p$ uniformly at random. If $k$ of the $c$ inputs are 1, the output of the gate is 1 with probability $\frac kc$. This probability is linear in $k$, so the contributions of the sources can be added.`],
+    part([r`Berapa cara memilih semua parameter seluruhnya?`, r`How many ways are there in all to choose all parameters?`], '', 72, [r`Akar punya 3 masukan, jadi 3 pilihan. $G_1$ punya 4, $G_2$ punya 3, dan $G_3$ punya 2. Pilihannya bebas satu sama lain: $3\cdot4\cdot3\cdot2=72$.`, r`The root has 3 inputs, so 3 choices. $G_1$ has 4, $G_2$ has 3 and $G_3$ has 2. The choices are independent of each other: $3\cdot4\cdot3\cdot2=72$.`], 0),
+    part([r`Hanya sumber $a$ yang bernilai 1. Berapa cara yang membuat keluaran akar 1?`, r`Only the source $a$ is 1. How many ways make the output of the root 1?`], '', 24, [r`$G_1$, $G_3$, dan $G_2$ tidak punya masukan yang bernilai 1, jadi keluarannya 0 untuk parameter apa pun. Akar melihat tepat satu masukan yang 1, jadi parameternya harus 1. Itu sepertiga dari semua cara: $\frac{72}3=24$.`, r`$G_1$, $G_3$ and $G_2$ have no input that is 1, so their outputs are 0 for any parameters. The root sees exactly one input at 1, so its parameter must be 1. That is a third of all ways: $\frac{72}3=24$.`], 0),
+    part([r`Sekarang $b_1=b_2=b_4=1$, $e_1=1$, dan $h_1=1$. Sumber lainnya 0, juga $a$. Berapa cara?`, r`Now $b_1=b_2=b_4=1$, $e_1=1$ and $h_1=1$. The other sources are 0, including $a$. How many ways?`], '', 30, [r`**Aturan umumnya.** Misalkan masukan ke-$i$ sebuah gerbang bernilai 1 dengan peluang $q_i$. Rata-rata banyaknya masukan yang 1 adalah $\sum q_i$, dan keluarannya 1 dengan peluang $\frac1c\sum q_i$. Terapkan ini dari ujung sampai ke akar. Jadi setiap sumber yang bernilai 1 menyumbang hasil kali $\frac1c$ dari semua gerbang di jalannya ke akar, dan sumbangan itu dijumlahkan.
+
+**Sumbangannya, dikali 72 cara.**
+
+| Sumber | Peluang | Cara |
+| setiap $b$ | $\frac14\cdot\frac13$ | 6 |
+| setiap $e$ | $\frac13\cdot\frac13$ | 8 |
+| setiap $h$ | $\frac12\cdot\frac13\cdot\frac13$ | 4 |
+
+Jadi $3\cdot6+8+4=30$.`, r`**The general rule.** Let input number $i$ of a gate be 1 with probability $q_i$. The average number of inputs at 1 is $\sum q_i$, and the output is 1 with probability $\frac1c\sum q_i$. Apply this from the ends to the root. So every source at 1 contributes the product of $\frac1c$ over all gates on its way to the root, and these contributions add up.
+
+**The contributions, times 72 ways.**
+
+| Source | Probability | Ways |
+| each $b$ | $\frac14\cdot\frac13$ | 6 |
+| each $e$ | $\frac13\cdot\frac13$ | 8 |
+| each $h$ | $\frac12\cdot\frac13\cdot\frac13$ | 4 |
+
+So $3\cdot6+8+4=30$.`], 0),
+    part([r`Lanjut dari (c): nilai semua sumber $b$ dibalik. Berapa cara sekarang?`, r`Continue from (c): the values of all sources $b$ are flipped. How many ways are there now?`], '', 18, [r`Tiga sumber yang 1 menjadi 0, dan $b_3$ menjadi 1. Jadi sumbangan kelompok $b$ turun dari 18 menjadi 6, dan jumlahnya $6+8+4=18$.
+
+Itu juga cara menyelesaikan soal aslinya. Sumbangan setiap sumber dihitung satu kali saja. Membalik sekelompok sumber yang berurutan berarti menukar jumlah sumbangan yang menyala dengan yang mati, dan sebuah pohon segmen melakukannya dalam sekitar $\log_2$ langkah.`, r`Three sources at 1 become 0, and $b_3$ becomes 1. So the contribution of the group $b$ falls from 18 to 6, and the sum is $6+8+4=18$.
+
+This is also how the original problem is solved. The contribution of every source is computed only once. Flipping a group of consecutive sources means exchanging the sum of the contributions that are on with the sum of those that are off, and a segment tree does this in about $\log_2$ steps.`], 0),
+    part([r`Pohon lain: pohon biner penuh dengan 32 sumber dan 31 gerbang yang masing-masing punya 2 masukan. Tepat 12 sumber bernilai 1. Berapa cara yang membuat akarnya 1?`, r`Another tree: a full binary tree with 32 sources and 31 gates of 2 inputs each. Exactly 12 sources are 1. How many ways make its root 1?`], '', 805306368, [r`Ada $2^{31}$ cara seluruhnya. Setiap sumber ada di bawah 5 gerbang, jadi sumbangannya $\left(\frac12\right)^5=\frac1{32}$. Maka banyaknya
+
+$$12\cdot\frac{2^{31}}{32}=12\cdot2^{26}=805\,306\,368$$
+
+Tidak penting sumber mana yang bernilai 1, sebab semuanya ada di kedalaman yang sama.`, r`There are $2^{31}$ ways in all. Every source lies below 5 gates, so its contribution is $\left(\frac12\right)^5=\frac1{32}$. Hence the number is
+
+$$12\cdot\frac{2^{31}}{32}=12\cdot2^{26}=805{,}306{,}368$$
+
+It does not matter which sources are 1, because all of them are at the same depth.`], 0),
+    part([r`Sebuah akar punya 5 masukan: satu sumber yang bernilai 1, dan empat gerbang yang masing-masing punya 3 sumber. Di keempat gerbang itu berturut-turut 0, 1, 2, dan 3 sumber bernilai 1. Berapa persen dari semua cara membuat akarnya 1?`, r`A root has 5 inputs: one source that is 1, and four gates with 3 sources each. In these four gates 0, 1, 2 and 3 sources are 1, in that order. What percentage of all ways makes the root 1?`], '%', 60, [r`Keempat gerbang memberi 1 dengan peluang $0,\frac13,\frac23,1$, dan sumbernya dengan peluang 1. Jadi
+
+$$\frac15\left(1+0+\frac13+\frac23+1\right)=\frac35=60\%$$`, r`The four gates give 1 with the probabilities $0,\frac13,\frac23,1$, and the source with probability 1. So
+
+$$\frac15\left(1+0+\frac13+\frac23+1\right)=\frac35=60\%$$`])),
+  exam('st-x-geser', 'st-paralel', 75, ['Mengurutkan di dalam satu register', 'Sorting inside one register'],
+    [r`Seratus bilangan 10 bit disimpan berdampingan di satu register yang sangat lebar, 2000 bit. Setiap bilangan mendapat **kolom** sebesar 11 bit: bit ke-0 sampai ke-9 berisi bilangannya, dan bit ke-10 selalu 0. Bit tambahan itu akan dipakai untuk membandingkan.
+
+Prosesornya hanya punya instruksi geser, AND, OR, XOR, NOT, dan tambah. Setiap instruksi bekerja pada seluruh register. Tidak ada percabangan, jadi program tidak bisa bertanya "yang mana yang lebih besar?" lalu memilih jalan. Pilihannya harus dihitung sebagai bilangan.
+
+Ada dua tugas: mencari bilangan yang terkecil, dan mengurutkan semuanya. Banyaknya instruksi harus sekecil mungkin. Karena satu instruksi mengolah semua kolom sekaligus, yang menentukan adalah banyaknya **putaran**: di setiap putaran banyak pasangan dibandingkan bersamaan.
+
+Tanda $\oplus$ berarti XOR, dan $\wedge$ berarti AND bit demi bit.`, r`A hundred 10-bit numbers are stored side by side in one very wide register of 2000 bits. Every number gets a **field** of 11 bits: bits 0 to 9 hold the number, and bit 10 is always 0. This extra bit will be used for comparing.
+
+The processor has only the instructions shift, AND, OR, XOR, NOT and add. Every instruction works on the whole register. There are no branches, so a program cannot ask "which is larger?" and then choose a way. The choice must be computed as a number.
+
+There are two tasks: find the smallest number, and sort them all. The number of instructions should be as small as possible. Since one instruction handles all fields at once, what counts is the number of **rounds**: in every round many pairs are compared at the same time.
+
+The sign $\oplus$ means XOR, and $\wedge$ means AND bit by bit.`],
+    src('IOI 2021, Bit Shift Registers (ditulis ulang; pertanyaannya dari kami)', 'https://dmoj.ca/problem/ioi21p6'),
+    [r`Hitung $x+(2^{10}-1-y)$. Kapan bit ke-10 dari hasilnya menyala? Bilangan $2^{10}-1-y$ didapat dari $y$ dengan membalik kesepuluh bitnya.`, r`Compute $x+(2^{10}-1-y)$. When is bit 10 of the result on? The number $2^{10}-1-y$ is obtained from $y$ by inverting its ten bits.`],
+    part([r`Berapa bit yang dipakai oleh semua kolom bersama-sama?`, r`How many bits do all fields take together?`], '', 1100, [r`$100\cdot11=1100$ bit, jadi muat di 2000 bit. Bit tambahan di setiap kolom menampung carry, supaya penjumlahan di satu kolom tidak mengganggu kolom di sebelahnya.`, r`$100\cdot11=1100$ bits, so they fit into 2000. The extra bit of every field catches the carry, so that the addition in one field does not disturb the next.`], 0),
+    part([r`Di sebuah kolom $x=700$ dan $y=345$. Berapa $x+(1023-y)$?`, r`In one field $x=700$ and $y=345$. What is $x+(1023-y)$?`], '', 1378, [r`$700+678=1378$. Itu paling sedikit 1024, jadi bit ke-10 menyala. Umumnya $x+1023-y\ge1024$ tepat kalau $x>y$. Jadi satu NOT dan satu tambah membandingkan semua kolom sekaligus, tanpa instruksi kurang.`, r`$700+678=1378$. This is at least 1024, so bit 10 is on. In general $x+1023-y\ge1024$ exactly when $x>y$. So one NOT and one add compare all fields at once, without a subtract instruction.`], 0),
+    part([r`Bit ke-10 itu diambil sendiri sebagai penanda $h$, yang nilainya 1024 atau 0. Lalu dihitung topeng $t=h-\frac h{2^{10}}$. Berapa $t$ kalau penandanya menyala? Bagaimana topeng itu dipakai untuk memilih yang lebih kecil?`, r`That bit 10 is taken out on its own as a flag $h$, whose value is 1024 or 0. Then a mask $t=h-\frac h{2^{10}}$ is computed. What is $t$ if the flag is on? How is the mask used to choose the smaller number?`], '', 1023, [r`$1024-1=1023$: sepuluh angka 1. Kalau penandanya mati, $t=0$.
+
+Pilihannya dihitung dengan
+
+$$\min(x,y)=x\oplus\left((x\oplus y)\wedge t\right)$$
+
+Kalau $t$ berisi angka 1 semua, artinya $x>y$, hasilnya $x\oplus x\oplus y=y$. Kalau $t=0$ hasilnya $x$. Yang lebih besar didapat dengan cara yang sama, mulai dari $y$.`, r`$1024-1=1023$: ten ones. If the flag is off, $t=0$.
+
+The choice is computed with
+
+$$\min(x,y)=x\oplus\left((x\oplus y)\wedge t\right)$$
+
+If $t$ is all ones, meaning $x>y$, the result is $x\oplus x\oplus y=y$. If $t=0$ the result is $x$. The larger number is obtained in the same way, starting from $y$.`], 0),
+    part([r`Berapa putaran untuk mencari yang terkecil, kalau di setiap putaran separuh dari bilangan yang tersisa dibandingkan dengan separuh yang lain?`, r`How many rounds does it take to find the smallest number if in every round half of the remaining numbers are compared with the other half?`], '', 7, [r`Banyaknya bilangan yang tersisa dibagi dua setiap putaran: $\lceil\log_2100\rceil=7$. Lebih cepat tidak mungkin dengan perbandingan berpasangan. Setelah $k$ putaran sebuah hasil bergantung pada paling banyak $2^k$ bilangan, dan yang terkecil bergantung pada keseratusnya.`, r`The number of remaining numbers is halved in every round: $\lceil\log_2100\rceil=7$. It cannot be done faster with comparisons in pairs. After $k$ rounds a result depends on at most $2^k$ numbers, and the smallest depends on all hundred.`], 0),
+    part([r`Untuk mengurutkan, putaran ganjil membandingkan tetangga $(0,1),(2,3),\dots$ dan putaran genap $(1,2),(3,4),\dots$. Setiap pasangan yang salah urutan ditukar. Berapa putaran yang pasti cukup untuk 100 bilangan?`, r`To sort, odd rounds compare the neighbours $(0,1),(2,3),\dots$ and even rounds $(1,2),(3,4),\dots$. Every pair in the wrong order is swapped. How many rounds are surely enough for 100 numbers?`], '', 100, [r`Untuk $n$ bilangan $n$ putaran selalu cukup, jadi 100. Kira-kira sebanyak itu juga perlu. Bilangan terkecil yang mulai di ujung yang salah harus berpindah 99 tempat, dan setiap putaran memindahkannya paling banyak satu tempat.`, r`For $n$ numbers $n$ rounds are always enough, so 100. About as many are also necessary. A smallest number that starts at the wrong end must move 99 places, and every round moves it by at most one place.`], 0),
+    part([r`**Jaringan Batcher** mengurutkan $2^m$ kolom dalam $\frac{m(m+1)}2$ putaran, juga dengan membandingkan pasangan yang berjauhan. Tambahkan 28 kolom berisi bilangan terbesar, supaya ada 128 kolom. Berapa putaran sekarang?`, r`**Batcher's network** sorts $2^m$ fields in $\frac{m(m+1)}2$ rounds, by also comparing pairs that are far apart. Add 28 fields that hold the largest number, so that there are 128 fields. How many rounds are there now?`], '', 28, [r`$128=2^7$, jadi $\frac{7\cdot8}2=28$ putaran. Bilangan tambahan berkumpul di ujung atas dan tidak mengganggu.
+
+Setiap putarannya lebih mahal, sebab jarak pasangannya berbeda-beda dan memerlukan geseran dan topeng tersendiri. Tetapi 28 putaran tetap lebih murah daripada 100.`, r`$128=2^7$, so $\frac{7\cdot8}2=28$ rounds. The added numbers collect at the upper end and do no harm.
+
+Every round costs more, because the distances of the pairs vary and need their own shifts and masks. But 28 rounds are still cheaper than 100.`], 0)),
+  exam('st-x-dua-titik', 'st-pendek', 75, ['Dua titik hitam', 'Two black pixels'],
+    [r`Sebuah gambar punya $H$ baris dan $W$ kolom. Tepat dua pikselnya hitam (1), dan semua yang lain putih (0). **Jarak Manhattan** kedua piksel hitam itu adalah selisih barisnya ditambah selisih kolomnya.
+
+Kita merancang rangkaian yang masukannya semua piksel, dan yang keluarannya 1 tepat kalau jarak itu sama dengan bilangan $K$ yang diberikan. Gerbangnya AND, OR, dan XOR dengan masukan sebanyak apa pun, dan NOT dengan satu masukan. XOR memberi 1 kalau banyaknya masukan yang 1 ganjil. Di soal aslinya gambarnya sampai $200\times200$ dan gerbangnya paling banyak 10 000.
+
+Sebuah **diagonal** adalah semua piksel dengan $r+c$ yang sama, atau semua piksel dengan $r-c$ yang sama. Di sini $r$ nomor baris dan $c$ nomor kolom. Jadi ada dua arah diagonal.`, r`A picture has $H$ rows and $W$ columns. Exactly two of its pixels are black (1), and all others are white (0). The **Manhattan distance** of the two black pixels is the difference of their rows plus the difference of their columns.
+
+We design a circuit whose inputs are all the pixels, and whose output is 1 exactly when this distance equals a given number $K$. The gates are AND, OR and XOR with any number of inputs, and NOT with one input. XOR gives 1 if the number of inputs that are 1 is odd. In the original problem the picture is up to $200\times200$ and there may be at most 10,000 gates.
+
+A **diagonal** is the set of all pixels with the same $r+c$, or of all pixels with the same $r-c$. Here $r$ is the number of the row and $c$ that of the column. So there are two directions of diagonals.`],
+    src('IOI 2019, Vision Program (ditulis ulang; pertanyaannya dari kami)', 'https://dmoj.ca/problem/ioi19p5'),
+    [r`Jarak Manhattan sama dengan yang terbesar dari selisih $r+c$ dan selisih $r-c$. Jadi "jarak paling banyak $K$" terpisah menjadi dua pertanyaan, satu untuk setiap arah diagonal.`, r`The Manhattan distance equals the larger of the difference in $r+c$ and the difference in $r-c$. So "distance at most $K$" splits into two questions, one for each direction of diagonals.`],
+    part([r`Cara yang kasar memakai satu AND untuk setiap pasangan piksel yang jaraknya $K$. Berapa AND untuk gambar $8\times8$ dan $K=3$?`, r`The crude way uses one AND for every pair of pixels at distance $K$. How many ANDs are needed for an $8\times8$ picture and $K=3$?`], '', 248, [r`**Selisih (0, 3) dan (3, 0).** Setiap baris punya $8-3=5$ pasangan, jadi $8\cdot5=40$ untuk setiap arah: 80.
+
+**Selisih (1, 2) dan (2, 1).** Kotak $2\times3$ punya $7\cdot6=42$ letak, dan setiap kotak berisi dua pasangan: 84 untuk setiap arah, jadi 168.
+
+Jumlahnya 248.`, r`**Differences (0, 3) and (3, 0).** Every row has $8-3=5$ pairs, so $8\cdot5=40$ for each direction: 80.
+
+**Differences (1, 2) and (2, 1).** A $2\times3$ box has $7\cdot6=42$ positions, and every box holds two pairs: 84 for each direction, so 168.
+
+The sum is 248.`], 0),
+    part([r`Dua piksel hitam dipilih acak di gambar $8\times8$ itu. Berapa persen peluang jaraknya 3?`, r`Two black pixels are chosen at random in that $8\times8$ picture. What is the probability, in percent, that their distance is 3?`], '%', (100 * 248) / 2016, [r`Ada $\binom{64}2=\frac{64\cdot63}2=2016$ pasangan piksel, dan 248 di antaranya berjarak 3. Peluangnya $\frac{248}{2016}=12.3\%$.`, r`There are $\binom{64}2=\frac{64\cdot63}2=2016$ pairs of pixels, and 248 of them are at distance 3. The probability is $\frac{248}{2016}=12.3\%$.`]),
+    part([r`Sekarang gambarnya $200\times200$. Berapa diagonal, dengan kedua arah dijumlahkan?`, r`Now the picture is $200\times200$. How many diagonals are there, with both directions added?`], '', 798, [r`$r+c$ bernilai 0 sampai 398, jadi 399 diagonal. $r-c$ bernilai $-199$ sampai 199, juga 399. Jumlahnya $2(H+W-1)=798$. Satu OR untuk setiap diagonal memberi tahu apakah ada piksel hitam di sana.`, r`$r+c$ takes the values 0 to 398, so 399 diagonals. $r-c$ takes the values $-199$ to 199, also 399. The sum is $2(H+W-1)=798$. One OR for every diagonal tells whether there is a black pixel on it.`], 0),
+    part([r`Sebuah **jendela** berisi $K+1$ diagonal yang berurutan. Pertanyaan "apakah kedua piksel ada di dalam satu jendela" harus diperiksa untuk setiap letak jendelanya. Berapa letak untuk satu arah dan $K=50$?`, r`A **window** consists of $K+1$ consecutive diagonals. The question "are both pixels inside one window" must be checked for every position of the window. How many positions are there for one direction and $K=50$?`], '', 349, [r`Jendela berisi 51 dari 399 diagonal. Diagonal pertamanya bisa nomor 0 sampai $399-51=348$, jadi ada 349 letak.`, r`The window holds 51 of the 399 diagonals. Its first diagonal can be number 0 to $399-51=348$, so there are 349 positions.`], 0),
+    part([r`Di sebuah jendela ada tepat dua piksel hitam, di dua diagonal yang berbeda. OR setiap diagonal sudah dihitung. Berapa keluaran XOR dari semua OR itu?`, r`A window contains exactly two black pixels, on two different diagonals. The OR of every diagonal has already been computed. What does the XOR of all these ORs give?`], '', 0, [r`Tepat dua OR bernilai 1, dan dua itu genap, jadi XOR-nya 0. OR dari semuanya 1. Jadi "OR 1 dan XOR 0" berarti kedua piksel ada di dalam jendela.
+
+Ada satu perkecualian. Kalau kedua piksel ada di diagonal yang **sama**, hanya satu OR yang 1, dan XOR-nya juga 1. Keadaan itu harus diperiksa tersendiri. Cara yang lebih rapi: hitung XOR langsung dari piksel setiap diagonal, bukan dari OR-nya.`, r`Exactly two ORs are 1, and two is even, so the XOR is 0. The OR of all of them is 1. So "OR 1 and XOR 0" means that both pixels are inside the window.
+
+There is one exception. If both pixels are on the **same** diagonal, only one OR is 1, and the XOR is 1 too. That case needs a check of its own. A neater way is to compute the XOR directly from the pixels of every diagonal, not from its OR.`], 0),
+    part([r`Jarak tepat $K$ berarti "paling banyak $K$" dan bukan "paling banyak $K-1$". Berapa jendela yang diperiksa seluruhnya, untuk kedua arah dan kedua pertanyaan, dengan $K=50$?`, r`A distance of exactly $K$ means "at most $K$" and not "at most $K-1$". How many windows are examined in all, for both directions and both questions, with $K=50$?`], '', 1398, [r`Untuk $K=50$ ada 349 letak per arah. Untuk $K-1=49$ jendelanya satu diagonal lebih kecil, jadi ada 350. Seluruhnya $2(349+350)=1398$.
+
+Setiap jendela memerlukan beberapa gerbang, jadi rangkaiannya berisi beberapa ribu gerbang. Cara di (a) akan memerlukan hampir empat juta.`, r`For $K=50$ there are 349 positions per direction. For $K-1=49$ the window is one diagonal smaller, so there are 350. In all $2(349+350)=1398$.
+
+Every window needs a few gates, so the circuit has a few thousand gates. The way of (a) would need almost four million.`], 0)),
+  exam('st-x-pesan', 'st-setara', 90, ['Lima belas kabel yang berbohong', 'Fifteen lying wires'],
+    [r`Aisha ingin mengirim sebuah pesan kepada Basma. Pesannya berupa $S$ bit. Ia mengirim **paket**, satu demi satu. Setiap paket berisi 31 bit, di posisi 0 sampai 30.
+
+Di tengah jalan ada lawan yang bernama Cleopatra. Cleopatra menguasai 15 dari 31 posisi itu. Di setiap paket ia boleh mengubah bit di posisi yang ia kuasai semaunya, atau membiarkannya. Posisi yang dikuasainya **tetap sama** untuk semua paket. Ke-16 posisi lainnya selalu sampai dengan benar, dan kita sebut **jujur**.
+
+Aisha tahu posisi mana yang dikuasai Cleopatra. Basma **tidak tahu**. Basma hanya tahu bahwa ada 15 posisi seperti itu. Aisha dan Basma boleh menyepakati sebuah cara sebelumnya, dan Cleopatra mengetahui cara itu.
+
+Setelah menerima semua paket, Basma harus bisa menulis pesan yang benar dengan pasti, apa pun yang dilakukan Cleopatra. Berapa paket yang diperlukan? Di soal aslinya $S$ paling besar 1024, dan nilai penuh diberikan kalau paketnya paling banyak 66.`, r`Aisha wants to send a message to Basma. The message consists of $S$ bits. She sends **packets**, one after another. Every packet holds 31 bits, in the positions 0 to 30.
+
+On the way there is an opponent named Cleopatra. Cleopatra controls 15 of the 31 positions. In every packet she may change the bits in the positions she controls as she likes, or leave them alone. The positions she controls are **the same** for all packets. The other 16 positions always arrive correctly, and we call them **honest**.
+
+Aisha knows which positions Cleopatra controls. Basma does **not**. Basma knows only that there are 15 such positions. Aisha and Basma may agree on a method beforehand, and Cleopatra knows this method.
+
+After receiving all packets Basma must be able to write down the correct message with certainty, whatever Cleopatra does. How many packets are needed? In the original problem $S$ is at most 1024, and full marks are given for at most 66 packets.`],
+    src('IOI 2024, Message (ditulis ulang; pertanyaan (a) sampai (g) dari kami)', 'https://ioinformatics.org/files/ioi2024problem2.pdf'),
+    [r`Ada 16 posisi yang jujur, satu lebih banyak daripada yang dikuasai lawan. Biarkan setiap posisi jujur memberi tahu di mana posisi jujur berikutnya, secara melingkar. Lingkaran seperti itu tidak bisa dipalsukan.`, r`There are 16 honest positions, one more than those of the opponent. Let every honest position tell where the next honest position is, around a circle. Such a circle cannot be forged.`],
+    part([r`Cara yang paling sederhana: setiap paket membawa satu bit pesan, yang diulang di semua 31 posisi. Basma mengambil nilai yang paling banyak muncul. Berapa paket untuk 1024 bit?`, r`The simplest method: every packet carries one bit of the message, repeated in all 31 positions. Basma takes the value that appears most often. How many packets does this need for 1024 bits?`], '', 1024, [r`Paling sedikit 16 posisi membawa nilai yang benar, dan paling banyak 15 yang salah. Jadi yang terbanyak selalu benar. Setiap paket menyampaikan satu bit, maka diperlukan 1024 paket. Itu benar, tetapi sangat boros.`, r`At least 16 positions carry the correct value, and at most 15 a wrong one. So the majority is always right. Every packet delivers one bit, so 1024 packets are needed. This is correct but very wasteful.`], 0),
+    part([r`Andaikan Basma **tahu** posisi mana yang jujur. Berapa paket yang cukup untuk 1024 bit?`, r`Suppose Basma **knew** which positions are honest. How many packets would be enough for 1024 bits?`], '', 64, [r`Setiap paket membawa 16 bit yang bisa dipercaya, jadi $\frac{1024}{16}=64$ paket. Itu juga batas bawah: Cleopatra bisa mengisi posisinya dengan 0 terus, dan posisi itu tidak menyampaikan apa pun.`, r`Every packet carries 16 bits that can be trusted, so $\frac{1024}{16}=64$ packets. This is also a lower bound: Cleopatra can always fill her positions with 0, and then these positions deliver nothing.`], 0),
+    part([r`Gabungkan keduanya. Pertama Aisha mengirim daftar posisi yang jujur, satu bit untuk setiap posisi, dengan cara (a). Lalu ia mengirim pesannya dengan cara (b). Berapa paket seluruhnya?`, r`Combine the two. First Aisha sends the list of honest positions, one bit for each position, by the method of (a). Then she sends the message by the method of (b). How many packets in all?`], '', 95, [r`Daftarnya 31 bit, jadi 31 paket. Pesannya 64 paket. Seluruhnya 95. Yang mahal di sini adalah daftarnya.`, r`The list has 31 bits, so 31 packets. The message takes 64 packets. In all 95. What is expensive here is the list.`], 0),
+    part([r`Paling sedikit berapa bit yang diperlukan untuk menyebut satu dari semua daftar yang mungkin?`, r`At least how many bits are needed to name one of all possible lists?`], '', 29, [r`Ada $\binom{31}{15}=300\,540\,195$ cara memilih 15 posisi dari 31. Logaritma basis duanya 28.2, jadi diperlukan 29 bit. Dengan cara (a) itu tetap 29 paket. Kita harus mengirim daftarnya lewat bit yang jujur, 16 bit per paket, walaupun Basma belum tahu yang mana.`, r`There are $\binom{31}{15}=300{,}540{,}195$ ways to choose 15 positions out of 31. The base-two logarithm is 28.2, so 29 bits are needed. With the method of (a) this is still 29 packets. We must send the list through the honest bits, 16 per packet, although Basma does not yet know which they are.`], 0),
+    part([r`Sekarang setiap posisi jujur mengirim jaraknya ke posisi jujur berikutnya, secara melingkar: sesudah posisi 30 datang lagi posisi 0. Jarak $g$ dikirim di posisi itu sendiri sebagai $g-1$ angka nol lalu satu angka 1, di paket-paket yang pertama. Berapa bit jujur yang terpakai seluruhnya untuk ini?`, r`Now every honest position sends its distance to the next honest position, around a circle: after position 30 comes position 0 again. The distance $g$ is sent in that position itself as $g-1$ zeros followed by a one, in the first packets. How many honest bits does this use in all?`], '', 31, [r`**Banyaknya.** Posisi dengan jarak $g$ memakai $g$ bit. Jarak-jarak itu berputar tepat satu kali, jadi jumlahnya 31, di mana pun posisi yang jujur.
+
+**Kenapa Basma bisa membacanya.** Basma membaca di setiap posisi sebuah penunjuk ke posisi lain, juga di posisi yang dikuasai Cleopatra. Ia mencari lingkaran penunjuk yang berisi tepat 16 posisi. Posisi yang jujur membentuk satu lingkaran seperti itu.
+
+Tidak ada lingkaran lain. Sebuah lingkaran berisi 16 posisi memuat paling sedikit satu yang jujur, sebab Cleopatra hanya punya 15. Dari posisi yang jujur penunjuknya selalu menuju posisi jujur yang benar. Jadi seluruh lingkaran itu adalah lingkaran yang jujur.`, r`**The number.** A position with the distance $g$ uses $g$ bits. The distances go around exactly once, so they add up to 31, wherever the honest positions are.
+
+**Why Basma can read it.** Basma reads a pointer to another position in every position, including those controlled by Cleopatra. She looks for a circle of pointers with exactly 16 positions. The honest positions form one such circle.
+
+There is no other. A circle of 16 positions contains at least one honest position, because Cleopatra has only 15. From an honest position the pointers always lead to the correct next honest one. So the whole circle is the honest circle.`], 0),
+    part([r`Pesannya mengisi semua bit jujur yang tersisa. Supaya Basma tahu di mana pesan itu berakhir, sesudahnya dikirim satu angka 1, lalu nol sampai paket terakhir penuh. Berapa paket untuk 1024 bit?`, r`The message fills all honest bits that are left. So that Basma knows where the message ends, a one is sent after it, and then zeros until the last packet is full. How many packets are needed for 1024 bits?`], '', 66, [r`Yang harus dikirim lewat bit jujur: 31 bit penunjuk, 1024 bit pesan, dan 1 bit penutup.
+
+$$\frac{31+1024+1}{16}=\frac{1056}{16}=66$$
+
+Tidak ada bit yang tersisa, dan 66 adalah batas untuk nilai penuh. Setelah menemukan lingkarannya, Basma membaca bit jujur menurut urutannya, melewati penunjuknya, dan membuang nol di akhir bersama satu angka 1 di depannya.`, r`What must be sent through honest bits: 31 bits of pointers, 1024 bits of message and 1 closing bit.
+
+$$\frac{31+1024+1}{16}=\frac{1056}{16}=66$$
+
+No bit is left over, and 66 is the limit for full marks. After finding the circle, Basma reads the honest bits in order, skips the pointers, and drops the zeros at the end together with the one before them.`], 0),
+    part([r`Berapa paket dengan cara yang sama untuk pesan 4096 bit?`, r`How many packets does the same method need for a message of 4096 bits?`], '', 258, [r`$\frac{31+4096+1}{16}=\frac{4128}{16}=258$. Batas bawah menurut (b) adalah 256. Jadi daftar posisi yang jujur hanya memerlukan dua paket tambahan, berapa pun panjang pesannya.`, r`$\frac{31+4096+1}{16}=\frac{4128}{16}=258$. The lower bound by (b) is 256. So the list of honest positions costs only two extra packets, however long the message is.`], 0)),
 ];

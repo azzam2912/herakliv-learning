@@ -82,14 +82,124 @@ export const C_MACHINE_EXAMS = [
 ];
 
 export const C_OLYMPIAD_EXAMS = [
-  exam('ca-x-kerikil', 'ca-instruksi', 60, ['Robot dan kerikil', 'The robot and the pebbles'],
-    [r`Sebuah robot di kotak $256\times256$ punya bahasa assembly sendiri: ‹left›, ‹right› (berputar), ‹move›, ‹get› dan ‹put› (satu kerikil), ‹halt›, ‹jump L›, ‹border L› (lompat kalau di depannya tepi), ‹pebble L› (lompat kalau ada kerikil di sini). Nggak ada variabel sama sekali. Ia mulai di $(0,0)$ menghadap utara. Di $(0,0)$ ada $x$ kerikil dan di $(0,1)$, tepat di timurnya, ada $y$, masing-masing 0 sampai 15. Program ini membandingkan keduanya: ‹right · loop: pebble a · halt · a: get · move · pebble b · halt · b: get · left · left · move · right · right · jump loop›.`, r`A robot on a $256\times256$ grid has its own assembly language: ‹left›, ‹right› (turn), ‹move›, ‹get› and ‹put› (one pebble), ‹halt›, ‹jump L›, ‹border L› (jump if an edge is ahead), ‹pebble L› (jump if there is a pebble here). There are no variables at all. It starts at $(0,0)$ facing north. $(0,0)$ holds $x$ pebbles and $(0,1)$, just to its east, holds $y$, each from 0 to 15. This program compares the two: ‹right · loop: pebble a · halt · a: get · move · pebble b · halt · b: get · left · left · move · right · right · jump loop›.`],
-    src('International Olympiad in Informatics 2012, Pebbling odometer', 'https://infos.infosbg.com/files/Contests/IOI/2012/day1/statements/odometer.pdf'),
-    [r`Tiap perintah yang dijalankan dihitung satu langkah, juga ‹halt›; label nggak dihitung. Satu putaran penuh mengambil satu kerikil dari tiap sisi.`, r`Every executed command counts as one step, ‹halt› too; labels do not count. One full round takes one pebble from each side.`],
-    part([r`Kalau $x\le y$ ia berhenti di $(0,0)$. Berapa langkah untuk $x=9,\ y=12$?`, r`If $x\le y$ it stops at $(0,0)$. How many steps for $x=9,\ y=12$?`], '', 102, [r`‹right›, 9 putaran dengan 11 langkah, lalu ‹pebble› dan ‹halt›: $1 + 99 + 2$.`, r`‹right›, 9 rounds of 11 steps, then ‹pebble› and ‹halt›: $1 + 99 + 2$.`], 0),
-    part([r`Dan paling banyak berapa langkah untuk semua $x, y$?`, r`And at most how many steps over all $x, y$?`], '', 168, [r`$11x + 3$ kalau $x\le y$, dan $11y + 6$ kalau $x>y$. Terbesar di $x=y=15$. Yang diizinkan 1000.`, r`$11x + 3$ if $x\le y$, and $11y + 6$ if $x>y$. Largest at $x=y=15$. The limit was 1000.`], 0),
-    part([r`Rata-ratanya, kalau $x$ dan $y$ acak merata?`, r`The average, if $x$ and $y$ are uniformly random?`], '', 57.6875, [r`$E[\min(x,y)] = \sum_{k=1}^{15}\left(\frac{16-k}{16}\right)^2 = \frac{1240}{256}$. Ditambah $3\cdot\frac{136}{256} + 6\cdot\frac{120}{256}$.`, r`$E[\min(x,y)] = \sum_{k=1}^{15}\left(\frac{16-k}{16}\right)^2 = \frac{1240}{256}$. Plus $3\cdot\frac{136}{256} + 6\cdot\frac{120}{256}$.`], 5e-4),
-    part([r`‹loop: border done · move · jump loop · done: halt›, dari kolom 0 menghadap timur. Berapa langkah?`, r`‹loop: border done · move · jump loop · done: halt›, from column 0 facing east. How many steps?`], '', 767, [r`255 putaran dengan 3 langkah, lalu ‹border› dan ‹halt›.`, r`255 rounds of 3 steps, then ‹border› and ‹halt›.`], 0),
-    part([r`Dua kerikil di baris 0, berjarak 254 kolom. Robot berdiri di yang kiri dan mencari tengahnya: geser yang kiri satu ke kanan, jalan ke yang kanan, geser itu satu ke kiri, jalan kembali, dan seterusnya sampai keduanya di satu kotak. Berapa ‹move› seluruhnya?`, r`Two pebbles in row 0, 254 columns apart. The robot stands on the left one and looks for the middle: shift the left one a step right, walk to the right one, shift that a step left, walk back, and so on until both share a cell. How many ‹move›s in all?`], '', 32385, [r`Di jarak $d$: $1 + (d-1) + 1 + (d-2) = 2d - 1$. Dijumlahkan untuk $d = 254, 252, \dots, 2$: $2\cdot16256 - 127$. Menghitung tanpa variabel: jaraknya sendiri yang jadi penghitung.`, r`At distance $d$: $1 + (d-1) + 1 + (d-2) = 2d - 1$. Summed over $d = 254, 252, \dots, 2$: $2\cdot16256 - 127$. Counting without variables: the distance itself is the counter.`], 0),
-    part([r`Untuk mencari kotak dengan kerikil paling sedikit, robot harus mengunjungi semuanya. Paling sedikit berapa ‹move› untuk itu, mulai dari $(0,0)$?`, r`To find the cell with the fewest pebbles the robot must visit them all. At least how many ‹move›s does that take, starting at $(0,0)$?`], '', 65535, [r`Tiap ‹move› mengunjungi paling banyak satu kotak baru, dan jalan berkelok baris demi baris mencapainya: $2^{16} - 1$.`, r`Each ‹move› visits at most one new cell, and a winding walk row by row achieves it: $2^{16} - 1$.`], 0)),
+  exam('ca-x-kerikil', 'ca-instruksi', 75, ['Robot dan kerikil', 'The robot and the pebbles'],
+    [r`Sebuah robot berjalan di kotak-kotak yang tersusun dalam 256 baris dan 256 kolom. Kotak di baris $r$ dan kolom $c$ ditulis $(r,c)$, dan $(0,0)$ ada di sudut barat laut. Setiap kotak berisi 0 sampai 15 kerikil. Robot mulai di $(0,0)$ dan menghadap ke utara.
+
+Robot itu menjalankan program dalam bahasa assembly-nya sendiri. Semua perintahnya:
+
+| Perintah | Artinya |
+| ‹left›, ‹right› | berputar 90° ke kiri atau ke kanan |
+| ‹move› | maju satu kotak ke arah yang dihadapi |
+| ‹get›, ‹put› | mengambil atau menaruh satu kerikil di kotak ini |
+| ‹halt› | berhenti |
+| ‹jump L› | lanjut di label L |
+| ‹border L› | lanjut di label L kalau robot menghadap tepi papan |
+| ‹pebble L› | lanjut di label L kalau kotak ini berisi paling sedikit satu kerikil |
+
+Robot **tidak punya variabel**. Ia tidak bisa menyimpan bilangan, kecuali dengan kerikil di papan atau dengan tempatnya sendiri. Setiap perintah yang dijalankan dihitung satu langkah, juga ‹halt›. Label tidak dihitung.
+
+Di soal aslinya ada beberapa tugas. Di sini ada tiga.
+
+Tugas pertama: kotak $(0,0)$ berisi $x$ kerikil dan $(0,1)$, tepat di timurnya, berisi $y$, masing-masing 0 sampai 15. Robot harus berhenti di $(0,0)$ kalau $x\le y$, dan di $(0,1)$ kalau $x>y$. Program ini melakukannya:
+
+| Label | Perintah |
+| | ‹right› |
+| ‹loop› | ‹pebble a›, ‹halt› |
+| ‹a› | ‹get›, ‹move›, ‹pebble b›, ‹halt› |
+| ‹b› | ‹get›, ‹left›, ‹left›, ‹move›, ‹right›, ‹right›, ‹jump loop› |
+
+Tugas kedua: dua kerikil ada di baris 0, dan robot mencari kotak tepat di tengahnya. Tugas ketiga: robot mencari kotak dengan kerikil paling sedikit di seluruh papan.`, r`A robot walks on cells arranged in 256 rows and 256 columns. The cell in row $r$ and column $c$ is written $(r,c)$, and $(0,0)$ is the north-west corner. Every cell holds 0 to 15 pebbles. The robot starts at $(0,0)$ and faces north.
+
+The robot runs a program in its own assembly language. These are all its commands:
+
+| Command | Meaning |
+| ‹left›, ‹right› | turn by 90° to the left or right |
+| ‹move› | go one cell forward |
+| ‹get›, ‹put› | take or place one pebble in this cell |
+| ‹halt› | stop |
+| ‹jump L› | continue at label L |
+| ‹border L› | continue at label L if the robot faces the edge of the board |
+| ‹pebble L› | continue at label L if this cell holds at least one pebble |
+
+The robot has **no variables**. It cannot store a number except with pebbles on the board or by its own position. Every command that is executed counts as one step, ‹halt› too. Labels do not count.
+
+The original problem has several tasks. Here there are three.
+
+The first task: cell $(0,0)$ holds $x$ pebbles and $(0,1)$, just to its east, holds $y$, each from 0 to 15. The robot must stop at $(0,0)$ if $x\le y$, and at $(0,1)$ if $x>y$. This program does it:
+
+| Label | Commands |
+| | ‹right› |
+| ‹loop› | ‹pebble a›, ‹halt› |
+| ‹a› | ‹get›, ‹move›, ‹pebble b›, ‹halt› |
+| ‹b› | ‹get›, ‹left›, ‹left›, ‹move›, ‹right›, ‹right›, ‹jump loop› |
+
+The second task: two pebbles lie in row 0, and the robot looks for the cell exactly in the middle between them. The third task: the robot looks for the cell with the fewest pebbles on the whole board.`],
+    src('IOI 2012, Pebbling odometer (ditulis ulang; pertanyaan (a) sampai (f) dari kami)', 'https://infos.infosbg.com/files/Contests/IOI/2012/day1/statements/odometer.pdf'),
+    [r`Ikuti satu putaran penuh dari ‹loop› kembali ke ‹loop›. Putaran itu mengambil satu kerikil dari setiap kotak. Hitung perintahnya, lalu tanyakan di mana program itu berhenti.`, r`Follow one full round from ‹loop› back to ‹loop›. This round takes one pebble from each cell. Count its commands, then ask where the program stops.`],
+    part([r`Berapa langkah yang dijalankan program tugas pertama untuk $x=9$ dan $y=12$?`, r`How many steps does the program of the first task execute for $x=9$ and $y=12$?`], '', 102, [r`**Satu putaran penuh:** ‹pebble›, ‹get›, ‹move›, ‹pebble›, ‹get›, ‹left›, ‹left›, ‹move›, ‹right›, ‹right›, ‹jump›. Itu 11 langkah, dan setiap kotak kehilangan satu kerikil.
+
+**Seluruhnya.** Ada satu ‹right› di awal. Setelah 9 putaran $(0,0)$ kosong. Robot ada di sana, ‹pebble› tidak melompat, dan ‹halt› dijalankan:
+
+$$1+9\cdot11+2=102$$
+
+Robot berhenti di $(0,0)$, seperti yang diminta untuk $x\le y$.`, r`**One full round:** ‹pebble›, ‹get›, ‹move›, ‹pebble›, ‹get›, ‹left›, ‹left›, ‹move›, ‹right›, ‹right›, ‹jump›. That is 11 steps, and every cell loses one pebble.
+
+**In all.** There is one ‹right› at the start. After 9 rounds $(0,0)$ is empty. The robot is there, ‹pebble› does not jump, and ‹halt› is executed:
+
+$$1+9\cdot11+2=102$$
+
+The robot stops at $(0,0)$, as required for $x\le y$.`], 0),
+    part([r`Berapa langkah paling banyak, untuk semua $x$ dan $y$ yang mungkin? Di soal aslinya batasnya 1000.`, r`At most how many steps does it take, over all possible $x$ and $y$? In the original problem the limit is 1000.`], '', 168, [r`Untuk $x\le y$ menurut (a) ada $11x+3$ langkah. Untuk $x>y$ kotak timur habis lebih dahulu. Setelah $y$ putaran robot masih menjalankan ‹pebble›, ‹get›, ‹move›, ‹pebble›, ‹halt›, jadi $1+11y+5=11y+6$ langkah.
+
+Yang pertama paling besar di $x=y=15$: $165+3=168$. Yang kedua paling besar di $y=14$: 160. Jadi jawabannya 168.`, r`For $x\le y$ there are $11x+3$ steps by (a). For $x>y$ the eastern cell runs out first. After $y$ rounds the robot still executes ‹pebble›, ‹get›, ‹move›, ‹pebble›, ‹halt›, so $1+11y+5=11y+6$ steps.
+
+The first is largest at $x=y=15$: $165+3=168$. The second is largest at $y=14$: 160. So the answer is 168.`], 0),
+    part([r`Berapa langkah rata-ratanya, kalau $x$ dan $y$ masing-masing acak merata dari 0 sampai 15? Beri jawaban dengan paling sedikit empat angka.`, r`What is the average number of steps if $x$ and $y$ are each uniformly random from 0 to 15? Give at least four digits.`], '', 57.6875, [r`Banyaknya langkah adalah $11\min(x,y)$ ditambah 3 kalau $x\le y$, atau ditambah 6 kalau $x>y$.
+
+**Rata-rata minimumnya.** $\min(x,y)\ge k$ berarti keduanya paling sedikit $k$, dengan peluang $\left(\frac{16-k}{16}\right)^2$. Jumlahkan peluang itu:
+
+$$E[\min]=\sum_{k=1}^{15}\left(\frac{16-k}{16}\right)^2=\frac{1240}{256}=4.844$$
+
+**Tambahannya.** Dari 256 pasangan ada 136 dengan $x\le y$ dan 120 dengan $x>y$. Jadi
+
+$$11\cdot\frac{1240}{256}+3\cdot\frac{136}{256}+6\cdot\frac{120}{256}=57.69$$`, r`The number of steps is $11\min(x,y)$ plus 3 if $x\le y$, or plus 6 if $x>y$.
+
+**The average minimum.** $\min(x,y)\ge k$ means that both are at least $k$, with the probability $\left(\frac{16-k}{16}\right)^2$. Add up these probabilities:
+
+$$E[\min]=\sum_{k=1}^{15}\left(\frac{16-k}{16}\right)^2=\frac{1240}{256}=4.844$$
+
+**The additions.** Of the 256 pairs, 136 have $x\le y$ and 120 have $x>y$. So
+
+$$11\cdot\frac{1240}{256}+3\cdot\frac{136}{256}+6\cdot\frac{120}{256}=57.69$$`], 5e-4),
+    part([r`Program lain membawa robot ke tepi timur: di label ‹loop› ada ‹border done›, ‹move›, ‹jump loop›, dan di label ‹done› ada ‹halt›. Robot mulai di kolom 0 dan menghadap timur. Berapa langkah yang dijalankan?`, r`Another program takes the robot to the eastern edge: at the label ‹loop› there are ‹border done›, ‹move›, ‹jump loop›, and at the label ‹done› there is ‹halt›. The robot starts in column 0 and faces east. How many steps are executed?`], '', 767, [r`Dari kolom 0 ke kolom 255 ada 255 kali ‹move›. Setiap putaran terdiri dari 3 langkah. Di kolom 255 ‹border› melompat ke ‹halt›, jadi ada 2 langkah lagi: $255\cdot3+2=767$.`, r`From column 0 to column 255 there are 255 ‹move›s. Every round has 3 steps. In column 255 ‹border› jumps to ‹halt›, so there are 2 more steps: $255\cdot3+2=767$.`], 0),
+    part([r`Tugas kedua: jarak kedua kerikil di baris 0 adalah 254 kolom, dan robot berdiri di yang kiri. Ia menggeser yang kiri satu kotak ke kanan, berjalan ke yang kanan, menggeser itu satu kotak ke kiri, berjalan kembali ke yang kiri, dan seterusnya, sampai keduanya di satu kotak. Berapa ‹move› seluruhnya?`, r`The second task: the two pebbles in row 0 are 254 columns apart, and the robot stands on the left one. It shifts the left one a cell to the right, walks to the right one, shifts that a cell to the left, walks back to the left one, and so on, until both are in one cell. How many ‹move›s does it make in all?`], '', 32385, [r`Misalkan jaraknya $d$ saat robot ada di kerikil kiri. Satu putaran terdiri dari:
+
+| Gerak | ‹move› |
+| menggeser yang kiri | 1 |
+| berjalan ke yang kanan | $d-1$ |
+| menggeser yang kanan | 1 |
+| berjalan kembali | $d-2$ |
+
+Jumlahnya $2d-1$, dan jaraknya menjadi $d-2$. Jumlahkan untuk $d=254,252,\dots,2$, yaitu 127 putaran:
+
+$$2(2+4+\dots+254)-127=2\cdot16\,256-127=32\,385$$
+
+Robot menemukan tengahnya tanpa menghitung apa pun. Jarak di antara kerikil itu sendiri yang menjadi penghitungnya.`, r`Let the distance be $d$ when the robot is at the left pebble. One round consists of:
+
+| Movement | ‹move› |
+| shift the left one | 1 |
+| walk to the right one | $d-1$ |
+| shift the right one | 1 |
+| walk back | $d-2$ |
+
+The sum is $2d-1$, and the distance becomes $d-2$. Add up for $d=254,252,\dots,2$, which is 127 rounds:
+
+$$2(2+4+\dots+254)-127=2\cdot16{,}256-127=32{,}385$$
+
+The robot finds the middle without counting anything. The distance between the pebbles is itself the counter.`], 0),
+    part([r`Tugas ketiga: untuk mencari kotak dengan kerikil paling sedikit robot harus mengunjungi semua kotak. Paling sedikit berapa ‹move› untuk itu, mulai dari $(0,0)$?`, r`The third task: to find the cell with the fewest pebbles the robot must visit all cells. At least how many ‹move›s does this take, starting at $(0,0)$?`], '', 65535, [r`Ada $256^2=65\,536$ kotak, dan robot sudah ada di salah satunya. Setiap ‹move› mengunjungi paling banyak satu kotak baru, jadi paling sedikit diperlukan 65 535.
+
+Jumlah itu bisa dicapai: berjalan ke timur di baris 0, turun satu baris, berjalan ke barat di baris 1, dan seterusnya. Tidak ada kotak yang dikunjungi dua kali.`, r`There are $256^2=65{,}536$ cells, and the robot is already in one of them. Every ‹move› visits at most one new cell, so at least 65,535 are needed.
+
+This number can be reached: walk east in row 0, go down one row, walk west in row 1, and so on. No cell is visited twice.`], 0)),
 ];
