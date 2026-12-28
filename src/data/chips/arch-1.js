@@ -2,268 +2,328 @@
 import { lesson } from '../notation.js';
 
 export const ARCH_PIPE = [
-lesson('ak-tumbuh', 'ak-prosesor', 'Rangkaian yang tumbuh dengan parameter ¦ Circuits that grow with a parameter', 'Satu deskripsi untuk 4 bit dan 64 bit, dan induksi yang membuktikan semuanya sekaligus. ¦ One description for 4 bits and for 64, and an induction that proves them all at once.', String.raw`
-. Di kursus ini kamu membangun prosesor dari kecil sampai punya cache yang koheren. Bagian-bagiannya dipakai ulang di banyak ukuran, jadi kita mulai dari rangkaian yang lebarnya sebuah **parameter**. Mengujinya di semua lebar mustahil. Membuktikannya nggak. ¦ In this course you build a processor from small pieces up to coherent caches. The pieces are reused in many sizes, so we start with circuits whose width is a **parameter**. Testing them at every width is impossible. Proving them is not.
-# Rekursi di ruang ¦ Recursion in space
-{! (Pohon) Misalkan $\circ$ asosiatif. Definisikan $F_1(x_1)=x_1$ dan $F_n=F_{\lceil n/2\rceil}(\text{kiri})\circ F_{\lfloor n/2\rfloor}(\text{kanan})$. Maka untuk semua $n$: $F_n=x_1\circ\dots\circ x_n$, selnya $n-1$, dan kedalamannya $\lceil\log_2n\rceil$. ¦ (A tree) Let $\circ$ be associative. Define $F_1(x_1)=x_1$ and $F_n=F_{\lceil n/2\rceil}(\text{left})\circ F_{\lfloor n/2\rfloor}(\text{right})$. Then for all $n$: $F_n=x_1\circ\dots\circ x_n$, it has $n-1$ cells, and its depth is $\lceil\log_2n\rceil$.
-. **Asumsi:** cuma asosiatif. Komutatif nggak perlu, karena urutannya nggak pernah ditukar. ¦ **Assumption:** only associativity. Commutativity is not needed, since the order never changes.
-. Induksi kuat. $n=1$ jelas. Untuk $n>1$ kedua belahan lebih kecil dari $n$, jadi keduanya benar, dan asosiatif membolehkan tanda kurungnya dibuang ✓. ¦ Strong induction. $n=1$ is clear. For $n>1$ both halves are smaller than $n$, so both are right, and associativity lets us drop the brackets ✓.
-. Sel: $(\lceil\frac n2\rceil-1)+(\lfloor\frac n2\rfloor-1)+1=n-1$ ✓. ¦ Cells: $(\lceil\frac n2\rceil-1)+(\lfloor\frac n2\rfloor-1)+1=n-1$ ✓.
-. Kedalaman: $1+\lceil\log_2\lceil\frac n2\rceil\rceil$. Kalau $2^{k-1}<n\le2^k$ maka $2^{k-2}<\lceil\frac n2\rceil\le2^{k-1}$, jadi jumlahnya $k$ ✓. $\blacksquare$ ¦ Depth: $1+\lceil\log_2\lceil\frac n2\rceil\rceil$. If $2^{k-1}<n\le2^k$ then $2^{k-2}<\lceil\frac n2\rceil\le2^{k-1}$, so the sum is $k$ ✓. $\blacksquare$
-. **Batas berlakunya:** untuk operasi yang nggak asosiatif, seperti penjumlahan floating point, pohonnya memberi hasil yang berbeda dari rantainya. ¦ **Where it stops:** for an operation that is not associative, such as floating-point addition, the tree gives a different result from the chain.
+lesson('ak-tumbuh', 'ak-prosesor', 'Rangkaian yang tumbuh dengan parameter ¦ Circuits that grow with a parameter', 'Bab ini menjelaskan cara menulis satu rangkaian untuk semua lebar sekaligus, dan cara membuktikan dengan induksi bahwa ia benar untuk semuanya. ¦ This chapter explains how to write one circuit for all widths at once, and how to prove by induction that it is right for all of them.', String.raw`
+. Di kelompok bab ini kita membangun sebuah prosesor, mulai dari bagian yang kecil sampai beberapa inti dengan cache yang saling cocok. Bagian-bagiannya dipakai lagi dalam banyak ukuran: sebuah penjumlah dengan 32 bit di satu tempat, dan dengan 12 bit di tempat lain. ¦ In this group of chapters we build a processor, starting with small pieces and ending with several cores whose caches agree. The pieces are reused in many sizes: an adder of 32 bits in one place, and of 12 bits in another.
+. Kita tidak ingin menulis setiap ukuran secara terpisah. Karena itu lebarnya menjadi sebuah parameter. ¦ We do not want to write every size separately. That is why the width becomes a parameter.
+: Parameter ¦ Parameter :: Sebuah bilangan yang dipilih saat rangkaiannya dibuat, dan tidak berubah lagi saat ia bekerja. Di Verilog: ‹#(parameter W = 32)›. ¦ A number that is chosen when the circuit is made, and that no longer changes while it works. In Verilog: ‹#(parameter W = 32)›.
+. Tetapi bagaimana kita tahu bahwa rangkaiannya benar untuk **setiap** lebar? Menguji semuanya tidak mungkin, karena ada tak terhingga banyaknya. Sebuah [bukti dengan induksi](#/math/lessons/ag-larik) bisa. ¦ But how do we know that the circuit is right for **every** width? Testing them all is impossible, because there are infinitely many. A [proof by induction](#/math/lessons/ag-larik) can do it.
+# Rekursi dalam ruang ¦ Recursion in space
+. Ambil soal yang sederhana: berapa nilai terkecil dari 64 bilangan? Kita bisa memasang 63 pembanding berderet, tetapi lalu sinyalnya harus melewati semuanya. Lebih baik membagi bilangannya menjadi dua belahan, mencari yang terkecil di masing-masing, dan membandingkan kedua hasilnya. Setiap belahan dikerjakan dengan cara yang sama. Rangkaiannya menjadi sebuah **pohon**. ¦ Take a simple problem: what is the smallest of 64 numbers? We can put 63 comparators in a row, but then the signal must pass through all of them. It is better to divide the numbers into two halves, to find the smallest of each, and to compare the two results. Each half is done in the same way. The circuit becomes a **tree**.
+. Itu bekerja untuk setiap operasi yang asosiatif. ¦ That works for every operation that is associative.
+: Asosiatif ¦ Associative :: Sebuah operasi $\circ$ dengan $(a\circ b)\circ c=a\circ(b\circ c)$. Letak tanda kurungnya tidak penting. ¦ An operation $\circ$ with $(a\circ b)\circ c=a\circ(b\circ c)$. The place of the brackets does not matter.
+{! **Sebuah pohon untuk setiap ukuran.** Misalkan $\circ$ asosiatif. Definisikan $F_1(x_1)=x_1$, dan untuk $n>1$: $F_n=F_{\lceil n/2\rceil}(\text{kiri})\circ F_{\lfloor n/2\rfloor}(\text{kanan})$. Maka untuk setiap $n$ berlaku $F_n=x_1\circ\dots\circ x_n$. Ia memakai $n-1$ sel, dan kedalamannya $\lceil\log_2n\rceil$. ¦ **A tree for every size.** Let $\circ$ be associative. Define $F_1(x_1)=x_1$, and for $n>1$: $F_n=F_{\lceil n/2\rceil}(\text{left})\circ F_{\lfloor n/2\rfloor}(\text{right})$. Then for every $n$ we have $F_n=x_1\circ\dots\circ x_n$. It uses $n-1$ cells, and its depth is $\lceil\log_2n\rceil$.
+. **Asumsi:** hanya bahwa $\circ$ asosiatif. Ia tidak perlu komutatif, karena urutan dari bilangannya tidak pernah ditukar. $\lceil\cdot\rceil$ berarti pembulatan ke atas, dan $\lfloor\cdot\rfloor$ ke bawah. ¦ **Assumption:** only that $\circ$ is associative. It need not be commutative, because the order of the numbers is never changed. $\lceil\cdot\rceil$ means rounding up, and $\lfloor\cdot\rfloor$ rounding down.
+. **Langkah 1: hasilnya.** Untuk $n=1$ itu jelas. Untuk $n>1$ kedua belahannya lebih kecil dari $n$. Jadi kita boleh menganggap bahwa keduanya sudah benar. Karena $\circ$ asosiatif, tanda kurung di antaranya boleh dihapus. ¦ **Step 1: the result.** For $n=1$ it is clear. For $n>1$ both halves are smaller than $n$. So we may assume that both are already right. Because $\circ$ is associative, the brackets between them may be removed.
+. **Langkah 2: banyaknya sel.** $(\lceil\frac n2\rceil-1)+(\lfloor\frac n2\rfloor-1)+1=n-1$. ¦ **Step 2: the number of cells.** $(\lceil\frac n2\rceil-1)+(\lfloor\frac n2\rfloor-1)+1=n-1$.
+. **Langkah 3: kedalamannya.** Itu satu lebih dari kedalaman belahan yang terbesar. Kalau $2^{k-1}<n\le2^k$, maka $2^{k-2}<\lceil\frac n2\rceil\le2^{k-1}$. Belahannya punya kedalaman $k-1$, jadi seluruhnya $k$. $\blacksquare$ ¦ **Step 3: the depth.** It is one more than the depth of the larger half. If $2^{k-1}<n\le2^k$, then $2^{k-2}<\lceil\frac n2\rceil\le2^{k-1}$. The half has depth $k-1$, so the whole has $k$. $\blacksquare$
+. **Batas berlakunya:** penjumlahan dari bilangan floating point tidak asosiatif, karena setiap langkah membulatkan. Di sana pohonnya memberi hasil yang sedikit berbeda dari rantainya. ¦ **Where it stops:** the addition of floating-point numbers is not associative, because every step rounds. There the tree gives a slightly different result from the chain.
 }
-. Paritas, minimum, "semua nol", dan carry (operasi generate/propagate itu asosiatif) semuanya kasus dari satu bukti ini. ¦ Parity, minimum, "all zero" and carries (the generate/propagate operation is associative) are all cases of this one proof.
-# Rekursi di waktu ¦ Recursion in time
-. Kalau tempatnya mahal, pakai satu sel berulang kali. Yang menggantikan induksi pada lebar adalah **invarian**: kalimat yang benar di setiap tepi clock. ¦ If space is expensive, use one cell again and again. What replaces induction on width is an **invariant**: a statement that is true at every clock edge.
-{! (Booth) Untuk $b$ bertanda $W$ bit, dengan $b_{-1}=0$: $b=\sum_{i=0}^{W-1}(b_{i-1}-b_i)2^i$. Dua digit bersama memberi $b_{2j-1}+b_{2j}-2b_{2j+1}\in\{-2,\dots,2\}$. ¦ (Booth) For a signed $b$ of $W$ bits, with $b_{-1}=0$: $b=\sum_{i=0}^{W-1}(b_{i-1}-b_i)2^i$. Two digits together give $b_{2j-1}+b_{2j}-2b_{2j+1}\in\{-2,\dots,2\}$.
-. **Asumsi:** komplemen dua, jadi $b=-b_{W-1}2^{W-1}+\sum_{i<W-1}b_i2^i$, dan $W$ genap untuk yang dua digit. ¦ **Assumption:** two's complement, so $b=-b_{W-1}2^{W-1}+\sum_{i<W-1}b_i2^i$, and an even $W$ for the pairs.
-. Kumpulkan $b_i$ di jumlah itu. Untuk $i<W-1$ ia muncul dua kali: $b_i(2^{i+1}-2^i)=b_i2^i$. Untuk $i=W-1$ cuma sekali: $-b_{W-1}2^{W-1}$ ✓. ¦ Collect $b_i$ in that sum. For $i<W-1$ it appears twice: $b_i(2^{i+1}-2^i)=b_i2^i$. For $i=W-1$ only once: $-b_{W-1}2^{W-1}$ ✓.
-. Dua digit berurutan: $(b_{2j-1}-b_{2j})+2(b_{2j}-b_{2j+1})$, yaitu bentuk yang diminta ✓. Kelipatan $\pm2$ cuma geseran, jadi nggak perlu mengali tiga. $\blacksquare$ ¦ Two neighbouring digits: $(b_{2j-1}-b_{2j})+2(b_{2j}-b_{2j+1})$, the claimed form ✓. A multiple of $\pm2$ is just a shift, so nothing must be multiplied by three. $\blacksquare$
+. Satu bukti ini berlaku untuk paritas, nilai terkecil, “apakah semuanya nol?”, dan juga untuk [carry](#/electronics/lessons/ic-jumlah) di sebuah penjumlah yang cepat. ¦ This one proof covers parity, the smallest value, “is everything zero?”, and also the [carries](#/electronics/lessons/ic-jumlah) of a fast adder.
+# Rekursi dalam waktu ¦ Recursion in time
+. Sebuah pohon memakai banyak sel. Kalau tempatnya mahal, kita memakai satu sel berulang kali, satu langkah per periode clock. Lalu induksi pada lebar tidak lagi berguna. Yang menggantikannya adalah sebuah invarian. ¦ A tree uses many cells. If space is expensive, we use one cell again and again, one step per clock period. Then an induction on the width is no longer useful. What replaces it is an invariant.
+: Invarian ¦ Invariant :: Sebuah pernyataan tentang register-registernya yang benar di awal, dan yang tetap benar setelah setiap periode. Jadi ia juga benar di akhir. ¦ A statement about the registers that is true at the start, and that stays true after every period. So it is also true at the end.
+. Contoh kita adalah sebuah **pengali** dengan satu penjumlah. Di sekolah kita mengalikan digit demi digit: untuk setiap digit dari $b$ kita menambahkan kelipatan dari $a$. Untuk bilangan biner digitnya hanya 0 atau 1. Untuk 32 bit itu 32 langkah. ¦ Our example is a **multiplier** with one adder. At school we multiply digit by digit: for every digit of $b$ we add a multiple of $a$. For binary numbers the digits are only 0 or 1. For 32 bits that takes 32 steps.
+. Andrew Booth menemukan sebuah cara di tahun 1950 yang juga bekerja untuk bilangan negatif, dan yang bisa mengerjakan dua bit per langkah. Gagasannya: tulis $b$ dengan digit yang juga boleh **negatif**. ¦ In 1950 Andrew Booth found a way that also works for negative numbers, and that can do two bits per step. The idea: write $b$ with digits that may also be **negative**.
+{! **Digit Booth.** Misalkan $b$ sebuah bilangan bertanda dengan bit $b_0,\dots,b_{W-1}$, dan tulis $b_{-1}=0$. Maka $b=\sum_{i=0}^{W-1}(b_{i-1}-b_i)2^i$. Kalau kita mengambil digitnya berpasangan, setiap pasangan memberi $b_{2j-1}+b_{2j}-2b_{2j+1}$, sebuah bilangan dari $-2$ sampai 2. ¦ **Booth digits.** Let $b$ be a signed number with the bits $b_0,\dots,b_{W-1}$, and write $b_{-1}=0$. Then $b=\sum_{i=0}^{W-1}(b_{i-1}-b_i)2^i$. If we take the digits in pairs, every pair gives $b_{2j-1}+b_{2j}-2b_{2j+1}$, a number from $-2$ to 2.
+. **Asumsi:** [komplemen dua](#/chips/lessons/bit-gerbang), jadi bit yang tertinggi bernilai $-2^{W-1}$. Untuk pasangan $W$ harus genap. ¦ **Assumptions:** [two's complement](#/chips/lessons/bit-gerbang), so the highest bit is worth $-2^{W-1}$. For the pairs $W$ must be even.
+. **Langkah 1: kumpulkan setiap bit.** Untuk $i<W-1$ bit $b_i$ muncul dua kali di jumlah itu: dengan $+2^{i+1}$ dan dengan $-2^i$. Bersama itu $b_i2^i$. Bit yang tertinggi hanya muncul sekali, dengan $-2^{W-1}$. Itu tepat nilai dari $b$. ¦ **Step 1: collect every bit.** For $i<W-1$ the bit $b_i$ appears twice in that sum: with $+2^{i+1}$ and with $-2^i$. Together that is $b_i2^i$. The highest bit appears only once, with $-2^{W-1}$. That is exactly the value of $b$.
+. **Langkah 2: berpasangan.** Digit ke-$2j$ dan ke-$(2j+1)$ bersama memberi $(b_{2j-1}-b_{2j})+2(b_{2j}-b_{2j+1})=b_{2j-1}+b_{2j}-2b_{2j+1}$. $\blacksquare$ ¦ **Step 2: in pairs.** Digits $2j$ and $2j+1$ together give $(b_{2j-1}-b_{2j})+2(b_{2j}-b_{2j+1})=b_{2j-1}+b_{2j}-2b_{2j+1}$. $\blacksquare$
+. **Artinya.** Setiap langkah menambahkan 0, $\pm a$, atau $\pm2a$. Mengalikan dengan 2 hanya sebuah geseran. Tanpa gagasan Booth kita juga memerlukan $3a$, dan itu memerlukan sebuah penjumlah lagi. ¦ **What it means.** Every step adds 0, $\pm a$ or $\pm2a$. Multiplying by 2 is only a shift. Without Booth's idea we would also need $3a$, and that takes another adder.
 }
-{! (Invarian pengalinya) Sebut $d_j$ digit ke-$j$ dan $s$ banyaknya bit per langkah. Setelah $k$ langkah, isi ‹high› dan $ks$ bit teratas ‹low› bersama adalah $P_k=a\sum_{j<k}d_j2^{sj}$. Jadi setelah $\frac Ws$ langkah hasilnya $ab$. ¦ (The multiplier's invariant) Let $d_j$ be digit $j$ and $s$ the bits per step. After $k$ steps, ‹high› and the top $ks$ bits of ‹low› together hold $P_k=a\sum_{j<k}d_j2^{sj}$. So after $\frac Ws$ steps the result is $ab$.
-. **Asumsi:** ‹high› cukup lebar. Dengan $A=2^{W-1}\ge|a|$: $|h|\le\frac{|h|+2A}4$ di titik terburuk memberi $|h|\le\frac23A$, dan ‹sum› paling besar $\frac83A<2^{W+1}$. Itu muat di $W+2$ bit bertanda, dan **nggak** muat di $W+1$. ¦ **Assumption:** ‹high› is wide enough. With $A=2^{W-1}\ge|a|$: $|h|\le\frac{|h|+2A}4$ at worst gives $|h|\le\frac23A$, and ‹sum› is at most $\frac83A<2^{W+1}$. That fits in $W+2$ signed bits, and does **not** fit in $W+1$.
-. $k=0$: semuanya nol ✓. ¦ $k=0$: everything is zero ✓.
-. Langkah: angka yang tersimpan adalah $h\cdot2^{ks}+(\text{bit yang selesai})$. Menambah $d_ka$ pada $h$ berarti menambah $d_ka2^{sk}$, dan geserannya cuma memindah $s$ bit terbawah dari ‹sum› ke ‹low› tanpa membuang apa pun. Jadi $P_{k+1}=P_k+d_ka2^{sk}$ ✓. $\blacksquare$ ¦ The step: the stored number is $h\cdot2^{ks}+(\text{finished bits})$. Adding $d_ka$ to $h$ adds $d_ka2^{sk}$, and the shift only moves the lowest $s$ bits of ‹sum› into ‹low› without dropping any. So $P_{k+1}=P_k+d_ka2^{sk}$ ✓. $\blacksquare$
+{= **Bilangan $-11$ dengan digit Booth.** Tulis $b=-11$ dengan 6 bit, dan hitung digitnya, satu per satu dan berpasangan. ¦ **The number $-11$ in Booth digits.** Write $b=-11$ with 6 bits, and compute its digits, one at a time and in pairs.
+. **Bitnya.** $-11=110101_2$. Mulai dari yang terendah: 1, 0, 1, 0, 1, 1. ¦ **The bits.** $-11=110101_2$. Starting from the lowest: 1, 0, 1, 0, 1, 1.
+. **Satu per satu.** $b_{i-1}-b_i$ memberi $-1,1,-1,1,-1,0$. Periksa: $-1+2-4+8-16=-11$. ¦ **One at a time.** $b_{i-1}-b_i$ gives $-1,1,-1,1,-1,0$. Check: $-1+2-4+8-16=-11$.
+. **Berpasangan.** $0+1-0=1$, lalu $0+1-0=1$, lalu $0+1-2=-1$. Pasangan ke-$j$ bernilai $4^j$: $1+4-16=-11$. Jadi tiga langkah, dan bukan enam. ¦ **In pairs.** $0+1-0=1$, then $0+1-0=1$, then $0+1-2=-1$. Pair $j$ is worth $4^j$: $1+4-16=-11$. So three steps instead of six.
 }
+. Sekarang rangkaiannya. Register ‹high› berisi jumlah yang sedang berjalan. Register ‹low› mulai dengan $b$. Di setiap langkah kita menambahkan kelipatan dari $a$ ke ‹high›, dan lalu menggeser keduanya bersama ke kanan. Bit dari $b$ yang sudah dipakai jatuh di kanan, dan bit dari hasilnya yang sudah selesai masuk dari kiri. ¦ Now the circuit. The register ‹high› holds the running sum. The register ‹low› starts with $b$. In every step we add a multiple of $a$ to ‹high›, and then shift both together to the right. The bits of $b$ that have been used fall off at the right, and finished bits of the result come in from the left.
+{! **Invarian dari pengalinya.** Sebut $s$ banyaknya bit per langkah dan $d_j$ digit ke-$j$. Setelah $k$ langkah, ‹high› bersama $ks$ bit teratas dari ‹low› adalah bilangan $P_k=a\sum_{j<k}d_j2^{sj}$. Jadi setelah $\frac Ws$ langkah hasilnya $ab$. ¦ **The invariant of the multiplier.** Call $s$ the number of bits per step and $d_j$ digit $j$. After $k$ steps, ‹high› together with the top $ks$ bits of ‹low› is the number $P_k=a\sum_{j<k}d_j2^{sj}$. So after $\frac Ws$ steps the result is $ab$.
+. **Asumsi:** ‹high› cukup lebar, jadi tidak pernah ada bit yang hilang di kiri. Kita memeriksanya di Langkah 3 untuk dua bit per langkah. ¦ **Assumption:** ‹high› is wide enough, so no bit is ever lost at the left. We check this in Step 3 for two bits per step.
+. **Langkah 1: di awal.** Untuk $k=0$ semuanya nol. ¦ **Step 1: at the start.** For $k=0$ everything is zero.
+. **Langkah 2: satu langkah.** Tulis $h$ isi dari ‹high›. Bilangan yang tersimpan $h\cdot2^{ks}$ ditambah bit yang sudah selesai. Kalau kita menambahkan $d_ka$ ke $h$, bilangan itu bertambah $d_ka2^{sk}$. Geserannya hanya memindahkan $s$ bit terbawah ke ‹low›, dan tidak membuang apa pun. Jadi $P_{k+1}=P_k+d_ka2^{sk}$. ¦ **Step 2: one step.** Write $h$ for the contents of ‹high›. The stored number is $h\cdot2^{ks}$ plus the finished bits. If we add $d_ka$ to $h$, that number grows by $d_ka2^{sk}$. The shift only moves the lowest $s$ bits into ‹low›, and drops nothing. So $P_{k+1}=P_k+d_ka2^{sk}$.
+. **Langkah 3: lebarnya.** Sebut $A=2^{W-1}$, nilai mutlak terbesar dari $a$. Satu langkah dengan dua bit memberi $|h_{baru}|\le\frac{|h|+2A}4$. Kalau $|h|\le\frac23A$, yang baru juga $\le\frac23A$. Sebelum digeser jumlahnya paling besar $\frac23A+2A=\frac83A$. Itu di bawah $2^{W+1}$, tetapi di atas $2^W$. Jadi diperlukan $W+2$ bit bertanda, dan $W+1$ tidak cukup. $\blacksquare$ ¦ **Step 3: the width.** Call $A=2^{W-1}$ the largest absolute value of $a$. One step of two bits gives $|h_{new}|\le\frac{|h|+2A}4$. If $|h|\le\frac23A$, the new one is $\le\frac23A$ as well. Before the shift the sum is at most $\frac23A+2A=\frac83A$. That is below $2^{W+1}$, but above $2^W$. So $W+2$ signed bits are needed, and $W+1$ are not enough. $\blacksquare$
+}
+. Di kode berikut ‹STEP› memilih satu atau dua bit per langkah. Modul ‹check› mencoba semua pasangan untuk lebar yang kecil. ¦ In the next code ‹STEP› chooses one or two bits per step. The module ‹check› tries all pairs for small widths.
 $ arch/mul.sv
 > booth
-. Semua pasangan dicoba untuk 4, 6, dan 8 bit. Untuk 32 bit itu butuh $2^{64}$ percobaan, jadi di sana ujiannya cuma sampel, dan yang menjamin adalah invariannya. ¦ All pairs were tried at 4, 6 and 8 bits. At 32 bits that would take $2^{64}$ runs, so there the test is only a sample, and the invariant is what guarantees it.
-! Versi pertama kode ini salah di hampir separuh hasil: ‹'0› tanpa tanda di dalam ‹?:› membuat seluruh ekspresinya tak bertanda, jadi ‹m› negatif diperluas dengan nol. Uji lengkap di 4 bit menemukannya dalam sedetik. ¦ The first version of this code was wrong in nearly half of its results: an unsigned ‹'0› inside a ‹?:› made the whole expression unsigned, so a negative ‹m› was extended with zeros. The complete test at 4 bits found it in a second.
-{= Tulis $b=-11$ (6 bit) dengan digit Booth, satu dan dua bit. ¦ Write $b=-11$ (6 bits) in Booth digits, one bit and two bits at a time.
-. $-11=110101_2$. Dari bawah: $b_0,\dots,b_5=1,0,1,0,1,1$. Digitnya $b_{i-1}-b_i=-1,1,-1,1,-1,0$, dan $-1+2-4+8-16=-11$ ✓. ¦ $-11=110101_2$. From the bottom: $b_0,\dots,b_5=1,0,1,0,1,1$. The digits $b_{i-1}-b_i=-1,1,-1,1,-1,0$, and $-1+2-4+8-16=-11$ ✓.
-. Dua bit: $0+1-0=1$, lalu $0+1-0=1$, lalu $0+1-2=-1$. $1+4-16=-11$ ✓. Tiga langkah, bukan enam. ¦ Two bits: $0+1-0=1$, then $0+1-0=1$, then $0+1-2=-1$. $1+4-16=-11$ ✓. Three steps instead of six.
+. Untuk 4, 6, dan 8 bit semua pasangannya dicoba. Untuk 32 bit itu akan memerlukan $2^{64}$ percobaan. Di sana ujinya hanya sebuah sampel, dan yang menjaminnya adalah invarian tadi. ¦ For 4, 6 and 8 bits all pairs were tried. For 32 bits that would take $2^{64}$ runs. There the test is only a sample, and what guarantees it is the invariant above.
+! Versi pertama dari kode ini salah di hampir separuh dari hasilnya. Penyebabnya sebuah ‹'0› tanpa tanda di dalam sebuah ‹?:›. Di SystemVerilog satu bagian yang tidak bertanda membuat seluruh ekspresinya tidak bertanda. Jadi ‹m› yang negatif diperpanjang dengan nol. Uji lengkap untuk 4 bit menemukannya dalam satu detik. ¦ The first version of this code was wrong in almost half of its results. The cause was an unsigned ‹'0› inside a ‹?:›. In SystemVerilog one unsigned part makes the whole expression unsigned. So a negative ‹m› was extended with zeros. The complete test for 4 bits found it within one second.
+{= **Berapa pengali?** Sebuah pengali 32 bit dengan dua bit per langkah berjalan di 200 MHz. Kita memerlukan 100 juta perkalian per detik. Berapa pengali seperti itu yang diperlukan? ¦ **How many multipliers?** A 32-bit multiplier with two bits per step runs at 200 MHz. We need 100 million multiplications per second. How many such multipliers are needed?
+. **Satu pengali.** 16 langkah, dan satu periode untuk ‹start›: 17 periode. Jadi $\frac{200}{17}=11.8$ juta per detik. ¦ **One multiplier.** 16 steps, and one period for ‹start›: 17 periods. So $\frac{200}{17}=11.8$ million per second.
+. **Banyaknya.** $\left\lceil\frac{100}{11.8}\right\rceil=9$. ¦ **The number.** $\left\lceil\frac{100}{11.8}\right\rceil=9$.
+. **Bandingkan.** Sebuah pohon penuh memberi satu hasil per periode, tetapi memakai luas dari kira-kira 16 penjumlah. Jadi untuk laju ini, memakai sel yang sama berulang kali menghemat hampir separuh. ¦ **Compare.** A full tree gives one result per period, but uses the area of about 16 adders. So at this rate, using the same cell again and again saves nearly half.
 }
-{= Pengali 32 bit dengan dua bit per langkah jalan di 200 MHz. Berapa yang kamu butuhkan untuk 100 juta perkalian per detik? ¦ A 32-bit multiplier doing two bits per step runs at 200 MHz. How many do you need for 100 million products per second?
-. 16 langkah, dan clock untuk ‹start› bisa dipakai bersama langkah terakhir kalau dirancang begitu. Yang ini nggak: 17 clock. Laju satu pengali $\frac{200}{17}=11.8$ juta per detik. ¦ 16 steps, and a design could let ‹start› share a clock with the last step. This one does not: 17 clocks. One multiplier gives $\frac{200}{17}=11.8$ million per second.
-. $\left\lceil\frac{100}{11.8}\right\rceil=9$. Sebuah pohon penuh memberi satu hasil per clock dengan luas sekitar 16 penjumlah. Jadi di laju ini, melipat menghemat hampir separuh. ¦ $\left\lceil\frac{100}{11.8}\right\rceil=9$. A full tree gives one result per clock at the area of about 16 adders. So at this rate folding saves nearly half.
-}
+# Ringkasan ¦ Summary
+| Cara ¦ Way | Buktinya ¦ Its proof | Harganya ¦ Its price |
+| Pohon ¦ Tree | Induksi pada lebar ¦ Induction on the width | $n-1$ sel, $\lceil\log_2n\rceil$ tingkat ¦ $n-1$ cells, $\lceil\log_2n\rceil$ levels |
+| Satu sel, berulang kali ¦ One cell, again and again | Invarian, induksi pada clock ¦ An invariant, induction on the clocks | Satu sel, $\frac Ws$ periode ¦ One cell, $\frac Ws$ periods |
+| Booth berpasangan ¦ Booth in pairs | Digit dari $-2$ sampai 2 ¦ Digits from $-2$ to 2 | $\frac W2$ langkah ¦ $\frac W2$ steps |
 # Tantangan ¦ Challenges
-{ (Digit yang nol) Untuk $b$ acak, berapa bagian digit Booth dua bit yang nol? Kalau pengalinya bisa melewati digit nol dalam nol clock, berapa langkah rata-rata untuk 32 bit? ¦ (Zero digits) For a random $b$, what share of the two-bit Booth digits is zero? If a multiplier could skip zero digits in no time, how many steps would 32 bits take on average?
-. Digitnya nol cuma untuk 000 dan 111 dari delapan pola yang sama mungkin: $\frac14$. Digit pertama punya $b_{-1}=0$: nol cuma untuk 00, dari empat pola, juga $\frac14$ ✓. ¦ A digit is zero only for 000 and 111 out of eight equally likely patterns: $\frac14$. The first digit has $b_{-1}=0$: zero only for 00, out of four patterns, also $\frac14$ ✓.
-. Rata-rata $16\cdot\frac34=12$ langkah. Tapi lamanya jadi bergantung data, dan itu masalah untuk kriptografi: waktu membocorkan kuncinya. $\blacksquare$ ¦ $16\cdot\frac34=12$ steps on average. But the time now depends on the data, which is a problem for cryptography: timing leaks the key. $\blacksquare$
+{ **Digit yang nol.** Ambil sebuah $b$ yang acak. Berapa bagian dari digit Booth berpasangannya yang nol? Misalkan sebuah pengali bisa melewati digit nol tanpa memakan waktu. Berapa langkah rata-rata untuk 32 bit? ¦ **Zero digits.** Take a random $b$. What share of its paired Booth digits is zero? Suppose a multiplier could skip zero digits without spending time. How many steps does it take on average for 32 bits?
+. **Langkah 1: digit yang umum.** Ia nol hanya untuk pola 000 dan 111, dari delapan pola yang sama mungkin: $\frac14$. ¦ **Step 1: a general digit.** It is zero only for the patterns 000 and 111, out of eight equally likely ones: $\frac14$.
+. **Langkah 2: digit yang pertama.** Di sana $b_{-1}=0$, jadi hanya 00 yang memberi nol, dari empat pola. Itu juga $\frac14$. ¦ **Step 2: the first digit.** There $b_{-1}=0$, so only 00 gives zero, out of four patterns. That is $\frac14$ too.
+. **Langkah 3: rata-ratanya.** $16\cdot\frac34=12$ langkah. $\blacksquare$ ¦ **Step 3: the average.** $16\cdot\frac34=12$ steps. $\blacksquare$
+. **Hati-hati.** Lamanya sekarang bergantung pada datanya. Untuk kriptografi itu berbahaya: siapa yang mengukur waktunya mengetahui sesuatu tentang kuncinya. ¦ **Careful.** The time now depends on the data. For cryptography that is dangerous: whoever measures the time learns something about the key.
 }
-{ (Pembagi) Register $r=0$, $q=x$ ($W$ bit, tak bertanda). Tiap clock: geser $(r,q)$ ke kiri satu bit, lalu kalau $r\ge d$ kurangi $d$ dan tulis 1 di bit terbawah $q$. Temukan invariannya dan buktikan hasilnya $x=qd+r$ dengan $0\le r<d$. ¦ (A divider) Registers $r=0$, $q=x$ ($W$ bits, unsigned). Each clock: shift $(r,q)$ left by one bit, then if $r\ge d$ subtract $d$ and write 1 into the lowest bit of $q$. Find the invariant and prove the result $x=qd+r$ with $0\le r<d$.
-. Setelah $k$ langkah, misalkan $X_k$ adalah $k$ bit teratas $x$ dan $Q_k$ adalah $k$ bit terbawah ‹q›. Invarian: $X_k=Q_kd+r$ dan $0\le r<d$. ¦ After $k$ steps let $X_k$ be the top $k$ bits of $x$ and $Q_k$ the lowest $k$ bits of ‹q›. The invariant: $X_k=Q_kd+r$ and $0\le r<d$.
-. Langkah: $X_{k+1}=2X_k+c=2Q_kd+(2r+c)$, dan $2r+c\le2(d-1)+1<2d$. Kalau $2r+c\ge d$, satu pengurangan cukup, dan $Q_{k+1}=2Q_k+1$ ✓. Kalau nggak, $Q_{k+1}=2Q_k$ ✓. ¦ The step: $X_{k+1}=2X_k+c=2Q_kd+(2r+c)$, and $2r+c\le2(d-1)+1<2d$. If $2r+c\ge d$, one subtraction is enough, and $Q_{k+1}=2Q_k+1$ ✓. If not, $Q_{k+1}=2Q_k$ ✓.
-. $2r+c$ bisa sampai $2d-1$, jadi $r$ butuh $W+1$ bit. Lupa satu bit itu adalah bug klasik yang baru muncul untuk $d>2^{W-1}$. $\blacksquare$ ¦ $2r+c$ can reach $2d-1$, so $r$ needs $W+1$ bits. Forgetting that one bit is the classic bug that shows only for $d>2^{W-1}$. $\blacksquare$
+{ **Sebuah pembagi.** Dua register mulai dengan $r=0$ dan $q=x$, sebuah bilangan tidak bertanda dengan $W$ bit. Di setiap periode: geser $(r,q)$ bersama ke kiri satu bit. Kalau lalu $r\ge d$, kurangi $r$ dengan $d$ dan tulis 1 di bit terendah dari $q$. Temukan invariannya. Buktikan bahwa setelah $W$ periode $x=qd+r$ dengan $0\le r<d$. ¦ **A divider.** Two registers start with $r=0$ and $q=x$, an unsigned number of $W$ bits. In every period: shift $(r,q)$ together to the left by one bit. If then $r\ge d$, subtract $d$ from $r$ and write 1 into the lowest bit of $q$. Find the invariant. Prove that after $W$ periods $x=qd+r$ with $0\le r<d$.
+. **Langkah 1: invariannya.** Setelah $k$ periode sebut $X_k$ bilangan dari $k$ bit teratas $x$, dan $Q_k$ bilangan dari $k$ bit terendah $q$. Klaimnya $X_k=Q_kd+r$ dan $0\le r<d$. Ini pembagian panjang seperti di sekolah. Untuk $k=0$ semuanya nol. ¦ **Step 1: the invariant.** After $k$ periods call $X_k$ the number formed by the top $k$ bits of $x$, and $Q_k$ that of the lowest $k$ bits of $q$. The claim is $X_k=Q_kd+r$ and $0\le r<d$. This is long division as at school. For $k=0$ everything is zero.
+. **Langkah 2: satu periode.** Dengan $c$ bit yang berikutnya $X_{k+1}=2X_k+c=2Q_kd+(2r+c)$. Dan $2r+c\le2(d-1)+1<2d$. Jadi satu pengurangan selalu cukup. Kalau $2r+c\ge d$, maka $Q_{k+1}=2Q_k+1$. Kalau tidak, $Q_{k+1}=2Q_k$. ¦ **Step 2: one period.** With $c$ the next bit, $X_{k+1}=2X_k+c=2Q_kd+(2r+c)$. And $2r+c\le2(d-1)+1<2d$. So one subtraction is always enough. If $2r+c\ge d$, then $Q_{k+1}=2Q_k+1$. If not, $Q_{k+1}=2Q_k$.
+. **Langkah 3: lebarnya.** $2r+c$ bisa sampai $2d-1$, jadi $r$ memerlukan $W+1$ bit. $\blacksquare$ ¦ **Step 3: the width.** $2r+c$ can reach $2d-1$, so $r$ needs $W+1$ bits. $\blacksquare$
+. **Artinya.** Melupakan satu bit itu adalah sebuah bug yang klasik. Ia hanya muncul untuk $d>2^{W-1}$. ¦ **What it means.** Forgetting that one bit is a classic bug. It shows only for $d>2^{W-1}$.
 }
-{ (Menghitung nol di depan) Rancang rangkaian rekursif untuk banyaknya nol di depan angka $2^k$ bit, buktikan benar, dan hitung kedalamannya. ¦ (Counting leading zeros) Design a recursive circuit for the number of leading zeros of a $2^k$-bit number, prove it, and find its depth.
-. Keluaran: ‹z› (semuanya nol) dan $c$ ($k$ bit, berlaku kalau ‹z› = 0). Untuk dua belahan: kalau kiri nggak semuanya nol, $c=0\,c_{kiri}$; kalau semuanya nol, $c=1\,c_{kanan}$; ‹z› = ‹z›$_{kiri}$ dan ‹z›$_{kanan}$. ¦ Outputs: ‹z› (all zero) and $c$ ($k$ bits, valid if ‹z› = 0). For two halves: if the left is not all zero, $c=0\,c_{left}$; if it is, $c=1\,c_{right}$; ‹z› = ‹z›$_{left}$ and ‹z›$_{right}$.
-. Benar: 1 di depan berarti menambah $2^{k-1}$, tepat panjang belahan kiri yang dilewati ✓. Kedalaman: satu mux per tingkat, $k=\log_2n$. ¦ Right: a leading 1 adds $2^{k-1}$, exactly the length of the left half that was skipped ✓. Depth: one mux per level, $k=\log_2n$.
-. Ini inti penormalan floating point. $\blacksquare$ ¦ This is the core of normalising a floating-point number. $\blacksquare$
+{ **Menghitung nol di depan.** Rancang sebuah rangkaian yang rekursif untuk banyaknya angka nol di depan sebuah bilangan dengan $2^k$ bit. Buktikan bahwa ia benar, dan hitung kedalamannya. ¦ **Counting leading zeros.** Design a recursive circuit for the number of zeros at the front of a number with $2^k$ bits. Prove that it is right, and find its depth.
+. **Langkah 1: keluarannya.** $z$ mengatakan apakah semuanya nol. $c$ adalah banyaknya nol di depan, dengan $k$ bit, dan hanya berlaku kalau $z=0$. ¦ **Step 1: the outputs.** $z$ tells whether everything is zero. $c$ is the number of leading zeros, with $k$ bits, and is valid only if $z=0$.
+. **Langkah 2: gabungkan dua belahan.** Kalau belahan kiri tidak semuanya nol, ambil $c$ dari kiri dengan sebuah 0 di depannya. Kalau semuanya nol, ambil $c$ dari kanan dengan sebuah 1 di depannya. $z$ adalah AND dari kedua $z$. ¦ **Step 2: join two halves.** If the left half is not all zero, take $c$ from the left with a 0 in front of it. If it is all zero, take $c$ from the right with a 1 in front. $z$ is the AND of the two $z$.
+. **Langkah 3: ia benar.** Angka 1 di depan itu menambah $2^{k-1}$. Itu tepat panjang dari belahan kiri yang dilewati. Kedalamannya satu mux per tingkat, jadi $k=\log_2n$. $\blacksquare$ ¦ **Step 3: it is right.** That 1 in front adds $2^{k-1}$. This is exactly the length of the left half that was skipped. Its depth is one mux per level, so $k=\log_2n$. $\blacksquare$
+. **Gunanya.** Sebuah penjumlah floating point memerlukan ini untuk menggeser hasilnya ke bentuk yang baku. ¦ **Its use.** A floating-point adder needs this to shift its result into the standard form.
 }
-? Sifat apa yang dibutuhkan supaya rantai boleh diganti pohon? ¦ Which property allows a chain to be replaced by a tree?
-+ Asosiatif ¦ Associativity
-- Komutatif ¦ Commutativity
-- Punya invers ¦ Having an inverse
-- Monoton ¦ Monotonicity
-^ Cuma tanda kurungnya yang berubah, bukan urutannya. ¦ Only the brackets change, not the order.
-? Pohon untuk minimum dari 100 angka. Pembanding dan tingkat? ¦ A tree for the minimum of 100 numbers. Comparators and levels?
+? Sifat apa yang diperlukan supaya sebuah rantai boleh diganti dengan sebuah pohon? ¦ Which property is needed so that a chain may be replaced by a tree?
++ Operasinya asosiatif ¦ The operation is associative
+- Operasinya komutatif ¦ The operation is commutative
+- Operasinya punya invers ¦ The operation has an inverse
+- Operasinya monoton ¦ The operation is monotonic
+^ Hanya letak dari tanda kurungnya yang berubah, dan bukan urutannya. ¦ Only the place of the brackets changes, and not the order.
+? Sebuah pohon mencari yang terkecil dari 100 bilangan. Berapa pembanding dan berapa tingkat yang dimilikinya? ¦ A tree finds the smallest of 100 numbers. How many comparators and how many levels does it have?
 + 99 dan 7 ¦ 99 and 7
 - 100 dan 7 ¦ 100 and 7
 - 99 dan 6 ¦ 99 and 6
 - 50 dan 7 ¦ 50 and 7
-^ $n-1$ dan $\lceil\log_2100\rceil$. ¦ $n-1$ and $\lceil\log_2100\rceil$.
-? Digit Booth dua bit untuk pola $b_{2j+1}b_{2j}b_{2j-1}=011$? ¦ The two-bit Booth digit for the pattern $b_{2j+1}b_{2j}b_{2j-1}=011$?
+^ Itu $n-1$ dan $\lceil\log_2100\rceil$. ¦ These are $n-1$ and $\lceil\log_2100\rceil$.
+? Berapa digit Booth berpasangan untuk pola $b_{2j+1}b_{2j}b_{2j-1}=011$? ¦ What is the paired Booth digit for the pattern $b_{2j+1}b_{2j}b_{2j-1}=011$?
 + 2
 - 3
 - 1
 - $-1$
-^ $1+1-0$.
-? Kenapa ‹high› punya $W+2$ bit, bukan $W+1$, di versi dua bit? ¦ Why does ‹high› have $W+2$ bits and not $W+1$ in the two-bit version?
-+ Jumlah sementaranya bisa sampai $\frac83\cdot2^{W-1}$ ¦ The intermediate sum can reach $\frac83\cdot2^{W-1}$
-- Untuk menyimpan carry terakhir ¦ To store the last carry
-- Karena hasilnya $2W$ bit ¦ Because the result has $2W$ bits
+^ $b_{2j-1}+b_{2j}-2b_{2j+1}=1+1-0$. ¦ $b_{2j-1}+b_{2j}-2b_{2j+1}=1+1-0=2$.
+? Kenapa ‹high› punya $W+2$ bit di versi dengan dua bit per langkah, dan bukan $W+1$? ¦ Why does ‹high› have $W+2$ bits in the version with two bits per step, and not $W+1$?
++ Karena jumlah sementaranya bisa sampai $\frac83\cdot2^{W-1}$ ¦ Because the intermediate sum can reach $\frac83\cdot2^{W-1}$
+- Karena ia harus menyimpan carry yang terakhir ¦ Because it must store the last carry
+- Karena hasilnya punya $2W$ bit ¦ Because the result has $2W$ bits
 - Supaya $W$ boleh ganjil ¦ So that $W$ may be odd
-^ Itu lebih dari $2^W$, batas bilangan bertanda $W+1$ bit. ¦ That exceeds $2^W$, the limit of a signed number of $W+1$ bits.
-? Apa peran invarian di rangkaian berulang? ¦ What does the invariant do for an iterative circuit?
-+ Menggantikan induksi pada lebar dengan induksi pada clock ¦ It replaces induction on width by induction on clocks
-- Mempercepat clock ¦ It speeds up the clock
-- Mengurangi register ¦ It reduces registers
-- Membuat uji lengkap di 32 bit mungkin ¦ It makes a complete test at 32 bits possible
-^ Benar di awal, tetap benar tiap langkah, jadi benar di akhir. ¦ True at the start, kept by each step, so true at the end.
-? Uji lengkap di 8 bit lulus. Apa yang boleh kamu simpulkan untuk 32 bit? ¦ The complete test at 8 bits passes. What may you conclude for 32 bits?
-+ Belum apa-apa tanpa argumen yang berlaku untuk semua lebar ¦ Nothing yet, without an argument that holds for all widths
-- Benar juga ¦ It is right as well
-- Benar kecuali untuk bilangan negatif ¦ It is right except for negative numbers
-- Benar kalau clocknya lebih lambat ¦ It is right with a slower clock
-^ Misalnya penghitung langkahnya bisa kekurangan bit persis di 32. ¦ For example the step counter may run out of bits exactly at 32.
+^ Itu lebih besar dari $2^W$, yaitu batas untuk bilangan bertanda dengan $W+1$ bit. ¦ That is larger than $2^W$, the limit of a signed number with $W+1$ bits.
+? Apa peran dari sebuah invarian untuk rangkaian yang memakai satu sel berulang kali? ¦ What is the role of an invariant for a circuit that uses one cell again and again?
++ Ia mengganti induksi pada lebar dengan induksi pada clock ¦ It replaces induction on the width by induction on the clocks
+- Ia mempercepat clock-nya ¦ It speeds up the clock
+- Ia mengurangi banyaknya register ¦ It reduces the number of registers
+- Ia membuat uji lengkap untuk 32 bit mungkin ¦ It makes a complete test for 32 bits possible
+^ Ia benar di awal, dan setiap langkah menjaganya. Jadi ia benar di akhir. ¦ It is true at the start, and every step keeps it. So it is true at the end.
+? Sebuah rangkaian lolos uji lengkap untuk 8 bit. Apa yang boleh kita simpulkan untuk 32 bit? ¦ A circuit passes the complete test for 8 bits. What may we conclude for 32 bits?
++ Belum apa-apa, tanpa sebuah argumen yang berlaku untuk semua lebar ¦ Nothing yet, without an argument that holds for all widths
+- Bahwa ia juga benar ¦ That it is right as well
+- Bahwa ia benar kecuali untuk bilangan negatif ¦ That it is right except for negative numbers
+- Bahwa ia benar kalau clock-nya lebih lambat ¦ That it is right with a slower clock
+^ Misalnya penghitung langkahnya mungkin kekurangan satu bit tepat di 32. ¦ For example its step counter may lack one bit exactly at 32.
 `),
 
-lesson('ak-aturan', 'ak-prosesor', 'Aturan yang jalan bersamaan ¦ Rules that run at the same time', 'Semua register berubah di tepi clock yang sama. Kapan itu sama artinya dengan "satu per satu"? ¦ All registers change at the same clock edge. When does that mean the same as "one at a time"?', String.raw`
-. Pipeline adalah beberapa kegiatan yang jalan bersamaan: mengambil, menghitung, menulis. Memikirkan semuanya sekaligus itu sulit. Memikirkan **satu kegiatan pada satu waktu** itu mudah. Jadi kita mencari syarat supaya keduanya sama. ¦ A pipeline is several activities running at once: fetching, computing, writing. Thinking about all of them together is hard. Thinking about **one activity at a time** is easy. So we look for the condition that makes the two agree.
-# Aturan atomik ¦ Atomic rules
-. **Aturan** adalah syarat dan perubahan: "kalau FIFO nggak kosong, ambil kepalanya dan tulis ke register". Dalam satu clock, semua aturan yang jalan membaca nilai **lama**, lalu semua tulisannya masuk di tepi clock. Kalau dua aturan menulis register yang sama, rangkaiannya harus memilih satu. ¦ A **rule** is a condition and a change: "if the FIFO is not empty, take its head and write it to the register". Within a clock all rules that fire read the **old** values, and all their writes land at the clock edge. If two rules write the same register, the circuit must pick one.
-{! (Urutan serial) Buat panah $i\to j$ kalau aturan $i$ membaca register yang ditulis aturan $j$. Kalau graf panahnya nggak punya lingkaran, jalan bersamaan sama hasilnya dengan jalan satu per satu, di urutan mana pun yang mengikuti panah, dengan tulisan yang lebih belakang menang. ¦ (A serial order) Draw an arrow $i\to j$ if rule $i$ reads a register that rule $j$ writes. If the graph has no cycle, firing together gives the same result as firing one at a time, in any order that follows the arrows, with later writes winning.
-. **Asumsi:** syarat tiap aturan dihitung sebagai bacaan juga. ¦ **Assumption:** what a rule's condition looks at counts as a read as well.
-. Graf tanpa lingkaran punya urutan yang mengikuti semua panah. Jalankan aturannya dalam urutan itu. Klaim: setiap aturan $i$ masih membaca nilai lama. ¦ A graph without cycles has an order that follows all arrows. Run the rules in that order. Claim: each rule $i$ still reads old values.
-. Kalau nggak, ada $j$ yang jalan lebih dulu dan menulis sesuatu yang dibaca $i$. Tapi itu berarti $i\to j$, jadi $i$ jalan sebelum $j$. Bertentangan ✓. ¦ If not, some $j$ ran earlier and wrote something that $i$ reads. But that means $i\to j$, so $i$ runs before $j$. A contradiction ✓.
-. Bacaannya sama, jadi tulisannya sama, dan tulisan terakhir per register sama ✓. $\blacksquare$ ¦ Equal reads give equal writes, and the last write to each register agrees ✓. $\blacksquare$
-. **Batas berlakunya:** syaratnya cukup, tapi nggak perlu. Dua aturan yang saling membaca kadang tetap cocok secara kebetulan. Alat sintesis memakai syarat yang aman ini. ¦ **Where it stops:** the condition is sufficient, not necessary. Two rules that read each other sometimes agree by luck. Synthesis tools use this safe condition.
+lesson('ak-aturan', 'ak-prosesor', 'Aturan yang jalan bersamaan ¦ Rules that run at the same time', 'Bab ini menjelaskan cara memikirkan sebuah rangkaian sebagai aturan yang bekerja satu per satu, dan syarat supaya itu sama dengan semuanya yang bekerja bersamaan. ¦ This chapter explains how to think of a circuit as rules that work one at a time, and the condition under which this equals all of them working at once.', String.raw`
+. Sebuah [pipeline](#/chips/lessons/fifo-pipeline) adalah beberapa kegiatan yang berjalan bersamaan. Satu tahap mengambil sebuah instruksi, tahap lain menghitung, dan tahap yang ketiga menulis hasilnya. Memikirkan semuanya sekaligus itu sulit. Memikirkan **satu kegiatan pada satu waktu** itu mudah. ¦ A [pipeline](#/chips/lessons/fifo-pipeline) is several activities that run at the same time. One stage fetches an instruction, another computes, and a third writes its result. To think about all of them at once is hard. To think about **one activity at a time** is easy.
+. Jadi kita mencari sebuah syarat. Kapan rangkaian yang melakukan semuanya sekaligus memberi hasil yang sama seperti melakukannya satu per satu? ¦ So we look for a condition. When does a circuit that does everything at once give the same result as doing it one after another?
+# Aturan ¦ Rules
+: Aturan ¦ Rule :: Sebuah syarat bersama sebuah perubahan. Misalnya: “kalau FIFO-nya tidak kosong, ambil kepalanya dan tulis itu ke register $y$”. Kalau syaratnya dipenuhi, aturan itu boleh **jalan**. ¦ A condition together with a change. For example: “if the FIFO is not empty, take its head and write it to register $y$”. If its condition holds, the rule may **fire**.
+. Bagaimana aturan-aturan bekerja di sebuah rangkaian? Dalam satu periode clock semua yang jalan membaca nilai yang **lama** dari register-registernya. Semua penulisan mereka masuk bersamaan, di tepi clock. Kalau dua aturan menulis ke register yang sama, rangkaiannya harus memilih salah satu. ¦ How do rules work in a circuit? Within one clock period all that fire read the **old** values of the registers. All their writes go in together, at the clock edge. If two rules write to the same register, the circuit must choose one of them.
+. Bandingkan itu dengan “satu per satu”: aturan yang kedua sudah melihat apa yang ditulis oleh yang pertama. Sebuah urutan seperti itu disebut **urutan serial**. ¦ Compare that with “one after another”: the second rule already sees what the first has written. Such an order is called a **serial order**.
+{! **Syarat untuk sebuah urutan serial.** Gambar sebuah panah $i\to j$ kalau aturan $i$ membaca sebuah register yang ditulis oleh aturan $j$. Misalkan panah-panah itu tidak membentuk lingkaran. Maka berjalan bersamaan memberi hasil yang sama seperti berjalan satu per satu, dalam setiap urutan yang mengikuti panahnya. Kalau dua menulis register yang sama, yang belakangan menang. ¦ **A condition for a serial order.** Draw an arrow $i\to j$ if rule $i$ reads a register that rule $j$ writes. Suppose these arrows form no circle. Then firing together gives the same result as firing one after another, in every order that follows the arrows. If two write the same register, the later one wins.
+. **Asumsi:** apa yang dilihat oleh syarat dari sebuah aturan juga dihitung sebagai membaca. ¦ **Assumption:** what the condition of a rule looks at counts as reading as well.
+. **Langkah 1: ambil sebuah urutan.** Kalau tidak ada lingkaran, ada sebuah [urutan yang mengikuti semua panahnya](#/math/lessons/ag-graf). Jalankan aturannya dalam urutan itu. ¦ **Step 1: take an order.** If there is no circle, there is an [order that follows all arrows](#/math/lessons/ag-graf). Run the rules in that order.
+. **Langkah 2: setiap aturan masih membaca nilai yang lama.** Misalkan tidak. Lalu ada sebuah aturan $j$ yang berjalan sebelum $i$, dan yang menulis sesuatu yang dibaca $i$. Tetapi itu berarti $i\to j$, jadi $i$ seharusnya berjalan sebelum $j$. Itu sebuah kontradiksi. ¦ **Step 2: every rule still reads the old values.** Suppose not. Then there is a rule $j$ that ran before $i$, and that wrote something which $i$ reads. But that means $i\to j$, so $i$ should have run before $j$. That is a contradiction.
+. **Langkah 3: hasilnya.** Yang dibaca sama, jadi yang ditulis juga sama. Dan penulisan yang terakhir ke setiap register juga sama. $\blacksquare$ ¦ **Step 3: the result.** What is read is the same, so what is written is the same. And the last write to every register is the same too. $\blacksquare$
+. **Batas berlakunya:** syarat ini cukup, tetapi tidak perlu. Dua aturan yang saling membaca kadang kebetulan tetap cocok. Alat memakai syarat yang aman ini. ¦ **Where it stops:** this condition is sufficient, but not necessary. Two rules that read each other sometimes agree by luck. Tools use this safe condition.
 }
+. Program berikut mencoba beberapa himpunan dari aturan. Untuk setiap himpunan ia mencari semua urutan serial yang cocok untuk setiap keadaan awal. ¦ The next program tries several sets of rules. For every set it looks for all serial orders that agree for every starting state.
 $ arch/rules.py
 > serial
-. Baris pertama adalah pertukaran. Di perangkat keras ia bekerja dengan sempurna, tapi nggak ada urutan satu per satu yang memberi hasil itu. Kalau kamu berpikir dalam aturan, pertukaran harus jadi **satu** aturan. ¦ The first line is a swap. In hardware it works perfectly, yet no one-at-a-time order gives that result. If you think in rules, a swap must be **one** rule.
-{= Lihat baris dengan tiga aturan. Kenapa ‹x = y, y = z, z = x› gagal, padahal tiap pasangnya boleh? ¦ Look at the lines with three rules. Why does ‹x = y, y = z, z = x› fail although each pair is allowed?
-. Panahnya: $A$ membaca ‹y› yang ditulis $B$: $A\to B$. $B$ membaca ‹z› yang ditulis $C$: $B\to C$. $C$ membaca ‹x› yang ditulis $A$: $C\to A$. Lingkaran. ¦ The arrows: $A$ reads ‹y›, written by $B$: $A\to B$. $B$ reads ‹z›, written by $C$: $B\to C$. $C$ reads ‹x›, written by $A$: $C\to A$. A cycle.
-. Buang satu bacaan (‹z = 0›) dan yang tersisa $A\to B\to C$. Jadi memeriksa pasangan saja nggak cukup: lihat seluruh grafnya. ¦ Drop one read (‹z = 0›) and $A\to B\to C$ is left. So checking pairs is not enough: look at the whole graph.
+. Baris yang pertama adalah sebuah pertukaran dari $x$ dan $y$. Di sebuah rangkaian ia bekerja dengan sempurna, karena keduanya membaca nilai yang lama. Tetapi tidak ada urutan satu per satu yang memberi hasil itu. Jadi kalau kita berpikir dalam aturan, sebuah pertukaran harus menjadi **satu** aturan. ¦ The first line is a swap of $x$ and $y$. In a circuit it works perfectly, because both read the old values. But no order of one after another gives that result. So if we think in rules, a swap must be **one** rule.
+{= **Tiga aturan.** Di keluaran itu ‹x = y›, ‹y = z›, ‹z = x› tidak punya urutan, padahal setiap pasangannya boleh. Kenapa? Dan kenapa mengganti yang ketiga dengan ‹z = 0› menolong? ¦ **Three rules.** In that output ‹x = y›, ‹y = z›, ‹z = x› have no order, although every pair of them is allowed. Why? And why does it help to replace the third by ‹z = 0›?
+. **Panahnya.** $A$ membaca ‹y›, yang ditulis $B$: $A\to B$. $B$ membaca ‹z›, yang ditulis $C$: $B\to C$. $C$ membaca ‹x›, yang ditulis $A$: $C\to A$. Itu sebuah lingkaran. ¦ **The arrows.** $A$ reads ‹y›, which $B$ writes: $A\to B$. $B$ reads ‹z›, which $C$ writes: $B\to C$. $C$ reads ‹x›, which $A$ writes: $C\to A$. That is a circle.
+. **Dengan ‹z = 0›.** $C$ tidak membaca apa pun lagi. Yang tersisa $A\to B\to C$. ¦ **With ‹z = 0›.** $C$ no longer reads anything. What is left is $A\to B\to C$.
+. **Artinya.** Memeriksa setiap pasangan tidak cukup. Kita harus melihat seluruh gambarnya. ¦ **What it means.** Checking every pair is not enough. We must look at the whole drawing.
 }
 # FIFO di antara tahap ¦ FIFOs between stages
-. Pipeline **elastis** menaruh FIFO kecil di antara tahapnya, dan tiap tahap adalah aturan: jalan kalau masukannya ada dan keluarannya muat. Kebenarannya nggak bergantung pada siapa yang lambat. ¦ An **elastic** pipeline puts small FIFOs between its stages, and each stage is a rule: fire if there is input and room for output. Being right does not depend on who is slow.
-{! (Nggak ada yang hilang atau ganda) Untuk setiap FIFO, di setiap tepi clock: urutan yang pernah masuk = urutan yang pernah keluar, disambung isi FIFO. ¦ (Nothing lost, nothing doubled) For every FIFO at every clock edge: the sequence that ever entered = the sequence that ever left, followed by the contents.
-. **Asumsi:** masuk cuma kalau ada tempat, keluar cuma kalau ada isi, dan yang keluar adalah yang tertua. ¦ **Assumption:** entering only with room, leaving only with contents, and the oldest leaves.
-. Awalnya ketiganya kosong ✓. Empat kemungkinan per clock: ¦ At the start all three are empty ✓. Four cases per clock:
-* Diam: nggak ada yang berubah ✓. ¦ Idle: nothing changes ✓.
-* Masuk $v$: ruas kiri dan isi sama-sama bertambah $v$ di belakang ✓. ¦ $v$ enters: the left side and the contents both gain $v$ at the end ✓.
-* Keluar: kepala isi pindah ke belakang urutan keluar. Sambungannya tetap ✓. ¦ One leaves: the head of the contents moves to the end of what left. The joined sequence is unchanged ✓.
-* Keduanya: kerjakan satu, lalu yang lain ✓. $\blacksquare$ ¦ Both: do one, then the other ✓. $\blacksquare$
+. Sekarang kita memakai ini untuk sebuah pipeline. Taruh sebuah [FIFO](#/chips/lessons/fifo-pipeline) kecil di antara setiap dua tahap. Setiap tahap adalah satu aturan: ia jalan kalau ada masukan untuknya, dan ada tempat untuk keluarannya. ¦ Now we use this for a pipeline. Put a small [FIFO](#/chips/lessons/fifo-pipeline) between every two stages. Every stage is one rule: it fires if there is an input for it, and room for its output.
+: Pipeline elastis ¦ Elastic pipeline :: Sebuah pipeline di mana setiap tahap boleh menunggu sendiri, karena ada FIFO di antaranya. Lawannya adalah pipeline yang **kaku**, di mana semua tahap maju bersama. ¦ A pipeline in which every stage may wait on its own, because there are FIFOs in between. Its opposite is a **rigid** pipeline, in which all stages move together.
+. Kebenaran dari pipeline seperti itu tidak bergantung pada siapa yang lambat. Yang kita perlukan hanya bahwa setiap FIFO menjaga datanya. ¦ The correctness of such a pipeline does not depend on who is slow. All we need is that every FIFO takes care of its data.
+{! **Tidak ada yang hilang, dan tidak ada yang ganda.** Untuk setiap FIFO, di setiap tepi clock: urutan dari semua yang pernah masuk sama dengan urutan dari semua yang pernah keluar, diikuti oleh isi dari FIFO-nya. ¦ **Nothing is lost, and nothing is doubled.** For every FIFO, at every clock edge: the sequence of everything that ever entered equals the sequence of everything that ever left, followed by the contents of the FIFO.
+. **Asumsi:** sesuatu hanya masuk kalau ada tempat, dan hanya keluar kalau ada isi. Yang keluar selalu yang paling lama di sana. ¦ **Assumptions:** something enters only if there is room, and leaves only if there are contents. What leaves is always the one that has been there longest.
+. **Langkah 1: di awal** ketiganya kosong. ¦ **Step 1: at the start** all three are empty.
+. **Langkah 2: satu periode.** Ada empat kemungkinan. ¦ **Step 2: one period.** There are four cases.
+* Tidak ada yang terjadi. Tidak ada yang berubah. ¦ Nothing happens. Nothing changes.
+* $v$ masuk. Ruas kiri dan isinya keduanya mendapat $v$ di belakang. ¦ $v$ enters. The left-hand side and the contents both gain $v$ at the end.
+* Satu data keluar. Kepala dari isinya pindah ke akhir dari urutan yang sudah keluar. Gabungan dari keduanya tetap sama. ¦ One item leaves. The head of the contents moves to the end of the sequence that has left. The two together stay the same.
+* Keduanya sekaligus. Kerjakan yang satu, dan lalu yang lain. $\blacksquare$ ¦ Both at once. Do one, and then the other. $\blacksquare$
 }
-| FIFO 1 tempat ¦ One-place FIFO | Boleh bersamaan kalau ¦ Both may happen when | Sama dengan urutan ¦ Same as the order | Harganya ¦ The price
-| Biasa ¦ Plain | Nggak pernah ¦ Never | – | Laju paling tinggi ½ ¦ Rate at most ½
-| Pipeline | Penuh ¦ Full | Keluar, lalu masuk ¦ Leave, then enter | ‹ready› merambat ke belakang ¦ ‹ready› ripples backwards
-| Bypass | Kosong ¦ Empty | Masuk, lalu keluar ¦ Enter, then leave | ‹valid› merambat ke depan ¦ ‹valid› ripples forwards
-. [Skid buffer](#/chips/lessons/sk-kabel) dengan dua tempat memotong kedua rambatan itu. ¦ The [skid buffer](#/chips/lessons/sk-kabel) with two places cuts both ripples.
-{= Lima tahap disambung empat FIFO pipeline satu tempat. Tahap terakhir lambat 1 dari 4 clock secara teratur. Berapa laju seluruhnya, dan apa bedanya dengan FIFO biasa? ¦ Five stages are joined by four one-place pipeline FIFOs. The last stage pauses in 1 of every 4 clocks. What is the overall rate, and how do plain FIFOs differ?
-. FIFO pipeline: tiap clock tahap terakhir jalan, semua di belakangnya ikut maju. Laju $\frac34$. ¦ Pipeline FIFOs: whenever the last stage fires, everything behind it moves up. Rate $\frac34$.
-. FIFO biasa satu tempat: masuk dan keluar bergantian, jadi paling cepat $\frac12$, berapa pun cepatnya tahap terakhir. ¦ Plain one-place FIFOs: entering and leaving take turns, so at most $\frac12$, however fast the last stage is.
+. Sebuah FIFO dengan hanya satu tempat ada dalam tiga macam. Mereka berbeda dalam satu hal: kapan sesuatu boleh masuk dan keluar di periode yang sama. ¦ A FIFO with only one place comes in three kinds. They differ in one thing: when something may enter and leave in the same period.
+| FIFO satu tempat ¦ One-place FIFO | Masuk dan keluar bersamaan ¦ Enter and leave together | Sama dengan urutan ¦ Same as the order | Harganya ¦ The price
+| Biasa ¦ Plain | Tidak pernah ¦ Never | – | Lajunya paling tinggi ½ ¦ Its rate is at most ½
+| Pipeline | Kalau penuh ¦ If it is full | Keluar, lalu masuk ¦ Leave, then enter | ‹ready› merambat ke belakang melalui semua tahap ¦ ‹ready› ripples backwards through all stages
+| Bypass | Kalau kosong ¦ If it is empty | Masuk, lalu keluar ¦ Enter, then leave | ‹valid› merambat ke depan ¦ ‹valid› ripples forwards
+. Sebuah [skid buffer](#/chips/lessons/sk-kabel) punya dua tempat, dan memotong kedua rambatan itu. ¦ A [skid buffer](#/chips/lessons/sk-kabel) has two places, and cuts both of these ripples.
+{= **Lima tahap.** Lima tahap dihubungkan oleh empat FIFO pipeline dengan satu tempat. Tahap yang terakhir berhenti di 1 dari setiap 4 periode. Berapa laju dari semuanya? Berapa dengan FIFO yang biasa? ¦ **Five stages.** Five stages are joined by four pipeline FIFOs with one place. The last stage pauses in 1 of every 4 periods. What is the rate of the whole? What is it with plain FIFOs?
+. **FIFO pipeline.** Setiap kali tahap yang terakhir jalan, semua di belakangnya ikut maju. Lajunya $\frac34$. ¦ **Pipeline FIFOs.** Whenever the last stage fires, everything behind it moves up. The rate is $\frac34$.
+. **FIFO biasa.** Di setiap FIFO masuk dan keluar bergantian. Jadi lajunya paling tinggi $\frac12$, secepat apa pun tahap yang terakhir. ¦ **Plain FIFOs.** In every FIFO entering and leaving take turns. So the rate is at most $\frac12$, however fast the last stage is.
 }
 & ak-tumpang Banyaknya urutan serial yang mungkin untuk $n$ aturan, dalam $\log_{10}$, kalau panahnya membagi mereka jadi rantai sepanjang $k$. Penggeser: $k$. Yang tersisa pun semuanya memberi hasil yang sama. ¦ The number of serial orders for $n$ rules, as $\log_{10}$, when the arrows split them into chains of length $k$. Slider: $k$. All that remain give the same result.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Aturan ¦ Rule | Syarat dan perubahan ¦ A condition and a change |
+| Panah $i\to j$ ¦ Arrow $i\to j$ | $i$ membaca yang ditulis $j$, jadi $i$ dulu ¦ $i$ reads what $j$ writes, so $i$ goes first |
+| Boleh bersamaan ¦ May fire together | Kalau panahnya tidak membentuk lingkaran ¦ If the arrows form no circle |
+| Invarian dari FIFO ¦ Invariant of a FIFO | Yang masuk = yang keluar + isinya ¦ What entered = what left + the contents |
 # Tantangan ¦ Challenges
-{ (Register file) Aturan ‹decode› membaca register dan aturan ‹write back› menulisnya, di clock yang sama. Urutan serial mana yang diberikan register biasa? Apa yang harus ditambahkan supaya urutannya terbalik, dan apa gunanya? ¦ (The register file) A ‹decode› rule reads registers and a ‹write back› rule writes them in the same clock. Which serial order do plain registers give? What must be added to reverse it, and what is that good for?
-. ‹decode› membaca yang ditulis ‹write back›: panah ‹decode› → ‹write back›. Jadi seolah ‹decode› dulu: ia melihat nilai lama. ¦ ‹decode› reads what ‹write back› writes: an arrow ‹decode› → ‹write back›. So it is as if ‹decode› came first: it sees the old value.
-. Untuk urutan terbalik, bacaan harus melihat tulisan yang sedang terjadi: bandingkan nomor registernya dan pilih data baru dengan mux. Itulah **bypass**. Ia menghemat satu clock menunggu per instruksi yang bergantung. $\blacksquare$ ¦ For the reverse order a read must see the write in progress: compare the register numbers and select the new data with a mux. That is a **bypass**. It saves one clock of waiting per dependent instruction. $\blacksquare$
+{ **Register file.** Sebuah **register file** menyimpan semua register dari sebuah prosesor. Aturan ‹decode› membaca dari sana, dan aturan ‹write back› menulis ke sana di periode yang sama. Urutan serial mana yang diberikan oleh register biasa? Apa yang harus ditambahkan untuk membalik urutannya, dan apa gunanya? ¦ **The register file.** A **register file** stores all registers of a processor. A ‹decode› rule reads from it, and a ‹write back› rule writes to it in the same period. Which serial order do ordinary registers give? What must be added to reverse that order, and what is it good for?
+. **Langkah 1: panahnya.** ‹decode› membaca yang ditulis ‹write back›. Jadi ‹decode› dulu, dan ia melihat nilai yang lama. ¦ **Step 1: the arrow.** ‹decode› reads what ‹write back› writes. So ‹decode› goes first, and it sees the old value.
+. **Langkah 2: membaliknya.** Pembacanya harus melihat penulisan yang sedang terjadi. Bandingkan kedua nomor registernya. Kalau mereka sama, sebuah mux memilih data yang baru. Itu disebut sebuah **bypass**. ¦ **Step 2: reversing it.** The reader must see the write that is just happening. Compare the two register numbers. If they are equal, a mux chooses the new data. This is called a **bypass**.
+. **Langkah 3: gunanya.** Sebuah instruksi yang memerlukan hasil itu menunggu satu periode lebih sedikit. $\blacksquare$ ¦ **Step 3: its use.** An instruction that needs the result waits one period less. $\blacksquare$
 }
-{ (Prioritas) Penjadwal memeriksa aturan dari prioritas tertinggi, dan memilih setiap aturan yang nggak berkonflik dengan yang sudah terpilih. Buktikan: selama ada aturan yang siap, paling sedikit satu jalan. Beri contoh sebuah aturan yang siap selamanya tapi nggak pernah jalan. ¦ (Priorities) A scheduler goes through the rules from the highest priority, picking each that does not conflict with those already picked. Prove: as long as some rule is ready, at least one fires. Give a rule that is ready forever and never fires.
-. Aturan siap dengan prioritas tertinggi nggak mungkin berkonflik dengan yang lebih dulu, karena belum ada ✓. Jadi sistemnya nggak macet oleh penjadwal. ¦ The ready rule of the highest priority cannot conflict with an earlier pick, since there is none ✓. So the scheduler never causes a deadlock.
-. $A$: ‹c = c + 1›, selalu siap. $B$: ‹c = 0›, juga selalu siap. Keduanya menulis dan $A$ membaca ‹c›; kalau penjadwalnya menganggap itu konflik, $B$ di bawah $A$ kelaparan. Obatnya prioritas bergilir. $\blacksquare$ ¦ $A$: ‹c = c + 1›, always ready. $B$: ‹c = 0›, always ready too. Both write and $A$ reads ‹c›; if the scheduler treats that as a conflict, $B$ starves below $A$. The cure is a rotating priority. $\blacksquare$
+{ **Prioritas.** Sebuah **penjadwal** memilih aturan mana yang jalan. Ia memeriksa mereka dari prioritas yang tertinggi, dan memilih setiap aturan yang tidak bentrok dengan yang sudah dipilih. Buktikan: kalau ada aturan yang siap, paling sedikit satu jalan. Beri lalu contoh dari sebuah aturan yang selalu siap tetapi tidak pernah jalan. ¦ **Priorities.** A **scheduler** chooses which rules fire. It goes through them from the highest priority, and picks every rule that does not clash with those already picked. Prove: if some rule is ready, at least one fires. Then give an example of a rule that is always ready but never fires.
+. **Langkah 1: paling sedikit satu.** Aturan siap dengan prioritas yang tertinggi diperiksa lebih dulu. Belum ada yang dipilih, jadi ia tidak bisa bentrok. ¦ **Step 1: at least one.** The ready rule with the highest priority is looked at first. Nothing has been picked yet, so it cannot clash.
+. **Langkah 2: sebuah contoh.** $A$: ‹c = c + 1›, dan $B$: ‹c = 0›. Keduanya selalu siap dan menulis ‹c›. Kalau penjadwalnya menganggap itu sebuah bentrokan, $B$ dengan prioritas yang lebih rendah tidak pernah jalan. Ia **kelaparan**. $\blacksquare$ ¦ **Step 2: an example.** $A$: ‹c = c + 1›, and $B$: ‹c = 0›. Both are always ready and write ‹c›. If the scheduler treats this as a clash, $B$ with its lower priority never fires. It **starves**. $\blacksquare$
+. **Obatnya** adalah prioritas yang bergilir. ¦ **The cure** is a priority that rotates.
 }
-{ (Lingkaran FIFO) $N$ tahap disusun melingkar dengan FIFO **pipeline** satu tempat, dan semuanya penuh. Apa yang terjadi di rangkaiannya, dan di aturannya? ¦ (A ring of FIFOs) $N$ stages form a ring with one-place **pipeline** FIFOs, all of them full. What happens in the circuit, and in the rules?
-. Tiap tahap butuh "keluar" dari FIFO di depannya terjadi lebih dulu. Panahnya melingkar, jadi nggak ada urutan serial yang memajukan semuanya sekaligus. Satu per satu pun mustahil: tahap mana pun yang jalan duluan mendapati FIFO di depannya penuh. ¦ Each stage needs "leave" of the FIFO ahead to come first. The arrows form a cycle, so no serial order moves them all. One at a time is impossible too: whichever stage goes first finds the FIFO ahead full.
-. Di rangkaiannya itu lingkaran kombinasional: ‹ready› bergantung pada dirinya sendiri. Nilai 1 dan 0 sama-sama konsisten, dan simulator memberi ‹x›. ¦ In the circuit it is a combinational loop: ‹ready› depends on itself. Both 1 and 0 are consistent, and a simulator gives ‹x›.
-. Obatnya: sediakan paling sedikit satu tempat kosong. Router di [jaringan chip](#/chips/lessons/sk-jaringan) memakai aturan yang sama. $\blacksquare$ ¦ The cure: keep at least one place empty. Routers in [networks on a chip](#/chips/lessons/sk-jaringan) use the same rule. $\blacksquare$
+{ **Sebuah cincin dari FIFO.** $N$ tahap disusun melingkar dengan FIFO **pipeline** satu tempat, dan semuanya penuh. Apa yang terjadi dengan aturannya? Apa yang terjadi di rangkaiannya? ¦ **A ring of FIFOs.** $N$ stages form a ring with one-place **pipeline** FIFOs, and all of them are full. What happens with the rules? What happens in the circuit?
+. **Langkah 1: aturannya.** Setiap tahap memerlukan bahwa FIFO di depannya dikosongkan lebih dulu. Panahnya melingkar, jadi tidak ada urutan serial. Satu per satu juga tidak mungkin: tahap mana pun yang pertama menemukan FIFO di depannya penuh. ¦ **Step 1: the rules.** Every stage needs the FIFO ahead of it to be emptied first. The arrows form a circle, so there is no serial order. One after another is impossible as well: whichever stage goes first finds the FIFO ahead of it full.
+. **Langkah 2: rangkaiannya.** Di sana ‹ready› bergantung pada dirinya sendiri, melalui seluruh cincinnya. Nilai 0 dan 1 keduanya cocok, dan sebuah simulator memberi ‹x›. ¦ **Step 2: the circuit.** There ‹ready› depends on itself, through the whole ring. The values 0 and 1 both fit, and a simulator gives ‹x›.
+. **Langkah 3: obatnya.** Jaga supaya selalu ada paling sedikit satu tempat yang kosong. Beberapa [jaringan di dalam chip](#/chips/lessons/sk-jaringan) memakai aturan ini. $\blacksquare$ ¦ **Step 3: the cure.** Make sure that there is always at least one empty place. Some [networks on a chip](#/chips/lessons/sk-jaringan) use this rule. $\blacksquare$
 }
-? Dua aturan jalan di clock yang sama. Nilai mana yang mereka baca? ¦ Two rules fire in the same clock. Which values do they read?
-+ Nilai dari sebelum tepi clock ¦ The values from before the clock edge
-- Nilai yang baru ditulis aturan pertama ¦ The value just written by the first
-- Nilai acak ¦ Random values
-- Nilai dari dua clock sebelumnya ¦ The values from two clocks ago
-^ Itu arti ‹<=›. ¦ That is what ‹<=› means.
-? $A$: ‹x = x + 1›, $B$: ‹y = x›. Urutan serial yang sama hasilnya? ¦ $A$: ‹x = x + 1›, $B$: ‹y = x›. Which serial order agrees?
-+ $B$ lalu $A$ ¦ $B$ then $A$
-- $A$ lalu $B$ ¦ $A$ then $B$
-- Keduanya ¦ Both
-- Nggak ada ¦ None
-^ $B$ harus membaca ‹x› sebelum ditambah. ¦ $B$ must read ‹x› before it is incremented.
-? Kenapa pertukaran ‹x = y› dan ‹y = x› harus jadi satu aturan? ¦ Why must the swap ‹x = y› and ‹y = x› be one rule?
-+ Sebagai dua aturan, panahnya melingkar ¦ As two rules, their arrows form a cycle
-- Register nggak bisa ditulis dua kali ¦ A register cannot be written twice
-- Perangkat keras nggak bisa menukar ¦ Hardware cannot swap
-- Karena butuh register ketiga ¦ Because a third register is needed
+? Dua aturan jalan di periode yang sama. Nilai mana yang mereka baca? ¦ Two rules fire in the same period. Which values do they read?
++ Nilai dari sebelum tepi clock-nya ¦ The values from before the clock edge
+- Nilai yang baru ditulis oleh aturan yang pertama ¦ The values just written by the first rule
+- Nilai yang acak ¦ Random values
+- Nilai dari dua periode sebelumnya ¦ The values from two periods earlier
+^ Itu arti dari ‹<=›. ¦ That is the meaning of ‹<=›.
+? $A$ adalah ‹x = x + 1›, dan $B$ adalah ‹y = x›. Urutan serial mana yang memberi hasil yang sama? ¦ $A$ is ‹x = x + 1›, and $B$ is ‹y = x›. Which serial order gives the same result?
++ $B$ lalu $A$ ¦ $B$ and then $A$
+- $A$ lalu $B$ ¦ $A$ and then $B$
+- Kedua urutan ¦ Both orders
+- Tidak ada satu pun ¦ Neither of them
+^ $B$ harus membaca ‹x› sebelum ia ditambah. ¦ $B$ must read ‹x› before it is increased.
+? Kenapa pertukaran ‹x = y› dan ‹y = x› harus menjadi satu aturan? ¦ Why must the swap ‹x = y› and ‹y = x› be one rule?
++ Karena sebagai dua aturan panahnya membentuk lingkaran ¦ Because as two rules their arrows form a circle
+- Karena sebuah register tidak bisa ditulis dua kali ¦ Because a register cannot be written twice
+- Karena perangkat keras tidak bisa menukar ¦ Because hardware cannot swap
+- Karena diperlukan register yang ketiga ¦ Because a third register is needed
 ^ Satu aturan boleh membaca dan menulis keduanya. ¦ One rule may read and write both.
-? FIFO satu tempat yang biasa. Laju tertingginya? ¦ A plain one-place FIFO. Its highest rate?
-+ Setengah data per clock ¦ Half an item per clock
-- Satu data per clock ¦ One item per clock
-- Dua data per clock ¦ Two items per clock
-- Seperempat data per clock ¦ A quarter item per clock
-^ Mengisi dan mengosongkan bergantian. ¦ Filling and emptying take turns.
-? Apa yang dibuktikan "yang masuk = yang keluar + isi"? ¦ What does "entered = left + contents" prove?
-+ Nggak ada data yang hilang, ganda, atau tertukar ¦ No item is lost, doubled or swapped
-- Pipeline nggak pernah macet ¦ The pipeline never gets stuck
-- Lajunya penuh ¦ The rate is full
-- FIFO-nya nggak pernah penuh ¦ The FIFO is never full
-^ Kemajuan butuh argumen sendiri. ¦ Progress needs an argument of its own.
-? Bypass pada register file mengubah urutan serial jadi? ¦ A bypass in the register file changes the serial order to?
-+ Menulis dulu, lalu membaca ¦ Write first, then read
-- Membaca dulu, lalu menulis ¦ Read first, then write
-- Nggak ada urutan ¦ No order
-- Bergantung data ¦ Depends on the data
-^ Pembaca melihat nilai yang sedang ditulis. ¦ The reader sees the value being written.
+? Berapa laju tertinggi dari sebuah FIFO biasa dengan satu tempat? ¦ What is the highest rate of a plain FIFO with one place?
++ Setengah data per periode ¦ Half an item per period
+- Satu data per periode ¦ One item per period
+- Dua data per periode ¦ Two items per period
+- Seperempat data per periode ¦ A quarter of an item per period
+^ Mengisi dan mengosongkannya harus bergantian. ¦ Filling and emptying it must take turns.
+? Apa yang dibuktikan oleh “yang masuk = yang keluar + isinya”? ¦ What is proved by “what entered = what left + the contents”?
++ Bahwa tidak ada data yang hilang, ganda, atau tertukar ¦ That no item is lost, doubled or swapped
+- Bahwa pipeline-nya tidak pernah macet ¦ That the pipeline never gets stuck
+- Bahwa lajunya penuh ¦ That its rate is full
+- Bahwa FIFO-nya tidak pernah penuh ¦ That the FIFO is never full
+^ Kemajuan memerlukan argumen yang lain. ¦ Progress needs an argument of its own.
+? Sebuah bypass dipasang di register file. Urutan serial apa yang diberikannya sekarang? ¦ A bypass is put into the register file. Which serial order does it give now?
++ Menulis dulu, dan lalu membaca ¦ Write first, and then read
+- Membaca dulu, dan lalu menulis ¦ Read first, and then write
+- Tidak ada urutan ¦ No order at all
+- Urutan yang bergantung pada datanya ¦ An order that depends on the data
+^ Pembacanya sekarang melihat nilai yang sedang ditulis. ¦ The reader now sees the value that is being written.
 `),
 
-lesson('ak-satu', 'ak-prosesor', 'Kapan sebuah prosesor benar? ¦ When is a processor right?', 'Definisi benar yang bisa diperiksa mesin, dan model acuan yang membandingkan setiap instruksi. ¦ A definition of right that a machine can check, and a reference model that compares every instruction.', String.raw`
-. [Proyek 2](#/chips/lessons/cpu-riscv) punya prosesor satu siklus. Sebelum memecahnya jadi pipeline, kita butuh jawaban yang tajam untuk pertanyaan: **benar terhadap apa?** Pipeline punya lima instruksi setengah jadi. ISA nggak kenal hal seperti itu. ¦ [Project 2](#/chips/lessons/cpu-riscv) has a one-cycle processor. Before breaking it into a pipeline, we need a sharp answer to the question: **right compared with what?** A pipeline holds five half-finished instructions. The ISA knows no such thing.
-# ISA sebagai mesin ¦ The ISA as a machine
-. ISA adalah mesin sederhana: keadaannya PC, 31 register, dan memori, dan satu langkahnya satu instruksi. Sebut langkah itu $\delta$. Perangkat kerasnya mesin lain dengan keadaan yang jauh lebih banyak, dan satu langkahnya satu clock. ¦ The ISA is a simple machine: its state is the PC, 31 registers and memory, and one step is one instruction. Call that step $\delta$. The hardware is another machine with far more state, and one step is one clock.
-{! (Penyempurnaan) Misalkan ada fungsi $f$ dari keadaan perangkat keras ke keadaan ISA sehingga keadaan awalnya cocok, dan tiap clock $s\to s'$ memenuhi $f(s')=f(s)$ atau $f(s')=\delta(f(s))$. Maka apa pun yang dilihat program di $f(s)$ adalah salah satu keadaan yang dilalui ISA, dan urutannya sama. ¦ (Refinement) Suppose there is a function $f$ from hardware states to ISA states such that the initial states match and every clock $s\to s'$ satisfies $f(s')=f(s)$ or $f(s')=\delta(f(s))$. Then whatever a program sees in $f(s)$ is one of the states the ISA goes through, in the same order.
-. **Asumsi:** $\delta$ deterministik, dan paling banyak satu instruksi selesai per clock. ¦ **Assumption:** $\delta$ is deterministic, and at most one instruction finishes per clock.
-. Induksi pada clock. Klaim: $f(s_t)=\delta^{k_t}(f(s_0))$ dengan $k_t$ yang nggak pernah turun. Awalnya $k_0=0$ ✓. ¦ Induction on clocks. Claim: $f(s_t)=\delta^{k_t}(f(s_0))$ with a $k_t$ that never falls. At the start $k_0=0$ ✓.
-. Clock berikutnya memberi $k_{t+1}=k_t$ atau $k_t+1$ ✓. $\blacksquare$ ¦ The next clock gives $k_{t+1}=k_t$ or $k_t+1$ ✓. $\blacksquare$
-. **Batas berlakunya:** prosesor yang diam selamanya juga memenuhinya. Kemajuan ("$k_t$ tumbuh tanpa batas") harus dibuktikan terpisah. ¦ **Where it stops:** a processor that stays still forever satisfies it as well. Progress ("$k_t$ grows without bound") needs its own proof.
+lesson('ak-satu', 'ak-prosesor', 'Kapan sebuah prosesor benar? ¦ When is a processor right?', 'Bab ini memberi definisi yang tepat untuk “prosesor ini benar”, dan menjelaskan cara memeriksanya dengan sebuah model acuan dan program acak. ¦ This chapter gives an exact definition of “this processor is right”, and explains how to check it with a reference model and random programs.', String.raw`
+. Di [proyek prosesor](#/chips/lessons/cpu-riscv) kita membuat sebuah prosesor yang mengerjakan satu instruksi per periode clock. Di bab-bab berikutnya kita memecahnya menjadi sebuah pipeline. Di sana lima instruksi ada di dalamnya sekaligus, masing-masing setengah selesai. ¦ In the [processor project](#/chips/lessons/cpu-riscv) we made a processor that does one instruction per clock period. In the next chapters we break it into a pipeline. In that, five instructions are inside at once, each of them half finished.
+. Sebelum itu kita memerlukan jawaban yang tajam untuk sebuah pertanyaan. Kapan sebuah prosesor **benar**? Benar dibandingkan dengan apa? ¦ Before that we need a sharp answer to a question. When is a processor **right**? Right compared with what?
+# ISA sebagai sebuah mesin ¦ The ISA as a machine
+: ISA ¦ ISA :: Janji dari sebuah prosesor kepada programnya: instruksi mana yang ada, dan apa yang dilakukan masing-masing. Singkatan dari instruction set architecture. ISA kita adalah [RISC-V](#/chips/lessons/ca-instruksi). ¦ The promise of a processor to its programs: which instructions exist, and what each of them does. Short for instruction set architecture. Our ISA is [RISC-V](#/chips/lessons/ca-instruksi).
+. Kita bisa melihat ISA itu sendiri sebagai sebuah mesin yang sederhana. **Keadaannya** adalah PC (alamat dari instruksi berikutnya), 31 register, dan memori. Satu **langkah** mengerjakan satu instruksi. Kita menulis $\delta$ untuk satu langkah. ¦ We can see the ISA itself as a simple machine. Its **state** is the PC (the address of the next instruction), 31 registers, and memory. One **step** does one instruction. We write $\delta$ for one step.
+. Perangkat kerasnya adalah mesin yang lain. Keadaannya jauh lebih besar, karena ia juga berisi semua register dari pipeline-nya. Satu langkahnya adalah satu periode clock. Bagaimana kita membandingkan keduanya? ¦ The hardware is another machine. Its state is much larger, because it also contains all pipeline registers. One of its steps is one clock period. How do we compare the two?
+: Penyempurnaan ¦ Refinement :: Hubungan di mana setiap langkah dari mesin yang rinci terlihat sebagai nol atau satu langkah dari mesin yang sederhana. ¦ A relation in which every step of the detailed machine looks like zero or one step of the simple machine.
+{! **Penyempurnaan cukup.** Misalkan ada sebuah fungsi $f$ yang memberi untuk setiap keadaan perangkat keras sebuah keadaan ISA. Keadaan awalnya cocok. Dan setiap periode $s\to s'$ memenuhi $f(s')=f(s)$ atau $f(s')=\delta(f(s))$. Maka yang dilihat program selalu sebuah keadaan yang juga dilalui ISA-nya, dalam urutan yang sama. ¦ **Refinement is enough.** Suppose there is a function $f$ that gives for every hardware state an ISA state. The initial states match. And every period $s\to s'$ satisfies $f(s')=f(s)$ or $f(s')=\delta(f(s))$. Then what the program sees is always a state that the ISA goes through as well, in the same order.
+. **Asumsi:** $\delta$ deterministik, dan paling banyak satu instruksi selesai per periode. ¦ **Assumptions:** $\delta$ is deterministic, and at most one instruction finishes per period.
+. **Langkah 1: klaimnya.** Setelah $t$ periode $f(s_t)=\delta^{k_t}(f(s_0))$. Di sini $\delta^k$ berarti $k$ langkah, dan $k_t$ tidak pernah turun. Di awal $k_0=0$. ¦ **Step 1: the claim.** After $t$ periods $f(s_t)=\delta^{k_t}(f(s_0))$. Here $\delta^k$ means $k$ steps, and $k_t$ never goes down. At the start $k_0=0$.
+. **Langkah 2: satu periode lagi.** Menurut syaratnya $k_{t+1}$ sama dengan $k_t$ atau $k_t+1$. $\blacksquare$ ¦ **Step 2: one more period.** By the condition $k_{t+1}$ equals $k_t$ or $k_t+1$. $\blacksquare$
+. **Batas berlakunya:** sebuah prosesor yang diam selamanya juga memenuhi ini. Bahwa $k_t$ terus bertambah harus dibuktikan secara terpisah. ¦ **Where it stops:** a processor that stands still forever satisfies this too. That $k_t$ keeps growing must be proved separately.
 }
-. Untuk pipeline, $f$ yang paling mudah adalah: **buang semua yang belum selesai**. PC-nya adalah PC instruksi tertua yang belum commit. Jadi cukup melihat satu titik, tempat instruksi selesai, dan membandingkan di sana. ¦ For a pipeline the easiest $f$ is: **throw away everything unfinished**. The PC is that of the oldest instruction that has not committed. So it is enough to watch one point, where instructions finish, and compare there.
+. Fungsi $f$ mana yang kita pakai untuk sebuah pipeline? Yang paling mudah: **buang semua yang belum selesai**. ¦ Which function $f$ do we use for a pipeline? The easiest one: **throw away everything that is unfinished**.
+: Commit ¦ Commit :: Saat sebuah instruksi selesai, dan hasilnya mulai terlihat oleh programnya. ¦ The moment at which an instruction is finished, and its result becomes visible to the program.
+. PC di $f(s)$ lalu adalah alamat dari instruksi tertua yang belum commit. Jadi kita hanya perlu melihat satu tempat di pipeline-nya, tempat instruksi selesai, dan membandingkan di sana. ¦ The PC in $f(s)$ is then the address of the oldest instruction that has not committed. So we only need to look at one place of the pipeline, where instructions finish, and compare there.
 # Model acuan ¦ The reference model
+. Model berikut adalah ISA itu sendiri, ditulis dalam Python. Ia dibuat dari manual RISC-V, dan bukan dari RTL kita. Berkas ini juga berisi sebuah assembler yang kecil dan sebuah pembuat program acak. Fungsi ‹noise› membuat instruksi-instruksi acak itu. ¦ The next model is the ISA itself, written in Python. It was made from the RISC-V manual, and not from our RTL. This file also contains a small assembler and a generator of random programs. The function ‹noise› makes those random instructions.
 $ arch/rv.py
-. Model ini ditulis dari manual, bukan dari RTL. Ia juga punya assembler kecil dan pembuat program acak. ‹run.py› menjalankan RTL, mencatat tiap commit, dan mencocokkannya satu per satu. ¦ This model was written from the manual, not from the RTL. It also has a small assembler and a generator of random programs. ‹run.py› runs the RTL, records every commit, and compares one by one.
+. Program yang lain, ‹run.py›, menjalankan RTL-nya, mencatat setiap commit, dan membandingkannya satu per satu dengan modelnya. Setiap baris di keluaran berikut adalah satu versi dari pipeline yang kita buat di bab-bab berikutnya. ¦ Another program, ‹run.py›, runs the RTL, records every commit, and compares them one by one with the model. Every line of the next output is one version of the pipeline that we build in the next chapters.
 > pipe_random
-. Baris terakhir adalah bug yang sengaja dimasukkan. Bug itu [punya ceritanya sendiri](#/chips/lessons/ak-trap): versi pertama uji ini **nggak** menemukannya. ¦ The last line is a bug put in on purpose. It [has a story of its own](#/chips/lessons/ak-trap): the first version of this test did **not** find it.
-{! (Berapa lama mengujinya?) Kalau sebuah bug muncul dengan peluang $p$ per instruksi, saling bebas, peluang $N$ instruksi melewatkannya $(1-p)^N\le e^{-pN}$. Untuk keyakinan $1-\epsilon$ cukup $N=\frac1p\ln\frac1\epsilon$. ¦ (How long to test?) If a bug shows with probability $p$ per instruction, independently, $N$ instructions miss it with probability $(1-p)^N\le e^{-pN}$. For confidence $1-\epsilon$ it is enough to run $N=\frac1p\ln\frac1\epsilon$.
-. **Asumsi:** pembuat program bisa memicunya sama sekali, $p>0$. ¦ **Assumption:** the generator can trigger it at all, $p>0$.
-. $\ln(1-p)\le-p$ karena $\ln$ cekung dan garis singgungnya di 1 ada di atasnya ✓. Kalikan $N$ dan pangkatkan ✓. $\blacksquare$ ¦ $\ln(1-p)\le-p$ since $\ln$ is concave and lies below its tangent at 1 ✓. Multiply by $N$ and exponentiate ✓. $\blacksquare$
-. **Batas berlakunya:** untuk $p=0$ nggak ada jumlah yang cukup. Kebanyakan bug yang lolos ke silikon masuk golongan itu: pembuat programnya nggak pernah membuat situasinya. ¦ **Where it stops:** for $p=0$ no number is enough. Most bugs that reach silicon are of that kind: the generator never creates the situation.
+. Baris yang terakhir adalah sebuah bug yang sengaja dimasukkan. Bug itu [punya ceritanya sendiri](#/chips/lessons/ak-trap): versi pertama dari uji ini **tidak** menemukannya. ¦ The last line is a bug put in on purpose. That bug [has a story of its own](#/chips/lessons/ak-trap): the first version of this test did **not** find it.
+. Berapa instruksi acak yang cukup? ¦ How many random instructions are enough?
+{! **Berapa lama kita harus menguji.** Sebuah bug muncul dengan peluang $p$ per instruksi, saling bebas. Peluang bahwa $N$ instruksi melewatkannya $(1-p)^N\le e^{-pN}$. Jadi untuk keyakinan $1-\epsilon$ cukup $N=\frac1p\ln\frac1\epsilon$. ¦ **How long we must test.** A bug shows with probability $p$ per instruction, independently. The probability that $N$ instructions miss it is $(1-p)^N\le e^{-pN}$. So for confidence $1-\epsilon$ it is enough to take $N=\frac1p\ln\frac1\epsilon$.
+. **Asumsi:** pembuat programnya bisa memicu bug itu, jadi $p>0$. ¦ **Assumption:** the generator can trigger that bug at all, so $p>0$.
+. **Langkah 1.** Grafik dari $\ln$ ada di bawah garis singgungnya di 1. Jadi $\ln(1-p)\le-p$. ¦ **Step 1.** The graph of $\ln$ lies below its tangent at 1. So $\ln(1-p)\le-p$.
+. **Langkah 2.** Kalikan dengan $N$, dan ambil eksponensialnya. Hasilnya di bawah $\epsilon$ kalau $pN\ge\ln\frac1\epsilon$. $\blacksquare$ ¦ **Step 2.** Multiply by $N$, and take the exponential. The result is below $\epsilon$ if $pN\ge\ln\frac1\epsilon$. $\blacksquare$
+. **Batas berlakunya:** untuk $p=0$ tidak ada $N$ yang cukup. Kebanyakan bug yang lolos sampai ke silikon seperti itu: pembuat programnya tidak pernah membuat situasinya. ¦ **Where it stops:** for $p=0$ no $N$ is enough. Most bugs that reach silicon are like that: the generator never creates their situation.
 }
-{= Sebuah bug bypass butuh: instruksi menulis register, dan instruksi tepat sesudahnya membaca register itu di ‹rs2›. Bandingkan pembuat program yang memakai 32 register dengan yang memakai 8. ¦ A bypass bug needs: an instruction writes a register, and the very next one reads that register in ‹rs2›. Compare a generator that uses 32 registers with one that uses 8.
-. Peluang nomornya cocok $\frac1{32}$ dan $\frac18$. Misalkan 70% instruksi menulis dan 50% membaca ‹rs2›: $p=0.35\cdot\frac1{32}=1.1\%$ dan $4.4\%$. ¦ The numbers match with probability $\frac1{32}$ and $\frac18$. Say 70% of instructions write and 50% read ‹rs2›: $p=0.35\cdot\frac1{32}=1.1\%$ and $4.4\%$.
-. Untuk $\epsilon=10^{-6}$: 1263 dan 316 instruksi. Untuk bug yang butuh **tiga** kecocokan sekaligus bedanya jadi $4^3=64$ kali. Itu alasan ‹noise› cuma memakai ‹x0› sampai ‹x7›. ¦ For $\epsilon=10^{-6}$: 1263 and 316 instructions. For a bug that needs **three** matches at once the gap becomes $4^3=64$ times. That is why ‹noise› only uses ‹x0› to ‹x7›.
+{= **Kenapa hanya delapan register?** Sebuah bug muncul kalau sebuah instruksi menulis ke sebuah register, dan instruksi tepat sesudahnya membaca register itu sebagai masukan yang kedua, ‹rs2›. Bandingkan sebuah pembuat program yang memakai 32 register dengan yang hanya memakai 8. Misalkan 70 % dari instruksinya menulis, dan 50 % membaca ‹rs2›. ¦ **Why only eight registers?** A bug shows if an instruction writes to a register, and the instruction right after it reads that register as its second input, ‹rs2›. Compare a generator that uses 32 registers with one that uses only 8. Say that 70 % of the instructions write, and 50 % read ‹rs2›.
+. **Peluangnya.** Nomornya cocok dengan peluang $\frac1{32}$ atau $\frac18$. Jadi $p=0.35\cdot\frac1{32}=1.1$ % atau 4.4 %. ¦ **The probability.** The numbers match with probability $\frac1{32}$ or $\frac18$. So $p=0.35\cdot\frac1{32}=1.1$ % or 4.4 %.
+. **Banyaknya instruksi.** Untuk $\epsilon=10^{-6}$ itu 1263 dan 316. ¦ **The number of instructions.** For $\epsilon=10^{-6}$ that is 1263 and 316.
+. **Bug yang lebih jarang.** Kalau tiga nomor harus cocok sekaligus, perbedaannya menjadi $4^3=64$ kali. Karena itu ‹noise› hanya memakai ‹x0› sampai ‹x7›. ¦ **Rarer bugs.** If three numbers must match at once, the difference becomes $4^3=64$ times. That is why ‹noise› uses only ‹x0› to ‹x7›.
 }
-# Beberapa siklus per instruksi ¦ Several cycles per instruction
-. Memori sungguhan menjawab satu clock kemudian. Jadi prosesor paling sederhana di atas block RAM jalan bertahap: ambil, baca register, hitung, akses memori, tulis. Tiap instruksi cuma memakai tahap yang ia butuhkan. ¦ Real memory answers one clock later. So the simplest processor on block RAM goes step by step: fetch, read registers, compute, access memory, write. Each instruction uses only the steps it needs.
-. Untuk $N$ instruksi dengan periode $T$: ¦ For $N$ instructions with period $T$:
+# Beberapa periode per instruksi ¦ Several periods per instruction
+. Memori yang sebenarnya memberi datanya baru satu periode setelah alamatnya. Prosesor yang paling sederhana untuk memori seperti itu bekerja langkah demi langkah: ambil instruksinya, baca registernya, hitung, pakai memori, dan tulis hasilnya. Setiap instruksi hanya memakai langkah yang diperlukannya. ¦ Real memory gives its data only one period after the address. The simplest processor for such a memory works step by step: fetch the instruction, read the registers, compute, use the memory, and write the result. Every instruction uses only the steps that it needs.
+: CPI ¦ CPI :: Banyaknya periode clock rata-rata per instruksi. Singkatan dari clocks per instruction. ¦ The average number of clock periods per instruction. Short for clocks per instruction.
+. Untuk sebuah program dengan $N$ instruksi dan sebuah periode $T$ waktunya ¦ For a program with $N$ instructions and a period $T$ the time is
 = t=N\cdot\text{CPI}\cdot T
-{= Tundaan: memori 4 ns, baca register dan dekode 2 ns, ALU 3 ns, tulis 1 ns. Bandingkan satu siklus dengan bertahap (periode = tahap terpanjang). Campuran: 20% load (5 tahap), 10% store (4), 15% cabang (3), sisanya 4 tahap. ¦ Delays: memory 4 ns, register read and decode 2 ns, ALU 3 ns, write 1 ns. Compare one cycle with step by step (period = longest step). The mix: 20% loads (5 steps), 10% stores (4), 15% branches (3), the rest 4 steps.
-. Satu siklus: load menentukan, $4+2+3+4+1=14$ ns per instruksi. ¦ One cycle: the load decides, $4+2+3+4+1=14$ ns per instruction.
-. Bertahap: $T=4$ ns, CPI $=0.2\cdot5+0.1\cdot4+0.15\cdot3+0.55\cdot4=4.05$, jadi 16.2 ns. **Lebih lambat.** Tahapnya nggak rata, dan tiap instruksi membayar tahap terpanjang berkali-kali. ¦ Step by step: $T=4$ ns, CPI $=0.2\cdot5+0.1\cdot4+0.15\cdot3+0.55\cdot4=4.05$, so 16.2 ns. **Slower.** The steps are uneven, and each instruction pays for the longest several times.
-. Untungnya baru datang kalau tahap-tahap itu bekerja untuk instruksi yang **berbeda** di waktu yang sama. ¦ The gain only comes when those steps work on **different** instructions at the same time.
+{= **Apakah langkah demi langkah lebih cepat?** Memori memerlukan 4 ns, membaca register dan dekode 2 ns, ALU 3 ns, dan menulis 1 ns. Sebuah program berisi 20 % load (5 langkah), 10 % store (4), 15 % percabangan (3), dan sisanya 4 langkah. Bandingkan mesin satu periode dengan yang langkah demi langkah, di mana periodenya sama dengan langkah yang terlama. ¦ **Is step by step faster?** Memory takes 4 ns, reading registers and decoding 2 ns, the ALU 3 ns, and writing 1 ns. A program contains 20 % loads (5 steps), 10 % stores (4), 15 % branches (3), and the rest take 4 steps. Compare the one-period machine with the step-by-step one, whose period equals the longest step.
+. **Satu periode.** Load yang menentukan: $4+2+3+4+1=14$ ns per instruksi. ¦ **One period.** The load decides: $4+2+3+4+1=14$ ns per instruction.
+. **Langkah demi langkah.** $T=4$ ns, dan CPI $=0.2\cdot5+0.1\cdot4+0.15\cdot3+0.55\cdot4=4.05$. Jadi 16.2 ns. **Ia lebih lambat.** ¦ **Step by step.** $T=4$ ns, and CPI $=0.2\cdot5+0.1\cdot4+0.15\cdot3+0.55\cdot4=4.05$. So 16.2 ns. **It is slower.**
+. **Artinya.** Langkah-langkahnya tidak sama panjang, dan setiap langkah membayar yang terlama. Untungnya baru datang kalau langkah-langkah itu bekerja untuk instruksi yang **berbeda** pada waktu yang sama. Itulah sebuah pipeline. ¦ **What it means.** The steps are not equally long, and every step pays for the longest. The gain comes only when these steps work on **different** instructions at the same time. That is a pipeline.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Benar ¦ Right | Setiap periode terlihat sebagai nol atau satu langkah dari ISA ¦ Every period looks like zero or one step of the ISA |
+| $f$ untuk pipeline ¦ $f$ for a pipeline | Buang semua yang belum commit ¦ Throw away everything not committed |
+| Banyaknya instruksi acak ¦ Number of random instructions | $N=\frac1p\ln\frac1\epsilon$ |
+| Waktu dari sebuah program ¦ Time of a program | $N\cdot\text{CPI}\cdot T$ |
 # Tantangan ¦ Challenges
-{ (Menambah instruksi) Tambahkan ‹min rd, rs1, rs2› (bertanda) ke prosesor dan ke model. Bagian mana yang berubah? Uji apa yang harus kamu tambahkan supaya sebuah kesalahan pasti ketemu? ¦ (Adding an instruction) Add a signed ‹min rd, rs1, rs2› to the processor and the model. Which parts change? What must the test gain so that a mistake is sure to be found?
-. Pengodean: pakai tempat yang masih ilegal, ‹funct7› = 5 dan ‹funct3› = 4 seperti ekstensi Zbb. Dekoder berhenti menganggapnya ilegal, dan ALU mendapat satu mux: pembanding bertandanya sudah ada untuk ‹slt›. ¦ Encoding: use a place that is still illegal, ‹funct7› = 5 and ‹funct3› = 4 as in the Zbb extension. The decoder stops calling it illegal, and the ALU gains one mux: the signed comparator is already there for ‹slt›.
-. Model: satu baris. Pembuat program: ‹min› harus ada di daftarnya, kalau nggak $p=0$. Kasus tepi: operand yang sama, dan tanda yang berbeda. $\blacksquare$ ¦ Model: one line. Generator: ‹min› must join its list, or else $p=0$. Edge cases: equal operands, and different signs. $\blacksquare$
+{ **Menambah sebuah instruksi.** Tambahkan ‹min rd, rs1, rs2› ke prosesornya dan ke modelnya. Ia menulis yang terkecil dari dua bilangan bertanda. Bagian mana yang berubah? Apa yang harus ditambahkan ke ujinya, supaya sebuah kesalahan pasti ditemukan? ¦ **Adding an instruction.** Add ‹min rd, rs1, rs2› to the processor and to the model. It writes the smaller of two signed numbers. Which parts change? What must be added to the test, so that a mistake is sure to be found?
+. **Langkah 1: kodenya.** Pilih sebuah kode yang masih ilegal: ‹funct7› = 5 dan ‹funct3› = 4, seperti di ekstensi Zbb dari RISC-V. ¦ **Step 1: its code.** Choose a code that is still illegal: ‹funct7› = 5 and ‹funct3› = 4, as in the Zbb extension of RISC-V.
+. **Langkah 2: rangkaiannya.** Dekodernya tidak lagi menyebut kode itu ilegal. ALU mendapat satu mux. Pembanding untuk bilangan bertanda sudah ada, karena ‹slt› memerlukannya. ¦ **Step 2: the circuit.** The decoder no longer calls that code illegal. The ALU gains one mux. The comparator for signed numbers is already there, because ‹slt› needs it.
+. **Langkah 3: ujinya.** Modelnya mendapat satu baris. ‹min› harus masuk ke daftar dari pembuat programnya, karena tanpa itu $p=0$. Kasus yang khusus: dua masukan yang sama, dan tanda yang berbeda. $\blacksquare$ ¦ **Step 3: the test.** The model gains one line. ‹min› must join the list of the generator, because without that $p=0$. Special cases: two equal inputs, and different signs. $\blacksquare$
 }
-{ (Mengodekan) Kodekan ‹sw x10, 4(x2)› dengan tangan. Lalu hitung: kalau kamu mengisi memori program dengan 32 bit acak, berapa persen yang merupakan instruksi legal di prosesor ini, tanpa menghitung CSR? ¦ (Encoding) Encode ‹sw x10, 4(x2)› by hand. Then find: if you fill program memory with random 32-bit words, what percentage are legal instructions on this processor, leaving out the CSR ones?
-. Hasilnya ‹0000000 01010 00010 010 00100 0100011› = ‹0x00A12223› ✓. ¦ The result: ‹0000000 01010 00010 010 00100 0100011› = ‹0x00A12223› ✓.
-. Dalam satuan $2^{22}$: enam ‹addi› dan kawan-kawan 6, ‹lw› 1, ‹sw› 1, cabang 6, ‹jalr› 1, lalu ‹lui›, ‹auipc›, ‹jal› masing-masing 8. Yang memakai ‹funct7›: $10+3$ kali $2^{15}$, yaitu 0.10. ¦ In units of $2^{22}$: six of the ‹addi› kind 6, ‹lw› 1, ‹sw› 1, branches 6, ‹jalr› 1, then ‹lui›, ‹auipc›, ‹jal› 8 each. Those with ‹funct7›: $10+3$ times $2^{15}$, which is 0.10.
-. $\frac{39.1}{1024}=3.8\%$. Dan 61% dari itu cuma ‹lui›, ‹auipc›, atau ‹jal›. Bit acak adalah pembuat program yang buruk. $\blacksquare$ ¦ $\frac{39.1}{1024}=3.8\%$. And 61% of those are just ‹lui›, ‹auipc› or ‹jal›. Random bits make a poor generator. $\blacksquare$
+{ **Mengodekan.** Kodekan ‹sw x10, 4(x2)› dengan tangan. Misalkan lalu kita mengisi memori programnya dengan kata 32 bit yang acak. Berapa persen darinya adalah instruksi yang legal untuk prosesor ini, tanpa menghitung yang untuk CSR? ¦ **Encoding.** Encode ‹sw x10, 4(x2)› by hand. Then suppose we fill the program memory with random 32-bit words. What percentage of them are legal instructions for this processor, not counting those for CSRs?
+. **Langkah 1: kodenya.** Bagiannya: 4 dipecah menjadi ‹0000000› dan ‹00100›, ‹rs2› = 10, ‹rs1› = 2, ‹funct3› = 2, dan opcode ‹0100011›. Bersama itu ‹0000000 01010 00010 010 00100 0100011›, atau ‹0x00A12223›. ¦ **Step 1: the code.** The parts: 4 is split into ‹0000000› and ‹00100›, ‹rs2› = 10, ‹rs1› = 2, ‹funct3› = 2, and the opcode ‹0100011›. Together that is ‹0000000 01010 00010 010 00100 0100011›, or ‹0x00A12223›.
+. **Langkah 2: hitung yang legal.** Opcode dan ‹funct3› bersama 10 bit, jadi satu pasangannya mencakup $2^{22}$ kata. Dalam satuan itu: enam instruksi seperti ‹addi› 6, ‹lw› 1, ‹sw› 1, percabangan 6, ‹jalr› 1, dan ‹lui›, ‹auipc›, ‹jal› masing-masing 8. Yang juga memakai ‹funct7› hanya $13\cdot2^{15}$ kata, atau 0.10. ¦ **Step 2: count the legal ones.** Opcode and ‹funct3› together have 10 bits, so one pair of them covers $2^{22}$ words. In that unit: six instructions like ‹addi› 6, ‹lw› 1, ‹sw› 1, branches 6, ‹jalr› 1, and ‹lui›, ‹auipc›, ‹jal› 8 each. Those that also use ‹funct7› are only $13\cdot2^{15}$ words, or 0.10.
+. **Langkah 3: bagiannya.** Ada 1024 satuan seperti itu, jadi $\frac{39.1}{1024}=3.8$ %. $\blacksquare$ ¦ **Step 3: the share.** There are 1024 such units, so $\frac{39.1}{1024}=3.8$ %. $\blacksquare$
+. **Artinya.** Dan 61 % dari itu hanya ‹lui›, ‹auipc›, atau ‹jal›. Bit acak adalah pembuat program yang buruk. ¦ **What it means.** And 61 % of those are only ‹lui›, ‹auipc› or ‹jal›. Random bits are a poor generator of programs.
 }
-{ (Dua di satu clock) Sebuah prosesor bisa menyelesaikan sampai dua instruksi per clock. Bagaimana syarat di bukti penyempurnaan berubah? Apa yang bisa salah kalau pembandingnya cuma melihat keadaan akhir tiap clock? ¦ (Two in one clock) A processor may finish up to two instructions per clock. How does the condition in the refinement proof change? What can go wrong if the checker only looks at the final state of each clock?
-. Syaratnya: $f(s')=\delta^j(f(s))$ dengan $j\in\{0,1,2\}$, dan perangkat kerasnya **memberitahu** $j$. Induksinya sama ✓. ¦ The condition: $f(s')=\delta^j(f(s))$ with $j\in\{0,1,2\}$, and the hardware **reports** $j$. The induction is the same ✓.
-. Kalau keduanya menulis register yang sama, tulisan pertama nggak pernah terlihat. Untuk satu inti itu nggak apa-apa. Untuk dua ‹store› ke alamat yang sama, inti lain bisa melihat bedanya. $\blacksquare$ ¦ If both write the same register, the first write is never seen. For one core that is fine. For two stores to the same address, another core can see the difference. $\blacksquare$
+{ **Dua per periode.** Sebuah prosesor bisa menyelesaikan sampai dua instruksi per periode. Bagaimana syarat di bukti penyempurnaannya berubah? Apa yang bisa terlewat kalau pemeriksanya hanya melihat keadaan akhir dari setiap periode? ¦ **Two per period.** A processor can finish up to two instructions per period. How does the condition in the refinement proof change? What can be missed if the checker looks only at the final state of each period?
+. **Langkah 1: syarat yang baru.** $f(s')=\delta^j(f(s))$ dengan $j$ sama dengan 0, 1, atau 2. Perangkat kerasnya harus **memberitahu** $j$. Induksinya tetap sama. ¦ **Step 1: the new condition.** $f(s')=\delta^j(f(s))$ with $j$ equal to 0, 1 or 2. The hardware must **report** $j$. The induction stays the same.
+. **Langkah 2: yang terlewat.** Kalau keduanya menulis ke register yang sama, penulisan yang pertama tidak pernah terlihat. Untuk satu inti itu tidak berbahaya. Tetapi untuk dua store ke alamat yang sama sebuah inti yang lain bisa melihat perbedaannya. $\blacksquare$ ¦ **Step 2: what is missed.** If both write to the same register, the first write is never seen. For one core that does no harm. But for two stores to the same address another core can see the difference. $\blacksquare$
 }
-? Fungsi $f$ untuk pipeline di materi ini? ¦ The function $f$ for the pipeline in this lesson?
-+ Buang semua instruksi yang belum commit ¦ Drop all instructions that have not committed
-- Ambil PC yang sedang diambil ¦ Take the PC being fetched
-- Selesaikan dulu semua instruksinya dalam satu clock ¦ Finish all instructions in one clock
-- Salin semua register pipeline ¦ Copy all pipeline registers
-^ Keadaan yang tersisa tepat sama dengan keadaan ISA. ¦ What remains is exactly an ISA state.
-? Sebuah prosesor yang nggak pernah commit memenuhi syarat penyempurnaan. Artinya? ¦ A processor that never commits satisfies the refinement condition. So?
-+ Kemajuan harus diperiksa terpisah ¦ Progress must be checked separately
+? Fungsi $f$ mana yang kita pakai untuk pipeline di bab ini? ¦ Which function $f$ do we use for the pipeline in this chapter?
++ Membuang semua instruksi yang belum commit ¦ Throwing away all instructions that have not committed
+- Mengambil PC dari instruksi yang sedang diambil ¦ Taking the PC of the instruction being fetched
+- Menyelesaikan semua instruksinya dalam satu periode ¦ Finishing all its instructions within one period
+- Menyalin semua register dari pipeline-nya ¦ Copying all its pipeline registers
+^ Yang tersisa tepat sebuah keadaan dari ISA. ¦ What remains is exactly a state of the ISA.
+? Sebuah prosesor yang tidak pernah commit memenuhi syarat penyempurnaannya. Apa artinya? ¦ A processor that never commits satisfies the refinement condition. What does that mean?
++ Kemajuannya harus diperiksa secara terpisah ¦ Its progress must be checked separately
 - Buktinya salah ¦ The proof is wrong
 - Prosesor itu benar dan berguna ¦ That processor is right and useful
 - $f$ harus satu-satu ¦ $f$ must be one-to-one
-^ Penyempurnaan cuma melarang langkah yang salah. ¦ Refinement only forbids wrong steps.
-? Bug muncul sekali per 50 ribu instruksi. Berapa instruksi untuk keyakinan 99%? ¦ A bug shows once per 50 thousand instructions. How many for 99% confidence?
+^ Penyempurnaan hanya melarang langkah yang salah. ¦ Refinement only forbids wrong steps.
+? Sebuah bug muncul rata-rata sekali per 50 ribu instruksi. Berapa instruksi yang diperlukan untuk keyakinan 99 %? ¦ A bug shows on average once per 50 thousand instructions. How many instructions are needed for 99 % confidence?
 + 230 ribu ¦ 230 thousand
 - 50 ribu ¦ 50 thousand
 - 100 ribu ¦ 100 thousand
 - 5 juta ¦ 5 million
-^ $50000\cdot\ln100$.
-? Kenapa model acuan nggak boleh disalin dari RTL? ¦ Why must the reference model not be copied from the RTL?
-+ Salah paham yang sama akan ada di keduanya ¦ The same misunderstanding would be in both
-- Python lebih lambat ¦ Python is slower
-- RTL nggak punya register ¦ RTL has no registers
-- Hak ciptanya beda ¦ The copyright differs
-^ Dua sumber yang bebas baru bisa saling mengoreksi. ¦ Only independent sources can correct each other.
-? Kenapa mesin bertahap di contoh lebih lambat dari yang satu siklus? ¦ Why was the step-by-step machine in the example slower than the one-cycle one?
-+ Tiap tahap membayar periode tahap terpanjang ¦ Every step pays the period of the longest one
-- Memorinya dibaca dua kali ¦ Memory is read twice
-- CPI-nya 1 ¦ Its CPI is 1
-- ALU-nya lebih lambat ¦ Its ALU is slower
-^ $4.05\cdot4>14$.
-? Membandingkan tiap commit, bukan cuma memori di akhir, menguntungkan karena? ¦ Comparing every commit, not only the final memory, helps because?
-+ Ia menunjuk instruksi pertama yang salah ¦ It points at the first wrong instruction
-- Ia lebih cepat ¦ It is faster
-- Ia nggak butuh model ¦ It needs no model
-- Ia membuktikan RTL-nya benar ¦ It proves the RTL right
-^ Dan kesalahan yang nanti tertimpa tetap ketahuan. ¦ And mistakes that are overwritten later are still caught.
+^ $\frac1p\ln\frac1\epsilon=50\,000\cdot\ln100$. ¦ $\frac1p\ln\frac1\epsilon=50{,}000\cdot\ln100$.
+? Kenapa model acuannya tidak boleh disalin dari RTL-nya? ¦ Why must the reference model not be copied from the RTL?
++ Karena salah paham yang sama lalu ada di keduanya ¦ Because the same misunderstanding would then be in both
+- Karena Python lebih lambat ¦ Because Python is slower
+- Karena RTL tidak punya register ¦ Because RTL has no registers
+- Karena hak ciptanya berbeda ¦ Because the copyright differs
+^ Hanya dua sumber yang saling bebas bisa saling mengoreksi. ¦ Only two independent sources can correct each other.
+? Kenapa mesin yang langkah demi langkah di contoh itu lebih lambat dari yang satu periode? ¦ Why was the step-by-step machine in the example slower than the one-period one?
++ Karena setiap langkah membayar periode dari langkah yang terlama ¦ Because every step pays the period of the longest step
+- Karena memorinya dibaca dua kali ¦ Because its memory is read twice
+- Karena CPI-nya 1 ¦ Because its CPI is 1
+- Karena ALU-nya lebih lambat ¦ Because its ALU is slower
+^ $4.05\cdot4$ ns lebih dari 14 ns. ¦ $4.05\cdot4$ ns is more than 14 ns.
+? Kenapa lebih baik membandingkan setiap commit, dan bukan hanya isi memori di akhir? ¦ Why is it better to compare every commit, and not only the contents of memory at the end?
++ Karena itu menunjuk instruksi pertama yang salah ¦ Because it points at the first wrong instruction
+- Karena itu lebih cepat ¦ Because it is faster
+- Karena itu tidak memerlukan model ¦ Because it needs no model
+- Karena itu membuktikan bahwa RTL-nya benar ¦ Because it proves that the RTL is right
+^ Selain itu kesalahan yang nanti tertimpa juga ditemukan. ¦ Besides, mistakes that are overwritten later are found as well.
 `),
 
 lesson('ak-epoch', 'ak-prosesor', 'Mengambil sebelum tahu: hazard kontrol ¦ Fetching before you know: control hazards', 'Pipeline menebak alamat berikutnya. Satu bit cukup untuk membuang tebakan yang salah. ¦ A pipeline guesses the next address. One bit is enough to throw away the wrong guesses.', String.raw`
