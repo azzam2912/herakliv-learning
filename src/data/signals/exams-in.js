@@ -276,63 +276,278 @@ Every factor 4 in power is worth one bit, so the gain is $\frac12\log_2\frac1{0.
 
 export const INFER_FILTER_EXAMS = [
   exam('in-x-wiener', 'in-wiener', 50, ['Berapa harga masa depan?', 'What is the future worth?'],
-    [r`Sinyal $y$ punya $R_y[m] = 0.9^{|m|}$. Yang terukur $x = y+v$ dengan $v$ putih bervarians 1 yang bebas dari $y$.`, r`A signal $y$ has $R_y[m] = 0.9^{|m|}$. The measurement is $x = y+v$ with $v$ white of variance 1, independent of $y$.`], {},
-    [r`Nonkausal: $\frac1{2\pi}\int\frac{d\omega}{A-B\cos\omega} = \frac1{\sqrt{A^2-B^2}}$. Kausal: cari ramalan tunak $P^-$.`, r`Noncausal: $\frac1{2\pi}\int\frac{d\omega}{A-B\cos\omega} = \frac1{\sqrt{A^2-B^2}}$. Causal: find the steady prediction error $P^-$.`],
-    part([r`MSE kalau cuma $x[n]$ yang dipakai?`, r`The MSE when only $x[n]$ is used?`], '', 0.5, [r`$\frac{1\cdot1}{1+1}$.`, r`$\frac{1\cdot1}{1+1}$.`]),
-    part([r`MSE filter Wiener kausal?`, r`The MSE of the causal Wiener filter?`], '', sqrt(0.19) / (1 + sqrt(0.19)), [r`$P^- = 0.81\frac{P^-}{P^-+1}+0.19$ menjadi $(P^-)^2 = 0.19$. MSE $= \frac{P^-}{P^-+1}$.`, r`$P^- = 0.81\frac{P^-}{P^-+1}+0.19$ becomes $(P^-)^2 = 0.19$. MSE $= \frac{P^-}{P^-+1}$.`]),
-    part([r`Kutub filter kausal itu?`, r`The pole of that causal filter?`], '', 0.9 / (1 + sqrt(0.19)), [r`$a(1-K)$ dengan $K = 0.304$.`, r`$a(1-K)$ with $K = 0.304$.`]),
-    part([r`MSE kalau masa depan juga boleh dipakai?`, r`The MSE when the future may be used as well?`], '', 0.19 / sqrt(0.76), [r`$\frac1{2\pi}\int\frac{0.19}{0.19+1.81-1.8\cos\omega}d\omega = \frac{0.19}{\sqrt{4-3.24}}$.`, r`$\frac1{2\pi}\int\frac{0.19}{0.19+1.81-1.8\cos\omega}d\omega = \frac{0.19}{\sqrt{4-3.24}}$.`]),
-    part([r`Varians $\hat y$ dari filter nonkausal itu?`, r`The variance of $\hat y$ from that noncausal filter?`], '', 1 - 0.19 / sqrt(0.76), [r`$\operatorname{var}(y)-\text{MSE}$: tebakan terbaik selalu lebih kalem dari aslinya.`, r`$\operatorname{var}(y)-\text{MSE}$: the best guess is always calmer than the original.`]),
-    part([r`Foto kabur: di suatu frekuensi kaburannya $G = 0.1$, $S_y = 4$, $S_v = 0.01$. Penguatan filter Wienernya?`, r`A blurred photo: at some frequency the blur is $G = 0.1$, $S_y = 4$, $S_v = 0.01$. The gain of its Wiener filter?`], '', 8, [r`$\frac{GS_y}{G^2S_y+S_v} = \frac{0.4}{0.05}$, bukan $\frac1G = 10$.`, r`$\frac{GS_y}{G^2S_y+S_v} = \frac{0.4}{0.05}$, not $\frac1G = 10$.`])),
-  exam('in-x-kalman', 'in-kalman', 50, ['Melacak yang nggak stabil', 'Tracking the unstable'],
-    [r`$x[n+1] = 1.2\,x[n]+w[n]$, $y[n] = x[n]+v[n]$, dengan $\operatorname{var}(w) = 0.5$ dan $\operatorname{var}(v) = 1$.`, r`$x[n+1] = 1.2\,x[n]+w[n]$, $y[n] = x[n]+v[n]$, with $\operatorname{var}(w) = 0.5$ and $\operatorname{var}(v) = 1$.`], {},
-    [r`$K = \frac{P^-}{P^-+1}$ dan $P^-\leftarrow1.44(1-K)P^-+0.5$.`, r`$K = \frac{P^-}{P^-+1}$ and $P^-\leftarrow1.44(1-K)P^-+0.5$.`],
-    part([r`Awalnya $\hat x^-[0] = 0$ dengan varians 10. Terukur $y[0] = 4$. Tebakan $\hat x[0]$?`, r`At first $\hat x^-[0] = 0$ with variance 10. The reading is $y[0] = 4$. The guess $\hat x[0]$?`], '', 40 / 11, [r`$K = \frac{10}{11}$: hampir seluruhnya percaya pengukuran.`, r`$K = \frac{10}{11}$: nearly full trust in the measurement.`]),
-    part([r`Lalu $y[1] = 5$. Tebakan $\hat x[1]$?`, r`Then $y[1] = 5$. The guess $\hat x[1]$?`], '', 48 / 11 + (1.44 * (10 / 11) + 0.5) / (1.44 * (10 / 11) + 1.5) * (5 - 48 / 11), [r`Ramalan 4.364 dengan $P^- = 1.44\cdot0.909+0.5 = 1.809$, jadi $K = 0.644$ dan inovasinya 0.636.`, r`The prediction is 4.364 with $P^- = 1.44\cdot0.909+0.5 = 1.809$, so $K = 0.644$ and the innovation is 0.636.`], 0.005),
-    part([r`$P^-$ dalam keadaan tunak?`, r`The steady $P^-$?`], '', PRIOR, [r`$P^2-0.94P-0.5 = 0$. Keadaannya meledak, galatnya nggak.`, r`$P^2-0.94P-0.5 = 0$. The state blows up, the error does not.`]),
-    part([r`Galat awal meluruh sebagai $\lambda^n$. $\lambda$ dalam keadaan tunak?`, r`An initial error decays like $\lambda^n$. The steady $\lambda$?`], '', 1.2 / (PRIOR + 1), [r`$1.2(1-K)$.`, r`$1.2(1-K)$.`]),
-    part([r`Kalau $w = 0$ (sistemnya persis), $P^-$ tunak yang bukan nol?`, r`If $w = 0$ (the system is exact), the nonzero steady $P^-$?`], '', 0.44, [r`$P = 1.44\frac P{P+1}$: $P = a^2-1$. Untuk $|a|<1$ galatnya habis ke nol, di sini nggak pernah.`, r`$P = 1.44\frac P{P+1}$: $P = a^2-1$. For $|a|<1$ the error dies out, here it never does.`]),
-    part([r`Pengukurannya kadang hilang. Paling sedikit berapa persen yang harus sampai supaya rata-rata $P^-$ nggak meledak?`, r`Measurements sometimes get lost. At least what percentage must arrive to keep the average $P^-$ from blowing up?`], '%', 100 * (1 - 1 / 1.44), [r`$a^2(1-p)<1$.`, r`$a^2(1-p)<1$.`])),
+    [r`Sebuah sinyal acak $y$ punya rata-rata nol dan autokorelasi $R_y[m] = 0.9^{|m|}$. Ia bisa dibayangkan sebagai $y[n+1]=0.9\,y[n]+w[n]$, dengan $w$ putih bervariansi $1-0.81=0.19$. Yang terukur adalah
+
+$$x[n] = y[n]+v[n]$$
+
+dengan derau $v$ yang putih, bervariansi 1, dan bebas dari $y$.
+
+Dari $x$ kita menebak $y[n]$ dengan sebuah filter linear. Filter yang membuat galat kuadrat rata-rata (MSE) sekecil mungkin disebut **filter Wiener**. Ada tiga macam, menurut ukuran yang boleh dipakai:
+
+| Macam | Yang dipakai untuk menebak $y[n]$ |
+| Tanpa ingatan | hanya $x[n]$ |
+| Kausal | $x[n]$ dan semua ukuran sebelumnya |
+| Nonkausal | semua ukuran, juga yang sesudah $n$ |
+
+Untuk yang nonkausal responsnya $\frac{S_y}{S_y+S_v}$, dan MSE-nya $\frac1{2\pi}\int_{-\pi}^{\pi}\frac{S_yS_v}{S_y+S_v}d\omega$. $S_y$ dan $S_v$ adalah kerapatan spektral dayanya.
+
+Untuk yang kausal kita memakai $P^-$, galat kuadrat dari ramalan $y[n]$ sebelum $x[n]$ dilihat, dalam keadaan tunak. Setelah $x[n]$ dilihat galatnya menjadi $\frac{P^-}{P^-+1}$.`, r`A random signal $y$ has mean zero and autocorrelation $R_y[m] = 0.9^{|m|}$. It can be pictured as $y[n+1]=0.9\,y[n]+w[n]$, with $w$ white of variance $1-0.81=0.19$. What is measured is
+
+$$x[n] = y[n]+v[n]$$
+
+with noise $v$ that is white, has variance 1, and is independent of $y$.
+
+From $x$ we guess $y[n]$ with a linear filter. The filter that makes the mean squared error (MSE) as small as possible is called the **Wiener filter**. There are three kinds, depending on the measurements that may be used:
+
+| Kind | What is used to guess $y[n]$ |
+| Memoryless | only $x[n]$ |
+| Causal | $x[n]$ and all earlier measurements |
+| Noncausal | all measurements, also those after $n$ |
+
+For the noncausal one the response is $\frac{S_y}{S_y+S_v}$, and its MSE is $\frac1{2\pi}\int_{-\pi}^{\pi}\frac{S_yS_v}{S_y+S_v}d\omega$. $S_y$ and $S_v$ are the power spectral densities.
+
+For the causal one we use $P^-$, the squared error of predicting $y[n]$ before $x[n]$ is seen, in the steady state. After $x[n]$ is seen the error becomes $\frac{P^-}{P^-+1}$.`], {},
+    [r`Untuk yang nonkausal pakai $\frac1{2\pi}\int_{-\pi}^{\pi}\frac{d\omega}{A-B\cos\omega} = \frac1{\sqrt{A^2-B^2}}$. Untuk yang kausal, tulis persamaan untuk $P^-$ dari satu langkah ke langkah berikutnya.`, r`For the noncausal filter use $\frac1{2\pi}\int_{-\pi}^{\pi}\frac{d\omega}{A-B\cos\omega} = \frac1{\sqrt{A^2-B^2}}$. For the causal one, write an equation for $P^-$ from one step to the next.`],
+    part([r`Berapa MSE kalau hanya $x[n]$ yang dipakai?`, r`What is the MSE if only $x[n]$ is used?`], '', 0.5, [r`Kedua variansinya 1, jadi MSE $=\frac{\sigma_y^2\sigma_v^2}{\sigma_y^2+\sigma_v^2}=\frac{1\cdot1}{1+1}=0.5$.`, r`Both variances are 1, so the MSE is $\frac{\sigma_y^2\sigma_v^2}{\sigma_y^2+\sigma_v^2}=\frac{1\cdot1}{1+1}=0.5$.`]),
+    part([r`Berapa MSE filter Wiener yang kausal?`, r`What is the MSE of the causal Wiener filter?`], '', sqrt(0.19) / (1 + sqrt(0.19)), [r`Galat setelah ukuran dibawa satu langkah ke depan: $P^- = 0.81\frac{P^-}{P^-+1}+0.19$. Kalikan dengan $P^-+1$ dan sederhanakan: $(P^-)^2 = 0.19$, jadi $P^-=0.436$.
+
+MSE $= \frac{P^-}{P^-+1}=0.304$. Masa lalu menurunkan galatnya dari 0.5 ke 0.304.`, r`The error after a measurement is carried one step ahead: $P^- = 0.81\frac{P^-}{P^-+1}+0.19$. Multiply by $P^-+1$ and simplify: $(P^-)^2 = 0.19$, so $P^-=0.436$.
+
+MSE $= \frac{P^-}{P^-+1}=0.304$. The past lowers the error from 0.5 to 0.304.`]),
+    part([r`Di mana kutub filter kausal itu?`, r`Where is the pole of that causal filter?`], '', 0.9 / (1 + sqrt(0.19)), [r`Filternya $\hat y[n]=0.9\hat y[n-1]+K\left(x[n]-0.9\hat y[n-1]\right)$ dengan $K=\frac{P^-}{P^-+1} = 0.304$. Kutubnya $0.9(1-K)=0.627$.`, r`The filter is $\hat y[n]=0.9\hat y[n-1]+K\left(x[n]-0.9\hat y[n-1]\right)$ with $K=\frac{P^-}{P^-+1} = 0.304$. Its pole is $0.9(1-K)=0.627$.`]),
+    part([r`Berapa MSE kalau ukuran dari masa depan juga boleh dipakai?`, r`What is the MSE if measurements from the future may be used as well?`], '', 0.19 / sqrt(0.76), [r`$S_y=\frac{0.19}{1.81-1.8\cos\omega}$ dan $S_v=1$. Jadi MSE-nya
+
+$$\frac1{2\pi}\int_{-\pi}^{\pi}\frac{0.19}{0.19+1.81-1.8\cos\omega}d\omega = \frac{0.19}{\sqrt{2^2-1.8^2}}=0.218$$
+
+Untuk rekaman yang sudah selesai masa depan jadi masih menurunkan galatnya hampir sepertiga.`, r`$S_y=\frac{0.19}{1.81-1.8\cos\omega}$ and $S_v=1$. So the MSE is
+
+$$\frac1{2\pi}\int_{-\pi}^{\pi}\frac{0.19}{0.19+1.81-1.8\cos\omega}d\omega = \frac{0.19}{\sqrt{2^2-1.8^2}}=0.218$$
+
+So for a finished recording the future still lowers the error by almost a third.`]),
+    part([r`Berapa variansi tebakan $\hat y$ dari filter nonkausal itu?`, r`What is the variance of the guess $\hat y$ from that noncausal filter?`], '', 1 - 0.19 / sqrt(0.76), [r`Galat dari tebakan yang terbaik tegak lurus terhadap tebakannya, jadi $\text{var}(y)=\text{var}(\hat y)+\text{MSE}$. Hasilnya $1-0.218=0.782$. Tebakan yang terbaik selalu berubah-ubah lebih sedikit daripada sinyal aslinya.`, r`The error of the best guess is perpendicular to the guess, so $\text{var}(y)=\text{var}(\hat y)+\text{MSE}$. The result is $1-0.218=0.782$. The best guess always varies less than the original signal.`]),
+    part([r`Filter yang sama dipakai untuk menajamkan foto yang kabur. Di suatu frekuensi kaburannya mengalikan gambar dengan $G = 0.1$, dan kerapatan gambar serta deraunya $S_y = 4$ dan $S_v = 0.01$. Berapa penguatan filter Wienernya di frekuensi itu?`, r`The same filter is used to sharpen a blurred photo. At some frequency the blur multiplies the picture by $G = 0.1$, and the densities of picture and noise are $S_y = 4$ and $S_v = 0.01$. What is the gain of its Wiener filter at that frequency?`], '', 8, [r`Yang terukur $x=Gy+v$, jadi penguatannya $\frac{GS_y}{G^2S_y+S_v} = \frac{0.4}{0.04+0.01}=8$.
+
+Membalik kaburannya begitu saja memberi $\frac1G=10$, tetapi itu memperbesar deraunya terlalu banyak.`, r`What is measured is $x=Gy+v$, so the gain is $\frac{GS_y}{G^2S_y+S_v} = \frac{0.4}{0.04+0.01}=8$.
+
+Simply inverting the blur would give $\frac1G=10$, but that amplifies the noise too much.`])),
+
+  exam('in-x-kalman', 'in-kalman', 50, ['Melacak yang tidak stabil', 'Tracking the unstable'],
+    [r`Sebuah keadaan $x$ tumbuh dengan sendirinya dan diganggu secara acak, dan kita hanya melihatnya lewat derau:
+
+$$x[n+1] = 1.2\,x[n]+w[n],\qquad y[n] = x[n]+v[n]$$
+
+$w$ dan $v$ putih, Gauss, dan saling bebas, dengan rata-rata nol, $\text{var}(w) = 0.5$ dan $\text{var}(v) = 1$.
+
+**Filter Kalman** menebak $x$ dalam dua langkah yang terus berulang. $\hat x^-$ dan $P^-$ adalah tebakan dan variansi galatnya sebelum ukuran $y[n]$ dipakai. $\hat x$ dan $P$ adalah yang sesudahnya:
+
+| Langkah | Rumus |
+| Pakai ukuran | $K=\frac{P^-}{P^-+1}$, $\hat x=\hat x^-+K\left(y-\hat x^-\right)$, $P=(1-K)P^-$ |
+| Ramal | $\hat x^-\leftarrow1.2\,\hat x$, $P^-\leftarrow1.44\,P+0.5$ |
+
+Pada awalnya, sebelum $y[0]$ dipakai, $\hat x^-[0] = 0$ dan $P^-[0]=10$.`, r`A state $x$ grows on its own and is disturbed at random, and we see it only through noise:
+
+$$x[n+1] = 1.2\,x[n]+w[n],\qquad y[n] = x[n]+v[n]$$
+
+$w$ and $v$ are white, Gaussian and independent, with mean zero, $\text{var}(w) = 0.5$ and $\text{var}(v) = 1$.
+
+The **Kalman filter** guesses $x$ in two steps that repeat forever. $\hat x^-$ and $P^-$ are the guess and the variance of its error before the measurement $y[n]$ is used. $\hat x$ and $P$ are the ones after it:
+
+| Step | Formulas |
+| Use the measurement | $K=\frac{P^-}{P^-+1}$, $\hat x=\hat x^-+K\left(y-\hat x^-\right)$, $P=(1-K)P^-$ |
+| Predict | $\hat x^-\leftarrow1.2\,\hat x$, $P^-\leftarrow1.44\,P+0.5$ |
+
+At the start, before $y[0]$ is used, $\hat x^-[0] = 0$ and $P^-[0]=10$.`], {},
+    [r`Karena variansi derau ukurnya 1, selalu berlaku $P=\frac{P^-}{P^-+1}=K$.`, r`Because the variance of the measurement noise is 1, we always have $P=\frac{P^-}{P^-+1}=K$.`],
+    part([r`Terukur $y[0] = 4$. Berapa tebakan $\hat x[0]$?`, r`The measurement is $y[0] = 4$. What is the guess $\hat x[0]$?`], '', 40 / 11, [r`$K = \frac{10}{11}$, jadi $\hat x[0]=\frac{10}{11}\cdot4=3.64$. Karena pengetahuan awalnya sangat tidak pasti, filternya hampir sepenuhnya percaya pada ukurannya.`, r`$K = \frac{10}{11}$, so $\hat x[0]=\frac{10}{11}\cdot4=3.64$. Because the initial knowledge is very uncertain, the filter trusts the measurement almost completely.`]),
+    part([r`Sesudah itu terukur $y[1] = 5$. Berapa tebakan $\hat x[1]$?`, r`After that $y[1] = 5$ is measured. What is the guess $\hat x[1]$?`], '', 48 / 11 + (1.44 * (10 / 11) + 0.5) / (1.44 * (10 / 11) + 1.5) * (5 - 48 / 11), [r`Ramalannya $\hat x^-=1.2\cdot3.636=4.364$, dengan $P^- = 1.44\cdot0.909+0.5 = 1.809$. Jadi $K =\frac{1.809}{2.809}= 0.644$.
+
+Selisih ukuran dari ramalan 0.636, jadi $\hat x[1]=4.364+0.644\cdot0.636=4.77$.`, r`The prediction is $\hat x^-=1.2\cdot3.636=4.364$, with $P^- = 1.44\cdot0.909+0.5 = 1.809$. So $K =\frac{1.809}{2.809}= 0.644$.
+
+The measurement differs from the prediction by 0.636, so $\hat x[1]=4.364+0.644\cdot0.636=4.77$.`], 0.005),
+    part([r`Setelah lama berjalan $P^-$ tidak berubah lagi. Berapa nilainya?`, r`After a long time $P^-$ no longer changes. What is its value?`], '', PRIOR, [r`$P=1.44\frac P{P+1}+0.5$ menjadi $P^2-0.94P-0.5 = 0$, jadi $P^-=\frac{0.94+\sqrt{0.94^2+2}}2=1.32$.
+
+Keadaannya sendiri tumbuh tanpa batas, tetapi galat tebakannya tetap terbatas.`, r`$P=1.44\frac P{P+1}+0.5$ becomes $P^2-0.94P-0.5 = 0$, so $P^-=\frac{0.94+\sqrt{0.94^2+2}}2=1.32$.
+
+The state itself grows without bound, but the error of the guess stays bounded.`]),
+    part([r`Kesalahan di tebakan awal meluruh seperti $\lambda^n$. Berapa $\lambda$ dalam keadaan tunak?`, r`A mistake in the initial guess decays like $\lambda^n$. What is $\lambda$ in the steady state?`], '', 1.2 / (PRIOR + 1), [r`Di setiap langkah galatnya dikalikan $1-K$ oleh ukuran, lalu 1.2 oleh sistemnya: $\lambda=1.2(1-K)=\frac{1.2}{P^-+1}=0.517$.`, r`At every step the error is multiplied by $1-K$ by the measurement, and then by 1.2 by the system: $\lambda=1.2(1-K)=\frac{1.2}{P^-+1}=0.517$.`]),
+    part([r`Andaikan $w = 0$, jadi sistemnya tumbuh dengan tepat. Berapa nilai tunak $P^-$ yang bukan nol?`, r`Suppose $w = 0$, so the system grows exactly by the rule. What is the steady value of $P^-$ that is not zero?`], '', 0.44, [r`$P = 1.44\frac P{P+1}$ memberi $P+1=1.44$, jadi $P^-=0.44$. Secara umum nilainya $a^2-1$.
+
+Untuk sistem yang stabil, $|a|<1$, galatnya akan habis ke nol. Di sini galat yang lama terus diperbesar, jadi ukuran yang baru selalu dibutuhkan.`, r`$P = 1.44\frac P{P+1}$ gives $P+1=1.44$, so $P^-=0.44$. In general its value is $a^2-1$.
+
+For a stable system, $|a|<1$, the error would die out to zero. Here old errors keep being amplified, so new measurements are always needed.`]),
+    part([r`Ukurannya dikirim lewat sambungan yang kadang gagal: setiap $y[n]$ sampai dengan peluang $p$. Berapa persen paling sedikit yang harus sampai supaya rata-rata $P^-$ tidak tumbuh tanpa batas?`, r`The measurements are sent over a link that sometimes fails: every $y[n]$ arrives with probability $p$. What is the least percentage that must arrive so that the mean of $P^-$ does not grow without bound?`], '%', 100 * (1 - 1 / 1.44), [r`Tanpa ukuran $P^-$ dikalikan 1.44 setiap langkah. Ukuran yang sampai membuatnya terbatas, betapa pun besarnya sebelumnya. Rata-ratanya jadi tumbuh dengan faktor $1.44(1-p)$ setiap langkah, dan itu harus di bawah 1.
+
+$p>1-\frac1{1.44}=30.6\%$.`, r`Without a measurement $P^-$ is multiplied by 1.44 at every step. A measurement that arrives makes it bounded, however large it was. So the mean grows by a factor $1.44(1-p)$ per step, and that must be below 1.
+
+$p>1-\frac1{1.44}=30.6\%$.`])),
+
   exam('in-x-lpc', 'in-prediksi', 40, ['Satu orde lagi', 'One more order'],
-    [r`Sepotong suara punya autokorelasi $R = 1,\ 0.9,\ 0.7,\ 0.5$.`, r`A piece of sound has the autocorrelation $R = 1,\ 0.9,\ 0.7,\ 0.5$.`], {},
-    [r`Jalankan rekursi Levinson: $k$ berikutnya adalah yang belum terjelaskan dibagi galat sekarang.`, r`Run Levinson's recursion: the next $k$ is what is still unexplained divided by the present error.`],
-    part([r`$k_2$?`, r`$k_2$?`], '', K2, [r`$\frac{0.7-0.9\cdot0.9}{0.19}$.`, r`$\frac{0.7-0.9\cdot0.9}{0.19}$.`]),
-    part([r`$a_1$ prediktor orde 2?`, r`$a_1$ of the order-2 predictor?`], '', A1, [r`$0.9-k_2\cdot0.9$.`, r`$0.9-k_2\cdot0.9$.`]),
-    part([r`Galat orde 3, $E_3$?`, r`The order-3 error, $E_3$?`], '', E3, [r`$E_2 = 0.19(1-k_2^2) = 0.1263$, $k_3 = 0.2083$.`, r`$E_2 = 0.19(1-k_2^2) = 0.1263$, $k_3 = 0.2083$.`]),
-    part([r`Berapa bit per sampel yang dihemat (perkiraan $\frac12\log_2$ nisbah varians)?`, r`How many bits per sample does it save (the estimate $\frac12\log_2$ of the variance ratio)?`], '', 0.5 * log2(1 / E3), [r`$\frac12\log_2\frac1{E_3}$.`, r`$\frac12\log_2\frac1{E_3}$.`]),
-    part([r`Dengan tiga nilai pertama tetap, selebar apa rentang $R[3]$ yang mungkin?`, r`With the first three values fixed, how wide is the range of possible $R[3]$?`], '', 2 * E2, [r`$|k_3|\le1$ memberi $R[3] = \text{ramalan}\pm E_2$. Makin gampang diramal, makin sempit masa depannya.`, r`$|k_3|\le1$ gives $R[3] = \text{prediction}\pm E_2$. The easier to predict, the narrower the future.`]),
-    part([r`Untuk $x[n] = \cos\left(\frac\pi5n+\Theta\right)$, berapa $a_1$ prediktor orde 2 yang sempurna?`, r`For $x[n] = \cos\left(\frac\pi5n+\Theta\right)$, what is $a_1$ of the perfect order-2 predictor?`], '', 2 * cos(PI / 5), [r`$\cos(n\omega) = 2\cos\omega\cos((n-1)\omega)-\cos((n-2)\omega)$. Hasilnya rasio emas.`, r`$\cos(n\omega) = 2\cos\omega\cos((n-1)\omega)-\cos((n-2)\omega)$. It is the golden ratio.`])),
+    [r`Kompresi suara meramalkan setiap sampel dari sampel-sampel sebelumnya, lalu hanya menyimpan galat ramalannya. Ramalan linear berorde $p$ adalah
+
+$$\hat x[n]=a_1x[n-1]+a_2x[n-2]+\dots+a_px[n-p]$$
+
+dan galat kuadrat rata-ratanya yang terkecil disebut $E_p$.
+
+**Rekursi Levinson** menaikkan ordenya satu demi satu. Di setiap langkah ia menghitung **koefisien pantul** $k_p$: bagian dari $R[p]$ yang belum dijelaskan oleh prediktor yang lama, dibagi $E_{p-1}$. Lalu $E_p=E_{p-1}(1-k_p^2)$, koefisien yang baru $a_p=k_p$, dan koefisien yang lama dibetulkan: $a_i\leftarrow a_i-k_p\,a_{p-i}$.
+
+Sepotong suara punya autokorelasi $R[0]=1$, $R[1]=0.9$, $R[2]=0.7$ dan $R[3]=0.5$. Untuk orde 1 langsung didapat $a_1=k_1=0.9$ dan $E_1=1-0.81=0.19$.`, r`Sound compression predicts every sample from the samples before it, and then stores only the prediction error. The linear prediction of order $p$ is
+
+$$\hat x[n]=a_1x[n-1]+a_2x[n-2]+\dots+a_px[n-p]$$
+
+and its smallest mean squared error is called $E_p$.
+
+**Levinson's recursion** raises the order one step at a time. At every step it computes the **reflection coefficient** $k_p$: the part of $R[p]$ that the old predictor does not yet explain, divided by $E_{p-1}$. Then $E_p=E_{p-1}(1-k_p^2)$, the new coefficient is $a_p=k_p$, and the old ones are corrected: $a_i\leftarrow a_i-k_p\,a_{p-i}$.
+
+A piece of sound has the autocorrelation $R[0]=1$, $R[1]=0.9$, $R[2]=0.7$ and $R[3]=0.5$. For order 1 we have at once $a_1=k_1=0.9$ and $E_1=1-0.81=0.19$.`], {},
+    [r`Untuk orde 2 yang belum dijelaskan adalah $R[2]-a_1R[1]$, dan untuk orde 3 $R[3]-a_1R[2]-a_2R[1]$.`, r`For order 2 the unexplained part is $R[2]-a_1R[1]$, and for order 3 $R[3]-a_1R[2]-a_2R[1]$.`],
+    part([r`Berapa koefisien pantul $k_2$?`, r`What is the reflection coefficient $k_2$?`], '', K2, [r`$k_2=\frac{R[2]-a_1R[1]}{E_1}=\frac{0.7-0.9\cdot0.9}{0.19}=-0.579$.`, r`$k_2=\frac{R[2]-a_1R[1]}{E_1}=\frac{0.7-0.9\cdot0.9}{0.19}=-0.579$.`]),
+    part([r`Berapa $a_1$ dari prediktor orde 2?`, r`What is $a_1$ of the order-2 predictor?`], '', A1, [r`Koefisien yang lama dibetulkan: $a_1=0.9-k_2\cdot0.9=0.9\cdot1.579=1.42$.`, r`The old coefficient is corrected: $a_1=0.9-k_2\cdot0.9=0.9\cdot1.579=1.42$.`]),
+    part([r`Berapa galat kuadrat prediktor orde 3, $E_3$?`, r`What is the squared error of the order-3 predictor, $E_3$?`], '', E3, [r`$E_2 = 0.19(1-k_2^2) = 0.1263$. Lalu $k_3=\frac{0.5-1.421\cdot0.7+0.579\cdot0.9}{0.1263} = 0.208$.
+
+$E_3=0.1263(1-k_3^2)=0.121$. Orde ketiga hampir tidak menambah apa-apa.`, r`$E_2 = 0.19(1-k_2^2) = 0.1263$. Then $k_3=\frac{0.5-1.421\cdot0.7+0.579\cdot0.9}{0.1263} = 0.208$.
+
+$E_3=0.1263(1-k_3^2)=0.121$. The third order adds hardly anything.`]),
+    part([r`Banyaknya bit yang dihemat per sampel kira-kira $\frac12\log_2$ dari perbandingan variansi sinyal dan variansi galatnya. Berapa bit yang dihemat prediktor orde 3?`, r`The number of bits saved per sample is about $\frac12\log_2$ of the ratio between the variance of the signal and that of the error. How many bits does the order-3 predictor save?`], '', 0.5 * log2(1 / E3), [r`$\frac12\log_2\frac{R[0]}{E_3}=\frac12\log_2\frac1{0.121}=1.52$ bit per sampel.`, r`$\frac12\log_2\frac{R[0]}{E_3}=\frac12\log_2\frac1{0.121}=1.52$ bits per sample.`]),
+    part([r`Andaikan $R[0]$, $R[1]$ dan $R[2]$ sudah tetap, tetapi $R[3]$ belum diukur. Berapa lebar selang yang berisi semua nilai $R[3]$ yang mungkin?`, r`Suppose $R[0]$, $R[1]$ and $R[2]$ are fixed, but $R[3]$ has not been measured. How wide is the interval that contains all possible values of $R[3]$?`], '', 2 * E2, [r`Koefisien pantul dari autokorelasi yang sah selalu memenuhi $|k_3|\le1$. Jadi $R[3]$ terletak dalam jarak $E_2$ dari nilai yang diramalkan prediktor orde 2, dan lebar selangnya $2E_2=0.253$.
+
+Makin mudah sinyalnya diramal, makin sempit masa depan yang mungkin.`, r`The reflection coefficient of a valid autocorrelation always satisfies $|k_3|\le1$. So $R[3]$ lies within a distance $E_2$ of the value predicted by the order-2 predictor, and the width of the interval is $2E_2=0.253$.
+
+The easier a signal is to predict, the narrower its possible future.`]),
+    part([r`Sinyal yang lain, $x[n] = \cos\left(\frac\pi5n+\Theta\right)$ dengan fase $\Theta$ yang acak, bisa diramal tanpa galat dengan orde 2. Berapa $a_1$-nya?`, r`Another signal, $x[n] = \cos\left(\frac\pi5n+\Theta\right)$ with a random phase $\Theta$, can be predicted without error with order 2. What is its $a_1$?`], '', 2 * cos(PI / 5), [r`Dari rumus jumlah sudut, $\cos(n\omega) = 2\cos\omega\cos((n-1)\omega)-\cos((n-2)\omega)$, dan fase yang tetap tidak mengubahnya. Jadi $a_1=2\cos\frac\pi5=1.618$ (rasio emas) dan $a_2=-1$.`, r`From the sum formula, $\cos(n\omega) = 2\cos\omega\cos((n-1)\omega)-\cos((n-2)\omega)$, and a constant phase does not change that. So $a_1=2\cos\frac\pi5=1.618$ (the golden ratio) and $a_2=-1$.`])),
 ];
 
 export const INFER_DECIDE_EXAMS = [
   exam('in-x-spektrum', 'in-periodogram', 45, ['Dengung di gedung konser', 'A hum in the concert hall'],
-    [r`Rekaman 30 detik di 48 kHz dipakai untuk menaksir spektrum derau ruangan. Anggap deraunya Gauss.`, r`A 30-second recording at 48 kHz is used to estimate the spectrum of a hall's noise. Take the noise to be Gaussian.`], {},
-    [r`Satu titik periodogram dibagi nilai sebenarnya adalah eksponensial berrata-rata 1.`, r`One periodogram point divided by its true value is exponential with mean 1.`],
-    part([r`Bartlett dengan ketajaman 10 Hz. Berapa persen simpangannya?`, r`Bartlett with a resolution of 10 Hz. The spread, in percent?`], '%', 100 / sqrt(300), [r`Potongan 4800 sampel, 300 buah.`, r`Pieces of 4800 samples, 300 of them.`]),
-    part([r`Potongan yang sama, sekarang jendela Hann dan tumpang tindih separuh. Simpangannya?`, r`The same pieces, now with a Hann window and half overlap. The spread?`], '%', 100 * sqrt(0.5278 / 300), [r`Tetangganya berkorelasi $\frac1{36}$: variansnya $\frac{0.528}K$.`, r`Neighbours have correlation $\frac1{36}$: the variance is $\frac{0.528}K$.`]),
-    part([r`**Satu** periodogram. Peluang sebuah titiknya kurang dari sepersepuluh nilai sebenarnya, dalam persen?`, r`A **single** periodogram. The chance, in percent, that a point is below a tenth of the true value?`], '%', 100 * (1 - exp(-0.1)), [r`$1-e^{-0.1}$. Lembah palsu itu biasa.`, r`$1-e^{-0.1}$. False valleys are common.`]),
-    part([r`Kamu mencari dengung murni di 2048 titik periodogram derau putih bervarians 1. Ambang (kali rata-rata) supaya peluang salah temu 0.1%?`, r`You look for a pure hum among 2048 periodogram points of white noise of variance 1. The threshold (times the mean) for a 0.1% chance of a false find?`], '', LINE, [r`$2048e^{-T} = 0.001$.`, r`$2048e^{-T} = 0.001$.`]),
-    part([r`Periodogram itu dibuat dari 4096 sampel. Amplitudo dengung (tepat di titik DFT) yang puncaknya setinggi ambang itu?`, r`That periodogram comes from 4096 samples. The amplitude of a hum (right on a DFT point) whose peak equals that threshold?`], '', sqrt((4 * LINE) / 4096), [r`$\frac{NA^2}4 = T$.`, r`$\frac{NA^2}4 = T$.`]),
-    part([r`Bias: derau dengan $R[m] = 0.9^{|m|}$ dan potongan cuma 16 sampel tanpa jendela. Berapa kali nilai sebenarnya rata-rata periodogram di $\omega = \pi$?`, r`Bias: noise with $R[m] = 0.9^{|m|}$ and pieces of only 16 samples, no window. How many times the true value is the average periodogram at $\omega = \pi$?`], '', BLUR / (0.19 / 3.61), [r`$\sum\left(1-\frac{|m|}{16}\right)0.9^{|m|}(-1)^m$ dibagi $S(\pi) = \frac{0.19}{3.61}$. Yang berlebih itu bocoran dari puncak di nol.`, r`$\sum\left(1-\frac{|m|}{16}\right)0.9^{|m|}(-1)^m$ over $S(\pi) = \frac{0.19}{3.61}$. The excess leaks in from the peak at zero.`])),
+    [r`Derau di sebuah gedung konser direkam selama 30 detik dengan 48 000 sampel per detik. Dari rekaman itu kerapatan spektral dayanya $S(\omega)$ ditaksir. Deraunya kita anggap Gauss.
+
+**Periodogram** dari $N$ sampel adalah $\frac1N|X(\omega)|^2$, dengan $X$ transformasi Fourier potongan itu. Rata-ratanya untuk $N$ yang besar mendekati $S(\omega)$. Tetapi satu titiknya, dibagi nilai yang sebenarnya, punya sebaran eksponensial dengan rata-rata 1. Simpangan bakunya jadi 100%, berapa pun panjang rekamannya.
+
+Ada dua cara untuk mengurangi simpangan itu:
+
+| Cara | Yang dikerjakan |
+| Bartlett | rekaman dibagi menjadi $K$ potongan, dan periodogram semuanya dirata-ratakan |
+| Welch | sama, tetapi dengan jendela dan potongan yang bertumpang tindih |
+
+Potongan sepanjang $L$ sampel memberi ketajaman frekuensi sekitar $\frac{f_s}L$.
+
+Di pertanyaan 4 dan 5 deraunya putih dengan variansi 1, dan di pertanyaan 6 prosesnya punya $R[m] = 0.9^{|m|}$.`, r`The noise in a concert hall is recorded for 30 seconds at 48,000 samples per second. From that recording its power spectral density $S(\omega)$ is estimated. We take the noise to be Gaussian.
+
+The **periodogram** of $N$ samples is $\frac1N|X(\omega)|^2$, with $X$ the Fourier transform of that piece. Its mean tends to $S(\omega)$ for large $N$. But a single point of it, divided by the true value, has an exponential distribution with mean 1. Its standard deviation is thus 100%, however long the recording is.
+
+There are two ways to reduce that spread:
+
+| Way | What is done |
+| Bartlett | the recording is cut into $K$ pieces, and all their periodograms are averaged |
+| Welch | the same, but with a window and overlapping pieces |
+
+A piece of $L$ samples gives a frequency resolution of about $\frac{f_s}L$.
+
+In questions 4 and 5 the noise is white with variance 1, and in question 6 the process has $R[m] = 0.9^{|m|}$.`], {},
+    [r`Rata-rata dari $K$ taksiran yang saling bebas punya simpangan baku $\frac1{\sqrt K}$ kali yang semula.`, r`The mean of $K$ independent estimates has a standard deviation $\frac1{\sqrt K}$ times the original.`],
+    part([r`Dipakai cara Bartlett dengan ketajaman 10 Hz. Berapa persen simpangan baku setiap titiknya, terhadap nilai yang sebenarnya?`, r`Bartlett's way is used with a resolution of 10 Hz. What is the standard deviation of each point, in percent of the true value?`], '%', 100 / sqrt(300), [r`Potongannya $\frac{48\,000}{10}=4800$ sampel, jadi ada $\frac{30\cdot48\,000}{4800}=300$ potongan. Simpangannya $\frac{100\%}{\sqrt{300}}=5.8\%$.`, r`The pieces have $\frac{48\,000}{10}=4800$ samples, so there are $\frac{30\cdot48\,000}{4800}=300$ of them. The spread is $\frac{100\%}{\sqrt{300}}=5.8\%$.`]),
+    part([r`Panjang potongannya tetap, tetapi sekarang setiap potongan diberi jendela Hann dan bertumpang tindih separuh dengan tetangganya. Periodogram dua potongan yang bertetangga berkorelasi $\frac1{36}$. Berapa persen simpangan bakunya sekarang?`, r`The length of the pieces stays, but now each piece gets a Hann window and overlaps half of its neighbour. The periodograms of two neighbouring pieces have a correlation of $\frac1{36}$. What is the standard deviation now, in percent?`], '%', 100 * sqrt(0.5278 / 300), [r`Sekarang ada sekitar $2K=600$ potongan. Variansi rata-ratanya $\frac1{600}\left(1+2\cdot\frac1{36}\right)=\frac{0.528}{300}$, jadi simpangannya 4.2%. Rekaman yang sama dimanfaatkan hampir dua kali lebih baik.`, r`There are now about $2K=600$ pieces. The variance of their mean is $\frac1{600}\left(1+2\cdot\frac1{36}\right)=\frac{0.528}{300}$, so the spread is 4.2%. The same recording is used almost twice as well.`]),
+    part([r`Ambil **satu** periodogram saja, tanpa perata-rataan. Berapa persen peluang bahwa sebuah titiknya kurang dari sepersepuluh nilai yang sebenarnya?`, r`Take just **one** periodogram, without averaging. What is the probability, in percent, that a point of it lies below a tenth of the true value?`], '%', 100 * (1 - exp(-0.1)), [r`Untuk sebaran eksponensial $P(X<0.1)=1-e^{-0.1}=9.5\%$. Lembah yang dalam di sebuah periodogram jadi biasanya tidak berarti apa-apa.`, r`For an exponential distribution $P(X<0.1)=1-e^{-0.1}=9.5\%$. So deep valleys in a periodogram usually mean nothing.`]),
+    part([r`Kita mencari nada murni di antara 2048 titik periodogram dari derau putih. Sebuah titik dinyatakan nada kalau ia melewati ambang $T$ kali rata-ratanya. Berapa $T$ supaya peluang menyatakan nada yang sebenarnya tidak ada hanya 0.1% untuk seluruh pencarian?`, r`We look for a pure tone among 2048 periodogram points of white noise. A point is declared a tone if it exceeds a threshold of $T$ times the mean. Which $T$ gives only a 0.1% probability of declaring a tone that is not there, for the whole search?`], '', LINE, [r`Satu titik melewati ambang dengan peluang $e^{-T}$. Untuk 2048 titik peluangnya kira-kira $2048e^{-T} = 0.001$, jadi $T=\ln\left(2.048\cdot10^6\right)=14.5$.`, r`One point exceeds the threshold with probability $e^{-T}$. For 2048 points the probability is about $2048e^{-T} = 0.001$, so $T=\ln\left(2.048\cdot10^6\right)=14.5$.`]),
+    part([r`Periodogram itu dibuat dari $N=4096$ sampel. Berapa amplitudo nada, dengan frekuensi tepat di sebuah titik DFT, yang puncaknya setinggi ambang itu?`, r`That periodogram was made from $N=4096$ samples. What is the amplitude of a tone, with a frequency exactly on a DFT bin, whose peak is as high as that threshold?`], '', sqrt((4 * LINE) / 4096), [r`Nada beramplitudo $A$ memberi $|X|=\frac{AN}2$, jadi puncak periodogramnya $\frac{NA^2}4$. Itu harus sama dengan $T$ (variansi deraunya 1): $A=\sqrt{\frac{4\cdot14.5}{4096}}=0.119$.
+
+Nada sekecil seperdelapan nilai rms deraunya jadi masih bisa ditemukan.`, r`A tone of amplitude $A$ gives $|X|=\frac{AN}2$, so the peak of the periodogram is $\frac{NA^2}4$. That must equal $T$ (the variance of the noise is 1): $A=\sqrt{\frac{4\cdot14.5}{4096}}=0.119$.
+
+So a tone as small as an eighth of the rms noise can still be found.`]),
+    part([r`Potongan yang terlalu pendek menimbulkan kesalahan yang lain. Ambil derau dengan $R[m] = 0.9^{|m|}$ dan potongan 16 sampel tanpa jendela. Di $\omega = \pi$, berapa kali nilai yang sebenarnya rata-rata periodogramnya?`, r`Pieces that are too short cause a different error. Take noise with $R[m] = 0.9^{|m|}$ and pieces of 16 samples without a window. At $\omega = \pi$, how many times the true value is the mean of the periodogram?`], '', BLUR / (0.19 / 3.61), [r`Rata-rata periodogramnya $\sum_{|m|<16}\left(1-\frac{|m|}{16}\right)0.9^{|m|}(-1)^m$. Nilai yang sebenarnya $S(\pi) = \frac{1-0.81}{(1+0.9)^2}=\frac{0.19}{3.61}=0.0526$.
+
+Bagilah keduanya. Kelebihannya adalah kebocoran dari puncak spektrum yang tinggi di frekuensi nol.`, r`The mean of the periodogram is $\sum_{|m|<16}\left(1-\frac{|m|}{16}\right)0.9^{|m|}(-1)^m$. The true value is $S(\pi) = \frac{1-0.81}{(1+0.9)^2}=\frac{0.19}{3.61}=0.0526$.
+
+Divide the two. The excess is leakage from the high peak of the spectrum at frequency zero.`])),
+
   exam('in-x-uji', 'in-uji', 45, ['Menunggu lebih lama', 'Waiting longer'],
-    [r`Waktu antara dua klik detektor eksponensial, berrata-rata 1 ms kalau ada sumber ($H_0$) dan 3 ms kalau sumbernya hilang ($H_1$).`, r`The time between two clicks of a detector is exponential, with mean 1 ms when a source is present ($H_0$) and 3 ms when it has gone ($H_1$).`], {},
-    [r`$\Lambda = \frac13e^{2x/3}$ naik terhadap $x$ (dalam ms), jadi semua aturan terbaik adalah ambang di waktunya.`, r`$\Lambda = \frac13e^{2x/3}$ rises with $x$ (in ms), so every best rule is a threshold on the time.`],
-    part([r`Ambang untuk $P_F = 5\%$, dalam ms?`, r`The threshold for $P_F = 5\%$, in ms?`], '', log(20), [r`$e^{-x} = 0.05$.`, r`$e^{-x} = 0.05$.`]),
-    part([r`$P_D$-nya, dalam persen?`, r`Its $P_D$, in percent?`], '%', 100 * 0.05 ** (1 / 3), [r`$e^{-x/3} = P_F^{1/3}$.`, r`$e^{-x/3} = P_F^{1/3}$.`]),
-    part([r`Luas di bawah kurva ROC?`, r`The area under the ROC curve?`], '', 0.75, [r`$\int_0^1p^{1/3}dp$, atau $P(X_1>X_0) = \frac3{1+3}$.`, r`$\int_0^1p^{1/3}dp$, or $P(X_1>X_0) = \frac3{1+3}$.`]),
-    part([r`Sekarang jumlah **dua** jeda yang dipakai, $P_F$ tetap 5%. $P_D$, dalam persen?`, r`Now the sum of **two** gaps is used, with $P_F$ still 5%. $P_D$, in percent?`], '%', 100 * exp(-T2 / 3) * (1 + T2 / 3), [r`$e^{-t}(1+t) = 0.05$ memberi $t = 4.744$, lalu $e^{-t/3}\left(1+\frac t3\right)$.`, r`$e^{-t}(1+t) = 0.05$ gives $t = 4.744$, then $e^{-t/3}\left(1+\frac t3\right)$.`]),
-    part([r`Satu jeda. Nilai terkecil $P_F+(1-P_D)$ di antara semua aturan?`, r`One gap. The smallest $P_F+(1-P_D)$ among all rules?`], '', 1 - 2 / (3 * sqrt(3)), [r`$\Lambda = 1$ di $x = 1.5\ln3$: $1-(3^{-1/2}-3^{-3/2})$.`, r`$\Lambda = 1$ at $x = 1.5\ln3$: $1-(3^{-1/2}-3^{-3/2})$.`]),
-    part([r`Peluang awal sumbernya hilang 10%. Satu jeda 4 ms teramati. Peluangnya sekarang, dalam persen?`, r`The prior chance that the source has gone is 10%. One gap of 4 ms is seen. The chance now, in percent?`], '%', (100 * (0.1 / 3) * exp(-4 / 3)) / ((0.1 / 3) * exp(-4 / 3) + 0.9 * exp(-4)), [r`Nisbah $\frac19\cdot\frac13e^{8/3} = 0.533$.`, r`Odds $\frac19\cdot\frac13e^{8/3} = 0.533$.`])),
+    [r`Sebuah detektor berbunyi klik setiap kali sebuah partikel lewat. Waktu $x$ antara dua klik punya sebaran eksponensial. Rata-ratanya 1 ms kalau sumbernya masih ada (hipotesis $H_0$), dan 3 ms kalau sumbernya sudah hilang (hipotesis $H_1$), karena yang tersisa hanya partikel dari latar belakang. Waktu-waktu yang berurutan saling bebas. Semua waktu di soal ini dalam milidetik.
+
+Dari waktu yang diamati kita harus memilih antara $H_0$ dan $H_1$. Dua peluang mengukur mutu sebuah aturan:
+
+| Peluang | Artinya |
+| $P_F$, alarm palsu | memilih $H_1$ padahal sumbernya masih ada |
+| $P_D$, deteksi | memilih $H_1$ kalau sumbernya memang hilang |
+
+Menurut **lema Neyman-Pearson** aturan yang terbaik membandingkan **rasio kebolehjadian** $\Lambda(x)=\frac{f_1(x)}{f_0(x)}$ dengan sebuah ambang. Kalau ambangnya diubah dari 0 sampai tak hingga, titik $(P_F,P_D)$ menggambar **kurva ROC**.`, r`A detector clicks every time a particle passes. The time $x$ between two clicks has an exponential distribution. Its mean is 1 ms if the source is still there (hypothesis $H_0$), and 3 ms if the source has gone (hypothesis $H_1$), because then only particles from the background are left. Successive times are independent. All times in this problem are in milliseconds.
+
+From the observed time we must choose between $H_0$ and $H_1$. Two probabilities measure the quality of a rule:
+
+| Probability | Its meaning |
+| $P_F$, false alarm | choosing $H_1$ although the source is still there |
+| $P_D$, detection | choosing $H_1$ when the source has indeed gone |
+
+By the **Neyman-Pearson lemma** the best rule compares the **likelihood ratio** $\Lambda(x)=\frac{f_1(x)}{f_0(x)}$ with a threshold. As the threshold goes from 0 to infinity, the point $(P_F,P_D)$ draws the **ROC curve**.`], {},
+    [r`$\Lambda = \frac13e^{2x/3}$ naik terhadap $x$. Semua aturan yang terbaik karena itu berbentuk: pilih $H_1$ kalau waktunya lebih lama dari sebuah ambang.`, r`$\Lambda = \frac13e^{2x/3}$ rises with $x$. So all the best rules have the form: choose $H_1$ if the time is longer than some threshold.`],
+    part([r`Satu jeda diamati. Berapa ambang waktunya untuk $P_F = 5\%$, dalam ms?`, r`One gap is observed. What is the threshold on the time for $P_F = 5\%$, in ms?`], '', log(20), [r`Di bawah $H_0$ peluang sebuah jeda melebihi $t$ adalah $e^{-t}$. $e^{-t} = 0.05$ memberi $t=\ln20=3.00$ ms.`, r`Under $H_0$ the probability that a gap exceeds $t$ is $e^{-t}$. $e^{-t} = 0.05$ gives $t=\ln20=3.00$ ms.`]),
+    part([r`Berapa persen $P_D$ dengan ambang itu?`, r`What is $P_D$ with that threshold, in percent?`], '%', 100 * 0.05 ** (1 / 3), [r`Di bawah $H_1$ peluangnya $e^{-t/3} = P_F^{1/3}=0.05^{1/3}=36.8\%$. Dari satu jeda saja sumber yang hilang jadi lebih sering terlewat daripada ditemukan.`, r`Under $H_1$ the probability is $e^{-t/3} = P_F^{1/3}=0.05^{1/3}=36.8\%$. So from a single gap a missing source is overlooked more often than it is found.`]),
+    part([r`Berapa luas di bawah kurva ROC untuk satu jeda?`, r`What is the area under the ROC curve for one gap?`], '', 0.75, [r`Kurvanya $P_D=P_F^{1/3}$, jadi luasnya $\int_0^1p^{1/3}dp=\frac34$.
+
+Luas ini sama dengan peluang bahwa jeda dari $H_1$ lebih lama daripada jeda dari $H_0$: $\frac3{1+3}$ ✓. Untuk menebak secara acak luasnya $\frac12$.`, r`The curve is $P_D=P_F^{1/3}$, so the area is $\int_0^1p^{1/3}dp=\frac34$.
+
+This area equals the probability that a gap from $H_1$ is longer than one from $H_0$: $\frac3{1+3}$ ✓. For guessing at random the area is $\frac12$.`]),
+    part([r`Sekarang jumlah dari **dua** jeda yang dipakai, dan $P_F$ tetap 5%. Berapa persen $P_D$?`, r`Now the sum of **two** gaps is used, and $P_F$ is still 5%. What is $P_D$, in percent?`], '%', 100 * exp(-T2 / 3) * (1 + T2 / 3), [r`Jumlah dua waktu eksponensial dengan rata-rata 1 melebihi $t$ dengan peluang $e^{-t}(1+t)$. Itu 0.05 untuk $t = 4.744$ ms.
+
+Di bawah $H_1$ peluangnya $e^{-t/3}\left(1+\frac t3\right)=53\%$. Menunggu lebih lama membuat keputusannya jauh lebih baik.`, r`The sum of two exponential times of mean 1 exceeds $t$ with probability $e^{-t}(1+t)$. That is 0.05 for $t = 4.744$ ms.
+
+Under $H_1$ the probability is $e^{-t/3}\left(1+\frac t3\right)=53\%$. Waiting longer makes the decision much better.`]),
+    part([r`Kembali ke satu jeda. Di antara semua aturan, berapa nilai terkecil dari jumlah kedua peluang salahnya, $P_F+(1-P_D)$?`, r`Back to one gap. Among all rules, what is the smallest value of the sum of the two probabilities of error, $P_F+(1-P_D)$?`], '', 1 - 2 / (3 * sqrt(3)), [r`Jumlah itu terkecil kalau ambang untuk $\Lambda$ adalah 1: $\frac13e^{2x/3}=1$, jadi $x = 1.5\ln3=1.65$ ms. Di sana $P_F=3^{-3/2}$ dan $P_D=3^{-1/2}$.
+
+$1-\left(3^{-1/2}-3^{-3/2}\right)=0.615$.`, r`The sum is smallest when the threshold for $\Lambda$ is 1: $\frac13e^{2x/3}=1$, so $x = 1.5\ln3=1.65$ ms. There $P_F=3^{-3/2}$ and $P_D=3^{-1/2}$.
+
+$1-\left(3^{-1/2}-3^{-3/2}\right)=0.615$.`]),
+    part([r`Sebelum ada pengamatan, peluang bahwa sumbernya sudah hilang 10%. Lalu satu jeda 4 ms teramati. Berapa persen peluangnya sekarang?`, r`Before any observation, the probability that the source has gone is 10%. Then one gap of 4 ms is observed. What is the probability now, in percent?`], '%', (100 * (0.1 / 3) * exp(-4 / 3)) / ((0.1 / 3) * exp(-4 / 3) + 0.9 * exp(-4)), [r`Perbandingan peluang awalnya $\frac{0.1}{0.9}=\frac19$. Kalikan dengan $\Lambda(4)=\frac13e^{8/3}=4.80$: menjadi $0.533$.
+
+Peluangnya $\frac{0.533}{1.533}=34.8\%$. Jeda yang panjang itu mencurigakan, tetapi belum cukup untuk menyatakan sumbernya hilang.`, r`The odds beforehand are $\frac{0.1}{0.9}=\frac19$. Multiply by $\Lambda(4)=\frac13e^{8/3}=4.80$: they become $0.533$.
+
+The probability is $\frac{0.533}{1.533}=34.8\%$. The long gap is suspicious, but not enough to say that the source has gone.`])),
+
   exam('in-x-radar', 'in-radar', 45, ['Pesawat di atas hujan', 'An aircraft over rain'],
-    [r`Sebuah radar 3 GHz mengejar sasaran yang berkedip. Alarm palsunya harus $P_F = 10^{-8}$ per sel. $c = 3\cdot10^8$ m/s.`, r`A 3 GHz radar follows a flickering target. Its false alarm rate must be $P_F = 10^{-8}$ per cell. $c = 3\cdot10^8$ m/s.`], {},
-    [r`$P_D = P_F^{1/(1+\text{SNR})}$, daya gema $\propto\frac1{r^4}$, dan $\text{SNR} = \mathbf p^TC^{-1}\mathbf p$.`, r`$P_D = P_F^{1/(1+\text{SNR})}$, echo power $\propto\frac1{r^4}$, and $\text{SNR} = \mathbf p^TC^{-1}\mathbf p$.`],
-    part([r`SNR yang perlu untuk $P_D = 80\%$?`, r`The SNR needed for $P_D = 80\%$?`], 'dB', dB(FLICKER), [r`$1+s = \frac{\ln10^{-8}}{\ln0.8} = 82.6$.`, r`$1+s = \frac{\ln10^{-8}}{\ln0.8} = 82.6$.`]),
-    part([r`16 pulsa dijumlahkan sefase (sasarannya tetap selama itu). SNR **per pulsa** yang perlu?`, r`16 pulses are added in phase (the target stays the same meanwhile). The SNR needed **per pulse**?`], 'dB', dB(FLICKER / 16), [r`SNR naik 16 kali: kurangi 12 dB.`, r`The SNR grows 16 times: 12 dB less.`]),
-    part([r`Radar ini mencapai 200 km. Daya pancarnya dilipatduakan. Jangkauan barunya, dalam km?`, r`This radar reaches 200 km. Its power is doubled. The new range, in km?`], '', 200 * 2 ** 0.25, [r`$2^{1/4}$.`, r`$2^{1/4}$.`]),
-    part([r`Daya deraunya ditaksir dari 24 sel tetangga. Pengali ambang $\alpha$ supaya $P_F$ tetap $10^{-8}$?`, r`The noise power is estimated from 24 neighbouring cells. The threshold factor $\alpha$ that keeps $P_F$ at $10^{-8}$?`], '', 24 * (10 ** (1 / 3) - 1), [r`$M\left(P_F^{-1/M}-1\right)$, lawan $\ln10^8 = 18.4$ kalau dayanya diketahui.`, r`$M\left(P_F^{-1/M}-1\right)$, against $\ln10^8 = 18.4$ if the power were known.`]),
-    part([r`Gema hujan bervarians 1 dan berkorelasi $0.8^{|m|}$ antarpulsa. Pola gema sasarannya $[1,-2,1]$. SNR terbaik (nisbah biasa, bukan dB)?`, r`Rain echoes have variance 1 and correlation $0.8^{|m|}$ from pulse to pulse. The target echoes as $[1,-2,1]$. The best SNR (a plain ratio, not dB)?`], '', 14.96 / 0.36, [r`$C^{-1} = \frac1{0.36}\begin{bmatrix}1&-0.8&0\\-0.8&1.64&-0.8\\0&-0.8&1\end{bmatrix}$: $\frac{1+1+4\cdot1.64+6.4}{0.36}$. Kalau deraunya putih, cuma 6.`, r`$C^{-1} = \frac1{0.36}\begin{bmatrix}1&-0.8&0\\-0.8&1.64&-0.8\\0&-0.8&1\end{bmatrix}$: $\frac{1+1+4\cdot1.64+6.4}{0.36}$. In white noise it would be only 6.`]),
-    part([r`Pulsa dikirim tiap 0.5 ms. Kecepatan terbesar yang terbaca tanpa terlipat?`, r`Pulses go out every 0.5 ms. The greatest speed read without folding?`], 'm/s', 50, [r`$\frac\lambda{4T} = \frac{0.1}{0.002}$.`, r`$\frac\lambda{4T} = \frac{0.1}{0.002}$.`])),
+    [r`Sebuah radar 3 GHz mengirim pulsa-pulsa dan mencari pesawat di gemanya. Setiap jarak yang bisa dibedakan disebut satu **sel**. Untuk setiap sel radar menghitung daya gemanya, dan menyatakan ada pesawat kalau daya itu melebihi sebuah ambang. Karena jumlah selnya sangat banyak, peluang alarm palsunya harus $P_F = 10^{-8}$ per sel. Kecepatan cahaya $c = 3\cdot10^8$ m/s.
+
+Kuat gema dari pesawat berubah-ubah secara acak dari satu pengamatan ke pengamatan berikutnya: sasarannya **berkedip**. Untuk sasaran seperti ini, dengan derau Gauss, peluang menemukannya
+
+$$P_D = P_F^{1/(1+\text{SNR})}$$
+
+SNR adalah perbandingan daya rata-rata gema dan daya derau setelah semua pulsa digabungkan. Daya gema dari jarak $r$ sebanding dengan $\frac1{r^4}$.
+
+Di pertanyaan 4 daya deraunya tidak diketahui. Radar menaksirnya dari rata-rata $M$ sel tetangga, lalu memakai $\alpha$ kali taksiran itu sebagai ambang. Maka $P_F=\left(1+\frac\alpha M\right)^{-M}$.
+
+Di pertanyaan 5 beberapa pulsa digabungkan dengan bobot. Kalau pola gema sasarannya $\mathbf p$ dan kovariansi gangguannya $C$, SNR terbaik adalah $\mathbf p^TC^{-1}\mathbf p$.`, r`A 3 GHz radar sends pulses and looks for aircraft in their echoes. Every distance that can be told apart is called one **cell**. For each cell the radar computes the power of the echo, and declares an aircraft if that power exceeds a threshold. Because there are very many cells, the probability of a false alarm must be $P_F = 10^{-8}$ per cell. The speed of light is $c = 3\cdot10^8$ m/s.
+
+The strength of the echo from an aircraft changes at random from one observation to the next: the target **flickers**. For such a target, in Gaussian noise, the probability of finding it is
+
+$$P_D = P_F^{1/(1+\text{SNR})}$$
+
+SNR is the ratio of the mean echo power to the noise power after all pulses are combined. The echo power from a distance $r$ is proportional to $\frac1{r^4}$.
+
+In question 4 the noise power is unknown. The radar estimates it from the mean of $M$ neighbouring cells, and then uses $\alpha$ times that estimate as its threshold. Then $P_F=\left(1+\frac\alpha M\right)^{-M}$.
+
+In question 5 several pulses are combined with weights. If the echo pattern of the target is $\mathbf p$ and the covariance of the disturbance $C$, the best SNR is $\mathbf p^TC^{-1}\mathbf p$.`], {},
+    [r`Ambil logaritma dari rumus $P_D$: $1+\text{SNR}=\frac{\ln P_F}{\ln P_D}$.`, r`Take the logarithm of the formula for $P_D$: $1+\text{SNR}=\frac{\ln P_F}{\ln P_D}$.`],
+    part([r`Berapa SNR yang dibutuhkan untuk $P_D = 80\%$?`, r`Which SNR is needed for $P_D = 80\%$?`], 'dB', dB(FLICKER), [r`$1+\text{SNR} = \frac{\ln10^{-8}}{\ln0.8} = 82.6$, jadi SNR $=81.6$, yaitu 19.1 dB. Sebanyak itu dibutuhkan karena sasarannya kadang hampir tidak memantulkan apa pun.`, r`$1+\text{SNR} = \frac{\ln10^{-8}}{\ln0.8} = 82.6$, so SNR $=81.6$, which is 19.1 dB. So much is needed because the target sometimes reflects almost nothing.`]),
+    part([r`Gema dari 16 pulsa dijumlahkan sefase. Kuat gemanya tidak berubah selama 16 pulsa itu. Berapa SNR yang dibutuhkan **per pulsa**?`, r`The echoes of 16 pulses are added in phase. The strength of the echo does not change during those 16 pulses. Which SNR is needed **per pulse**?`], 'dB', dB(FLICKER / 16), [r`Sinyalnya bertambah 16 kali dan dayanya 256 kali, sedangkan daya deraunya 16 kali. SNR-nya naik 16 kali, yaitu 12 dB, jadi per pulsa cukup $19.1-12.0=7.1$ dB.`, r`The signal grows 16 times and its power 256 times, while the noise power grows 16 times. The SNR rises 16 times, which is 12 dB, so per pulse $19.1-12.0=7.1$ dB suffices.`]),
+    part([r`Radar ini bisa menemukan pesawat itu sampai jarak 200 km. Daya pancarnya dilipatduakan. Berapa jangkauannya yang baru, dalam km?`, r`This radar can find that aircraft up to a distance of 200 km. Its transmitted power is doubled. What is the new range, in km?`], '', 200 * 2 ** 0.25, [r`Daya gemanya sebanding dengan $\frac P{r^4}$, jadi jangkauannya naik dengan faktor $2^{1/4}=1.19$: menjadi 238 km.`, r`The echo power is proportional to $\frac P{r^4}$, so the range grows by a factor $2^{1/4}=1.19$: it becomes 238 km.`]),
+    part([r`Daya deraunya ditaksir dari $M=24$ sel tetangga. Berapa pengali $\alpha$ yang membuat $P_F$ tetap $10^{-8}$?`, r`The noise power is estimated from $M=24$ neighbouring cells. Which factor $\alpha$ keeps $P_F$ at $10^{-8}$?`], '', 24 * (10 ** (1 / 3) - 1), [r`$\alpha=M\left(P_F^{-1/M}-1\right)=24\left(10^{1/3}-1\right)=27.7$.
+
+Kalau daya deraunya diketahui, pengalinya cukup $\ln10^8 = 18.4$. Selisihnya, 1.8 dB, adalah harga dari menaksir.`, r`$\alpha=M\left(P_F^{-1/M}-1\right)=24\left(10^{1/3}-1\right)=27.7$.
+
+If the noise power were known, a factor of $\ln10^8 = 18.4$ would do. The difference, 1.8 dB, is the price of estimating.`]),
+    part([r`Hujan juga memantulkan pulsa. Gemanya punya variansi 1, dan korelasinya $0.8^{|m|}$ untuk pulsa yang berjarak $m$. Sebuah pesawat memberi pola gema $\mathbf p=[1,-2,1]$ di tiga pulsa. Berapa SNR yang terbaik, sebagai perbandingan biasa dan bukan dB?`, r`Rain reflects the pulses too. Its echoes have variance 1, and their correlation is $0.8^{|m|}$ for pulses a distance $m$ apart. An aircraft gives the echo pattern $\mathbf p=[1,-2,1]$ over three pulses. What is the best SNR, as a plain ratio and not in dB?`], '', 14.96 / 0.36, [r`Balikan matriks kovariansinya
+
+$$C^{-1} = \frac1{0.36}\begin{bmatrix}1&-0.8&0\\-0.8&1.64&-0.8\\0&-0.8&1\end{bmatrix}$$
+
+Jadi $\mathbf p^TC^{-1}\mathbf p=\frac{1+1+4\cdot1.64+6.4}{0.36}=41.6$. Di derau putih dengan daya yang sama nilainya hanya $1+4+1=6$. Gema hujan berubah pelan, jadi ia bisa diramal dan dikurangkan.`, r`The inverse of the covariance matrix is
+
+$$C^{-1} = \frac1{0.36}\begin{bmatrix}1&-0.8&0\\-0.8&1.64&-0.8\\0&-0.8&1\end{bmatrix}$$
+
+So $\mathbf p^TC^{-1}\mathbf p=\frac{1+1+4\cdot1.64+6.4}{0.36}=41.6$. In white noise of the same power it would be only $1+4+1=6$. The echo of rain changes slowly, so it can be predicted and subtracted.`]),
+    part([r`Pulsa dikirim setiap $T=0.5$ ms, dan kecepatan sasaran dibaca dari putaran fase gemanya dari pulsa ke pulsa. Berapa kecepatan terbesar, mendekat atau menjauh, yang bisa dibaca tanpa terlipat?`, r`The pulses are sent every $T=0.5$ ms, and the speed of the target is read from the phase turn of its echo from pulse to pulse. What is the largest speed, approaching or receding, that can be read without folding?`], 'm/s', 50, [r`Geseran Dopplernya $\frac{2v}\lambda$, dan itu harus di bawah separuh laju pulsa, $\frac1{2T}$. Dengan $\lambda=\frac c{f}=0.1$ m: $v<\frac\lambda{4T} = \frac{0.1}{0.002}=50$ m/s.
+
+Pesawat terbang lebih cepat dari ini, jadi radar seperti ini memakai beberapa laju pulsa yang berbeda.`, r`The Doppler shift is $\frac{2v}\lambda$, and it must be below half the pulse rate, $\frac1{2T}$. With $\lambda=\frac c{f}=0.1$ m: $v<\frac\lambda{4T} = \frac{0.1}{0.002}=50$ m/s.
+
+Aircraft fly faster than this, so such a radar uses several different pulse rates.`])),
 ];
+
 
 export const INFER_OLYMPIAD = [
   exam('in-x-melingkar', 'in-korelasi', 60, ['Tanda yang melingkar', 'Signs around a circle'],
