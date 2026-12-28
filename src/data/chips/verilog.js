@@ -2,244 +2,324 @@
 import { lesson } from '../notation.js';
 
 export const VERILOG = [
-lesson('verilog-dasar', 'verilog', 'Verilog: kode yang jadi rangkaian ¦ Verilog: code that becomes a circuit', 'Module, wire, assign, always, dan jebakan lebar bit. ¦ Modules, wires, assign, always, and the traps of bit width.', String.raw`
-. Verilog kelihatan seperti C, dan kemiripan itu menipu. Program C adalah daftar langkah. Berkas Verilog adalah **daftar benda** yang semuanya ada dan bekerja bersamaan. Urutan ‹assign› di berkas nggak ada artinya, sama seperti urutan kamu menyebut komponen di papan rangkaian. ¦ Verilog looks like C, and the likeness is misleading. A C program is a list of steps. A Verilog file is **a list of things** that all exist and work at once. The order of ‹assign› lines means nothing, just like the order in which you name parts on a circuit board.
-# Module dan instansiasi ¦ Modules and instances
+lesson('verilog-dasar', 'verilog', 'Verilog: kode yang jadi rangkaian ¦ Verilog: code that becomes a circuit', 'Bab ini menjelaskan cara menuliskan sebuah rangkaian sebagai teks: modul, kabel, blok always, dan aturan lebar bit. ¦ This chapter explains how to write a circuit as text: modules, wires, always blocks, and the rules of bit width.', String.raw`
+. Sampai sekarang kita menggambarkan rangkaian dengan rumus, tabel, dan diagram. Untuk rangkaian dengan jutaan gerbang itu tidak mungkin lagi. Kita memerlukan bahasa di mana sebuah rangkaian bisa **ditulis**, supaya sebuah program bisa membacanya, mensimulasikannya, dan mengubahnya menjadi gerbang. ¦ So far we have described circuits by formulas, tables and diagrams. For a circuit with millions of gates that is no longer possible. We need a language in which a circuit can be **written**, so that a program can read it, simulate it, and turn it into gates.
+: Bahasa deskripsi perangkat keras (HDL) ¦ Hardware description language (HDL) :: Bahasa untuk menuliskan rangkaian digital. Yang paling banyak dipakai adalah **Verilog** dan penerusnya, SystemVerilog. ¦ A language for writing down digital circuits. The most widely used are **Verilog** and its successor, SystemVerilog.
+. Verilog kelihatan mirip dengan bahasa C, dan kemiripan itu menipu. Sebuah program C adalah daftar **langkah** yang dijalankan satu per satu. Sebuah berkas Verilog adalah daftar **benda** yang semuanya ada dan bekerja pada waktu yang sama. Urutan benda-benda itu di dalam berkas tidak berarti apa-apa, seperti urutan kamu menyebutkan komponen di sebuah papan rangkaian. ¦ Verilog looks like the language C, and that likeness is misleading. A C program is a list of **steps** that are carried out one by one. A Verilog file is a list of **things** that all exist and work at the same time. The order of those things in the file means nothing, like the order in which you name the components on a circuit board.
+# Modul: kotak dengan kaki ¦ A module: a box with pins
+. Kita mulai dengan penjumlah 4 bit. Inilah seluruh berkasnya. ¦ We begin with a 4-bit adder. This is the whole file.
 $ verilog/adder4.v
-. ‹module› adalah kotak dengan kaki. ‹{cout, sum}› menyambung dua sinyal jadi satu vektor 5 bit, dan karena ruas kirinya 5 bit, carry-nya ikut terhitung. Memakai kotak itu disebut instansiasi: ¦ A ‹module› is a box with pins. ‹{cout, sum}› joins two signals into one 5-bit vector, and because the left side is 5 bits wide the carry is kept. Using the box is called instantiation:
+: Modul ¦ Module :: Satu blok rangkaian dengan nama, masukan, dan keluaran. Setiap rancangan Verilog terdiri dari modul-modul. ¦ One block of a circuit, with a name, inputs and outputs. Every Verilog design consists of modules.
+. Mari kita baca baris demi baris. ‹input wire [3:0] a, b› menyatakan dua masukan, dan masing-masing terdiri dari empat kabel yang bernomor 3 sampai 0. Kumpulan kabel seperti itu disebut **vektor**. ‹cin› adalah satu kabel saja, simpanan yang masuk. ‹output› menyatakan keluarannya. ¦ Let us read it line by line. ‹input wire [3:0] a, b› declares two inputs, each made of four wires that are numbered 3 to 0. Such a group of wires is called a **vector**. ‹cin› is a single wire, the carry in. ‹output› declares the outputs.
+. ‹assign› menyambungkan sebuah kabel secara tetap ke hasil dari sebuah rumus. Ini bukan perintah yang dijalankan sekali. Setiap kali salah satu masukannya berubah, keluarannya ikut berubah, seperti di rangkaian sungguhan. ¦ ‹assign› connects a wire permanently to the result of a formula. It is not a command that is carried out once. Whenever one of its inputs changes, its output changes with it, as in a real circuit.
+. ‹{cout, sum}› menyambung dua sinyal menjadi satu vektor. ‹sum› punya 4 bit dan ‹cout› satu, jadi bersama 5 bit. Karena itu simpanan dari penjumlahannya tidak hilang, tetapi masuk ke ‹cout›. ¦ ‹{cout, sum}› joins two signals into one vector. ‹sum› has 4 bits and ‹cout› one, so together 5 bits. That is why the carry of the addition is not lost, but goes to ‹cout›.
+. Sebuah modul bisa dipakai di dalam modul lain. Dari dua penjumlah 4 bit kita buat satu penjumlah 8 bit: ¦ A module can be used inside another module. From two 4-bit adders we make one 8-bit adder:
 _ adder4 low  (.a(x[3:0]), .b(y[3:0]), .cin(1'b0), .sum(s[3:0]), .cout(c));
 _ adder4 high (.a(x[7:4]), .b(y[7:4]), .cin(c),    .sum(s[7:4]), .cout(co));
-. Ini bukan memanggil fungsi dua kali. Ini **dua penjumlah** yang tersambung lewat kabel ‹c›. ¦ This is not calling a function twice. These are **two adders** joined by the wire ‹c›.
-# Literal dan operator ¦ Literals and operators
-| Tulisan ¦ Notation | Artinya ¦ Meaning
-| ‹4'b1010›, ‹8'hA7›, ‹10'd500› | Lebar, basis, nilai ¦ Width, base, value
-| ‹{a, b}›, ‹{4{a}}› | Sambung, ulangi ¦ Concatenate, repeat
-| ‹&a›, ‹^a› | Reduksi: AND semua bit, XOR semua bit (paritas) ¦ Reduction: AND of all bits, XOR of all bits (parity)
-| ‹a & b› vs ‹a && b› | Per bit vs logika ¦ Bitwise vs logical
-| ‹>>>› | Geser aritmetika, **hanya kalau** ekspresinya signed ¦ Arithmetic shift, **only if** the expression is signed
-| ‹===› | Sama persis termasuk ‹x› dan ‹z›, hanya untuk testbench ¦ Exactly equal including ‹x› and ‹z›, for testbenches only
-# Empat nilai, bukan dua ¦ Four values, not two
-. Tiap bit di simulator bisa ‹0›, ‹1›, ‹x› (nggak diketahui), atau ‹z› (nggak ada yang menggerakkan). Register yang belum di-reset bernilai ‹x›, dan ‹x› menular: ‹x + 1› jadi ‹x› semua. Mengganggu, tapi itu alarm gratis untuk reset yang lupa. ¦ In simulation each bit can be ‹0›, ‹1›, ‹x› (unknown) or ‹z› (nobody drives it). A register that was never reset is ‹x›, and ‹x› spreads: ‹x + 1› is all ‹x›. Annoying, but a free alarm for a forgotten reset.
-! ‹if (x)› dianggap **salah**, jadi cabang ‹else› yang jalan dan ‹x›-nya hilang. Ini disebut X-optimism: simulasi kelihatan bersih, silikonnya acak. Dan ‹a == b› yang mengandung ‹x› hasilnya ‹x›, bukan salah. Karena itu testbench memakai ‹!==›. ¦ ‹if (x)› counts as **false**, so the ‹else› branch runs and the ‹x› vanishes. This is X-optimism: the simulation looks clean while silicon is random. And ‹a == b› with an ‹x› inside gives ‹x›, not false. That is why testbenches use ‹!==›.
-# Blok always ¦ Always blocks
+: Instans ¦ Instance :: Satu pemakaian dari sebuah modul, dengan namanya sendiri. Dua instans berarti dua salinan dari rangkaian itu. ¦ One use of a module, with a name of its own. Two instances mean two copies of that circuit.
+. ‹.a(x[3:0])› berarti: kaki yang bernama ‹a› disambungkan ke kabel ‹x[3:0]›, empat bit terbawah dari ‹x›. Ini **bukan** memanggil sebuah fungsi dua kali. Di sini benar-benar ada **dua penjumlah**, yang bekerja bersamaan dan dihubungkan oleh kabel ‹c›. ¦ ‹.a(x[3:0])› means: the pin called ‹a› is connected to the wires ‹x[3:0]›, the four lowest bits of ‹x›. This is **not** calling a function twice. There really are **two adders** here, which work at the same time and are joined by the wire ‹c›.
+# Menulis bilangan dan rumus ¦ Writing numbers and formulas
+. Di perangkat keras setiap bilangan punya lebar. Karena itu sebuah bilangan di Verilog ditulis dengan tiga bagian: lebarnya, basisnya, dan nilainya. ‹4'b1010› berarti 4 bit, biner, 1010. Huruf ‹h› berarti heksadesimal, dan ‹d› desimal. ¦ In hardware every number has a width. That is why a number in Verilog is written in three parts: its width, its base and its value. ‹4'b1010› means 4 bits, binary, 1010. The letter ‹h› means hexadecimal, and ‹d› decimal.
+| Tulisan ¦ Notation | Artinya ¦ Meaning |
+| ‹4'b1010›, ‹8'hA7›, ‹10'd500› | Bilangan dengan lebar, basis, dan nilai ¦ A number with width, base and value |
+| ‹{a, b}› | Sambung ‹a› dan ‹b› menjadi satu vektor ¦ Join ‹a› and ‹b› into one vector |
+| ‹{4{a}}› | Ulangi ‹a› empat kali ¦ Repeat ‹a› four times |
+| ‹&a›, ‹^a› | Reduksi: AND atau XOR dari semua bit ‹a›, hasilnya satu bit ¦ Reduction: the AND or XOR of all bits of ‹a›, giving one bit |
+| ‹a & b› | AND untuk setiap pasangan bit ¦ AND for each pair of bits |
+| ‹a && b› | “‹a› tidak nol, dan ‹b› tidak nol”, hasilnya satu bit ¦ “‹a› is not zero, and ‹b› is not zero”, giving one bit |
+| ‹>>›, ‹>>>› | Geser ke kanan dengan nol, atau dengan salinan bit tanda ¦ Shift right with zeros, or with copies of the sign bit |
+| ‹==›, ‹===› | Sama. Yang kedua juga membandingkan ‹x› dan ‹z›, dan hanya untuk testbench ¦ Equal. The second also compares ‹x› and ‹z›, and is only for testbenches |
+. Geser dengan ‹>>>› hanya menyalin bit tanda kalau rumusnya **signed**. Sebuah vektor biasanya unsigned, kecuali kalau ia dinyatakan dengan kata ‹signed›. ¦ Shifting with ‹>>>› copies the sign bit only if the formula is **signed**. A vector is normally unsigned, unless it is declared with the word ‹signed›.
+# Empat nilai ¦ Four values
+. Di chip sungguhan sebuah kabel punya nilai 0 atau 1. Tetapi simulator tidak selalu tahu yang mana. Karena itu di dalam simulator setiap bit punya empat kemungkinan nilai. ¦ On a real chip a wire is 0 or 1. But a simulator does not always know which. That is why in a simulator every bit has four possible values.
+| Nilai ¦ Value | Artinya ¦ Meaning |
+| ‹0›, ‹1› | Rendah, tinggi ¦ Low, high |
+| ‹x› | Tidak diketahui, misalnya register yang belum pernah diisi ¦ Unknown, such as a register that was never filled |
+| ‹z› | Tidak ada yang menggerakkan kabel ini ¦ Nothing drives this wire |
+. Nilai ‹x› menyebar. Kalau satu masukan penjumlah tidak diketahui, hasilnya juga tidak: ‹x + 1› menjadi ‹x› di semua bitnya. Itu kelihatan mengganggu, tetapi sebenarnya sebuah alarm. Register yang lupa di-reset langsung kelihatan. ¦ The value ‹x› spreads. If one input of an adder is unknown, so is its result: ‹x + 1› becomes ‹x› in all its bits. That looks annoying, but it is really an alarm. A register that nobody reset shows up at once.
+! Ada satu tempat di mana alarm itu hilang. ‹if (x)› dianggap **salah**, jadi cabang ‹else› yang dijalankan, seolah-olah semuanya baik-baik saja. Ini disebut **X-optimism**: simulasinya kelihatan bersih, tetapi chipnya akan berperilaku acak. Demikian juga hasil dari ‹a == b› adalah ‹x› kalau salah satunya mengandung ‹x›. Karena itu testbench memakai ‹!==›, yang selalu memberi 0 atau 1. ¦ There is one place where this alarm disappears. ‹if (x)› counts as **false**, so the ‹else› branch is carried out, as if everything were fine. This is called **X-optimism**: the simulation looks clean, but the chip will behave at random. In the same way the result of ‹a == b› is ‹x› if one of them contains an ‹x›. That is why testbenches use ‹!==›, which always gives 0 or 1.
+# Blok always ¦ The always block
+. Dengan ‹assign› setiap sinyal didapat dari satu rumus. Kalau ada beberapa kasus, itu menjadi sulit dibaca. Untuk itu ada blok ‹always›. Contoh berikut adalah sebuah **ALU** (arithmetic logic unit): blok yang melakukan salah satu dari beberapa operasi, yang dipilih oleh ‹op›. ¦ With ‹assign› every signal comes from one formula. If there are several cases, that becomes hard to read. For this there is the ‹always› block. The next example is an **ALU** (arithmetic logic unit): a block that performs one of several operations, chosen by ‹op›.
 $ verilog/alu.v
-. ‹always @*› dijalankan ulang setiap ada masukannya yang berubah. Ini logika kombinasional walaupun ‹y› ditulis ‹reg›. Nama ‹reg› cuma berarti "ditulis dari dalam blok always", **bukan** register. Yang membuat register adalah ‹posedge clk›. ¦ ‹always @*› runs again whenever one of its inputs changes. This is combinational logic although ‹y› is declared ‹reg›. ‹reg› only means "assigned inside an always block", **not** a register. What makes a register is ‹posedge clk›.
-# Jebakan lebar dan tanda ¦ Width and sign traps
-. Aturannya: lebar ekspresi ditentukan operan terlebar **dan** ruas kirinya, dan satu operan unsigned membuat **seluruh** ekspresi unsigned. ¦ The rules: an expression is as wide as its widest operand **and** its left side, and one unsigned operand makes the **whole** expression unsigned.
+. ‹parameter W = 8› adalah lebar yang bisa diubah setiap kali modul ini dipakai. ‹always @*› berarti: jalankan isi blok ini lagi setiap kali salah satu sinyal yang dibacanya berubah. ‹case› memilih satu baris menurut nilai ‹op›, dan ‹default› menangkap semua nilai yang lain. ¦ ‹parameter W = 8› is a width that can be changed every time the module is used. ‹always @*› means: run the contents of this block again whenever one of the signals that it reads changes. ‹case› chooses one line by the value of ‹op›, and ‹default› catches all other values.
+. Ini tetap logika kombinasional, walaupun ‹y› dinyatakan dengan kata ‹reg›. Nama itu sudah menyesatkan banyak orang. ‹reg› hanya berarti “sinyal ini ditulis dari dalam blok ‹always›”. Ia **bukan** sebuah register. ¦ This is still combinational logic, although ‹y› is declared with the word ‹reg›. That name has misled many people. ‹reg› only means “this signal is written from inside an ‹always› block”. It is **not** a register.
+. Yang membuat sebuah register adalah cara bloknya dimulai. ‹always @(posedge clk)› dijalankan hanya di tepi naik clock. Sinyal yang ditulis di sana harus diingat di antara dua tepi, jadi alat sintesis memasang flip-flop. Cara menulisnya dengan benar adalah isi [bab berikutnya](#/chips/lessons/blocking). ¦ What makes a register is the way the block begins. ‹always @(posedge clk)› is run only at the rising edge of the clock. A signal written there must be remembered between two edges, so the synthesis tool puts in flip-flops. How to write that properly is the subject of the [next chapter](#/chips/lessons/blocking).
+# Lebar dan tanda: dua aturan ¦ Width and sign: two rules
+. Banyak kesalahan di Verilog tidak memberi pesan apa pun. Hasilnya hanya salah. Sebagian besar dari itu berasal dari dua aturan berikut. ¦ Many mistakes in Verilog give no message at all. The result is simply wrong. Most of these come from the following two rules.
+* **Aturan lebar.** Sebuah penjumlahan dihitung dengan lebar dari yang terlebar di antara kedua bilangannya **dan** ruas kirinya. ¦ **The width rule.** An addition is computed with the width of the widest among its two numbers **and** its left-hand side.
+* **Aturan tanda.** Kalau satu saja bilangan di dalam sebuah rumus unsigned, **seluruh** rumus dihitung sebagai unsigned. ¦ **The sign rule.** If only one number in a formula is unsigned, the **whole** formula is computed as unsigned.
+. Baris-baris berikut menunjukkan akibatnya. ¦ The next lines show the consequences.
 _ wire [7:0] a = 8'd200, b = 8'd100;
 _ wire [7:0] avg1 = (a + b) >> 1;             // 22: the carry is lost
 _ wire [7:0] avg2 = ({1'b0, a} + b) >> 1;     // 150
 _ wire signed [7:0] s = -8'sd4;
 _ wire [7:0] h = s >>> 1;                     // -2 = 8'hFE, fine: only s matters here
 _ wire [7:0] k = (s >>> 1) + b;               // b is unsigned, so >>> shifts in zeros!
-. Baris terakhir bukan contoh karangan. Model acuan prosesor di kursus ini punya bug persis itu, dan 200.000 instruksi acak yang membongkarnya. Ceritanya ada di materi verifikasi prosesor. ¦ The last line is not made up. The reference model of this course's processor had exactly that bug, and random instructions exposed it. The story is in the processor verification lesson.
-{ Tanpa menjalankan simulator: ‹reg [3:0] a = 4'd9, b = 4'd8;› Berapa hasil ‹(a + b) > 15› , ‹(a + b) == 4'd1›, dan ‹{a + b}›? ¦ Without a simulator: ‹reg [3:0] a = 4'd9, b = 4'd8;› What are ‹(a + b) > 15›, ‹(a + b) == 4'd1› and ‹{a + b}›?
-. ‹(a + b) > 15›: konstanta ‹15› lebarnya 32 bit, jadi penjumlahannya juga 32 bit: 17 > 15, **benar**. ¦ ‹(a + b) > 15›: the constant ‹15› is 32 bits wide, so the addition is too: 17 > 15 is **true**.
-. ‹(a + b) == 4'd1›: semua 4 bit, 17 terpotong jadi 1: **benar**. ¦ ‹(a + b) == 4'd1›: everything is 4 bits, 17 is cut to 1: **true**.
-. ‹{a + b}›: di dalam kurung sambung lebarnya ditentukan sendiri, 4 bit, jadi ‹4'd1›. Dua ekspresi yang kelihatan bertentangan sama-sama benar, dan semua karena satu konstanta tanpa lebar. Bug FIFO di materi assertion lahir dari sini. ¦ ‹{a + b}›: inside a concatenation the width is self-determined, 4 bits, so ‹4'd1›. Two seemingly contradictory expressions are both true, all because of one unsized constant. The FIFO bug in the assertions lesson is born right here.
+. **Rata-rata yang salah.** Untuk ‹avg1› semuanya 8 bit. Jumlah $200+100=300$ disimpan sebagai $300-256=44$, dan setengahnya 22. Di ‹avg2› kita menambahkan satu nol di depan ‹a›. Sekarang ada bilangan dengan 9 bit, jadi simpanannya muat, dan hasilnya benar. ¦ **The wrong average.** For ‹avg1› everything is 8 bits. The sum $200+100=300$ is stored as $300-256=44$, and half of that is 22. In ‹avg2› we put a zero in front of ‹a›. Now there is a number with 9 bits, so the carry fits, and the result is right.
+. **Tanda yang hilang.** Di baris terakhir ‹b› unsigned. Menurut aturan yang kedua ‹s› juga dibaca sebagai unsigned, dan ‹>>>› lalu memasukkan nol. Contoh ini tidak dikarang. Model acuan dari prosesor di jalur ini pernah punya kesalahan yang persis sama, dan baru program-program acak yang menemukannya. Ceritanya ada di [bab tentang verifikasi prosesor](#/chips/lessons/cpu-verifikasi). ¦ **The lost sign.** In the last line ‹b› is unsigned. By the second rule ‹s› is read as unsigned too, and ‹>>>› then shifts in zeros. This example is not made up. The reference model of this track's processor once had exactly the same mistake, and only random programs found it. The story is in the [chapter on verifying the processor](#/chips/lessons/cpu-verifikasi).
+# Ringkasan ¦ Summary
+| Tulisan ¦ Notation | Artinya ¦ Meaning |
+| ‹module›, instans ¦ ‹module›, instance | Satu blok rangkaian, dan satu salinan darinya ¦ One block of a circuit, and one copy of it |
+| ‹assign y = …› | Sambungan tetap ke sebuah rumus ¦ A permanent connection to a formula |
+| ‹always @*› | Logika kombinasional dengan beberapa kasus ¦ Combinational logic with several cases |
+| ‹always @(posedge clk)› | Flip-flop ¦ Flip-flops |
+| ‹reg› | Ditulis dari dalam ‹always›, belum tentu sebuah register ¦ Written from inside ‹always›, not necessarily a register |
+| ‹x› | Nilai yang tidak diketahui oleh simulator ¦ A value that the simulator does not know |
+# Tantangan ¦ Challenges
+{ **Satu konstanta yang mengubah segalanya.** Jawab tanpa menjalankan simulator. Diketahui ‹reg [3:0] a = 4'd9, b = 4'd8;›. Berapa nilai dari ‹(a + b) > 15›, ‹(a + b) == 4'd1›, dan ‹{a + b}›? ¦ **One constant that changes everything.** Answer without running a simulator. Given is ‹reg [3:0] a = 4'd9, b = 4'd8;›. What are the values of ‹(a + b) > 15›, ‹(a + b) == 4'd1› and ‹{a + b}›?
+. **Yang pertama.** Bilangan ‹15› ditulis tanpa lebar, dan lalu ia punya 32 bit. Menurut aturan lebar penjumlahannya juga 32 bit. Jadi $9+8=17$, dan $17>15$ **benar**. ¦ **The first.** The number ‹15› is written without a width, and then it has 32 bits. By the width rule the addition has 32 bits too. So $9+8=17$, and $17>15$ is **true**.
+. **Yang kedua.** Semuanya 4 bit, jadi 17 terpotong menjadi 1. Perbandingannya juga **benar**. ¦ **The second.** Everything has 4 bits, so 17 is cut to 1. This comparison is **true** as well.
+. **Yang ketiga.** Di dalam kurung kurawal lebarnya hanya ditentukan oleh isinya, jadi 4 bit. Hasilnya ‹4'd1›. ¦ **The third.** Inside curly brackets the width is determined by the contents alone, so 4 bits. The result is ‹4'd1›.
+. **Artinya.** Jumlah yang sama lebih besar dari 15 dan juga sama dengan 1, hanya karena satu bilangan ditulis tanpa lebar. Kesalahan di [bab tentang assertion](#/chips/lessons/assertion) lahir persis dari sini. ¦ **What it means.** The same sum is greater than 15 and also equal to 1, only because one number was written without a width. The mistake in the [chapter on assertions](#/chips/lessons/assertion) is born exactly here.
 }
-{ Temukan bug-nya tanpa simulator. ‹reg signed [7:0] a = -5; reg [7:0] b = 3;› Berapa ‹a < b›, dan berapa isi 8 bit dari ‹y = (a >>> 1) + b›? ¦ Find the bug without a simulator. ‹reg signed [7:0] a = -5; reg [7:0] b = 3;› What is ‹a < b›, and what are the 8 bits of ‹y = (a >>> 1) + b›?
-. Satu operan unsigned membuat **seluruh** ekspresi unsigned. ‹a› dibaca sebagai 251, jadi ‹a < b› bernilai **0**. ¦ One unsigned operand makes the **whole** expression unsigned. ‹a› is read as 251, so ‹a < b› is **0**.
-. Yang lebih licik: sifat itu merambat ke dalam, jadi ‹>>>› juga berubah jadi geseran logis walau ‹a› sendiri signed. $\lfloor251/2\rfloor+3=128$, bukan $-3+3=0$. ¦ The sneakier part: that property spreads inwards, so ‹>>>› turns into a logical shift even though ‹a› itself is signed. $\lfloor251/2\rfloor+3=128$, not $-3+3=0$.
-. Perbaikannya ‹(a >>> 1) + $signed(b)›, yang memberi 0. Kami menjalankan ketiganya di Icarus Verilog. Untuk ‹b› di atas 127, lebarkan dulu: ‹$signed({1'b0, b})›. ¦ The fix is ‹(a >>> 1) + $signed(b)›, which gives 0. We ran all three in Icarus Verilog. For ‹b› above 127, widen first: ‹$signed({1'b0, b})›.
+{ **Minus lima yang tidak lebih kecil dari tiga.** Diketahui ‹reg signed [7:0] a = -5;› dan ‹reg [7:0] b = 3;›. Berapa nilai ‹a < b›? Berapa isi 8 bit dari ‹y = (a >>> 1) + b›? Bagaimana memperbaikinya? ¦ **Minus five that is not less than three.** Given are ‹reg signed [7:0] a = -5;› and ‹reg [7:0] b = 3;›. What is the value of ‹a < b›? What are the 8 bits of ‹y = (a >>> 1) + b›? How can it be repaired?
+. **Langkah 1: perbandingannya.** ‹b› unsigned, jadi seluruh rumusnya unsigned. ‹a› dibaca sebagai $256-5=251$, dan $251<3$ salah. Hasilnya **0**. ¦ **Step 1: the comparison.** ‹b› is unsigned, so the whole formula is unsigned. ‹a› is read as $256-5=251$, and $251<3$ is false. The result is **0**.
+. **Langkah 2: pergeserannya.** Aturan tanda juga berlaku di dalam kurung. Jadi ‹>>>› memasukkan nol, walaupun ‹a› sendiri signed. Yang dihitung adalah $125+3=128$, dan bukan $-3+3=0$. ¦ **Step 2: the shift.** The sign rule also reaches inside the brackets. So ‹>>>› shifts in zeros, even though ‹a› itself is signed. What is computed is $125+3=128$, and not $-3+3=0$.
+. **Langkah 3: perbaikannya.** Tulis ‹(a >>> 1) + $signed(b)›, yang memberi 0. Kami menjalankan ketiganya di Icarus Verilog. Kalau ‹b› bisa lebih besar dari 127, tambahkan dulu satu nol di depannya, dengan ‹$signed({1'b0, b})›. ¦ **Step 3: the repair.** Write ‹(a >>> 1) + $signed(b)›, which gives 0. We ran all three in Icarus Verilog. If ‹b› can be larger than 127, first put a zero in front of it, with ‹$signed({1'b0, b})›.
 }
-? Dua baris ‹assign› ditukar urutannya di berkas. Apa yang berubah? ¦ Two ‹assign› lines are swapped in the file. What changes?
-+ Nggak ada ¦ Nothing
-- Yang atas dihitung lebih dulu ¦ The upper one is computed first
-- Hasilnya terlambat satu clock ¦ The result is one clock late
-- Terjadi error kompilasi ¦ It fails to compile
-^ Dua-duanya rangkaian yang selalu bekerja. ¦ Both are circuits that work all the time.
-? ‹reg [7:0] y› ditulis di dalam ‹always @*› yang lengkap. Hasil sintesisnya? ¦ ‹reg [7:0] y› is assigned in a complete ‹always @*›. What does synthesis make of it?
+? Di sebuah berkas urutan dari dua baris ‹assign› ditukar. Apa yang berubah? ¦ In a file the order of two ‹assign› lines is swapped. What changes?
++ Tidak ada yang berubah ¦ Nothing changes
+- Baris yang di atas dihitung lebih dulu ¦ The upper line is computed first
+- Hasilnya terlambat satu periode clock ¦ The result is late by one clock period
+- Berkas itu tidak bisa dibaca lagi oleh simulator ¦ The simulator can no longer read the file
+^ Keduanya adalah rangkaian yang selalu bekerja pada waktu yang sama. ¦ Both are circuits that always work at the same time.
+? ‹reg [7:0] y› diberi nilai untuk semua kasus di dalam sebuah blok ‹always @*›. Apa yang dibuat oleh alat sintesis? ¦ ‹reg [7:0] y› is given a value for all cases inside an ‹always @*› block. What does the synthesis tool make?
 + Logika kombinasional ¦ Combinational logic
 - Delapan flip-flop ¦ Eight flip-flops
-- Memori 8 kata ¦ An 8-word memory
-- Error, karena reg butuh clock ¦ An error, because reg needs a clock
-^ ‹reg› adalah jenis variabel, bukan janji adanya register. ¦ ‹reg› is a kind of variable, not a promise of a register.
-? ‹wire [3:0] n = {2{2'b01}};› Nilainya? ¦ ‹wire [3:0] n = {2{2'b01}};› What is its value?
+- Sebuah memori dengan 8 kata ¦ A memory of 8 words
+- Pesan kesalahan, karena ‹reg› memerlukan clock ¦ An error message, because ‹reg› needs a clock
+^ ‹reg› adalah sebuah jenis variabel. Flip-flop baru muncul kalau bloknya dijalankan di tepi clock. ¦ ‹reg› is a kind of variable. Flip-flops appear only if the block is run at a clock edge.
+? Berapa nilai dari ‹wire [3:0] n = {2{2'b01}};›? ¦ What is the value of ‹wire [3:0] n = {2{2'b01}};›?
 + 5
 - 1
 - 2
 - 9
-^ Diulang dua kali: ‹0101›. ¦ Repeated twice: ‹0101›.
-? Di testbench, ‹dout› bernilai ‹8'hxx› dan ‹want = 8'h00›. Mana yang menangkap kesalahannya? ¦ In a testbench ‹dout› is ‹8'hxx› and ‹want = 8'h00›. Which check catches it?
+^ Pola ‹01› diulang dua kali menjadi ‹0101›, dan itu 5. ¦ The pattern ‹01› repeated twice becomes ‹0101›, and that is 5.
+? Di sebuah testbench ‹dout› bernilai ‹8'hxx›, sedangkan yang seharusnya, ‹want›, adalah ‹8'h00›. Pemeriksaan mana yang menemukannya? ¦ In a testbench ‹dout› is ‹8'hxx›, while the expected value, ‹want›, is ‹8'h00›. Which check finds this?
 + ‹if (dout !== want)›
 - ‹if (dout != want)›
 - ‹if (!(dout == want))›
 - ‹if (dout && !want)›
-^ ‹!=› dan ‹==› menghasilkan ‹x›, dan ‹if (x)› dianggap salah. Tes yang salah tulis di sini lulus selamanya. ¦ ‹!=› and ‹==› give ‹x›, and ‹if (x)› counts as false. A test written that way passes forever.
-? ‹^8'b1011_0000› bernilai? ¦ ‹^8'b1011_0000› equals?
+^ ‹==› dan ‹!=› memberi ‹x› di sini, dan ‹if (x)› dianggap salah. Tes yang ditulis seperti itu akan selalu lulus. ¦ ‹==› and ‹!=› give ‹x› here, and ‹if (x)› counts as false. A test written that way will always pass.
+? Berapa nilai dari ‹^8'b1011_0000›? ¦ What is the value of ‹^8'b1011_0000›?
 + 1
 - 0
 - 3
 - ‹8'b0100_1111›
-^ XOR semua bit adalah paritas: ada tiga bit 1, ganjil. ¦ The XOR of all bits is parity: three ones, odd.
-? ‹wire [7:0] a=200, b=100; wire [8:0] s = a + b;› Nilai ‹s›? ¦ ‹wire [7:0] a=200, b=100; wire [8:0] s = a + b;› What is ‹s›?
+^ XOR dari semua bit bernilai 1 kalau banyaknya angka 1 ganjil. Di sini ada tiga. Hasil ini disebut paritas. ¦ The XOR of all bits is 1 if the number of ones is odd. Here there are three. This result is called the parity.
+? Diketahui ‹wire [7:0] a=200, b=100; wire [8:0] s = a + b;›. Berapa nilai ‹s›? ¦ Given is ‹wire [7:0] a=200, b=100; wire [8:0] s = a + b;›. What is the value of ‹s›?
 + 300
 - 44
 - 255
 - 256
-^ Ruas kiri 9 bit ikut menentukan lebar, jadi operannya diperluas dulu sebelum dijumlah. ¦ The 9-bit left side counts for the width, so the operands are extended before adding.
-? ‹adder4 u1 (...); adder4 u2 (...);› menghasilkan apa? ¦ What does ‹adder4 u1 (...); adder4 u2 (...);› give you?
-+ Dua penjumlah yang bekerja bersamaan ¦ Two adders working at the same time
-- Satu penjumlah yang dipakai bergantian ¦ One adder used in turns
-- Satu fungsi yang dipanggil dua kali ¦ One function called twice
-- Dua penjumlah, yang kedua menunggu yang pertama ¦ Two adders, the second waiting for the first
-^ Berbagi satu penjumlah bisa, tapi kamu sendiri yang harus menulis mux dan kontrolnya. ¦ Sharing one adder is possible, but you must write the mux and control yourself.
+^ Ruas kirinya 9 bit, dan itu ikut menentukan lebar penjumlahannya. Kedua bilangan diperlebar sebelum dijumlahkan. ¦ The left-hand side has 9 bits, and that helps decide the width of the addition. Both numbers are extended before they are added.
+? Apa yang dihasilkan oleh ‹adder4 u1 (...); adder4 u2 (...);›? ¦ What do you get from ‹adder4 u1 (...); adder4 u2 (...);›?
++ Dua penjumlah yang bekerja bersamaan ¦ Two adders that work at the same time
+- Satu penjumlah yang dipakai bergantian ¦ One adder that is used in turns
+- Satu fungsi yang dipanggil dua kali ¦ One function that is called twice
+- Dua penjumlah, dengan yang kedua menunggu yang pertama ¦ Two adders, with the second waiting for the first
+^ Memakai satu penjumlah bergantian memang mungkin. Tetapi untuk itu kamu sendiri harus menulis mux dan kendalinya. ¦ Using one adder in turns is possible. But for that you must write the mux and the control yourself.
 `),
 
-lesson('blocking', 'verilog', 'Blocking dan nonblocking ¦ Blocking and nonblocking', 'Beda ‹=› dan ‹<=›, antrean kejadian simulator, dan race condition. ¦ The difference between ‹=› and ‹<=›, the simulator\'s event queue, and race conditions.', String.raw`
-. Pertanyaan wawancara yang hampir selalu keluar. Banyak orang hafal aturannya. Kamu akan paham **kenapa**, karena di balik ini ada model konkurensi yang mirip dengan yang kamu kenal. ¦ An interview question that nearly always comes up. Many people know the rule by heart. You will understand **why**, because behind it is a concurrency model much like the ones you know.
-# Percobaannya ¦ The experiment
+lesson('blocking', 'verilog', 'Blocking dan nonblocking ¦ Blocking and nonblocking', 'Bab ini menjelaskan perbedaan di antara ‹=› dan ‹<=›, bagaimana simulator mengatur kejadian, dan kapan hasilnya tidak bisa dipercaya. ¦ This chapter explains the difference between ‹=› and ‹<=›, how a simulator orders events, and when its result cannot be trusted.', String.raw`
+. Di dalam sebuah blok ‹always› ada dua cara untuk memberi nilai, yaitu ‹=› dan ‹<=›. Perbedaannya ditanyakan di hampir setiap wawancara. Banyak orang menghafal aturannya. Di bab ini kita lihat **kenapa** aturan itu ada, dan setelah itu tidak ada lagi yang perlu dihafal. ¦ Inside an ‹always› block there are two ways of giving a value, ‹=› and ‹<=›. Their difference is asked about in almost every interview. Many people learn the rule by heart. In this chapter we see **why** the rule exists, and after that there is nothing left to memorise.
+: Penugasan blocking, ‹=› ¦ Blocking assignment, ‹=› :: Nilainya ditulis seketika. Baris yang berikutnya di blok itu sudah melihat nilai yang baru. ¦ The value is written at once. The next line of that block already sees the new value.
+: Penugasan nonblocking, ‹<=› ¦ Nonblocking assignment, ‹<=› :: Ruas kanannya dihitung sekarang, tetapi penulisannya ditunda sampai semua blok lain di saat yang sama selesai membaca. ¦ Its right-hand side is computed now, but the writing is put off until all other blocks at the same moment have finished reading.
+# Sebuah percobaan ¦ An experiment
+. Kita ingin membuat dua register yang dirangkai berurutan: ‹d› masuk ke yang pertama, dan yang pertama masuk ke yang kedua. Di [bab tentang register](#/chips/lessons/sekuensial) kita melihat bahwa sebuah nilai lalu memerlukan dua tepi clock untuk sampai ke ujung. Program berikut menulis rangkaian itu dua kali, dengan ‹=› dan dengan ‹<=›. ¦ We want to make two registers in a chain: ‹d› feeds the first, and the first feeds the second. In the [chapter on registers](#/chips/lessons/sekuensial) we saw that a value then needs two clock edges to reach the end. The next program writes that circuit twice, with ‹=› and with ‹<=›.
 $ verilog/race.v
+. Beberapa hal di sini baru. ‹always #5 clk = ~clk› membalik clock setiap 5 satuan waktu, jadi ada tepi naik pada 5, 15, dan 25. ‹initial› dijalankan satu kali, di awal simulasi. ‹$display› mencetak satu baris, dan ‹$time› adalah waktu simulasinya. Inilah hasilnya. ¦ A few things here are new. ‹always #5 clk = ~clk› inverts the clock every 5 units of time, so there are rising edges at 5, 15 and 25. ‹initial› is run once, at the start of the simulation. ‹$display› prints a line, and ‹$time› is the simulation time. This is the result.
 > race
-. Maunya dua register berantai: ‹d› → ‹1› → ‹2›. Di t = 20 versi nonblocking benar: yang pertama sudah 1, yang kedua masih 0. Versi blocking sudah 1 dua-duanya, artinya ‹a2 = a1› membaca nilai yang **baru saja** ditulis. Rantainya menyusut jadi satu register. ¦ The aim is two chained registers: ‹d› → ‹1› → ‹2›. At t = 20 the nonblocking version is right: the first is 1, the second still 0. In the blocking version both are 1: ‹a2 = a1› read the value written **a moment ago**. The chain has shrunk to one register.
-# Yang terjadi di dalam simulator ¦ Inside the simulator
-. Simulator adalah event loop. Di tiap titik waktu ia mengerjakan antrean berikut, dan mengulang sampai kosong sebelum waktu maju: ¦ A simulator is an event loop. At every point in time it works through these queues, and repeats until they are empty before time moves on:
-| Region | Isinya ¦ What happens
-| Active | Blok ‹always›, ‹assign›, penugasan ‹=›, dan **ruas kanan** ‹<=› dihitung. Urutan antar blok nggak ditentukan ¦ ‹always› blocks, ‹assign›, ‹=› assignments, and the **right side** of ‹<=› is computed. The order between blocks is not defined
-| NBA | Semua ruas kiri ‹<=› ditulis sekaligus ¦ All left sides of ‹<=› are written at once
-| Postponed | ‹$monitor› dan ‹$strobe› melihat nilai akhir ¦ ‹$monitor› and ‹$strobe› see the final values
-. Nonblocking memisahkan **baca** dari **tulis**. Semua register membaca nilai lama dulu, baru semua menulis. Persis perilaku flip-flop di satu tepi clock. SystemVerilog menambah region lain (Observed untuk assertion, Reactive untuk ‹program›), tapi idenya sama. ¦ Nonblocking separates **reading** from **writing**. All registers read old values first, then all write. That is exactly how flip-flops behave at one clock edge. SystemVerilog adds more regions (Observed for assertions, Reactive for ‹program›), but the idea is the same.
-# Kenapa blocking antar blok berbahaya ¦ Why blocking across blocks is dangerous
+. Lihat baris $t=20$, setelah satu tepi naik dengan $d=1$. Di versi nonblocking register pertama sudah 1 dan yang kedua masih 0. Itu benar. Di versi blocking **keduanya** sudah 1. Baris ‹a2 = a1› membaca nilai yang baru saja ditulis oleh baris sebelumnya. Jadi dua register itu menyusut menjadi satu. ¦ Look at the line $t=20$, after one rising edge with $d=1$. In the nonblocking version the first register is already 1 and the second still 0. That is right. In the blocking version **both** are already 1. The line ‹a2 = a1› reads the value that the line before it has just written. So the two registers have shrunk to one.
+# Apa yang dilakukan simulator ¦ What the simulator does
+. Di chip sungguhan semua blok bekerja bersamaan. Sebuah simulator adalah program biasa, dan hanya bisa mengerjakan satu hal pada satu waktu. Jadi untuk setiap saat simulasi ia mengerjakan sebuah daftar, dalam tahap-tahap yang tetap. ¦ On a real chip all blocks work at once. A simulator is an ordinary program, and can do only one thing at a time. So for every moment of the simulation it works through a list, in fixed phases.
+: Region ¦ Region :: Satu tahap dari pekerjaan simulator di dalam satu saat simulasi. Waktu baru maju kalau semua region sudah kosong. ¦ One phase of the simulator's work within one moment of simulation time. Time moves on only once all regions are empty.
+| Region | Yang dikerjakan ¦ What is done |
+| Active | Blok ‹always› dan ‹assign› dijalankan, nilai dari ‹=› ditulis, dan ruas **kanan** dari ‹<=› dihitung. Urutan di antara blok-blok yang berbeda tidak ditentukan ¦ ‹always› blocks and ‹assign› are run, the values of ‹=› are written, and the **right-hand** sides of ‹<=› are computed. The order between different blocks is not defined |
+| NBA (nonblocking assignment) | Semua ruas **kiri** dari ‹<=› ditulis sekaligus ¦ All **left-hand** sides of ‹<=› are written at once |
+| Postponed | ‹$strobe› dan ‹$monitor› mencetak nilai akhir dari saat itu ¦ ‹$strobe› and ‹$monitor› print the final values of that moment |
+. Kalau penulisan di NBA membuat sebuah masukan berubah, blok yang membacanya masuk ke Active lagi, dan semuanya berulang sampai tidak ada yang berubah. ¦ If a write in NBA changes some input, the blocks that read it enter Active again, and everything repeats until nothing changes.
+. Dengan ‹<=› jadi **membaca** dan **menulis** terpisah. Semua register membaca nilai lama dulu, dan baru setelah itu semuanya menulis. Itu persis yang dilakukan flip-flop di sebuah tepi clock. ¦ So with ‹<=›, **reading** and **writing** are separated. All registers first read the old values, and only then do all of them write. That is exactly what flip-flops do at a clock edge.
+. SystemVerilog menambahkan beberapa region lagi, misalnya untuk [assertion](#/chips/lessons/assertion), tetapi gagasannya sama. ¦ SystemVerilog adds some more regions, for example for [assertions](#/chips/lessons/assertion), but the idea is the same.
+# Dua blok yang berlomba ¦ Two blocks that race
+. Di dalam satu blok urutan barisnya jelas. Masalah yang lebih berbahaya muncul kalau dua blok yang berbeda berbagi sebuah sinyal. ¦ Inside one block the order of the lines is clear. A more dangerous problem appears when two different blocks share a signal.
 _ always @(posedge clk) a = d;
 _ always @(posedge clk) b = a;      // old or new a?
-. Dua blok di region yang sama, tanpa urutan yang dijamin. Simulator A menjalankan yang atas dulu, simulator B kebalikannya, dan dua-duanya mematuhi standar. Ini **data race** dalam arti yang kamu kenal dari thread. Dengan ‹<=› hasilnya sama apa pun urutannya. ¦ Two blocks in the same region with no guaranteed order. Simulator A runs the upper one first, simulator B the other, and both obey the standard. This is a **data race** in the sense you know from threads. With ‹<=› the result is the same in any order.
-# Aturannya ¦ The rules
-* Register: ‹always @(posedge clk)› dengan ‹<=› saja. ¦ Registers: ‹always @(posedge clk)› with ‹<=› only.
-* Kombinasional: ‹always @*› dengan ‹=› saja. Di sini urutan baris memang diinginkan, karena variabel perantara harus langsung terbaca. ¦ Combinational: ‹always @*› with ‹=› only. Here line order is wanted, since an intermediate variable must be readable at once.
-* Jangan campur dua-duanya untuk satu sinyal, dan jangan tulis satu sinyal dari dua blok. ¦ Never mix both for one signal, and never write one signal from two blocks.
-* Testbench: ubah masukan DUT **menjauhi** tepi aktif (misalnya di ‹negedge›) atau dengan ‹<=›, supaya nggak balapan dengan DUT. ¦ Testbenches: change DUT inputs **away** from the active edge (on ‹negedge›, say) or with ‹<=›, so you do not race the DUT.
-{ Di ‹race.v› sendiri masih ada satu race yang belum dibahas. Temukan. ¦ There is one more race in ‹race.v› itself. Find it.
-. Di ‹negedge clk› yang pertama ada dua proses yang bangun: ‹$display› membaca ‹d›, dan ‹initial› menulis ‹d = 1› dengan blocking. Urutannya nggak dijamin, jadi baris t=10 boleh mencetak ‹d=0› atau ‹d=1›. Hasil lainnya aman, karena ‹d› baru disampel di ‹posedge› berikutnya. ¦ Two processes wake at the first ‹negedge clk›: ‹$display› reads ‹d›, and ‹initial› writes ‹d = 1› with a blocking assignment. Their order is not guaranteed, so the t=10 line may print ‹d=0› or ‹d=1›. The other results are safe, since ‹d› is only sampled at the next ‹posedge›.
-. Obatnya: ‹d <= 1›, atau cetak dengan ‹$strobe›. Icarus kebetulan memilih urutan yang satu. Simulator lain boleh beda, dan "jalan di simulator saya" bukan bukti. ¦ The cure: ‹d <= 1›, or print with ‹$strobe›. Icarus happens to pick one order. Another simulator may differ, and "works on my simulator" proves nothing.
+. Kedua blok bangun di tepi clock yang sama, dan urutannya tidak ditentukan. Kalau yang atas berjalan dulu, ‹b› mendapat nilai ‹a› yang baru. Kalau yang bawah dulu, ‹b› mendapat yang lama. Dua simulator boleh memberi jawaban yang berbeda, dan keduanya mematuhi standar. ¦ Both blocks wake up at the same clock edge, and their order is not defined. If the upper one runs first, ‹b› gets the new value of ‹a›. If the lower one runs first, ‹b› gets the old one. Two simulators may give different answers, and both obey the standard.
+: Race condition ¦ Race condition :: Keadaan di mana hasilnya bergantung pada urutan yang tidak ditentukan oleh bahasanya. ¦ A situation in which the result depends on an order that the language does not define.
+. Kalau kamu pernah menulis program dengan beberapa thread, kamu mengenalnya sebagai data race. Dengan ‹<=› masalahnya hilang, karena kedua blok membaca sebelum ada yang menulis. ¦ If you have written programs with several threads, you know this as a data race. With ‹<=› the problem disappears, because both blocks read before either writes.
+{! Kalau di sebuah rancangan setiap register hanya ditulis oleh satu blok, dan selalu dengan ‹<=›, nilai semua register setelah sebuah tepi clock tidak bergantung pada urutan blok-blok itu dijalankan. ¦ If in a design every register is written by only one block, and always with ‹<=›, the values of all registers after a clock edge do not depend on the order in which those blocks are run.
+. **Asumsi:** blok-blok itu membaca register dan masukan luar, dan masukan luar tidak berubah di tepi itu. ¦ **Assumption:** the blocks read registers and outside inputs, and the outside inputs do not change at that edge.
+. **Langkah 1: selama Active tidak ada register yang berubah.** Semua penulisan ditunda sampai NBA. Jadi blok mana pun yang berjalan, dan kapan pun, membaca nilai-nilai lama yang sama. Semua ruas kanan karena itu sama untuk setiap urutan. ¦ **Step 1: during Active no register changes.** All writes are put off until NBA. So whichever block runs, and whenever, reads the same old values. All right-hand sides are therefore the same for every order.
+. **Langkah 2: di NBA tidak ada yang bertabrakan.** Setiap register hanya ditulis oleh satu blok. Urutan penulisan ke register yang berbeda tidak berpengaruh. Kalau satu blok menulis register yang sama dua kali, urutannya mengikuti urutan barisnya, dan itu ditentukan oleh bahasanya. $\blacksquare$ ¦ **Step 2: in NBA nothing collides.** Every register is written by only one block. The order of writes to different registers has no effect. If one block writes the same register twice, the order follows the order of its lines, and that is defined by the language. $\blacksquare$
+. **Batas berlakunya:** kalau **dua** blok menulis register yang sama, pemenangnya tidak ditentukan, juga dengan ‹<=›. ¦ **Where it stops:** if **two** blocks write the same register, the winner is not defined, even with ‹<=›.
 }
-{ Tukar nilai dua register tanpa variabel bantu. Kenapa bisa di Verilog dan nggak bisa di C? ¦ Swap two registers without a helper variable. Why does it work in Verilog and not in C?
+# Empat aturan ¦ Four rules
+. Dari semua itu didapat empat aturan, dan sekarang kamu tahu alasannya. ¦ From all this follow four rules, and now you know the reasons.
+* **Register** ditulis di ‹always @(posedge clk)›, hanya dengan ‹<=›. ¦ **Registers** are written in ‹always @(posedge clk)›, only with ‹<=›.
+* **Logika kombinasional** ditulis di ‹always @*›, hanya dengan ‹=›. Di sini hasil sementara dari satu baris memang harus bisa dibaca oleh baris berikutnya. ¦ **Combinational logic** is written in ‹always @*›, only with ‹=›. Here the next line does need to read the intermediate result of the line before.
+* **Satu sinyal** ditulis oleh satu blok saja, dan dengan satu jenis penugasan. ¦ **One signal** is written by one block only, and with one kind of assignment.
+* **Testbench** mengubah masukan DUT jauh dari tepi yang dipakai DUT, misalnya di tepi turun (‹negedge›), atau dengan ‹<=›. ¦ A **testbench** changes the inputs of the DUT well away from the edge that the DUT uses, for example at the falling edge (‹negedge›), or with ‹<=›.
+# Ringkasan ¦ Summary
+| | ‹=› (blocking) | ‹<=› (nonblocking) |
+| Kapan ditulis ¦ When it is written | Seketika ¦ At once | Di region NBA, setelah semua membaca ¦ In the NBA region, after all have read |
+| Baris berikutnya melihat ¦ The next line sees | Nilai baru ¦ The new value | Nilai lama ¦ The old value |
+| Dipakai untuk ¦ Used for | Logika kombinasional ¦ Combinational logic | Register ¦ Registers |
+# Tantangan ¦ Challenges
+{ **Lomba yang tersembunyi di percobaan itu.** Di berkas ‹race.v› sendiri masih ada satu race condition yang belum kita bahas. Temukan baris mana yang terlibat, dan perbaiki. ¦ **The race hidden in that experiment.** In the file ‹race.v› itself there is one more race condition that we have not discussed. Find the lines involved, and repair it.
+. **Langkah 1: siapa yang bangun bersamaan?** Di tepi turun yang pertama ada dua proses yang bangun. Blok dengan ‹$display› membaca ‹d›. Blok ‹initial›, yang menunggu di ‹@(negedge clk)›, menulis ‹d = 1› dengan penugasan blocking. ¦ **Step 1: who wakes up together?** At the first falling edge two processes wake up. The block with ‹$display› reads ‹d›. The ‹initial› block, which is waiting at ‹@(negedge clk)›, writes ‹d = 1› with a blocking assignment.
+. **Langkah 2: akibatnya.** Urutannya tidak ditentukan. Jadi baris $t=10$ boleh mencetak ‹d=0› atau ‹d=1›. Nilai registernya aman, karena ‹d› baru dibaca di tepi naik berikutnya. ¦ **Step 2: the consequence.** Their order is not defined. So the line $t=10$ may print ‹d=0› or ‹d=1›. The registers are safe, because ‹d› is read only at the next rising edge.
+. **Langkah 3: perbaikannya.** Tulis ‹d <= 1›, atau cetak dengan ‹$strobe›. ¦ **Step 3: the repair.** Write ‹d <= 1›, or print with ‹$strobe›.
+. **Artinya.** Icarus kebetulan memilih satu urutan, dan simulator lain boleh memilih yang lain. “Di simulator saya jalan” jadi bukan bukti. ¦ **What it means.** Icarus happens to choose one order, and another simulator may choose the other. So “it works on my simulator” is not a proof.
+}
+{ **Menukar dua register.** Tukar isi dua register ‹a› dan ‹b› di setiap tepi clock, tanpa register ketiga. Kenapa ini mungkin di Verilog dan tidak di C? ¦ **Swapping two registers.** Exchange the contents of two registers ‹a› and ‹b› at every clock edge, without a third register. Why is this possible in Verilog and not in C?
 _ always @(posedge clk) begin
 _   a <= b;
 _   b <= a;
 _ end
-. Dua ruas kanan dibaca di region Active sebelum ada yang ditulis di NBA. Di perangkat keras: keluaran tiap flip-flop tersambung ke masukan yang lain, dan di tepi clock dua-duanya menyalin nilai lama. ¦ Both right sides are read in the Active region before anything is written in NBA. In hardware, each flip-flop's output is wired to the other's input, and at the edge both copy old values.
+. **Di simulator.** Kedua ruas kanan dibaca di region Active, sebelum ada yang ditulis di NBA. Di C ‹a = b› langsung menghapus nilai ‹a› yang lama, jadi diperlukan variabel ketiga. ¦ **In the simulator.** Both right-hand sides are read in the Active region, before anything is written in NBA. In C, ‹a = b› erases the old value of ‹a› at once, so a third variable is needed.
+. **Di perangkat keras.** Keluaran setiap flip-flop disambungkan ke masukan yang lain. Di tepi clock keduanya menyalin nilai yang lama pada saat yang sama. ¦ **In hardware.** The output of each flip-flop is wired to the input of the other. At the clock edge both copy the old values at the same moment.
 }
-{ Dua orang menulis register geser tiga tahap dengan ‹=›. Yang pertama: ‹b = a; c = b; d <= c;› Yang kedua: ‹d <= c; c = b; b = a;› Berapa flip-flop yang dihasilkan masing-masing? Hanya ‹d› yang jadi keluaran. ¦ Two people write a three-stage shift register with ‹=›. The first: ‹b = a; c = b; d <= c;› The second: ‹d <= c; c = b; b = a;› How many flip-flops does each produce? Only ‹d› is an output.
-. Pertama: ‹b› dan ‹c› sudah berisi ‹a› sebelum dibaca, jadi keduanya cuma nama lain dari ‹a›. Hasilnya **1** flip-flop. Kedua: tiap variabel dibaca **sebelum** ditulis, jadi nilainya harus diingat dari clock sebelumnya: **3** flip-flop. Yosys memberi angka yang sama. ¦ First: ‹b› and ‹c› already hold ‹a› before they are read, so both are just other names for ‹a›. The result is **1** flip-flop. Second: each variable is read **before** it is written, so its value must be remembered from the previous clock: **3** flip-flops. Yosys gives the same numbers.
-. Yang kedua benar tapi rapuh: menukar dua baris mengubah perangkat kerasnya. Dengan ‹<=› urutannya nggak penting. Aturan umumnya: variabel jadi register tepat kalau ada jalan di mana ia dibaca sebelum ditulis pada clock yang sama. ¦ The second is right but fragile: swapping two lines changes the hardware. With ‹<=› the order does not matter. The general rule: a variable becomes a register exactly when some path reads it before writing it in the same clock.
+{ **Berapa flip-flop?** Dua orang menulis rangkaian yang menggeser sebuah nilai lewat tiga tahap, dan keduanya memakai ‹=›. Yang pertama menulis ‹b = a; c = b; d <= c;›. Yang kedua menulis ‹d <= c; c = b; b = a;›. Hanya ‹d› yang dipakai di luar blok. Berapa flip-flop yang dihasilkan masing-masing? ¦ **How many flip-flops?** Two people write a circuit that shifts a value through three stages, and both use ‹=›. The first writes ‹b = a; c = b; d <= c;›. The second writes ‹d <= c; c = b; b = a;›. Only ‹d› is used outside the block. How many flip-flops does each produce?
+. **Yang pertama.** ‹b› dan ‹c› sudah berisi ‹a› sebelum dibaca. Jadi keduanya hanya nama lain untuk ‹a›, dan yang tersisa **1** flip-flop. ¦ **The first.** ‹b› and ‹c› already contain ‹a› before they are read. So both are only other names for ‹a›, and **1** flip-flop remains.
+. **Yang kedua.** Setiap variabel dibaca **sebelum** ditulis. Nilainya jadi harus diingat dari tepi sebelumnya, dan itu memerlukan **3** flip-flop. Alat sintesis Yosys memberi angka yang sama. ¦ **The second.** Every variable is read **before** it is written. So its value must be remembered from the previous edge, and that takes **3** flip-flops. The synthesis tool Yosys gives the same numbers.
+. **Artinya.** Sebuah variabel menjadi register tepat kalau ada jalan di mana ia dibaca sebelum ditulis di tepi yang sama. Versi yang kedua benar, tetapi rapuh: menukar dua baris mengubah perangkat kerasnya. Dengan ‹<=› urutannya tidak penting. ¦ **What it means.** A variable becomes a register exactly if there is a way in which it is read before it is written at the same edge. The second version is right, but fragile: swapping two lines changes the hardware. With ‹<=› the order does not matter.
 }
-? Di ‹always @(posedge clk) begin x = d; y = x; z = y; end›, berapa flip-flop dari ‹d› ke ‹z›? ¦ In ‹always @(posedge clk) begin x = d; y = x; z = y; end›, how many flip-flops lie between ‹d› and ‹z›?
+? Di dalam ‹always @(posedge clk) begin x = d; y = x; z = y; end›, berapa flip-flop ada di antara ‹d› dan ‹z›? ¦ In ‹always @(posedge clk) begin x = d; y = x; z = y; end›, how many flip-flops are there between ‹d› and ‹z›?
 + 1
 - 3
 - 2
 - 0
-^ Tiap baris langsung membaca hasil baris sebelumnya, jadi ‹z› menerima ‹d› dalam satu tepi. Dengan ‹<=› jadi tiga. ¦ Each line reads the previous line's result, so ‹z› gets ‹d› in a single edge. With ‹<=› it would be three.
-? Kapan ruas kanan ‹<=› dihitung? ¦ When is the right side of ‹<=› evaluated?
-+ Saat barisnya dijalankan, penulisannya belakangan ¦ When the line runs, the write comes later
-- Di clock berikutnya ¦ At the next clock
-- Bersamaan dengan penulisannya di region NBA ¦ Together with the write, in the NBA region
-- Setelah semua ‹$display› ¦ After every ‹$display›
-^ Baca sekarang, tulis nanti di waktu simulasi yang sama. ¦ Read now, write later within the same simulation time.
-? Setelah ‹q <= 1;› langsung ada ‹$display(q)› di blok yang sama, dan ‹q› semula 0. Yang tercetak? ¦ Right after ‹q <= 1;› comes ‹$display(q)› in the same block, with ‹q› previously 0. What prints?
+^ Setiap baris langsung membaca hasil baris sebelumnya, jadi ‹z› menerima ‹d› di satu tepi. Dengan ‹<=› ada tiga. ¦ Every line reads the result of the line before at once, so ‹z› receives ‹d› in a single edge. With ‹<=› there are three.
+? Kapan ruas kanan dari sebuah penugasan ‹<=› dihitung? ¦ When is the right-hand side of a ‹<=› assignment computed?
++ Saat barisnya dijalankan, dan penulisannya menyusul kemudian ¦ When its line is run, and the writing follows later
+- Di tepi clock yang berikutnya ¦ At the next clock edge
+- Bersamaan dengan penulisannya, di region NBA ¦ Together with the writing, in the NBA region
+- Setelah semua ‹$display› dijalankan ¦ After every ‹$display› has been run
+^ Nilainya dibaca sekarang, dan ditulis nanti di saat simulasi yang sama. ¦ The value is read now, and written later within the same moment of simulation time.
+? ‹q› bernilai 0. Di satu blok ada ‹q <= 1;› dan langsung setelahnya ‹$display(q)›. Apa yang tercetak? ¦ ‹q› is 0. In one block there is ‹q <= 1;› and right after it ‹$display(q)›. What is printed?
 + 0
 - 1
 - x
-- Nggak ada ¦ Nothing
-^ Penulisan baru terjadi di region NBA. ‹$strobe› akan mencetak 1. ¦ The write happens later, in the NBA region. ‹$strobe› would print 1.
-? Kenapa ‹=› justru tepat di ‹always @*›? ¦ Why is ‹=› right inside ‹always @*›?
-+ Hasil perantara harus langsung terbaca di baris berikutnya ¦ Intermediate results must be readable on the next line
-- Supaya jadi flip-flop ¦ To create flip-flops
-- Karena ‹<=› dilarang di luar testbench ¦ Because ‹<=› is forbidden outside testbenches
-- Karena ‹=› lebih cepat di silikon ¦ Because ‹=› is faster in silicon
-^ Dengan ‹<=› bloknya harus jalan beberapa kali sampai stabil, dan simulasi bisa beda dari hasil sintesis. ¦ With ‹<=› the block has to run several times to settle, and simulation may differ from synthesis.
-? Testbench mengubah ‹din› dengan ‹=› tepat di ‹posedge clk›. Risikonya? ¦ A testbench changes ‹din› with ‹=› right at ‹posedge clk›. The risk?
-+ DUT bisa membaca nilai lama atau baru, tergantung simulator ¦ The DUT may read the old or the new value, depending on the simulator
-- Selalu gagal dikompilasi ¦ It never compiles
-- Clock-nya jadi berhenti ¦ The clock stops
-- Nggak ada, asal cuma satu bit ¦ None, as long as it is one bit
-^ Testbench dan DUT ada di region yang sama. Di SystemVerilog, clocking block dibuat untuk masalah ini. ¦ Testbench and DUT share a region. SystemVerilog has clocking blocks for this very problem.
+- Tidak ada yang tercetak ¦ Nothing is printed
+^ Penulisannya baru terjadi di region NBA. ‹$strobe› akan mencetak 1. ¦ The writing happens only in the NBA region. ‹$strobe› would print 1.
+? Kenapa ‹=› justru pilihan yang tepat di dalam ‹always @*›? ¦ Why is ‹=› the right choice inside ‹always @*›?
++ Karena hasil sementara harus bisa dibaca oleh baris yang berikutnya ¦ Because the next line must be able to read an intermediate result
+- Karena dengan ‹=› hasilnya menjadi flip-flop ¦ Because with ‹=› the result becomes a flip-flop
+- Karena ‹<=› hanya boleh dipakai di dalam testbench ¦ Because ‹<=› may be used only in a testbench
+- Karena ‹=› menghasilkan rangkaian yang lebih cepat ¦ Because ‹=› produces a faster circuit
+^ Dengan ‹<=› bloknya harus berjalan beberapa kali sampai tenang, dan simulasinya bisa berbeda dari hasil sintesis. ¦ With ‹<=› the block must run several times until it settles, and the simulation may differ from the synthesised circuit.
+? Sebuah testbench mengubah ‹din› dengan ‹=› tepat di ‹posedge clk›. Apa risikonya? ¦ A testbench changes ‹din› with ‹=› exactly at ‹posedge clk›. What is the risk?
++ DUT bisa membaca nilai lama atau nilai baru, tergantung simulatornya ¦ The DUT may read the old or the new value, depending on the simulator
+- Berkasnya tidak akan pernah bisa dikompilasi ¦ The file will never compile
+- Clock-nya akan berhenti ¦ The clock will stop
+- Tidak ada risiko, asalkan hanya satu bit ¦ There is no risk, as long as it is only one bit
+^ Testbench dan DUT bekerja di region yang sama tanpa urutan yang pasti. SystemVerilog punya clocking block untuk masalah ini. ¦ The testbench and the DUT work in the same region without a definite order. SystemVerilog has the clocking block for this problem.
 ? Dua blok ‹always› menulis register yang sama dengan ‹<=›. Kenapa itu tetap salah? ¦ Two ‹always› blocks write the same register with ‹<=›. Why is that still wrong?
-+ Itu dua penggerak untuk satu flip-flop, dan pemenangnya nggak pasti ¦ It means two drivers for one flip-flop, and which wins is undefined
-- Karena ‹<=› hanya boleh dipakai sekali per berkas ¦ Because ‹<=› may appear once per file
-- Karena register harus ditulis dengan ‹=› ¦ Because registers need ‹=›
-- Itu sebenarnya benar ¦ It is in fact correct
-^ Nonblocking menghilangkan balapan baca-tulis, bukan balapan tulis-tulis. ¦ Nonblocking removes read-write races, not write-write races.
++ Karena satu flip-flop digerakkan dari dua tempat, dan pemenangnya tidak ditentukan ¦ Because one flip-flop is driven from two places, and the winner is not defined
+- Karena ‹<=› hanya boleh muncul satu kali di setiap berkas ¦ Because ‹<=› may appear only once in every file
+- Karena sebuah register harus ditulis dengan ‹=› ¦ Because a register must be written with ‹=›
+- Karena keduanya harus memakai tepi clock yang berbeda ¦ Because the two must use different clock edges
+^ ‹<=› menghilangkan lomba di antara membaca dan menulis, tetapi tidak di antara menulis dan menulis. ¦ ‹<=› removes the race between reading and writing, but not the one between writing and writing.
 `),
 
-lesson('testbench', 'verilog', 'Testbench yang mengecek sendiri ¦ Self-checking testbenches', 'Stimulus, model acuan, dan kenapa melihat waveform bukan pengujian. ¦ Stimulus, reference models, and why looking at waveforms is not testing.', String.raw`
-. Testbench adalah module tanpa kaki yang membungkus DUT, memberinya masukan, dan **memutuskan sendiri** apakah keluarannya benar. Kalau manusianya harus melihat waveform untuk tahu lulus atau nggak, itu demo, bukan tes. ¦ A testbench is a module without pins that wraps the DUT, feeds it inputs, and **decides by itself** whether the outputs are right. If a human must look at waveforms to know pass or fail, it is a demo, not a test.
-# Kecil: coba semuanya ¦ Small: try everything
+lesson('testbench', 'verilog', 'Testbench yang mengecek sendiri ¦ Self-checking testbenches', 'Bab ini menjelaskan cara menulis program yang memberi masukan ke sebuah rancangan dan memutuskan sendiri apakah hasilnya benar. ¦ This chapter explains how to write a program that feeds inputs to a design and decides by itself whether the results are right.', String.raw`
+. Rancangan pertama kita sudah ada. Bagaimana kita tahu bahwa ia benar? Cara yang paling mudah adalah memberinya beberapa masukan dan melihat waveform-nya. Tetapi kalau besok kodenya berubah, seseorang harus melihatnya lagi. Pemeriksaan yang memerlukan mata manusia tidak akan dilakukan seribu kali. ¦ Our first designs exist. How do we know that they are right? The easiest way is to feed them some inputs and look at the waveform. But if the code changes tomorrow, someone must look again. A check that needs a human eye will not be done a thousand times.
+: Testbench yang memeriksa sendiri ¦ Self-checking testbench :: Testbench yang menghitung sendiri apa yang seharusnya keluar dari DUT, membandingkannya, dan di akhir mengatakan lulus atau gagal. ¦ A testbench that works out by itself what the DUT should output, compares, and at the end says pass or fail.
+. Di Verilog sebuah testbench adalah modul tanpa kaki, karena tidak ada apa pun di luarnya. Di dalamnya ada satu instans dari DUT, dan kode yang memberi masukan. Kode ini tidak menjadi rangkaian. Jadi di sini semua kemudahan dari sebuah bahasa program boleh dipakai. ¦ In Verilog a testbench is a module without pins, because there is nothing outside it. Inside it are one instance of the DUT, and the code that supplies the inputs. This code does not become a circuit. So here all the conveniences of a programming language may be used.
+# Rancangan kecil: coba semuanya ¦ A small design: try everything
+. Penjumlah 4 bit dengan simpanan masuk punya $4+4+1=9$ bit masukan, jadi hanya $2^9=512$ kemungkinan. Semuanya bisa dicoba. ¦ The 4-bit adder with carry in has $4+4+1=9$ input bits, so only $2^9=512$ possibilities. All of them can be tried.
 $ verilog/tb_adder4.v
+. Blok ‹initial› dijalankan satu kali, dari atas ke bawah. Di dalam putarannya sembilan bit dari ‹i› dibagi menjadi ‹a›, ‹b›, dan ‹cin›. Tiga hal di sini layak diperhatikan: ¦ The ‹initial› block is run once, from top to bottom. Inside its loop the nine bits of ‹i› are divided into ‹a›, ‹b› and ‹cin›. Three things here deserve attention:
+* ‹#1› menunggu satu satuan waktu, supaya logikanya sempat tenang sebelum hasilnya diperiksa. ¦ ‹#1› waits for one unit of time, so that the logic can settle before the result is checked.
+* ‹!==› dipakai supaya nilai ‹x› juga terhitung salah. ¦ ‹!==› is used so that the value ‹x› also counts as wrong.
+* Banyaknya kesalahan dicetak di akhir, jadi sebuah skrip bisa memutuskan apakah tesnya lulus. ¦ The number of errors is printed at the end, so a script can decide whether the test passed.
 > adder4
-* ‹#1› memberi waktu logika untuk tenang sebelum dicek. ¦ ‹#1› gives the logic time to settle before the check.
-* ‹!==› supaya ‹x› terhitung salah. ¦ ‹!==› so that ‹x› counts as wrong.
-* Jumlah error dicetak di akhir, jadi skrip bisa memutuskan lulus atau gagal. ¦ The error count is printed at the end, so a script can decide pass or fail.
-! Lihat ‹a + b + cin› di pengecekannya: itu rumus yang **sama** dengan DUT. Untuk penjumlah masih wajar, karena keduanya bersandar pada ‹+› milik simulator. Untuk hal lain, model yang menyalin rumus desain akan menyalin bug-nya juga. ¦ Notice ‹a + b + cin› in the check: the **same** formula as the DUT. For an adder that is acceptable, since both rely on the simulator's ‹+›. For anything else, a model that copies the design's formula copies its bugs too.
-# Besar: acak dengan model acuan ¦ Large: random with a reference model
-. Desainnya: pendeteksi 1011 sebagai FSM dengan empat state. ¦ The design: the 1011 detector as a four-state FSM.
+! Perhatikan rumus di pemeriksaannya, ‹a + b + cin›. Itu rumus yang **sama** dengan yang ada di DUT. Untuk sebuah penjumlah masih bisa diterima, karena yang kita andalkan adalah ‹+› dari simulatornya. Tetapi biasanya model yang meniru rumus rancangannya juga meniru kesalahannya. ¦ Notice the formula in the check, ‹a + b + cin›. It is the **same** formula as in the DUT. For an adder that is still acceptable, because what we rely on is the simulator's own ‹+›. But usually a model that copies the formula of the design also copies its mistakes.
+# Rancangan dengan ingatan: acak dan model acuan ¦ A design with memory: random and a reference model
+. Rancangan yang berikutnya adalah FSM dari [bab tentang state machine](#/chips/lessons/fsm), yang mengenali pola ‹1011›. Inilah tabelnya dalam Verilog. ‹localparam› memberi nama kepada pola bit dari setiap keadaan, dan bentuk ‹kondisi ? p : q› adalah mux yang sudah kita kenal. ¦ The next design is the FSM from the [chapter on state machines](#/chips/lessons/fsm), which recognises the pattern ‹1011›. This is its table in Verilog. ‹localparam› gives names to the bit patterns of the states, and the form ‹condition ? p : q› is the mux that we already know.
 $ verilog/seqdet.v
-. Modelnya **sengaja dibuat dengan cara lain**: simpan empat bit terakhir, bandingkan. Nggak ada state, nggak ada transisi yang bisa salah dengan cara yang sama. ¦ The model is **deliberately built another way**: keep the last four bits and compare. No states, no transitions that could be wrong in the same way.
+. Rancangan ini punya ingatan, jadi mencoba setiap masukan satu kali tidak cukup. Yang harus dicoba adalah **urutan** masukan, dan jumlahnya tidak terbatas. Karena itu kita kirim bit-bit acak, dan membandingkan DUT dengan sebuah model di setiap periode. ¦ This design has memory, so trying every input once is not enough. What must be tried are **sequences** of inputs, and there are infinitely many. So we send random bits, and compare the DUT with a model in every period.
+: Model acuan ¦ Reference model :: Program yang menghitung jawaban yang benar dengan cara yang lebih sederhana daripada DUT, dan ditulis terpisah darinya. ¦ A program that computes the right answer in a simpler way than the DUT, and is written separately from it.
+. Model kita sengaja memakai cara yang **lain**. Ia menyimpan empat bit terakhir dan membandingkannya dengan ‹1011›. Di dalamnya tidak ada keadaan dan tidak ada perpindahan, jadi ia tidak bisa salah di tempat yang sama dengan FSM-nya. ¦ Our model deliberately uses a **different** way. It keeps the last four bits and compares them with ‹1011›. It has no states and no moves, so it cannot be wrong in the same place as the FSM.
 $ verilog/tb_seqdet.v
 > seqdet
-. Cek kewajaran hasilnya: tiap posisi cocok dengan peluang $1/16$, jadi dari 10000 bit kita duga 625. Yang muncul 646. Simpangan bakunya sekitar $\sqrt{625}=25$ (sedikit beda karena kecocokan saling tumpang tindih), jadi wajar. Kalau hasilnya 0 error **dan 0 hit**, tes itu nggak membuktikan apa-apa. ¦ Sanity check: each position matches with probability $1/16$, so 10000 bits should give about 625 hits. We see 646. The standard deviation is around $\sqrt{625}=25$ (slightly different because matches overlap), so that is plausible. With 0 errors **and 0 hits**, the test would have proved nothing.
-# Kapan memberi, kapan mengecek ¦ When to drive, when to check
+. “0 errors” saja belum cukup. Bagaimana kalau polanya tidak pernah muncul? Karena itu testbench ini juga menghitung ‹hits›, dan kita periksa apakah angkanya masuk akal. Empat bit acak membentuk ‹1011› dengan peluang $\frac1{16}$, jadi dari 10 000 bit kita harapkan kira-kira 625. Simpangan bakunya sekitar $\sqrt{625}=25$. Hasil 646 kurang dari satu simpangan baku di atasnya, jadi wajar. ¦ “0 errors” alone is not enough. What if the pattern never appeared? That is why this testbench also counts the ‹hits›, and we check whether the number makes sense. Four random bits form ‹1011› with probability $\frac1{16}$, so from 10,000 bits we expect about 625. The standard deviation is about $\sqrt{625}=25$. The result 646 is less than one standard deviation above it, so it is plausible.
+# Kapan memberi, kapan memeriksa ¦ When to supply, when to check
+. DUT membaca masukannya di tepi **naik**. Kalau testbench mengubah masukan itu di tepi yang sama, keduanya berlomba, seperti di [bab tentang blocking](#/chips/lessons/blocking). Karena itu testbench kita bekerja di tepi **turun**, setengah periode jauhnya dari bahaya. ¦ The DUT reads its inputs at the **rising** edge. If the testbench changed those inputs at the same edge, the two would race, as in the [chapter on blocking](#/chips/lessons/blocking). So our testbench works at the **falling** edge, half a period away from danger.
 ~ clk 01010101
 ~ x =.=.=.=. a b c d
 ~ q x=.=.=.= a b c d
 % Tiap kotak setengah siklus. Masukan ‹x› berganti di tepi turun, DUT menyampel di tepi naik, dan ‹q› dicek tepat sebelum tepi turun berikutnya mengganti masukan lagi. ¦ Each cell is half a cycle. Input ‹x› changes at the falling edge, the DUT samples at the rising edge, and ‹q› is checked just before the next falling edge changes the input again.
-. Testbench di atas memakai ‹@(negedge clk)› sebagai titik temu: di situ keluaran register sudah stabil, dan masukan baru punya setengah siklus untuk tenang. Sederhana dan bebas race. ¦ The testbench above meets the DUT at ‹@(negedge clk)›: register outputs are stable there, and new inputs have half a cycle to settle. Simple and race-free.
-# Alat yang selalu dipakai ¦ Things you always need
-| Perintah ¦ Command | Gunanya ¦ Use
-| ‹$random›, ‹$urandom› | Bilangan acak 32 bit. Deret yang sama untuk seed yang sama ¦ Random 32-bit numbers. Same seed, same sequence
-| ‹$dumpfile("a.vcd"); $dumpvars;› | Simpan waveform untuk GTKWave ¦ Save waveforms for GTKWave
-| ‹$readmemh("prog.hex", mem)› | Isi memori dari berkas ¦ Fill a memory from a file
-| ‹$finish› | Selesai. Selalu sediakan juga batas waktu, supaya tes yang macet berhenti ¦ End. Always add a timeout too, so that a hung test stops
+. Di setiap tepi turun testbench jadi melakukan dua hal, dalam urutan ini: ia memeriksa hasil dari tepi naik yang baru lewat, lalu memberi masukan yang baru. ¦ So at every falling edge the testbench does two things, in this order: it checks the result of the rising edge that has just passed, and then it supplies the new input.
+# Perintah yang selalu dipakai ¦ Commands you will always use
+. Nama yang diawali dengan ‹$› adalah **tugas sistem**, yaitu perintah kepada simulatornya. Mereka tidak punya arti di dalam sebuah chip. ¦ Names that begin with ‹$› are **system tasks**, which are commands to the simulator. They have no meaning inside a chip.
+| Perintah ¦ Command | Gunanya ¦ What it is for |
+| ‹$random›, ‹$urandom› | Memberi bilangan acak 32 bit ¦ Gives a random 32-bit number |
+| ‹$dumpfile("a.vcd"); $dumpvars;› | Menyimpan waveform, untuk dibuka di GTKWave ¦ Saves the waveform, to be opened in GTKWave |
+| ‹$readmemh("prog.hex", mem)› | Mengisi sebuah memori dari berkas ¦ Fills a memory from a file |
+| ‹$finish› | Mengakhiri simulasi ¦ Ends the simulation |
+: Seed ¦ Seed :: Bilangan awal dari sebuah deret bilangan acak. Seed yang sama selalu memberi deret yang sama. ¦ The starting number of a sequence of random numbers. The same seed always gives the same sequence.
+. **Catat seed-nya.** Tes acak yang gagal dan tidak bisa diulang hampir tidak ada gunanya. Karena itu regresi yang baik mencetak seed di baris pertama dari catatannya. ¦ **Record the seed.** A random test that failed and cannot be repeated is almost useless. That is why a good regression prints the seed in the first line of its log.
+. **Pasang batas waktu.** Kalau DUT macet, testbench yang menunggu jawabannya tidak pernah selesai. Sebuah blok ‹initial› kedua mengakhiri simulasi setelah waktu tertentu. Blok seperti itu disebut **watchdog**. ¦ **Set a time limit.** If the DUT hangs, a testbench that waits for its answer never finishes. A second ‹initial› block ends the simulation after a certain time. Such a block is called a **watchdog**.
 _ initial begin                       // watchdog
 _   #1_000_000 $display("TIMEOUT");
 _   $finish;
 _ end
-. **Seed harus dicatat.** Tes acak yang gagal tapi nggak bisa diulang hampir nggak berguna. Regresi sungguhan mencetak seed di baris pertama log-nya. ¦ **Record the seed.** A random failure you cannot repeat is nearly useless. Real regressions print the seed on the first line of the log.
-{ Pendeteksi yang salah ini pergi ke S0 (bukan S10) dari S101 saat x = 0. Berapa pola terpendek yang membongkarnya, dan berapa peluang 100 bit acak melewatkannya? ¦ A buggy detector goes to S0 (not S10) from S101 on x = 0. What is the shortest input that exposes it, and how likely are 100 random bits to miss it?
-. Harus lewat ‹1010›, lalu ‹11› menyelesaikan ‹1011›: ‹101011›, enam bit. Desain benar menemukan pola di bit ke-6, yang salah nggak. ¦ It must pass ‹1010›, then ‹11› completes ‹1011›: ‹101011›, six bits. The right design finds the pattern at bit 6, the wrong one does not.
-. Ada 95 posisi awal, masing-masing berpeluang $1/64$. Anggap kasar saling bebas: $(63/64)^{95}\approx0.22$. Jadi 100 bit acak lolos sekitar satu dari lima kali, sedangkan 10000 bit praktis nggak pernah. Kesimpulan: panjang tes acak adalah keputusan yang bisa dihitung, bukan perasaan. ¦ There are 95 starting positions, each with probability $1/64$. Treating them roughly as independent: $(63/64)^{95}\approx0.22$. So 100 random bits miss it about one time in five, and 10000 bits practically never. The length of a random test is something you can calculate, not a feeling.
+# Ringkasan ¦ Summary
+| Langkah ¦ Step | Isinya ¦ What it says |
+| Memberi masukan ¦ Supplying inputs | Semua kemungkinan kalau sedikit, acak kalau banyak ¦ All possibilities if there are few, random if there are many |
+| Menghitung jawabannya ¦ Computing the answer | Model acuan dengan cara yang lain dari DUT ¦ A reference model that works differently from the DUT |
+| Membandingkan ¦ Comparing | Dengan ‹!==›, jauh dari tepi clock DUT ¦ With ‹!==›, away from the clock edge of the DUT |
+| Memeriksa tesnya sendiri ¦ Checking the test itself | Hitung kejadian yang menarik, catat seed, pasang batas waktu ¦ Count the interesting events, record the seed, set a time limit |
+# Tantangan ¦ Challenges
+{ **Berapa panjang tes yang cukup?** Sebuah versi yang salah dari FSM kita pindah ke S0, dan bukan ke S10, dari S101 kalau $x=0$. Berapa masukan terpendek yang menunjukkan kesalahannya? Berapa kira-kira peluang bahwa 100 bit acak melewatkannya? ¦ **How long a test is enough?** A faulty version of our FSM moves to S0, and not to S10, from S101 if $x=0$. What is the shortest input that shows the mistake? Roughly what is the probability that 100 random bits miss it?
+. **Langkah 1: masukan terpendek.** Kesalahannya dipakai setelah ‹1010›. Versi yang benar lalu ada di S10, dan ‹11› menyelesaikan polanya. Versi yang salah ada di S0. Jadi ‹101011›, enam bit, membedakan keduanya: yang benar menemukan pola di bit yang keenam. ¦ **Step 1: the shortest input.** The mistake is used after ‹1010›. The right version is then in S10, and ‹11› completes the pattern. The faulty version is in S0. So ‹101011›, six bits, tells the two apart: the right one finds the pattern at the sixth bit.
+. **Langkah 2: peluangnya.** Di dalam 100 bit ada 95 tempat untuk mulai, dan di setiap tempat enam bit itu muncul dengan peluang $\frac1{64}$. Kalau kita anggap tempat-tempat itu saling bebas, dan itu hampir benar: ¦ **Step 2: the probability.** In 100 bits there are 95 places to start, and at each place those six bits appear with probability $\frac1{64}$. If we take the places to be independent, which is nearly true:
+= \left(\frac{63}{64}\right)^{95}\approx0.22
+. **Artinya.** Tes dengan 100 bit lulus kira-kira satu dari lima kali, walaupun rancangannya salah. Dengan 10 000 bit itu praktis tidak pernah terjadi. Panjang sebuah tes acak jadi bisa dihitung, dan bukan soal perasaan. ¦ **What it means.** A test of 100 bits passes about one time in five although the design is wrong. With 10,000 bits that practically never happens. So the length of a random test can be calculated, and is not a matter of feeling.
 }
-{ Testbench memakai LFSR 8 bit sebagai sumber acak: tiap clock ‹b› mengambil nilai lama dan ‹a› nilai baru. Setelah sejuta clock, berapa dari 65536 pasangan (a, b) yang sudah dicoba? Bug apa yang mustahil ditemukan? ¦ A testbench uses an 8-bit LFSR as its random source: each clock ‹b› takes the old value and ‹a› the new one. After a million clocks, how many of the 65536 pairs (a, b) have been tried? Which bug can never be found?
-. LFSR punya 255 keadaan, dan nilai baru ditentukan oleh yang lama. Jadi hanya **255 pasangan**, 0.39%, dan setelah 255 clock semuanya cuma terulang. ¦ The LFSR has 255 states, and the new value is fixed by the old one. So only **255 pairs**, 0.39%, and after 255 clocks everything just repeats.
-. Nilai 0 nggak pernah muncul, dan ‹a == b› juga nggak pernah: LFSR yang nilainya bertahan akan bertahan selamanya. Dua kasus pojok paling penting sebuah pembanding hilang, padahal waveform-nya terlihat acak. ¦ The value 0 never appears, and neither does ‹a == b›: an LFSR that kept its value once would keep it for ever. The two most important corner cases of a comparator are missing, although the waveform looks random.
-. Pakai ‹$urandom› terpisah untuk ‹a› dan ‹b›, lalu paksa kasus pojoknya sebagian waktu. ¦ Use separate ‹$urandom› calls for ‹a› and ‹b›, then force the corner cases some of the time.
+{ **Bilangan acak yang tidak cukup acak.** Sebuah **LFSR** (linear-feedback shift register) adalah register geser yang bit masuknya adalah XOR dari beberapa bitnya sendiri. Dengan 8 bit ia melewati 255 pola yang berbeda, semuanya kecuali nol, lalu berulang. Sebuah testbench untuk pembanding 8 bit memakainya sebagai sumber acak: di setiap periode ‹b› mengambil nilai yang lama dan ‹a› nilai yang baru. Setelah satu juta periode, berapa dari 65 536 pasangan $(a,b)$ yang sudah dicoba? Kesalahan apa yang tidak mungkin ditemukan? ¦ **Random numbers that are not random enough.** An **LFSR** (linear-feedback shift register) is a shift register whose incoming bit is the XOR of some of its own bits. With 8 bits it goes through 255 different patterns, all but zero, and then repeats. A testbench for an 8-bit comparator uses it as its random source: in every period ‹b› takes the old value and ‹a› the new one. After one million periods, how many of the 65,536 pairs $(a,b)$ have been tried? Which mistake cannot possibly be found?
+. **Langkah 1: hitung pasangannya.** Nilai yang baru ditentukan oleh nilai yang lama. Jadi untuk setiap ‹b› hanya ada satu ‹a›, dan seluruhnya hanya **255 pasangan**, atau 0.39%. Setelah 255 periode semuanya berulang. ¦ **Step 1: count the pairs.** The new value is determined by the old one. So for every ‹b› there is only one ‹a›, and in all only **255 pairs**, or 0.39%. After 255 periods everything repeats.
+. **Langkah 2: yang tidak pernah muncul.** Nilai 0 tidak ada di dalam deretnya. Juga ‹a == b› tidak pernah terjadi, karena sebuah LFSR yang nilainya satu kali tidak berubah tidak akan pernah berubah lagi. Itu justru dua kasus yang paling penting untuk sebuah pembanding. ¦ **Step 2: what never appears.** The value 0 is not in the sequence. Nor does ‹a == b› ever happen, because an LFSR whose value stayed the same once would never change again. Those are just the two most important cases for a comparator.
+. **Artinya.** Waveform-nya kelihatan acak, dan tesnya tetap hampir kosong. Pakai dua panggilan ‹$urandom› yang terpisah untuk ‹a› dan ‹b›, dan paksakan kasus-kasus khusus di sebagian tes. ¦ **What it means.** The waveform looks random, and the test is still almost empty. Use two separate calls of ‹$urandom› for ‹a› and ‹b›, and force the special cases in part of the tests.
 }
-? Testbench selesai dengan "0 errors". Pertanyaan pertama yang harus kamu ajukan? ¦ A testbench ends with "0 errors". What should you ask first?
-+ Berapa pengecekan yang benar-benar terjadi? ¦ How many checks actually happened?
-- Berapa lama simulasinya? ¦ How long did it run?
-- Simulatornya versi berapa? ¦ Which simulator version was it?
-- Berapa baris testbench-nya? ¦ How many lines is the testbench?
-^ Nol pengecekan juga menghasilkan nol error. Cetak selalu jumlah kejadian yang menarik. ¦ Zero checks also give zero errors. Always print how many interesting events occurred.
-? Model acuan yang paling baik untuk FSM pendeteksi pola? ¦ The best reference model for a pattern-detecting FSM?
-+ Simpan bit terakhir di shift register, bandingkan ¦ Keep the last bits in a shift register and compare
-- Salinan FSM yang sama ¦ A copy of the same FSM
-- Keluaran DUT yang ditunda satu siklus ¦ The DUT's output delayed by a cycle
-- Pengecekan mata di waveform ¦ Checking waveforms by eye
-^ Cara yang berbeda dan lebih sederhana kecil kemungkinannya salah di tempat yang sama. ¦ A different, simpler method is unlikely to be wrong in the same place.
-? Kenapa masukan diubah di ‹negedge›? ¦ Why change inputs on ‹negedge›?
-+ Supaya jauh dari tepi tempat DUT menyampel ¦ To stay away from the edge where the DUT samples
-- Karena DUT menyampel di ‹negedge› ¦ Because the DUT samples on ‹negedge›
-- Supaya simulasinya dua kali lebih cepat ¦ To make simulation twice as fast
-- Karena ‹posedge› nggak boleh dipakai di testbench ¦ Because ‹posedge› is not allowed in testbenches
-^ Setengah siklus jarak menghapus race tanpa perlu memikirkan region. ¦ Half a cycle of distance removes races without thinking about regions.
-? 4000 bit acak, pola 5 bit tertentu. Kira-kira berapa kecocokan? ¦ 4000 random bits, one given 5-bit pattern. About how many matches?
+? Sebuah testbench selesai dengan “0 errors”. Apa yang pertama kali harus kamu tanyakan? ¦ A testbench ends with “0 errors”. What should you ask first?
++ Berapa pemeriksaan yang benar-benar dilakukan? ¦ How many checks were actually made?
+- Berapa lama simulasi itu berjalan? ¦ How long did the simulation run?
+- Versi simulator mana yang dipakai? ¦ Which version of the simulator was used?
+- Berapa baris panjang testbench itu? ¦ How many lines long is the testbench?
+^ Tanpa satu pun pemeriksaan hasilnya juga nol kesalahan. Karena itu cetak selalu banyaknya kejadian yang menarik. ¦ Without a single check the result is zero errors as well. So always print the number of interesting events.
+? Apa model acuan yang terbaik untuk sebuah FSM yang mengenali pola? ¦ What is the best reference model for an FSM that recognises a pattern?
++ Simpan bit-bit terakhir di register geser dan bandingkan dengan polanya ¦ Keep the last bits in a shift register and compare them with the pattern
+- Sebuah salinan dari FSM yang sama ¦ A copy of the same FSM
+- Keluaran DUT yang ditunda satu periode ¦ The output of the DUT, delayed by one period
+- Memeriksa waveform dengan mata ¦ Checking the waveform by eye
+^ Cara yang lain dan lebih sederhana hampir tidak mungkin salah di tempat yang sama. ¦ A different and simpler method is very unlikely to be wrong in the same place.
+? Kenapa testbench kita mengubah masukan di ‹negedge›? ¦ Why does our testbench change the inputs at ‹negedge›?
++ Supaya jauh dari tepi di mana DUT membaca masukannya ¦ To stay away from the edge at which the DUT reads its inputs
+- Karena DUT membaca masukannya di ‹negedge› ¦ Because the DUT reads its inputs at ‹negedge›
+- Supaya simulasinya berjalan dua kali lebih cepat ¦ To make the simulation run twice as fast
+- Karena ‹posedge› tidak boleh dipakai di testbench ¦ Because ‹posedge› may not be used in a testbench
+^ Jarak setengah periode menghilangkan lomba di antara keduanya, tanpa perlu memikirkan region. ¦ A distance of half a period removes the race between the two, without having to think about regions.
+? Sebuah testbench mengirim 4000 bit acak dan mencari satu pola 5 bit. Kira-kira berapa kali pola itu muncul? ¦ A testbench sends 4000 random bits and looks for one 5-bit pattern. About how many times does the pattern appear?
 + 125
 - 800
 - 250
 - 32
-^ $4000/2^5=125$. ¦ $4000/2^5=125$.
-? Tes acak gagal di regresi semalam. Apa yang paling kamu butuhkan? ¦ A random test failed overnight. What do you need most?
-+ Seed-nya ¦ Its seed
-- Jumlah total tes ¦ The total number of tests
-- Nama servernya ¦ The name of the server
-- Durasi regresinya ¦ How long the regression took
-^ Seed dan versi kode yang sama menghasilkan kegagalan yang sama, dan baru dari situ bisa diselidiki. ¦ The same seed and code version reproduce the failure, and only then can you investigate.
-? DUT macet dan ‹valid› nggak pernah naik. Apa yang mencegah simulasi berjalan selamanya? ¦ The DUT hangs and ‹valid› never rises. What stops the simulation from running forever?
-+ Watchdog dengan batas waktu ¦ A watchdog with a time limit
-- ‹$dumpvars›
-- Seed yang lain ¦ Another seed
-- Reset yang lebih panjang ¦ A longer reset
-^ Tanpa batas waktu, tes yang macet kelihatan seperti tes yang masih jalan. ¦ Without a limit, a hung test looks just like one still running.
+^ Peluangnya $\frac1{2^5}$ di setiap tempat, jadi $\frac{4000}{32}=125$. ¦ Its probability is $\frac1{2^5}$ at every place, so $\frac{4000}{32}=125$.
+? Sebuah tes acak gagal di regresi semalam. Apa yang paling kamu perlukan untuk menyelidikinya? ¦ A random test failed in last night's regression. What do you need most to investigate it?
++ Seed dari tes itu ¦ The seed of that test
+- Banyaknya tes di dalam regresi ¦ The number of tests in the regression
+- Nama komputer yang menjalankannya ¦ The name of the computer that ran it
+- Lamanya regresi itu berjalan ¦ How long the regression ran
+^ Dengan seed dan versi kode yang sama kegagalannya bisa diulang. Baru setelah itu ia bisa diselidiki. ¦ With the same seed and the same version of the code the failure can be repeated. Only then can it be investigated.
+? DUT macet dan ‹valid› tidak pernah naik. Apa yang mencegah simulasinya berjalan selamanya? ¦ The DUT hangs and ‹valid› never rises. What keeps the simulation from running for ever?
++ Sebuah watchdog dengan batas waktu ¦ A watchdog with a time limit
+- Perintah ‹$dumpvars› ¦ The command ‹$dumpvars›
+- Seed yang berbeda ¦ A different seed
+- Reset yang lebih lama ¦ A longer reset
+^ Tanpa batas waktu sebuah tes yang macet kelihatan sama seperti tes yang masih berjalan. ¦ Without a time limit a test that hangs looks just like one that is still running.
 `),
 
 lesson('fifo-verilog', 'verilog', 'FIFO dalam Verilog, sampai tuntas ¦ A FIFO in Verilog, done properly', 'Desain, tes acak, lalu merusaknya dengan sengaja. ¦ The design, a random test, then breaking it on purpose.', String.raw`
