@@ -51239,227 +51239,305 @@ $ laplace.py
 - Tetap sama ¦ It stays the same
 - 4 kali ¦ 4 times
 ^ Arus bocor mengalir melintang, dan luas yang ditembusnya dua kali lebih besar. ¦ The leakage current flows across the insulation, and the area it passes through is twice as large.
-`)],hia=[f("em-biot","em-magnet","Medan magnet dari arus ¦ The magnetic field of currents","Tiap potong kawat berarus memberi sumbangan ke medan. Jumlahkan, dan keluar medan kawat, loop, dan kumparan Helmholtz. ¦ Every piece of current-carrying wire adds to the field. Sum them up and out come wires, loops and Helmholtz coils.",String.raw`
-. Nggak ada "muatan magnet" yang pernah ditemukan. Medan magnet datang dari muatan yang **bergerak**. Hukum Biot-Savart adalah versi magnetik dari hukum Coulomb: turun seperti $\frac1{r^2}$, tapi arahnya memutar. ¦ Nobody has ever found a "magnetic charge". Magnetic fields come from **moving** charge. The Biot–Savart law is the magnetic version of Coulomb's: it falls as $\frac1{r^2}$, but its direction goes round.
-= d\vec B=\frac{\mu_0}{4\pi}\,\frac{I\,d\vec\ell\times\hat r}{r^2}\qquad\frac{\mu_0}{4\pi}=10^{-7}\ \text{T m/A}
-. $\hat r$ menunjuk dari potong kawat ke titik yang ditanya. Genggam kawat dengan tangan kanan, jempol searah arus: jari-jarimu searah $\vec B$. ¦ $\hat r$ points from the piece of wire to the point in question. Grip the wire with your right hand, thumb along the current: your fingers curl along $\vec B$.
+`)],hia=[f("em-biot","em-magnet","Medan magnet dari arus ¦ The magnetic field of currents","Bab ini menjelaskan apa itu medan magnet, bagaimana arus menimbulkannya, dan cara menghitungnya untuk kawat lurus, loop, dan kumparan Helmholtz. ¦ This chapter explains what a magnetic field is, how currents produce it, and how to compute it for a straight wire, a loop and Helmholtz coils.",String.raw`
+. Pada tahun 1820 Ørsted melihat jarum kompas bergerak waktu arus di kawat di dekatnya dinyalakan. Sebelum itu listrik dan magnet dianggap dua hal yang terpisah. Sejak saat itu kita tahu bahwa arus listrik menimbulkan medan magnet, dan semua motor, trafo dan pengeras suara bekerja karena hal ini. ¦ In 1820 Ørsted saw a compass needle move when the current in a nearby wire was switched on. Until then electricity and magnetism were thought to be separate things. Since then we know that electric current produces a magnetic field, and every motor, transformer and loudspeaker works because of it.
+# Medan magnet ¦ The magnetic field
+: Medan magnet $\vec B$ ¦ Magnetic field $\vec B$ :: medan yang memberi gaya $\vec F=q\vec v\times\vec B$ pada muatan $q$ yang bergerak dengan kecepatan $\vec v$. Satuannya tesla: 1 T = 1 N/(A·m). ¦ the field that exerts a force $\vec F=q\vec v\times\vec B$ on a charge $q$ moving with velocity $\vec v$. Its unit is the tesla: 1 T = 1 N/(A·m).
+. Tanda $\times$ adalah [hasil kali silang](#/math/lessons/mv-vektor): hasilnya tegak lurus dengan kedua vektornya. Muatan yang diam tidak merasakan medan magnet. Gayanya sendiri dibahas di [bab gaya magnet](#/physics/lessons/em-gaya), dan di bab ini kita mencari medannya. Sebagai ukuran, medan Bumi sekitar 50 µT dan magnet kulkas sekitar 5 mT. ¦ The sign $\times$ is the [cross product](#/math/lessons/mv-vektor): the result is perpendicular to both vectors. A charge at rest does not feel a magnetic field. The force itself is the subject of the [chapter on magnetic force](#/physics/lessons/em-gaya), and in this chapter we look for the field. For scale, the Earth's field is about 50 µT, and that of a fridge magnet about 5 mT.
+. Medan listrik datang dari muatan. Untuk medan magnet belum pernah ditemukan "muatan magnet" semacam itu. Sumbernya adalah muatan yang **bergerak**, yaitu arus. Hukum Biot-Savart menyatakan sumbangan sepotong kecil kawat, dan perannya sama dengan hukum Coulomb untuk medan listrik. ¦ Electric fields come from charges. For magnetic fields no such "magnetic charge" has ever been found. Their source is **moving** charge, that is, current. The Biot–Savart law states the contribution of a small piece of wire, and it plays the part that Coulomb's law plays for electric fields.
+= d\vec B=\frac{\mu_0}{4\pi}\,\frac{I\,d\vec\ell\times\hat r}{r^2},\qquad\frac{\mu_0}{4\pi}=10^{-7}\ \text{T m/A}
+. $I$ adalah arusnya. $d\vec\ell$ adalah vektor sepanjang potongan kawat itu, searah dengan arus. $r$ adalah jarak dari potongan kawat ke titik yang ditinjau, dan $\hat r$ vektor satuan ke arah titik itu. $\mu_0=4\pi\cdot10^{-7}$ T·m/A disebut tetapan magnet. Medan totalnya adalah jumlah dari semua potongan. ¦ $I$ is the current. $d\vec\ell$ is a vector along the piece of wire, in the direction of the current. $r$ is the distance from the piece of wire to the point considered, and $\hat r$ the unit vector towards that point. $\mu_0=4\pi\cdot10^{-7}$ T·m/A is called the magnetic constant. The total field is the sum over all pieces.
+. Medannya turun seperti $\frac1{r^2}$, sama dengan hukum Coulomb. Arahnya berbeda: medannya tidak mengarah menjauhi kawat, tetapi melingkarinya. ¦ The field falls as $\frac1{r^2}$, just as in Coulomb's law. Its direction is different: it does not point away from the wire but circles round it.
+: Aturan tangan kanan ¦ Right-hand rule :: genggam kawat dengan tangan kanan dan ibu jari searah arus. Keempat jari lainnya melingkar searah $\vec B$. ¦ grip the wire with your right hand, thumb along the current. The other four fingers curl along $\vec B$.
 # Kawat lurus ¦ A straight wire
-{! Kawat lurus berarus $I$ di jarak $d$: $B=\frac{\mu_0I}{4\pi d}(\sin\theta_1+\sin\theta_2)$, dengan $\theta_{1,2}$ sudut ke kedua ujungnya diukur dari garis tegak lurus. Kawat panjang: $B=\frac{\mu_0I}{2\pi d}$. ¦ A straight wire with current $I$ at distance $d$: $B=\frac{\mu_0I}{4\pi d}(\sin\theta_1+\sin\theta_2)$, where $\theta_{1,2}$ are the angles to its ends, measured from the perpendicular. A long wire: $B=\frac{\mu_0I}{2\pi d}$.
-. **Asumsi:** arus tetap, kawat tipis. ¦ **Assumption:** a steady current, a thin wire.
-. $x=d\tan\theta$, $dx=\frac{d\,d\theta}{\cos^2\theta}$, $r=\frac d{\cos\theta}$, dan $|d\vec\ell\times\hat r|=dx\cos\theta$. Jadi $dB=\frac{\mu_0I}{4\pi}\cdot\frac{\cos\theta\,d\theta}d$. Integralkan dari $-\theta_1$ ke $\theta_2$. $\blacksquare$ ¦ $x=d\tan\theta$, $dx=\frac{d\,d\theta}{\cos^2\theta}$, $r=\frac d{\cos\theta}$, and $|d\vec\ell\times\hat r|=dx\cos\theta$. So $dB=\frac{\mu_0I}{4\pi}\cdot\frac{\cos\theta\,d\theta}d$. Integrate from $-\theta_1$ to $\theta_2$. $\blacksquare$
-. **Batas berlakunya:** arus tetap nggak bisa mulai dan berhenti begitu saja, jadi kawat pendek selalu bagian dari rangkaian tertutup. Rumus ini memberi sumbangan sisinya, bukan medan totalnya. ¦ **Where it stops:** a steady current cannot simply start and stop, so a short wire is always part of a closed circuit. The formula gives the share of that side, not the whole field.
+{! Kawat lurus berarus $I$ memberi, pada jarak tegak lurus $d$, medan $B=\frac{\mu_0I}{4\pi d}(\sin\theta_1+\sin\theta_2)$. $\theta_1$ dan $\theta_2$ adalah sudut ke kedua ujung kawat, diukur dari garis tegak lurus. Untuk kawat yang sangat panjang $B=\frac{\mu_0I}{2\pi d}$. ¦ A straight wire with current $I$ gives, at perpendicular distance $d$, the field $B=\frac{\mu_0I}{4\pi d}(\sin\theta_1+\sin\theta_2)$. $\theta_1$ and $\theta_2$ are the angles to the two ends of the wire, measured from the perpendicular. For a very long wire $B=\frac{\mu_0I}{2\pi d}$.
+. **Asumsi:** arusnya tetap, dan kawatnya tipis. ¦ **Assumption:** the current is steady and the wire is thin.
+. **Langkah 1: arahnya sama.** Untuk setiap potongan $d\vec\ell\times\hat r$ mengarah tegak lurus bidang yang memuat kawat dan titik itu. Jadi besarnya boleh langsung dijumlahkan. ¦ **Step 1: the directions agree.** For every piece $d\vec\ell\times\hat r$ points perpendicular to the plane that contains the wire and the point. So the sizes can simply be added.
+. **Langkah 2: pakai sudut.** Potongan di posisi $x$ terlihat pada sudut $\theta$ dari garis tegak lurus: $x=d\tan\theta$, $dx=\frac{d\,d\theta}{\cos^2\theta}$, dan $r=\frac d{\cos\theta}$. Besar hasil kali silangnya $dx\cos\theta$. ¦ **Step 2: use the angle.** The piece at position $x$ is seen at an angle $\theta$ from the perpendicular: $x=d\tan\theta$, $dx=\frac{d\,d\theta}{\cos^2\theta}$, and $r=\frac d{\cos\theta}$. The size of the cross product is $dx\cos\theta$.
+. **Langkah 3: integralkan.** Setelah dimasukkan, $dB=\frac{\mu_0I}{4\pi}\cdot\frac{\cos\theta\,d\theta}d$. Integralnya dari $-\theta_1$ sampai $\theta_2$ memberi rumusnya. ¦ **Step 3: integrate.** After inserting these, $dB=\frac{\mu_0I}{4\pi}\cdot\frac{\cos\theta\,d\theta}d$. Its integral from $-\theta_1$ to $\theta_2$ gives the formula.
+. **Langkah 4: kawat panjang.** Kedua sudutnya menuju $90°$, jadi jumlah sinusnya 2. $\blacksquare$ ¦ **Step 4: a long wire.** Both angles go to $90°$, so the sines add up to 2. $\blacksquare$
+. **Batas berlakunya:** arus yang tetap tidak bisa mulai atau berhenti di tengah jalan. Kawat yang pendek selalu bagian dari sebuah rangkaian tertutup. Rumus ini memberi sumbangan satu sisi, dan sumbangan sisi yang lain masih harus ditambahkan. ¦ **Where it stops:** a steady current cannot start or stop in mid-air. A short wire is always part of a closed circuit. The formula gives the contribution of one side, and those of the other sides must still be added.
 }
-{= Medan di pusat loop persegi bersisi 10 cm berarus 5 A? ¦ The field at the centre of a square loop with 10 cm sides carrying 5 A?
-. Empat sisi, $d=\frac a2$, $\theta=45°$: $B=4\cdot\frac{\mu_0I}{4\pi(a/2)}\cdot\sqrt2=\frac{2\sqrt2\mu_0I}{\pi a}=56.6$ µT. Kira-kira sebesar medan bumi. ¦ Four sides, $d=\frac a2$, $\theta=45°$: $B=4\cdot\frac{\mu_0I}{4\pi(a/2)}\cdot\sqrt2=\frac{2\sqrt2\mu_0I}{\pi a}=56.6$ µT. About as strong as the Earth's field.
+{= Berapa medan di pusat loop persegi bersisi $a=10$ cm yang berarus 5 A? ¦ What is the field at the centre of a square loop of side $a=10$ cm carrying 5 A?
+. **Satu sisi.** Pusatnya berjarak $d=\frac a2$ dari setiap sisi, dan ujung-ujung sisi itu terlihat pada $45°$: $B_1=\frac{\mu_0I}{4\pi(a/2)}\cdot2\sin45°$. ¦ **One side.** The centre is $d=\frac a2$ from each side, and the ends of that side are seen at $45°$: $B_1=\frac{\mu_0I}{4\pi(a/2)}\cdot2\sin45°$.
+. **Empat sisi.** Menurut aturan tangan kanan keempat medannya searah, jadi $B=4B_1=\frac{2\sqrt2\mu_0I}{\pi a}=56.6$ µT. Ini kira-kira sebesar medan Bumi. ¦ **Four sides.** By the right-hand rule the four fields point the same way, so $B=4B_1=\frac{2\sqrt2\mu_0I}{\pi a}=56.6$ µT. This is about as strong as the Earth's field.
 }
 # Loop lingkaran ¦ A circular loop
-{! Di sumbu loop berjari-jari $R$: $B=\frac{\mu_0IR^2}{2(R^2+z^2)^{3/2}}$. Jauh sekali: $B=\frac{\mu_0}{4\pi}\cdot\frac{2m}{z^3}$ dengan $m=I\pi R^2$. ¦ On the axis of a loop of radius $R$: $B=\frac{\mu_0IR^2}{2(R^2+z^2)^{3/2}}$. Very far away: $B=\frac{\mu_0}{4\pi}\cdot\frac{2m}{z^3}$ with $m=I\pi R^2$.
-. **Asumsi:** titiknya di sumbu. ¦ **Assumption:** the point lies on the axis.
-. Setiap $d\vec\ell\perp\hat r$, jadi $dB=\frac{\mu_0I\,d\ell}{4\pi(R^2+z^2)}$. Komponen mendatarnya saling hapus. Komponen sumbunya dikali $\frac R{\sqrt{R^2+z^2}}$, dan $\oint d\ell=2\pi R$. $\blacksquare$ ¦ Every $d\vec\ell\perp\hat r$, so $dB=\frac{\mu_0I\,d\ell}{4\pi(R^2+z^2)}$. The sideways parts cancel. The part along the axis carries a factor $\frac R{\sqrt{R^2+z^2}}$, and $\oint d\ell=2\pi R$. $\blacksquare$
-. **Batas berlakunya:** di luar sumbu integralnya eliptik dan nggak punya bentuk sederhana. Tapi jauh dari loop, medannya persis pola dipol listrik dengan $\vec p\to\vec m$ dan $\frac1{\varepsilon_0}\to\mu_0$: dari jauh, loop arus **adalah** magnet batang. ¦ **Where it stops:** off the axis the integral is elliptic, with no simple form. But far away the field is exactly the electric dipole pattern with $\vec p\to\vec m$ and $\frac1{\varepsilon_0}\to\mu_0$: from afar a current loop **is** a bar magnet.
+: Momen magnet $m$ ¦ Magnetic moment $m$ :: arus kali luas loopnya, $m=IA$, dalam A·m². Vektornya $\vec m$ tegak lurus loop, menurut aturan tangan kanan. ¦ the current times the area of its loop, $m=IA$, in A·m². The vector $\vec m$ is perpendicular to the loop, by the right-hand rule.
+{! Di sumbu loop lingkaran berjari-jari $R$ dan berarus $I$, pada jarak $z$ dari pusatnya, $B=\frac{\mu_0IR^2}{2(R^2+z^2)^{3/2}}$. Untuk $z\gg R$ ini menjadi $B=\frac{\mu_0}{4\pi}\cdot\frac{2m}{z^3}$ dengan $m=I\pi R^2$. ¦ On the axis of a circular loop of radius $R$ with current $I$, at distance $z$ from its centre, $B=\frac{\mu_0IR^2}{2(R^2+z^2)^{3/2}}$. For $z\gg R$ this becomes $B=\frac{\mu_0}{4\pi}\cdot\frac{2m}{z^3}$ with $m=I\pi R^2$.
+. **Asumsi:** arusnya tetap, dan titiknya ada di sumbu loop. ¦ **Assumption:** the current is steady, and the point lies on the axis of the loop.
+. **Langkah 1: satu potongan.** Setiap $d\vec\ell$ tegak lurus dengan $\hat r$, dan jaraknya selalu $\sqrt{R^2+z^2}$. Jadi $dB=\frac{\mu_0I\,d\ell}{4\pi(R^2+z^2)}$. ¦ **Step 1: one piece.** Every $d\vec\ell$ is perpendicular to $\hat r$, and the distance is always $\sqrt{R^2+z^2}$. So $dB=\frac{\mu_0I\,d\ell}{4\pi(R^2+z^2)}$.
+. **Langkah 2: simetri.** Komponen yang tegak lurus sumbu dihapus oleh potongan di seberangnya. Komponen sepanjang sumbu adalah $dB$ kali $\frac R{\sqrt{R^2+z^2}}$. ¦ **Step 2: symmetry.** The component perpendicular to the axis is cancelled by the piece on the opposite side. The component along the axis is $dB$ times $\frac R{\sqrt{R^2+z^2}}$.
+. **Langkah 3: jumlahkan.** Semua faktornya sama untuk setiap potongan, dan $\oint d\ell=2\pi R$. Untuk $z\gg R$ penyebutnya menjadi $2z^3$. $\blacksquare$ ¦ **Step 3: add up.** All factors are the same for every piece, and $\oint d\ell=2\pi R$. For $z\gg R$ the denominator becomes $2z^3$. $\blacksquare$
+. **Artinya.** Jauh dari loop medannya berpola persis seperti [dipol listrik](#/physics/lessons/em-medan), dengan $\vec p$ diganti $\vec m$ dan $\frac1{\varepsilon_0}$ diganti $\mu_0$. Dari jauh sebuah loop berarus tidak bisa dibedakan dari magnet batang yang kecil. ¦ **What it means.** Far from the loop the field has exactly the pattern of an [electric dipole](#/physics/lessons/em-medan), with $\vec p$ replaced by $\vec m$ and $\frac1{\varepsilon_0}$ by $\mu_0$. From far away a current loop cannot be told from a small bar magnet.
+. **Batas berlakunya:** di dekat loop dan di luar sumbunya integralnya tidak punya bentuk sederhana, dan harus dihitung dengan komputer. ¦ **Where it stops:** near the loop and off its axis the integral has no simple form, and must be computed numerically.
 }
-& em-helmholtz Dua loop sejajar berjari-jari 1, arusnya searah. Di jarak persis satu jari-jari, puncak di tengahnya jadi datar. ¦ Two parallel loops of radius 1 with currents in the same direction. At a spacing of exactly one radius the middle becomes flat.
-{= Kumparan Helmholtz: dua kumparan 100 lilitan, $R=15$ cm, berjarak $R$, arus 1 A. Medan di tengahnya? ¦ Helmholtz coils: two coils of 100 turns, $R=15$ cm, a distance $R$ apart, current 1 A. The field in the middle?
-. $B=2\cdot\frac{\mu_0NIR^2}{2(R^2+R^2/4)^{3/2}}=\left(\frac45\right)^{3/2}\frac{\mu_0NI}R=0.7155\cdot8.378\cdot10^{-4}=0.599$ mT. ¦ $B=2\cdot\frac{\mu_0NIR^2}{2(R^2+R^2/4)^{3/2}}=\left(\frac45\right)^{3/2}\frac{\mu_0NI}R=0.7155\cdot8.378\cdot10^{-4}=0.599$ mT.
+. Untuk percobaan sering dibutuhkan medan yang sama besar di seluruh sebuah daerah. Dua loop yang sejajar bisa memberikannya kalau jaraknya tepat. ¦ Experiments often need a field that is the same throughout some region. Two parallel loops can provide it if their distance is right.
+: Kumparan Helmholtz ¦ Helmholtz coils :: dua kumparan yang sama, seporos, dengan arus yang searah, dan berjarak satu jari-jari. ¦ two identical coils on one axis, with currents in the same direction, one radius apart.
+& em-helmholtz Medan di sumbu dua loop sejajar berjari-jari 1 dengan arus searah. Pada jarak tepat satu jari-jari puncaknya di tengah menjadi datar. ¦ The field on the axis of two parallel loops of radius 1 with currents in the same direction. At a distance of exactly one radius the top in the middle becomes flat.
+{= Kumparan Helmholtz terdiri dari dua kumparan 100 lilitan berjari-jari $R=15$ cm yang berjarak $R$, dengan arus 1 A. Berapa medan di tengahnya? ¦ Helmholtz coils consist of two coils of 100 turns and radius $R=15$ cm, a distance $R$ apart, carrying 1 A. What is the field in the middle?
+. **Satu kumparan.** Titik tengahnya berjarak $z=\frac R2$ dari setiap kumparan, dan $N$ lilitan memberi $N$ kali medan satu loop. ¦ **One coil.** The midpoint is $z=\frac R2$ from each coil, and $N$ turns give $N$ times the field of one loop.
+. **Dua kumparan.** $B=2\cdot\frac{\mu_0NIR^2}{2(R^2+R^2/4)^{3/2}}=\left(\frac45\right)^{3/2}\frac{\mu_0NI}R$. ¦ **Two coils.** $B=2\cdot\frac{\mu_0NIR^2}{2(R^2+R^2/4)^{3/2}}=\left(\frac45\right)^{3/2}\frac{\mu_0NI}R$.
+. **Hasil.** $0.7155\cdot8.378\cdot10^{-4}=0.599$ mT, kira-kira 12 kali medan Bumi. ¦ **Result.** $0.7155\cdot8.378\cdot10^{-4}=0.599$ mT, about 12 times the Earth's field.
 }
+# Ringkasan ¦ Summary
+| Sumber ¦ Source | Medan ¦ Field | Berlaku di ¦ Holds |
+| Potongan kawat ¦ Piece of wire | $\frac{\mu_0}{4\pi}\frac{I\,d\vec\ell\times\hat r}{r^2}$ | di mana saja, arus tetap ¦ everywhere, steady current |
+| Kawat lurus yang panjang ¦ Long straight wire | $\frac{\mu_0I}{2\pi d}$ | jarak $d$ dari kawat ¦ distance $d$ from the wire |
+| Loop lingkaran ¦ Circular loop | $\frac{\mu_0IR^2}{2(R^2+z^2)^{3/2}}$ | di sumbunya ¦ on its axis |
+| Loop dari jauh ¦ Loop from far away | $\frac{\mu_0}{4\pi}\frac{2m}{z^3}$ | di sumbunya, $z\gg R$ ¦ on its axis, $z\gg R$ |
 # Tantangan ¦ Challenges
-{ Buktikan bahwa jarak $s=R$ membuat medan dua loop paling datar di tengah: turunan pertama, kedua, **dan** ketiganya nol. ¦ Prove that a spacing $s=R$ makes the field of two loops flattest in the middle: the first, second **and** third derivatives vanish.
-. Medan totalnya genap terhadap titik tengah, jadi semua turunan ganjil nol. Dengan $f(z)=(R^2+z^2)^{-3/2}$: $f''=\frac{3(4z^2-R^2)}{(R^2+z^2)^{7/2}}$, nol di $z=\pm\frac R2$. Kedua loop ada di $\pm\frac s2$, jadi $s=R$. $\blacksquare$ ¦ The total field is even about the middle, so all odd derivatives vanish. With $f(z)=(R^2+z^2)^{-3/2}$: $f''=\frac{3(4z^2-R^2)}{(R^2+z^2)^{7/2}}$, zero at $z=\pm\frac R2$. The loops sit at $\pm\frac s2$, so $s=R$. $\blacksquare$
-. Penyimpangan pertama baru muncul di orde keempat: dalam $\frac R{10}$ dari tengah medannya seragam sampai sekitar 0.01%. ¦ The first deviation appears at fourth order: within $\frac R{10}$ of the middle the field is uniform to about 0.01%.
+{ **Kenapa jaraknya satu jari-jari.** Dua loop sejajar berjari-jari $R$ berjarak $s$. Buktikan bahwa untuk $s=R$ medan di tengahnya paling datar: turunan pertama, kedua **dan** ketiganya nol. ¦ **Why the distance is one radius.** Two parallel loops of radius $R$ are a distance $s$ apart. Prove that for $s=R$ the field in the middle is flattest: its first, second **and** third derivatives are zero.
+. **Turunan ganjil.** Susunannya simetris terhadap titik tengah, jadi medannya fungsi genap dari posisi. Semua turunan ganjilnya nol di sana, untuk $s$ berapa pun. ¦ **Odd derivatives.** The arrangement is symmetric about the midpoint, so the field is an even function of position. All its odd derivatives are zero there, for any $s$.
+. **Turunan kedua.** Medan satu loop sebanding dengan $f(z)=(R^2+z^2)^{-3/2}$, dan $f''=\frac{3(4z^2-R^2)}{(R^2+z^2)^{7/2}}$. Nilainya nol di $z=\pm\frac R2$. Titik tengah berjarak $\frac s2$ dari setiap loop, jadi syaratnya $s=R$. $\blacksquare$ ¦ **Second derivative.** The field of one loop is proportional to $f(z)=(R^2+z^2)^{-3/2}$, and $f''=\frac{3(4z^2-R^2)}{(R^2+z^2)^{7/2}}$. It is zero at $z=\pm\frac R2$. The midpoint is $\frac s2$ from each loop, so the condition is $s=R$. $\blacksquare$
+. **Artinya.** Penyimpangannya baru muncul di suku pangkat empat. Dalam jarak $\frac R{10}$ dari tengah medannya seragam sampai sekitar 0.01%. ¦ **What it means.** The deviation appears only in the fourth-power term. Within $\frac R{10}$ of the middle the field is uniform to about 0.01%.
 }
-{ Solenoida berhingga dengan $n$ lilitan per meter. Buktikan di sumbunya $B=\frac{\mu_0nI}2(\cos\alpha_1+\cos\alpha_2)$, dengan $\alpha_{1,2}$ sudut dari sumbu ke tepi kedua ujungnya. Berapa di mulutnya? ¦ A finite solenoid with $n$ turns per metre. Prove that on its axis $B=\frac{\mu_0nI}2(\cos\alpha_1+\cos\alpha_2)$, with $\alpha_{1,2}$ the angles from the axis to the rims of its two ends. What is it at the mouth?
-. Jumlahkan loop $nI\,dz$: $B=\frac{\mu_0nI}2\int\frac{R^2dz}{(R^2+z^2)^{3/2}}=\frac{\mu_0nI}2\left[\frac z{\sqrt{R^2+z^2}}\right]$, dan pecahannya adalah kosinus sudut itu. $\blacksquare$ ¦ Sum loops $nI\,dz$: $B=\frac{\mu_0nI}2\int\frac{R^2dz}{(R^2+z^2)^{3/2}}=\frac{\mu_0nI}2\left[\frac z{\sqrt{R^2+z^2}}\right]$, and the fraction is the cosine of that angle. $\blacksquare$
-. Panjang sekali: $\mu_0nI$ di tengah, dan di mulutnya **separuh**. ¦ Very long: $\mu_0nI$ in the middle, and **half** of that at the mouth.
+{ **Solenoida yang berhingga.** Solenoida adalah kawat yang digulung rapat menjadi tabung, dengan $n$ lilitan per meter. Buktikan bahwa di sumbunya $B=\frac{\mu_0nI}2(\cos\alpha_1+\cos\alpha_2)$, dengan $\alpha_1$ dan $\alpha_2$ sudut antara sumbu dan garis ke tepi kedua ujungnya. Berapa medannya di mulut solenoida yang sangat panjang? ¦ **A finite solenoid.** A solenoid is a wire wound tightly into a tube, with $n$ turns per metre. Prove that on its axis $B=\frac{\mu_0nI}2(\cos\alpha_1+\cos\alpha_2)$, with $\alpha_1$ and $\alpha_2$ the angles between the axis and the lines to the rims of its two ends. What is the field at the mouth of a very long solenoid?
+. **Jumlahkan loop.** Sepotong sepanjang $dz$ berisi $n\,dz$ loop, jadi $B=\frac{\mu_0nI}2\int\frac{R^2\,dz}{(R^2+z^2)^{3/2}}=\frac{\mu_0nI}2\left[\frac z{\sqrt{R^2+z^2}}\right]$. Pecahan itu adalah kosinus sudut dari sumbu ke tepi. $\blacksquare$ ¦ **Add up loops.** A piece of length $dz$ contains $n\,dz$ loops, so $B=\frac{\mu_0nI}2\int\frac{R^2\,dz}{(R^2+z^2)^{3/2}}=\frac{\mu_0nI}2\left[\frac z{\sqrt{R^2+z^2}}\right]$. That fraction is the cosine of the angle from the axis to the rim. $\blacksquare$
+. **Solenoida yang sangat panjang.** Di tengahnya kedua kosinus 1, jadi $B=\mu_0nI$. Di mulutnya satu kosinus 1 dan yang lain 0, jadi medannya **separuh** dari itu. ¦ **A very long solenoid.** In the middle both cosines are 1, so $B=\mu_0nI$. At the mouth one cosine is 1 and the other 0, so the field is **half** of that.
 }
-{ Dua proton bergerak sejajar dengan laju $v$, berdampingan. Bandingkan gaya magnet dan gaya listrik di antara mereka. ¦ Two protons move side by side at speed $v$. Compare the magnetic and electric forces between them.
-. Muatan bergerak: $B=\frac{\mu_0}{4\pi}\cdot\frac{ev}{r^2}$ (untuk $v\ll c$). $F_B=evB$, $F_E=\frac{e^2}{4\pi\varepsilon_0r^2}$. Perbandingannya $\mu_0\varepsilon_0v^2=\frac{v^2}{c^2}$. ¦ A moving charge: $B=\frac{\mu_0}{4\pi}\cdot\frac{ev}{r^2}$ (for $v\ll c$). $F_B=evB$, $F_E=\frac{e^2}{4\pi\varepsilon_0r^2}$. Their ratio is $\mu_0\varepsilon_0v^2=\frac{v^2}{c^2}$.
-. Untuk elektron di kabel ($v\sim1$ mm/s) itu $10^{-23}$. Motor listrik tetap kuat karena gaya listriknya saling hapus di kabel yang netral, sehingga koreksi relativitas sekecil itu yang tersisa. ¦ For electrons in a wire ($v\sim1$ mm/s) that is $10^{-23}$. Electric motors are strong all the same, because the electric forces cancel in a neutral wire and this tiny relativistic correction is what is left.
+{ **Dua proton yang bergerak sejajar.** Dua proton bergerak berdampingan dengan laju $v$ yang sama, jauh di bawah laju cahaya $c$. Bandingkan gaya magnet dan gaya listrik di antara keduanya. Kenapa motor listrik tetap kuat? ¦ **Two protons moving side by side.** Two protons move side by side at the same speed $v$, far below the speed of light $c$. Compare the magnetic and the electric force between them. Why are electric motors strong all the same?
+. **Medan muatan yang bergerak.** Untuk $v\ll c$ sebuah muatan $e$ yang bergerak setara dengan $I\,d\ell=ev$, jadi $B=\frac{\mu_0}{4\pi}\cdot\frac{ev}{r^2}$. Gayanya $F_B=evB$, dan gaya listriknya $F_E=\frac{e^2}{4\pi\varepsilon_0r^2}$. ¦ **Field of a moving charge.** For $v\ll c$ a moving charge $e$ is equivalent to $I\,d\ell=ev$, so $B=\frac{\mu_0}{4\pi}\cdot\frac{ev}{r^2}$. The force is $F_B=evB$, and the electric force $F_E=\frac{e^2}{4\pi\varepsilon_0r^2}$.
+. **Perbandingannya.** $\frac{F_B}{F_E}=\mu_0\varepsilon_0v^2=\frac{v^2}{c^2}$, sebab $\mu_0\varepsilon_0=\frac1{c^2}$. ¦ **Their ratio.** $\frac{F_B}{F_E}=\mu_0\varepsilon_0v^2=\frac{v^2}{c^2}$, because $\mu_0\varepsilon_0=\frac1{c^2}$.
+. **Di dalam kabel.** Elektron yang hanyut sekitar 1 mm/s memberi perbandingan $10^{-23}$. Namun kabel itu netral, sehingga gaya listriknya saling menghapus dengan sangat tepat. Yang tersisa hanya gaya magnet, dan jumlah elektronnya sangat banyak. ¦ **Inside a wire.** Electrons drifting at about 1 mm/s give a ratio of $10^{-23}$. But the wire is neutral, so the electric forces cancel very precisely. Only the magnetic force remains, and there are very many electrons.
 }
-? Medan di pusat loop lingkaran berarus $I$? ¦ The field at the centre of a circular loop with current $I$?
+? Berapa medan di pusat loop lingkaran berjari-jari $R$ dan berarus $I$? ¦ What is the field at the centre of a circular loop of radius $R$ with current $I$?
 + $\frac{\mu_0I}{2R}$
 - $\frac{\mu_0I}{2\pi R}$
 - $\frac{\mu_0I}{4\pi R}$
 - $0$
-^ Rumus sumbu di $z=0$. ¦ The axis formula at $z=0$.
-? Medan yang dibuat sepotong kawat di titik pada **garis perpanjangan**nya? ¦ The field of a piece of wire at a point on its own **extension**?
-+ Nol ¦ Zero
+^ Masukkan $z=0$ ke rumus medan di sumbu loop. ¦ Put $z=0$ into the formula for the field on the axis of a loop.
+? Berapa medan yang ditimbulkan sepotong kawat lurus di sebuah titik di **garis perpanjangannya**, pada jarak $d$ dari ujungnya? ¦ What field does a straight piece of wire produce at a point on its own **extension**, at distance $d$ from its end?
++ 0
 - $\frac{\mu_0I}{2\pi d}$
 - Tak hingga ¦ Infinite
-- Searah kawatnya ¦ Along the wire
-^ $d\vec\ell\times\hat r=0$.
-? Dua kawat panjang sejajar berarus **searah**? ¦ Two long parallel wires with currents in the **same** direction?
-+ Tarik-menarik ¦ Attract
-- Tolak-menolak ¦ Repel
-- Nggak saling memengaruhi ¦ Do not affect each other
-- Berputar jadi tegak lurus ¦ Turn at right angles
-^ $\vec I\times\vec B$ menunjuk ke kawat lainnya. ¦ $\vec I\times\vec B$ points to the other wire.
-? Setengah lingkaran berarus (jari-jari $R$) memberi medan di pusatnya sebesar? ¦ A half circle of current (radius $R$) gives a field at its centre of?
+- Tidak nol, dan searah dengan kawatnya ¦ Nonzero, and pointing along the wire
+^ $d\vec\ell$ sejajar dengan $\hat r$, jadi hasil kali silangnya nol untuk setiap potongan. ¦ $d\vec\ell$ is parallel to $\hat r$, so the cross product is zero for every piece.
+? Dua kawat panjang yang sejajar membawa arus ke arah yang **sama**. Apa yang terjadi di antara keduanya? ¦ Two long parallel wires carry currents in the **same** direction. What happens between them?
++ Keduanya saling menarik ¦ They attract each other
+- Keduanya saling menolak ¦ They repel each other
+- Keduanya tidak saling memengaruhi ¦ They do not affect each other
+- Keduanya berputar sampai saling tegak lurus ¦ They turn until they are perpendicular
+^ Medan kawat pertama melingkarinya, dan gaya $I\,d\vec\ell\times\vec B$ pada kawat kedua mengarah ke kawat pertama. ¦ The field of the first wire circles round it, and the force $I\,d\vec\ell\times\vec B$ on the second wire points towards the first.
+? Kawat berbentuk setengah lingkaran berjari-jari $R$ dialiri arus $I$. Berapa medan di pusatnya dari bagian yang melengkung itu? ¦ A wire in the shape of a half circle of radius $R$ carries a current $I$. What is the field at its centre from that curved part?
 + $\frac{\mu_0I}{4R}$
 - $\frac{\mu_0I}{2R}$
 - $\frac{\mu_0I}{\pi R}$
 - $\frac{\mu_0I}{8R}$
-^ Separuh dari loop penuh. ¦ Half of a full loop.
-? Medan jauh loop turun seperti? ¦ The far field of a loop falls as?
-+ $r^{-3}$
-- $r^{-2}$
-- $r^{-1}$
-- $r^{-4}$
-^ Dipol, karena nggak ada muatan magnet. ¦ A dipole, since there is no magnetic charge.
-? Jari-jari loop digandakan, arusnya tetap. Momen magnetnya? ¦ The radius of a loop doubles at the same current. Its magnetic moment?
+^ Setiap potongan memberi sumbangan yang sama, jadi hasilnya separuh dari loop penuh. ¦ Every piece contributes equally, so the result is half that of a full loop.
+? Bagaimana medan sebuah loop berarus turun terhadap jarak $r$ di tempat yang jauh? ¦ How does the field of a current loop fall with distance $r$ far away?
++ Seperti $r^{-3}$ ¦ As $r^{-3}$
+- Seperti $r^{-2}$ ¦ As $r^{-2}$
+- Seperti $r^{-1}$ ¦ As $r^{-1}$
+- Seperti $r^{-4}$ ¦ As $r^{-4}$
+^ Dari jauh loop adalah sebuah dipol. Suku $r^{-2}$ tidak ada karena tidak ada muatan magnet. ¦ From far away the loop is a dipole. There is no $r^{-2}$ term because there is no magnetic charge.
+? Jari-jari sebuah loop dijadikan dua kali lipat dengan arus yang tetap. Menjadi berapa kali momen magnetnya? ¦ The radius of a loop is doubled at constant current. By what factor does its magnetic moment grow?
 + 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
 - 8 kali ¦ 8 times
-- Tetap ¦ Unchanged
-^ $m=I\pi R^2$.
-`),f("em-ampere","em-magnet","Hukum Ampère ¦ Ampère's law","Pasangan hukum Gauss untuk magnet: kelilingi arusnya, dan medannya langsung keluar. ¦ The magnetic partner of Gauss's law: go round the current and the field drops out.",String.raw`
-. Jumlahkan komponen $\vec B$ di sepanjang lingkaran tertutup apa pun. Hasilnya hanya bergantung pada arus yang menembus lingkaran itu. ¦ Add up the component of $\vec B$ along any closed loop. The result depends only on the current that passes through it.
+- Tetap sama ¦ It stays the same
+^ $m=I\pi R^2$ sebanding dengan kuadrat jari-jarinya. ¦ $m=I\pi R^2$ is proportional to the square of the radius.
+`),f("em-ampere","em-magnet","Hukum Ampère ¦ Ampère’s law","Bab ini menjelaskan hukum Ampère, yang menghubungkan medan magnet di sepanjang kurva tertutup dengan arus yang menembusnya, dan cara memakainya untuk kabel dan solenoida. ¦ This chapter explains Ampère’s law, which links the magnetic field along a closed curve to the current through it, and how to use it for cables and solenoids.",String.raw`
+. Untuk medan listrik hukum Gauss mempersingkat perhitungan yang simetris dengan menghitung fluks lewat permukaan tertutup. Untuk medan magnet cara itu tidak menolong: garis medan magnet tidak pernah mulai atau berakhir, jadi fluks totalnya selalu nol. Medan magnet melingkari arus. Karena itu yang dihitung adalah berapa banyak medan yang **berputar** mengikuti sebuah kurva tertutup. ¦ For electric fields Gauss's law shortens symmetric calculations by counting the flux through a closed surface. For magnetic fields that does not help: magnetic field lines never start or end, so the total flux is always zero. Magnetic fields circle round currents. So what we count is how much field **goes round** along a closed curve.
+# Hukumnya ¦ The law
+: Sirkulasi ¦ Circulation :: $\oint\vec B\cdot d\vec\ell$, yaitu komponen $\vec B$ yang sejajar dengan kurva, dikali panjang potongan kurvanya, dan dijumlahkan mengelilingi seluruh kurva tertutup. ¦ $\oint\vec B\cdot d\vec\ell$, the component of $\vec B$ along the curve times the length of each piece of the curve, added all the way round a closed curve.
+: Arus yang dilingkupi $I_{\text{in}}$ ¦ Enclosed current $I_{\text{in}}$ :: arus total yang menembus permukaan yang dibatasi kurva itu. Arus dihitung positif kalau searah ibu jari tangan kanan saat keempat jari mengikuti arah kurva. ¦ the total current through a surface bounded by the curve. A current counts as positive if it points along the right thumb when the fingers follow the direction of the curve.
+. Hukum Ampère mengatakan bahwa sirkulasi hanya bergantung pada arus yang dilingkupi. Bentuk kurvanya tidak berpengaruh. ¦ Ampère's law says that the circulation depends only on the enclosed current. The shape of the curve has no effect.
 = \oint\vec B\cdot d\vec\ell=\mu_0I_{\text{in}}\qquad\Longleftrightarrow\qquad\nabla\times\vec B=\mu_0\vec J
-{! Untuk kawat panjang lurus berapa pun jumlahnya, $\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{in}}$ di sepanjang kurva tertutup **apa pun**. ¦ For any number of long straight wires, $\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{in}}$ along **any** closed curve.
-. **Asumsi:** arus tetap, kawat panjang, $\vec B$ satu kawat $\frac{\mu_0I}{2\pi s}\hat\theta$ dari Biot-Savart. ¦ **Assumption:** steady currents, long wires, and $\vec B$ of one wire $\frac{\mu_0I}{2\pi s}\hat\theta$ from Biot–Savart.
-. $\hat\theta\cdot d\vec\ell=s\,d\theta$, jadi $\oint\vec B\cdot d\vec\ell=\frac{\mu_0I}{2\pi}\oint d\theta$. Kurva yang mengelilingi kawat sekali: $\oint d\theta=2\pi$. Yang nggak mengelilingi: $0$. Jumlahkan semua kawat. $\blacksquare$ ¦ $\hat\theta\cdot d\vec\ell=s\,d\theta$, so $\oint\vec B\cdot d\vec\ell=\frac{\mu_0I}{2\pi}\oint d\theta$. A curve once round the wire: $\oint d\theta=2\pi$. One that does not enclose it: $0$. Sum over the wires. $\blacksquare$
-. Untuk arus tetap berbentuk lain, hasilnya sama; buktinya mengambil curl dari Biot-Savart. ¦ Steady currents of any other shape give the same result; the proof takes the curl of Biot–Savart.
-. **Batas berlakunya:** gagal kalau muatan menumpuk di suatu tempat, misalnya di pelat kapasitor yang sedang diisi. Maxwell menambalnya dengan arus perpindahan. ¦ **Where it stops:** it fails when charge piles up somewhere, such as on the plates of a charging capacitor. Maxwell repaired it with the displacement current.
+. Persamaan di kanan adalah hukum yang sama di satu titik. $\nabla\times\vec B$ adalah [curl](#/math/lessons/mv-stokes), yaitu sirkulasi per luas di sekitar kurva yang sangat kecil, dan $\vec J$ rapat arus di titik itu. ¦ The equation on the right is the same law at one point. $\nabla\times\vec B$ is the [curl](#/math/lessons/mv-stokes), the circulation per area round a very small curve, and $\vec J$ the current density at that point.
+{! Untuk kawat-kawat panjang lurus, berapa pun jumlahnya, berlaku $\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{in}}$ sepanjang kurva tertutup **apa pun**. ¦ For long straight wires, however many, $\oint\vec B\cdot d\vec\ell=\mu_0I_{\text{in}}$ along **any** closed curve.
+. **Asumsi:** arusnya tetap dan kawatnya panjang. Dari [hukum Biot-Savart](#/physics/lessons/em-biot) satu kawat memberi $\vec B=\frac{\mu_0I}{2\pi s}\hat\theta$, dengan $s$ jarak dari kawat dan $\hat\theta$ vektor satuan yang melingkari kawat. ¦ **Assumption:** the currents are steady and the wires long. By the [Biot–Savart law](#/physics/lessons/em-biot) one wire gives $\vec B=\frac{\mu_0I}{2\pi s}\hat\theta$, with $s$ the distance from the wire and $\hat\theta$ the unit vector going round it.
+. **Langkah 1: sepotong kurva.** Potongan $d\vec\ell$ punya komponen $s\,d\theta$ ke arah $\hat\theta$, dengan $d\theta$ sudut putar yang terlihat dari kawat. Jadi $\vec B\cdot d\vec\ell=\frac{\mu_0I}{2\pi}\,d\theta$. Jarak $s$ hilang. ¦ **Step 1: a piece of the curve.** The piece $d\vec\ell$ has a component $s\,d\theta$ along $\hat\theta$, with $d\theta$ the angle through which it turns as seen from the wire. So $\vec B\cdot d\vec\ell=\frac{\mu_0I}{2\pi}\,d\theta$. The distance $s$ drops out.
+. **Langkah 2: seluruh kurva.** Kalau kurvanya mengelilingi kawat satu kali, $\oint d\theta=2\pi$, dan hasilnya $\mu_0I$. Kalau kawatnya di luar kurva, sudutnya naik lalu turun lagi, jadi $\oint d\theta=0$. ¦ **Step 2: the whole curve.** If the curve goes once round the wire, $\oint d\theta=2\pi$, and the result is $\mu_0I$. If the wire is outside the curve, the angle rises and then falls again, so $\oint d\theta=0$.
+. **Langkah 3: banyak kawat.** Medannya dijumlahkan, jadi sirkulasinya juga. $\blacksquare$ ¦ **Step 3: many wires.** The fields add, and so do the circulations. $\blacksquare$
+. **Bentuk arus yang lain.** Hukum ini juga berlaku untuk arus tetap dengan bentuk apa pun. Bukti umumnya menghitung curl dari hukum Biot-Savart. ¦ **Other shapes of current.** The law also holds for steady currents of any shape. The general proof computes the curl of the Biot–Savart law.
+. **Batas berlakunya:** hukum ini gagal kalau muatan menumpuk di suatu tempat, misalnya di pelat kapasitor yang sedang diisi. Maxwell memperbaikinya dengan menambahkan arus perpindahan, yang dibahas di [bab persamaan Maxwell](#/physics/lessons/em-maxwell). ¦ **Where it stops:** the law fails if charge piles up somewhere, for example on the plates of a capacitor being charged. Maxwell repaired it by adding the displacement current, the subject of the [chapter on Maxwell's equations](#/physics/lessons/em-maxwell).
 }
+. Cara memakainya mirip dengan hukum Gauss. Pilih kurva yang di sepanjangnya $B$ sama besar dan sejajar dengan kurva, atau tegak lurus dengannya. Sirkulasinya lalu menjadi $B$ kali panjang. ¦ It is used much like Gauss's law. Choose a curve along which $B$ has the same size and runs parallel to the curve, or is perpendicular to it. The circulation then becomes $B$ times a length.
 # Kabel dan solenoida ¦ Cables and solenoids
-{= Kabel koaksial: inti berjari-jari 1 mm membawa 10 A, selubung antara 4 dan 5 mm membawanya balik. Medan di $r=2$, $4.5$, dan $6$ mm? ¦ A coaxial cable: the core, 1 mm in radius, carries 10 A, and the shield between 4 and 5 mm brings it back. The field at $r=2$, $4.5$ and $6$ mm?
-. $r=2$: $\frac{\mu_0I}{2\pi r}=\frac{2\cdot10^{-7}\cdot10}{0.002}=1.00$ mT. ¦ $r=2$: $\frac{\mu_0I}{2\pi r}=\frac{2\cdot10^{-7}\cdot10}{0.002}=1.00$ mT.
-. $r=4.5$: bagian selubung yang terlingkupi $\frac{4.5^2-4^2}{5^2-4^2}=0.472$, arus bersihnya 5.28 A: $0.235$ mT. ¦ $r=4.5$: the share of the shield inside is $\frac{4.5^2-4^2}{5^2-4^2}=0.472$, the net current 5.28 A: $0.235$ mT.
-. $r=6$: arus bersih nol, medannya nol. Kabel koaksial nggak membocorkan medan dan nggak menangkap gangguan. ¦ $r=6$: no net current, no field. A coaxial cable neither leaks a field nor picks one up.
+{= Inti sebuah kabel koaksial berjari-jari 1 mm dan membawa 10 A. Selubungnya, antara jari-jari 4 mm dan 5 mm, membawa arus itu kembali. Berapa medan pada $r=2$ mm, 4.5 mm, dan 6 mm dari sumbunya? ¦ The core of a coaxial cable has radius 1 mm and carries 10 A. The shield, between radii 4 mm and 5 mm, carries that current back. What is the field at $r=2$ mm, 4.5 mm and 6 mm from the axis?
+. **Kurvanya.** Karena simetri $\vec B$ melingkari sumbu dan sama besar pada jarak yang sama. Pilih lingkaran berjari-jari $r$: $B\cdot2\pi r=\mu_0I_{\text{in}}$. ¦ **The curve.** By symmetry $\vec B$ goes round the axis and has the same size at the same distance. Choose a circle of radius $r$: $B\cdot2\pi r=\mu_0I_{\text{in}}$.
+. **Pada 2 mm.** Seluruh arus inti dilingkupi: $\frac{\mu_0I}{2\pi r}=\frac{2\cdot10^{-7}\cdot10}{0.002}=1.00$ mT. ¦ **At 2 mm.** All of the core current is enclosed: $\frac{\mu_0I}{2\pi r}=\frac{2\cdot10^{-7}\cdot10}{0.002}=1.00$ mT.
+. **Pada 4.5 mm.** Bagian selubung yang dilingkupi $\frac{4.5^2-4^2}{5^2-4^2}=0.472$. Arusnya berlawanan arah, jadi arus bersihnya $10\cdot(1-0.472)=5.28$ A, dan $B=0.235$ mT. ¦ **At 4.5 mm.** The enclosed part of the shield is $\frac{4.5^2-4^2}{5^2-4^2}=0.472$. Its current runs the other way, so the net current is $10\cdot(1-0.472)=5.28$ A, and $B=0.235$ mT.
+. **Pada 6 mm.** Arus bersihnya nol, jadi medannya nol. Karena itu kabel koaksial tidak mengganggu alat di sekitarnya, dan sebaliknya. ¦ **At 6 mm.** The net current is zero, so the field is zero. That is why a coaxial cable does not disturb nearby equipment, nor the other way round.
 }
-{! Solenoida panjang: $B=\mu_0nI$ di dalam, seragam, dan nol di luar. Toroida: $B=\frac{\mu_0NI}{2\pi r}$ di dalam lilitannya, nol di luar. ¦ A long solenoid: $B=\mu_0nI$ inside, uniform, and zero outside. A toroid: $B=\frac{\mu_0NI}{2\pi r}$ within its windings, zero outside.
-. **Asumsi:** solenoidanya sangat panjang dan lilitannya rapat. ¦ **Assumption:** the solenoid is very long and tightly wound.
-. Simetri geser dan putar: $B$ sejajar sumbu dan hanya bergantung pada $s$. Persegi yang seluruhnya di luar: $B(s_1)=B(s_2)$, dan jauh sekali nol, jadi di luar nol. Persegi yang menembus dindingnya: $BL=\mu_0nLI$. ¦ Symmetry under shifts and turns: $B$ is along the axis and depends on $s$ only. A rectangle wholly outside: $B(s_1)=B(s_2)$, and far away it is zero, so it is zero outside. A rectangle through the wall: $BL=\mu_0nLI$.
-. Toroida: lingkaran berjari-jari $r$ di dalam lilitan menembus $NI$. Di luar, arus masuk dan keluar sama banyak. $\blacksquare$ ¦ Toroid: a circle of radius $r$ inside the windings encloses $NI$. Outside, as much current goes in as comes out. $\blacksquare$
-. **Batas berlakunya:** solenoida nyata bocor di ujungnya, dan di mulutnya medannya separuh. Toroida nggak punya ujung, makanya dipakai kalau kebocoran nggak boleh ada. ¦ **Where it stops:** a real solenoid leaks at its ends, and at its mouth the field is half. A toroid has no ends, so it is the choice when nothing may leak.
+: Solenoida ¦ Solenoid :: kawat yang digulung rapat menjadi tabung yang panjang, dengan $n$ lilitan per meter. ¦ a wire wound tightly into a long tube, with $n$ turns per metre.
+: Toroida ¦ Toroid :: solenoida yang dibengkokkan sampai kedua ujungnya bertemu, seperti donat, dengan $N$ lilitan seluruhnya. ¦ a solenoid bent until its two ends meet, like a doughnut, with $N$ turns in all.
+{! Di dalam solenoida yang sangat panjang $B=\mu_0nI$, seragam, dan di luarnya nol. Di dalam lilitan toroida, pada jarak $r$ dari pusat donatnya, $B=\frac{\mu_0NI}{2\pi r}$, dan di luarnya nol. ¦ Inside a very long solenoid $B=\mu_0nI$, uniform, and outside it is zero. Within the windings of a toroid, at distance $r$ from the centre of the doughnut, $B=\frac{\mu_0NI}{2\pi r}$, and outside it is zero.
+. **Asumsi:** solenoidanya sangat panjang, dan lilitannya rapat. ¦ **Assumption:** the solenoid is very long and tightly wound.
+. **Langkah 1: simetri solenoida.** Solenoida yang sangat panjang tampak sama kalau digeser sepanjang sumbu atau diputar. Karena itu $\vec B$ sejajar dengan sumbu dan hanya bergantung pada jarak $s$ dari sumbu. ¦ **Step 1: symmetry of the solenoid.** A very long solenoid looks the same when shifted along its axis or turned. So $\vec B$ is parallel to the axis and depends only on the distance $s$ from the axis.
+. **Langkah 2: di luar.** Pilih persegi panjang yang seluruhnya di luar, dengan dua sisi sejajar sumbu di $s_1$ dan $s_2$. Tidak ada arus yang dilingkupi, jadi $B(s_1)=B(s_2)$. Sangat jauh dari solenoida medannya nol, jadi di seluruh bagian luar juga nol. ¦ **Step 2: outside.** Choose a rectangle wholly outside, with two sides parallel to the axis at $s_1$ and $s_2$. No current is enclosed, so $B(s_1)=B(s_2)$. Very far from the solenoid the field is zero, so it is zero everywhere outside.
+. **Langkah 3: di dalam.** Pilih persegi panjang sepanjang $L$ yang menembus dinding. Hanya sisi di dalam yang memberi sumbangan, $BL$, dan arus yang dilingkupi $nLI$. Jadi $B=\mu_0nI$ di setiap titik di dalam. ¦ **Step 3: inside.** Choose a rectangle of length $L$ that passes through the wall. Only the side inside contributes, $BL$, and the enclosed current is $nLI$. So $B=\mu_0nI$ at every point inside.
+. **Langkah 4: toroida.** Lingkaran berjari-jari $r$ di dalam lilitan melingkupi $N$ kali arus $I$: $B\cdot2\pi r=\mu_0NI$. Lingkaran di luar melingkupi arus masuk dan arus keluar yang sama banyak. $\blacksquare$ ¦ **Step 4: the toroid.** A circle of radius $r$ inside the windings encloses $N$ times the current $I$: $B\cdot2\pi r=\mu_0NI$. A circle outside encloses equal currents going in and coming out. $\blacksquare$
+. **Batas berlakunya:** solenoida sungguhan punya ujung. Medannya bocor di sana, dan tepat di mulutnya tinggal separuh. Toroida tidak punya ujung, jadi dipakai kalau medannya tidak boleh bocor. ¦ **Where it stops:** a real solenoid has ends. Its field leaks out there, and right at the mouth only half is left. A toroid has no ends, so it is used when the field must not leak.
 }
-. Solenoida 1000 lilitan per meter dengan 1 A memberi 1.26 mT. Inti besi mengalikannya ribuan kali, sampai besinya jenuh di sekitar 1.5 sampai 2 T. ¦ A solenoid of 1000 turns per metre carrying 1 A gives 1.26 mT. An iron core multiplies that by thousands, until the iron saturates at about 1.5 to 2 T.
-{= Di kawat berjari-jari $a$ rapat arusnya $J=J_0\frac ra$. Cari $B(r)$ di dalam. ¦ In a wire of radius $a$ the current density is $J=J_0\frac ra$. Find $B(r)$ inside.
-. $I_{\text{in}}=\int_0^rJ_0\frac sa2\pi s\,ds=\frac{2\pi J_0r^3}{3a}$. $B=\frac{\mu_0I_{\text{in}}}{2\pi r}=\frac{\mu_0J_0r^2}{3a}$. ¦ $I_{\text{in}}=\int_0^rJ_0\frac sa2\pi s\,ds=\frac{2\pi J_0r^3}{3a}$. $B=\frac{\mu_0I_{\text{in}}}{2\pi r}=\frac{\mu_0J_0r^2}{3a}$.
-. Cek di permukaan: arus total $\frac{2\pi J_0a^2}3$, $B=\frac{\mu_0J_0a}3$. Sama dari dalam dan dari luar. ¦ Check at the surface: total current $\frac{2\pi J_0a^2}3$, $B=\frac{\mu_0J_0a}3$. The same from inside and outside.
+. Solenoida dengan 1000 lilitan per meter dan arus 1 A memberi 1.26 mT. Kalau diisi inti besi, medannya bisa ribuan kali lebih kuat, sebab magnet kecil di dalam besi ikut mengarah ke medan itu. Pada sekitar 1.5 sampai 2 T semuanya sudah searah, dan besinya **jenuh**. ¦ A solenoid with 1000 turns per metre and a current of 1 A gives 1.26 mT. With an iron core the field can be thousands of times stronger, because the tiny magnets inside the iron line up with it. At about 1.5 to 2 T all of them are aligned, and the iron is **saturated**.
+{= Di dalam kawat berjari-jari $a$ rapat arusnya $J=J_0\frac ra$, jadi nol di sumbu dan paling besar di tepi. Berapa $B(r)$ di dalam kawat? ¦ In a wire of radius $a$ the current density is $J=J_0\frac ra$, so it is zero on the axis and largest at the edge. What is $B(r)$ inside the wire?
+. **Arus yang dilingkupi.** Cincin berjari-jari $s$ punya luas $2\pi s\,ds$: $I_{\text{in}}=\int_0^rJ_0\frac sa\,2\pi s\,ds=\frac{2\pi J_0r^3}{3a}$. ¦ **Enclosed current.** A ring of radius $s$ has area $2\pi s\,ds$: $I_{\text{in}}=\int_0^rJ_0\frac sa\,2\pi s\,ds=\frac{2\pi J_0r^3}{3a}$.
+. **Medannya.** $B=\frac{\mu_0I_{\text{in}}}{2\pi r}=\frac{\mu_0J_0r^2}{3a}$. ¦ **The field.** $B=\frac{\mu_0I_{\text{in}}}{2\pi r}=\frac{\mu_0J_0r^2}{3a}$.
+. **Pemeriksaan di permukaan.** Arus totalnya $\frac{2\pi J_0a^2}3$, jadi dari luar $B=\frac{\mu_0J_0a}3$. Rumus di dalam memberi nilai yang sama pada $r=a$. ¦ **Check at the surface.** The total current is $\frac{2\pi J_0a^2}3$, so from outside $B=\frac{\mu_0J_0a}3$. The formula inside gives the same value at $r=a$.
 }
+# Ringkasan ¦ Summary
+| Susunan ¦ Arrangement | Medan ¦ Field |
+| Di dalam kawat dengan arus merata, jari-jari $a$ ¦ Inside a wire of radius $a$ with uniform current | $\frac{\mu_0Ir}{2\pi a^2}$ |
+| Di luar kawat yang panjang ¦ Outside a long wire | $\frac{\mu_0I}{2\pi r}$ |
+| Di dalam solenoida ¦ Inside a solenoid | $\mu_0nI$ |
+| Di dalam lilitan toroida ¦ Within the windings of a toroid | $\frac{\mu_0NI}{2\pi r}$ |
+| Lembaran berarus $K$ per meter ¦ Sheet with current $K$ per metre | $\frac{\mu_0K}2$ |
 # Tantangan ¦ Challenges
-{ Elektromagnet: inti besi sepanjang 40 cm ($\mu_r=4000$) punya celah udara 1 mm dan 500 lilitan berarus 2 A. Berapa medan di celahnya? Bagian mana yang menentukan? ¦ An electromagnet: an iron core 40 cm long ($\mu_r=4000$) has a 1 mm air gap and 500 turns carrying 2 A. What is the field in the gap? Which part decides it?
-. $B$ menembus celah tanpa berubah ($\nabla\cdot\vec B=0$). Di besi arus terikatnya membuat $\frac B{\mu_0\mu_r}$ yang masuk ke hukum Ampère untuk arus bebas: $\frac B{\mu_0}\left(\frac\ell{\mu_r}+g\right)=NI$. ¦ $B$ crosses the gap unchanged ($\nabla\cdot\vec B=0$). In the iron the bound currents make $\frac B{\mu_0\mu_r}$ the quantity in Ampère's law for free currents: $\frac B{\mu_0}\left(\frac\ell{\mu_r}+g\right)=NI$.
-. $B=\frac{4\pi\cdot10^{-7}\cdot1000}{0.0001+0.001}=1.14$ T. Celah 1 mm sepuluh kali lebih "berat" daripada 40 cm besi. ¦ $B=\frac{4\pi\cdot10^{-7}\cdot1000}{0.0001+0.001}=1.14$ T. The 1 mm gap "weighs" ten times as much as 40 cm of iron.
+{ **Elektromagnet dengan celah.** Sebuah inti besi berbentuk cincin panjangnya $\ell=40$ cm dan punya permeabilitas relatif $\mu_r=4000$. Artinya medan di besi 4000 kali medan yang diberikan arus yang sama tanpa besi. Di inti itu ada celah udara $g=1$ mm dan 500 lilitan berarus 2 A. Berapa medan di celahnya, dan bagian mana yang paling menentukan? ¦ **An electromagnet with a gap.** A ring-shaped iron core is $\ell=40$ cm long and has relative permeability $\mu_r=4000$. This means that the field in the iron is 4000 times what the same current would give without iron. The core has an air gap of $g=1$ mm and 500 turns carrying 2 A. What is the field in the gap, and which part matters most?
+. **Medannya sama di besi dan di celah.** Garis medan magnet tidak mulai atau berakhir di mana pun, dan celahnya sempit, jadi $B$ yang menembus besi juga menembus celah. ¦ **The field is the same in iron and gap.** Magnetic field lines start and end nowhere, and the gap is narrow, so the $B$ that passes through the iron also passes through the gap.
+. **Hukum Ampère untuk arus lilitan.** Untuk menghasilkan $B$ di besi cukup $\frac B{\mu_0\mu_r}$ ampere-lilitan per meter, dan di udara $\frac B{\mu_0}$. Jumlahnya mengelilingi cincin: $\frac B{\mu_0}\left(\frac\ell{\mu_r}+g\right)=NI$. ¦ **Ampère's law for the winding current.** To produce $B$ in the iron takes only $\frac B{\mu_0\mu_r}$ ampere-turns per metre, and in air $\frac B{\mu_0}$. Added round the ring: $\frac B{\mu_0}\left(\frac\ell{\mu_r}+g\right)=NI$.
+. **Hasil.** $B=\frac{4\pi\cdot10^{-7}\cdot1000}{0.0001+0.001}=1.14$ T. ¦ **Result.** $B=\frac{4\pi\cdot10^{-7}\cdot1000}{0.0001+0.001}=1.14$ T.
+. **Artinya.** Besi sepanjang 40 cm hanya setara dengan 0.1 mm udara. Celah 1 mm membutuhkan sepuluh kali lebih banyak ampere-lilitan daripada seluruh besinya. ¦ **What it means.** The 40 cm of iron is equivalent to only 0.1 mm of air. The 1 mm gap needs ten times as many ampere-turns as all the iron.
 }
-{ Kawat tebal dengan rapat arus $J$ seragam punya lubang silinder yang sumbunya bergeser $\vec d$. Buktikan medan di lubang itu seragam. ¦ A thick wire of uniform current density $J$ has a cylindrical hole whose axis is shifted by $\vec d$. Prove that the field in the hole is uniform.
-. Di dalam kawat penuh: $\vec B=\frac{\mu_0}2\vec J\times\vec r$. Lubang = kawat penuh $+\vec J$ ditambah kawat kecil $-\vec J$: $\frac{\mu_0}2\vec J\times[\vec r-(\vec r-\vec d)]=\frac{\mu_0}2\vec J\times\vec d$. $\blacksquare$ ¦ Inside a full wire: $\vec B=\frac{\mu_0}2\vec J\times\vec r$. The hole is a full wire of $+\vec J$ plus a small one of $-\vec J$: $\frac{\mu_0}2\vec J\times[\vec r-(\vec r-\vec d)]=\frac{\mu_0}2\vec J\times\vec d$. $\blacksquare$
+{ **Lubang di dalam kawat.** Sebuah kawat tebal dengan rapat arus $\vec J$ yang seragam punya lubang silinder sejajar sumbunya. Sumbu lubang bergeser sejauh $\vec d$ dari sumbu kawat. Buktikan bahwa medan di dalam lubang seragam. ¦ **A hole in a wire.** A thick wire of uniform current density $\vec J$ has a cylindrical hole parallel to its axis. The axis of the hole is shifted by $\vec d$ from that of the wire. Prove that the field in the hole is uniform.
+. **Di dalam kawat utuh.** Hukum Ampère memberi $B\cdot2\pi r=\mu_0J\pi r^2$. Dengan arahnya: $\vec B=\frac{\mu_0}2\vec J\times\vec r$. ¦ **Inside a full wire.** Ampère's law gives $B\cdot2\pi r=\mu_0J\pi r^2$. With its direction: $\vec B=\frac{\mu_0}2\vec J\times\vec r$.
+. **Superposisi.** Kawat berlubang sama dengan kawat utuh berarus $+\vec J$ ditambah kawat kecil berarus $-\vec J$ di tempat lubangnya: $\frac{\mu_0}2\vec J\times[\vec r-(\vec r-\vec d)]=\frac{\mu_0}2\vec J\times\vec d$. Nilai ini tidak bergantung pada $\vec r$. $\blacksquare$ ¦ **Superposition.** The wire with a hole equals a full wire of $+\vec J$ plus a small wire of $-\vec J$ where the hole is: $\frac{\mu_0}2\vec J\times[\vec r-(\vec r-\vec d)]=\frac{\mu_0}2\vec J\times\vec d$. This does not depend on $\vec r$. $\blacksquare$
 }
-{ Buktikan dinding solenoida didorong **keluar** dengan tekanan $\frac{B^2}{2\mu_0}$. Berapa di magnet 10 T? ¦ Prove that the wall of a solenoid is pushed **outwards** with pressure $\frac{B^2}{2\mu_0}$. How much is it in a 10 T magnet?
-. Arus permukaan $K=nI$ (per meter). Di dalam $B$, di luar 0; bagian yang bukan dari potongan itu sendiri rata-ratanya, $\frac B2$. Gaya per luas $K\frac B2=\frac{B^2}{2\mu_0}$. $\blacksquare$ ¦ The surface current is $K=nI$ (per metre). Inside the field is $B$, outside 0; the part not made by the patch itself is the average, $\frac B2$. Force per area $K\frac B2=\frac{B^2}{2\mu_0}$. $\blacksquare$
-. $\frac{100}{8\pi\cdot10^{-7}}=39.8$ MPa, hampir 400 atmosfer. Magnet kuat bukan dibatasi listriknya, tapi kekuatan bajanya. ¦ $\frac{100}{8\pi\cdot10^{-7}}=39.8$ MPa, almost 400 atmospheres. Strong magnets are limited not by electricity but by the strength of steel.
+{ **Tekanan pada dinding solenoida.** Buktikan bahwa dinding solenoida yang panjang didorong ke **luar** dengan tekanan $\frac{B^2}{2\mu_0}$. Berapa nilainya untuk magnet 10 T? ¦ **Pressure on the wall of a solenoid.** Prove that the wall of a long solenoid is pushed **outwards** with a pressure $\frac{B^2}{2\mu_0}$. How large is it in a 10 T magnet?
+. **Medan dari bagian lain.** Dindingnya membawa arus $K=nI$ per meter. Di dalam medannya $B$ dan di luar 0. Potongan dinding itu sendiri memberi $\pm\frac B2$ di kedua sisinya, jadi bagian lain memberi $\frac B2$ di tempat potongan itu. ¦ **Field of the other parts.** The wall carries a current $K=nI$ per metre. Inside the field is $B$ and outside 0. The patch of wall itself gives $\pm\frac B2$ on its two sides, so the other parts give $\frac B2$ at the patch.
+. **Tekanannya.** Gaya per luas adalah $K\cdot\frac B2$, dan $K=\frac B{\mu_0}$, jadi hasilnya $\frac{B^2}{2\mu_0}$. Arahnya ke luar. $\blacksquare$ ¦ **The pressure.** The force per area is $K\cdot\frac B2$, and $K=\frac B{\mu_0}$, so the result is $\frac{B^2}{2\mu_0}$. It points outwards. $\blacksquare$
+. **Untuk 10 T.** $\frac{100}{8\pi\cdot10^{-7}}=39.8$ MPa, hampir 400 kali tekanan atmosfer. Magnet yang sangat kuat dibatasi oleh kekuatan bahannya, bukan oleh listriknya. ¦ **For 10 T.** $\frac{100}{8\pi\cdot10^{-7}}=39.8$ MPa, almost 400 times atmospheric pressure. Very strong magnets are limited by the strength of their materials, not by the electricity.
 }
-? Lingkaran Ampère melingkupi $+3$ A dan $-3$ A. Pasti benar bahwa? ¦ An Ampère loop encloses $+3$ A and $-3$ A. What must be true?
+? Sebuah kurva tertutup melingkupi arus $+3$ A dan $-3$ A. Pernyataan mana yang pasti benar? ¦ A closed curve encloses currents of $+3$ A and $-3$ A. Which statement must be true?
 + $\oint\vec B\cdot d\vec\ell=0$
-- $\vec B=0$ di seluruh lingkaran ¦ $\vec B=0$ all along the loop
+- $\vec B=0$ di sepanjang kurva itu ¦ $\vec B=0$ all along the curve
 - $\oint\vec B\cdot d\vec\ell=6\mu_0$
-- $\vec B$ sama besar di seluruh lingkaran ¦ $\vec B$ is equally large all along the loop
-^ Integralnya nol nggak berarti medannya nol. ¦ A zero integral does not mean a zero field.
-? Di dalam kawat dengan arus merata, $B$ naik seperti? ¦ Inside a wire with uniform current, $B$ grows as?
-+ $r$
-- $\frac1r$
-- $r^2$
-- Konstan ¦ Constant
-^ $I_{\text{in}}\propto r^2$ dibagi $r$. ¦ $I_{\text{in}}\propto r^2$ divided by $r$.
-? Jari-jari solenoida panjang digandakan, $n$ dan $I$ tetap. Medannya? ¦ The radius of a long solenoid doubles at fixed $n$ and $I$. Its field?
-+ Tetap ¦ Unchanged
+- $\vec B$ sama besar di sepanjang kurva itu ¦ $\vec B$ has the same size all along the curve
+^ Arus bersih yang dilingkupi nol, jadi sirkulasinya nol. Medannya sendiri tidak harus nol. ¦ The net enclosed current is zero, so the circulation is zero. The field itself need not be zero.
+? Arus tersebar merata di penampang sebuah kawat tebal. Bagaimana $B$ di dalam kawat bergantung pada jarak $r$ dari sumbunya? ¦ A current is spread evenly over the cross-section of a thick wire. How does $B$ inside the wire depend on the distance $r$ from its axis?
++ Sebanding dengan $r$ ¦ Proportional to $r$
+- Sebanding dengan $\frac1r$ ¦ Proportional to $\frac1r$
+- Sebanding dengan $r^2$ ¦ Proportional to $r^2$
+- Tidak bergantung pada $r$ ¦ Independent of $r$
+^ Arus yang dilingkupi sebanding dengan $r^2$, dan dibagi keliling yang sebanding dengan $r$. ¦ The enclosed current goes as $r^2$, divided by the circumference, which goes as $r$.
+? Jari-jari sebuah solenoida yang panjang dijadikan dua kali lipat, sedangkan $n$ dan $I$ tetap. Menjadi berapa kali medannya? ¦ The radius of a long solenoid is doubled while $n$ and $I$ stay the same. By what factor does its field change?
++ Tetap sama ¦ It stays the same
 - 2 kali ¦ 2 times
 - $\frac12$ kali ¦ $\frac12$ times
 - 4 kali ¦ 4 times
-^ $B=\mu_0nI$ nggak memuat jari-jari. ¦ $B=\mu_0nI$ contains no radius.
-? Medan di toroida paling besar di? ¦ The field in a toroid is largest at?
-+ Sisi dalam lilitannya ¦ The inner side of the windings
-- Sisi luar lilitannya ¦ The outer side of the windings
-- Pusat donatnya ¦ The centre of the doughnut
-- Sama di mana-mana ¦ The same everywhere
-^ $B\propto\frac1r$; di pusat donat nol. ¦ $B\propto\frac1r$; at the centre of the doughnut it is zero.
-? Kapan hukum Ampère (tanpa tambahan Maxwell) gagal? ¦ When does Ampère's law (without Maxwell's addition) fail?
-+ Saat kapasitor sedang diisi ¦ While a capacitor is charging
+^ Rumusnya $B=\mu_0nI$, tanpa jari-jari. ¦ The formula is $B=\mu_0nI$, without the radius.
+? Di bagian mana medan sebuah toroida paling besar? ¦ Where in a toroid is the field largest?
++ Di sisi dalam lilitannya ¦ At the inner side of the windings
+- Di sisi luar lilitannya ¦ At the outer side of the windings
+- Di pusat donatnya ¦ At the centre of the doughnut
+- Sama besar di semua tempat ¦ It is the same everywhere
+^ Di dalam lilitan $B\propto\frac1r$, jadi paling besar pada $r$ terkecil. Di pusat donat medannya nol. ¦ Within the windings $B\propto\frac1r$, so it is largest at the smallest $r$. At the centre of the doughnut the field is zero.
+? Kapan hukum Ampère tanpa tambahan dari Maxwell memberi hasil yang salah? ¦ When does Ampère's law without Maxwell's addition give a wrong result?
++ Saat sebuah kapasitor sedang diisi ¦ While a capacitor is being charged
 - Untuk kawat yang bengkok ¦ For bent wires
 - Untuk arus yang sangat besar ¦ For very large currents
-- Di dalam logam ¦ Inside metal
-^ Di celahnya nggak ada arus, tapi medannya ada. ¦ There is no current in the gap, but there is a field.
-? Selembar luas berarus $K$ per meter. Medannya di jarak $d$? ¦ A wide sheet carries $K$ per metre. Its field at distance $d$?
-+ $\frac{\mu_0K}2$, nggak bergantung $d$ ¦ $\frac{\mu_0K}2$, whatever $d$ is
+- Di dalam logam ¦ Inside metals
+^ Di celah kapasitor tidak ada arus, tetapi ada medan magnet di sekitarnya. ¦ No current flows in the gap of the capacitor, yet there is a magnetic field around it.
+? Sebuah lembaran yang sangat luas membawa arus $K$ per meter lebarnya. Berapa medannya pada jarak $d$ dari lembaran itu? ¦ A very wide sheet carries a current $K$ per metre of width. What is its field at distance $d$ from the sheet?
++ $\frac{\mu_0K}2$, berapa pun $d$ ¦ $\frac{\mu_0K}2$, whatever $d$ is
 - $\frac{\mu_0K}{2\pi d}$
-- $\mu_0K$
+- $\mu_0K$, berapa pun $d$ ¦ $\mu_0K$, whatever $d$ is
 - $\frac{\mu_0K}{d^2}$
-^ Persegi di kedua sisinya: $2BL=\mu_0KL$. ¦ A rectangle across it: $2BL=\mu_0KL$.
-`),f("em-gaya","em-magnet","Gaya magnet dan dipol ¦ Magnetic force and dipoles","Gaya yang selalu tegak lurus gerak: ia membelokkan, menyaring, dan memutar motor, tapi nggak pernah melakukan kerja. ¦ A force always at right angles to the motion: it bends, filters and turns motors, but never does work.",String.raw`
-. Muatan yang bergerak di medan listrik dan magnet merasakan gaya Lorentz. ¦ A charge moving in electric and magnetic fields feels the Lorentz force.
-= \vec F=q\left(\vec E+\vec v\times\vec B\right)\qquad\text{kawat / wire: }\ d\vec F=I\,d\vec\ell\times\vec B
-. Karena $\vec v\times\vec B\perp\vec v$, gaya magnet nggak pernah mengubah laju. Di medan seragam muatan berputar dengan jari-jari $r=\frac{mv}{qB}$ dan frekuensi sudut $\omega_c=\frac{qB}m$, yang **nggak bergantung lajunya**. ¦ Since $\vec v\times\vec B\perp\vec v$, a magnetic force never changes the speed. In a uniform field a charge circles with radius $r=\frac{mv}{qB}$ and angular frequency $\omega_c=\frac{qB}m$, which **does not depend on its speed**.
-{= Elektron dipercepat 2 kV lalu masuk ke medan 5 mT. Jari-jari lintasannya? ¦ An electron is accelerated by 2 kV and enters a 5 mT field. The radius of its path?
-. $v=\sqrt{\frac{2eV}m}=2.65\cdot10^7$ m/s, $r=\frac{mv}{eB}=\frac{9.109\cdot10^{-31}\cdot2.65\cdot10^7}{1.602\cdot10^{-19}\cdot0.005}=3.0$ cm. ¦ $v=\sqrt{\frac{2eV}m}=2.65\cdot10^7$ m/s, $r=\frac{mv}{eB}=\frac{9.109\cdot10^{-31}\cdot2.65\cdot10^7}{1.602\cdot10^{-19}\cdot0.005}=3.0$ cm.
-. Lajunya 9% laju cahaya, jadi koreksi relativitasnya masih di bawah setengah persen. ¦ Its speed is 9% of that of light, so the relativistic correction is still below half a percent.
+^ Persegi panjang yang menembus lembaran itu memberi $2BL=\mu_0KL$, sebab kedua sisinya sama-sama menyumbang. ¦ A rectangle through the sheet gives $2BL=\mu_0KL$, because both sides contribute equally.
+`),f("em-gaya","em-magnet","Gaya magnet dan dipol ¦ Magnetic force and dipoles","Bab ini menjelaskan gaya medan magnet pada muatan dan pada kawat, gerak muatan di medan listrik dan magnet bersama-sama, dan torsi yang memutar motor. ¦ This chapter explains the force of a magnetic field on charges and wires, the motion of charges in combined electric and magnetic fields, and the torque that turns a motor.",String.raw`
+. Dekatkan magnet ke layar televisi tabung yang lama, dan gambarnya melengkung. Layar itu digambar oleh berkas elektron, dan medan magnet membelokkannya. Gaya yang sama memutar motor, memisahkan isotop, dan menahan partikel dari matahari di sekitar Bumi. ¦ Hold a magnet near an old tube television, and the picture bends. The screen is drawn by a beam of electrons, and the magnetic field deflects it. The same force turns motors, separates isotopes, and holds particles from the Sun around the Earth.
+# Gaya Lorentz ¦ The Lorentz force
+: Gaya Lorentz ¦ Lorentz force :: gaya pada muatan $q$ yang bergerak dengan kecepatan $\vec v$ di medan listrik $\vec E$ dan medan magnet $\vec B$: $\vec F=q\left(\vec E+\vec v\times\vec B\right)$. ¦ the force on a charge $q$ moving with velocity $\vec v$ in an electric field $\vec E$ and a magnetic field $\vec B$: $\vec F=q\left(\vec E+\vec v\times\vec B\right)$.
+. Arah $\vec v\times\vec B$ didapat dengan tangan kanan: putar keempat jari dari $\vec v$ ke $\vec B$, dan ibu jari menunjuk ke hasilnya. Besarnya $vB\sin\varphi$, dengan $\varphi$ sudut antara keduanya. Untuk muatan negatif gayanya berbalik. ¦ The direction of $\vec v\times\vec B$ follows from the right hand: turn the four fingers from $\vec v$ to $\vec B$, and the thumb points along the result. Its size is $vB\sin\varphi$, with $\varphi$ the angle between the two. For a negative charge the force is reversed.
+. Arus adalah muatan yang bergerak, jadi kawat berarus juga merasakan gaya ini. Potongan kawat $d\vec\ell$ yang searah arus $I$ mendapat gaya $d\vec F=I\,d\vec\ell\times\vec B$. Untuk kawat lurus sepanjang $L$ yang tegak lurus medan besarnya $BIL$. ¦ Current is moving charge, so a wire carrying current feels this force too. A piece of wire $d\vec\ell$ along the current $I$ feels $d\vec F=I\,d\vec\ell\times\vec B$. For a straight wire of length $L$ perpendicular to the field its size is $BIL$.
+. Gaya magnet selalu tegak lurus dengan $\vec v$, jadi **tidak pernah melakukan kerja**. Gaya itu membelokkan muatan tanpa mengubah lajunya. Di medan yang seragam, dengan $\vec v$ tegak lurus $\vec B$, muatan bergerak [melingkar](#/physics/lessons/fi-melingkar). Dari $qvB=\frac{mv^2}r$ didapat ¦ A magnetic force is always perpendicular to $\vec v$, so it **never does work**. It turns a charge without changing its speed. In a uniform field with $\vec v$ perpendicular to $\vec B$, a charge moves in a [circle](#/physics/lessons/fi-melingkar). From $qvB=\frac{mv^2}r$ we get
+= r=\frac{mv}{qB},\qquad\omega_c=\frac vr=\frac{qB}m
+: Frekuensi siklotron $\omega_c$ ¦ Cyclotron frequency $\omega_c$ :: kecepatan sudut muatan yang berputar di medan magnet. Nilainya **tidak bergantung pada lajunya**: muatan yang lebih cepat menempuh lingkaran yang lebih besar dalam waktu yang sama. ¦ the angular velocity of a charge circling in a magnetic field. It **does not depend on the speed**: a faster charge goes round a larger circle in the same time.
+{= Sebuah elektron dipercepat oleh tegangan 2 kV, lalu masuk tegak lurus ke medan 5 mT. Berapa jari-jari lintasannya? ¦ An electron is accelerated by a voltage of 2 kV and then enters a field of 5 mT at right angles. What is the radius of its path?
+. **Lajunya.** $\frac12mv^2=eV$ memberi $v=\sqrt{\frac{2eV}m}=2.65\cdot10^7$ m/s, dengan $m=9.109\cdot10^{-31}$ kg. ¦ **Its speed.** $\frac12mv^2=eV$ gives $v=\sqrt{\frac{2eV}m}=2.65\cdot10^7$ m/s, with $m=9.109\cdot10^{-31}$ kg.
+. **Jari-jarinya.** $r=\frac{mv}{eB}=\frac{9.109\cdot10^{-31}\cdot2.65\cdot10^7}{1.602\cdot10^{-19}\cdot0.005}=3.0$ cm. ¦ **Its radius.** $r=\frac{mv}{eB}=\frac{9.109\cdot10^{-31}\cdot2.65\cdot10^7}{1.602\cdot10^{-19}\cdot0.005}=3.0$ cm.
+. **Pemeriksaan.** Lajunya 9% laju cahaya, jadi koreksi relativitas masih di bawah setengah persen. ¦ **Check.** The speed is 9% of that of light, so the relativistic correction is still below half a percent.
 }
-# Medan silang ¦ Crossed fields
-{! Di $\vec E\perp\vec B$ yang seragam, gerak muatan apa pun adalah geseran tetap $\vec u=\frac{\vec E\times\vec B}{B^2}$ ditambah gerak melingkar biasa. ¦ In uniform $\vec E\perp\vec B$, the motion of any charge is a steady drift $\vec u=\frac{\vec E\times\vec B}{B^2}$ plus ordinary circular motion.
-. **Asumsi:** $E\ll cB$, dan nggak ada kecepatan sejajar $\vec B$. ¦ **Assumption:** $E\ll cB$, and no velocity along $\vec B$.
-. Tulis $\vec v=\vec u+\vec w$. $\vec u\times\vec B=\frac{(\vec E\times\vec B)\times\vec B}{B^2}=-\vec E$ karena $\vec E\perp\vec B$. Jadi $m\dot{\vec w}=q(\vec E+\vec u\times\vec B+\vec w\times\vec B)=q\vec w\times\vec B$: gerak melingkar. $\blacksquare$ ¦ Write $\vec v=\vec u+\vec w$. $\vec u\times\vec B=\frac{(\vec E\times\vec B)\times\vec B}{B^2}=-\vec E$ because $\vec E\perp\vec B$. So $m\dot{\vec w}=q(\vec E+\vec u\times\vec B+\vec w\times\vec B)=q\vec w\times\vec B$: circular motion. $\blacksquare$
-. Muatan yang tepat berlaju $\frac EB$ lewat lurus: itulah filter kecepatan. Massanya dan muatannya nggak berpengaruh. ¦ A charge moving at exactly $\frac EB$ goes straight through: that is a velocity filter. Neither mass nor charge matters.
-. **Batas berlakunya:** kalau $E>cB$ geserannya melebihi laju cahaya, tandanya rumus ini nggak berlaku lagi dan muatannya terus dipercepat. ¦ **Where it stops:** for $E>cB$ the drift would exceed the speed of light, a sign that the formula no longer holds and the charge keeps accelerating.
+# Medan listrik dan medan magnet bersama-sama ¦ Electric and magnetic fields together
+. Bagaimana kalau ada medan listrik yang tegak lurus dengan medan magnet? Kita mungkin mengira muatan akan bergerak searah $\vec E$. Ternyata rata-ratanya muatan bergeser tegak lurus dengan **keduanya**. ¦ What if there is an electric field perpendicular to the magnetic field? One might expect a charge to move along $\vec E$. In fact, on average it drifts perpendicular to **both**.
+{! Di medan seragam dengan $\vec E\perp\vec B$ gerak setiap muatan adalah geseran tetap dengan kecepatan $\vec u=\frac{\vec E\times\vec B}{B^2}$, ditambah gerak melingkar biasa. ¦ In uniform fields with $\vec E\perp\vec B$ the motion of any charge is a steady drift with velocity $\vec u=\frac{\vec E\times\vec B}{B^2}$, plus ordinary circular motion.
+. **Asumsi:** $E$ jauh lebih kecil dari $cB$, dengan $c$ laju cahaya, dan muatannya tidak punya kecepatan sepanjang $\vec B$. ¦ **Assumption:** $E$ is much smaller than $cB$, with $c$ the speed of light, and the charge has no velocity along $\vec B$.
+. **Langkah 1: pisahkan kecepatannya.** Tulis $\vec v=\vec u+\vec w$, dengan $\vec w$ kecepatan yang dilihat dari kerangka yang ikut bergeser. ¦ **Step 1: split the velocity.** Write $\vec v=\vec u+\vec w$, with $\vec w$ the velocity seen from a frame that moves with the drift.
+. **Langkah 2: gaya dari $\vec u$.** Untuk $\vec E\perp\vec B$ berlaku $(\vec E\times\vec B)\times\vec B=-B^2\vec E$, jadi $\vec u\times\vec B=-\vec E$. Gaya magnet karena $\vec u$ tepat menghapus gaya listrik. ¦ **Step 2: the force from $\vec u$.** For $\vec E\perp\vec B$ we have $(\vec E\times\vec B)\times\vec B=-B^2\vec E$, so $\vec u\times\vec B=-\vec E$. The magnetic force due to $\vec u$ exactly cancels the electric force.
+. **Langkah 3: yang tersisa.** $m\dot{\vec w}=q(\vec E+\vec u\times\vec B+\vec w\times\vec B)=q\vec w\times\vec B$. Ini persamaan gerak melingkar tanpa medan listrik. $\blacksquare$ ¦ **Step 3: what remains.** $m\dot{\vec w}=q(\vec E+\vec u\times\vec B+\vec w\times\vec B)=q\vec w\times\vec B$. This is the equation of circular motion without an electric field. $\blacksquare$
+. **Artinya.** Muatan yang masuk dengan kecepatan tepat $\vec u$, yang besarnya $\frac EB$, bergerak lurus. Susunan ini disebut **filter kecepatan**. Massa dan muatannya tidak berpengaruh. ¦ **What it means.** A charge that enters with velocity exactly $\vec u$, of size $\frac EB$, moves straight on. This arrangement is called a **velocity filter**. Mass and charge do not matter.
+. **Batas berlakunya:** kalau $E>cB$, geserannya akan melebihi laju cahaya. Itu tanda bahwa rumus ini tidak berlaku lagi, dan muatannya terus dipercepat oleh medan listrik. ¦ **Where it stops:** if $E>cB$ the drift would exceed the speed of light. That is a sign that the formula no longer holds, and the charge keeps being accelerated by the electric field.
 }
-{= (Efek Hall) Lapisan silikon setebal 10 µm dengan $n=10^{22}$ m⁻³ dialiri 1 mA di medan 0.1 T. Tegangan melintangnya? ¦ (The Hall effect) A silicon layer 10 µm thick with $n=10^{22}$ m⁻³ carries 1 mA in a 0.1 T field. The voltage across it?
-. Muatan menumpuk di sisi sampai $E=v_dB$. $V_H=v_dBw=\frac I{nqwt}Bw=\frac{IB}{nqt}=\frac{10^{-4}}{10^{22}\cdot1.602\cdot10^{-19}\cdot10^{-5}}=6.2$ mV. ¦ Charge piles up on the sides until $E=v_dB$. $V_H=v_dBw=\frac I{nqwt}Bw=\frac{IB}{nqt}=\frac{10^{-4}}{10^{22}\cdot1.602\cdot10^{-19}\cdot10^{-5}}=6.2$ mV.
-. Tembaga hanya memberi 0.7 nV. Tandanya memberi tahu apakah pembawanya negatif atau positif: begitulah *hole* di semikonduktor dibuktikan. ¦ Copper would give a mere 0.7 nV. The sign tells whether the carriers are negative or positive: that is how holes in semiconductors were shown to be real.
+: Efek Hall ¦ Hall effect :: tegangan melintang $V_H$ yang muncul di lapisan berarus di dalam medan magnet, karena pembawa muatan terdorong ke satu sisi. ¦ the transverse voltage $V_H$ that appears across a layer carrying current in a magnetic field, because the carriers are pushed to one side.
+{= Sebuah lapisan silikon setebal $t=10$ µm dengan $n=10^{22}$ elektron bebas per m³ dialiri 1 mA di medan 0.1 T yang tegak lurus lapisan. Berapa tegangan Hall-nya? ¦ A silicon layer of thickness $t=10$ µm with $n=10^{22}$ free electrons per m³ carries 1 mA in a field of 0.1 T perpendicular to the layer. What is its Hall voltage?
+. **Keseimbangan.** Muatan menumpuk di sisi lapisan sampai medan listriknya mengimbangi gaya magnet: $E=v_dB$, dengan $v_d$ kecepatan hanyut. ¦ **Balance.** Charge piles up at the side of the layer until its electric field balances the magnetic force: $E=v_dB$, with $v_d$ the drift velocity.
+. **Rumus umum.** Untuk lapisan selebar $w$ berlaku $v_d=\frac I{nqwt}$, jadi $V_H=Ew=\frac{IB}{nqt}$. Lebarnya hilang. ¦ **General formula.** For a layer of width $w$ we have $v_d=\frac I{nqwt}$, so $V_H=Ew=\frac{IB}{nqt}$. The width drops out.
+. **Hasil.** $\frac{10^{-3}\cdot0.1}{10^{22}\cdot1.602\cdot10^{-19}\cdot10^{-5}}=6.2$ mV. ¦ **Result.** $\frac{10^{-3}\cdot0.1}{10^{22}\cdot1.602\cdot10^{-19}\cdot10^{-5}}=6.2$ mV.
+. **Artinya.** Tembaga setebal itu hanya memberi 0.7 nV, sebab $n$-nya jauh lebih besar. Tanda $V_H$ menunjukkan apakah pembawanya bermuatan negatif atau positif. Dengan cara ini keberadaan [hole](#/electronics/lessons/dv-doping), pembawa positif di semikonduktor, bisa ditunjukkan. ¦ **What it means.** Copper of that thickness would give only 0.7 nV, because its $n$ is far larger. The sign of $V_H$ shows whether the carriers are negative or positive. In this way the existence of [holes](#/electronics/lessons/dv-doping), the positive carriers in semiconductors, can be shown.
 }
-# Torsi pada loop ¦ Torque on a loop
-{! Loop datar berbentuk **apa pun** di medan seragam: gaya totalnya nol, torsinya $\vec\tau=\vec m\times\vec B$ dengan $\vec m=I\vec A$, dan energinya $U=-\vec m\cdot\vec B$. ¦ A flat loop of **any** shape in a uniform field: no net force, torque $\vec\tau=\vec m\times\vec B$ with $\vec m=I\vec A$, and energy $U=-\vec m\cdot\vec B$.
-. **Asumsi:** $\vec B$ seragam, arus dijaga tetap. ¦ **Assumption:** $\vec B$ is uniform and the current is held fixed.
-. Gaya: $I\left(\oint d\vec\ell\right)\times\vec B=0$, karena kurvanya tertutup. ¦ Force: $I\left(\oint d\vec\ell\right)\times\vec B=0$, because the curve closes.
-. Torsi: $I\oint\vec r\times(d\vec\ell\times\vec B)$. Loop di bidang $xy$, $\vec B=(B_x,0,B_z)$: $\tau_y=I\oint(z\,dF_x-x\,dF_z)=-I\oint x\,dF_z$ dengan $dF_z=-dy\,B_x$, jadi $\tau_y=IB_x\oint x\,dy=IAB_x$ menurut [Green](#/math/lessons/mv-green). Itu $(\vec m\times\vec B)_y$. Komponen lainnya nol dengan cara sama. ¦ Torque: $I\oint\vec r\times(d\vec\ell\times\vec B)$. Loop in the $xy$ plane, $\vec B=(B_x,0,B_z)$: $\tau_y=I\oint(z\,dF_x-x\,dF_z)=-I\oint x\,dF_z$ with $dF_z=-dy\,B_x$, so $\tau_y=IB_x\oint x\,dy=IAB_x$ by [Green](#/math/lessons/mv-green). That is $(\vec m\times\vec B)_y$. The other components vanish in the same way.
-. Energi: $\int\tau\,d\theta=\int mB\sin\theta\,d\theta=-mB\cos\theta$. $\blacksquare$ ¦ Energy: $\int\tau\,d\theta=\int mB\sin\theta\,d\theta=-mB\cos\theta$. $\blacksquare$
-. **Batas berlakunya:** di medan yang nggak seragam ada gaya total $\nabla(\vec m\cdot\vec B)$, ke arah medan yang lebih kuat kalau $\vec m\parallel\vec B$. Itulah yang menarik paku ke magnet. ¦ **Where it stops:** in a non-uniform field there is a net force $\nabla(\vec m\cdot\vec B)$, towards the stronger field when $\vec m\parallel\vec B$. That is what pulls a nail to a magnet.
+# Torsi pada loop berarus ¦ Torque on a current loop
+. Letakkan loop berarus di dalam medan. Gaya pada sisi-sisi yang berseberangan berlawanan arah. Loopnya tidak terdorong ke mana pun, tetapi terputar. Motor listrik bekerja dengan torsi ini. ¦ Put a current loop in a field. The forces on opposite sides point in opposite directions. The loop is not pushed anywhere, but it is turned. Electric motors work with this torque.
+{! Pada loop datar berbentuk **apa pun** di medan seragam gaya totalnya nol, torsinya $\vec\tau=\vec m\times\vec B$ dengan [momen magnet](#/physics/lessons/em-biot) $\vec m=I\vec A$, dan energinya $U=-\vec m\cdot\vec B$. ¦ On a flat loop of **any** shape in a uniform field the net force is zero, the torque is $\vec\tau=\vec m\times\vec B$ with the [magnetic moment](#/physics/lessons/em-biot) $\vec m=I\vec A$, and the energy is $U=-\vec m\cdot\vec B$.
+. **Asumsi:** $\vec B$ sama di seluruh loop, dan arusnya dijaga tetap. $\vec A$ adalah vektor yang tegak lurus loop dengan panjang sebesar luasnya. ¦ **Assumption:** $\vec B$ is the same all over the loop, and the current is kept constant. $\vec A$ is the vector perpendicular to the loop whose length is its area.
+. **Langkah 1: gaya total.** $\vec F=I\left(\oint d\vec\ell\right)\times\vec B$. Jumlah semua potongan sebuah kurva tertutup adalah nol, jadi $\vec F=0$. ¦ **Step 1: the net force.** $\vec F=I\left(\oint d\vec\ell\right)\times\vec B$. The sum of all pieces of a closed curve is zero, so $\vec F=0$.
+. **Langkah 2: torsinya.** Letakkan loop di bidang $xy$ dan pilih sumbu sehingga $\vec B=(B_x,0,B_z)$. Komponen $y$ torsinya $\tau_y=\oint(z\,dF_x-x\,dF_z)$, dan $z=0$ di loop. Dari $d\vec F=I\,d\vec\ell\times\vec B$ didapat $dF_z=-IB_x\,dy$. ¦ **Step 2: the torque.** Put the loop in the $xy$ plane and choose axes so that $\vec B=(B_x,0,B_z)$. The $y$ component of the torque is $\tau_y=\oint(z\,dF_x-x\,dF_z)$, and $z=0$ on the loop. From $d\vec F=I\,d\vec\ell\times\vec B$ we get $dF_z=-IB_x\,dy$.
+. **Langkah 3: teorema Green.** $\tau_y=IB_x\oint x\,dy=IAB_x$, sebab $\oint x\,dy$ adalah luas loop menurut [teorema Green](#/math/lessons/mv-green). Itu komponen $y$ dari $\vec m\times\vec B$. Dengan cara yang sama kedua komponen lainnya nol. ¦ **Step 3: Green's theorem.** $\tau_y=IB_x\oint x\,dy=IAB_x$, because $\oint x\,dy$ is the area of the loop by [Green's theorem](#/math/lessons/mv-green). That is the $y$ component of $\vec m\times\vec B$. In the same way the other two components are zero.
+. **Langkah 4: energinya.** Kerja untuk memutar loop melawan torsi $mB\sin\theta$ adalah $\int mB\sin\theta\,d\theta=-mB\cos\theta$ ditambah sebuah tetapan. $\blacksquare$ ¦ **Step 4: the energy.** The work to turn the loop against the torque $mB\sin\theta$ is $\int mB\sin\theta\,d\theta=-mB\cos\theta$ plus a constant. $\blacksquare$
+. **Artinya.** Loopnya ingin berputar sampai $\vec m$ searah dengan $\vec B$, seperti jarum kompas. Di posisi itu energinya paling kecil. ¦ **What it means.** The loop tends to turn until $\vec m$ points along $\vec B$, like a compass needle. In that position its energy is smallest.
+. **Batas berlakunya:** kalau medannya tidak seragam, ada gaya total $\nabla(\vec m\cdot\vec B)$. Untuk $\vec m$ yang searah $\vec B$ gaya itu menuju ke medan yang lebih kuat. Karena itu paku tertarik ke magnet. ¦ **Where it stops:** if the field is not uniform, there is a net force $\nabla(\vec m\cdot\vec B)$. For $\vec m$ along $\vec B$ it points towards the stronger field. That is why a nail is drawn to a magnet.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula |
+| Gaya Lorentz ¦ Lorentz force | $\vec F=q(\vec E+\vec v\times\vec B)$ |
+| Gaya pada kawat ¦ Force on a wire | $d\vec F=I\,d\vec\ell\times\vec B$ |
+| Jari-jari lintasan ¦ Radius of the path | $r=\frac{mv}{qB}$ |
+| Frekuensi siklotron ¦ Cyclotron frequency | $\omega_c=\frac{qB}m$ |
+| Geseran di medan silang ¦ Drift in crossed fields | $\frac EB$ |
+| Tegangan Hall ¦ Hall voltage | $V_H=\frac{IB}{nqt}$ |
+| Torsi dan energi loop ¦ Torque and energy of a loop | $\vec m\times\vec B$, $-\vec m\cdot\vec B$ |
 # Tantangan ¦ Challenges
-{ (Magnetron) Elektron lepas diam dari katoda datar. Anoda berjarak $d$ di tegangan $V$, dan ada medan $B$ sejajar pelat. Di atas $B$ berapa arusnya berhenti? Hitung untuk 1 kV dan 1 cm. ¦ (The magnetron) Electrons leave a flat cathode at rest. The anode is at distance $d$ and voltage $V$, and a field $B$ runs parallel to the plates. Above which $B$ does the current stop? Compute it for 1 kV and 1 cm.
-. Geseran $\frac EB$ ditambah lingkaran berlaju $\frac EB$: sikloida setinggi $2r=\frac{2mE}{eB^2}$. Mentok di $d$ dengan $E=\frac Vd$: $B_c=\frac1d\sqrt{\frac{2mV}e}=10.7$ mT. ¦ A drift of $\frac EB$ plus a circle at speed $\frac EB$: a cycloid of height $2r=\frac{2mE}{eB^2}$. It just reaches $d$ with $E=\frac Vd$: $B_c=\frac1d\sqrt{\frac{2mV}e}=10.7$ mT.
-. Cara lain tanpa sikloida: $mv_x=eBy$ kekal, dan di puncak $\frac12mv_x^2=eV$. ¦ Another way, without the cycloid: $mv_x=eBy$ is conserved, and at the top $\frac12mv_x^2=eV$.
+{ **Magnetron.** Elektron lepas dari katoda datar dalam keadaan diam. Anodanya, pelat yang sejajar dengan katoda, berjarak $d$ dan bertegangan $V$. Medan magnet $B$ sejajar dengan kedua pelat. Di atas nilai $B$ berapa elektron tidak lagi mencapai anoda? Hitung untuk $V=1$ kV dan $d=1$ cm. ¦ **The magnetron.** Electrons leave a flat cathode at rest. The anode, a plate parallel to the cathode, is at distance $d$ and voltage $V$. A magnetic field $B$ runs parallel to both plates. Above which value of $B$ do the electrons no longer reach the anode? Compute it for $V=1$ kV and $d=1$ cm.
+. **Bentuk geraknya.** Medan listriknya $E=\frac Vd$, tegak lurus $\vec B$. Elektron yang mulai dari diam bergerak dengan geseran $\frac EB$ ditambah lingkaran dengan laju yang sama, $\frac EB$. Lintasan ini disebut sikloida. ¦ **Shape of the motion.** The electric field is $E=\frac Vd$, perpendicular to $\vec B$. An electron starting from rest moves with the drift $\frac EB$ plus a circle at the same speed, $\frac EB$. This path is called a cycloid.
+. **Tinggi puncaknya.** Tinggi sikloida sama dengan garis tengah lingkarannya, $2r=\frac{2mE}{eB^2}$. Samakan dengan $d$: $B_c=\frac1d\sqrt{\frac{2mV}e}=10.7$ mT. ¦ **Its height.** The height of the cycloid is the diameter of the circle, $2r=\frac{2mE}{eB^2}$. Set it equal to $d$: $B_c=\frac1d\sqrt{\frac{2mV}e}=10.7$ mT.
+. **Pemeriksaan dengan cara lain.** Sepanjang pelat gayanya $eB\dot y$, dengan $y$ jarak dari katoda, jadi $mv_x=eBy$. Di puncak $v_y=0$ dan $\frac12mv_x^2=eV$. Dengan $y=d$ hasilnya sama. ¦ **Check in another way.** Along the plates the force is $eB\dot y$, with $y$ the distance from the cathode, so $mv_x=eBy$. At the top $v_y=0$ and $\frac12mv_x^2=eV$. With $y=d$ the result is the same.
 }
-{ (Cermin magnet) Muatan berputar di medan yang makin kuat perlahan. Fluks yang dilingkari orbitnya tetap. Buktikan ia berbalik kalau $\sin^2\theta_0>\frac{B_0}{B_m}$, dengan $\theta_0$ sudut kecepatannya terhadap $\vec B$ di tempat yang lemah. ¦ (The magnetic mirror) A charge spirals into a slowly strengthening field. The flux through its orbit stays constant. Prove that it turns back when $\sin^2\theta_0>\frac{B_0}{B_m}$, where $\theta_0$ is the angle of its velocity to $\vec B$ in the weak region.
-. $\pi r^2B\propto\frac{v_\perp^2}B$ tetap, jadi $v_\perp^2=v^2\sin^2\theta_0\frac B{B_0}$. Lajunya tetap $v$. Berbalik saat $v_\perp=v$, yaitu di $B=\frac{B_0}{\sin^2\theta_0}$. Tercapai kalau itu $<B_m$. $\blacksquare$ ¦ $\pi r^2B\propto\frac{v_\perp^2}B$ is constant, so $v_\perp^2=v^2\sin^2\theta_0\frac B{B_0}$. The speed stays $v$. It turns when $v_\perp=v$, at $B=\frac{B_0}{\sin^2\theta_0}$. That is reached if it is $<B_m$. $\blacksquare$
-. Muatan dengan $\theta_0$ kecil lolos di kutub: itulah aurora. ¦ Charges with small $\theta_0$ escape at the poles: that is the aurora.
+{ **Cermin magnet.** Sebuah muatan bergerak spiral ke daerah dengan medan yang menguat perlahan, dari $B_0$ sampai paling besar $B_m$. Fluks yang dilingkari orbitnya boleh dianggap tetap. $\theta_0$ adalah sudut antara kecepatannya dan $\vec B$ di daerah yang lemah. Buktikan bahwa muatan itu berbalik kalau $\sin^2\theta_0>\frac{B_0}{B_m}$. ¦ **The magnetic mirror.** A charge spirals into a region where the field slowly grows from $B_0$ to at most $B_m$. The flux through its orbit may be taken as constant. $\theta_0$ is the angle between its velocity and $\vec B$ in the weak region. Prove that the charge turns back if $\sin^2\theta_0>\frac{B_0}{B_m}$.
+. **Kecepatan melingkarnya.** Dengan $r=\frac{mv_\perp}{qB}$ fluksnya $\pi r^2B\propto\frac{v_\perp^2}B$. Kalau ini tetap, $v_\perp^2=v^2\sin^2\theta_0\cdot\frac B{B_0}$. $v_\perp$ adalah komponen kecepatan yang tegak lurus $\vec B$. ¦ **The circular velocity.** With $r=\frac{mv_\perp}{qB}$ the flux is $\pi r^2B\propto\frac{v_\perp^2}B$. If it is constant, $v_\perp^2=v^2\sin^2\theta_0\cdot\frac B{B_0}$. $v_\perp$ is the component of velocity perpendicular to $\vec B$.
+. **Titik baliknya.** Gaya magnet tidak melakukan kerja, jadi laju $v$ tetap. Kalau $v_\perp$ sudah sama dengan $v$, tidak ada lagi kecepatan sepanjang $\vec B$, dan muatan berbalik. Ini terjadi di $B=\frac{B_0}{\sin^2\theta_0}$, yang tercapai kalau nilainya di bawah $B_m$. $\blacksquare$ ¦ **The turning point.** The magnetic force does no work, so the speed $v$ is constant. When $v_\perp$ equals $v$, no velocity is left along $\vec B$, and the charge turns back. This happens at $B=\frac{B_0}{\sin^2\theta_0}$, which is reached if it lies below $B_m$. $\blacksquare$
+. **Di sekitar Bumi.** Medan Bumi menguat ke arah kutub, sehingga partikel terperangkap di antara kedua kutub. Partikel dengan $\theta_0$ yang kecil lolos dan menabrak atmosfer, dan itu terlihat sebagai aurora. ¦ **Around the Earth.** The Earth's field grows towards the poles, so particles are trapped between the two poles. Those with a small $\theta_0$ escape and hit the atmosphere, which we see as the aurora.
 }
-{ Kawat melengkung sembarang dari $P$ ke $Q$ berarus $I$ di medan seragam. Buktikan gayanya sama dengan kawat lurus $PQ$. Berapa gaya pada setengah lingkaran berjari-jari 20 cm, 3 A, 0.5 T tegak lurus bidangnya? ¦ A wire of any shape from $P$ to $Q$ carries $I$ in a uniform field. Prove that the force equals that on the straight wire $PQ$. What is the force on a half circle of radius 20 cm, 3 A, with 0.5 T perpendicular to its plane?
-. $\vec F=I\left(\int d\vec\ell\right)\times\vec B=I\,\vec{PQ}\times\vec B$. $\blacksquare$ $F=I\cdot2R\cdot B=0.6$ N. ¦ $\vec F=I\left(\int d\vec\ell\right)\times\vec B=I\,\vec{PQ}\times\vec B$. $\blacksquare$ $F=I\cdot2R\cdot B=0.6$ N.
+{ **Kawat dengan bentuk sembarang.** Sebuah kawat melengkung dari titik $P$ ke $Q$ membawa arus $I$ di medan seragam. Buktikan bahwa gayanya sama dengan gaya pada kawat lurus dari $P$ ke $Q$. Berapa gaya pada setengah lingkaran berjari-jari 20 cm yang berarus 3 A, dengan medan 0.5 T tegak lurus bidangnya? ¦ **A wire of any shape.** A curved wire from point $P$ to $Q$ carries a current $I$ in a uniform field. Prove that the force equals that on a straight wire from $P$ to $Q$. What is the force on a half circle of radius 20 cm carrying 3 A, with a field of 0.5 T perpendicular to its plane?
+. **Buktinya.** $I$ dan $\vec B$ boleh dikeluarkan dari integral: $\vec F=I\left(\int_P^Qd\vec\ell\right)\times\vec B=I\,\vec{PQ}\times\vec B$. Jumlah semua potongan hanya bergantung pada kedua ujungnya. $\blacksquare$ ¦ **The proof.** $I$ and $\vec B$ may be taken out of the integral: $\vec F=I\left(\int_P^Qd\vec\ell\right)\times\vec B=I\,\vec{PQ}\times\vec B$. The sum of all pieces depends only on the two ends. $\blacksquare$
+. **Setengah lingkaran.** Kedua ujungnya berjarak $2R=0.4$ m, jadi $F=I\cdot2R\cdot B=0.6$ N. ¦ **Half circle.** Its two ends are $2R=0.4$ m apart, so $F=I\cdot2R\cdot B=0.6$ N.
 }
-? Proton masuk tegak lurus ke medan magnet seragam. Lajunya? ¦ A proton enters a uniform magnetic field at right angles. Its speed?
-+ Tetap ¦ Unchanged
-- Naik ¦ Increases
-- Turun ¦ Decreases
-- Naik lalu turun ¦ Rises, then falls
-^ $\vec F\perp\vec v$: kerjanya nol. ¦ $\vec F\perp\vec v$: no work.
-? Energi kinetik proton di siklotron digandakan. Waktu satu putarannya? ¦ The kinetic energy of a proton in a cyclotron doubles. The time for one turn?
-+ Tetap ¦ Unchanged
+? Sebuah proton masuk tegak lurus ke medan magnet yang seragam. Apa yang terjadi dengan lajunya? ¦ A proton enters a uniform magnetic field at right angles. What happens to its speed?
++ Lajunya tetap ¦ It stays the same
+- Lajunya naik ¦ It increases
+- Lajunya turun ¦ It decreases
+- Lajunya naik, lalu turun ¦ It increases and then decreases
+^ Gaya magnet selalu tegak lurus dengan kecepatan, jadi tidak melakukan kerja. ¦ The magnetic force is always perpendicular to the velocity, so it does no work.
+? Energi kinetik sebuah proton di siklotron menjadi dua kali lipat, dengan laju yang masih jauh di bawah laju cahaya. Menjadi berapa kali waktu satu putarannya? ¦ The kinetic energy of a proton in a cyclotron doubles, with its speed still far below that of light. By what factor does the time for one turn change?
++ Tetap sama ¦ It stays the same
 - $\sqrt2$ kali ¦ $\sqrt2$ times
 - 2 kali ¦ 2 times
 - $\frac12$ kali ¦ $\frac12$ times
-^ $T=\frac{2\pi m}{qB}$, selama jauh di bawah laju cahaya. ¦ $T=\frac{2\pi m}{qB}$, as long as it is far below the speed of light.
-? Partikel lolos lurus di filter $E=6$ kV/m, $B=0.02$ T. Lajunya? ¦ A particle goes straight through a filter with $E=6$ kV/m, $B=0.02$ T. Its speed?
+^ $T=\frac{2\pi}{\omega_c}=\frac{2\pi m}{qB}$ tidak memuat laju. ¦ $T=\frac{2\pi}{\omega_c}=\frac{2\pi m}{qB}$ does not contain the speed.
+? Sebuah partikel lewat lurus di filter kecepatan dengan $E=6$ kV/m dan $B=0.02$ T. Berapa lajunya? ¦ A particle passes straight through a velocity filter with $E=6$ kV/m and $B=0.02$ T. What is its speed?
 + $3\cdot10^5$ m/s
 - $120$ m/s
 - $3\cdot10^3$ m/s
 - $1.2\cdot10^5$ m/s
-^ $v=\frac EB$.
-? Loop di medan seragam setimbang stabil kalau $\vec m$? ¦ A loop in a uniform field is in stable equilibrium when $\vec m$ is?
-+ Searah $\vec B$ ¦ Along $\vec B$
-- Berlawanan $\vec B$ ¦ Opposite to $\vec B$
-- Tegak lurus $\vec B$ ¦ Perpendicular to $\vec B$
-- Ke mana saja ¦ In any direction
-^ $U=-\vec m\cdot\vec B$ paling kecil di sana. ¦ $U=-\vec m\cdot\vec B$ is smallest there.
-? Tegangan Hall lebih besar kalau pembawa muatannya? ¦ The Hall voltage is larger when the charge carriers are?
-+ Lebih sedikit ¦ Fewer
-- Lebih banyak ¦ More numerous
-- Lebih berat ¦ Heavier
-- Lebih ringan ¦ Lighter
-^ $V_H=\frac{IB}{nqt}$: arus yang sama butuh kecepatan lebih besar. ¦ $V_H=\frac{IB}{nqt}$: the same current needs a higher speed.
-? Gaya total pada loop tertutup di medan **seragam**? ¦ The net force on a closed loop in a **uniform** field?
+^ Gaya listrik dan gaya magnetnya sama besar kalau $qE=qvB$, jadi $v=\frac EB=\frac{6000}{0.02}$. ¦ The electric and magnetic forces are equal when $qE=qvB$, so $v=\frac EB=\frac{6000}{0.02}$.
+? Ke mana arah $\vec m$ kalau sebuah loop berarus di medan seragam berada dalam kesetimbangan yang stabil? ¦ Which way does $\vec m$ point when a current loop in a uniform field is in stable equilibrium?
++ Searah dengan $\vec B$ ¦ Along $\vec B$
+- Berlawanan dengan $\vec B$ ¦ Opposite to $\vec B$
+- Tegak lurus dengan $\vec B$ ¦ Perpendicular to $\vec B$
+- Ke arah mana saja ¦ In any direction
+^ $U=-\vec m\cdot\vec B$ paling kecil di sana. Kalau berlawanan arah, torsinya juga nol, tetapi keadaannya tidak stabil. ¦ $U=-\vec m\cdot\vec B$ is smallest there. In the opposite direction the torque is zero as well, but the state is unstable.
+? Dua lapisan dengan ukuran dan arus yang sama berada di medan yang sama. Lapisan mana yang memberi tegangan Hall lebih besar? ¦ Two layers of the same size and current sit in the same field. Which one gives the larger Hall voltage?
++ Yang pembawa muatannya lebih sedikit ¦ The one with fewer charge carriers
+- Yang pembawa muatannya lebih banyak ¦ The one with more charge carriers
+- Yang pembawa muatannya lebih berat ¦ The one with heavier carriers
+- Yang pembawa muatannya lebih ringan ¦ The one with lighter carriers
+^ $V_H=\frac{IB}{nqt}$. Untuk arus yang sama pembawa yang sedikit harus bergerak lebih cepat. ¦ $V_H=\frac{IB}{nqt}$. For the same current, fewer carriers must move faster.
+? Berapa gaya total pada loop berarus yang tertutup di medan magnet yang **seragam**? ¦ What is the net force on a closed current loop in a **uniform** magnetic field?
 + Selalu nol ¦ Always zero
 - $IAB$
-- Bergantung bentuknya ¦ It depends on its shape
-- Bergantung arahnya ¦ It depends on its direction
-^ $\oint d\vec\ell=0$.
+- Bergantung pada bentuk loopnya ¦ It depends on the shape of the loop
+- Bergantung pada arah loopnya ¦ It depends on the orientation of the loop
+^ $\vec F=I\left(\oint d\vec\ell\right)\times\vec B$, dan $\oint d\vec\ell=0$ untuk setiap kurva tertutup. ¦ $\vec F=I\left(\oint d\vec\ell\right)\times\vec B$, and $\oint d\vec\ell=0$ for every closed curve.
 `)],mia=[f("em-faraday","em-maxwell","Hukum Faraday ¦ Faraday's law","Fluks yang berubah membuat tegangan. Dua sebab yang berbeda, satu rumus yang sama. ¦ Changing flux makes a voltage. Two different causes, one and the same formula.",String.raw`
 . Gerakkan kawat di medan magnet, atau ubah medannya sementara kawatnya diam: keduanya memberi tegangan $\mathcal E=-\frac{d\Phi}{dt}$. Hampir semua listrik di dunia dibuat dengan kalimat pertama, dan disalurkan lewat trafo dengan kalimat kedua. ¦ Move a wire through a magnetic field, or change the field while the wire stays still: both give a voltage $\mathcal E=-\frac{d\Phi}{dt}$. Nearly all of the world's electricity is made by the first half of that sentence, and distributed through transformers by the second.
 = \oint\vec E\cdot d\vec\ell=-\frac{d}{dt}\iint\vec B\cdot\hat n\,dS\qquad\Longleftrightarrow\qquad\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}
