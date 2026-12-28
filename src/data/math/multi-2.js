@@ -302,233 +302,309 @@ lesson('mv-green', 'mv-luas', 'Teorema Green ¦ Green\'s theorem', 'Bab ini menj
 
 
 export const MULTI_FIELDS = [
-lesson('mv-lipat-tiga', 'mv-medan', 'Integral lipat tiga ¦ Triple integrals', 'Volume, massa, momen inersia. Silinder untuk kawat dan kabel, bola untuk atom dan planet. ¦ Volume, mass, moments of inertia. Cylinders for wires and cables, spheres for atoms and planets.', String.raw`
-. $\iiint_Df\,dV$ dihitung tiga kali berturut-turut. Pekerjaan utamanya memilih koordinat, dan itu ditentukan oleh **bentuk daerahnya**, bukan oleh $f$. ¦ $\iiint_Df\,dV$ is computed three times in turn. The main work is choosing coordinates, and that is decided by the **shape of the region**, not by $f$.
-# Elemen volume ¦ Volume elements
-{! Silinder: $dV=r\,dr\,d\theta\,dz$. Bola: $dV=\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$, dengan $\phi$ sudut dari sumbu $z$. ¦ Cylindrical: $dV=r\,dr\,d\theta\,dz$. Spherical: $dV=\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$, with $\phi$ the angle from the $z$ axis.
-. **Asumsi:** $x=\rho\sin\phi\cos\theta$, $y=\rho\sin\phi\sin\theta$, $z=\rho\cos\phi$. ¦ **Assumption:** $x=\rho\sin\phi\cos\theta$, $y=\rho\sin\phi\sin\theta$, $z=\rho\cos\phi$.
-. Ketiga turunan parsial $\vec r$ saling tegak lurus dengan panjang $1$, $\rho$, dan $\rho\sin\phi$. Kotak kecilnya berusuk $d\rho$, $\rho\,d\phi$, $\rho\sin\phi\,d\theta$, dan volumenya hasil kali ketiganya, yaitu determinan Jacobi. $\blacksquare$ ¦ The three partial derivatives of $\vec r$ are perpendicular with lengths $1$, $\rho$ and $\rho\sin\phi$. The small box has edges $d\rho$, $\rho\,d\phi$, $\rho\sin\phi\,d\theta$, and its volume is their product, the Jacobian determinant. $\blacksquare$
-. **Batas berlakunya:** buku fisika sering menukar huruf $\theta$ dan $\phi$. Periksa gambarnya dulu: $\sin$ selalu dari sudut terhadap sumbu $z$. ¦ **Where it stops:** physics books often swap the letters $\theta$ and $\phi$. Check the picture first: the $\sin$ always belongs to the angle from the $z$ axis.
+lesson('mv-lipat-tiga', 'mv-medan', 'Integral lipat tiga ¦ Triple integrals', 'Bab ini menjelaskan cara menjumlahkan sebuah besaran di seluruh sebuah benda, dengan koordinat silinder untuk kawat dan kabel dan koordinat bola untuk atom dan planet. ¦ This chapter explains how to add up a quantity over a whole body, with cylindrical coordinates for wires and cables and spherical coordinates for atoms and planets.', String.raw`
+. Udara lebih rapat di dekat tanah daripada di atas. Untuk mencari massa udara di sebuah kolom kita tidak bisa mengalikan satu massa jenis dengan volumenya. Kita harus membagi kolom itu menjadi kotak-kotak kecil, mengalikan massa jenis di setiap kotak dengan volumenya, dan menjumlahkan semuanya. ¦ Air is denser near the ground than higher up. To find the mass of the air in a column we cannot multiply one density by its volume. We must divide the column into small boxes, multiply the density in each box by its volume, and add everything up.
+: Integral lipat tiga ¦ Triple integral :: $\iiint_Df\,dV$ adalah limit dari jumlah $\sum f(x_i,y_i,z_i)\,\Delta V_i$ kalau benda $D$ dibagi menjadi kotak-kotak yang semakin kecil. Untuk $f=1$ hasilnya volume benda itu. ¦ $\iiint_Df\,dV$ is the limit of the sum $\sum f(x_i,y_i,z_i)\,\Delta V_i$ when the body $D$ is divided into smaller and smaller boxes. For $f=1$ the result is the volume of the body.
+. Cara menghitungnya sama seperti [integral lipat dua](#/math/lessons/mv-lipat): tiga integral biasa berturut-turut, dari yang di dalam ke luar. Pekerjaan utamanya adalah memilih koordinat. Pilihan itu ditentukan oleh **bentuk bendanya**, karena koordinat yang cocok memberi batas-batas yang sederhana. ¦ It is computed like a [double integral](#/math/lessons/mv-lipat): three ordinary integrals in turn, from the inside out. The main work is choosing the coordinates. That choice is decided by the **shape of the body**, because fitting coordinates give simple limits.
+# Koordinat silinder dan bola ¦ Cylindrical and spherical coordinates
+: Koordinat silinder ¦ Cylindrical coordinates :: $(r,\theta,z)$: koordinat polar di bidang $xy$, ditambah tinggi $z$. Jadi $x=r\cos\theta$, $y=r\sin\theta$. $r$ adalah jarak ke **sumbu** $z$. ¦ $(r,\theta,z)$: polar coordinates in the $xy$ plane, plus the height $z$. So $x=r\cos\theta$, $y=r\sin\theta$. $r$ is the distance to the $z$ **axis**.
+: Koordinat bola ¦ Spherical coordinates :: $(\rho,\phi,\theta)$, dengan $\rho$ jarak ke **titik asal**, $\phi$ sudut dari sumbu $z$ (dari 0 sampai $\pi$), dan $\theta$ sudut mengelilingi sumbu $z$ (dari 0 sampai $2\pi$). Seperti di bola Bumi: $\theta$ garis bujurnya, dan $\phi$ dihitung dari Kutub Utara. ¦ $(\rho,\phi,\theta)$, with $\rho$ the distance to the **origin**, $\phi$ the angle from the $z$ axis (from 0 to $\pi$), and $\theta$ the angle around the $z$ axis (from 0 to $2\pi$). As on the globe: $\theta$ is the longitude, and $\phi$ is counted from the North Pole.
+= x=\rho\sin\phi\cos\theta,\qquad y=\rho\sin\phi\sin\theta,\qquad z=\rho\cos\phi
+{! Elemen volumenya $dV=r\,dr\,d\theta\,dz$ dalam koordinat silinder, dan $dV=\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$ dalam koordinat bola. ¦ The volume element is $dV=r\,dr\,d\theta\,dz$ in cylindrical coordinates, and $dV=\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$ in spherical coordinates.
+. **Asumsi:** $x$, $y$ dan $z$ ditulis dengan rumus-rumus di atas. ¦ **Assumption:** $x$, $y$ and $z$ are written with the formulas above.
+. **Langkah 1: silinder.** Di bidang $xy$ sebuah petak punya luas $r\,dr\,d\theta$. Kalikan dengan tinggi $dz$. ¦ **Step 1: cylindrical.** In the $xy$ plane a patch has the area $r\,dr\,d\theta$. Multiply by the height $dz$.
+. **Langkah 2: tiga langkah kecil dalam koordinat bola.** Kalau $\rho$ bertambah $d\rho$, titiknya bergeser sejauh $d\rho$. Kalau $\phi$ bertambah $d\phi$, ia bergeser di lingkaran berjari-jari $\rho$, sejauh $\rho\,d\phi$. Kalau $\theta$ bertambah $d\theta$, ia bergeser di lingkaran mengelilingi sumbu $z$, yang jari-jarinya $\rho\sin\phi$, sejauh $\rho\sin\phi\,d\theta$. ¦ **Step 2: three small steps in spherical coordinates.** If $\rho$ grows by $d\rho$, the point moves by $d\rho$. If $\phi$ grows by $d\phi$, it moves on a circle of radius $\rho$, by $\rho\,d\phi$. If $\theta$ grows by $d\theta$, it moves on a circle around the $z$ axis, whose radius is $\rho\sin\phi$, by $\rho\sin\phi\,d\theta$.
+. **Langkah 3: kalikan.** Ketiga geseran itu saling tegak lurus, jadi kotak kecilnya punya volume $d\rho\cdot\rho\,d\phi\cdot\rho\sin\phi\,d\theta$. $\blacksquare$ ¦ **Step 3: multiply.** These three displacements are perpendicular to each other, so the small box has the volume $d\rho\cdot\rho\,d\phi\cdot\rho\sin\phi\,d\theta$. $\blacksquare$
+. **Artinya.** Faktor $\rho^2$ mengatakan bahwa kulit yang lebih jauh lebih luas. Faktor $\sin\phi$ mengatakan bahwa di dekat kutub garis-garis bujur saling mendekat. ¦ **What it means.** The factor $\rho^2$ says that shells farther out are larger. The factor $\sin\phi$ says that the meridians come together near the poles.
+. **Batas berlakunya:** buku fisika sering menukar huruf $\theta$ dan $\phi$. Periksa dulu gambarnya: sinusnya selalu dari sudut yang diukur dari sumbu $z$. ¦ **Where it stops:** physics books often swap the letters $\theta$ and $\phi$. Check the drawing first: the sine always belongs to the angle measured from the $z$ axis.
 }
-{= Volume dan pusat massa "es krim": di dalam bola $\rho\le R$, di atas kerucut $\phi=60°$. ¦ Volume and centroid of the "ice cream": inside the ball $\rho\le R$, above the cone $\phi=60°$.
-. $V=2\pi\cdot\frac{R^3}3(1-\cos60°)=\frac{\pi R^3}3$. $\iiint z\,dV=2\pi\cdot\frac{R^4}4\cdot\frac{\sin^260°}2=\frac{3\pi R^4}{16}$. $\bar z=\frac{9}{16}R$. ¦ $V=2\pi\cdot\frac{R^3}3(1-\cos60°)=\frac{\pi R^3}3$. $\iiint z\,dV=2\pi\cdot\frac{R^4}4\cdot\frac{\sin^260°}2=\frac{3\pi R^4}{16}$. $\bar z=\frac{9}{16}R$.
+{= Cari volume dan letak pusat massa dari sebuah "es krim": bagian bola $\rho\le R$ yang ada di atas kerucut $\phi=60°$. ¦ Find the volume and the position of the centre of mass of an "ice cream": the part of the ball $\rho\le R$ above the cone $\phi=60°$.
+. **Batasnya.** $0\le\rho\le R$, $0\le\phi\le60°$ dan $0\le\theta\le2\pi$, semuanya bilangan. ¦ **The limits.** $0\le\rho\le R$, $0\le\phi\le60°$ and $0\le\theta\le2\pi$, all of them numbers.
+. **Volumenya.** $V=2\pi\cdot\frac{R^3}3\cdot(1-\cos60°)=\frac{\pi R^3}3$. ¦ **The volume.** $V=2\pi\cdot\frac{R^3}3\cdot(1-\cos60°)=\frac{\pi R^3}3$.
+. **Pusat massanya.** Karena simetris, ia terletak di sumbu $z$, di $\bar z=\frac1V\iiint z\,dV$. Dengan $z=\rho\cos\phi$ ¦ **The centre of mass.** By symmetry it lies on the $z$ axis, at $\bar z=\frac1V\iiint z\,dV$. With $z=\rho\cos\phi$
+= \iiint z\,dV=2\pi\cdot\frac{R^4}4\cdot\frac{\sin^260°}2=\frac{3\pi R^4}{16},\qquad\bar z=\frac9{16}R
 }
-# Massa, muatan, inersia ¦ Mass, charge, inertia
-{= Momen inersia bola pejal bermassa $M$ berjari-jari $R$? Pakai simetri, bukan integral yang sulit. ¦ The moment of inertia of a solid ball of mass $M$, radius $R$? Use symmetry, not a hard integral.
-. $I_z=\iiint(x^2+y^2)dm=\frac23\iiint\rho^2dm$, karena $\iiint x^2=\iiint y^2=\iiint z^2$. ¦ $I_z=\iiint(x^2+y^2)dm=\frac23\iiint\rho^2dm$, because $\iiint x^2=\iiint y^2=\iiint z^2$.
-= I=\frac23\cdot\frac{3M}{4\pi R^3}\int_0^R\rho^2\cdot4\pi\rho^2d\rho=\frac25MR^2
+# Massa, muatan, momen inersia ¦ Mass, charge, moment of inertia
+. [Momen inersia](#/physics/lessons/fi-rotasi) mengukur seberapa sulit sebuah benda dibuat berputar. Setiap potongan bermassa $dm$ menyumbang $dm$ kali kuadrat jaraknya ke sumbu, jadi untuk sumbu $z$ ia $I_z=\iiint(x^2+y^2)\,dm$. ¦ The [moment of inertia](#/physics/lessons/fi-rotasi) measures how hard it is to make a body rotate. Each piece of mass $dm$ contributes $dm$ times the square of its distance to the axis, so for the $z$ axis it is $I_z=\iiint(x^2+y^2)\,dm$.
+{= Berapa momen inersia sebuah bola pejal dengan massa $M$ dan jari-jari $R$ terhadap sumbu lewat pusatnya? ¦ What is the moment of inertia of a solid ball with mass $M$ and radius $R$ about an axis through its centre?
+. **Pakai simetri.** Untuk sebuah bola $\iiint x^2\,dm$, $\iiint y^2\,dm$ dan $\iiint z^2\,dm$ sama besar, dan jumlahnya $\iiint\rho^2\,dm$. Jadi $I=\frac23\iiint\rho^2\,dm$. ¦ **Use symmetry.** For a ball $\iiint x^2\,dm$, $\iiint y^2\,dm$ and $\iiint z^2\,dm$ are equal, and their sum is $\iiint\rho^2\,dm$. So $I=\frac23\iiint\rho^2\,dm$.
+. **Integralkan per kulit.** Massa jenisnya $\frac{3M}{4\pi R^3}$, dan sebuah kulit di jari-jari $\rho$ punya volume $4\pi\rho^2\,d\rho$: ¦ **Integrate shell by shell.** The density is $\frac{3M}{4\pi R^3}$, and a shell at the radius $\rho$ has the volume $4\pi\rho^2\,d\rho$:
+= I=\frac23\cdot\frac{3M}{4\pi R^3}\int_0^R\rho^2\cdot4\pi\rho^2\,d\rho=\frac25MR^2
 }
-{! (Teorema kulit Newton) Kulit bola seragam menarik benda di luar seolah semua massanya di pusat, dan nggak menarik benda di dalam. ¦ (Newton's shell theorem) A uniform spherical shell attracts outside bodies as if all its mass were at the centre, and does not attract bodies inside.
-. **Asumsi:** hukum $\frac1{r^2}$ tepat, dan massanya merata di kulit. ¦ **Assumption:** an exact $\frac1{r^2}$ law, and mass spread evenly over the shell.
-. Hitung potensialnya di jarak $s$ dari pusat. Cincin di sudut $\phi$ bermassa $\frac M2\sin\phi\,d\phi$ dan berjarak $q=\sqrt{R^2+s^2-2Rs\cos\phi}$. Karena $q\,dq=Rs\sin\phi\,d\phi$: ¦ Compute the potential at distance $s$ from the centre. The ring at angle $\phi$ has mass $\frac M2\sin\phi\,d\phi$ and distance $q=\sqrt{R^2+s^2-2Rs\cos\phi}$. Since $q\,dq=Rs\sin\phi\,d\phi$:
-= U=-GM\int\frac{\sin\phi\,d\phi}{2q}=-\frac{GM}{2Rs}\int_{|R-s|}^{R+s}dq=\begin{cases}-\frac{GM}s&s>R\\-\frac{GM}R&s<R\end{cases}
-. Di dalam potensialnya rata, jadi gayanya nol. $\blacksquare$ ¦ Inside the potential is flat, so the force is zero. $\blacksquare$
-. **Batas berlakunya:** kulit yang nggak seragam, atau berbentuk kubus, menarik benda di dalamnya. Untuk muatan, sifat ini menguji hukum Coulomb: sampai sekarang pangkatnya 2 dengan ketelitian sekitar $10^{-16}$. ¦ **Where it stops:** an uneven shell, or a cubic one, does attract bodies inside. For charges this property tests Coulomb's law: so far the exponent is 2 to about $10^{-16}$.
+. Newton membutuhkan jawaban untuk pertanyaan yang lebih sulit: bolehkah Bumi diperlakukan sebagai sebuah titik kalau kita menghitung gaya tariknya pada Bulan, atau pada sebuah apel yang begitu dekat? ¦ Newton needed the answer to a harder question: may the Earth be treated as a point when we compute its pull on the Moon, or on an apple that is so close?
+{! (Teorema kulit) Sebuah kulit bola yang seragam menarik benda di luarnya seolah semua massanya ada di pusat, dan tidak menarik benda di dalamnya. ¦ (The shell theorem) A uniform spherical shell attracts a body outside it as if all its mass were at the centre, and does not attract a body inside it.
+. **Asumsi:** gaya tariknya tepat sebanding dengan $\frac1{r^2}$, jadi potensial sebuah massa $m$ di jarak $q$ adalah $-\frac{Gm}q$. Massa $M$ tersebar merata di kulit berjari-jari $R$. ¦ **Assumption:** the attraction is exactly proportional to $\frac1{r^2}$, so the potential of a mass $m$ at the distance $q$ is $-\frac{Gm}q$. The mass $M$ is spread evenly over the shell of radius $R$.
+. **Langkah 1: sebuah cincin.** Hitung potensial $U$ di jarak $s$ dari pusat. Titik-titik kulit di sudut $\phi$ membentuk cincin bermassa $\frac M2\sin\phi\,d\phi$. Semuanya berjarak $q=\sqrt{R^2+s^2-2Rs\cos\phi}$ dari titik itu, menurut aturan kosinus. ¦ **Step 1: a ring.** Compute the potential $U$ at the distance $s$ from the centre. The points of the shell at the angle $\phi$ form a ring of mass $\frac M2\sin\phi\,d\phi$. They are all at the distance $q=\sqrt{R^2+s^2-2Rs\cos\phi}$ from that point, by the cosine rule.
+. **Langkah 2: ganti variabel ke $q$.** Turunkan $q^2$: $2q\,dq=2Rs\sin\phi\,d\phi$. Jadi $\frac{\sin\phi\,d\phi}q=\frac{dq}{Rs}$, dan ¦ **Step 2: change the variable to $q$.** Differentiate $q^2$: $2q\,dq=2Rs\sin\phi\,d\phi$. So $\frac{\sin\phi\,d\phi}q=\frac{dq}{Rs}$, and
+= U=-\frac{GM}2\int_0^\pi\frac{\sin\phi\,d\phi}q=-\frac{GM}{2Rs}\int_{|R-s|}^{R+s}dq
+. **Langkah 3: di luar dan di dalam.** Untuk $s>R$ panjang selangnya $2R$, jadi $U=-\frac{GM}s$, sama seperti sebuah titik. Untuk $s<R$ panjangnya $2s$, jadi $U=-\frac{GM}R$, yang tidak bergantung pada $s$. Potensial yang rata berarti gaya nol. $\blacksquare$ ¦ **Step 3: outside and inside.** For $s>R$ the interval has the length $2R$, so $U=-\frac{GM}s$, the same as a point. For $s<R$ its length is $2s$, so $U=-\frac{GM}R$, which does not depend on $s$. A flat potential means zero force. $\blacksquare$
+. **Artinya.** Sebuah planet yang bulat adalah tumpukan kulit, jadi dari luar ia memang boleh diperlakukan sebagai sebuah titik. ¦ **What it means.** A round planet is a stack of shells, so from outside it may indeed be treated as a point.
+. **Batas berlakunya:** kulit yang tidak seragam, atau yang berbentuk kubus, menarik benda di dalamnya. Untuk muatan listrik, tidak adanya gaya di dalam kulit dipakai untuk menguji hukum Coulomb: pangkatnya 2 dengan ketelitian kira-kira $10^{-16}$. ¦ **Where it stops:** a shell that is not uniform, or that has the shape of a cube, does attract bodies inside it. For electric charges the absence of a force inside a shell is used to test Coulomb’s law: the exponent is 2 to within about $10^{-16}$.
 }
+# Ringkasan ¦ Summary
+| Koordinat ¦ Coordinates | Elemen volume ¦ Volume element | Cocok untuk ¦ Good for |
+| $(x,y,z)$ | $dx\,dy\,dz$ | Balok dan tetrahedron ¦ Boxes and tetrahedra |
+| $(r,\theta,z)$ | $r\,dr\,d\theta\,dz$ | Silinder, kerucut, kabel ¦ Cylinders, cones, cables |
+| $(\rho,\phi,\theta)$ | $\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$ | Bola, atom, planet ¦ Balls, atoms, planets |
+. Kalau integrannya hanya bergantung pada $\rho$ dan bendanya bola penuh, kedua sudutnya memberi faktor $4\pi$: $dV=4\pi\rho^2\,d\rho$. ¦ If the integrand depends only on $\rho$ and the body is a full ball, the two angles give the factor $4\pi$: $dV=4\pi\rho^2\,d\rho$.
 # Tantangan ¦ Challenges
-{ Volume bola di dimensi $n$: tunjukkan $V_n=\frac{2\pi}nV_{n-2}$ dan apa yang terjadi kalau $n$ besar. ¦ The volume of the unit ball in $n$ dimensions: show $V_n=\frac{2\pi}nV_{n-2}$, and what happens for large $n$.
-. Potong dua koordinat dengan polar: $V_n=\int_0^{2\pi}\int_0^1V_{n-2}(1-r^2)^{(n-2)/2}r\,dr\,d\theta=2\pi V_{n-2}\cdot\frac1n$. $\blacksquare$ ¦ Slice two coordinates in polar form: $V_n=\int_0^{2\pi}\int_0^1V_{n-2}(1-r^2)^{(n-2)/2}r\,dr\,d\theta=2\pi V_{n-2}\cdot\frac1n$. $\blacksquare$
-. $V_2=\pi,V_3=\frac43\pi$, paling besar $V_5=5.26$, lalu menuju nol. Di dimensi tinggi hampir seluruh kubus ada di sudut-sudutnya. ¦ $V_2=\pi,V_3=\frac43\pi$, the largest is $V_5=5.26$, and then it falls to zero. In high dimensions almost all of a cube is in its corners.
+{ **Bola di dimensi yang lebih tinggi.** Sebut $V_n$ volume bola satuan di ruang berdimensi $n$, yaitu semua titik dengan $x_1^2+\dots+x_n^2\le1$. Tunjukkan bahwa $V_n=\frac{2\pi}nV_{n-2}$. Apa yang terjadi kalau $n$ besar? ¦ **Balls in higher dimensions.** Call $V_n$ the volume of the unit ball in $n$-dimensional space, that is all points with $x_1^2+\dots+x_n^2\le1$. Show that $V_n=\frac{2\pi}nV_{n-2}$. What happens for large $n$?
+. **Pisahkan dua koordinat.** Tulis $x_1,x_2$ dalam koordinat polar. Untuk $r$ yang tetap, koordinat yang lain mengisi sebuah bola berdimensi $n-2$ dengan jari-jari $\sqrt{1-r^2}$, dan volumenya $V_{n-2}(1-r^2)^{(n-2)/2}$. Jadi ¦ **Separate two coordinates.** Write $x_1,x_2$ in polar coordinates. For a fixed $r$, the other coordinates fill a ball of dimension $n-2$ with the radius $\sqrt{1-r^2}$, whose volume is $V_{n-2}(1-r^2)^{(n-2)/2}$. So
+= V_n=2\pi V_{n-2}\int_0^1(1-r^2)^{(n-2)/2}\,r\,dr=\frac{2\pi}nV_{n-2}
+. **Dimensi besar.** $V_2=\pi$, $V_3=\frac43\pi$, dan nilai terbesarnya $V_5=5.26$. Begitu $n>2\pi$, setiap langkah mengecilkannya, dan $V_n\to0$. Di dimensi tinggi hampir seluruh isi sebuah kubus ada di sudut-sudutnya, di luar bola di dalamnya. $\blacksquare$ ¦ **Large dimensions.** $V_2=\pi$, $V_3=\frac43\pi$, and the largest value is $V_5=5.26$. Once $n>2\pi$, every step makes it smaller, and $V_n\to0$. In high dimensions almost all of the content of a cube lies in its corners, outside the ball inside it. $\blacksquare$
 }
-{ Awan elektron hidrogen $\rho=-\frac{e}{\pi a^3}e^{-2r/a}$. Periksa muatan totalnya, dan berapa bagian yang ada di dalam $r<a$. ¦ The electron cloud of hydrogen is $\rho=-\frac{e}{\pi a^3}e^{-2r/a}$. Check the total charge, and find the share inside $r<a$.
-. $\frac{4\pi}{\pi a^3}\int_0^\infty r^2e^{-2r/a}dr=\frac4{a^3}\cdot\frac{2a^3}8=1$. ¦ $\frac{4\pi}{\pi a^3}\int_0^\infty r^2e^{-2r/a}dr=\frac4{a^3}\cdot\frac{2a^3}8=1$.
-. Sampai $R$: $1-e^{-2R/a}\left(1+\frac{2R}a+\frac{2R^2}{a^2}\right)$. Di $R=a$: $1-5e^{-2}=32.3\%$. ¦ Up to $R$: $1-e^{-2R/a}\left(1+\frac{2R}a+\frac{2R^2}{a^2}\right)$. At $R=a$: $1-5e^{-2}=32.3\%$.
+{ **Awan elektron hidrogen.** Muatan elektron di atom hidrogen tersebar dengan rapat $-\frac{e}{\pi a^3}e^{-2r/a}$. Di sini $r$ jarak ke inti, $e$ muatan dasar, dan $a$ jari-jari Bohr. Periksa bahwa muatan totalnya $-e$, dan hitung bagian yang ada di dalam $r<a$. ¦ **The electron cloud of hydrogen.** The charge of the electron in a hydrogen atom is spread with the density $-\frac{e}{\pi a^3}e^{-2r/a}$. Here $r$ is the distance to the nucleus, $e$ the elementary charge, and $a$ the Bohr radius. Check that the total charge is $-e$, and compute the share inside $r<a$.
+. **Totalnya.** Dibagi $-e$: $\frac{4\pi}{\pi a^3}\int_0^\infty r^2e^{-2r/a}\,dr=\frac4{a^3}\cdot\frac{2a^3}8=1$. ¦ **The total.** Divided by $-e$: $\frac{4\pi}{\pi a^3}\int_0^\infty r^2e^{-2r/a}\,dr=\frac4{a^3}\cdot\frac{2a^3}8=1$.
+. **Sampai jari-jari $R$.** Integral parsial dua kali memberi $1-e^{-2R/a}\left(1+\frac{2R}a+\frac{2R^2}{a^2}\right)$. Di $R=a$ ini $1-5e^{-2}=32.3\%$. ¦ **Up to the radius $R$.** Integrating by parts twice gives $1-e^{-2R/a}\left(1+\frac{2R}a+\frac{2R^2}{a^2}\right)$. At $R=a$ this is $1-5e^{-2}=32.3\%$.
 }
-{ Bola pejal berputar cepat jadi agak pepat: elipsoida $\frac{x^2+y^2}{a^2}+\frac{z^2}{c^2}\le1$. Hitung $I_z$ tanpa integral baru. ¦ A fast-spinning ball flattens into the ellipsoid $\frac{x^2+y^2}{a^2}+\frac{z^2}{c^2}\le1$. Find $I_z$ without a new integral.
-. Regangkan $x=au,y=av,z=cw$: massa jenis seragam tetap seragam, dan $\langle x^2\rangle=a^2\langle u^2\rangle=\frac{a^2}5$. $I_z=\frac25Ma^2$ dan $I_x=\frac15M(a^2+c^2)$. ¦ Stretch $x=au,y=av,z=cw$: uniform density stays uniform, and $\langle x^2\rangle=a^2\langle u^2\rangle=\frac{a^2}5$. $I_z=\frac25Ma^2$ and $I_x=\frac15M(a^2+c^2)$.
+{ **Planet yang pepat.** Karena berputar, sebuah bola pejal menjadi sedikit pepat: elipsoida $\frac{x^2+y^2}{a^2}+\frac{z^2}{c^2}\le1$, dengan massa $M$ yang tersebar merata. Cari momen inersianya terhadap sumbu $z$ dan sumbu $x$ tanpa menghitung integral baru. ¦ **A flattened planet.** Because it spins, a solid ball becomes slightly flattened: the ellipsoid $\frac{x^2+y^2}{a^2}+\frac{z^2}{c^2}\le1$, with the mass $M$ spread evenly. Find its moments of inertia about the $z$ axis and the $x$ axis without computing a new integral.
+. **Regangkan bola satuan.** Ambil $x=au$, $y=av$, $z=cw$. Jacobian-nya tetapan, jadi massa yang merata tetap merata. Untuk bola satuan rata-rata $u^2$ adalah $\frac15$ (setengah dari $\frac25$). Maka rata-rata $x^2$ dan $y^2$ adalah $\frac{a^2}5$, dan rata-rata $z^2$ adalah $\frac{c^2}5$. ¦ **Stretch the unit ball.** Take $x=au$, $y=av$, $z=cw$. The Jacobian is constant, so evenly spread mass stays evenly spread. For the unit ball the mean of $u^2$ is $\frac15$ (half of $\frac25$). So the means of $x^2$ and $y^2$ are $\frac{a^2}5$, and the mean of $z^2$ is $\frac{c^2}5$.
+. **Hasilnya.** $I_z=\frac25Ma^2$ dan $I_x=\frac15M(a^2+c^2)$. ¦ **The result.** $I_z=\frac25Ma^2$ and $I_x=\frac15M(a^2+c^2)$.
 }
-? $\iiint_{\rho\le1}\rho^2dV$?
+? Berapa $\iiint\rho^2\,dV$ di bola $\rho\le1$? ¦ What is $\iiint\rho^2\,dV$ over the ball $\rho\le1$?
 + $\frac{4\pi}5$
 - $\frac{4\pi}3$
 - $4\pi$
 - $\frac\pi5$
-^ $4\pi\int_0^1\rho^4d\rho$.
-? Titik $(0,1,1)$ di koordinat bola $(\rho,\phi,\theta)$? ¦ The point $(0,1,1)$ in spherical $(\rho,\phi,\theta)$?
+^ $\int_0^1\rho^2\cdot4\pi\rho^2\,d\rho=4\pi\int_0^1\rho^4\,d\rho$.
+? Apa koordinat bola $(\rho,\phi,\theta)$ dari titik $(0,1,1)$? ¦ What are the spherical coordinates $(\rho,\phi,\theta)$ of the point $(0,1,1)$?
 + $(\sqrt2,45°,90°)$
 - $(\sqrt2,90°,45°)$
 - $(2,45°,90°)$
 - $(\sqrt2,45°,0°)$
-^ $\phi$ dari sumbu $z$. ¦ $\phi$ is from the $z$ axis.
-? Volume di antara $z=x^2+y^2$ dan $z=4$? ¦ The volume between $z=x^2+y^2$ and $z=4$?
+^ $\phi$ diukur dari sumbu $z$, dan $\cos\phi=\frac z\rho=\frac1{\sqrt2}$. Titiknya terletak di atas sumbu $y$, jadi $\theta=90°$. ¦ $\phi$ is measured from the $z$ axis, and $\cos\phi=\frac z\rho=\frac1{\sqrt2}$. The point lies above the $y$ axis, so $\theta=90°$.
+? Berapa volume di antara permukaan $z=x^2+y^2$ dan bidang $z=4$? ¦ What is the volume between the surface $z=x^2+y^2$ and the plane $z=4$?
 + $8\pi$
 - $16\pi$
 - $4\pi$
 - $\frac{32\pi}3$
-^ $2\pi\int_0^2(4-r^2)r\,dr$: setengah tabungnya. ¦ $2\pi\int_0^2(4-r^2)r\,dr$: half of the cylinder.
-? Volume tetrahedron di $x+y+z\le1$, kuadran pertama? ¦ The volume of the tetrahedron $x+y+z\le1$ in the first octant?
+^ $2\pi\int_0^2(4-r^2)\,r\,dr=8\pi$, tepat setengah dari silinder yang membungkusnya. ¦ $2\pi\int_0^2(4-r^2)\,r\,dr=8\pi$, exactly half of the cylinder around it.
+? Berapa volume tetrahedron $x,y,z\ge0$, $x+y+z\le1$? ¦ What is the volume of the tetrahedron $x,y,z\ge0$, $x+y+z\le1$?
 + $\frac16$
 - $\frac13$
 - $\frac12$
 - $\frac14$
-^ $\frac1{3!}$.
-? Luas permukaan bola antara $z=a$ dan $z=b$ (jari-jari $R$)? ¦ The area of a sphere of radius $R$ between $z=a$ and $z=b$?
+^ Sepertiga alas kali tinggi: $\frac13\cdot\frac12\cdot1$. ¦ One third of base times height: $\frac13\cdot\frac12\cdot1$.
+? Sebuah bola berjari-jari $R$ diiris oleh bidang $z=a$ dan $z=b$. Berapa luas permukaan bola di antara keduanya? ¦ A sphere of radius $R$ is cut by the planes $z=a$ and $z=b$. What is the area of the sphere between them?
 + $2\pi R(b-a)$
 - $\pi(b^2-a^2)$
 - $4\pi R^2$
 - $2\pi(b-a)^2$
-^ $R^2\sin\phi\,d\phi=-R\,dz$: hanya tebalnya yang penting (Archimedes). ¦ $R^2\sin\phi\,d\phi=-R\,dz$: only the thickness matters (Archimedes).
-? Di dalam planet seragam, gaya gravitasi di jarak $r$ dari pusat? ¦ Inside a uniform planet, gravity at distance $r$ from the centre?
-+ $\propto r$
-- $\propto\frac1{r^2}$
-- $\propto r^2$
-- 0
-^ Massa di dalam $\propto r^3$, dibagi $r^2$. ¦ The mass inside $\propto r^3$, over $r^2$.
+^ Petak luasnya $R^2\sin\phi\,d\phi\,d\theta$, dan $R\sin\phi\,d\phi=-dz$. Jadi hanya tebal irisannya yang penting, seperti ditemukan Archimedes. ¦ The patch of area is $R^2\sin\phi\,d\phi\,d\theta$, and $R\sin\phi\,d\phi=-dz$. So only the thickness of the slice matters, as Archimedes found.
+? Bagaimana gaya gravitasi di dalam sebuah planet yang seragam bergantung pada jarak $r$ ke pusatnya? ¦ How does gravity inside a uniform planet depend on the distance $r$ to its centre?
++ Sebanding dengan $r$ ¦ Proportional to $r$
+- Sebanding dengan $\frac1{r^2}$ ¦ Proportional to $\frac1{r^2}$
+- Sebanding dengan $r^2$ ¦ Proportional to $r^2$
+- Nol di mana-mana ¦ Zero everywhere
+^ Kulit di luar $r$ tidak menarik. Massa di dalam $r$ sebanding dengan $r^3$, dan gayanya dibagi $r^2$. ¦ The shells outside $r$ do not attract. The mass inside $r$ is proportional to $r^3$, and the force is divided by $r^2$.
 `),
 
-lesson('mv-divergensi', 'mv-medan', 'Fluks dan teorema divergensi ¦ Flux and the divergence theorem', 'Hitung yang keluar lewat permukaan dengan menjumlahkan sumber di dalamnya. Inilah hukum Gauss. ¦ Count what leaves through a surface by adding up the sources inside. This is Gauss\'s law.', String.raw`
-. Fluks $\iint_S\vec F\cdot\hat n\,dS$ mengukur seberapa banyak medan menembus permukaan: liter per detik kalau $\vec F$ kecepatan air. Untuk permukaan $\vec r(u,v)$: $\hat n\,dS=\pm\vec r_u\times\vec r_v\,du\,dv$. Untuk $z=h(x,y)$: $(-h_x,-h_y,1)\,dx\,dy$ ke atas. ¦ The flux $\iint_S\vec F\cdot\hat n\,dS$ measures how much of a field passes through a surface: litres per second if $\vec F$ is the velocity of water. For a surface $\vec r(u,v)$: $\hat n\,dS=\pm\vec r_u\times\vec r_v\,du\,dv$. For $z=h(x,y)$: $(-h_x,-h_y,1)\,dx\,dy$ upwards.
+lesson('mv-divergensi', 'mv-medan', 'Fluks dan teorema divergensi ¦ Flux and the divergence theorem', 'Bab ini menjelaskan cara menghitung seberapa banyak sebuah medan menembus permukaan, dan mengapa jumlah yang keluar dari sebuah benda sama dengan jumlah semua sumber di dalamnya. Hukum Gauss mengikuti dari sini. ¦ This chapter explains how to compute how much of a field passes through a surface, and why the amount leaving a body equals the sum of all sources inside it. Gauss’s law follows from this.', String.raw`
+. Kalau dari sebuah kotak air keluar lebih banyak air daripada yang masuk, dan airnya tidak bisa dimampatkan, pasti ada keran di dalamnya. Kita tidak perlu membuka kotak itu untuk mengetahuinya. Cukup mengukur aliran di permukaannya. ¦ If more water leaves a box than enters it, and water cannot be compressed, there must be a tap inside. We need not open the box to know this. It is enough to measure the flow through its surface.
+: Fluks ¦ Flux :: $\iint_S\vec F\cdot\hat n\,dS$, seberapa banyak medan $\vec F$ menembus permukaan $S$. $\hat n$ adalah vektor satuan yang tegak lurus pada permukaan, dan $dS$ luas sepotong kecil permukaan itu. Kalau $\vec F$ kecepatan air, fluksnya volume air yang lewat per detik. ¦ $\iint_S\vec F\cdot\hat n\,dS$, how much of the field $\vec F$ passes through the surface $S$. $\hat n$ is the unit vector perpendicular to the surface, and $dS$ the area of a small piece of it. If $\vec F$ is the velocity of water, the flux is the volume of water passing per second.
+. Hanya bagian $\vec F$ yang tegak lurus pada permukaan yang ikut dihitung. Air yang mengalir sejajar dengan permukaan tidak menembusnya. Untuk permukaan tertutup, yang membungkus sebuah volume, kita selalu memilih $\hat n$ ke luar dan menulis $\oiint$. ¦ Only the part of $\vec F$ perpendicular to the surface counts. Water flowing along the surface does not pass through it. For a closed surface, which wraps a volume, we always choose $\hat n$ outwards and write $\oiint$.
+. **Menghitung $\hat n\,dS$.** Kalau permukaannya ditulis dengan dua parameter sebagai $\vec r(u,v)$, sepotong kecilnya sebuah jajar genjang dengan sisi $\vec r_u\,du$ dan $\vec r_v\,dv$. [Hasil kali silangnya](#/math/lessons/mv-vektor) memberi luas dan arahnya sekaligus: $\hat n\,dS=\pm\vec r_u\times\vec r_v\,du\,dv$. Untuk permukaan $z=h(x,y)$ ini menjadi $(-h_x,-h_y,1)\,dx\,dy$, mengarah ke atas. ¦ **Computing $\hat n\,dS$.** If the surface is written with two parameters as $\vec r(u,v)$, a small piece is a parallelogram with the sides $\vec r_u\,du$ and $\vec r_v\,dv$. [Their cross product](#/math/lessons/mv-vektor) gives the area and the direction at once: $\hat n\,dS=\pm\vec r_u\times\vec r_v\,du\,dv$. For a surface $z=h(x,y)$ this becomes $(-h_x,-h_y,1)\,dx\,dy$, pointing upwards.
 # Teorema divergensi ¦ The divergence theorem
-{! $\oiint_S\vec F\cdot\hat n\,dS=\iiint_D(P_x+Q_y+R_z)\,dV=\iiint_D\nabla\cdot\vec F\,dV$, dengan $S$ permukaan $D$ dan $\hat n$ ke luar. ¦ $\oiint_S\vec F\cdot\hat n\,dS=\iiint_D(P_x+Q_y+R_z)\,dV=\iiint_D\nabla\cdot\vec F\,dV$, with $S$ the surface of $D$ and $\hat n$ outward.
-. **Asumsi:** $\vec F=(P,Q,R)$ punya turunan parsial kontinu di **seluruh** $D$. Bukti untuk $D$ yang sederhana ke ketiga arah. ¦ **Assumption:** $\vec F=(P,Q,R)$ has continuous partial derivatives on **all** of $D$. The proof is for a $D$ simple in all three directions.
-. Lihat $R\hat k$ saja, dengan $D$ di antara $z=g(x,y)$ dan $z=h(x,y)$: $\iiint R_z\,dV=\iint[R(x,y,h)-R(x,y,g)]dx\,dy$. ¦ Look at $R\hat k$ alone, with $D$ between $z=g(x,y)$ and $z=h(x,y)$: $\iiint R_z\,dV=\iint[R(x,y,h)-R(x,y,g)]dx\,dy$.
-. Di atap $\hat n\,dS$ berkomponen $z$ sebesar $+dx\,dy$, di lantai $-dx\,dy$, di dinding tegak nol. Itu persis fluks $R\hat k$. Ulangi untuk $P$ dan $Q$, lalu jumlahkan. $\blacksquare$ ¦ On the roof $\hat n\,dS$ has $z$ component $+dx\,dy$, on the floor $-dx\,dy$, on vertical walls zero. That is exactly the flux of $R\hat k$. Repeat for $P$ and $Q$ and add. $\blacksquare$
-. **Batas berlakunya:** kalau medannya meledak di satu titik di dalam $D$ (muatan titik), lubangi dulu titik itu. ¦ **Where it stops:** if the field blows up at a point inside $D$ (a point charge), cut that point out first.
+: Divergensi ¦ Divergence :: untuk $\vec F=(P,Q,R)$ bilangan $\nabla\cdot\vec F=P_x+Q_y+R_z$ di setiap titik. Artinya fluks ke luar per satuan volume di sekitar titik itu: positif di sebuah sumber, negatif di sebuah lubang pembuangan. ¦ for $\vec F=(P,Q,R)$ the number $\nabla\cdot\vec F=P_x+Q_y+R_z$ at each point. It means the outward flux per unit volume around that point: positive at a source, negative at a drain.
+{! (Teorema divergensi) $\oiint_S\vec F\cdot\hat n\,dS=\iiint_D\nabla\cdot\vec F\,dV$, dengan $S$ permukaan benda $D$ dan $\hat n$ mengarah ke luar. ¦ (The divergence theorem) $\oiint_S\vec F\cdot\hat n\,dS=\iiint_D\nabla\cdot\vec F\,dV$, with $S$ the surface of the body $D$ and $\hat n$ pointing outwards.
+. **Asumsi:** $\vec F$ punya turunan parsial kontinu di **seluruh** $D$. Kita membuktikannya untuk benda yang dipotong setiap garis yang sejajar dengan sumbu paling banyak di satu ruas. ¦ **Assumption:** $\vec F$ has continuous partial derivatives on **all** of $D$. We prove it for a body that every line parallel to an axis meets in at most one segment.
+. **Langkah 1: ambil komponen $R$ saja.** Bendanya terletak di antara lantai $z=g(x,y)$ dan atap $z=h(x,y)$. Integral terhadap $z$ bisa dihitung langsung: ¦ **Step 1: take only the component $R$.** The body lies between a floor $z=g(x,y)$ and a roof $z=h(x,y)$. The integral over $z$ can be done at once:
+= \iiint_DR_z\,dV=\iint\left[R(x,y,h)-R(x,y,g)\right]dx\,dy
+. **Langkah 2: bandingkan dengan fluksnya.** Komponen $z$ dari $\hat n\,dS$ adalah $+dx\,dy$ di atap, $-dx\,dy$ di lantai, dan nol di dinding yang tegak. Jadi ruas kanannya tepat fluks dari medan $(0,0,R)$. ¦ **Step 2: compare with the flux.** The $z$ component of $\hat n\,dS$ is $+dx\,dy$ on the roof, $-dx\,dy$ on the floor, and zero on vertical walls. So the right side is exactly the flux of the field $(0,0,R)$.
+. **Langkah 3: jumlahkan.** Lakukan yang sama untuk $P$ dalam arah $x$ dan $Q$ dalam arah $y$. $\blacksquare$ ¦ **Step 3: add up.** Do the same for $P$ in the $x$ direction and $Q$ in the $y$ direction. $\blacksquare$
+. **Artinya.** Kalau benda dibagi menjadi kotak-kotak kecil, yang keluar dari satu kotak masuk ke tetangganya. Semua aliran di dalam saling menghapus, dan yang tersisa hanya yang menembus permukaan luar. Ini [teorema Green](#/math/lessons/mv-green) dalam bentuk fluks, satu dimensi lebih tinggi. ¦ **What it means.** If the body is divided into small boxes, what leaves one box enters its neighbour. All flows inside cancel, and only what passes through the outer surface remains. This is [Green’s theorem](#/math/lessons/mv-green) in flux form, one dimension higher.
+. **Batas berlakunya:** kalau medannya menjadi tak hingga di sebuah titik di dalam $D$, seperti di sebuah muatan titik, titik itu harus dikeluarkan dulu dengan sebuah bola kecil. ¦ **Where it stops:** if the field becomes infinite at a point inside $D$, as at a point charge, that point must first be cut out with a small ball.
 }
-{= Fluks $\vec F=(x^3,y^3,z^3)$ keluar dari bola berjari-jari 2? ¦ The flux of $\vec F=(x^3,y^3,z^3)$ out of a ball of radius 2?
-. $\nabla\cdot\vec F=3\rho^2$: $3\cdot4\pi\int_0^2\rho^4d\rho=\frac{12\pi\cdot32}5=\frac{384\pi}5=241$. ¦ $\nabla\cdot\vec F=3\rho^2$: $3\cdot4\pi\int_0^2\rho^4d\rho=\frac{12\pi\cdot32}5=\frac{384\pi}5=241$.
+{= Berapa fluks $\vec F=(x^3,y^3,z^3)$ yang keluar dari bola berjari-jari 2 dengan pusat di titik asal? ¦ What is the flux of $\vec F=(x^3,y^3,z^3)$ out of the ball of radius 2 centred at the origin?
+. **Divergensinya.** $\nabla\cdot\vec F=3x^2+3y^2+3z^2=3\rho^2$, dengan $\rho$ jarak ke titik asal. ¦ **The divergence.** $\nabla\cdot\vec F=3x^2+3y^2+3z^2=3\rho^2$, with $\rho$ the distance to the origin.
+. **Integralnya**, dengan kulit-kulit bola $4\pi\rho^2\,d\rho$: ¦ **The integral**, with spherical shells $4\pi\rho^2\,d\rho$:
+= 3\cdot4\pi\int_0^2\rho^4\,d\rho=12\pi\cdot\frac{32}5=\frac{384\pi}5=241
 }
 # Hukum Gauss ¦ Gauss's law
-{! Untuk $\vec E=\frac{\vec r}{|\vec r|^3}$, fluks keluar dari permukaan tertutup apa pun adalah $4\pi$ kalau asal di dalamnya, dan 0 kalau di luar. ¦ For $\vec E=\frac{\vec r}{|\vec r|^3}$ the flux out of any closed surface is $4\pi$ if the origin is inside, and 0 if it is outside.
-. **Asumsi:** permukaannya nggak melewati asal. ¦ **Assumption:** the surface does not pass through the origin.
-. $\frac\partial{\partial x}\frac x{r^3}=\frac1{r^3}-\frac{3x^2}{r^5}$. Jumlah ketiganya $\frac3{r^3}-\frac{3r^2}{r^5}=0$ di luar asal. Kalau asal di luar $S$: fluksnya 0. ¦ $\frac\partial{\partial x}\frac x{r^3}=\frac1{r^3}-\frac{3x^2}{r^5}$. The three add to $\frac3{r^3}-\frac{3r^2}{r^5}=0$ away from the origin. If the origin is outside $S$, the flux is 0.
-. Kalau di dalam: buang bola kecil berjari-jari $\epsilon$. Di antara keduanya divergensinya nol, jadi fluks lewat $S$ sama dengan lewat bola kecil: $\frac1{\epsilon^2}\cdot4\pi\epsilon^2=4\pi$. $\blacksquare$ ¦ If inside: remove a small ball of radius $\epsilon$. Between them the divergence is zero, so the flux through $S$ equals that through the small sphere: $\frac1{\epsilon^2}\cdot4\pi\epsilon^2=4\pi$. $\blacksquare$
-. **Batas berlakunya:** hanya untuk $\frac1{r^2}$ tepat. Untuk $\frac1{r^{2.1}}$ fluksnya bergantung pada ukuran permukaannya. ¦ **Where it stops:** only for exactly $\frac1{r^2}$. For $\frac1{r^{2.1}}$ the flux depends on the size of the surface.
+. Medan listrik sebuah muatan titik mengecil dengan kuadrat jaraknya: $\vec E=\frac{\vec r}{|\vec r|^3}$, kalau tetapan di depannya dihilangkan. Vektor ini mengarah menjauhi titik asal dan panjangnya $\frac1{r^2}$. Luas sebuah bola tumbuh dengan $r^2$. Kedua hal itu tepat saling mengimbangi, dan hasilnya mengejutkan. ¦ The electric field of a point charge falls with the square of the distance: $\vec E=\frac{\vec r}{|\vec r|^3}$, if the constant in front is left out. This vector points away from the origin and has the length $\frac1{r^2}$. The area of a sphere grows with $r^2$. The two compensate exactly, and the result is surprising.
+{! (Hukum Gauss) Fluks $\vec E=\frac{\vec r}{|\vec r|^3}$ yang keluar dari permukaan tertutup apa pun adalah $4\pi$ kalau titik asal ada di dalamnya, dan 0 kalau di luar. ¦ (Gauss’s law) The flux of $\vec E=\frac{\vec r}{|\vec r|^3}$ out of any closed surface is $4\pi$ if the origin is inside, and 0 if it is outside.
+. **Asumsi:** permukaannya tidak melewati titik asal. ¦ **Assumption:** the surface does not pass through the origin.
+. **Langkah 1: divergensinya.** Aturan hasil bagi memberi $\frac\partial{\partial x}\frac x{r^3}=\frac1{r^3}-\frac{3x^2}{r^5}$. Jumlah untuk ketiga arah: $\frac3{r^3}-\frac{3(x^2+y^2+z^2)}{r^5}=0$, di mana-mana kecuali di titik asal. ¦ **Step 1: its divergence.** The quotient rule gives $\frac\partial{\partial x}\frac x{r^3}=\frac1{r^3}-\frac{3x^2}{r^5}$. The sum over the three directions is $\frac3{r^3}-\frac{3(x^2+y^2+z^2)}{r^5}=0$, everywhere except at the origin.
+. **Langkah 2: titik asal di luar.** Divergensinya nol di seluruh bagian dalam, jadi fluksnya nol. ¦ **Step 2: the origin outside.** The divergence is zero throughout the inside, so the flux is zero.
+. **Langkah 3: titik asal di dalam.** Keluarkan sebuah bola kecil berjari-jari $\epsilon$. Di antara bola itu dan $S$ divergensinya nol, jadi fluks yang masuk lewat bola kecil sama dengan yang keluar lewat $S$. Di bola kecil itu medannya $\frac1{\epsilon^2}$, tegak lurus pada permukaan, jadi fluksnya $\frac1{\epsilon^2}\cdot4\pi\epsilon^2=4\pi$. $\blacksquare$ ¦ **Step 3: the origin inside.** Cut out a small ball of radius $\epsilon$. Between that ball and $S$ the divergence is zero, so the flux entering through the small sphere equals the flux leaving through $S$. On the small sphere the field is $\frac1{\epsilon^2}$, perpendicular to the surface, so the flux is $\frac1{\epsilon^2}\cdot4\pi\epsilon^2=4\pi$. $\blacksquare$
+. **Artinya.** Dari luar kita bisa menghitung muatan di dalam permukaan mana pun, tanpa mengetahui letaknya. Untuk banyak muatan fluks-fluksnya dijumlahkan. ¦ **What it means.** From outside we can count the charge within any surface, without knowing where it sits. For many charges the fluxes add.
+. **Batas berlakunya:** ini benar hanya untuk pangkat dua yang tepat. Untuk $\frac1{r^{2.1}}$ fluksnya bergantung pada ukuran permukaannya. ¦ **Where it stops:** this is true only for exactly the second power. For $\frac1{r^{2.1}}$ the flux depends on the size of the surface.
 }
-. Periksa dengan kubus bersisi 2, tanpa teorema apa pun: ¦ Check it with a cube of side 2, without any theorem:
+. Kita bisa memeriksanya tanpa teorema apa pun. Program berikut membagi keenam muka sebuah kubus bersisi 2 menjadi petak-petak kecil, menghitung $\vec E\cdot\hat n\,dS$ di setiap petak, dan menjumlahkannya, untuk beberapa letak muatan. ¦ We can check this without any theorem. The program below divides the six faces of a cube of side 2 into small patches, computes $\vec E\cdot\hat n\,dS$ on each, and adds them, for several positions of the charge.
 $ flux.py
 > flux
-. Kubus digeser, fluks tiap mukanya berubah, jumlahnya tetap $4\pi$. Begitu muatannya di luar, jumlahnya nol. ¦ Shift the cube and the flux through each face changes, but the sum stays $4\pi$. Once the charge is outside, the sum is zero.
-{= Fluks $\vec F=(z^2,\ xz,\ z+3)$ ke atas lewat setengah bola $x^2+y^2+z^2=1$, $z\ge0$? ¦ The upward flux of $\vec F=(z^2,\ xz,\ z+3)$ through the hemisphere $x^2+y^2+z^2=1$, $z\ge0$?
-. Tutup dengan cakram di $z=0$. $\nabla\cdot\vec F=1$: total $\frac{2\pi}3$. Lewat cakram ke **bawah**: $-3\pi$. Jadi setengah bolanya $\frac{2\pi}3+3\pi=\frac{11\pi}3$. ¦ Close it with the disc at $z=0$. $\nabla\cdot\vec F=1$: total $\frac{2\pi}3$. Through the disc **downwards**: $-3\pi$. So the hemisphere has $\frac{2\pi}3+3\pi=\frac{11\pi}3$.
+. Kalau muatannya digeser di dalam kubus, fluks lewat setiap muka berubah, tetapi jumlahnya tetap $4\pi$. Begitu muatannya di luar kubus, jumlahnya nol. ¦ If the charge is moved inside the cube, the flux through each face changes, but the sum stays $4\pi$. As soon as the charge is outside the cube, the sum is zero.
+. Teorema divergensi juga membantu untuk permukaan yang **tidak** tertutup: tutup dulu dengan permukaan yang mudah, lalu kurangkan bagiannya. ¦ The divergence theorem also helps for a surface that is **not** closed: close it first with an easy surface, then subtract that part.
+{= Berapa fluks ke atas dari $\vec F=(z^2,\ xz,\ z+3)$ lewat setengah bola $x^2+y^2+z^2=1$, $z\ge0$? ¦ What is the upward flux of $\vec F=(z^2,\ xz,\ z+3)$ through the hemisphere $x^2+y^2+z^2=1$, $z\ge0$?
+. **Tutup.** Tambahkan cakram satuan di $z=0$. Sekarang permukaannya tertutup dengan volume $\frac{2\pi}3$ di dalamnya. $\nabla\cdot\vec F=0+0+1$, jadi fluks totalnya $\frac{2\pi}3$. ¦ **Close it.** Add the unit disc at $z=0$. Now the surface is closed, with the volume $\frac{2\pi}3$ inside. $\nabla\cdot\vec F=0+0+1$, so the total flux is $\frac{2\pi}3$.
+. **Bagian cakramnya.** Ke luar berarti ke bawah, $\hat n=(0,0,-1)$. Di $z=0$ komponen $z$ medannya 3, jadi fluksnya $-3\pi$. ¦ **The disc’s part.** Outwards means downwards, $\hat n=(0,0,-1)$. At $z=0$ the $z$ component of the field is 3, so the flux is $-3\pi$.
+. **Setengah bolanya.** $\frac{2\pi}3-(-3\pi)=\frac{11\pi}3$. ¦ **The hemisphere.** $\frac{2\pi}3-(-3\pi)=\frac{11\pi}3$.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $\hat n\,dS$ | Sepotong permukaan: arah tegaknya dan luasnya ¦ A piece of surface: its perpendicular direction and its area |
+| $\iint_S\vec F\cdot\hat n\,dS$ | Fluks: seberapa banyak yang menembus $S$ ¦ Flux: how much passes through $S$ |
+| $\nabla\cdot\vec F=P_x+Q_y+R_z$ | Sumber per satuan volume ¦ Source per unit volume |
+| $\oiint_S\vec F\cdot\hat n\,dS=\iiint_D\nabla\cdot\vec F\,dV$ | Yang keluar sama dengan jumlah sumbernya ¦ What leaves equals the sum of the sources |
 # Tantangan ¦ Challenges
-{ Buktikan persamaan kontinuitas: $\frac{\partial\rho}{\partial t}+\nabla\cdot\vec J=0$ dari kekekalan muatan. ¦ Derive the continuity equation $\frac{\partial\rho}{\partial t}+\nabla\cdot\vec J=0$ from conservation of charge.
-. Untuk volume $D$ mana pun: $\frac d{dt}\iiint\rho\,dV=-\oiint\vec J\cdot\hat n\,dS=-\iiint\nabla\cdot\vec J\,dV$. Jadi $\iiint\left(\rho_t+\nabla\cdot\vec J\right)dV=0$ untuk **setiap** $D$, dan karena kontinu, integrannya nol di mana-mana. $\blacksquare$ ¦ For any volume $D$: $\frac d{dt}\iiint\rho\,dV=-\oiint\vec J\cdot\hat n\,dS=-\iiint\nabla\cdot\vec J\,dV$. So $\iiint\left(\rho_t+\nabla\cdot\vec J\right)dV=0$ for **every** $D$, and by continuity the integrand is zero everywhere. $\blacksquare$
-. KCL adalah kasus $\rho_t=0$ di simpul. ¦ KCL is the case $\rho_t=0$ at a node.
+{ **Muatan tidak pernah hilang.** Sebut $\rho$ muatan per satuan volume dan $\vec J$ rapat arus, yaitu arus per satuan luas. Turunkan persamaan kontinuitas $\frac{\partial\rho}{\partial t}+\nabla\cdot\vec J=0$ dari kekekalan muatan. ¦ **Charge never disappears.** Call $\rho$ the charge per unit volume and $\vec J$ the current density, the current per unit area. Derive the continuity equation $\frac{\partial\rho}{\partial t}+\nabla\cdot\vec J=0$ from the conservation of charge.
+. **Untuk satu volume.** Muatan di dalam $D$ hanya bisa berubah kalau ada arus menembus permukaannya: ¦ **For one volume.** The charge inside $D$ can only change if a current passes through its surface:
+= \frac d{dt}\iiint_D\rho\,dV=-\oiint\vec J\cdot\hat n\,dS=-\iiint_D\nabla\cdot\vec J\,dV
+. **Untuk satu titik.** Jadi $\iiint_D(\rho_t+\nabla\cdot\vec J)\,dV=0$ untuk **setiap** volume $D$. Kalau integrannya positif di suatu titik, ia positif juga di sekitarnya, dan volume kecil di sana memberi kontradiksi. Jadi integrannya nol di mana-mana. $\blacksquare$ ¦ **For one point.** So $\iiint_D(\rho_t+\nabla\cdot\vec J)\,dV=0$ for **every** volume $D$. If the integrand were positive at some point, it would be positive nearby too, and a small volume there would give a contradiction. So the integrand is zero everywhere. $\blacksquare$
+. [Hukum arus Kirchhoff](#/circuits/lessons/kirchhoff) adalah kasus dengan $\rho_t=0$ di sebuah simpul. ¦ [Kirchhoff’s current law](#/circuits/lessons/kirchhoff) is the case $\rho_t=0$ at a node.
 }
-{ Buktikan prinsip Archimedes untuk benda berbentuk apa pun. ¦ Prove Archimedes' principle for a body of any shape.
-. Tekanan $p=-\rho gz$ (dengan $z<0$ di dalam air) memberi gaya $-\oiint p\hat n\,dS$. Untuk $\vec c$ tetap: $\vec c\cdot\oiint p\hat n\,dS=\iiint\nabla\cdot(p\vec c)dV=\vec c\cdot\iiint\nabla p\,dV$. Jadi gayanya $-\iiint\nabla p\,dV=\rho gV\hat k$. $\blacksquare$ ¦ The pressure $p=-\rho gz$ ($z<0$ under water) gives the force $-\oiint p\hat n\,dS$. For constant $\vec c$: $\vec c\cdot\oiint p\hat n\,dS=\iiint\nabla\cdot(p\vec c)dV=\vec c\cdot\iiint\nabla p\,dV$. So the force is $-\iiint\nabla p\,dV=\rho gV\hat k$. $\blacksquare$
+{ **Prinsip Archimedes.** Buktikan bahwa gaya apung pada benda berbentuk apa pun sama dengan berat air yang dipindahkannya. Tekanan air di kedalaman $-z$ adalah $p=-\rho gz$ (dengan $z<0$ di dalam air), $\rho$ massa jenis air, dan $V$ volume bendanya. ¦ **Archimedes’ principle.** Prove that the buoyant force on a body of any shape equals the weight of the water it displaces. The water pressure at the depth $-z$ is $p=-\rho gz$ (with $z<0$ under water), $\rho$ is the density of water, and $V$ the volume of the body.
+. **Gayanya.** Tekanan mendorong ke dalam, jadi $\vec F=-\oiint p\,\hat n\,dS$. ¦ **The force.** Pressure pushes inwards, so $\vec F=-\oiint p\,\hat n\,dS$.
+. **Ubah menjadi fluks.** Ambil hasil kali titik dengan vektor tetap $\vec c$: $\vec c\cdot\oiint p\,\hat n\,dS$ adalah fluks dari medan $p\,\vec c$, dan $\nabla\cdot(p\,\vec c)=\vec c\cdot\nabla p$. Ini benar untuk setiap $\vec c$, jadi $\vec F=-\iiint\nabla p\,dV$. ¦ **Turn it into a flux.** Take the dot product with a constant vector $\vec c$: $\vec c\cdot\oiint p\,\hat n\,dS$ is the flux of the field $p\,\vec c$, and $\nabla\cdot(p\,\vec c)=\vec c\cdot\nabla p$. This holds for every $\vec c$, so $\vec F=-\iiint\nabla p\,dV$.
+. **Hasilnya.** $\nabla p=(0,0,-\rho g)$ konstan, jadi $\vec F=\rho gV\hat k$: berat air dengan volume $V$, ke atas. $\blacksquare$ ¦ **The result.** $\nabla p=(0,0,-\rho g)$ is constant, so $\vec F=\rho gV\hat k$: the weight of the water with the volume $V$, upwards. $\blacksquare$
 }
-{ Dua potensial $u_1,u_2$ memenuhi $\nabla^2u=0$ di $D$ dan nilainya sama di permukaannya. Buktikan keduanya sama di mana-mana. ¦ Two potentials $u_1,u_2$ satisfy $\nabla^2u=0$ in $D$ and agree on its surface. Prove that they are equal everywhere.
-. $w=u_1-u_2$: $\iiint|\nabla w|^2dV=\iiint\nabla\cdot(w\nabla w)dV=\oiint w\nabla w\cdot\hat n\,dS=0$. Jadi $\nabla w=0$, $w$ konstan, dan nol di permukaan. $\blacksquare$ ¦ $w=u_1-u_2$: $\iiint|\nabla w|^2dV=\iiint\nabla\cdot(w\nabla w)dV=\oiint w\nabla w\cdot\hat n\,dS=0$. So $\nabla w=0$, $w$ is constant, and zero on the surface. $\blacksquare$
-. Karena itu metode bayangan sah: kalau tebakanmu cocok di konduktor, itulah jawabannya. ¦ That is why the method of images is legitimate: if your guess fits on the conductor, it is the answer.
+{ **Hanya ada satu potensial.** Dua fungsi $u_1$ dan $u_2$ memenuhi persamaan Laplace $\nabla^2u=u_{xx}+u_{yy}+u_{zz}=0$ di dalam $D$, dan nilainya sama di permukaannya. Buktikan bahwa keduanya sama di mana-mana. ¦ **There is only one potential.** Two functions $u_1$ and $u_2$ satisfy Laplace’s equation $\nabla^2u=u_{xx}+u_{yy}+u_{zz}=0$ inside $D$, and agree on its surface. Prove that they are equal everywhere.
+. **Lihat selisihnya.** $w=u_1-u_2$ memenuhi $\nabla^2w=0$, dan $w=0$ di permukaan. Aturan hasil kali memberi $\nabla\cdot(w\nabla w)=|\nabla w|^2+w\nabla^2w=|\nabla w|^2$. Jadi ¦ **Look at the difference.** $w=u_1-u_2$ satisfies $\nabla^2w=0$, and $w=0$ on the surface. The product rule gives $\nabla\cdot(w\nabla w)=|\nabla w|^2+w\nabla^2w=|\nabla w|^2$. So
+= \iiint|\nabla w|^2\,dV=\oiint w\,\nabla w\cdot\hat n\,dS=0
+. **Kesimpulannya.** Integran yang tidak pernah negatif punya integral nol, jadi $\nabla w=0$. $w$ konstan, dan nol di permukaan, jadi nol di mana-mana. $\blacksquare$ ¦ **The conclusion.** An integrand that is never negative has a zero integral, so $\nabla w=0$. $w$ is constant, and zero on the surface, so zero everywhere. $\blacksquare$
+. Karena itu menebak itu sah di elektrostatika: kalau tebakanmu memenuhi persamaannya dan cocok di permukaan konduktor, itulah jawabannya. ¦ That is why guessing is legitimate in electrostatics: if your guess satisfies the equation and fits on the surface of the conductors, it is the answer.
 }
-? Divergensi $(xy,yz,zx)$? ¦ The divergence of $(xy,yz,zx)$?
+? Berapa divergensi dari $(xy,yz,zx)$? ¦ What is the divergence of $(xy,yz,zx)$?
 + $x+y+z$
 - $xyz$
 - 3
 - $(y,z,x)$
-^ Hasilnya skalar. ¦ The result is a scalar.
-? Fluks $\vec F=(x,y,z)$ keluar dari kubus satuan mana pun? ¦ The flux of $\vec F=(x,y,z)$ out of any unit cube?
+^ $\frac\partial{\partial x}(xy)+\frac\partial{\partial y}(yz)+\frac\partial{\partial z}(zx)=y+z+x$. Divergensi selalu sebuah bilangan di setiap titik, bukan vektor. ¦ $\frac\partial{\partial x}(xy)+\frac\partial{\partial y}(yz)+\frac\partial{\partial z}(zx)=y+z+x$. A divergence is always a number at each point, not a vector.
+? Berapa fluks $\vec F=(x,y,z)$ yang keluar dari kubus dengan rusuk 1, di mana pun letaknya? ¦ What is the flux of $\vec F=(x,y,z)$ out of a cube with edge 1, wherever it is placed?
 + 3
 - 1
 - 6
-- Bergantung pada letaknya ¦ It depends on where it is
-^ Divergensinya 3. ¦ The divergence is 3.
-? Fluks medan **konstan** lewat permukaan tertutup? ¦ The flux of a **constant** field through a closed surface?
+- Itu bergantung pada letak kubusnya ¦ That depends on where the cube is
+^ Divergensinya 3 di mana-mana, dan volumenya 1. ¦ The divergence is 3 everywhere, and the volume is 1.
+? Berapa fluks sebuah medan yang **konstan** lewat permukaan tertutup? ¦ What is the flux of a **constant** field through a closed surface?
 + 0
-- $|\vec F|S$
-- $|\vec F|V$
+- $|\vec F|$ kali luas permukaannya ¦ $|\vec F|$ times the area of the surface
+- $|\vec F|$ kali volumenya ¦ $|\vec F|$ times the volume
 - $4\pi$
-^ Yang masuk sama dengan yang keluar. ¦ As much comes in as goes out.
-? Muatan titik tepat di pusat kubus. Bagian fluks yang lewat satu muka? ¦ A point charge at the centre of a cube. The share of flux through one face?
+^ Divergensinya nol: yang masuk di satu sisi keluar di sisi yang lain. ¦ The divergence is zero: what enters on one side leaves on the other.
+? Sebuah muatan titik ada tepat di pusat sebuah kubus. Berapa bagian fluksnya yang lewat satu muka? ¦ A point charge is exactly at the centre of a cube. What share of its flux passes through one face?
 + $\frac16$
 - $\frac14$
 - $\frac18$
 - $\frac12$
-^ Simetri. ¦ Symmetry.
-? Muatan titik di **sudut** kubus. Bagian fluksnya yang lewat kubus itu? ¦ A point charge at a **corner** of a cube. The share of its flux through that cube?
+^ Keenam mukanya terletak dengan cara yang sama terhadap muatannya, jadi bagiannya sama besar. ¦ The six faces are placed in the same way with respect to the charge, so they get equal shares.
+? Sebuah muatan titik ada di **sudut** sebuah kubus. Berapa bagian fluksnya yang lewat kubus itu? ¦ A point charge is at a **corner** of a cube. What share of its flux passes through that cube?
 + $\frac18$
 - $\frac16$
 - $\frac1{24}$
 - 0
-^ Delapan kubus mengelilinginya; tiap muka seberang mendapat $\frac1{24}$. ¦ Eight cubes surround it; each far face gets $\frac1{24}$.
-? $\nabla\cdot\vec B=0$ artinya? ¦ $\nabla\cdot\vec B=0$ means?
-+ Nggak ada muatan magnet ¦ There are no magnetic charges
+^ Delapan kubus seperti itu bersama-sama mengelilingi muatannya. Tiga muka yang bertemu di sudut itu tidak ditembus, jadi setiap muka yang lain mendapat $\frac1{24}$. ¦ Eight such cubes together surround the charge. The three faces meeting at that corner are not crossed, so each of the others gets $\frac1{24}$.
+? Untuk medan magnet selalu berlaku $\nabla\cdot\vec B=0$. Apa artinya? ¦ For the magnetic field $\nabla\cdot\vec B=0$ always holds. What does this mean?
++ Muatan magnet tidak ada ¦ There are no magnetic charges
 - $\vec B$ konstan ¦ $\vec B$ is constant
 - $\vec B$ konservatif ¦ $\vec B$ is conservative
-- Nggak ada arus ¦ There are no currents
-^ Garisnya selalu menutup. ¦ Its lines have no ends.
+- Tidak ada arus listrik ¦ There are no electric currents
+^ Tidak ada titik tempat garis medannya bermula atau berakhir. Garis-garis itu selalu tertutup. ¦ There is no point where the field lines begin or end. These lines always close on themselves.
 `),
 
-lesson('mv-stokes', 'mv-medan', 'Teorema Stokes dan persamaan Maxwell ¦ Stokes\' theorem and Maxwell\'s equations', 'Green, tapi permukaannya boleh melengkung. Dengan ini hukum Faraday jadi persamaan di satu titik. ¦ Green, but the surface may bend. With it, Faraday\'s law becomes an equation at a single point.', String.raw`
-. Curl tiga dimensi mengumpulkan putaran di tiga bidang: ¦ The three-dimensional curl gathers the rotation in three planes:
-= \nabla\times\vec F=\begin{vmatrix}\hat i&\hat j&\hat k\\\partial_x&\partial_y&\partial_z\\P&Q&R\end{vmatrix}=(R_y-Q_z,\ P_z-R_x,\ Q_x-P_y)
-. Arahnya sumbu putar roda dayung yang berputar paling cepat, besarnya dua kali kecepatan sudutnya. ¦ Its direction is the axis along which a paddle wheel turns fastest, its size twice the angular speed.
+lesson('mv-stokes', 'mv-medan', 'Teorema Stokes dan persamaan Maxwell ¦ Stokes\' theorem and Maxwell\'s equations', 'Bab ini memperluas teorema Green ke permukaan yang melengkung di ruang. Dengan teorema itu hukum-hukum listrik dan magnet, yang ditulis dengan integral, menjadi persamaan di setiap titik. ¦ This chapter extends Green’s theorem to curved surfaces in space. With it the laws of electricity and magnetism, written with integrals, become equations at every point.', String.raw`
+. [Teorema Green](#/math/lessons/mv-green) menghubungkan putaran di tepi sebuah daerah datar dengan pusaran-pusaran di dalamnya. Tetapi banyak permukaan tidak datar. Sebuah gelembung sabun yang masih melekat pada cincin kawatnya melengkung, dan kita ingin tahu apakah teorema itu masih benar untuknya. ¦ [Green’s theorem](#/math/lessons/mv-green) links the circulation along the edge of a flat region with the whirls inside. But many surfaces are not flat. A soap bubble still attached to its wire ring is curved, and we want to know whether the theorem is still true for it.
+. Di ruang sebuah roda dayung bisa dipasang dengan sumbu ke arah mana pun, jadi putarannya sebuah vektor. ¦ In space a paddle wheel can be mounted with its axis in any direction, so the rotation is a vector.
+: Curl ¦ Curl vector :: untuk $\vec F=(P,Q,R)$ vektor $\nabla\times\vec F=(R_y-Q_z,\ P_z-R_x,\ Q_x-P_y)$. Arahnya sumbu tempat roda dayung kecil berputar paling cepat, dan besarnya dua kali kecepatan sudutnya. Komponen ketiganya adalah curl dua dimensi dari teorema Green. ¦ for $\vec F=(P,Q,R)$ the vector $\nabla\times\vec F=(R_y-Q_z,\ P_z-R_x,\ Q_x-P_y)$. Its direction is the axis on which a tiny paddle wheel turns fastest, and its size is twice the angular speed. Its third component is the two-dimensional curl of Green’s theorem.
+. Rumus itu mudah diingat sebagai hasil kali silang dengan "vektor" $\nabla=(\partial_x,\partial_y,\partial_z)$, di mana $\partial_x$ berarti "turunkan terhadap $x$": ¦ The formula is easy to remember as a cross product with the "vector" $\nabla=(\partial_x,\partial_y,\partial_z)$, where $\partial_x$ means "differentiate with respect to $x$":
+= \nabla\times\vec F=\begin{vmatrix}\hat i&\hat j&\hat k\\\partial_x&\partial_y&\partial_z\\P&Q&R\end{vmatrix}
 # Teorema Stokes ¦ Stokes' theorem
-{! $\oint_C\vec F\cdot d\vec r=\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ untuk permukaan $S$ mana pun bertepi $C$, dengan arah menurut tangan kanan. ¦ $\oint_C\vec F\cdot d\vec r=\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ for any surface $S$ with edge $C$, oriented by the right hand.
-. **Asumsi:** $\vec F$ mulus di $S$, dan $S$ punya dua sisi (bukan pita Möbius). Bukti untuk $S$ berupa $z=h(x,y)$ di atas $R$. ¦ **Assumption:** $\vec F$ is smooth on $S$, and $S$ has two sides (no Möbius band). The proof is for $S$ given by $z=h(x,y)$ over $R$.
-. Di $C$: $dz=h_xdx+h_ydy$, jadi $\oint_CP\,dx+Q\,dy+R\,dz=\oint_{\partial R}(P+Rh_x)dx+(Q+Rh_y)dy$, semuanya dihitung di $z=h$. ¦ On $C$: $dz=h_xdx+h_ydy$, so $\oint_CP\,dx+Q\,dy+R\,dz=\oint_{\partial R}(P+Rh_x)dx+(Q+Rh_y)dy$, all taken at $z=h$.
-. Green di bidang, dengan aturan rantai: $\frac\partial{\partial x}(Q+Rh_y)-\frac\partial{\partial y}(P+Rh_x)=(Q_x-P_y)+(Q_z-R_y)h_x+(R_x-P_z)h_y$. Suku $h_{xy}$ dan $R_zh_xh_y$ saling hapus. Itu tepat $(\nabla\times\vec F)\cdot(-h_x,-h_y,1)$. $\blacksquare$ ¦ Green in the plane, with the chain rule: $\frac\partial{\partial x}(Q+Rh_y)-\frac\partial{\partial y}(P+Rh_x)=(Q_x-P_y)+(Q_z-R_y)h_x+(R_x-P_z)h_y$. The $h_{xy}$ and $R_zh_xh_y$ terms cancel. That is exactly $(\nabla\times\vec F)\cdot(-h_x,-h_y,1)$. $\blacksquare$
-. **Batas berlakunya:** di pita Möbius "arah $\hat n$" nggak bisa dipilih konsisten, dan teoremanya gagal. ¦ **Where it stops:** on a Möbius band $\hat n$ cannot be chosen consistently, and the theorem fails.
+. Kita membagi permukaannya lagi menjadi petak-petak kecil. Sirkulasi mengelilingi satu petak adalah bagian dari curl yang tegak lurus pada petak itu, kali luasnya. Sisi-sisi di dalam saling menghapus, dan tepi luarnya tersisa. ¦ We divide the surface into small patches again. The circulation round one patch is the part of the curl perpendicular to that patch, times its area. The inner sides cancel, and the outer edge remains.
+{! (Teorema Stokes) $\oint_C\vec F\cdot d\vec r=\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ untuk permukaan $S$ mana pun dengan tepi $C$. Arahnya menurut tangan kanan: kalau jari-jarinya mengikuti $C$, ibu jarinya searah $\hat n$. ¦ (Stokes’ theorem) $\oint_C\vec F\cdot d\vec r=\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ for any surface $S$ with the edge $C$. The directions follow the right hand: if the fingers follow $C$, the thumb points along $\hat n$.
+. **Asumsi:** $\vec F$ mulus di $S$, dan $S$ punya dua sisi yang bisa dibedakan. Kita membuktikannya untuk permukaan $z=h(x,y)$ di atas daerah datar $A$. ¦ **Assumption:** $\vec F$ is smooth on $S$, and $S$ has two distinct sides. We prove it for a surface $z=h(x,y)$ above a flat region $A$.
+. **Langkah 1: turunkan ke bidang.** Di permukaan itu $dz=h_x\,dx+h_y\,dy$. Jadi integral garisnya menjadi integral mengelilingi $A$, dengan semua fungsi dihitung di $z=h(x,y)$: ¦ **Step 1: bring it down to the plane.** On that surface $dz=h_x\,dx+h_y\,dy$. So the line integral becomes an integral round $A$, with all functions taken at $z=h(x,y)$:
+= \oint_CP\,dx+Q\,dy+R\,dz=\oint_{\partial A}(P+Rh_x)\,dx+(Q+Rh_y)\,dy
+. Lambang $\partial A$ berarti tepi dari $A$. ¦ The symbol $\partial A$ means the edge of $A$.
+. **Langkah 2: teorema Green.** Turunkan dengan aturan rantai, karena $P$, $Q$ dan $R$ bergantung pada $x$ secara langsung dan lewat $z=h$. Suku dengan $h_{xy}$ dan dengan $R_zh_xh_y$ saling menghapus. Yang tersisa ¦ **Step 2: Green’s theorem.** Differentiate with the chain rule, because $P$, $Q$ and $R$ depend on $x$ directly and through $z=h$. The terms with $h_{xy}$ and with $R_zh_xh_y$ cancel. What remains is
+= (Q_x-P_y)+(Q_z-R_y)h_x+(R_x-P_z)h_y
+. **Langkah 3: kenali fluksnya.** Itu tepat $(\nabla\times\vec F)\cdot(-h_x,-h_y,1)$, dan $(-h_x,-h_y,1)\,dx\,dy=\hat n\,dS$. $\blacksquare$ ¦ **Step 3: recognise the flux.** That is exactly $(\nabla\times\vec F)\cdot(-h_x,-h_y,1)$, and $(-h_x,-h_y,1)\,dx\,dy=\hat n\,dS$. $\blacksquare$
+. **Artinya.** Hanya tepinya yang penting. Semua permukaan dengan tepi yang sama, datar atau menggembung, ditembus oleh fluks curl yang sama. ¦ **What it means.** Only the edge matters. All surfaces with the same edge, flat or bulging, are crossed by the same flux of the curl.
+. **Batas berlakunya:** pita Möbius (selembar pita yang dipuntir setengah putaran lalu disambung) hanya punya satu sisi. Di sana $\hat n$ tidak bisa dipilih secara konsisten, dan teoremanya gagal. ¦ **Where it stops:** a Möbius band (a strip given half a twist and joined) has only one side. There $\hat n$ cannot be chosen consistently, and the theorem fails.
 }
-{= $\vec F=(-y^3,x^3,z)$ mengelilingi lingkaran $x^2+y^2=1$ di $z=5$, langsung dan lewat Stokes. ¦ $\vec F=(-y^3,x^3,z)$ round the circle $x^2+y^2=1$ at $z=5$, directly and through Stokes.
-. Langsung: $\int_0^{2\pi}(\sin^4t+\cos^4t)dt=2\pi\cdot\frac34=\frac{3\pi}2$. ¦ Directly: $\int_0^{2\pi}(\sin^4t+\cos^4t)dt=2\pi\cdot\frac34=\frac{3\pi}2$.
-. Curl: $(0,0,3x^2+3y^2)$. Lewat cakram: $2\pi\int_0^13r^3dr=\frac{3\pi}2$. Lewat mangkuk apa pun dengan tepi itu hasilnya sama. ¦ Curl: $(0,0,3x^2+3y^2)$. Through the disc: $2\pi\int_0^13r^3dr=\frac{3\pi}2$. Any bowl with that edge gives the same.
+{= Hitung $\oint\vec F\cdot d\vec r$ untuk $\vec F=(-y^3,x^3,z)$ mengelilingi lingkaran $x^2+y^2=1$ di tinggi $z=5$, secara langsung dan dengan Stokes. ¦ Compute $\oint\vec F\cdot d\vec r$ for $\vec F=(-y^3,x^3,z)$ round the circle $x^2+y^2=1$ at the height $z=5$, directly and with Stokes.
+. **Langsung.** Dengan $x=\cos t$, $y=\sin t$ dan $dz=0$ didapat $\int_0^{2\pi}(\sin^4t+\cos^4t)\,dt=2\pi\cdot\frac34=\frac{3\pi}2$. ¦ **Directly.** With $x=\cos t$, $y=\sin t$ and $dz=0$ we get $\int_0^{2\pi}(\sin^4t+\cos^4t)\,dt=2\pi\cdot\frac34=\frac{3\pi}2$.
+. **Dengan Stokes.** Curl-nya $(0,0,3x^2+3y^2)$. Fluks lewat cakram datarnya $2\pi\int_0^13r^2\cdot r\,dr=\frac{3\pi}2$. Sebuah mangkuk dengan tepi yang sama memberi hasil yang sama. ¦ **With Stokes.** The curl is $(0,0,3x^2+3y^2)$. The flux through the flat disc is $2\pi\int_0^13r^2\cdot r\,dr=\frac{3\pi}2$. A bowl with the same edge gives the same result.
 }
 # Dua identitas ¦ Two identities
-{! $\nabla\times(\nabla f)=0$ dan $\nabla\cdot(\nabla\times\vec F)=0$. ¦ $\nabla\times(\nabla f)=0$ and $\nabla\cdot(\nabla\times\vec F)=0$.
-. **Asumsi:** turunan kedua kontinu. ¦ **Assumption:** continuous second derivatives.
-. Komponen pertama $\nabla\times\nabla f$ adalah $f_{zy}-f_{yz}=0$ (Clairaut). Yang kedua: $R_{yx}-Q_{zx}+P_{zy}-R_{xy}+Q_{xz}-P_{yz}=0$, berpasangan. $\blacksquare$ ¦ The first component of $\nabla\times\nabla f$ is $f_{zy}-f_{yz}=0$ (Clairaut). The second: $R_{yx}-Q_{zx}+P_{zy}-R_{xy}+Q_{xz}-P_{yz}=0$, in pairs. $\blacksquare$
-. Secara geometri: tepi dari sebuah tepi selalu kosong. ¦ Geometrically: the edge of an edge is always empty.
-. **Batas berlakunya:** kebalikannya butuh ruang tanpa lubang. Curl nol berarti ada potensial, dan divergensi nol berarti ada potensial vektor $\vec B=\nabla\times\vec A$, hanya di ruang seperti itu. ¦ **Where it stops:** the converses need space without holes. Zero curl means a potential exists, and zero divergence that a vector potential $\vec B=\nabla\times\vec A$ exists, only in such a space.
+. Kita sekarang punya tiga turunan: gradien (dari fungsi ke vektor), curl (dari vektor ke vektor) dan divergensi (dari vektor ke fungsi). Dua di antaranya, dilakukan berturut-turut, selalu memberi nol. ¦ We now have three derivatives: the gradient (from a function to a vector), the curl (from a vector to a vector) and the divergence (from a vector to a function). Two of them in a row always give zero.
+{! $\nabla\times(\nabla f)=0$ dan $\nabla\cdot(\nabla\times\vec F)=0$ untuk semua $f$ dan $\vec F$ yang mulus. ¦ $\nabla\times(\nabla f)=0$ and $\nabla\cdot(\nabla\times\vec F)=0$ for all smooth $f$ and $\vec F$.
+. **Asumsi:** semua turunan kedua kontinu, jadi urutannya boleh ditukar ([teorema Clairaut](#/math/lessons/mv-parsial)). ¦ **Assumption:** all second derivatives are continuous, so their order may be swapped ([Clairaut’s theorem](#/math/lessons/mv-parsial)).
+. **Langkah 1: yang pertama.** Komponen pertama dari $\nabla\times\nabla f$ adalah $f_{zy}-f_{yz}=0$, dan kedua yang lain sama. ¦ **Step 1: the first.** The first component of $\nabla\times\nabla f$ is $f_{zy}-f_{yz}=0$, and the other two are alike.
+. **Langkah 2: yang kedua.** $(R_{yx}-Q_{zx})+(P_{zy}-R_{xy})+(Q_{xz}-P_{yz})$. Keenam sukunya saling menghapus berpasangan. $\blacksquare$ ¦ **Step 2: the second.** $(R_{yx}-Q_{zx})+(P_{zy}-R_{xy})+(Q_{xz}-P_{yz})$. Its six terms cancel in pairs. $\blacksquare$
+. **Artinya.** Medan konservatif tidak berpusar, dan sebuah curl tidak punya sumber. Dari sisi geometri: tepi sebuah permukaan adalah kurva tertutup, dan kurva tertutup tidak punya tepi. ¦ **What it means.** A conservative field has no whirls, and a curl has no sources. Geometrically: the edge of a surface is a closed curve, and a closed curve has no edge.
+. **Batas berlakunya:** kebalikannya membutuhkan ruang tanpa lubang. Hanya di sana curl nol menjamin adanya potensial $f$, dan divergensi nol menjamin adanya **potensial vektor** $\vec A$ dengan $\vec B=\nabla\times\vec A$. ¦ **Where it stops:** the converses need a space without holes. Only there does zero curl guarantee a potential $f$, and zero divergence a **vector potential** $\vec A$ with $\vec B=\nabla\times\vec A$.
 }
 # Maxwell: dari integral ke titik ¦ Maxwell: from integrals to points
-. Hukum Faraday: $\oint_C\vec E\cdot d\vec r=-\frac d{dt}\iint_S\vec B\cdot\hat n\,dS$. Dengan Stokes, $\iint_S\left(\nabla\times\vec E+\frac{\partial\vec B}{\partial t}\right)\cdot\hat n\,dS=0$ untuk **setiap** permukaan, jadi integrannya nol. ¦ Faraday's law: $\oint_C\vec E\cdot d\vec r=-\frac d{dt}\iint_S\vec B\cdot\hat n\,dS$. By Stokes, $\iint_S\left(\nabla\times\vec E+\frac{\partial\vec B}{\partial t}\right)\cdot\hat n\,dS=0$ for **every** surface, so the integrand is zero.
-| Integral | Teorema ¦ Theorem | Di satu titik ¦ At a point
-| $\oiint\vec E\cdot\hat n\,dS=\frac Q{\varepsilon_0}$ | Divergensi ¦ Divergence | $\nabla\cdot\vec E=\frac\rho{\varepsilon_0}$
-| $\oiint\vec B\cdot\hat n\,dS=0$ | Divergensi ¦ Divergence | $\nabla\cdot\vec B=0$
-| $\oint\vec E\cdot d\vec r=-\dot\Phi_B$ | Stokes | $\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}$
-| $\oint\vec B\cdot d\vec r=\mu_0(I+\varepsilon_0\dot\Phi_E)$ | Stokes | $\nabla\times\vec B=\mu_0\vec J+\mu_0\varepsilon_0\frac{\partial\vec E}{\partial t}$
-{= Kawat berjari-jari $a$ dengan rapat arus seragam $J$. Pakai $\nabla\times\vec B=\mu_0\vec J$ untuk mencari $B(r)$ di dalam dan di luar. ¦ A wire of radius $a$ with uniform current density $J$. Use $\nabla\times\vec B=\mu_0\vec J$ to find $B(r)$ inside and outside.
-. Lingkaran berjari-jari $r$: $2\pi rB=\mu_0J\pi r^2$ di dalam, $B=\frac{\mu_0Jr}2$. Di luar: $B=\frac{\mu_0Ja^2}{2r}=\frac{\mu_0I}{2\pi r}$. Periksa: $\frac1r\frac d{dr}(rB)=\mu_0J$ di dalam dan $0$ di luar. ¦ A circle of radius $r$: $2\pi rB=\mu_0J\pi r^2$ inside, $B=\frac{\mu_0Jr}2$. Outside: $B=\frac{\mu_0Ja^2}{2r}=\frac{\mu_0I}{2\pi r}$. Check: $\frac1r\frac d{dr}(rB)=\mu_0J$ inside and $0$ outside.
+. Hukum-hukum listrik dan magnet ditemukan lewat percobaan dengan kumparan dan permukaan, jadi mereka ditulis dengan integral. Hukum [Faraday](#/physics/lessons/em-faraday), misalnya, mengatakan bahwa fluks magnet yang berubah menghasilkan tegangan di sekelilingnya: ¦ The laws of electricity and magnetism were found in experiments with coils and surfaces, so they are written with integrals. [Faraday’s](#/physics/lessons/em-faraday) law, for example, says that a changing magnetic flux creates a voltage around it:
+= \oint_C\vec E\cdot d\vec r=-\frac d{dt}\iint_S\vec B\cdot\hat n\,dS
+. Dengan Stokes ruas kirinya menjadi integral di permukaan yang sama. Jadi $\iint_S\left(\nabla\times\vec E+\frac{\partial\vec B}{\partial t}\right)\cdot\hat n\,dS=0$ untuk **setiap** permukaan $S$, sekecil apa pun. Itu hanya mungkin kalau isinya nol di setiap titik. ¦ With Stokes the left side becomes an integral over the same surface. So $\iint_S\left(\nabla\times\vec E+\frac{\partial\vec B}{\partial t}\right)\cdot\hat n\,dS=0$ for **every** surface $S$, however small. That is only possible if the contents are zero at every point.
+. Keempat hukumnya bisa diterjemahkan seperti ini. $\vec E$ dan $\vec B$ medan listrik dan magnet, $\rho$ muatan per volume, $\vec J$ arus per luas, $Q$ dan $I$ muatan dan arus total, $\Phi_B$ dan $\Phi_E$ kedua fluksnya, dan titik di atas huruf berarti turunan terhadap waktu. $\varepsilon_0$ dan $\mu_0$ adalah dua tetapan alam. ¦ All four laws can be translated like this. $\vec E$ and $\vec B$ are the electric and magnetic fields, $\rho$ the charge per volume, $\vec J$ the current per area, $Q$ and $I$ the total charge and current, $\Phi_B$ and $\Phi_E$ the two fluxes, and a dot above a letter means the derivative with respect to time. $\varepsilon_0$ and $\mu_0$ are two constants of nature.
+| Dengan integral ¦ With integrals | Teorema ¦ Theorem | Di satu titik ¦ At a point |
+| $\oiint\vec E\cdot\hat n\,dS=\frac Q{\varepsilon_0}$ | Divergensi ¦ Divergence | $\nabla\cdot\vec E=\frac\rho{\varepsilon_0}$ |
+| $\oiint\vec B\cdot\hat n\,dS=0$ | Divergensi ¦ Divergence | $\nabla\cdot\vec B=0$ |
+| $\oint\vec E\cdot d\vec r=-\dot\Phi_B$ | Stokes | $\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}$ |
+| $\oint\vec B\cdot d\vec r=\mu_0(I+\varepsilon_0\dot\Phi_E)$ | Stokes | $\nabla\times\vec B=\mu_0\vec J+\mu_0\varepsilon_0\frac{\partial\vec E}{\partial t}$ |
+. Cara keempat hukum ini ditemukan dan dipakai dijelaskan di bab [persamaan Maxwell](#/physics/lessons/em-maxwell). ¦ How these four laws were found and used is explained in the chapter on [Maxwell’s equations](#/physics/lessons/em-maxwell).
+{= Sebuah kawat panjang berjari-jari $a$ membawa arus dengan rapat $J$ yang merata. Cari medan magnetnya di dalam dan di luar kawat, dalam keadaan yang tidak berubah dengan waktu. ¦ A long wire of radius $a$ carries a current of uniform density $J$. Find its magnetic field inside and outside the wire, in a state that does not change with time.
+. **Di dalam.** Karena simetris, $\vec B$ mengelilingi sumbunya dengan besar $B(r)$. Untuk lingkaran berjari-jari $r<a$, Stokes memberi $2\pi rB=\mu_0J\cdot\pi r^2$, jadi $B=\frac{\mu_0Jr}2$. ¦ **Inside.** By symmetry $\vec B$ runs around the axis with the size $B(r)$. For a circle of radius $r<a$, Stokes gives $2\pi rB=\mu_0J\cdot\pi r^2$, so $B=\frac{\mu_0Jr}2$.
+. **Di luar.** Arus di dalam lingkarannya sekarang selalu $I=J\pi a^2$, jadi $B=\frac{\mu_0I}{2\pi r}$. ¦ **Outside.** The current inside the circle is now always $I=J\pi a^2$, so $B=\frac{\mu_0I}{2\pi r}$.
+. **Periksa curl-nya.** Untuk medan yang berputar seperti ini curl-nya $\frac1r\frac d{dr}(rB)$. Di dalam itu $\mu_0J$, dan di luar 0, seperti seharusnya. ¦ **Check the curl.** For a field going round like this the curl is $\frac1r\frac d{dr}(rB)$. Inside this is $\mu_0J$, and outside 0, as it should be.
 }
+# Ringkasan ¦ Summary
+| Teorema ¦ Theorem | Di tepi ¦ On the edge | Di dalam ¦ Inside |
+| Gradien ¦ Gradient | $f(B)-f(A)$ | $\int_C\nabla f\cdot d\vec r$ |
+| Stokes (dan Green) ¦ Stokes (and Green) | $\oint_C\vec F\cdot d\vec r$ | $\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ |
+| Divergensi ¦ Divergence theorem | $\oiint_S\vec F\cdot\hat n\,dS$ | $\iiint_D\nabla\cdot\vec F\,dV$ |
+. Ketiganya mengatakan hal yang sama: jumlah sebuah turunan di dalam sama dengan nilai di tepinya. ¦ All three say the same thing: the sum of a derivative inside equals the values on the edge.
 # Tantangan ¦ Challenges
-{ Kenapa Maxwell harus menambah suku $\varepsilon_0\frac{\partial\vec E}{\partial t}$? Buktikan $\nabla\times\vec B=\mu_0\vec J$ saja bertentangan dengan kekekalan muatan. ¦ Why did Maxwell have to add $\varepsilon_0\frac{\partial\vec E}{\partial t}$? Prove that $\nabla\times\vec B=\mu_0\vec J$ alone contradicts conservation of charge.
-. Ambil divergensi: kiri selalu nol, jadi $\nabla\cdot\vec J=0$, padahal kontinuitas menuntut $\nabla\cdot\vec J=-\rho_t$. Karena $\rho=\varepsilon_0\nabla\cdot\vec E$, suku $\varepsilon_0\vec E_t$ menutup selisihnya tepat. $\blacksquare$ ¦ Take the divergence: the left is always zero, so $\nabla\cdot\vec J=0$, while continuity demands $\nabla\cdot\vec J=-\rho_t$. Since $\rho=\varepsilon_0\nabla\cdot\vec E$, the term $\varepsilon_0\vec E_t$ closes the gap exactly. $\blacksquare$
+{ **Suku yang ditambahkan Maxwell.** Mengapa Maxwell harus menambahkan suku $\mu_0\varepsilon_0\frac{\partial\vec E}{\partial t}$? Buktikan bahwa $\nabla\times\vec B=\mu_0\vec J$ saja bertentangan dengan [kekekalan muatan](#/math/lessons/mv-divergensi), $\nabla\cdot\vec J=-\frac{\partial\rho}{\partial t}$. ¦ **The term Maxwell added.** Why did Maxwell have to add the term $\mu_0\varepsilon_0\frac{\partial\vec E}{\partial t}$? Prove that $\nabla\times\vec B=\mu_0\vec J$ alone contradicts the [conservation of charge](#/math/lessons/mv-divergensi), $\nabla\cdot\vec J=-\frac{\partial\rho}{\partial t}$.
+. **Pertentangannya.** Ambil divergensi kedua ruas. Ruas kiri selalu nol, jadi harus berlaku $\nabla\cdot\vec J=0$. Itu salah setiap kali muatannya menumpuk, misalnya di keping sebuah kapasitor. ¦ **The contradiction.** Take the divergence of both sides. The left is always zero, so $\nabla\cdot\vec J=0$ would have to hold. That is false whenever charge piles up, for example on the plate of a capacitor.
+. **Perbaikannya.** Dari $\rho=\varepsilon_0\nabla\cdot\vec E$ didapat $\nabla\cdot\left(\varepsilon_0\frac{\partial\vec E}{\partial t}\right)=\frac{\partial\rho}{\partial t}$. Dengan suku itu divergensi ruas kanannya tepat nol. $\blacksquare$ ¦ **The repair.** From $\rho=\varepsilon_0\nabla\cdot\vec E$ we get $\nabla\cdot\left(\varepsilon_0\frac{\partial\vec E}{\partial t}\right)=\frac{\partial\rho}{\partial t}$. With that term the divergence of the right side is exactly zero. $\blacksquare$
 }
-{ Dari Maxwell di ruang kosong, turunkan persamaan gelombang dan laju $c=\frac1{\sqrt{\mu_0\varepsilon_0}}$. ¦ From Maxwell in empty space derive the wave equation and the speed $c=\frac1{\sqrt{\mu_0\varepsilon_0}}$.
-. $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E=-\nabla^2\vec E$ (rumus $\vec a\times(\vec b\times\vec c)$ dengan $\nabla$). Kiri juga $-\frac\partial{\partial t}\nabla\times\vec B=-\mu_0\varepsilon_0\vec E_{tt}$. $\blacksquare$ ¦ $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E=-\nabla^2\vec E$ (the $\vec a\times(\vec b\times\vec c)$ formula with $\nabla$). The left is also $-\frac\partial{\partial t}\nabla\times\vec B=-\mu_0\varepsilon_0\vec E_{tt}$. $\blacksquare$
-. $\frac1{\sqrt{4\pi\cdot10^{-7}\cdot8.854\cdot10^{-12}}}=2.998\cdot10^8$ m/s. Dua angka dari meja laboratorium listrik memberi laju cahaya. ¦ $\frac1{\sqrt{4\pi\cdot10^{-7}\cdot8.854\cdot10^{-12}}}=2.998\cdot10^8$ m/s. Two numbers from an electrical bench give the speed of light.
+{ **Kelajuan cahaya dari dua tetapan.** Turunkan dari persamaan Maxwell di ruang kosong ($\rho=0$, $\vec J=0$) sebuah persamaan gelombang untuk $\vec E$, dan cari kelajuannya. ¦ **The speed of light from two constants.** Derive from Maxwell’s equations in empty space ($\rho=0$, $\vec J=0$) a wave equation for $\vec E$, and find its speed.
+. **Curl dari curl.** Rumus $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$ dengan $\nabla$ memberi $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E$. Di ruang kosong suku pertamanya nol. ¦ **The curl of the curl.** The formula $\vec a\times(\vec b\times\vec c)=\vec b(\vec a\cdot\vec c)-\vec c(\vec a\cdot\vec b)$ with $\nabla$ gives $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E$. In empty space the first term is zero.
+. **Ruas yang lain.** $\nabla\times(\nabla\times\vec E)=-\frac\partial{\partial t}(\nabla\times\vec B)=-\mu_0\varepsilon_0\frac{\partial^2\vec E}{\partial t^2}$. Jadi $\frac{\partial^2\vec E}{\partial t^2}=\frac1{\mu_0\varepsilon_0}\nabla^2\vec E$, sebuah persamaan gelombang dengan kelajuan $c=\frac1{\sqrt{\mu_0\varepsilon_0}}$. $\blacksquare$ ¦ **The other side.** $\nabla\times(\nabla\times\vec E)=-\frac\partial{\partial t}(\nabla\times\vec B)=-\mu_0\varepsilon_0\frac{\partial^2\vec E}{\partial t^2}$. So $\frac{\partial^2\vec E}{\partial t^2}=\frac1{\mu_0\varepsilon_0}\nabla^2\vec E$, a wave equation with the speed $c=\frac1{\sqrt{\mu_0\varepsilon_0}}$. $\blacksquare$
+. **Angkanya.** Dengan $\mu_0=4\pi\cdot10^{-7}$ dan $\varepsilon_0=8.854\cdot10^{-12}$ dalam satuan SI hasilnya $2.998\cdot10^8$ m/s. Dua bilangan yang diukur di meja laboratorium listrik memberi kelajuan cahaya. ¦ **The number.** With $\mu_0=4\pi\cdot10^{-7}$ and $\varepsilon_0=8.854\cdot10^{-12}$ in SI units the result is $2.998\cdot10^8$ m/s. Two numbers measured on an electrical bench give the speed of light.
 }
-{ Hitung $\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ untuk $\vec F=(y,-x,e^{xz})$ di permukaan aneh $z=(1-x^2-y^2)(2+\sin5x)$, $z\ge0$. ¦ Compute $\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ for $\vec F=(y,-x,e^{xz})$ over the odd surface $z=(1-x^2-y^2)(2+\sin5x)$, $z\ge0$.
-. Tepinya hanya lingkaran satuan di $z=0$. $\oint y\,dx-x\,dy=-2\pi$. Bentuk gundukannya nggak penting. ¦ Its edge is just the unit circle at $z=0$. $\oint y\,dx-x\,dy=-2\pi$. The bump's shape does not matter.
+{ **Permukaan yang aneh.** Hitung $\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ untuk $\vec F=(y,-x,e^{xz})$ di permukaan $z=(1-x^2-y^2)(2+\sin5x)$, $z\ge0$, dengan $\hat n$ ke atas. ¦ **An odd surface.** Compute $\iint_S(\nabla\times\vec F)\cdot\hat n\,dS$ for $\vec F=(y,-x,e^{xz})$ over the surface $z=(1-x^2-y^2)(2+\sin5x)$, $z\ge0$, with $\hat n$ upwards.
+. **Lihat tepinya.** Faktor $2+\sin5x$ selalu positif, jadi $z=0$ hanya di lingkaran satuan. Itulah tepinya. ¦ **Look at the edge.** The factor $2+\sin5x$ is always positive, so $z=0$ only on the unit circle. That is the edge.
+. **Hitung sirkulasinya.** Di sana $dz=0$, jadi $\oint y\,dx-x\,dy=-2\cdot\pi=-2\pi$. Bentuk gundukannya tidak penting. ¦ **Compute the circulation.** There $dz=0$, so $\oint y\,dx-x\,dy=-2\cdot\pi=-2\pi$. The shape of the bump does not matter.
 }
-? Curl dari $(yz,xz,xy)$? ¦ The curl of $(yz,xz,xy)$?
+? Berapa curl dari $(yz,xz,xy)$? ¦ What is the curl of $(yz,xz,xy)$?
 + $\vec0$
 - $(x,y,z)$
 - $(2x,2y,2z)$
 - $x+y+z$
-^ $\nabla(xyz)$.
-? $\iint(\nabla\times\vec F)\cdot\hat n\,dS$ di permukaan **tertutup**? ¦ $\iint(\nabla\times\vec F)\cdot\hat n\,dS$ over a **closed** surface?
+^ Medan ini adalah $\nabla(xyz)$, dan curl dari sebuah gradien selalu nol. ¦ This field is $\nabla(xyz)$, and the curl of a gradient is always zero.
+? Berapa $\iint(\nabla\times\vec F)\cdot\hat n\,dS$ di permukaan yang **tertutup**? ¦ What is $\iint(\nabla\times\vec F)\cdot\hat n\,dS$ over a **closed** surface?
 + 0
 - $\iiint\nabla\cdot\vec F\,dV$
 - $4\pi$
 - $2\pi$
-^ Nggak punya tepi. ¦ It has no edge.
-? Benda tegar berputar $\vec\omega$: $\vec v=\vec\omega\times\vec r$. $\nabla\times\vec v$? ¦ A rigid body turning at $\vec\omega$: $\vec v=\vec\omega\times\vec r$. $\nabla\times\vec v$?
+^ Permukaan tertutup tidak punya tepi. Teorema divergensi mengatakan hal yang sama, karena divergensi sebuah curl nol. ¦ A closed surface has no edge. The divergence theorem says the same, because the divergence of a curl is zero.
+? Sebuah benda tegar berputar dengan kecepatan sudut $\vec\omega$, jadi $\vec v=\vec\omega\times\vec r$. Berapa $\nabla\times\vec v$? ¦ A rigid body rotates with the angular velocity $\vec\omega$, so $\vec v=\vec\omega\times\vec r$. What is $\nabla\times\vec v$?
 + $2\vec\omega$
 - $\vec\omega$
 - 0
 - $\omega^2\vec r$
-^ Itulah asal "dua kali kecepatan sudut". ¦ That is where "twice the angular speed" comes from.
-? Mana yang nggak bermakna? ¦ Which makes no sense?
+^ Dengan $\vec\omega=(0,0,\omega)$ didapat $\vec v=(-\omega y,\omega x,0)$, dengan curl $(0,0,2\omega)$. Dari sinilah "dua kali kecepatan sudut" berasal. ¦ With $\vec\omega=(0,0,\omega)$ we get $\vec v=(-\omega y,\omega x,0)$, whose curl is $(0,0,2\omega)$. This is where "twice the angular speed" comes from.
+? Tulisan mana yang tidak punya arti? ¦ Which expression has no meaning?
 + $\nabla\times(\nabla\cdot\vec F)$
 - $\nabla(\nabla\cdot\vec F)$
 - $\nabla\cdot(\nabla\times\vec F)$
 - $\nabla\cdot(\nabla f)$
-^ Divergensi menghasilkan skalar, dan curl butuh vektor. ¦ A divergence is a scalar, and curl needs a vector.
-? Dua permukaan dengan tepi sama. Fluks $\nabla\times\vec F$-nya? ¦ Two surfaces share an edge. Their fluxes of $\nabla\times\vec F$?
-+ Sama ¦ Equal
-- Sebanding luasnya ¦ Proportional to area
-- Berlawanan ¦ Opposite
-- Nggak berhubungan ¦ Unrelated
-^ Keduanya $\oint_C\vec F\cdot d\vec r$. ¦ Both are $\oint_C\vec F\cdot d\vec r$.
-? $\nabla\times\vec E\ne0$ artinya tegangan antara dua titik... ¦ $\nabla\times\vec E\ne0$ means the voltage between two points...
-+ bergantung pada jalannya ¦ depends on the path
-- selalu nol ¦ is always zero
-- selalu sama ¦ is always the same
-- tak hingga ¦ is infinite
-^ KVL gugur di dekat fluks magnet yang berubah. ¦ KVL fails near a changing magnetic flux.
+^ Divergensi memberi sebuah bilangan di setiap titik, padahal curl membutuhkan sebuah medan vektor. ¦ A divergence gives a number at each point, while a curl needs a vector field.
+? Dua permukaan punya tepi yang sama, dengan arah yang sama. Bagaimana fluks $\nabla\times\vec F$ lewat keduanya? ¦ Two surfaces have the same edge, with the same direction. How do the fluxes of $\nabla\times\vec F$ through them compare?
++ Keduanya sama ¦ They are equal
+- Sebanding dengan luasnya ¦ They are proportional to the areas
+- Keduanya berlawanan tanda ¦ They have opposite signs
+- Keduanya tidak berhubungan ¦ They are unrelated
+^ Menurut Stokes keduanya sama dengan $\oint_C\vec F\cdot d\vec r$. ¦ By Stokes both equal $\oint_C\vec F\cdot d\vec r$.
+? Di suatu tempat $\nabla\times\vec E\ne0$. Apa artinya untuk tegangan antara dua titik di sana? ¦ Somewhere $\nabla\times\vec E\ne0$. What does this mean for the voltage between two points there?
++ Tegangannya bergantung pada jalan yang diambil ¦ The voltage depends on the path taken
+- Tegangannya selalu nol ¦ The voltage is always zero
+- Tegangannya sama untuk semua jalan ¦ The voltage is the same for all paths
+- Tegangannya tak hingga ¦ The voltage is infinite
+^ $\vec E$ tidak lagi konservatif. Karena itu hukum tegangan Kirchhoff gagal di dekat fluks magnet yang berubah, seperti di dalam trafo. ¦ $\vec E$ is no longer conservative. That is why Kirchhoff’s voltage law fails near a changing magnetic flux, as in a transformer.
 `),
 ];
