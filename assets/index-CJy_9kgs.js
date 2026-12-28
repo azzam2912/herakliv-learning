@@ -41143,343 +41143,438 @@ $ pivot.py
 - $t^{100}$
 - $\frac1{\sqrt t}$
 ^ Untuk $s$ berapa pun $e^{t^2-st}$ akhirnya tumbuh. $\frac1{\sqrt t}$ tak hingga di 0, tetapi integralnya di sana berhingga. ¦ For any $s$, $e^{t^2-st}$ grows in the end. $\frac1{\sqrt t}$ is infinite at 0, but its integral there is finite.
-`)],Sta=[f("pd-matriks","pd-sistem","Sistem linear dan eksponensial matriks ¦ Linear systems and the matrix exponential","Banyak variabel yang saling memengaruhi, satu matriks. Vektor eigennya adalah arah yang nggak saling mengganggu. ¦ Many variables that influence each other, one matrix. Its eigenvectors are the directions that leave each other alone.",String.raw`
-. Tulis semua keadaan (posisi, kecepatan, tegangan, arus) sebagai satu vektor: $\vec x'=A\vec x$. Persamaan orde berapa pun muat di bentuk ini. $y''+cy'+ky=0$ dengan $\vec x=(y,y')$ punya $A=\begin{pmatrix}0&1\\-k&-c\end{pmatrix}$, dan polinom karakteristik $A$ persis $r^2+cr+k$. ¦ Write all states (positions, velocities, voltages, currents) as one vector: $\vec x'=A\vec x$. An equation of any order fits this form. $y''+cy'+ky=0$ with $\vec x=(y,y')$ has $A=\begin{pmatrix}0&1\\-k&-c\end{pmatrix}$, and the characteristic polynomial of $A$ is exactly $r^2+cr+k$.
+`)],Sta=[f("pd-matriks","pd-sistem","Sistem linear dan eksponensial matriks ¦ Linear systems and the matrix exponential","Bab ini menjelaskan cara menyelesaikan banyak persamaan linear yang saling terhubung sekaligus, dengan vektor eigen dan dengan eksponensial sebuah matriks. ¦ This chapter explains how to solve many coupled linear equations at once, with eigenvectors and with the exponential of a matrix.",String.raw`
+. Dua pendulum yang dihubungkan dengan sebuah pegas saling memengaruhi: gerak yang satu mengubah gaya pada yang lain. Kita tidak bisa menyelesaikan yang satu dulu lalu yang lain. Sebuah rangkaian dengan beberapa kapasitor dan induktor punya masalah yang sama. Di bab ini kita menulis semuanya sebagai **satu** persamaan untuk sebuah vektor. ¦ Two pendulums joined by a spring influence each other: the motion of one changes the force on the other. We cannot solve one first and then the other. A circuit with several capacitors and inductors has the same problem. In this chapter we write everything as **one** equation for a vector.
+: Vektor keadaan ¦ State vector :: vektor $\vec x(t)$ dengan semua besaran yang perlu diketahui sekarang untuk menentukan masa depan, misalnya posisi dan kecepatan, atau tegangan dan arus. ¦ the vector $\vec x(t)$ of all quantities that must be known now to determine the future, such as positions and velocities, or voltages and currents.
+: Sistem linear ¦ Linear system :: $\vec x'=A\vec x$, dengan $A$ sebuah matriks bujur sangkar yang konstan. ¦ $\vec x'=A\vec x$, with $A$ a constant square matrix.
+. Persamaan orde berapa pun muat di bentuk ini. Untuk $y''+cy'+ky=0$ ambil $\vec x=(y,v)$ dengan $v=y'$. Maka $y'=v$ dan $v'=-ky-cv$, jadi $A=\begin{pmatrix}0&1\\-k&-c\end{pmatrix}$. [Nilai eigennya](#/math/lessons/la-eigen) memenuhi $\lambda^2+c\lambda+k=0$, persis [persamaan karakteristik](#/math/lessons/pd-homogen) yang sudah kita kenal. ¦ An equation of any order fits this form. For $y''+cy'+ky=0$ take $\vec x=(y,v)$ with $v=y'$. Then $y'=v$ and $v'=-ky-cv$, so $A=\begin{pmatrix}0&1\\-k&-c\end{pmatrix}$. Its [eigenvalues](#/math/lessons/la-eigen) satisfy $\lambda^2+c\lambda+k=0$, exactly the [characteristic equation](#/math/lessons/pd-homogen) that we already know.
 # Lewat vektor eigen ¦ Through the eigenvectors
-{! Kalau $A\vec v=\lambda\vec v$, maka $e^{\lambda t}\vec v$ solusi. Kalau $A$ berukuran $n\times n$ punya $n$ vektor eigen yang bebas linear, semua solusi adalah $\sum c_ke^{\lambda_kt}\vec v_k$. ¦ If $A\vec v=\lambda\vec v$, then $e^{\lambda t}\vec v$ is a solution. If the $n\times n$ matrix $A$ has $n$ independent eigenvectors, all solutions are $\sum c_ke^{\lambda_kt}\vec v_k$.
+. Kebanyakan arah diputar oleh $A$, jadi semua komponennya bercampur. Vektor eigen $\vec v$ istimewa: $A\vec v=\lambda\vec v$ hanya mengalikannya. Kalau keadaannya mulai di arah itu, ia tetap di arah itu, dan yang tersisa satu persamaan biasa. ¦ Most directions are turned by $A$, so all their components get mixed. An eigenvector $\vec v$ is special: $A\vec v=\lambda\vec v$ only multiplies it. If the state starts in that direction, it stays in it, and one ordinary equation is left.
+{! Kalau $A\vec v=\lambda\vec v$, maka $e^{\lambda t}\vec v$ sebuah penyelesaian. Kalau matriks $n\times n$ itu punya $n$ vektor eigen yang bebas linear, semua penyelesaiannya adalah $\sum_kc_ke^{\lambda_kt}\vec v_k$. ¦ If $A\vec v=\lambda\vec v$, then $e^{\lambda t}\vec v$ is a solution. If the $n\times n$ matrix has $n$ independent eigenvectors, all its solutions are $\sum_kc_ke^{\lambda_kt}\vec v_k$.
 . **Asumsi:** $A$ konstan. $\lambda$ dan $\vec v$ boleh kompleks. ¦ **Assumption:** $A$ is constant. $\lambda$ and $\vec v$ may be complex.
-. $\left(e^{\lambda t}\vec v\right)'=\lambda e^{\lambda t}\vec v=A\left(e^{\lambda t}\vec v\right)$ ✓. ¦ $\left(e^{\lambda t}\vec v\right)'=\lambda e^{\lambda t}\vec v=A\left(e^{\lambda t}\vec v\right)$ ✓.
-. $\vec x(0)$ bisa ditulis $\sum c_k\vec v_k$ karena $\vec v_k$ sebuah basis. Keunikan bilang solusinya cuma satu, jadi pasti yang ini ✓. $\blacksquare$ ¦ $\vec x(0)$ can be written as $\sum c_k\vec v_k$ because the $\vec v_k$ are a basis. Uniqueness says there is only one solution, so it is this one ✓. $\blacksquare$
-. **Batas berlakunya:** kalau vektor eigennya kurang (redaman kritis!), muncul $te^{\lambda t}$, dan kamu butuh $e^{At}$ di bawah. ¦ **Where it stops:** if there are too few eigenvectors (critical damping!), $te^{\lambda t}$ appears, and you need the $e^{At}$ below.
+. **Langkah 1: periksa satu suku.** $\left(e^{\lambda t}\vec v\right)'=\lambda e^{\lambda t}\vec v=A\left(e^{\lambda t}\vec v\right)$. Karena sistemnya linear, jumlah penyelesaian juga penyelesaian. ¦ **Step 1: check one term.** $\left(e^{\lambda t}\vec v\right)'=\lambda e^{\lambda t}\vec v=A\left(e^{\lambda t}\vec v\right)$. As the system is linear, a sum of solutions is a solution too.
+. **Langkah 2: capai setiap titik awal.** Vektor-vektor $\vec v_k$ sebuah basis, jadi $\vec x(0)=\sum c_k\vec v_k$ untuk suatu $c_k$. ¦ **Step 2: reach every starting point.** The vectors $\vec v_k$ are a basis, so $\vec x(0)=\sum c_k\vec v_k$ for some $c_k$.
+. **Langkah 3: tidak ada yang lain.** Menurut keunikan hanya ada satu penyelesaian dari titik awal itu, jadi inilah penyelesaiannya. $\blacksquare$ ¦ **Step 3: there is no other.** By uniqueness there is only one solution from that starting point, so this is it. $\blacksquare$
+. **Batas berlakunya:** kalau vektor eigennya kurang dari $n$, seperti pada redaman kritis, muncul suku $te^{\lambda t}$. Untuk itu kita membutuhkan $e^{At}$ di bawah. ¦ **Where it stops:** if there are fewer than $n$ eigenvectors, as with critical damping, terms $te^{\lambda t}$ appear. For those we need the $e^{At}$ below.
 }
-{= $x'=x+2y$, $y'=2x+y$, mulai dari $(1,0)$. ¦ $x'=x+2y$, $y'=2x+y$, starting from $(1,0)$.
-. $\lambda=3$ dengan $(1,1)$ dan $\lambda=-1$ dengan $(1,-1)$. $(1,0)=\frac12(1,1)+\frac12(1,-1)$. ¦ $\lambda=3$ with $(1,1)$ and $\lambda=-1$ with $(1,-1)$. $(1,0)=\frac12(1,1)+\frac12(1,-1)$.
-. $x=\frac12\left(e^{3t}+e^{-t}\right)$, $y=\frac12\left(e^{3t}-e^{-t}\right)$. Lama-lama semua solusi sejajar $(1,1)$. ¦ $x=\frac12\left(e^{3t}+e^{-t}\right)$, $y=\frac12\left(e^{3t}-e^{-t}\right)$. In the long run every solution lines up with $(1,1)$.
+{= Selesaikan $x'=x+2y$ dan $y'=2x+y$, mulai dari $(1,0)$. ¦ Solve $x'=x+2y$ and $y'=2x+y$, starting from $(1,0)$.
+. **Nilai dan vektor eigennya.** $A=\begin{pmatrix}1&2\\2&1\end{pmatrix}$ punya $\lambda=3$ dengan $(1,1)$, dan $\lambda=-1$ dengan $(1,-1)$. ¦ **Eigenvalues and eigenvectors.** $A=\begin{pmatrix}1&2\\2&1\end{pmatrix}$ has $\lambda=3$ with $(1,1)$, and $\lambda=-1$ with $(1,-1)$.
+. **Pecah titik awalnya.** $(1,0)=\frac12(1,1)+\frac12(1,-1)$. ¦ **Split the starting point.** $(1,0)=\frac12(1,1)+\frac12(1,-1)$ here.
+. **Hasilnya** $x=\frac12\left(e^{3t}+e^{-t}\right)$ dan $y=\frac12\left(e^{3t}-e^{-t}\right)$. ¦ **The result** is $x=\frac12\left(e^{3t}+e^{-t}\right)$ and $y=\frac12\left(e^{3t}-e^{-t}\right)$.
+. **Artinya.** Sesudah beberapa waktu suku $e^{-t}$ hilang, dan hampir setiap penyelesaian menjadi sejajar dengan $(1,1)$. ¦ **What it means.** After some time the term $e^{-t}$ has gone, and almost every solution lines up with $(1,1)$.
 }
 # Mode normal ¦ Normal modes
-{= Dua massa sama ($m=1$) masing-masing di pegas $k=1$ ke dinding, dan terhubung oleh pegas lemah $\kappa=0.1$. Massa pertama ditarik lalu dilepas. Kapan geraknya hampir seluruhnya pindah ke massa kedua? ¦ Two equal masses ($m=1$), each on a spring $k=1$ to a wall, are joined by a weak spring $\kappa=0.1$. The first is pulled and released. When has nearly all the motion moved to the second?
-. Jumlah $s=x_1+x_2$ dan selisih $d=x_1-x_2$ terpisah: $s''=-s$, $d''=-(1+2\kappa)d$. Frekuensinya 1 dan $\sqrt{1.2}=1.0954$. ¦ The sum $s=x_1+x_2$ and the difference $d=x_1-x_2$ separate: $s''=-s$, $d''=-(1+2\kappa)d$. Their frequencies are 1 and $\sqrt{1.2}=1.0954$.
-. $x_{1,2}=\frac12\left(\cos t\pm\cos1.0954t\right)$. Saat selisih fasenya $\pi$, $x_1$ praktis diam: $t=\frac\pi{0.0954}=32.9$. Lalu semuanya kembali lagi. ¦ $x_{1,2}=\frac12\left(\cos t\pm\cos1.0954t\right)$. When their phases differ by $\pi$, $x_1$ is practically still: $t=\frac\pi{0.0954}=32.9$. Then it all comes back.
+: Mode normal ¦ Normal mode :: gerak sebuah sistem tanpa redaman di mana semua bagiannya berayun dengan satu frekuensi yang sama. Setiap gerak lain adalah jumlah dari mode-mode normal. ¦ a motion of an undamped system in which all parts swing with one and the same frequency. Every other motion is a sum of normal modes.
+{= Dua massa yang sama ($m=1$) masing-masing terikat pada dinding dengan pegas $k=1$, dan satu sama lain dengan pegas lemah $\kappa=0.1$. Massa pertama ditarik sejauh 1 dan dilepas. Kapan hampir seluruh geraknya sudah berpindah ke massa kedua? ¦ Two equal masses ($m=1$) are each tied to a wall by a spring $k=1$, and to each other by a weak spring $\kappa=0.1$. The first mass is pulled out by 1 and released. When has almost all of the motion passed to the second mass?
+. **Persamaannya.** $x_1''=-x_1-\kappa(x_1-x_2)$ dan $x_2''=-x_2-\kappa(x_2-x_1)$. ¦ **The equations.** $x_1''=-x_1-\kappa(x_1-x_2)$ and $x_2''=-x_2-\kappa(x_2-x_1)$.
+. **Pisahkan.** Jumlah $s=x_1+x_2$ dan selisih $d=x_1-x_2$ tidak saling memengaruhi: $s''=-s$ dan $d''=-(1+2\kappa)d$. Frekuensinya 1 dan $\sqrt{1.2}=1.0954$. Itulah kedua mode normalnya. ¦ **Separate them.** The sum $s=x_1+x_2$ and the difference $d=x_1-x_2$ do not affect each other: $s''=-s$ and $d''=-(1+2\kappa)d$. Their frequencies are 1 and $\sqrt{1.2}=1.0954$. Those are the two normal modes.
+. **Gerak kedua massa.** $x_1=\frac12\left(\cos t+\cos1.0954t\right)$ dan $x_2=\frac12\left(\cos t-\cos1.0954t\right)$. ¦ **The motion of the two masses.** $x_1=\frac12\left(\cos t+\cos1.0954t\right)$ and $x_2=\frac12\left(\cos t-\cos1.0954t\right)$.
+. **Waktunya.** $x_1$ hampir diam kalau kedua kosinus itu berlawanan fase: $0.0954t=\pi$, jadi $t=32.9$. Sesudah waktu yang sama lagi geraknya kembali ke massa pertama. ¦ **The time.** $x_1$ is almost still when those two cosines are in opposite phase: $0.0954t=\pi$, so $t=32.9$. After the same time again the motion is back in the first mass.
 }
 & pd-normal Dua massa yang terhubung pegas $\kappa$. Energinya bolak-balik, makin cepat kalau $\kappa$ makin besar. ¦ Two masses joined by a spring $\kappa$. The energy goes to and fro, faster for a larger $\kappa$.
 # Eksponensial matriks ¦ The matrix exponential
-= e^{At}=I+At+\frac{(At)^2}{2!}+\frac{(At)^3}{3!}+\cdots
-{! $\vec x(t)=e^{At}\vec x(0)$ menyelesaikan $\vec x'=A\vec x$, untuk **setiap** $A$. Kalau $AB=BA$, $e^{A+B}=e^Ae^B$. ¦ $\vec x(t)=e^{At}\vec x(0)$ solves $\vec x'=A\vec x$ for **every** $A$. If $AB=BA$, $e^{A+B}=e^Ae^B$.
-. **Asumsi:** $A$ konstan. Kalau isinya paling besar $a$, isi $A^k$ paling besar $n^{k-1}a^k$, jadi deretnya konvergen seperti $e^{nat}$ ✓. ¦ **Assumption:** $A$ is constant. If its entries are at most $a$, those of $A^k$ are at most $n^{k-1}a^k$, so the series converges like $e^{nat}$ ✓.
-. Turunkan suku demi suku: $\frac{d}{dt}\frac{A^kt^k}{k!}=A\frac{A^{k-1}t^{k-1}}{(k-1)!}$, jadi $\left(e^{At}\right)'=Ae^{At}$, dan $e^{0}=I$ ✓. ¦ Differentiate term by term: $\frac{d}{dt}\frac{A^kt^k}{k!}=A\frac{A^{k-1}t^{k-1}}{(k-1)!}$, so $\left(e^{At}\right)'=Ae^{At}$, and $e^{0}=I$ ✓.
-. Untuk $AB=BA$: $X(t)=e^{At}e^{Bt}$ punya $X'=Ae^{At}e^{Bt}+e^{At}Be^{Bt}=(A+B)X$, karena $B$ boleh lewat di depan $e^{At}$. Keunikan memberi $X=e^{(A+B)t}$ ✓. $\blacksquare$ ¦ For $AB=BA$: $X(t)=e^{At}e^{Bt}$ has $X'=Ae^{At}e^{Bt}+e^{At}Be^{Bt}=(A+B)X$, because $B$ may move past $e^{At}$. Uniqueness gives $X=e^{(A+B)t}$ ✓. $\blacksquare$
-. **Batas berlakunya:** kalau $AB\ne BA$, rumus kedua salah. Kalau $A$ bergantung waktu, $e^{\int A}$ umumnya juga bukan solusi. ¦ **Where it stops:** if $AB\ne BA$, the second formula is false. If $A$ depends on time, $e^{\int A}$ is in general not a solution either.
+. Satu persamaan $x'=ax$ punya penyelesaian $e^{at}x(0)$. Akan sangat enak kalau $\vec x'=A\vec x$ punya penyelesaian $e^{At}\vec x(0)$. Itu benar, asalkan kita mendefinisikan eksponensial sebuah matriks dengan deret yang sama seperti untuk bilangan. ¦ The single equation $x'=ax$ has the solution $e^{at}x(0)$. It would be very convenient if $\vec x'=A\vec x$ had the solution $e^{At}\vec x(0)$. That is true, provided we define the exponential of a matrix by the same series as for numbers.
+: Eksponensial matriks ¦ Matrix exponential :: matriks $e^{At}=I+At+\frac{(At)^2}{2!}+\frac{(At)^3}{3!}+\cdots$, dengan $I$ matriks identitas. ¦ the matrix $e^{At}=I+At+\frac{(At)^2}{2!}+\frac{(At)^3}{3!}+\cdots$, with $I$ the identity matrix.
+{! $\vec x(t)=e^{At}\vec x(0)$ menyelesaikan $\vec x'=A\vec x$ untuk **setiap** matriks konstan $A$. Kalau $AB=BA$, berlaku juga $e^{A+B}=e^Ae^B$. ¦ $\vec x(t)=e^{At}\vec x(0)$ solves $\vec x'=A\vec x$ for **every** constant matrix $A$. If $AB=BA$, also $e^{A+B}=e^Ae^B$.
+. **Asumsi:** $A$ konstan dan berukuran $n\times n$. ¦ **Assumption:** $A$ is constant and of size $n\times n$.
+. **Langkah 1: deretnya konvergen.** Kalau isi $A$ paling besar $a$, isi $A^k$ paling besar $n^{k-1}a^k$. Jadi deretnya konvergen setidaknya secepat deret $e^{nat}$. ¦ **Step 1: the series converges.** If the entries of $A$ are at most $a$, those of $A^k$ are at most $n^{k-1}a^k$. So the series converges at least as fast as that of $e^{nat}$.
+. **Langkah 2: turunannya.** Turunkan suku demi suku: $\frac d{dt}\frac{A^kt^k}{k!}=A\,\frac{A^{k-1}t^{k-1}}{(k-1)!}$. Jumlahnya $\left(e^{At}\right)'=Ae^{At}$, dan di $t=0$ didapat $e^0=I$. ¦ **Step 2: its derivative.** Differentiate term by term: $\frac d{dt}\frac{A^kt^k}{k!}=A\,\frac{A^{k-1}t^{k-1}}{(k-1)!}$. The sum is $\left(e^{At}\right)'=Ae^{At}$, and at $t=0$ we get $e^0=I$.
+. **Langkah 3: dua matriks.** Ambil $X(t)=e^{At}e^{Bt}$. Maka $X'=Ae^{At}e^{Bt}+e^{At}Be^{Bt}$. Karena $AB=BA$, $B$ boleh dipindahkan ke depan $e^{At}$, jadi $X'=(A+B)X$. Menurut keunikan $X=e^{(A+B)t}$. $\blacksquare$ ¦ **Step 3: two matrices.** Take $X(t)=e^{At}e^{Bt}$. Then $X'=Ae^{At}e^{Bt}+e^{At}Be^{Bt}$. As $AB=BA$, $B$ may be moved in front of $e^{At}$, so $X'=(A+B)X$. By uniqueness $X=e^{(A+B)t}$. $\blacksquare$
+. **Batas berlakunya:** kalau $AB\ne BA$, rumus kedua salah. Kalau $A$ bergantung pada waktu, $e^{\int A\,dt}$ umumnya bukan penyelesaian juga. ¦ **Where it stops:** if $AB\ne BA$, the second formula is false. If $A$ depends on time, $e^{\int A\,dt}$ is in general not a solution either.
 }
-. Tiga bentuk yang cukup untuk semua matriks $2\times2$ real: ¦ Three shapes are enough for every real $2\times2$ matrix:
-| $A$ | $e^{At}$ | Gerak ¦ Motion
-| $\begin{pmatrix}\lambda&0\\0&\mu\end{pmatrix}$ | $\begin{pmatrix}e^{\lambda t}&0\\0&e^{\mu t}\end{pmatrix}$ | Simpul atau pelana ¦ Node or saddle
-| $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ | $e^{at}\begin{pmatrix}\cos bt&-\sin bt\\\sin bt&\cos bt\end{pmatrix}$ | Spiral ¦ Spiral
-| $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$ | $e^{\lambda t}\begin{pmatrix}1&t\\0&1\end{pmatrix}$ | Simpul miring ¦ Skewed node
-{! Untuk $A$ $2\times2$, semua solusi menuju nol jika dan hanya jika $\operatorname{tr}A<0$ dan $\det A>0$. ¦ For a $2\times2$ matrix $A$, all solutions tend to zero if and only if $\operatorname{tr}A<0$ and $\det A>0$.
-. **Asumsi:** $A$ real. $\lambda^2-\operatorname{tr}A\,\lambda+\det A=0$. ¦ **Assumption:** $A$ is real. $\lambda^2-\operatorname{tr}A\,\lambda+\det A=0$.
-. Akar kompleks: bagian realnya $\frac12\operatorname{tr}A$, dan $\det=|\lambda|^2>0$ sudah pasti ✓. ¦ Complex roots: the real part is $\frac12\operatorname{tr}A$, and $\det=|\lambda|^2>0$ holds anyway ✓.
-. Akar real: keduanya negatif persis kalau hasil kalinya positif dan jumlahnya negatif ✓. $\blacksquare$ ¦ Real roots: both are negative exactly when their product is positive and their sum negative ✓. $\blacksquare$
-. **Batas berlakunya:** untuk $n\ge3$ trace dan determinan nggak cukup. Pakai Routh-Hurwitz. ¦ **Where it stops:** for $n\ge3$ trace and determinant are not enough. Use Routh-Hurwitz.
+. Dengan [mengganti basis](#/math/lessons/la-ganti-basis) setiap matriks real $2\times2$ bisa dibawa ke salah satu dari tiga bentuk ini. Nama di kolom terakhir menggambarkan kurva $(x(t),y(t))$ di bidang, yang disebut **bidang fase**. Kurva-kurva itu masuk ke titik asal (simpul), melewatinya seperti di sebuah pelana, atau berputar mengelilinginya (spiral). ¦ By a [change of basis](#/math/lessons/la-ganti-basis) every real $2\times2$ matrix can be brought into one of these three forms. The names in the last column describe the curve $(x(t),y(t))$ in the plane, which is called the **phase plane**. These curves run into the origin (a node), pass it as on a saddle, or turn around it (a spiral).
+| $A$ | $e^{At}$ | Gerak ¦ Motion |
+| $\begin{pmatrix}\lambda&0\\0&\mu\end{pmatrix}$ | $\begin{pmatrix}e^{\lambda t}&0\\0&e^{\mu t}\end{pmatrix}$ | Simpul, atau pelana kalau tanda $\lambda$ dan $\mu$ berbeda ¦ Node, or saddle if $\lambda$ and $\mu$ have different signs |
+| $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ | $e^{at}\begin{pmatrix}\cos bt&-\sin bt\\\sin bt&\cos bt\end{pmatrix}$ | Spiral, dan lingkaran kalau $a=0$ ¦ Spiral, and circles if $a=0$ |
+| $\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}$ | $e^{\lambda t}\begin{pmatrix}1&t\\0&1\end{pmatrix}$ | Simpul miring ¦ Skewed node |
+. Sering kita hanya ingin tahu apakah semuanya kembali ke nol. Untuk matriks $2\times2$ itu bisa dibaca tanpa menghitung nilai eigen, dari jejak $\operatorname{tr}A$ (jumlah diagonalnya) dan determinannya. ¦ Often we only want to know whether everything returns to zero. For a $2\times2$ matrix that can be read without computing eigenvalues, from the trace $\operatorname{tr}A$ (the sum of the diagonal) and the determinant.
+{! Untuk matriks real $A$ berukuran $2\times2$, semua penyelesaian menuju nol jika dan hanya jika $\operatorname{tr}A<0$ dan $\det A>0$. ¦ For a real $2\times2$ matrix $A$, all solutions tend to zero if and only if $\operatorname{tr}A<0$ and $\det A>0$.
+. **Asumsi:** $A$ real dan konstan. Nilai eigennya memenuhi $\lambda^2-\operatorname{tr}A\,\lambda+\det A=0$, jadi jumlahnya $\operatorname{tr}A$ dan hasil kalinya $\det A$. ¦ **Assumption:** $A$ is real and constant. Its eigenvalues satisfy $\lambda^2-\operatorname{tr}A\,\lambda+\det A=0$, so their sum is $\operatorname{tr}A$ and their product $\det A$.
+. **Langkah 1: akar kompleks.** Bagian realnya $\frac12\operatorname{tr}A$, dan $\det A=|\lambda|^2>0$ selalu benar. Jadi yang menentukan hanya $\operatorname{tr}A<0$. ¦ **Step 1: complex roots.** Their real part is $\frac12\operatorname{tr}A$, and $\det A=|\lambda|^2>0$ is always true. So only $\operatorname{tr}A<0$ decides.
+. **Langkah 2: akar real.** Keduanya negatif tepat kalau hasil kalinya positif dan jumlahnya negatif. $\blacksquare$ ¦ **Step 2: real roots.** Both are negative exactly when their product is positive and their sum is negative. $\blacksquare$
+. **Batas berlakunya:** untuk $n\ge3$ jejak dan determinan tidak cukup. Di sana dipakai [kriteria Routh-Hurwitz](#/signals/lessons/ko-routh). ¦ **Where it stops:** for $n\ge3$ the trace and the determinant are not enough. There the [Routh-Hurwitz criterion](#/signals/lessons/ko-routh) is used.
 }
-. Dengan masukan, rumus faktor integrasi berlaku apa adanya, dan inilah pusat dari [ruang keadaan](#/signals/lessons/ko-ruang-keadaan): ¦ With an input, the integrating-factor formula carries over as it stands, and this is the centre of [state space](#/signals/lessons/ko-ruang-keadaan):
+. Kalau ada masukan, $\vec x'=A\vec x+\vec f(t)$, rumus dari [bab tentang orde satu](#/math/lessons/pd-linear) berlaku tanpa perubahan. Rumus ini juga pusat dari metode [ruang keadaan](#/signals/lessons/ko-ruang-keadaan) di teori kendali. ¦ If there is an input, $\vec x'=A\vec x+\vec f(t)$, the formula from the [chapter on first order](#/math/lessons/pd-linear) holds without change. This formula is also the centre of the [state-space](#/signals/lessons/ko-ruang-keadaan) method in control theory.
 = \vec x(t)=e^{At}\vec x(0)+\int_0^te^{A(t-s)}\vec f(s)\,ds
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $\vec x'=A\vec x$ | Sistem linear dengan vektor keadaan $\vec x$ ¦ Linear system with state vector $\vec x$ |
+| $e^{\lambda t}\vec v$ | Penyelesaian di arah vektor eigen ¦ Solution along an eigenvector |
+| Mode normal ¦ Normal mode | Semua bagian berayun dengan satu frekuensi ¦ All parts swing at one frequency |
+| $e^{At}$ | Membawa keadaan sekarang ke keadaan sesudah $t$ ¦ Takes the present state to the state after a time $t$ |
+| $\operatorname{tr}A<0$, $\det A>0$ | Stabil, untuk $2\times2$ ¦ Stable, for $2\times2$ |
 # Tantangan ¦ Challenges
-{ (Liouville) Buktikan $\det e^{At}=e^{t\operatorname{tr}A}$. Apa artinya untuk luas di bidang fase, dan untuk pegas tanpa redaman? ¦ (Liouville) Prove $\det e^{At}=e^{t\operatorname{tr}A}$. What does it mean for areas in the phase plane, and for an undamped spring?
-. $e^{Ah}=I+Ah+O(h^2)$, dan $\det(I+Ah)=1+h\operatorname{tr}A+O(h^2)$. Jadi $D(t)=\det e^{At}$ memenuhi $D(t+h)=D(t)(1+h\operatorname{tr}A+\dots)$, yaitu $D'=\operatorname{tr}A\,D$ ✓. ¦ $e^{Ah}=I+Ah+O(h^2)$, and $\det(I+Ah)=1+h\operatorname{tr}A+O(h^2)$. So $D(t)=\det e^{At}$ satisfies $D(t+h)=D(t)(1+h\operatorname{tr}A+\dots)$, that is $D'=\operatorname{tr}A\,D$ ✓.
-. Luas sekelompok titik awal tumbuh seperti $e^{t\operatorname{tr}A}$. Untuk pegas tanpa redaman $\operatorname{tr}A=0$: luasnya tetap. $\blacksquare$ ¦ The area of a set of starting points grows like $e^{t\operatorname{tr}A}$. For an undamped spring $\operatorname{tr}A=0$: areas are preserved. $\blacksquare$
+{ **Rumus Liouville.** Buktikan $\det e^{At}=e^{t\operatorname{tr}A}$. Apa artinya untuk luas di bidang fase, dan khususnya untuk sebuah pegas tanpa redaman? ¦ **Liouville’s formula.** Prove $\det e^{At}=e^{t\operatorname{tr}A}$. What does it mean for areas in the phase plane, and in particular for an undamped spring?
+. **Satu langkah kecil.** $e^{Ah}=I+Ah+O(h^2)$, dan $\det(I+Ah)=1+h\operatorname{tr}A+O(h^2)$, karena suku lain di determinannya memuat setidaknya dua faktor $h$. ¦ **One small step.** $e^{Ah}=I+Ah+O(h^2)$, and $\det(I+Ah)=1+h\operatorname{tr}A+O(h^2)$, because the other terms of the determinant contain at least two factors $h$.
+. **Persamaan untuk determinannya.** $D(t)=\det e^{At}$ memenuhi $D(t+h)=D(t)\left(1+h\operatorname{tr}A+\dots\right)$, jadi $D'=\operatorname{tr}A\,D$ dengan $D(0)=1$. ¦ **An equation for the determinant.** $D(t)=\det e^{At}$ satisfies $D(t+h)=D(t)\left(1+h\operatorname{tr}A+\dots\right)$, so $D'=\operatorname{tr}A\,D$ with $D(0)=1$.
+. **Artinya.** Determinan adalah faktor luas. Jadi luas sekumpulan titik awal berubah seperti $e^{t\operatorname{tr}A}$. Untuk pegas tanpa redaman $\operatorname{tr}A=0$, dan luasnya tetap. $\blacksquare$ ¦ **What it means.** The determinant is the factor for areas. So the area of a set of starting points changes like $e^{t\operatorname{tr}A}$. For an undamped spring $\operatorname{tr}A=0$, and the area stays the same. $\blacksquare$
 }
-{ (Nggak boleh ditukar) $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, $B=\begin{pmatrix}0&0\\1&0\end{pmatrix}$. Bandingkan $e^Ae^B$ dan $e^{A+B}$. ¦ (They do not commute) $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, $B=\begin{pmatrix}0&0\\1&0\end{pmatrix}$. Compare $e^Ae^B$ and $e^{A+B}$.
-. $A^2=B^2=0$: $e^Ae^B=(I+A)(I+B)=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ ✓. ¦ $A^2=B^2=0$: $e^Ae^B=(I+A)(I+B)=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ ✓.
-. $(A+B)^2=I$: $e^{A+B}=\begin{pmatrix}\cosh1&\sinh1\\\sinh1&\cosh1\end{pmatrix}=\begin{pmatrix}1.543&1.175\\1.175&1.543\end{pmatrix}$. Berbeda, walau determinan keduanya 1. Simulasi yang memecah gerak jadi dua bagian membuat galat dari sini. $\blacksquare$ ¦ $(A+B)^2=I$: $e^{A+B}=\begin{pmatrix}\cosh1&\sinh1\\\sinh1&\cosh1\end{pmatrix}=\begin{pmatrix}1.543&1.175\\1.175&1.543\end{pmatrix}$. Different, though both determinants are 1. Simulations that split a motion into two parts make their error here. $\blacksquare$
+{ **Matriks yang tidak bisa ditukar.** Ambil $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ dan $B=\begin{pmatrix}0&0\\1&0\end{pmatrix}$. Bandingkan $e^Ae^B$ dengan $e^{A+B}$. ¦ **Matrices that do not commute.** Take $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and $B=\begin{pmatrix}0&0\\1&0\end{pmatrix}$. Compare $e^Ae^B$ with $e^{A+B}$.
+. **Yang pertama.** $A^2=B^2=0$, jadi deretnya berhenti: $e^Ae^B=(I+A)(I+B)=\begin{pmatrix}2&1\\1&1\end{pmatrix}$. ¦ **The first.** $A^2=B^2=0$, so the series stop: $e^Ae^B=(I+A)(I+B)=\begin{pmatrix}2&1\\1&1\end{pmatrix}$.
+. **Yang kedua.** $(A+B)^2=I$, jadi suku genap memberi $\cosh1$ dan suku ganjil $\sinh1$: ¦ **The second.** $(A+B)^2=I$, so the even terms give $\cosh1$ and the odd ones $\sinh1$:
+= e^{A+B}=\begin{pmatrix}\cosh1&\sinh1\\\sinh1&\cosh1\end{pmatrix}=\begin{pmatrix}1.543&1.175\\1.175&1.543\end{pmatrix}
+. **Artinya.** Hasilnya berbeda, walaupun kedua determinannya 1. Simulasi yang memecah sebuah gerak menjadi dua bagian dan menjalankannya bergantian mendapat galatnya dari sini. $\blacksquare$ ¦ **What it means.** The results differ, although both determinants are 1. Simulations that split a motion into two parts and run them in turn get their error from here. $\blacksquare$
 }
-{ (Stabil tapi membesar dulu) $x'=-x+20y$, $y'=-2y$, mulai dari $(0,1)$. Kedua nilai eigennya negatif. Sebesar apa $x$ bisa jadi? ¦ (Stable but growing first) $x'=-x+20y$, $y'=-2y$, starting from $(0,1)$. Both eigenvalues are negative. How large can $x$ become?
-. $y=e^{-2t}$, $x=20\left(e^{-t}-e^{-2t}\right)$. $x'=0$ di $e^{-t}=\frac12$ ✓. ¦ $y=e^{-2t}$, $x=20\left(e^{-t}-e^{-2t}\right)$. $x'=0$ at $e^{-t}=\frac12$ ✓.
-. $x_{maks}=20\left(\frac12-\frac14\right)=5$, lima kali keadaan awalnya. Nilai eigen cuma bicara soal akhirnya. Vektor eigen yang hampir sejajar membolehkan lonjakan di tengah. $\blacksquare$ ¦ $x_{max}=20\left(\frac12-\frac14\right)=5$, five times the initial state. Eigenvalues speak only about the end. Nearly parallel eigenvectors allow a surge on the way. $\blacksquare$
+{ **Stabil, tetapi membesar dulu.** $x'=-x+20y$ dan $y'=-2y$, mulai dari $(0,1)$. Kedua nilai eigennya negatif. Sebesar apa $x$ bisa menjadi? ¦ **Stable, but growing first.** $x'=-x+20y$ and $y'=-2y$, starting from $(0,1)$. Both eigenvalues are negative. How large can $x$ become?
+. **Selesaikan.** $y=e^{-2t}$, lalu $x=20\left(e^{-t}-e^{-2t}\right)$. ¦ **Solve.** $y=e^{-2t}$, and then $x=20\left(e^{-t}-e^{-2t}\right)$.
+. **Maksimumnya.** $x'=0$ kalau $e^{-t}=\frac12$. Di sana $x=20\left(\frac12-\frac14\right)=5$, lima kali keadaan awalnya. ¦ **The maximum.** $x'=0$ when $e^{-t}=\frac12$. There $x=20\left(\frac12-\frac14\right)=5$, five times the initial state.
+. **Artinya.** Nilai eigen hanya berbicara tentang akhirnya. Kalau vektor-vektor eigennya hampir sejajar, di tengah jalan bisa terjadi lonjakan yang besar. $\blacksquare$ ¦ **What it means.** Eigenvalues speak only about the end. If the eigenvectors are nearly parallel, a large surge can occur on the way. $\blacksquare$
 }
-? $\operatorname{tr}A=-3$, $\det A=-4$. Titik asalnya? ¦ $\operatorname{tr}A=-3$, $\det A=-4$. The origin is?
+? $\operatorname{tr}A=-3$ dan $\det A=-4$. Apa jenis titik asalnya? ¦ $\operatorname{tr}A=-3$ and $\det A=-4$. What kind of point is the origin?
 + Pelana ¦ A saddle
-- Simpul stabil ¦ A stable node
-- Spiral stabil ¦ A stable spiral
-- Pusat ¦ A centre
-^ $\lambda=1$ dan $-4$. ¦ $\lambda=1$ and $-4$.
-? $A^2=0$. $e^{At}$?
+- Simpul yang stabil ¦ A stable node
+- Spiral yang stabil ¦ A stable spiral
+- Pusat, dengan lingkaran di sekelilingnya ¦ A centre, with circles around it
+^ Nilai eigennya 1 dan $-4$, jadi tandanya berbeda. ¦ The eigenvalues are 1 and $-4$, so their signs differ.
+? $A^2=0$. Berapa $e^{At}$? ¦ $A^2=0$. What is $e^{At}$?
 + $I+At$
 - $I$
 - $e^t A$
 - $At$
-^ Deretnya berhenti. ¦ The series stops.
-? $\left(e^{At}\right)^{-1}$?
+^ Semua suku deretnya sesudah yang kedua nol. ¦ All terms of the series after the second are zero.
+? Apa invers dari $e^{At}$? ¦ What is the inverse of $e^{At}$?
 + $e^{-At}$
 - $e^{A^{-1}t}$
 - $-e^{At}$
 - $e^{A^Tt}$
-^ $A$ dan $-A$ boleh ditukar. ¦ $A$ and $-A$ commute.
-? $\lambda=-1\pm5i$. Potret fasenya? ¦ $\lambda=-1\pm5i$. The phase portrait?
-+ Spiral ke dalam ¦ A spiral inwards
+^ $A$ dan $-A$ boleh ditukar, jadi $e^{At}e^{-At}=e^0=I$. ¦ $A$ and $-A$ commute, so $e^{At}e^{-At}=e^0=I$.
+? $\lambda=-1\pm5i$. Seperti apa kurva-kurvanya di bidang fase? ¦ $\lambda=-1\pm5i$. What do the curves in the phase plane look like?
++ Spiral ke dalam ¦ Spirals inwards
 - Lingkaran ¦ Circles
-- Spiral ke luar ¦ A spiral outwards
-- Simpul stabil ¦ A stable node
-^ $e^{-t}$ kali putaran. ¦ $e^{-t}$ times a rotation.
-? $\det e^A$ untuk $A=\begin{pmatrix}2&7\\0&-2\end{pmatrix}$? ¦ $\det e^A$ for $A=\begin{pmatrix}2&7\\0&-2\end{pmatrix}$?
+- Spiral ke luar ¦ Spirals outwards
+- Simpul yang stabil ¦ A stable node
+^ Geraknya sebuah putaran dikalikan $e^{-t}$. ¦ The motion is a rotation multiplied by $e^{-t}$.
+? Berapa $\det e^A$ untuk $A=\begin{pmatrix}2&7\\0&-2\end{pmatrix}$? ¦ What is $\det e^A$ for $A=\begin{pmatrix}2&7\\0&-2\end{pmatrix}$?
 + 1
 - $-4$
 - $e^{-4}$
 - $e^2$
-^ $e^{\operatorname{tr}A}=e^0$.
-? Dua bandul identik yang terhubung punya berapa frekuensi mode normal? ¦ Two identical coupled pendulums have how many normal-mode frequencies?
+^ $e^{\operatorname{tr}A}=e^0=1$.
+? Dua pendulum yang sama dihubungkan dengan sebuah pegas. Berapa banyak frekuensi mode normalnya? ¦ Two equal pendulums are joined by a spring. How many normal-mode frequencies are there?
 + 2
 - 1
 - 4
-- Tak hingga ¦ Infinitely many
-^ Satu per derajat kebebasan. ¦ One per degree of freedom.
-`),f("pd-nonlinear","pd-sistem","Sistem nonlinear ¦ Nonlinear systems","Dekat titik setimbang semuanya linear. Jauh dari sana muncul hal yang nggak dimiliki sistem linear: siklus batas. ¦ Near an equilibrium everything is linear. Far from it appears something linear systems never have: a limit cycle.",String.raw`
-. $x'=f(x,y)$, $y'=g(x,y)$. Hampir nggak pernah ada rumus. Strateginya: cari titik setimbang, lihat dari dekat dengan matriks, lalu sambung potongannya dengan argumen energi atau luas. ¦ $x'=f(x,y)$, $y'=g(x,y)$. There is almost never a formula. The strategy: find the equilibria, look at each closely with a matrix, then join the pieces with arguments about energy or area.
+- Tak hingga banyak ¦ Infinitely many
+^ Ada satu mode untuk setiap derajat kebebasan: searah, dan berlawanan arah. ¦ There is one mode per degree of freedom: together, and in opposite directions.
+`),f("pd-nonlinear","pd-sistem","Sistem nonlinear ¦ Nonlinear systems","Bab ini menjelaskan cara memahami sistem yang tidak punya rumus: dengan melihat titik setimbangnya dari dekat, dan dengan alasan tentang energi dan luas. ¦ This chapter explains how to understand systems that have no formula: by looking closely at their equilibria, and with arguments about energy and area.",String.raw`
+. Jantung, jam dinding dan pemancar radio berosilasi terus dengan ayunan yang selalu sama besar. Kalau diganggu sedikit, mereka kembali ke ayunan itu. Sistem linear tidak bisa melakukan itu: ayunannya meluruh, membesar tanpa batas, atau tetap sebesar dorongan awalnya. Jadi kita harus mempelajari sistem yang tidak linear. ¦ A heart, a wall clock and a radio transmitter keep oscillating with a swing that is always equally large. If disturbed a little, they return to that swing. A linear system cannot do this: its swing decays, grows without bound, or stays as large as the first push. So we must study systems that are not linear.
+: Sistem nonlinear di bidang ¦ Nonlinear system in the plane :: $x'=f(x,y)$ dan $y'=g(x,y)$, dengan $f$ dan $g$ fungsi apa pun. Titik $(x(t),y(t))$ bergerak di bidang fase sepanjang sebuah kurva yang disebut **orbit**. ¦ $x'=f(x,y)$ and $y'=g(x,y)$, with $f$ and $g$ any functions. The point $(x(t),y(t))$ moves in the phase plane along a curve called an **orbit**.
+. Untuk sistem seperti itu hampir tidak pernah ada rumus. Kita memakai rencana lain: cari titik-titik setimbangnya, yaitu tempat $f=g=0$; lihat masing-masing dari dekat dengan sebuah matriks; lalu sambungkan potongan-potongan itu dengan alasan tentang energi atau luas. ¦ For such systems there is almost never a formula. We use another plan: find the equilibria, the points where $f=g=0$; look at each closely with a matrix; then join the pieces with arguments about energy or area.
 # Linearisasi ¦ Linearisation
-. Di dekat setimbang $(a,b)$, $\vec u=(x-a,y-b)$ memenuhi $\vec u'\approx J\vec u$ dengan $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$ di titik itu. ¦ Near an equilibrium $(a,b)$, $\vec u=(x-a,y-b)$ satisfies $\vec u'\approx J\vec u$ with $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$ at that point.
-{! Kalau semua nilai eigen $J$ punya bagian real negatif, setimbangnya stabil: solusi yang mulai cukup dekat menuju ke sana. ¦ If all eigenvalues of $J$ have negative real parts, the equilibrium is stable: solutions that start close enough tend to it.
-. **Asumsi:** $f,g$ punya turunan kedua yang kontinu, jadi $\vec u'=J\vec u+\vec r$ dengan $|\vec r|\le C|\vec u|^2$ di dekat 0. ¦ **Assumption:** $f,g$ have continuous second derivatives, so $\vec u'=J\vec u+\vec r$ with $|\vec r|\le C|\vec u|^2$ near 0.
-. $P=\int_0^\infty e^{J^Tt}e^{Jt}dt$ konvergen, simetris, dan definit positif. $J^TP+PJ=\int_0^\infty\frac d{dt}\left(e^{J^Tt}e^{Jt}\right)dt=-I$ ✓. ¦ $P=\int_0^\infty e^{J^Tt}e^{Jt}dt$ converges and is symmetric and positive definite. $J^TP+PJ=\int_0^\infty\frac d{dt}\left(e^{J^Tt}e^{Jt}\right)dt=-I$ ✓.
-. "Energi" $V=\vec u^TP\vec u$: $V'=-|\vec u|^2+2\vec u^TP\vec r\le-|\vec u|^2\left(1-2C\|P\||\vec u|\right)$. Untuk $|\vec u|$ kecil ini $\le-\frac12|\vec u|^2\le-\frac V{2\|P\|}$, jadi $V\to0$ secara eksponensial ✓. $\blacksquare$ ¦ The "energy" $V=\vec u^TP\vec u$: $V'=-|\vec u|^2+2\vec u^TP\vec r\le-|\vec u|^2\left(1-2C\|P\||\vec u|\right)$. For small $|\vec u|$ this is $\le-\frac12|\vec u|^2\le-\frac V{2\|P\|}$, so $V\to0$ exponentially ✓. $\blacksquare$
-. **Batas berlakunya:** kalau bagian realnya persis nol, linearisasi nggak memutuskan apa-apa. $x'=y\pm x^3$, $y'=-x\pm y^3$ punya $J$ yang sama, tapi yang satu spiral ke luar dan yang lain ke dalam. ¦ **Where it stops:** if the real part is exactly zero, linearisation decides nothing. $x'=y\pm x^3$, $y'=-x\pm y^3$ share the same $J$, yet one spirals outwards and the other inwards.
+. Dari dekat setiap fungsi yang mulus tampak lurus. Di dekat sebuah titik setimbang $(a,b)$ tulis $\vec u=(x-a,\,y-b)$ untuk selisihnya. Suku pertama dari deret Taylor memberi $\vec u'\approx J\vec u$. ¦ Seen closely, every smooth function looks straight. Near an equilibrium $(a,b)$ write $\vec u=(x-a,\,y-b)$ for the difference. The first terms of the Taylor series give $\vec u'\approx J\vec u$.
+: Matriks Jacobi ¦ Jacobian matrix :: $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$, dengan turunan-turunan parsial $f$ dan $g$ dihitung di titik setimbang itu. ¦ $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$, with the partial derivatives of $f$ and $g$ taken at that equilibrium.
+: Linearisasi ¦ Linearisation :: mengganti sistemnya di dekat sebuah titik setimbang dengan [sistem linear](#/math/lessons/pd-matriks) $\vec u'=J\vec u$. ¦ replacing the system near an equilibrium by the [linear system](#/math/lessons/pd-matriks) $\vec u'=J\vec u$.
+. Kita membuang suku-suku yang lebih kecil. Bolehkah kita lalu percaya pada kesimpulannya? ¦ We have thrown away the smaller terms. May we then trust the conclusion?
+{! Kalau semua nilai eigen $J$ punya bagian real yang negatif, setimbangnya stabil: penyelesaian yang mulai cukup dekat menuju ke sana. ¦ If all eigenvalues of $J$ have a negative real part, the equilibrium is stable: solutions that start close enough tend to it.
+. **Asumsi:** $f$ dan $g$ punya turunan kedua yang kontinu. Maka $\vec u'=J\vec u+\vec r$, dengan sisa $|\vec r|\le C|\vec u|^2$ di dekat 0. ¦ **Assumption:** $f$ and $g$ have continuous second derivatives. Then $\vec u'=J\vec u+\vec r$, with a remainder $|\vec r|\le C|\vec u|^2$ near 0.
+. **Langkah 1: buat sebuah "energi".** Matriks $P=\int_0^\infty e^{J^Tt}e^{Jt}\,dt$ konvergen karena $e^{Jt}$ meluruh. Ia simetris dan definit positif, dan $J^TP+PJ=\int_0^\infty\frac d{dt}\left(e^{J^Tt}e^{Jt}\right)dt=-I$. ¦ **Step 1: build an "energy".** The matrix $P=\int_0^\infty e^{J^Tt}e^{Jt}\,dt$ converges because $e^{Jt}$ decays. It is symmetric and positive definite, and $J^TP+PJ=\int_0^\infty\frac d{dt}\left(e^{J^Tt}e^{Jt}\right)dt=-I$.
+. **Langkah 2: energi itu turun.** Ambil $V=\vec u^TP\vec u$. Maka $V'=-|\vec u|^2+2\vec u^TP\vec r\le-|\vec u|^2\left(1-2C\|P\||\vec u|\right)$, dengan $\|P\|$ nilai eigen terbesar $P$. ¦ **Step 2: that energy falls.** Take $V=\vec u^TP\vec u$. Then $V'=-|\vec u|^2+2\vec u^TP\vec r\le-|\vec u|^2\left(1-2C\|P\||\vec u|\right)$, with $\|P\|$ the largest eigenvalue of $P$.
+. **Langkah 3: cukup dekat.** Untuk $|\vec u|$ yang kecil kurungnya lebih besar dari $\frac12$, jadi $V'\le-\frac12|\vec u|^2\le-\frac V{2\|P\|}$. Maka $V\to0$ secara eksponensial. $\blacksquare$ ¦ **Step 3: close enough.** For small $|\vec u|$ the bracket is larger than $\frac12$, so $V'\le-\frac12|\vec u|^2\le-\frac V{2\|P\|}$. Hence $V\to0$ exponentially. $\blacksquare$
+. **Batas berlakunya:** kalau bagian realnya tepat nol, linearisasi tidak memutuskan apa-apa. $x'=y+x^3$, $y'=-x+y^3$ dan $x'=y-x^3$, $y'=-x-y^3$ punya $J$ yang sama di titik asal. Tetapi yang pertama berputar ke luar, dan yang kedua ke dalam. ¦ **Where it stops:** if the real part is exactly zero, linearisation decides nothing. $x'=y+x^3$, $y'=-x+y^3$ and $x'=y-x^3$, $y'=-x-y^3$ have the same $J$ at the origin. Yet the first spirals outwards, and the second inwards.
 }
-{= Bandul teredam $\theta''+0.5\theta'+\sin\theta=0$. Jenis setimbang di bawah dan di atas? ¦ A damped pendulum $\theta''+0.5\theta'+\sin\theta=0$. The kind of equilibrium at the bottom and at the top?
-. $J=\begin{pmatrix}0&1\\-\cos\theta&-0.5\end{pmatrix}$. Di $\theta=0$: $\lambda=-0.25\pm0.968i$, spiral stabil ✓. ¦ $J=\begin{pmatrix}0&1\\-\cos\theta&-0.5\end{pmatrix}$. At $\theta=0$: $\lambda=-0.25\pm0.968i$, a stable spiral ✓.
-. Di $\theta=\pi$: $\lambda^2+0.5\lambda-1=0$, $\lambda=0.781$ dan $-1.281$: pelana. Ada tepat satu arah yang masuk ke puncak, jadi bandul **bisa** berhenti di atas, tapi cuma dengan dorongan yang persis pas. ¦ At $\theta=\pi$: $\lambda^2+0.5\lambda-1=0$, $\lambda=0.781$ and $-1.281$: a saddle. Exactly one direction leads into the top, so the pendulum **can** stop there, but only with an exactly right push.
+{= Sebuah pendulum teredam memenuhi $\theta''+0.5\theta'+\sin\theta=0$, dengan $\theta$ sudutnya dari posisi terbawah. Apa jenis setimbang di bawah dan di atas? ¦ A damped pendulum satisfies $\theta''+0.5\theta'+\sin\theta=0$, with $\theta$ its angle from the lowest position. What kinds of equilibrium are the bottom and the top?
+. **Tulis sebagai sistem.** Dengan $\omega=\theta'$ didapat $\theta'=\omega$ dan $\omega'=-\sin\theta-0.5\omega$. Jadi $J=\begin{pmatrix}0&1\\-\cos\theta&-0.5\end{pmatrix}$. ¦ **Write it as a system.** With $\omega=\theta'$ we get $\theta'=\omega$ and $\omega'=-\sin\theta-0.5\omega$. So $J=\begin{pmatrix}0&1\\-\cos\theta&-0.5\end{pmatrix}$.
+. **Di bawah, $\theta=0$.** $\lambda^2+0.5\lambda+1=0$ memberi $\lambda=-0.25\pm0.968i$. Itu spiral yang stabil: pendulumnya berayun sambil mereda. ¦ **At the bottom, $\theta=0$.** $\lambda^2+0.5\lambda+1=0$ gives $\lambda=-0.25\pm0.968i$. That is a stable spiral: the pendulum swings while dying away.
+. **Di atas, $\theta=\pi$.** $\lambda^2+0.5\lambda-1=0$ memberi $\lambda=0.781$ dan $-1.281$. Itu sebuah pelana. ¦ **At the top, $\theta=\pi$.** $\lambda^2+0.5\lambda-1=0$ gives $\lambda=0.781$ and $-1.281$. That is a saddle.
+. **Artinya.** Hanya ada satu garis yang masuk ke puncak. Jadi pendulumnya **bisa** berhenti di atas, tetapi hanya dengan dorongan yang persis tepat. ¦ **What it means.** Only one line leads into the top. So the pendulum **can** come to rest there, but only with exactly the right push.
 }
-{= Dua spesies bersaing: $x'=x(3-x-2y)$, $y'=y(2-x-y)$. Siapa yang menang? ¦ Two competing species: $x'=x(3-x-2y)$, $y'=y(2-x-y)$. Who wins?
-. Setimbang $(0,0)$, $(3,0)$, $(0,2)$, $(1,1)$. Di $(1,1)$: $J=\begin{pmatrix}-1&-2\\-1&-1\end{pmatrix}$, $\det=-1$: pelana. ¦ The equilibria are $(0,0)$, $(3,0)$, $(0,2)$, $(1,1)$. At $(1,1)$: $J=\begin{pmatrix}-1&-2\\-1&-1\end{pmatrix}$, $\det=-1$: a saddle.
-. Di $(3,0)$ nilai eigennya $-3$ dan $2-3=-1$; di $(0,2)$ $-2$ dan $3-4=-1$. Keduanya stabil. Yang menang ditentukan titik awalnya, dan hidup berdampingan nggak stabil. ¦ At $(3,0)$ the eigenvalues are $-3$ and $2-3=-1$; at $(0,2)$ they are $-2$ and $3-4=-1$. Both are stable. The start decides the winner, and living together is unstable.
+{= Dua spesies bersaing untuk makanan yang sama: $x'=x(3-x-2y)$ dan $y'=y(2-x-y)$. Siapa yang menang? ¦ Two species compete for the same food: $x'=x(3-x-2y)$ and $y'=y(2-x-y)$. Who wins?
+. **Titik setimbangnya.** $(0,0)$, $(3,0)$, $(0,2)$, dan titik tempat kedua kurungnya nol, $(1,1)$. ¦ **The equilibria.** $(0,0)$, $(3,0)$, $(0,2)$, and the point where both brackets are zero, $(1,1)$.
+. **Di $(1,1)$.** $J=\begin{pmatrix}-1&-2\\-1&-1\end{pmatrix}$ punya $\det J=-1$, jadi ini sebuah pelana. ¦ **At $(1,1)$.** $J=\begin{pmatrix}-1&-2\\-1&-1\end{pmatrix}$ has $\det J=-1$, so this is a saddle.
+. **Di kedua sumbu.** Di $(3,0)$ nilai eigennya $-3$ dan $2-3=-1$. Di $(0,2)$ nilai eigennya $-2$ dan $3-4=-1$. Keduanya stabil. ¦ **On the two axes.** At $(3,0)$ the eigenvalues are $-3$ and $2-3=-1$. At $(0,2)$ they are $-2$ and $3-4=-1$. Both are stable.
+. **Artinya.** Satu spesies selalu punah. Titik awalnya yang menentukan siapa, dan hidup berdampingan tidak stabil. ¦ **What it means.** One species always dies out. The starting point decides which, and living side by side is unstable.
 }
 # Siklus batas ¦ Limit cycles
-. Osilator sungguhan nggak berayun sesuai dorongan awalnya. Ia menuju **satu** amplitudo, dari dalam maupun dari luar. Contoh paling terkenal, yang lahir dari tabung radio, adalah van der Pol: ¦ A real oscillator does not swing according to its first push. It heads for **one** amplitude, from inside as well as from outside. The best-known example, born from radio valves, is van der Pol's:
+: Siklus batas ¦ Limit cycle :: orbit tertutup yang didekati oleh orbit-orbit di sekitarnya, dari dalam dan dari luar. Geraknya jadi berakhir dengan amplitudo yang sama, dari mana pun ia mulai. ¦ a closed orbit that the orbits near it approach, from inside and from outside. So the motion ends up with the same amplitude wherever it starts.
+. Contoh yang paling terkenal datang dari pemancar dengan tabung radio, dan dipelajari oleh van der Pol. $\mu>0$ adalah sebuah konstanta: ¦ The best-known example comes from transmitters with radio valves, and was studied by van der Pol. $\mu>0$ is a constant:
 = x''-\mu(1-x^2)x'+x=0
-. Untuk $|x|<1$ redamannya negatif (energi masuk), untuk $|x|>1$ positif. ¦ For $|x|<1$ the damping is negative (energy flows in), for $|x|>1$ it is positive.
+. Suku tengahnya adalah redaman yang bergantung pada tempat. Untuk $|x|<1$ ia negatif, jadi energi masuk dan ayunan kecil membesar. Untuk $|x|>1$ ia positif, jadi ayunan besar mengecil. Di antaranya ada satu ukuran yang bertahan. ¦ The middle term is a damping that depends on position. For $|x|<1$ it is negative, so energy flows in and small swings grow. For $|x|>1$ it is positive, so large swings shrink. In between there is one size that lasts.
 & pd-vdp Osilator van der Pol di bidang $(x,x')$ dari dua titik awal. Keduanya jatuh ke kurva tertutup yang sama. ¦ The van der Pol oscillator in the $(x,x')$ plane from two starting points. Both fall onto the same closed curve.
-{! (Bendixson) Kalau $f_x+g_y$ selalu bertanda sama di sebuah daerah tanpa lubang, di sana nggak ada orbit tertutup. ¦ (Bendixson) If $f_x+g_y$ always has the same sign on a region without holes, there is no closed orbit in it.
-. **Asumsi:** $f,g$ punya turunan yang kontinu, dan andaikan ada orbit tertutup $C$ yang mengelilingi daerah $D$. ¦ **Assumption:** $f,g$ have continuous derivatives, and suppose there is a closed orbit $C$ around a region $D$.
-. [Teorema Green](#/math/lessons/mv-green): $\iint_D(f_x+g_y)dA=\oint_C(f\,dy-g\,dx)$ ✓. ¦ [Green's theorem](#/math/lessons/mv-green): $\iint_D(f_x+g_y)dA=\oint_C(f\,dy-g\,dx)$ ✓.
-. Di sepanjang orbit $dx=f\,dt$, $dy=g\,dt$, jadi kanannya $\oint(fg-gf)dt=0$. Kirinya nggak nol. Bertentangan ✓. $\blacksquare$ ¦ Along an orbit $dx=f\,dt$, $dy=g\,dt$, so the right side is $\oint(fg-gf)dt=0$. The left side is not zero. A contradiction ✓. $\blacksquare$
-. Jadi bandul dengan redaman ($f_x+g_y=-0.5$) nggak bisa berosilasi selamanya, dan untuk van der Pol siklusnya harus melewati daerah $|x|>1$. ¦ So a pendulum with damping ($f_x+g_y=-0.5$) cannot oscillate forever, and for van der Pol the cycle must enter the region $|x|>1$.
-. **Batas berlakunya:** cuma di bidang. Dengan tiga variabel ada orbit yang nggak pernah tertutup dan nggak pernah tenang: kekacauan. ¦ **Where it stops:** only in the plane. With three variables there are orbits that never close and never settle: chaos.
+. Membuktikan bahwa sebuah siklus batas ada biasanya sulit. Membuktikan bahwa ia **tidak** ada sering mudah: ¦ Proving that a limit cycle exists is usually hard. Proving that there is **none** is often easy:
+{! (Bendixson) Kalau $f_x+g_y$ selalu positif, atau selalu negatif, di sebuah daerah tanpa lubang, di sana tidak ada orbit tertutup. ¦ (Bendixson) If $f_x+g_y$ is always positive, or always negative, on a region without holes, there is no closed orbit in it.
+. **Asumsi:** $f$ dan $g$ punya turunan yang kontinu. Andaikan ada sebuah orbit tertutup $C$, dan sebut $D$ daerah di dalamnya. ¦ **Assumption:** $f$ and $g$ have continuous derivatives. Suppose there is a closed orbit $C$, and call $D$ the region inside it.
+. **Langkah 1: pakai teorema Green.** Menurut [teorema Green](#/math/lessons/mv-green) $\iint_D(f_x+g_y)\,dA=\oint_C(f\,dy-g\,dx)$. ¦ **Step 1: use Green’s theorem.** By [Green’s theorem](#/math/lessons/mv-green) $\iint_D(f_x+g_y)\,dA=\oint_C(f\,dy-g\,dx)$.
+. **Langkah 2: hitung ruas kanan.** Sepanjang orbit $dx=f\,dt$ dan $dy=g\,dt$, jadi ruas kanan $\oint(fg-gf)\,dt=0$. ¦ **Step 2: compute the right side.** Along an orbit $dx=f\,dt$ and $dy=g\,dt$, so the right side is $\oint(fg-gf)\,dt=0$.
+. **Langkah 3: pertentangannya.** Ruas kirinya tidak nol, karena yang diintegralkan selalu bertanda sama. Jadi orbit itu tidak ada. $\blacksquare$ ¦ **Step 3: the contradiction.** The left side is not zero, because what is integrated always has the same sign. So that orbit does not exist. $\blacksquare$
+. **Artinya.** Untuk pendulum teredam tadi $f_x+g_y=-0.5$, jadi ia tidak bisa berosilasi selamanya. Untuk van der Pol $f_x+g_y=\mu(1-x^2)$, jadi siklusnya harus melewati daerah $|x|>1$. ¦ **What it means.** For the damped pendulum above $f_x+g_y=-0.5$, so it cannot oscillate for ever. For van der Pol $f_x+g_y=\mu(1-x^2)$, so its cycle must enter the region $|x|>1$.
+. **Batas berlakunya:** ini hanya di bidang. Dengan tiga variabel ada orbit yang tidak pernah tertutup dan tidak pernah tenang. Itu disebut kekacauan (chaos). ¦ **Where it stops:** this is only in the plane. With three variables there are orbits that never close and never settle down. That is called chaos.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| $f=g=0$ | Titik setimbang ¦ Equilibrium |
+| $J$ | Matriks turunan parsial di titik setimbang ¦ Matrix of partial derivatives at an equilibrium |
+| Bagian real semua $\lambda$ negatif ¦ All $\lambda$ with negative real part | Stabil di dekat titik itu ¦ Stable near that point |
+| Siklus batas ¦ Limit cycle | Orbit tertutup yang menarik tetangganya ¦ Closed orbit that attracts its neighbours |
+| $f_x+g_y$ bertanda tetap ¦ $f_x+g_y$ of fixed sign | Tidak ada orbit tertutup ¦ No closed orbits |
 # Tantangan ¦ Challenges
-{ (Kenapa amplitudonya 2) Untuk $\mu$ kecil, taksir amplitudo siklus van der Pol dari keseimbangan energi. ¦ (Why the amplitude is 2) For small $\mu$, estimate the amplitude of the van der Pol cycle from the energy balance.
-. $E=\frac12(x^2+x'^2)$, $E'=\mu(1-x^2)x'^2$. Untuk $\mu$ kecil $x\approx a\cos t$ ✓. ¦ $E=\frac12(x^2+x'^2)$, $E'=\mu(1-x^2)x'^2$. For small $\mu$, $x\approx a\cos t$ ✓.
-. Per putaran: $\Delta E=\mu\left(\pi a^2-\frac{\pi a^4}4\right)$. Nol di $a=2$. Untuk $a<2$ energinya naik, untuk $a>2$ turun: stabil ✓. $\blacksquare$ ¦ Per turn: $\Delta E=\mu\left(\pi a^2-\frac{\pi a^4}4\right)$. Zero at $a=2$. For $a<2$ the energy rises, for $a>2$ it falls: stable ✓. $\blacksquare$
+{ **Mengapa amplitudonya 2.** Taksir amplitudo siklus van der Pol untuk $\mu$ yang kecil dari keseimbangan energinya. ¦ **Why the amplitude is 2.** Estimate the amplitude of the van der Pol cycle for small $\mu$ from its energy balance.
+. **Laju energinya.** Ambil $E=\frac12\left(x^2+x'^2\right)$. Maka $E'=\mu(1-x^2)x'^2$. Untuk $\mu$ yang kecil geraknya hampir $x=a\cos t$. ¦ **The rate of the energy.** Take $E=\frac12\left(x^2+x'^2\right)$. Then $E'=\mu(1-x^2)x'^2$. For small $\mu$ the motion is almost $x=a\cos t$.
+. **Selama satu putaran.** Rata-rata $\sin^2t$ adalah $\frac12$, dan rata-rata $\cos^2t\sin^2t$ adalah $\frac18$. Jadi $\Delta E=\mu\left(\pi a^2-\frac{\pi a^4}4\right)$. ¦ **Over one turn.** The mean of $\sin^2t$ is $\frac12$, and that of $\cos^2t\sin^2t$ is $\frac18$. So $\Delta E=\mu\left(\pi a^2-\frac{\pi a^4}4\right)$.
+. **Keseimbangannya.** $\Delta E=0$ di $a=2$. Untuk $a<2$ energinya naik, dan untuk $a>2$ ia turun. Jadi siklus itu stabil. $\blacksquare$ ¦ **The balance.** $\Delta E=0$ at $a=2$. For $a<2$ the energy rises, and for $a>2$ it falls. So the cycle is stable. $\blacksquare$
 }
-{ (Periode bandul) Dari kekekalan energi, turunkan periode bandul $\theta''=-\sin\theta$ dengan simpangan $\theta_0$, dan koreksi pertamanya. ¦ (The period of a pendulum) From energy conservation derive the period of $\theta''=-\sin\theta$ with amplitude $\theta_0$, and its first correction.
-. $\frac12\theta'^2=\cos\theta-\cos\theta_0=2\left(k^2-\sin^2\frac\theta2\right)$, $k=\sin\frac{\theta_0}2$. Ganti $\sin\frac\theta2=k\sin\phi$: $T=4\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-k^2\sin^2\phi}}$ ✓. ¦ $\frac12\theta'^2=\cos\theta-\cos\theta_0=2\left(k^2-\sin^2\frac\theta2\right)$, $k=\sin\frac{\theta_0}2$. Substitute $\sin\frac\theta2=k\sin\phi$: $T=4\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-k^2\sin^2\phi}}$ ✓.
-. $\frac1{\sqrt{1-u}}\approx1+\frac u2$, rata-rata $\sin^2$ adalah $\frac12$: $T\approx2\pi\left(1+\frac{k^2}4\right)\approx2\pi\left(1+\frac{\theta_0^2}{16}\right)$. Di $90°$ yang tepat $1.180\cdot2\pi$. $\blacksquare$ ¦ $\frac1{\sqrt{1-u}}\approx1+\frac u2$ and the mean of $\sin^2$ is $\frac12$: $T\approx2\pi\left(1+\frac{k^2}4\right)\approx2\pi\left(1+\frac{\theta_0^2}{16}\right)$. At $90°$ the exact value is $1.180\cdot2\pi$. $\blacksquare$
+{ **Periode pendulum.** Turunkan dari kekekalan energi periode $T$ sebuah pendulum $\theta''=-\sin\theta$ yang berayun sampai sudut $\theta_0$, dan koreksi pertamanya untuk $\theta_0$ yang tidak kecil. ¦ **The period of a pendulum.** Derive from conservation of energy the period $T$ of a pendulum $\theta''=-\sin\theta$ that swings out to the angle $\theta_0$, and its first correction when $\theta_0$ is not small.
+. **Energinya.** $\frac12\theta'^2=\cos\theta-\cos\theta_0=2\left(k^2-\sin^2\frac\theta2\right)$, dengan $k=\sin\frac{\theta_0}2$. ¦ **The energy.** $\frac12\theta'^2=\cos\theta-\cos\theta_0=2\left(k^2-\sin^2\frac\theta2\right)$, with $k=\sin\frac{\theta_0}2$.
+. **Waktu untuk seperempat ayunan.** Dengan $\sin\frac\theta2=k\sin\phi$ didapat ¦ **The time for a quarter of a swing.** With $\sin\frac\theta2=k\sin\phi$ we get
+= T=4\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-k^2\sin^2\phi}}
+. **Koreksi pertamanya.** Pakai $\frac1{\sqrt{1-u}}\approx1+\frac u2$, dan bahwa rata-rata $\sin^2$ adalah $\frac12$. Maka $T\approx2\pi\left(1+\frac{k^2}4\right)\approx2\pi\left(1+\frac{\theta_0^2}{16}\right)$. ¦ **The first correction.** Use $\frac1{\sqrt{1-u}}\approx1+\frac u2$, and that the mean of $\sin^2$ is $\frac12$. Then $T\approx2\pi\left(1+\frac{k^2}4\right)\approx2\pi\left(1+\frac{\theta_0^2}{16}\right)$.
+. **Bandingkan.** Untuk $\theta_0=90°$ rumus itu memberi $1.154\cdot2\pi$, dan integral yang tepat $1.180\cdot2\pi$. $\blacksquare$ ¦ **Compare.** For $\theta_0=90°$ this formula gives $1.154\cdot2\pi$, and the exact integral $1.180\cdot2\pi$. $\blacksquare$
 }
-{ (Pemangsa dan mangsa) $x'=x(a-by)$, $y'=y(-c+dx)$. Buktikan orbitnya tertutup, dan bahwa rata-rata $x$ dan $y$ selama satu putaran persis nilai setimbangnya. ¦ (Predator and prey) $x'=x(a-by)$, $y'=y(-c+dx)$. Prove that the orbits are closed, and that the means of $x$ and $y$ over one cycle are exactly the equilibrium values.
-. $H=dx-c\ln x+by-a\ln y$: $H'=\left(d-\frac cx\right)x(a-by)+\left(b-\frac ay\right)y(dx-c)=(dx-c)(a-by)+(by-a)(dx-c)=0$ ✓. $H$ cembung dengan satu minimum, jadi kurva ketinggiannya tertutup. ¦ $H=dx-c\ln x+by-a\ln y$: $H'=\left(d-\frac cx\right)x(a-by)+\left(b-\frac ay\right)y(dx-c)=(dx-c)(a-by)+(by-a)(dx-c)=0$ ✓. $H$ is convex with a single minimum, so its level curves are closed.
-. $\frac d{dt}\ln x=a-by$. Integralkan satu putaran: $0=aT-b\int y$, jadi $\bar y=\frac ab$. Sama, $\bar x=\frac cd$ ✓. Akibatnya aneh: menangkap keduanya dengan laju sama **menaikkan** rata-rata mangsa. $\blacksquare$ ¦ $\frac d{dt}\ln x=a-by$. Integrate over one cycle: $0=aT-b\int y$, so $\bar y=\frac ab$. Likewise $\bar x=\frac cd$ ✓. A strange consequence: catching both at the same rate **raises** the mean number of prey. $\blacksquare$
+{ **Pemangsa dan mangsa.** Sebanyak $x$ mangsa dan $y$ pemangsa memenuhi $x'=x(a-by)$ dan $y'=y(-c+dx)$, dengan $a,b,c,d>0$. Buktikan bahwa orbitnya tertutup, dan bahwa rata-rata $x$ dan $y$ selama satu putaran persis sama dengan nilai setimbangnya. ¦ **Predator and prey.** A number $x$ of prey and $y$ of predators satisfy $x'=x(a-by)$ and $y'=y(-c+dx)$, with $a,b,c,d>0$. Prove that the orbits are closed, and that the means of $x$ and $y$ over one cycle are exactly the equilibrium values.
+. **Besaran yang kekal.** Ambil $H=dx-c\ln x+by-a\ln y$. Maka $H'=(dx-c)(a-by)+(by-a)(dx-c)=0$. ¦ **A conserved quantity.** Take $H=dx-c\ln x+by-a\ln y$. Then $H'=(dx-c)(a-by)+(by-a)(dx-c)=0$.
+. **Orbitnya tertutup.** $H$ cembung dengan satu minimum, jadi kurva tempat $H$ konstan adalah kurva tertutup di sekeliling setimbang $\left(\frac cd,\frac ab\right)$. ¦ **The orbits are closed.** $H$ is convex with a single minimum, so the curves of constant $H$ are closed curves around the equilibrium $\left(\frac cd,\frac ab\right)$.
+. **Rata-ratanya.** $\frac d{dt}\ln x=a-by$. Selama satu putaran dengan periode $T$ $\ln x$ kembali ke nilai semula, jadi $0=aT-b\int_0^Ty\,dt$, dan rata-rata $y$ adalah $\frac ab$. Dengan cara yang sama rata-rata $x$ adalah $\frac cd$. ¦ **The means.** $\frac d{dt}\ln x=a-by$. Over one cycle of period $T$ $\ln x$ returns to its first value, so $0=aT-b\int_0^Ty\,dt$, and the mean of $y$ is $\frac ab$. In the same way the mean of $x$ is $\frac cd$.
+. **Akibat yang aneh.** Kalau keduanya ditangkap dengan laju yang sama, $a$ mengecil dan $c$ membesar. Rata-rata mangsanya jadi **naik**. $\blacksquare$ ¦ **A strange consequence.** If both are caught at the same rate, $a$ becomes smaller and $c$ larger. So the mean number of prey **rises**. $\blacksquare$
 }
-? $J$ punya nilai eigen $\pm2i$. Setimbang sistem nonlinearnya? ¦ $J$ has eigenvalues $\pm2i$. The equilibrium of the nonlinear system?
-+ Belum bisa diputuskan ¦ Cannot be decided yet
-- Pasti pusat ¦ Certainly a centre
-- Pasti stabil ¦ Certainly stable
-- Pasti nggak stabil ¦ Certainly unstable
-^ Bagian realnya nol, jadi suku berikutnya yang menentukan. ¦ The real part is zero, so the next terms decide.
-? $x'=y$, $y'=x-x^3$. Titik setimbangnya? ¦ $x'=y$, $y'=x-x^3$. Its equilibria?
+? $J$ punya nilai eigen $\pm2i$ di sebuah titik setimbang. Apa yang bisa dikatakan tentang sistem nonlinearnya? ¦ $J$ has the eigenvalues $\pm2i$ at an equilibrium. What can be said about the nonlinear system?
++ Kestabilannya belum bisa diputuskan ¦ Its stability cannot be decided yet
+- Titik itu pasti dikelilingi orbit tertutup ¦ The point is certainly surrounded by closed orbits
+- Titik itu pasti stabil ¦ The point is certainly stable
+- Titik itu pasti tidak stabil ¦ The point is certainly unstable
+^ Bagian realnya nol, jadi suku yang kita buang yang menentukan. ¦ The real part is zero, so the terms we threw away decide.
+? Apa saja titik setimbang $x'=y$, $y'=x-x^3$? ¦ What are the equilibria of $x'=y$, $y'=x-x^3$?
 + $(0,0)$ dan $(\pm1,0)$ ¦ $(0,0)$ and $(\pm1,0)$
-- Cuma $(0,0)$ ¦ Only $(0,0)$
-- $(\pm1,0)$ saja ¦ Only $(\pm1,0)$
+- Hanya $(0,0)$ ¦ Only $(0,0)$
+- Hanya $(\pm1,0)$ ¦ Only $(\pm1,0)$
 - $(1,1)$ dan $(-1,-1)$ ¦ $(1,1)$ and $(-1,-1)$
 ^ $y=0$ dan $x(1-x^2)=0$. ¦ $y=0$ and $x(1-x^2)=0$.
-? Beda siklus batas dari orbit tertutup pegas ideal? ¦ How does a limit cycle differ from the closed orbits of an ideal spring?
-+ Orbit di dekatnya tertarik ke sana ¦ Nearby orbits are drawn to it
-- Bentuknya selalu lingkaran ¦ It is always a circle
-- Cuma ada di sistem linear ¦ It exists only in linear systems
+? Apa beda sebuah siklus batas dengan orbit tertutup sebuah pegas ideal? ¦ How does a limit cycle differ from the closed orbits of an ideal spring?
++ Orbit-orbit di dekatnya tertarik ke sana ¦ The orbits near it are drawn to it
+- Bentuknya selalu lingkaran ¦ Its shape is always a circle
+- Ia hanya ada di sistem linear ¦ It exists only in linear systems
 - Periodenya selalu $2\pi$ ¦ Its period is always $2\pi$
-^ Pegas ideal punya satu orbit per amplitudo, tanpa tarikan. ¦ An ideal spring has one orbit per amplitude, with no attraction.
-? Bandul $\theta''=-\sin\theta$ dari bawah. Kecepatan sudut terkecil untuk mencapai puncak? ¦ A pendulum $\theta''=-\sin\theta$ from the bottom. The least angular speed to reach the top?
+^ Pegas ideal punya satu orbit untuk setiap amplitudo, dan tidak ada yang menarik yang lain. ¦ An ideal spring has one orbit for every amplitude, and none attracts the others.
+? Sebuah pendulum $\theta''=-\sin\theta$ didorong dari posisi terbawah. Berapa kecepatan sudut terkecil untuk mencapai puncak? ¦ A pendulum $\theta''=-\sin\theta$ is pushed from its lowest position. What is the smallest angular speed that reaches the top?
 + 2
 - $\sqrt2$
 - 1
 - $\pi$
-^ $\frac12\theta'^2=1-\cos\pi=2$.
-? $x'=x+y^2$, $y'=2y-x$. Adakah orbit tertutup? ¦ $x'=x+y^2$, $y'=2y-x$. Are there closed orbits?
-+ Nggak, $f_x+g_y=3$ ¦ No, $f_x+g_y=3$
+^ Menurut kekekalan energi $\frac12\theta'^2=1-\cos\pi=2$. ¦ By conservation of energy $\frac12\theta'^2=1-\cos\pi=2$.
+? $x'=x+y^2$ dan $y'=2y-x$. Apakah ada orbit tertutup? ¦ $x'=x+y^2$ and $y'=2y-x$. Are there closed orbits?
++ Tidak, karena $f_x+g_y=3$ ¦ No, because $f_x+g_y=3$
 - Ya, mengelilingi $(0,0)$ ¦ Yes, around $(0,0)$
-- Ya, karena nonlinear ¦ Yes, as it is nonlinear
-- Nggak bisa diketahui ¦ It cannot be known
-^ Bendixson.
-? $x'=x(4-x)$, $y'=-y+xy$. $J$ di $(4,0)$ punya nilai eigen? ¦ $x'=x(4-x)$, $y'=-y+xy$. The eigenvalues of $J$ at $(4,0)$?
+- Ya, karena sistemnya tidak linear ¦ Yes, because the system is not linear
+- Itu tidak bisa diketahui ¦ That cannot be known
+^ $f_x+g_y$ selalu positif, jadi teorema Bendixson berlaku. ¦ $f_x+g_y$ is always positive, so Bendixson’s theorem applies.
+? $x'=x(4-x)$ dan $y'=-y+xy$. Apa nilai eigen $J$ di $(4,0)$? ¦ $x'=x(4-x)$ and $y'=-y+xy$. What are the eigenvalues of $J$ at $(4,0)$?
 + $-4$ dan $3$ ¦ $-4$ and $3$
 - $4$ dan $-1$ ¦ $4$ and $-1$
 - $-4$ dan $-1$ ¦ $-4$ and $-1$
 - $0$ dan $3$ ¦ $0$ and $3$
-^ $4-2x=-4$ dan $-1+x=3$. ¦ $4-2x=-4$ and $-1+x=3$.
-`)],qta=[f("vk-bidang","vk-analitik","Bidang kompleks ¦ The complex plane","Mengalikan berarti memutar dan meregang. Dari situ datang akar kesatuan, dan juga alasan kenapa logaritma harus dipotong. ¦ To multiply is to turn and stretch. Roots of unity come from that, and so does the reason why the logarithm must be cut.",String.raw`
-. Fasor, kutub, respons frekuensi: kamu sudah memakai bilangan kompleks sebagai alat hitung. Mata kuliah ini membahas **fungsinya**. Hasil akhirnya mengejutkan: fungsi yang bisa diturunkan sekali di bidang kompleks sudah ditentukan seluruhnya oleh nilainya di satu lingkaran kecil. ¦ Phasors, poles, frequency responses: you already use complex numbers as a tool for calculating. This course is about their **functions**. The outcome is surprising: a function that can be differentiated once in the complex plane is completely determined by its values on one small circle.
+^ Di sana $J$ segitiga, dengan diagonal $4-2x=-4$ dan $-1+x=3$. ¦ There $J$ is triangular, with the diagonal $4-2x=-4$ and $-1+x=3$.
+`)],qta=[f("vk-bidang","vk-analitik","Bidang kompleks ¦ The complex plane","Bab ini menjelaskan bilangan kompleks sebagai titik di bidang, arti perkaliannya sebagai putaran, akar kesatuan, dan mengapa logaritma harus dipotong. ¦ This chapter explains complex numbers as points in a plane, what their multiplication means as a rotation, the roots of unity, and why the logarithm must be cut.",String.raw`
+. Persamaan $x^2=-1$ tidak punya jawaban di garis bilangan, karena kuadrat bilangan real tidak pernah negatif. Kalau kita tetap menambahkan sebuah bilangan $i$ dengan $i^2=-1$, ternyata tidak ada yang rusak, dan banyak hal malah menjadi lebih sederhana. [Fasor](#/circuits/lessons/fasor) di teori rangkaian adalah salah satu contohnya. ¦ The equation $x^2=-1$ has no answer on the number line, because the square of a real number is never negative. If we add a number $i$ with $i^2=-1$ anyway, nothing turns out to break, and many things even become simpler. [Phasors](#/circuits/lessons/fasor) in circuit theory are one example.
+. Mata kuliah ini membahas **fungsi** dari bilangan kompleks. Hasilnya mengejutkan: fungsi yang bisa diturunkan satu kali di bidang kompleks sudah ditentukan seluruhnya oleh nilainya di sebuah lingkaran kecil. Bab ini menyiapkan bilangannya dulu. ¦ This course is about **functions** of complex numbers. Its result is surprising: a function that can be differentiated once in the complex plane is completely determined by its values on one small circle. This chapter first prepares the numbers.
+: Bilangan kompleks ¦ Complex number :: $z=x+iy$ dengan $x$ dan $y$ real dan $i^2=-1$. $x=\operatorname{Re}z$ adalah bagian realnya dan $y=\operatorname{Im}z$ bagian imajinernya. Di teknik elektro $i$ sering ditulis $j$, supaya tidak tertukar dengan arus. ¦ $z=x+iy$ with $x$ and $y$ real and $i^2=-1$. $x=\operatorname{Re}z$ is its real part and $y=\operatorname{Im}z$ its imaginary part. Electrical engineers often write $j$ for $i$, so that it is not confused with a current.
+: Bidang kompleks ¦ Complex plane :: bidang tempat $z=x+iy$ digambar sebagai titik $(x,y)$. ¦ the plane in which $z=x+iy$ is drawn as the point $(x,y)$.
+: Konjugat ¦ Complex conjugate :: $\bar z=x-iy$, cermin $z$ terhadap sumbu real. Berlaku $z\bar z=x^2+y^2=|z|^2$. ¦ $\bar z=x-iy$, the mirror image of $z$ in the real axis. It satisfies $z\bar z=x^2+y^2=|z|^2$.
 # Kali berarti putar dan regang ¦ To multiply is to turn and stretch
-. Tulis $z=x+iy=re^{i\theta}$ dengan $r=|z|$ dan $\theta=\arg z$. Di teknik elektro satuannya sering ditulis $j$, di sini $i$. ¦ Write $z=x+iy=re^{i\theta}$ with $r=|z|$ and $\theta=\arg z$. Electrical engineers often write $j$ for the unit; here it is $i$.
-{! (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$, jadi $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ untuk $n$ bulat. ¦ (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$, so $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ for whole $n$.
-. **Asumsi:** $e^{i\theta}$ didefinisikan sebagai $\cos\theta+i\sin\theta$, dan $i^2=-1$. ¦ **Assumption:** $e^{i\theta}$ is defined as $\cos\theta+i\sin\theta$, and $i^2=-1$.
-. Kalikan: $(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. Itu rumus jumlah sudut, jadi sama dengan $e^{i(\theta+\phi)}$ ✓. ¦ Multiply out: $(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. These are the angle-sum formulas, so it equals $e^{i(\theta+\phi)}$ ✓.
-. Induksi memberi $n\ge0$. Untuk $n<0$ pakai $\frac1{e^{i\theta}}=e^{-i\theta}$, karena hasil kalinya 1 ✓. $\blacksquare$ ¦ Induction gives $n\ge0$. For $n<0$ use $\frac1{e^{i\theta}}=e^{-i\theta}$, because their product is 1 ✓. $\blacksquare$
-. **Batas berlakunya:** untuk pangkat pecahan rumusnya cuma memberi **satu** dari beberapa jawaban. $(-1)^{1/2}$ adalah $i$ dan juga $-i$. ¦ **Where it stops:** for fractional powers the formula gives only **one** of several answers. $(-1)^{1/2}$ is $i$ and also $-i$.
+. Menjumlahkan bilangan kompleks sama dengan menjumlahkan panah. Untuk perkalian lebih baik menggambarkan titiknya dengan jarak dan sudut. ¦ Adding complex numbers is adding arrows. For multiplication it is better to describe the point by a distance and an angle.
+: Bentuk polar ¦ Polar form :: $z=re^{i\theta}$, dengan $r=|z|$ jaraknya dari 0, $\theta=\arg z$ sudutnya dari sumbu real positif, dan $e^{i\theta}=\cos\theta+i\sin\theta$ ([rumus Euler](#/math/lessons/pd-fasor)). ¦ $z=re^{i\theta}$, with $r=|z|$ its distance from 0, $\theta=\arg z$ its angle from the positive real axis, and $e^{i\theta}=\cos\theta+i\sin\theta$ ([Euler’s formula](#/math/lessons/pd-fasor)).
+{! (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$. Karena itu $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ untuk setiap $n$ bulat. ¦ (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$. Hence $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ for every whole $n$.
+. **Asumsi:** $e^{i\theta}$ berarti $\cos\theta+i\sin\theta$, dan $i^2=-1$. ¦ **Assumption:** $e^{i\theta}$ means $\cos\theta+i\sin\theta$, and $i^2=-1$.
+. **Langkah 1: kalikan.** $e^{i\theta}e^{i\phi}=(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. Menurut rumus jumlah sudut itu sama dengan $\cos(\theta+\phi)+i\sin(\theta+\phi)$. ¦ **Step 1: multiply out.** $e^{i\theta}e^{i\phi}=(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. By the angle-sum formulas this equals $\cos(\theta+\phi)+i\sin(\theta+\phi)$.
+. **Langkah 2: ulangi.** Mengalikan $n$ kali memberi rumus untuk $n\ge0$. Untuk $n<0$ pakai $\frac1{e^{i\theta}}=e^{-i\theta}$, karena hasil kali keduanya 1. $\blacksquare$ ¦ **Step 2: repeat.** Multiplying $n$ times gives the formula for $n\ge0$. For $n<0$ use $\frac1{e^{i\theta}}=e^{-i\theta}$, because the product of the two is 1. $\blacksquare$
+. **Artinya.** Mengalikan dengan $\rho e^{i\phi}$ memutar setiap titik sebesar $\phi$ dan meregangkannya $\rho$ kali. ¦ **What it means.** Multiplying by $\rho e^{i\phi}$ turns every point through $\phi$ and stretches it by a factor $\rho$.
+. **Batas berlakunya:** untuk pangkat pecahan rumus itu hanya memberi **satu** dari beberapa jawaban. $(-1)^{1/2}$ misalnya adalah $i$ dan juga $-i$. ¦ **Where it stops:** for fractional powers the formula gives only **one** of several answers. $(-1)^{1/2}$, for example, is $i$ and also $-i$.
 }
 {= Cari semua $z$ dengan $z^3=8i$. ¦ Find all $z$ with $z^3=8i$.
-. $8i=8e^{i(\pi/2+2\pi k)}$, jadi $z=2e^{i(\pi/6+2\pi k/3)}$ untuk $k=0,1,2$: $\sqrt3+i$, $-\sqrt3+i$, dan $-2i$. ¦ $8i=8e^{i(\pi/2+2\pi k)}$, so $z=2e^{i(\pi/6+2\pi k/3)}$ for $k=0,1,2$: $\sqrt3+i$, $-\sqrt3+i$ and $-2i$.
-. Cek: jumlah ketiganya 0, sesuai koefisien $z^2$ yang nol di $z^3-8i$ ✓. ¦ Check: the three add up to 0, as the missing $z^2$ in $z^3-8i$ requires ✓.
+. **Bentuk polar.** $8i$ berjarak 8 dan bersudut $\frac\pi2$. Sudutnya boleh ditambah kelipatan $2\pi$, jadi $8i=8e^{i(\pi/2+2\pi k)}$ untuk setiap $k$ bulat. ¦ **Polar form.** $8i$ has the distance 8 and the angle $\frac\pi2$. Multiples of $2\pi$ may be added to the angle, so $8i=8e^{i(\pi/2+2\pi k)}$ for every whole $k$.
+. **Ambil akar pangkat tiga.** $z=2e^{i(\pi/6+2\pi k/3)}$. Untuk $k=0,1,2$ didapat $\sqrt3+i$, $-\sqrt3+i$ dan $-2i$. Sesudah itu nilainya berulang. ¦ **Take the cube root.** $z=2e^{i(\pi/6+2\pi k/3)}$. For $k=0,1,2$ this gives $\sqrt3+i$, $-\sqrt3+i$ and $-2i$. After that the values repeat.
+. **Periksa.** Jumlah ketiganya 0, dan itu cocok dengan $z^3-8i$, yang tidak punya suku $z^2$. ¦ **Check.** The three add up to 0, and that fits $z^3-8i$, which has no term in $z^2$.
 }
 # Akar kesatuan ¦ Roots of unity
-. $z^n=1$ punya $n$ akar, $\omega^k$ dengan $\omega=e^{2\pi i/n}$: titik sudut segi-$n$ beraturan. ¦ $z^n=1$ has $n$ roots, $\omega^k$ with $\omega=e^{2\pi i/n}$: the corners of a regular $n$-gon.
+: Akar kesatuan ¦ Roots of unity :: $n$ penyelesaian dari $z^n=1$, yaitu $\omega^k$ dengan $\omega=e^{2\pi i/n}$ dan $k=0,1,\dots,n-1$. Mereka titik-titik sudut sebuah segi-$n$ beraturan di lingkaran $|z|=1$. ¦ the $n$ solutions of $z^n=1$, namely $\omega^k$ with $\omega=e^{2\pi i/n}$ and $k=0,1,\dots,n-1$. They are the corners of a regular $n$-gon on the circle $|z|=1$.
 & vk-segi Akar kesatuan, dan gambarnya setelah semua titik dipangkatkan dua. Kalau $n$ genap, hasilnya cuma $\frac n2$ titik: itulah penghematan di FFT. ¦ The roots of unity, and what they become when every point is squared. For even $n$ only $\frac n2$ points are left: that is the saving in the FFT.
-{! $\sum_{k=0}^{n-1}\omega^{mk}=n$ kalau $n$ membagi $m$, dan $0$ kalau nggak. Juga $\prod_{k=1}^{n-1}(1-\omega^k)=n$. ¦ $\sum_{k=0}^{n-1}\omega^{mk}=n$ if $n$ divides $m$, and $0$ otherwise. Also $\prod_{k=1}^{n-1}(1-\omega^k)=n$.
-. **Asumsi:** $n\ge2$ dan $m$ bulat. ¦ **Assumption:** $n\ge2$ and $m$ is whole.
-. Misalkan $q=\omega^m$. Kalau $q=1$, semua sukunya 1. Kalau nggak, deret geometri: $\frac{q^n-1}{q-1}=0$, karena $q^n=(\omega^n)^m=1$ ✓. ¦ Let $q=\omega^m$. If $q=1$, all terms are 1. If not, the geometric series gives $\frac{q^n-1}{q-1}=0$, because $q^n=(\omega^n)^m=1$ ✓.
-. Untuk hasil kali: $\frac{z^n-1}{z-1}=\prod_{k=1}^{n-1}(z-\omega^k)=1+z+\dots+z^{n-1}$. Masukkan $z=1$ ✓. $\blacksquare$ ¦ For the product: $\frac{z^n-1}{z-1}=\prod_{k=1}^{n-1}(z-\omega^k)=1+z+\dots+z^{n-1}$. Put in $z=1$ ✓. $\blacksquare$
-. Yang pertama adalah ortogonalitas kolom [DFT](#/signals/lessons/dft). Yang kedua bilang: hasil kali jarak dari satu sudut segi-$n$ ke semua sudut lain persis $n$. ¦ The first is the orthogonality of the columns of the [DFT](#/signals/lessons/dft). The second says: the product of the distances from one corner of the $n$-gon to all the others is exactly $n$.
+{! $\sum_{k=0}^{n-1}\omega^{mk}=n$ kalau $n$ membagi $m$, dan $0$ kalau tidak. Selain itu $\prod_{k=1}^{n-1}(1-\omega^k)=n$. ¦ $\sum_{k=0}^{n-1}\omega^{mk}=n$ if $n$ divides $m$, and $0$ otherwise. Moreover $\prod_{k=1}^{n-1}(1-\omega^k)=n$.
+. **Asumsi:** $n\ge2$ dan $m$ bilangan bulat. ¦ **Assumption:** $n\ge2$ and $m$ is a whole number.
+. **Langkah 1: jumlahnya.** Sebut $q=\omega^m$. Kalau $n$ membagi $m$, $q=1$ dan semua sukunya 1. Kalau tidak, $q\ne1$, dan deret geometrinya $\frac{q^n-1}{q-1}=0$, karena $q^n=(\omega^n)^m=1$. ¦ **Step 1: the sum.** Call $q=\omega^m$. If $n$ divides $m$, $q=1$ and all terms are 1. If not, $q\ne1$, and the geometric series is $\frac{q^n-1}{q-1}=0$, because $q^n=(\omega^n)^m=1$.
+. **Langkah 2: hasil kalinya.** $z^n-1$ punya akar-akar $\omega^k$, dan salah satunya 1. Jadi $\prod_{k=1}^{n-1}(z-\omega^k)=\frac{z^n-1}{z-1}=1+z+\dots+z^{n-1}$. Masukkan $z=1$. $\blacksquare$ ¦ **Step 2: the product.** $z^n-1$ has the roots $\omega^k$, one of which is 1. So $\prod_{k=1}^{n-1}(z-\omega^k)=\frac{z^n-1}{z-1}=1+z+\dots+z^{n-1}$. Put $z=1$. $\blacksquare$
+. **Artinya.** Rumus pertama mengatakan bahwa kolom-kolom [transformasi Fourier diskrit](#/signals/lessons/dft) saling tegak lurus. Rumus kedua mengatakan bahwa hasil kali jarak dari satu sudut segi-$n$ ke semua sudut yang lain tepat $n$. ¦ **What it means.** The first formula says that the columns of the [discrete Fourier transform](#/signals/lessons/dft) are orthogonal. The second says that the product of the distances from one corner of the $n$-gon to all the others is exactly $n$.
+. **Batas berlakunya:** rumus ini untuk segi-$n$ yang berpusat di 0 dan berjari-jari 1. Untuk jari-jari $R$ hasil kali jaraknya menjadi $nR^{n-1}$. ¦ **Where it stops:** this formula is for an $n$-gon centred at 0 with radius 1. For radius $R$ the product of the distances becomes $nR^{n-1}$.
 }
 # Logaritma harus dipotong ¦ The logarithm must be cut
-. $e^{w}=z$ dengan $z=re^{i\theta}$ punya jawaban $w=\ln r+i(\theta+2\pi k)$. Semuanya benar. Untuk mendapat **fungsi**, pilih satu $k$ di tiap titik. Pilihan biasa, $-\pi<\theta\le\pi$, disebut cabang utama $\operatorname{Log}z$, dan melompat $2\pi i$ di sumbu real negatif. ¦ $e^{w}=z$ with $z=re^{i\theta}$ has the answers $w=\ln r+i(\theta+2\pi k)$. All are correct. To get a **function**, choose one $k$ at each point. The usual choice, $-\pi<\theta\le\pi$, is the principal branch $\operatorname{Log}z$; it jumps by $2\pi i$ on the negative real axis.
-{! Nggak ada fungsi $L$ yang kontinu di seluruh lingkaran $|z|=1$ dengan $e^{L(z)}=z$. ¦ There is no function $L$ that is continuous on the whole circle $|z|=1$ with $e^{L(z)}=z$.
-. **Asumsi:** andaikan ada, lalu cari pertentangan. ¦ **Assumption:** suppose there is one, and look for a contradiction.
-. Lihat $g(t)=\frac{L(e^{it})-it}{2\pi i}$ untuk $0\le t\le2\pi$. Karena $e^{L(e^{it})-it}=1$, nilai $g(t)$ selalu bilangan bulat ✓. ¦ Look at $g(t)=\frac{L(e^{it})-it}{2\pi i}$ for $0\le t\le2\pi$. Since $e^{L(e^{it})-it}=1$, the value $g(t)$ is always a whole number ✓.
-. Fungsi kontinu yang nilainya bulat pasti konstan, jadi $g(0)=g(2\pi)$. Padahal $L(e^{2\pi i})=L(e^0)$, jadi $g(2\pi)=g(0)-1$. Bertentangan ✓. $\blacksquare$ ¦ A continuous function with whole values is constant, so $g(0)=g(2\pi)$. But $L(e^{2\pi i})=L(e^0)$, so $g(2\pi)=g(0)-1$. A contradiction ✓. $\blacksquare$
-. **Batas berlakunya:** di daerah yang nggak mengelilingi 0, cabang yang kontinu ada. Lompatan itu soal mengelilingi titik asal, bukan soal rumusnya. ¦ **Where it stops:** on a region that does not surround 0 a continuous branch does exist. The jump is about going round the origin, not about the formula.
+. Logaritma $w$ dari $z$ adalah jawaban dari $e^w=z$. Untuk $z=re^{i\theta}$ jawabannya $w=\ln r+i\theta$. Tetapi sudut $\theta+2\pi$ menunjuk ke titik yang sama, jadi $w=\ln r+i(\theta+2\pi k)$ benar untuk setiap $k$ bulat. ¦ The logarithm $w$ of $z$ is the answer of $e^w=z$. For $z=re^{i\theta}$ the answer is $w=\ln r+i\theta$. But the angle $\theta+2\pi$ points to the same place, so $w=\ln r+i(\theta+2\pi k)$ is correct for every whole $k$.
+: Cabang ¦ Branch :: pilihan satu dari nilai-nilai itu di setiap titik, sehingga didapat sebuah fungsi biasa. ¦ a choice of one of those values at every point, so that an ordinary function results.
+: Cabang utama $\operatorname{Log}z$ ¦ Principal branch $\operatorname{Log}z$ :: cabang dengan $-\pi<\theta\le\pi$. Kalau kita menyeberangi sumbu real negatif, nilainya melompat sebesar $2\pi i$. Garis lompatan itu disebut **potongan cabang**. ¦ the branch with $-\pi<\theta\le\pi$. When we cross the negative real axis, its value jumps by $2\pi i$. That line of jumps is called the **branch cut**.
+. Bisakah lompatan itu dihindari dengan pilihan yang lebih pintar? Tidak. ¦ Could that jump be avoided by a cleverer choice? No.
+{! Tidak ada fungsi $L$ yang kontinu di seluruh lingkaran $|z|=1$ dan memenuhi $e^{L(z)}=z$ di sana. ¦ There is no function $L$ that is continuous on the whole circle $|z|=1$ and satisfies $e^{L(z)}=z$ there.
+. **Asumsi:** andaikan fungsi seperti itu ada. Kita mencari pertentangan. ¦ **Assumption:** suppose such a function exists. We look for a contradiction.
+. **Langkah 1: sebuah bilangan bulat.** Untuk $0\le t\le2\pi$ ambil $g(t)=\frac{L(e^{it})-it}{2\pi i}$. Karena $e^{L(e^{it})-it}=1$, $g(t)$ selalu sebuah bilangan bulat. ¦ **Step 1: a whole number.** For $0\le t\le2\pi$ take $g(t)=\frac{L(e^{it})-it}{2\pi i}$. As $e^{L(e^{it})-it}=1$, $g(t)$ is always a whole number.
+. **Langkah 2: ia konstan.** Fungsi kontinu yang hanya punya nilai bulat tidak bisa berubah, jadi $g(2\pi)=g(0)$. ¦ **Step 2: it is constant.** A continuous function with only whole values cannot change, so $g(2\pi)=g(0)$.
+. **Langkah 3: pertentangannya.** $e^{2\pi i}=e^0$ adalah titik yang sama, jadi $L$ di sana sama, dan $g(2\pi)=g(0)-1$. $\blacksquare$ ¦ **Step 3: the contradiction.** $e^{2\pi i}=e^0$ is the same point, so $L$ is the same there, and $g(2\pi)=g(0)-1$. $\blacksquare$
+. **Batas berlakunya:** di daerah yang tidak mengelilingi 0 cabang yang kontinu memang ada. Jadi lompatan itu datang dari mengelilingi titik asal, bukan dari rumusnya. ¦ **Where it stops:** on a region that does not go around 0 a continuous branch does exist. So the jump comes from going round the origin, not from the formula.
 }
-. Pangkat umum memakai logaritma: $z^a=e^{a\log z}$. Kalau $a$ bukan bilangan bulat, nilainya lebih dari satu. ¦ General powers use the logarithm: $z^a=e^{a\log z}$. If $a$ is not whole, there is more than one value.
-{= Semua nilai $i^i$? ¦ All values of $i^i$?
-. $\log i=i\left(\frac\pi2+2\pi k\right)$, jadi $i^i=e^{-\pi/2-2\pi k}$. Semuanya **real**. Cabang utamanya $e^{-\pi/2}=0.2079$. ¦ $\log i=i\left(\frac\pi2+2\pi k\right)$, so $i^i=e^{-\pi/2-2\pi k}$. They are all **real**. The principal one is $e^{-\pi/2}=0.2079$.
+. Pangkat dengan eksponen apa pun didefinisikan lewat logaritma: $z^a=e^{a\log z}$. Kalau $a$ bukan bilangan bulat, ada lebih dari satu nilai. ¦ Powers with any exponent are defined through the logarithm: $z^a=e^{a\log z}$. If $a$ is not a whole number, there is more than one value.
+{= Cari semua nilai $i^i$. ¦ Find all values of $i^i$.
+. **Logaritmanya.** $i$ berjarak 1 dan bersudut $\frac\pi2$, jadi $\log i=i\left(\frac\pi2+2\pi k\right)$. ¦ **The logarithm.** $i$ has the distance 1 and the angle $\frac\pi2$, so $\log i=i\left(\frac\pi2+2\pi k\right)$.
+. **Kalikan dengan $i$.** $i^i=e^{i\log i}=e^{-\pi/2-2\pi k}$. Semua nilainya **real**. Cabang utama memberi $e^{-\pi/2}=0.2079$. ¦ **Multiply by $i$.** $i^i=e^{i\log i}=e^{-\pi/2-2\pi k}$. All the values are **real**. The principal branch gives $e^{-\pi/2}=0.2079$.
 }
-! Aturan yang biasa bisa gagal: $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ salah untuk $z=w=-1+i$. Kiri $-\frac{i\pi}2+\ln2$, kanan $\frac{3i\pi}2+\ln2$. Program yang "meluruskan" fase (phase unwrap) memperbaiki lompatan ini. ¦ Familiar rules can fail: $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ is wrong for $z=w=-1+i$. The left side is $-\frac{i\pi}2+\ln2$, the right side $\frac{3i\pi}2+\ln2$. Programs that "unwrap" a phase repair this jump.
+! Aturan yang biasa kita pakai bisa gagal. $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ salah untuk $z=w=-1+i$: ruas kirinya $\ln2-\frac{i\pi}2$, dan ruas kanannya $\ln2+\frac{3i\pi}2$. Program yang mengukur fase sinyal harus memperbaiki lompatan seperti ini, dan itu disebut phase unwrapping. ¦ Rules we normally use can fail. $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ is wrong for $z=w=-1+i$: the left side is $\ln2-\frac{i\pi}2$, and the right side $\ln2+\frac{3i\pi}2$. Programs that measure the phase of a signal have to repair such jumps, which is called phase unwrapping.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $z=x+iy=re^{i\theta}$ | Bilangan kompleks, dalam dua bentuk ¦ Complex number, in two forms |
+| $\bar z=x-iy$ | Konjugat, cermin di sumbu real ¦ Conjugate, mirrored in the real axis |
+| $\rho e^{i\phi}\cdot z$ | $z$ diputar sebesar $\phi$ dan diregangkan $\rho$ kali ¦ $z$ turned through $\phi$ and stretched $\rho$ times |
+| $\omega=e^{2\pi i/n}$ | Akar kesatuan ke-$n$ ¦ $n$-th root of unity |
+| $\log z=\ln r+i(\theta+2\pi k)$ | Semua logaritma $z$ ¦ All logarithms of $z$ |
+| $\operatorname{Log}z$ | Cabang utama, dengan $-\pi<\theta\le\pi$ ¦ Principal branch, with $-\pi<\theta\le\pi$ |
 # Tantangan ¦ Challenges
-{ (Inversi) Tunjukkan bahwa $w=\frac1z$ memetakan lingkaran $|z-1|=1$ ke sebuah garis lurus. Garis yang mana? ¦ (Inversion) Show that $w=\frac1z$ maps the circle $|z-1|=1$ to a straight line. Which line?
-. $|z-1|^2=1$ berarti $|z|^2-2\operatorname{Re}z=0$. Bagi dengan $|z|^2$: $1=\frac{2\operatorname{Re}z}{|z|^2}=2\operatorname{Re}\frac{\bar z}{|z|^2}=2\operatorname{Re}\frac1z$. ¦ $|z-1|^2=1$ means $|z|^2-2\operatorname{Re}z=0$. Divide by $|z|^2$: $1=\frac{2\operatorname{Re}z}{|z|^2}=2\operatorname{Re}\frac{\bar z}{|z|^2}=2\operatorname{Re}\frac1z$.
-. Jadi garis $\operatorname{Re}w=\frac12$. Titik $z=0$ di lingkaran itu pergi ke tak hingga, makanya hasilnya garis. $\blacksquare$ ¦ So the line $\operatorname{Re}w=\frac12$. The point $z=0$ on the circle goes to infinity, which is why the image is a line. $\blacksquare$
+{ **Inversi.** Pemetaan $w=\frac1z$ mengubah setiap titik $z\ne0$ menjadi titik lain. Tunjukkan bahwa ia memetakan lingkaran $|z-1|=1$ menjadi sebuah garis lurus. Garis yang mana? ¦ **Inversion.** The map $w=\frac1z$ turns every point $z\ne0$ into another. Show that it takes the circle $|z-1|=1$ to a straight line. Which line?
+. **Tulis lingkarannya.** $|z-1|^2=(z-1)(\bar z-1)=1$ berarti $|z|^2-2\operatorname{Re}z=0$. ¦ **Write the circle.** $|z-1|^2=(z-1)(\bar z-1)=1$ means $|z|^2-2\operatorname{Re}z=0$.
+. **Bagi dengan $|z|^2$.** Karena $\frac1z=\frac{\bar z}{|z|^2}$, $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}=\frac12$. ¦ **Divide by $|z|^2$.** Since $\frac1z=\frac{\bar z}{|z|^2}$, $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}=\frac12$.
+. **Hasilnya** garis tegak $\operatorname{Re}w=\frac12$. Titik $z=0$ terletak di lingkaran itu dan pergi ke tak hingga, jadi bayangannya tidak bisa sebuah lingkaran. $\blacksquare$ ¦ **The result** is the vertical line $\operatorname{Re}w=\frac12$. The point $z=0$ lies on the circle and goes to infinity, so the image cannot be a circle. $\blacksquare$
 }
-{ (Jumlah kosinus) Hitung $1+2\sum_{k=1}^n\cos k\theta$ dalam bentuk tertutup, dan cari nilainya di $\theta=\frac{2\pi}{2n+1}$. ¦ (A sum of cosines) Find $1+2\sum_{k=1}^n\cos k\theta$ in closed form, and its value at $\theta=\frac{2\pi}{2n+1}$.
-. $\sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}$. Bagi atas dan bawah dengan $e^{i\theta/2}$ yang sesuai: $\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}$. ¦ $\sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}$. Pull the right half-angles out of top and bottom: $\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}$.
-. Di $\theta=\frac{2\pi}{2n+1}$ pembilangnya $\sin\pi=0$. Itu akar kesatuan ke-$(2n+1)$ yang dijumlahkan. $\blacksquare$ ¦ At $\theta=\frac{2\pi}{2n+1}$ the numerator is $\sin\pi=0$. It is the sum of the $(2n+1)$-th roots of unity. $\blacksquare$
+{ **Jumlah kosinus.** Cari rumus tanpa penjumlahan untuk $1+2\sum_{k=1}^n\cos k\theta$, dan nilainya di $\theta=\frac{2\pi}{2n+1}$. ¦ **A sum of cosines.** Find a formula without a sum for $1+2\sum_{k=1}^n\cos k\theta$, and its value at $\theta=\frac{2\pi}{2n+1}$.
+. **Tulis sebagai deret geometri.** Karena $2\cos k\theta=e^{ik\theta}+e^{-ik\theta}$, jumlahnya ¦ **Write it as a geometric series.** Since $2\cos k\theta=e^{ik\theta}+e^{-ik\theta}$, the sum is
+= \sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\,\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}=\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}
+. Di langkah terakhir pembilang dan penyebut dibagi dengan eksponensial setengah sudutnya. ¦ In the last step the numerator and the denominator are divided by the exponential of half their angle.
+. **Nilainya.** Di $\theta=\frac{2\pi}{2n+1}$ pembilangnya $\sin\pi=0$. Itu jumlah semua akar kesatuan ke-$(2n+1)$. $\blacksquare$ ¦ **The value.** At $\theta=\frac{2\pi}{2n+1}$ the numerator is $\sin\pi=0$. It is the sum of all $(2n+1)$-th roots of unity. $\blacksquare$
 }
-{ (Hasil kali sinus) Buktikan $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$. ¦ (A product of sines) Prove $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$.
-. $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$. ¦ $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$.
-. Ambil nilai mutlak dari $\prod(1-\omega^k)=n$: $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$ ¦ Take absolute values in $\prod(1-\omega^k)=n$: $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$
+{ **Hasil kali sinus.** Buktikan $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$ untuk $n\ge2$. ¦ **A product of sines.** Prove $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$ for $n\ge2$.
+. **Jarak ke setiap sudut.** $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$. ¦ **The distance to each corner.** $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$.
+. **Kalikan semuanya.** Menurut rumus tadi $\prod(1-\omega^k)=n$, jadi $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$ ¦ **Multiply them all.** By the formula above $\prod(1-\omega^k)=n$, so $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$
 }
-? $(1+i)^{10}$?
+? Berapa $(1+i)^{10}$? ¦ What is $(1+i)^{10}$?
 + $32i$
 - $32$
 - $-32i$
 - $1024i$
-^ $(1+i)^2=2i$, lalu $(2i)^5$. ¦ $(1+i)^2=2i$, then $(2i)^5$.
-? Himpunan $|z-i|=|z+i|$? ¦ The set $|z-i|=|z+i|$?
+^ $(1+i)^2=2i$, dan $(2i)^5=32i^5=32i$. ¦ $(1+i)^2=2i$, and $(2i)^5=32i^5=32i$.
+? Titik-titik mana yang memenuhi $|z-i|=|z+i|$? ¦ Which points satisfy $|z-i|=|z+i|$?
 + Sumbu real ¦ The real axis
 - Sumbu imajiner ¦ The imaginary axis
 - Lingkaran satuan ¦ The unit circle
-- Titik asal saja ¦ Only the origin
-^ Titik yang sama jauh dari $i$ dan $-i$. ¦ Points equally far from $i$ and $-i$.
-? $\operatorname{Log}(-1-i)$ di cabang utama? ¦ $\operatorname{Log}(-1-i)$ on the principal branch?
+- Hanya titik asal ¦ Only the origin
+^ Itu titik-titik yang jaraknya ke $i$ dan ke $-i$ sama. ¦ These are the points equally far from $i$ and from $-i$.
+? Berapa $\operatorname{Log}(-1-i)$ di cabang utama? ¦ What is $\operatorname{Log}(-1-i)$ on the principal branch?
 + $\frac12\ln2-\frac{3\pi i}4$
 - $\frac12\ln2+\frac{5\pi i}4$
 - $\ln2-\frac{3\pi i}4$
 - $\frac12\ln2+\frac{\pi i}4$
-^ Sudutnya harus di antara $-\pi$ dan $\pi$. ¦ The angle must lie between $-\pi$ and $\pi$.
-? Jumlah kuadrat semua akar ke-7 dari 1? ¦ The sum of the squares of all 7th roots of 1?
+^ $|z|=\sqrt2$, dan sudutnya harus terletak di antara $-\pi$ dan $\pi$. ¦ $|z|=\sqrt2$, and the angle must lie between $-\pi$ and $\pi$.
+? Berapa jumlah kuadrat semua akar kesatuan ke-7? ¦ What is the sum of the squares of all 7th roots of unity?
 + 0
 - 1
 - 7
 - $-1$
-^ $m=2$ nggak habis dibagi 7. ¦ $m=2$ is not divisible by 7.
-? Berapa nilai berbeda yang dimiliki $z^{2/3}$ di $z\ne0$? ¦ How many different values does $z^{2/3}$ have at $z\ne0$?
+^ Itu rumus jumlahnya dengan $m=2$, dan 7 tidak membagi 2. ¦ That is the formula for the sum with $m=2$, and 7 does not divide 2.
+? Berapa banyak nilai berbeda yang dimiliki $z^{2/3}$ untuk $z\ne0$? ¦ How many different values does $z^{2/3}$ have for $z\ne0$?
 + 3
 - 2
 - 1
-- Tak hingga ¦ Infinitely many
-^ $e^{\frac23\cdot2\pi ik}$ berulang setelah $k=3$. ¦ $e^{\frac23\cdot2\pi ik}$ repeats after $k=3$.
-? Mengalikan dengan $-i$ berarti? ¦ Multiplying by $-i$ means?
+- Tak hingga banyak ¦ Infinitely many
+^ Faktor $e^{\frac23\cdot2\pi ik}$ berulang sesudah tiga nilai $k$. ¦ The factor $e^{\frac23\cdot2\pi ik}$ repeats after three values of $k$.
+? Apa arti mengalikan dengan $-i$? ¦ What does multiplying by $-i$ mean?
 + Memutar $90°$ searah jarum jam ¦ Turning $90°$ clockwise
-- Memutar $90°$ berlawanan jarum jam ¦ Turning $90°$ anticlockwise
-- Mencerminkan ke sumbu real ¦ Reflecting in the real axis
+- Memutar $90°$ berlawanan arah jarum jam ¦ Turning $90°$ anticlockwise
+- Mencerminkan di sumbu real ¦ Reflecting in the real axis
 - Memutar $180°$ ¦ Turning $180°$
-^ $-i=e^{-i\pi/2}$.
-`),f("vk-turunan","vk-analitik","Fungsi analitik ¦ Analytic functions","Limitnya harus sama dari semua arah di bidang. Syarat kecil itu mengunci bagian real dan imajiner jadi satu. ¦ The limit must be the same from every direction in the plane. That small condition locks the real and imaginary parts together.",String.raw`
-. Turunan kompleks ditulis persis seperti yang real: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$. Bedanya, $h$ sekarang bisa datang dari segala arah. ¦ The complex derivative is written exactly like the real one: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$. The difference is that $h$ may now come from any direction.
+^ $-i=e^{-i\pi/2}$, jadi sudutnya berkurang $90°$. ¦ $-i=e^{-i\pi/2}$, so the angle becomes $90°$ smaller.
+`),f("vk-turunan","vk-analitik","Fungsi analitik ¦ Analytic functions","Bab ini menjelaskan turunan dari fungsi kompleks, persamaan Cauchy-Riemann yang harus dipenuhinya, dan mengapa bagian real hampir menentukan bagian imajinernya. ¦ This chapter explains the derivative of a complex function, the Cauchy-Riemann equations it must satisfy, and why the real part almost determines the imaginary part.",String.raw`
+. Turunan sebuah fungsi real mengukur perubahan ke kiri dan ke kanan. Di [bidang kompleks](#/math/lessons/vk-bidang) kita bisa mendekati sebuah titik dari segala arah. Kalau kita meminta bahwa turunannya sama dari **semua** arah, syarat itu jauh lebih keras daripada kelihatannya. Seluruh mata kuliah ini mengikuti darinya. ¦ The derivative of a real function measures change to the left and to the right. In the [complex plane](#/math/lessons/vk-bidang) we can approach a point from every direction. If we ask that the derivative be the same from **all** directions, that condition is much stronger than it looks. The whole of this course follows from it.
+: Turunan kompleks ¦ Complex derivative :: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$, dengan $h$ bilangan kompleks. Limitnya harus sama dari arah mana pun $h$ menuju 0. ¦ $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$, with $h$ a complex number. The limit must be the same from whatever direction $h$ tends to 0.
+: Analitik ¦ Analytic :: $f$ analitik di $z_0$ kalau $f'$ ada di semua titik sebuah cakram kecil di sekitar $z_0$. ¦ $f$ is analytic at $z_0$ if $f'$ exists at all points of a small disc around $z_0$.
 # Persamaan Cauchy-Riemann ¦ The Cauchy-Riemann equations
-. Tulis $f=u+iv$ dengan $u(x,y)$ dan $v(x,y)$ real. ¦ Write $f=u+iv$ with real $u(x,y)$ and $v(x,y)$.
-{! (Perlu) Kalau $f'(z)$ ada, maka $u_x=v_y$ dan $u_y=-v_x$ di titik itu, dan $f'=u_x+iv_x$. ¦ (Necessary) If $f'(z)$ exists, then $u_x=v_y$ and $u_y=-v_x$ at that point, and $f'=u_x+iv_x$.
-. **Asumsi:** cuma keberadaan limitnya. ¦ **Assumption:** only that the limit exists.
-. Dekati lewat $h$ real: $f'=u_x+iv_x$. Dekati lewat $h=ik$: $f'=\frac{u_y+iv_y}i=v_y-iu_y$. Dua-duanya limit yang sama. Samakan bagian real dan imajinernya ✓. $\blacksquare$ ¦ Come in along real $h$: $f'=u_x+iv_x$. Come in along $h=ik$: $f'=\frac{u_y+iv_y}i=v_y-iu_y$. Both are the same limit. Equate real and imaginary parts ✓. $\blacksquare$
+. Bagaimana kita memeriksa bahwa semua arah memberi hasil yang sama? Tulis $z=x+iy$ dan $f=u+iv$, dengan $u(x,y)$ dan $v(x,y)$ dua fungsi real. Kita menulis $u_x$ untuk [turunan parsial](#/math/lessons/mv-parsial) $\frac{\partial u}{\partial x}$, dan seterusnya. ¦ How can we check that all directions give the same result? Write $z=x+iy$ and $f=u+iv$, with $u(x,y)$ and $v(x,y)$ two real functions. We write $u_x$ for the [partial derivative](#/math/lessons/mv-parsial) $\frac{\partial u}{\partial x}$, and so on.
+{! (Syarat perlu) Kalau $f'(z)$ ada, maka $u_x=v_y$ dan $u_y=-v_x$ di titik itu, dan $f'=u_x+iv_x$. ¦ (Necessary) If $f'(z)$ exists, then $u_x=v_y$ and $u_y=-v_x$ at that point, and $f'=u_x+iv_x$.
+. **Asumsi:** hanya bahwa limitnya ada. ¦ **Assumption:** only that the limit exists.
+. **Langkah 1: datang mendatar.** Dengan $h$ real hanya $x$ yang berubah, jadi $f'=u_x+iv_x$. ¦ **Step 1: come in horizontally.** With real $h$ only $x$ changes, so $f'=u_x+iv_x$.
+. **Langkah 2: datang tegak.** Dengan $h=ik$ hanya $y$ yang berubah, dan $f'=\frac{u_y+iv_y}i=v_y-iu_y$. ¦ **Step 2: come in vertically.** With $h=ik$ only $y$ changes, and $f'=\frac{u_y+iv_y}i=v_y-iu_y$.
+. **Langkah 3: samakan.** Keduanya limit yang sama, jadi bagian real dan bagian imajinernya sama. $\blacksquare$ ¦ **Step 3: equate.** Both are the same limit, so their real parts and their imaginary parts are equal. $\blacksquare$
+. **Artinya.** Kedua persamaan ini disebut **persamaan Cauchy-Riemann**. Mereka mengikat $u$ dan $v$: kita tidak bebas memilih dua fungsi real sembarang. ¦ **What it means.** These two equations are called the **Cauchy-Riemann equations**. They tie $u$ and $v$ together: we are not free to choose any two real functions.
 }
-{! (Cukup) Kalau $u,v$ punya turunan parsial yang kontinu di sekitar titik itu dan memenuhi Cauchy-Riemann, maka $f'$ ada. ¦ (Sufficient) If $u,v$ have continuous partial derivatives near the point and satisfy Cauchy-Riemann, then $f'$ exists.
-. **Asumsi:** kontinunya turunan parsial, supaya $u$ dan $v$ benar-benar bisa didekati secara linear. ¦ **Assumption:** the partial derivatives are continuous, so that $u$ and $v$ really have a linear approximation.
-. Dengan $h=a+ib$: $\Delta u=u_xa+u_yb+o(|h|)$ dan $\Delta v=v_xa+v_yb+o(|h|)$ ✓. ¦ With $h=a+ib$: $\Delta u=u_xa+u_yb+o(|h|)$ and $\Delta v=v_xa+v_yb+o(|h|)$ ✓.
-. Ganti $u_y=-v_x$ dan $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$ ✓. Bagi dengan $h$. $\blacksquare$ ¦ Replace $u_y=-v_x$ and $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$ ✓. Divide by $h$. $\blacksquare$
-. **Batas berlakunya:** Cauchy-Riemann di satu titik saja, tanpa kontinuitas, nggak cukup. $f=\frac{z^5}{|z|^4}$ dengan $f(0)=0$ memenuhinya di 0, tapi $\frac{f(h)}h=e^{4i\arg h}$ bergantung pada arah. ¦ **Where it stops:** Cauchy-Riemann at a single point, without continuity, is not enough. $f=\frac{z^5}{|z|^4}$ with $f(0)=0$ satisfies it at 0, yet $\frac{f(h)}h=e^{4i\arg h}$ depends on the direction.
+. Dua arah sudah cocok. Apakah semua arah yang lain lalu ikut cocok? Ya, asalkan turunan-turunan parsialnya kontinu. ¦ Two directions agree. Do all the other directions then agree as well? Yes, provided the partial derivatives are continuous.
+{! (Syarat cukup) Kalau $u$ dan $v$ punya turunan parsial yang kontinu di sekitar sebuah titik dan memenuhi persamaan Cauchy-Riemann di sana, maka $f'$ ada di titik itu. ¦ (Sufficient) If $u$ and $v$ have continuous partial derivatives near a point and satisfy the Cauchy-Riemann equations there, then $f'$ exists at that point.
+. **Asumsi:** turunan parsialnya kontinu, supaya $u$ dan $v$ benar-benar bisa didekati dengan fungsi linear. $o(|h|)$ berarti sisa yang lebih kecil daripada $|h|$: dibagi $|h|$ ia menuju 0. ¦ **Assumption:** the partial derivatives are continuous, so that $u$ and $v$ really can be approximated by linear functions. $o(|h|)$ means a remainder smaller than $|h|$: divided by $|h|$ it tends to 0.
+. **Langkah 1: dekati secara linear.** Dengan $h=a+ib$ berlaku $\Delta u=u_xa+u_yb+o(|h|)$ dan $\Delta v=v_xa+v_yb+o(|h|)$. ¦ **Step 1: approximate linearly.** With $h=a+ib$ we have $\Delta u=u_xa+u_yb+o(|h|)$ and $\Delta v=v_xa+v_yb+o(|h|)$.
+. **Langkah 2: pakai Cauchy-Riemann.** Ganti $u_y=-v_x$ dan $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$. ¦ **Step 2: use Cauchy-Riemann.** Replace $u_y=-v_x$ and $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$.
+. **Langkah 3: bagi dengan $h$.** Limitnya $u_x+iv_x$, dari setiap arah. $\blacksquare$ ¦ **Step 3: divide by $h$.** The limit is $u_x+iv_x$, from every direction. $\blacksquare$
+. **Batas berlakunya:** persamaan Cauchy-Riemann di satu titik saja, tanpa kontinuitas, tidak cukup. $f=\frac{z^5}{|z|^4}$ dengan $f(0)=0$ memenuhinya di 0, tetapi $\frac{f(h)}h=e^{4i\arg h}$ bergantung pada arahnya. ¦ **Where it stops:** the Cauchy-Riemann equations at a single point, without continuity, are not enough. $f=\frac{z^5}{|z|^4}$ with $f(0)=0$ satisfies them at 0, but $\frac{f(h)}h=e^{4i\arg h}$ depends on the direction.
 }
-. Dalam bahasa matriks: Jacobian $f$ adalah $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, yaitu putaran kali regangan. Fungsi analitik, dilihat dari dekat, cuma memutar dan membesarkan. Determinannya $|f'|^2$. ¦ In the language of matrices: the Jacobian of $f$ is $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, a rotation times a stretch. Seen from close up, an analytic function only turns and magnifies. Its determinant is $|f'|^2$.
-. $f$ disebut **analitik** di titik $z_0$ kalau $f'$ ada di seluruh cakram kecil di sekitar $z_0$. ¦ $f$ is called **analytic** at $z_0$ if $f'$ exists throughout a small disc around $z_0$.
-{= Di mana $\bar z$, $|z|^2$, dan $z^2$ bisa diturunkan? ¦ Where are $\bar z$, $|z|^2$ and $z^2$ differentiable?
-. $\bar z$: $u=x$, $v=-y$, $u_x=1\ne-1=v_y$. Nggak di mana pun. ¦ $\bar z$: $u=x$, $v=-y$, $u_x=1\ne-1=v_y$. Nowhere.
-. $|z|^2$: $v=0$, jadi perlu $2x=0$ dan $2y=0$. Cuma di $z=0$, jadi nggak analitik di mana pun. ¦ $|z|^2$: $v=0$, so it needs $2x=0$ and $2y=0$. Only at $z=0$, so it is analytic nowhere.
-. $z^2$: $u=x^2-y^2$, $v=2xy$: $u_x=2x=v_y$, $u_y=-2y=-v_x$ ✓ di mana-mana. ¦ $z^2$: $u=x^2-y^2$, $v=2xy$: $u_x=2x=v_y$, $u_y=-2y=-v_x$ ✓ everywhere.
+. Dalam bahasa matriks artinya jelas. Matriks turunan-turunan parsial $f$ adalah $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, yaitu sebuah putaran dikalikan sebuah regangan. Jadi dari dekat sebuah fungsi analitik hanya memutar dan memperbesar. Determinannya, faktor untuk luas, adalah $|f'|^2$. ¦ In the language of matrices the meaning is clear. The matrix of partial derivatives of $f$ is $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, a rotation times a stretch. So seen closely an analytic function only turns and magnifies. Its determinant, the factor for areas, is $|f'|^2$.
+{= Di titik mana $\bar z$, $|z|^2$ dan $z^2$ punya turunan? ¦ At which points do $\bar z$, $|z|^2$ and $z^2$ have a derivative?
+. **Fungsi $\bar z$.** $u=x$ dan $v=-y$, jadi $u_x=1$ dan $v_y=-1$. Tidak di mana pun. ¦ **The function $\bar z$.** $u=x$ and $v=-y$, so $u_x=1$ and $v_y=-1$. Nowhere.
+. **Fungsi $|z|^2$.** $u=x^2+y^2$ dan $v=0$, jadi harus $2x=0$ dan $2y=0$. Hanya di $z=0$. Karena tidak ada cakram di sekitarnya, fungsi ini tidak analitik di mana pun. ¦ **The function $|z|^2$.** $u=x^2+y^2$ and $v=0$, so we need $2x=0$ and $2y=0$. Only at $z=0$. As there is no disc around it, this function is analytic nowhere.
+. **Fungsi $z^2$.** $u=x^2-y^2$ dan $v=2xy$, jadi $u_x=2x=v_y$ dan $u_y=-2y=-v_x$. Ini benar di mana-mana. ¦ **The function $z^2$.** $u=x^2-y^2$ and $v=2xy$, so $u_x=2x=v_y$ and $u_y=-2y=-v_x$. This is true everywhere.
 }
-. Aturan jumlah, kali, bagi, dan rantai sama seperti kalkulus real, dengan bukti yang sama. Jadi polinom, $e^z$, $\sin z$, dan fungsi rasional di luar kutubnya semuanya analitik. Yang merusak biasanya $\bar z$, $|z|$, $\operatorname{Re}z$, $\arg z$. ¦ The rules for sums, products, quotients and chains are those of real calculus, with the same proofs. So polynomials, $e^z$, $\sin z$, and rational functions away from their poles are all analytic. The usual spoilers are $\bar z$, $|z|$, $\operatorname{Re}z$, $\arg z$.
+. Aturan untuk jumlah, hasil kali, hasil bagi dan fungsi bersusun sama dengan di kalkulus real, dengan bukti yang sama. Jadi polinom, $e^z$ dan $\sin z$ analitik di mana-mana, dan hasil bagi dua polinom analitik kecuali di tempat penyebutnya nol. Yang biasanya merusak adalah $\bar z$, $|z|$, $\operatorname{Re}z$ dan $\arg z$. ¦ The rules for sums, products, quotients and composed functions are those of real calculus, with the same proofs. So polynomials, $e^z$ and $\sin z$ are analytic everywhere, and a quotient of two polynomials is analytic except where the denominator is zero. What usually spoils it is $\bar z$, $|z|$, $\operatorname{Re}z$ and $\arg z$.
 # Satu bagian menentukan yang lain ¦ One part determines the other
-{= $u=x^3-3xy^2+2y$. Cari $v$ dan tulis $f$ sebagai fungsi $z$. ¦ $u=x^3-3xy^2+2y$. Find $v$ and write $f$ as a function of $z$.
-. $v_y=u_x=3x^2-3y^2$, jadi $v=3x^2y-y^3+c(x)$. Lalu $v_x=6xy+c'(x)$ harus sama dengan $-u_y=6xy-2$, jadi $c=-2x+C$. ¦ $v_y=u_x=3x^2-3y^2$, so $v=3x^2y-y^3+c(x)$. Then $v_x=6xy+c'(x)$ must equal $-u_y=6xy-2$, so $c=-2x+C$.
-. $f=z^3-2iz+iC$. Cek: $\operatorname{Re}(-2iz)=2y$ ✓. ¦ $f=z^3-2iz+iC$. Check: $\operatorname{Re}(-2iz)=2y$ ✓.
+. Kalau $u$ sudah diketahui, persamaan Cauchy-Riemann memberi kedua turunan $v$. Jadi $v$ sudah ditentukan, kecuali sebuah konstanta. ¦ If $u$ is known, the Cauchy-Riemann equations give both derivatives of $v$. So $v$ is determined, up to a constant.
+{= Bagian real sebuah fungsi analitik adalah $u=x^3-3xy^2+2y$. Cari $v$, dan tulis $f$ sebagai fungsi dari $z$. ¦ The real part of an analytic function is $u=x^3-3xy^2+2y$. Find $v$, and write $f$ as a function of $z$.
+. **Persamaan pertama.** $v_y=u_x=3x^2-3y^2$, jadi $v=3x^2y-y^3+c(x)$, dengan $c(x)$ yang belum diketahui. ¦ **The first equation.** $v_y=u_x=3x^2-3y^2$, so $v=3x^2y-y^3+c(x)$, with $c(x)$ still unknown.
+. **Persamaan kedua.** $v_x=6xy+c'(x)$ harus sama dengan $-u_y=6xy-2$. Jadi $c=-2x+C$. ¦ **The second equation.** $v_x=6xy+c'(x)$ must equal $-u_y=6xy-2$. So $c=-2x+C$.
+. **Kenali fungsinya.** $z^3=(x^3-3xy^2)+i(3x^2y-y^3)$ dan $-2iz=2y-2ix$. Jadi $f=z^3-2iz+iC$. ¦ **Recognise the function.** $z^3=(x^3-3xy^2)+i(3x^2y-y^3)$ and $-2iz=2y-2ix$. So $f=z^3-2iz+iC$.
 }
-. Di [filter fase minimum](#/signals/lessons/tunda-grup), inilah alasan besar dan fase saling terikat. ¦ In [minimum-phase filters](#/signals/lessons/tunda-grup) this is why magnitude and phase are tied together.
-{! Fungsi analitik di daerah terhubung yang $|f|$-nya konstan pasti konstan. ¦ An analytic function on a connected region with constant $|f|$ is constant.
-. **Asumsi:** daerahnya terhubung, dan $|f|=c$. Kalau $c=0$ selesai, jadi ambil $c>0$. ¦ **Assumption:** the region is connected and $|f|=c$. If $c=0$ we are done, so take $c>0$.
-. Turunkan $u^2+v^2=c^2$: $uu_x+vv_x=0$ dan $uu_y+vv_y=0$. Dengan Cauchy-Riemann yang kedua jadi $-uv_x+vu_x=0$ ✓. ¦ Differentiate $u^2+v^2=c^2$: $uu_x+vv_x=0$ and $uu_y+vv_y=0$. By Cauchy-Riemann the second becomes $-uv_x+vu_x=0$ ✓.
-. Dua persamaan linear untuk $(u_x,v_x)$ dengan determinan $-(u^2+v^2)=-c^2\ne0$. Jadi $u_x=v_x=0$, artinya $f'=0$, dan $f$ konstan di sepanjang tiap lintasan ✓. $\blacksquare$ ¦ Two linear equations for $(u_x,v_x)$ with determinant $-(u^2+v^2)=-c^2\ne0$. So $u_x=v_x=0$, that is $f'=0$, and $f$ is constant along every path ✓. $\blacksquare$
-. **Artinya:** filter all-pass punya $|H|=1$ di sumbu frekuensi, tapi nggak mungkin di seluruh bidang, kecuali filternya nggak melakukan apa-apa. ¦ **Meaning:** an all-pass filter has $|H|=1$ on the frequency axis, but it cannot have it on the whole plane, unless the filter does nothing.
+. Hal yang sama muncul pada filter. Untuk [filter fase minimum](#/signals/lessons/tunda-grup) penguatan dan fasenya adalah bagian real dan imajiner dari $\log H$, jadi yang satu menentukan yang lain. ¦ The same thing appears in filters. For a [minimum-phase filter](#/signals/lessons/tunda-grup) the gain and the phase are the real and imaginary parts of $\log H$, so one determines the other.
+{! Sebuah fungsi analitik di daerah yang terhubung dan yang $|f|$-nya konstan adalah fungsi konstan. ¦ An analytic function on a connected region whose $|f|$ is constant is a constant function.
+. **Asumsi:** daerahnya terhubung, jadi setiap dua titiknya bisa dihubungkan oleh sebuah lintasan di dalamnya, dan $|f|=c$. Kalau $c=0$, $f=0$. Jadi ambil $c>0$. ¦ **Assumption:** the region is connected, so any two of its points can be joined by a path inside it, and $|f|=c$. If $c=0$, $f=0$. So take $c>0$.
+. **Langkah 1: turunkan $u^2+v^2=c^2$.** Didapat $uu_x+vv_x=0$ dan $uu_y+vv_y=0$. Dengan Cauchy-Riemann yang kedua menjadi $-uv_x+vu_x=0$. ¦ **Step 1: differentiate $u^2+v^2=c^2$.** This gives $uu_x+vv_x=0$ and $uu_y+vv_y=0$. By Cauchy-Riemann the second becomes $-uv_x+vu_x=0$.
+. **Langkah 2: dua persamaan linear.** Untuk $(u_x,v_x)$ determinannya $-(u^2+v^2)=-c^2\ne0$, jadi $u_x=v_x=0$ dan $f'=0$. ¦ **Step 2: two linear equations.** For $(u_x,v_x)$ the determinant is $-(u^2+v^2)=-c^2\ne0$, so $u_x=v_x=0$ and $f'=0$.
+. **Langkah 3: ikuti lintasannya.** Dengan $f'=0$ $f$ tidak berubah sepanjang lintasan apa pun. $\blacksquare$ ¦ **Step 3: follow a path.** With $f'=0$ $f$ does not change along any path. $\blacksquare$
+. **Artinya.** Filter all-pass punya $|H|=1$ di seluruh sumbu frekuensi. Di seluruh bidang itu tidak mungkin, kecuali filternya tidak melakukan apa pun. ¦ **What it means.** An all-pass filter has $|H|=1$ along the whole frequency axis. On the whole plane that is impossible, unless the filter does nothing.
 }
 & vk-kisi Kisi garis tegak dan mendatar setelah dipetakan $z\mapsto z^2$: dua keluarga parabola yang selalu berpotongan tegak lurus. Penggeser: letak garisnya. ¦ A vertical and a horizontal line mapped by $z\mapsto z^2$: two parabolas that always cross at right angles. Slider: where the lines are.
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Artinya ¦ Meaning |
+| $f=u+iv$ | Bagian real dan imajiner sebuah fungsi ¦ Real and imaginary parts of a function |
+| $u_x=v_y$, $u_y=-v_x$ | Persamaan Cauchy-Riemann ¦ The Cauchy-Riemann equations |
+| $f'=u_x+iv_x$ | Turunannya ¦ The derivative |
+| $\arg f'$, $\lvert f'\rvert$ | Putaran dan perbesaran di dekat titik itu ¦ Rotation and magnification near that point |
+| Analitik ¦ Analytic | Punya turunan di seluruh cakram kecil di sekitar titiknya ¦ Has a derivative throughout a small disc around the point |
 # Tantangan ¦ Challenges
-{ (Koordinat polar) Turunkan Cauchy-Riemann dalam $r,\theta$ dan pakai untuk membuktikan $(\operatorname{Log}z)'=\frac1z$. ¦ (Polar coordinates) Derive Cauchy-Riemann in $r,\theta$ and use it to prove $(\operatorname{Log}z)'=\frac1z$.
-. Sepanjang $r$: $h=e^{i\theta}dr$, $f'=e^{-i\theta}(u_r+iv_r)$. Sepanjang $\theta$: $h=ire^{i\theta}d\theta$, $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. Samakan: $u_r=\frac1rv_\theta$, $v_r=-\frac1ru_\theta$. ¦ Along $r$: $h=e^{i\theta}dr$, $f'=e^{-i\theta}(u_r+iv_r)$. Along $\theta$: $h=ire^{i\theta}d\theta$, $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. Equate them: $u_r=\frac1rv_\theta$, $v_r=-\frac1ru_\theta$.
-. $u=\ln r$, $v=\theta$: $\frac1r=\frac1r\cdot1$ ✓ dan $0=0$ ✓. Turunan parsialnya kontinu di luar potongan, jadi $f'=e^{-i\theta}\frac1r=\frac1z$. $\blacksquare$ ¦ $u=\ln r$, $v=\theta$: $\frac1r=\frac1r\cdot1$ ✓ and $0=0$ ✓. The partial derivatives are continuous off the cut, so $f'=e^{-i\theta}\frac1r=\frac1z$. $\blacksquare$
+{ **Koordinat polar.** Turunkan persamaan Cauchy-Riemann untuk $u$ dan $v$ sebagai fungsi dari $r$ dan $\theta$. Pakai hasilnya untuk membuktikan $(\operatorname{Log}z)'=\frac1z$. ¦ **Polar coordinates.** Derive the Cauchy-Riemann equations for $u$ and $v$ as functions of $r$ and $\theta$. Use the result to prove $(\operatorname{Log}z)'=\frac1z$.
+. **Datang dari dua arah.** Sepanjang $r$ $h=e^{i\theta}dr$, jadi $f'=e^{-i\theta}(u_r+iv_r)$. Sepanjang $\theta$ $h=ire^{i\theta}d\theta$, jadi $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. ¦ **Come in from two directions.** Along $r$ $h=e^{i\theta}dr$, so $f'=e^{-i\theta}(u_r+iv_r)$. Along $\theta$ $h=ire^{i\theta}d\theta$, so $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$.
+. **Samakan.** $u_r=\frac1rv_\theta$ dan $v_r=-\frac1ru_\theta$. ¦ **Equate them.** $u_r=\frac1rv_\theta$ and $v_r=-\frac1ru_\theta$.
+. **Logaritma.** $u=\ln r$ dan $v=\theta$ memberi $\frac1r=\frac1r$ dan $0=0$. Turunan parsialnya kontinu di luar potongan cabang, jadi $f'=e^{-i\theta}\cdot\frac1r=\frac1z$. $\blacksquare$ ¦ **The logarithm.** $u=\ln r$ and $v=\theta$ give $\frac1r=\frac1r$ and $0=0$. The partial derivatives are continuous away from the branch cut, so $f'=e^{-i\theta}\cdot\frac1r=\frac1z$. $\blacksquare$
 }
-{ (Operator $\bar\partial$) Definisikan $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Tunjukkan Cauchy-Riemann sama dengan $\frac{\partial f}{\partial\bar z}=0$, dan pakai untuk menilai $f=z^2\bar z+3\bar z$. ¦ (The operator $\bar\partial$) Define $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Show that Cauchy-Riemann is the same as $\frac{\partial f}{\partial\bar z}=0$, and use it on $f=z^2\bar z+3\bar z$.
-. $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Nol persis kalau kedua persamaannya berlaku ✓. ¦ $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Zero exactly when both equations hold ✓.
-. Operator ini memperlakukan $z$ sebagai konstanta: $\frac{\partial z}{\partial\bar z}=0$, $\frac{\partial\bar z}{\partial\bar z}=1$. Jadi $\frac{\partial f}{\partial\bar z}=z^2+3$. Bisa diturunkan hanya di $z=\pm i\sqrt3$, dan nggak analitik di mana pun. $\blacksquare$ ¦ The operator treats $z$ as a constant: $\frac{\partial z}{\partial\bar z}=0$, $\frac{\partial\bar z}{\partial\bar z}=1$. So $\frac{\partial f}{\partial\bar z}=z^2+3$. It is differentiable only at $z=\pm i\sqrt3$, and analytic nowhere. $\blacksquare$
+{ **Operator $\bar\partial$.** Definisikan $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Tunjukkan bahwa kedua persamaan Cauchy-Riemann bersama sama artinya dengan $\frac{\partial f}{\partial\bar z}=0$. Pakai itu untuk $f=z^2\bar z+3\bar z$. ¦ **The operator $\bar\partial$.** Define $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Show that the two Cauchy-Riemann equations together mean the same as $\frac{\partial f}{\partial\bar z}=0$. Use this for $f=z^2\bar z+3\bar z$.
+. **Jabarkan.** $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Itu nol tepat kalau kedua persamaannya berlaku. ¦ **Expand.** $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. That is zero exactly when both equations hold.
+. **Cara memakainya.** $\frac{\partial z}{\partial\bar z}=0$ dan $\frac{\partial\bar z}{\partial\bar z}=1$, jadi operator ini memperlakukan $z$ sebagai konstanta. ¦ **How to use it.** $\frac{\partial z}{\partial\bar z}=0$ and $\frac{\partial\bar z}{\partial\bar z}=1$, so this operator treats $z$ as a constant.
+. **Contohnya.** $\frac{\partial f}{\partial\bar z}=z^2+3$, yang nol hanya di $z=\pm i\sqrt3$. Di dua titik itu $f$ punya turunan, tetapi ia tidak analitik di mana pun. $\blacksquare$ ¦ **The example.** $\frac{\partial f}{\partial\bar z}=z^2+3$, which is zero only at $z=\pm i\sqrt3$. At those two points $f$ has a derivative, but it is analytic nowhere. $\blacksquare$
 }
-{ (Konjugat ganda) $f$ analitik di sebuah daerah $D$. Buktikan $g(z)=\overline{f(\bar z)}$ analitik di cermin $D$. Kapan $g=f$? ¦ (Double conjugate) $f$ is analytic on a region $D$. Prove that $g(z)=\overline{f(\bar z)}$ is analytic on the mirror image of $D$. When is $g=f$?
-. $\frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}$, dari semua arah ✓. ¦ $\frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}$, from every direction ✓.
-. Untuk deret pangkat, $g=f$ persis kalau semua koefisiennya real. Karena itu sistem dengan respons impuls real punya $H(\bar s)=\overline{H(s)}$, dan kutubnya datang berpasangan. $\blacksquare$ ¦ For a power series $g=f$ exactly when all coefficients are real. That is why a system with a real impulse response has $H(\bar s)=\overline{H(s)}$, and its poles come in pairs. $\blacksquare$
+{ **Konjugat ganda.** $f$ analitik di sebuah daerah $D$. Buktikan bahwa $g(z)=\overline{f(\bar z)}$ analitik di cermin $D$ terhadap sumbu real. Kapan $g=f$? ¦ **Double conjugate.** $f$ is analytic on a region $D$. Prove that $g(z)=\overline{f(\bar z)}$ is analytic on the mirror image of $D$ in the real axis. When is $g=f$?
+. **Hitung hasil baginya.** ¦ **Compute the quotient.** We have
+= \frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}
+. Limit ini ada dari setiap arah, karena $\bar h$ juga menuju 0. ¦ This limit exists from every direction, because $\bar h$ tends to 0 as well.
+. **Kapan sama.** Untuk sebuah deret pangkat $\sum a_nz^n$ fungsi $g$ adalah $\sum\bar a_nz^n$. Jadi $g=f$ tepat kalau semua koefisiennya real. ¦ **When they are equal.** For a power series $\sum a_nz^n$ the function $g$ is $\sum\bar a_nz^n$. So $g=f$ exactly when all coefficients are real.
+. **Akibatnya.** Sistem dengan respons impuls yang real punya $H(\bar s)=\overline{H(s)}$, dan karena itu kutub kompleksnya selalu datang berpasangan. $\blacksquare$ ¦ **What follows.** A system with a real impulse response has $H(\bar s)=\overline{H(s)}$, and that is why its complex poles always come in pairs. $\blacksquare$
 }
-? $f=u+iv$ analitik dan $u=e^x\cos y$. $v$? ¦ $f=u+iv$ is analytic and $u=e^x\cos y$. What is $v$?
+? $f=u+iv$ analitik dan $u=e^x\cos y$. Apa $v$? ¦ $f=u+iv$ is analytic and $u=e^x\cos y$. What is $v$?
 + $e^x\sin y+C$
 - $-e^x\sin y+C$
 - $e^x\cos y+C$
 - $e^{-x}\sin y+C$
-^ $f=e^z$.
-? Yang mana analitik di seluruh bidang? ¦ Which one is analytic on the whole plane?
+^ $u$ adalah bagian real dari $e^z=e^x(\cos y+i\sin y)$. ¦ $u$ is the real part of $e^z=e^x(\cos y+i\sin y)$.
+? Fungsi mana yang analitik di seluruh bidang? ¦ Which function is analytic on the whole plane?
 + $ze^{z^2}$
 - $z\bar z$
 - $\operatorname{Re}z$
 - $\frac1{z^2+1}$
-^ Yang terakhir gagal di $\pm i$. ¦ The last one fails at $\pm i$.
-? Bisakah $u=x^2+y^2$ jadi bagian real fungsi analitik? ¦ Can $u=x^2+y^2$ be the real part of an analytic function?
-+ Nggak, karena $u_{xx}+u_{yy}=4\ne0$ ¦ No, since $u_{xx}+u_{yy}=4\ne0$
-- Ya, dari $z^2$ ¦ Yes, from $z^2$
-- Ya, dari $|z|^2$ ¦ Yes, from $|z|^2$
-- Cuma kalau $v=0$ ¦ Only if $v=0$
-^ $v_{xy}=v_{yx}$ memaksa $u_{xx}=-u_{yy}$. ¦ $v_{xy}=v_{yx}$ forces $u_{xx}=-u_{yy}$.
-? $f'(z)=3-4i$. Petak kecil di dekat $z$ luasnya jadi berapa kali? ¦ $f'(z)=3-4i$. By what factor does the area of a small patch near $z$ grow?
+^ Yang terakhir gagal di $\pm i$, dan $z\bar z$ serta $\operatorname{Re}z$ memuat $\bar z$. ¦ The last one fails at $\pm i$, and $z\bar z$ and $\operatorname{Re}z$ contain $\bar z$.
+? Bisakah $u=x^2+y^2$ menjadi bagian real sebuah fungsi analitik? ¦ Can $u=x^2+y^2$ be the real part of an analytic function?
++ Tidak, karena $u_{xx}+u_{yy}=4\ne0$ ¦ No, because $u_{xx}+u_{yy}=4\ne0$
+- Ya, dari $z^2$ ¦ Yes, of $z^2$
+- Ya, dari $|z|^2$ ¦ Yes, of $|z|^2$
+- Hanya kalau $v=0$ ¦ Only if $v=0$
+^ Dari $v_{xy}=v_{yx}$ dan Cauchy-Riemann didapat $u_{xx}=-u_{yy}$. ¦ From $v_{xy}=v_{yx}$ and Cauchy-Riemann it follows that $u_{xx}=-u_{yy}$.
+? $f'(z)=3-4i$. Berapa kali lebih besar luas sebuah petak kecil di dekat $z$ sesudah dipetakan? ¦ $f'(z)=3-4i$. By what factor does the area of a small patch near $z$ grow when it is mapped?
 + 25
 - 5
 - 7
 - 12
-^ $|f'|^2$.
-? $\frac{d}{dz}\cos(iz)$ di $z=1$? ¦ $\frac{d}{dz}\cos(iz)$ at $z=1$?
+^ Panjang menjadi $|f'|=5$ kali, jadi luasnya $|f'|^2$ kali. ¦ Lengths grow by $|f'|=5$, so areas by $|f'|^2$.
+? Berapa turunan $\cos(iz)$ di $z=1$? ¦ What is the derivative of $\cos(iz)$ at $z=1$?
 + $\sinh1$
 - $-\sinh1$
 - $i\sin1$
 - $\cosh1$
-^ $\cos(iz)=\cosh z$.
-? Fungsi analitik yang nilainya selalu real di daerah terhubung? ¦ An analytic function on a connected region whose values are always real?
-+ Konstan ¦ Is constant
-- Polinom real ¦ Is a real polynomial
-- Nggak ada ¦ Does not exist
-- Selalu $e^x$ ¦ Is always $e^x$
-^ $v=0$, jadi $u_x=u_y=0$. ¦ $v=0$, so $u_x=u_y=0$.
+^ $\cos(iz)=\cosh z$, dan turunannya $\sinh z$. ¦ $\cos(iz)=\cosh z$, and its derivative is $\sinh z$.
+? Sebuah fungsi analitik di daerah yang terhubung hanya punya nilai real. Seperti apa fungsi itu? ¦ An analytic function on a connected region takes only real values. What is that function like?
++ Ia konstan ¦ It is constant
+- Ia polinom dengan koefisien real ¦ It is a polynomial with real coefficients
+- Fungsi seperti itu tidak ada ¦ There is no such function
+- Ia selalu $e^x$ ¦ It is always $e^x$
+^ $v=0$, jadi menurut Cauchy-Riemann $u_x=u_y=0$. ¦ $v=0$, so by Cauchy-Riemann $u_x=u_y=0$.
 `),f("vk-cauchy","vk-analitik","Teorema Cauchy ¦ Cauchy's theorem","Integral di lintasan tertutup hilang selama fungsinya analitik di dalam. Jadi lintasannya boleh kamu geser sesukamu. ¦ The integral round a closed path vanishes as long as the function is analytic inside. So you may move the path as you like.",String.raw`
 . Integral kontur adalah integral garis: potong lintasan $C$ jadi langkah kecil $dz$, kalikan dengan $f$, jumlahkan. Dengan $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$. ¦ A contour integral is a line integral: cut the path $C$ into small steps $dz$, multiply by $f$ and add. With $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$.
 # Satu integral yang memegang semuanya ¦ One integral that holds everything
