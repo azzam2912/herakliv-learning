@@ -191,11 +191,17 @@ checkExams({
       () => slope((V) => area((E) => E0 * E, 0, V / 0.01) * PI * 1e-4 * 0.01, 3000) * 1e9,
       () => root((V) => area((E) => E0 * E, 0, V / 0.01) * PI * 1e-4 - 1e-5 * g, 100, 1e4) / 1000,
       () => flip(5000)[0], () => flip(5000)[1] * 1e6, () => { let [a, b] = [100, 3000]; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (flip(m)) b = m; else a = m; } return b; },
+      () => (flip(1e6)[1] / 1e12) * 1e15,
+      () => { const V = root((x) => { const A = (E0 * PI * 1e-4 * x * x) / 0.01 / 1e-5; return 0.64 * (A + 0.098) - (0.098 - A); }, 100, 2000); const q = (E0 * PI * 1e-4 * V) / 0.01; const a = (q * V) / 1e-7; // from the top, both ways
+        const fall = follow((_, [, v]) => [v, a + g], [0, 0], (_, [z]) => z >= 0.01, 1e-6)[0]; const back = follow((_, [, v]) => [v, g - a], [0, 0], (_, [z]) => z >= 0.01, 1e-6)[0]; return ((2 * q) / (fall + back)) * 1e9; },
+      () => -slope((d) => (E0 * PI * 0.01 * 9e6) / (2 * d), 0.01) * 1000,
     ],
     'em-o-gelembung': [
       () => film(BUBBLE), () => electric(4e-8, BUBBLE), () => root((q) => electric(q * 1e-9, BUBBLE) - film(BUBBLE), 1, 100), () => grown(4e-8) * 1e6,
       () => root((q) => 1.3 * (((BUBBLE + grown(q * 1e-9)) ** 3 - BUBBLE ** 3) / 3) - 1e-4 * BUBBLE ** 2, 100, 1000),
       () => { const q = root((x) => 1.3 * (((BUBBLE + grown(x * 1e-9)) ** 3 - BUBBLE ** 3) / 3) - 1e-4 * BUBBLE ** 2, 100, 1000); return (K * q * 1e-9) / BUBBLE ** 2 / 3e6; },
+      () => root((T) => ((1.3 * 300) / T) * ((AIR + film(BUBBLE)) / AIR) * BUBBLE ** 3 + 3 * BUBBLE ** 2 * 1e-4 - 1.3 * BUBBLE ** 3, 250, 400),
+      () => root((v) => 6 * PI * 1.8e-5 * BUBBLE * v - 4 * PI * BUBBLE ** 2 * 1e-4 * g, 0, 10),
     ],
     'em-o-kelvin': [
       () => DROP * 1000,
@@ -209,12 +215,16 @@ checkExams({
       () => { let F = 0; for (let k = 1; k < 1000; k++) F += slope(between, 0.005 * k); return (F / (7500 * g * (PI / 6) * 0.005 ** 3)) * 0.005; },
       () => wide((x) => slope(between, 2 * x), 0.0025, 10) * 1000,
       () => { let B = 0; for (let k = 0; k < 200000; k++) B += (M0 * 2 * MOMENT) / (4 * PI * (0.1025 + 0.005 * k) ** 3); return B * 1e6; },
+      () => { const m = area((z) => 1.2e6 * PI * 1e-4, 0, 0.002); return slope((x) => (-M0 * 2 * m * m) / (4 * PI * x ** 3), 0.2) * 1000; },
+      () => ((M0 * 2400) / (2 * PI * 0.005)) * 2400 * (PI * 0.02),
+      () => { const at = ([x, y], s) => { const d2 = x * x + y * y; return ((M0 * MOMENT * MOMENT * s) / (4 * PI * d2 ** 1.5)) * (1 - (3 * x * x) / d2); }; const a = 0.005; return -(at([a, 0], 1) + at([-a, 0], 1) + at([0, a], -1) + at([0, -a], -1)) * 1000; },
     ],
     'em-o-monopol': [
       () => whole(((2 * DIRAC) / (DIRAC / 2)) * (share(1e-6) - share(20))),
       () => (DIRAC * 1000 * (share(1e-5) - share(1e-3)) / (1e-3 - 1e-5)) * 1e12, () => ((DIRAC * 2 * (share(1e-6) - share(20))) / 2e-7) * 1e9,
       () => area(() => 1.68e-8 / (PI * 2.5e-7), 0, 2 * PI * 0.05) * 1000,
       () => ((2 * area((x) => (M0 * 100 * pull(x)) ** 2 / 6.72e-3, 2e-5, 1, 3000)) / 0.01) * 1000,
+      () => sqrt(2 * g * 0.2) / ((2 * area((x) => (M0 * 100 * pull(x)) ** 2 / 6.72e-3, 2e-5, 1, 3000)) / 0.01),
     ],
   },
 });
