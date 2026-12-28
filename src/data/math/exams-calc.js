@@ -153,58 +153,394 @@ const INFINITE = [
 
 const OLYMPIAD = [
   exam('ka-x-log-lingkaran', 'ka-teknik', 45, ['Logaritma di atas lingkaran', 'A logarithm over a circle'],
-    [r`Hitung $I=\int_0^1\frac{\ln(1+x)}{1+x^2}dx$, lalu keluarganya. Tak satu pun antiturunannya elementer.`, r`Compute $I=\int_0^1\frac{\ln(1+x)}{1+x^2}dx$, then its relatives. None of the antiderivatives is elementary.`],
-    src(r`Putnam 2005, A5`, putnam(2005)),
-    [r`$x=\tan\theta$, lalu balik selangnya: $\theta\to\frac\pi4-\theta$.`, r`$x=\tan\theta$, then flip the interval: $\theta\to\frac\pi4-\theta$.`],
-    part([r`$I$?`, r`$I$?`], '', (PI * log(2)) / 8, [r`$I=\int_0^{\pi/4}\ln(1+\tan\theta)d\theta$, dan $1+\tan\left(\frac\pi4-\theta\right)=\frac2{1+\tan\theta}$. Jadi $I=\frac\pi4\ln2-I$, $I=\frac\pi8\ln2=0.2722$. $\blacksquare$`, r`$I=\int_0^{\pi/4}\ln(1+\tan\theta)d\theta$, and $1+\tan\left(\frac\pi4-\theta\right)=\frac2{1+\tan\theta}$. So $I=\frac\pi4\ln2-I$, $I=\frac\pi8\ln2=0.2722$. $\blacksquare$`]),
-    part([r`(Tambahan) $\int_0^1\frac{\arctan x}{1+x}dx$?`, r`(Extra) $\int_0^1\frac{\arctan x}{1+x}dx$?`], '', (PI * log(2)) / 8, [r`Parsial: $\left[\arctan x\ln(1+x)\right]_0^1-I=\frac\pi4\ln2-\frac\pi8\ln2$. Sama dengan $I$.`, r`Parts: $\left[\arctan x\ln(1+x)\right]_0^1-I=\frac\pi4\ln2-\frac\pi8\ln2$. The same as $I$.`]),
-    part([r`(Tambahan) $\int_0^{\sqrt3}\frac{\ln(1+\sqrt3x)}{1+x^2}dx$?`, r`(Extra) $\int_0^{\sqrt3}\frac{\ln(1+\sqrt3x)}{1+x^2}dx$?`], '', (PI / 3) * log(2), [r`Dengan $a=\tan\alpha$: $1+a\tan(\alpha-\theta)=\frac{1+a^2}{1+a\tan\theta}$, jadi hasilnya $\frac\alpha2\ln(1+a^2)=\frac\pi6\ln4=0.7259$.`, r`With $a=\tan\alpha$: $1+a\tan(\alpha-\theta)=\frac{1+a^2}{1+a\tan\theta}$, so the result is $\frac\alpha2\ln(1+a^2)=\frac\pi6\ln4=0.7259$.`]),
-    part([r`(Tambahan) $\int_0^{\pi/2}\ln\sin x\,dx$?`, r`(Extra) $\int_0^{\pi/2}\ln\sin x\,dx$?`], '', (-PI * log(2)) / 2, [r`$J$ sama untuk sin dan cos. $2J=\int\ln\frac{\sin2x}2=J-\frac\pi2\ln2$, karena $\int_0^{\pi/2}\ln\sin2x=\frac12\int_0^\pi\ln\sin u\,du=J$. $J=-1.089$.`, r`$J$ is the same for sin and cos. $2J=\int\ln\frac{\sin2x}2=J-\frac\pi2\ln2$, as $\int_0^{\pi/2}\ln\sin2x=\frac12\int_0^\pi\ln\sin u\,du=J$. $J=-1.089$.`])),
+    [r`Soal aslinya hanya satu kalimat: hitung integral
+
+$$I=\int_0^1\frac{\ln(1+x)}{1+x^2}\,dx$$
+
+Di sini $\ln$ adalah logaritma natural. Fungsi di dalam integral ini tidak punya antiturunan yang bisa ditulis dengan fungsi-fungsi biasa. Jadi kita tidak bisa mencari antiturunannya lalu memasukkan batasnya. Yang bisa dipakai adalah **simetri**: penggantian variabel yang memetakan selang integrasinya ke dirinya sendiri, sehingga muncul persamaan untuk $I$.
+
+Bagian (b) sampai (d) kami tambahkan. Integral-integral itu bisa dikerjakan dengan gagasan yang sama.`, r`The original problem is a single sentence: compute the integral
+
+$$I=\int_0^1\frac{\ln(1+x)}{1+x^2}\,dx$$
+
+Here $\ln$ is the natural logarithm. The function inside this integral has no antiderivative that can be written with the usual functions. So we cannot find an antiderivative and insert the limits. What can be used is a **symmetry**: a change of variable that maps the interval of integration onto itself, so that an equation for $I$ appears.
+
+Parts (b) to (d) were added by us. Those integrals can be done with the same idea.`],
+    src(r`Putnam 2005, A5 (ditulis ulang; bagian (b) sampai (d) ditambahkan)`, putnam(2005)),
+    [r`Ganti $x=\tan\theta$, supaya $\frac{dx}{1+x^2}=d\theta$. Lalu balik selangnya: ganti $\theta$ dengan $\frac\pi4-\theta$.`, r`Substitute $x=\tan\theta$, so that $\frac{dx}{1+x^2}=d\theta$. Then reverse the interval: replace $\theta$ by $\frac\pi4-\theta$.`],
+    part([r`Berapa nilai $I$?`, r`What is the value of $I$?`], '', (PI * log(2)) / 8, [r`**Langkah 1: ganti variabel.** Dengan $x=\tan\theta$ berlaku $dx=(1+\tan^2\theta)\,d\theta$, jadi $\frac{dx}{1+x^2}=d\theta$. Batas $x=0$ dan $x=1$ menjadi $\theta=0$ dan $\theta=\frac\pi4$:
+
+$$I=\int_0^{\pi/4}\ln(1+\tan\theta)\,d\theta$$
+
+**Langkah 2: balik selangnya.** Mengganti $\theta$ dengan $\frac\pi4-\theta$ tidak mengubah nilai integral di selang ini. Menurut rumus tangen selisih
+
+$$1+\tan\left(\frac\pi4-\theta\right)=1+\frac{1-\tan\theta}{1+\tan\theta}=\frac2{1+\tan\theta}$$
+
+**Langkah 3: selesaikan persamaannya.** Logaritma dari hasil bagi itu $\ln2-\ln(1+\tan\theta)$, jadi
+
+$$I=\frac\pi4\ln2-I\quad\Rightarrow\quad I=\frac\pi8\ln2=0.2722\qquad\blacksquare$$`, r`**Step 1: change the variable.** With $x=\tan\theta$ we have $dx=(1+\tan^2\theta)\,d\theta$, so $\frac{dx}{1+x^2}=d\theta$. The limits $x=0$ and $x=1$ become $\theta=0$ and $\theta=\frac\pi4$:
+
+$$I=\int_0^{\pi/4}\ln(1+\tan\theta)\,d\theta$$
+
+**Step 2: reverse the interval.** Replacing $\theta$ by $\frac\pi4-\theta$ does not change the value of an integral over this interval. By the formula for the tangent of a difference
+
+$$1+\tan\left(\frac\pi4-\theta\right)=1+\frac{1-\tan\theta}{1+\tan\theta}=\frac2{1+\tan\theta}$$
+
+**Step 3: solve the equation.** The logarithm of this quotient is $\ln2-\ln(1+\tan\theta)$, so
+
+$$I=\frac\pi4\ln2-I\quad\Rightarrow\quad I=\frac\pi8\ln2=0.2722\qquad\blacksquare$$`]),
+    part([r`Hitung $\int_0^1\frac{\arctan x}{1+x}\,dx$.`, r`Compute $\int_0^1\frac{\arctan x}{1+x}\,dx$.`], '', (PI * log(2)) / 8, [r`Pakai integral parsial. Turunan $\ln(1+x)$ adalah $\frac1{1+x}$, dan turunan $\arctan x$ adalah $\frac1{1+x^2}$. Jadi
+
+$$\int_0^1\frac{\arctan x}{1+x}\,dx=\Big[\arctan x\,\ln(1+x)\Big]_0^1-\int_0^1\frac{\ln(1+x)}{1+x^2}\,dx=\frac\pi4\ln2-I$$
+
+Dengan $I=\frac\pi8\ln2$ dari (a) hasilnya $\frac\pi8\ln2=0.2722$. Nilainya sama dengan $I$, walaupun kedua fungsinya berbeda.`, r`Use integration by parts. The derivative of $\ln(1+x)$ is $\frac1{1+x}$, and the derivative of $\arctan x$ is $\frac1{1+x^2}$. So
+
+$$\int_0^1\frac{\arctan x}{1+x}\,dx=\Big[\arctan x\,\ln(1+x)\Big]_0^1-\int_0^1\frac{\ln(1+x)}{1+x^2}\,dx=\frac\pi4\ln2-I$$
+
+With $I=\frac\pi8\ln2$ from (a) the result is $\frac\pi8\ln2=0.2722$. The value is the same as $I$, although the two functions are different.`]),
+    part([r`Hitung $\int_0^{\sqrt3}\frac{\ln(1+\sqrt3\,x)}{1+x^2}\,dx$.`, r`Compute $\int_0^{\sqrt3}\frac{\ln(1+\sqrt3\,x)}{1+x^2}\,dx$.`], '', (PI / 3) * log(2), [r`Kerjakan lebih umum, dengan sebuah bilangan $a>0$ sebagai pengganti $\sqrt3$. Tulis $a=\tan\alpha$. Dengan $x=\tan\theta$ integralnya
+
+$$J=\int_0^{\alpha}\ln(1+a\tan\theta)\,d\theta$$
+
+Balik selangnya dengan $\theta\to\alpha-\theta$. Karena $\tan(\alpha-\theta)=\frac{a-\tan\theta}{1+a\tan\theta}$, berlaku
+
+$$1+a\tan(\alpha-\theta)=\frac{1+a\tan\theta+a^2-a\tan\theta}{1+a\tan\theta}=\frac{1+a^2}{1+a\tan\theta}$$
+
+Jadi $J=\alpha\ln(1+a^2)-J$, dan $J=\frac\alpha2\ln(1+a^2)$. Untuk $a=1$ ini hasil di (a). Untuk $a=\sqrt3$ sudutnya $\alpha=\frac\pi3$, jadi $J=\frac\pi6\ln4=0.7259$.`, r`Do it more generally, with a number $a>0$ in place of $\sqrt3$. Write $a=\tan\alpha$. With $x=\tan\theta$ the integral is
+
+$$J=\int_0^{\alpha}\ln(1+a\tan\theta)\,d\theta$$
+
+Reverse the interval by $\theta\to\alpha-\theta$. Since $\tan(\alpha-\theta)=\frac{a-\tan\theta}{1+a\tan\theta}$, we have
+
+$$1+a\tan(\alpha-\theta)=\frac{1+a\tan\theta+a^2-a\tan\theta}{1+a\tan\theta}=\frac{1+a^2}{1+a\tan\theta}$$
+
+So $J=\alpha\ln(1+a^2)-J$, and $J=\frac\alpha2\ln(1+a^2)$. For $a=1$ this is the result of (a). For $a=\sqrt3$ the angle is $\alpha=\frac\pi3$, so $J=\frac\pi6\ln4=0.7259$.`]),
+    part([r`Hitung $\int_0^{\pi/2}\ln(\sin x)\,dx$. Fungsi ini menuju $-\infty$ di $x=0$, tetapi integralnya konvergen.`, r`Compute $\int_0^{\pi/2}\ln(\sin x)\,dx$. This function tends to $-\infty$ at $x=0$, but its integral converges.`], '', (-PI * log(2)) / 2, [r`Namai integralnya $K$.
+
+**Langkah 1.** Dengan $x\to\frac\pi2-x$ kita dapat $K=\int_0^{\pi/2}\ln(\cos x)\,dx$. Jadi
+
+$$2K=\int_0^{\pi/2}\ln(\sin x\cos x)\,dx=\int_0^{\pi/2}\ln\frac{\sin2x}2\,dx=\int_0^{\pi/2}\ln(\sin2x)\,dx-\frac\pi2\ln2$$
+
+**Langkah 2.** Ganti $u=2x$ di integral yang tersisa: $\frac12\int_0^\pi\ln(\sin u)\,du$. Grafik sinus simetris terhadap $u=\frac\pi2$, jadi ini $\frac12\cdot2K=K$.
+
+**Langkah 3.** Persamaannya $2K=K-\frac\pi2\ln2$, jadi $K=-\frac\pi2\ln2=-1.089$.`, r`Call the integral $K$.
+
+**Step 1.** With $x\to\frac\pi2-x$ we get $K=\int_0^{\pi/2}\ln(\cos x)\,dx$. So
+
+$$2K=\int_0^{\pi/2}\ln(\sin x\cos x)\,dx=\int_0^{\pi/2}\ln\frac{\sin2x}2\,dx=\int_0^{\pi/2}\ln(\sin2x)\,dx-\frac\pi2\ln2$$
+
+**Step 2.** Substitute $u=2x$ in the integral that is left: $\frac12\int_0^\pi\ln(\sin u)\,du$. The graph of the sine is symmetric about $u=\frac\pi2$, so this is $\frac12\cdot2K=K$.
+
+**Step 3.** The equation is $2K=K-\frac\pi2\ln2$, so $K=-\frac\pi2\ln2=-1.089$.`])),
 
   exam('ka-x-bangbang', 'ka-integral', 45, ['Strategi serba penuh', 'All or nothing'],
-    [r`$f$ di $[1,3]$ memenuhi $-1\le f\le1$ dan $\int_1^3f=0$. Buat $\int_1^3\frac{f(x)}xdx$ sebesar mungkin.`, r`$f$ on $[1,3]$ satisfies $-1\le f\le1$ and $\int_1^3f=0$. Make $\int_1^3\frac{f(x)}xdx$ as large as possible.`],
-    src(r`Putnam 2014, B2`, putnam(2014)),
-    [r`$\frac1x$ lebih besar di awal. Habiskan $+1$ di sana, dan bayar dengan $-1$ di akhir.`, r`$\frac1x$ is larger early on. Spend your $+1$ there and pay with $-1$ at the end.`],
-    part([r`Nilai terbesarnya?`, r`The largest value?`], '', log(4 / 3), [r`$g=1$ di $[1,2]$ dan $-1$ di $(2,3]$: $2\ln2-\ln3=0.2877$. **Bukti:** $h=g-f$ punya $\int h=0$, $h\ge0$ di kiri 2 dan $h\le0$ di kanannya. Jadi $\int\frac hx\ge\int\frac h2=0$. $\blacksquare$`, r`$g=1$ on $[1,2]$ and $-1$ on $(2,3]$: $2\ln2-\ln3=0.2877$. **Proof:** $h=g-f$ has $\int h=0$, $h\ge0$ left of 2 and $h\le0$ right of it. So $\int\frac hx\ge\int\frac h2=0$. $\blacksquare$`]),
-    part([r`(Tambahan) Sama, tapi di $[1,5]$?`, r`(Extra) The same on $[1,5]$?`], '', log(9 / 5), [r`Pindah di titik tengah 3: $2\ln3-\ln5=0.5878$.`, r`Switch at the midpoint 3: $2\ln3-\ln5=0.5878$.`]),
-    part([r`(Tambahan) Di $[1,3]$, tapi syaratnya $\int_1^3f=1$?`, r`(Extra) On $[1,3]$, but with $\int_1^3f=1$?`], '', log(6.25 / 3), [r`$+1$ sepanjang 1.5 dan $-1$ sepanjang 0.5: $2\ln2.5-\ln3=0.734$.`, r`$+1$ over a length 1.5 and $-1$ over 0.5: $2\ln2.5-\ln3=0.734$.`]),
-    part([r`(Tambahan) Syarat semula, tapi yang dimaksimalkan $\int_1^3xf(x)\,dx$?`, r`(Extra) The original conditions, but maximise $\int_1^3xf(x)\,dx$?`], '', 1, [r`Sekarang bobotnya naik, jadi balik urutannya: $\frac{9-4}2-\frac{4-1}2=1$. Kendali optimal dengan batas selalu seperti ini: penuh di satu sisi, lalu penuh di sisi lain.`, r`Now the weight grows, so reverse the order: $\frac{9-4}2-\frac{4-1}2=1$. Optimal control with limits is always like this: fully one way, then fully the other.`])),
+    [r`Fungsi $f$ di selang $[1,3]$ memenuhi dua syarat:
+
+$$-1\le f(x)\le1\text{ untuk semua }x,\qquad\int_1^3f(x)\,dx=0$$
+
+Fungsinya tidak harus kontinu, tetapi harus bisa diintegralkan. Kita mencari nilai terbesar dari
+
+$$\int_1^3\frac{f(x)}x\,dx$$
+
+Bayangkan $f$ sebagai laju belanja. Kamu boleh menghabiskan paling banyak 1 per satuan waktu, atau membayar kembali paling banyak 1, dan di akhir semuanya harus impas. Faktor $\frac1x$ menyatakan seberapa berharga belanja pada saat $x$.
+
+Soal aslinya hanya bagian (a). Bagian lainnya kami tambahkan.`, r`A function $f$ on the interval $[1,3]$ satisfies two conditions:
+
+$$-1\le f(x)\le1\text{ for all }x,\qquad\int_1^3f(x)\,dx=0$$
+
+The function need not be continuous, but it must be integrable. We look for the largest value of
+
+$$\int_1^3\frac{f(x)}x\,dx$$
+
+Think of $f$ as a rate of spending. You may spend at most 1 per unit of time, or pay back at most 1, and in the end everything must balance. The factor $\frac1x$ says how valuable spending is at the moment $x$.
+
+The original problem is only part (a). The other parts were added by us.`],
+    src(r`Putnam 2014, B2 (ditulis ulang; bagian (b) sampai (d) ditambahkan)`, putnam(2014)),
+    [r`Faktor $\frac1x$ lebih besar di awal selang. Coba $f=1$ di sana, dan $f=-1$ di akhir. Untuk buktinya, bandingkan fungsi itu dengan $f$ yang sembarang.`, r`The factor $\frac1x$ is larger at the beginning of the interval. Try $f=1$ there, and $f=-1$ at the end. For the proof, compare this function with an arbitrary $f$.`],
+    part([r`Berapa nilai terbesarnya? Buktikan bahwa tidak ada $f$ lain yang memberi lebih.`, r`What is the largest value? Prove that no other $f$ gives more.`], '', log(4 / 3), [r`**Calonnya.** Ambil $g(x)=1$ untuk $1\le x\le2$ dan $g(x)=-1$ untuk $2<x\le3$. Kedua syarat terpenuhi, dan
+
+$$\int_1^3\frac{g(x)}x\,dx=\ln2-(\ln3-\ln2)=\ln\frac43=0.2877$$
+
+**Buktinya.** Ambil $f$ sembarang yang memenuhi syarat, dan tulis $h=g-f$. Karena $f\le1$, berlaku $h\ge0$ di kiri titik 2. Karena $f\ge-1$, berlaku $h\le0$ di kanannya. Selain itu $\int_1^3h=0$.
+
+Di kiri 2 berlaku $\frac1x\ge\frac12$, dan $h\ge0$, jadi $\frac{h(x)}x\ge\frac{h(x)}2$. Di kanan 2 berlaku $\frac1x\le\frac12$, dan $h\le0$, jadi lagi $\frac{h(x)}x\ge\frac{h(x)}2$. Maka
+
+$$\int_1^3\frac{g-f}x\,dx\ge\frac12\int_1^3h\,dx=0$$
+
+Jadi nilai untuk $g$ paling sedikit sama besar dengan nilai untuk $f$. $\blacksquare$`, r`**The candidate.** Take $g(x)=1$ for $1\le x\le2$ and $g(x)=-1$ for $2<x\le3$. Both conditions hold, and
+
+$$\int_1^3\frac{g(x)}x\,dx=\ln2-(\ln3-\ln2)=\ln\frac43=0.2877$$
+
+**The proof.** Take any $f$ that satisfies the conditions, and write $h=g-f$. Since $f\le1$, we have $h\ge0$ to the left of the point 2. Since $f\ge-1$, we have $h\le0$ to its right. Also $\int_1^3h=0$.
+
+To the left of 2 we have $\frac1x\ge\frac12$ and $h\ge0$, so $\frac{h(x)}x\ge\frac{h(x)}2$. To the right of 2 we have $\frac1x\le\frac12$ and $h\le0$, so again $\frac{h(x)}x\ge\frac{h(x)}2$. Hence
+
+$$\int_1^3\frac{g-f}x\,dx\ge\frac12\int_1^3h\,dx=0$$
+
+So the value for $g$ is at least as large as the value for $f$. $\blacksquare$`]),
+    part([r`Syaratnya tetap sama, tetapi selangnya sekarang $[1,5]$. Berapa nilai terbesar $\int_1^5\frac{f(x)}x\,dx$?`, r`The conditions stay the same, but the interval is now $[1,5]$. What is the largest value of $\int_1^5\frac{f(x)}x\,dx$?`], '', log(9 / 5), [r`Bukti di (a) berlaku untuk setiap selang, asalkan $f$ berganti dari $1$ ke $-1$ di titik yang membuat integralnya nol. Itu titik tengahnya, yaitu 3:
+
+$$\ln3-(\ln5-\ln3)=\ln\frac95=0.5878$$`, r`The proof in (a) holds for every interval, provided $f$ changes from $1$ to $-1$ at the point that makes its integral zero. That is the midpoint, 3:
+
+$$\ln3-(\ln5-\ln3)=\ln\frac95=0.5878$$`]),
+    part([r`Kembali ke selang $[1,3]$ dengan $-1\le f\le1$, tetapi syarat keduanya sekarang $\int_1^3f(x)\,dx=1$. Berapa nilai terbesar $\int_1^3\frac{f(x)}x\,dx$?`, r`Back to the interval $[1,3]$ with $-1\le f\le1$, but the second condition is now $\int_1^3f(x)\,dx=1$. What is the largest value of $\int_1^3\frac{f(x)}x\,dx$?`], '', log(6.25 / 3), [r`Misalkan $f=1$ sepanjang $p$ dan $f=-1$ sepanjang $2-p$. Syaratnya $p-(2-p)=1$, jadi $p=1.5$, dan pergantiannya di $x=2.5$:
+
+$$\ln2.5-(\ln3-\ln2.5)=\ln\frac{6.25}3=0.734$$
+
+Buktinya sama: beda kedua fungsi, $h$, masih memenuhi $\int h=0$.`, r`Let $f=1$ over a length $p$ and $f=-1$ over the length $2-p$. The condition is $p-(2-p)=1$, so $p=1.5$, and the change is at $x=2.5$:
+
+$$\ln2.5-(\ln3-\ln2.5)=\ln\frac{6.25}3=0.734$$
+
+The proof is the same: the difference $h$ of the two functions still satisfies $\int h=0$.`]),
+    part([r`Pakai lagi syarat semula di $[1,3]$, dengan $\int_1^3f=0$. Berapa nilai terbesar $\int_1^3x\,f(x)\,dx$?`, r`Use the original conditions on $[1,3]$ again, with $\int_1^3f=0$. What is the largest value of $\int_1^3x\,f(x)\,dx$?`], '', 1, [r`Sekarang faktornya, $x$, membesar sepanjang selang. Jadi urutannya terbalik: $f=-1$ di $[1,2]$ dan $f=1$ di $[2,3]$.
+
+$$\int_2^3x\,dx-\int_1^2x\,dx=\frac{9-4}2-\frac{4-1}2=1$$
+
+Hasil seperti ini sering muncul di teori kendali. Kalau sebuah masukan dibatasi dan tujuannya linear, masukan terbaik selalu berada di salah satu batasnya. Strategi itu disebut kendali **bang-bang**.`, r`Now the factor, $x$, grows along the interval. So the order is reversed: $f=-1$ on $[1,2]$ and $f=1$ on $[2,3]$.
+
+$$\int_2^3x\,dx-\int_1^2x\,dx=\frac{9-4}2-\frac{4-1}2=1$$
+
+Results of this kind are common in control theory. If an input is limited and the goal is linear, the best input is always at one of its limits. This strategy is called **bang-bang** control.`])),
 
   exam('ka-x-tiga-putaran', 'ka-integral', 45, ['Persamaan yang berputar tiga kali', 'An equation that goes round in three'],
-    [r`$f$ terdefinisi untuk $x\ne0,1$ dan memenuhi $f(x)+f\left(1-\frac1x\right)=\arctan x$ untuk semua $x\ne0,1$.`, r`$f$ is defined for $x\ne0,1$ and satisfies $f(x)+f\left(1-\frac1x\right)=\arctan x$ for all $x\ne0,1$.`],
-    src(r`Putnam 2016, A3`, putnam(2016)),
-    [r`Terapkan $x\to1-\frac1x$ tiga kali berturut-turut. Kamu kembali ke $x$.`, r`Apply $x\to1-\frac1x$ three times in a row. You are back at $x$.`],
-    part([r`$f(2)$?`, r`$f(2)$?`], '', (atan(2) - PI / 4 - atan(0.5)) / 2, [r`Putarannya $2\to\frac12\to-1\to2$. Tiga persamaan, tiga yang dicari: $2f(2)=\arctan2-\arctan\frac12+\arctan(-1)$, jadi $f(2)=-0.0710$.`, r`The cycle is $2\to\frac12\to-1\to2$. Three equations, three unknowns: $2f(2)=\arctan2-\arctan\frac12+\arctan(-1)$, so $f(2)=-0.0710$.`]),
-    part([r`$f(-1)$?`, r`$f(-1)$?`], '', (-PI / 4 - atan(2) + atan(0.5)) / 2, [r`$2f(-1)=\arctan(-1)-\arctan2+\arctan\frac12$: $-0.714$. Periksa: $f(-1)+f(2)=\arctan(-1)$ ✓.`, r`$2f(-1)=\arctan(-1)-\arctan2+\arctan\frac12$: $-0.714$. Check: $f(-1)+f(2)=\arctan(-1)$ ✓.`]),
-    part([r`$\int_0^1f(x)\,dx$?`, r`$\int_0^1f(x)\,dx$?`], '', (3 * PI) / 8, [r`$2f(x)=\arctan x+\arctan\frac1{1-x}-\arctan\frac{x-1}x$. Tambahkan yang untuk $1-x$ dan pakai $\arctan t+\arctan\frac1t=\pm\frac\pi2$: $f(x)+f(1-x)=\frac{3\pi}4$. Integralnya setengahnya, 1.178. $\blacksquare$`, r`$2f(x)=\arctan x+\arctan\frac1{1-x}-\arctan\frac{x-1}x$. Add the one for $1-x$ and use $\arctan t+\arctan\frac1t=\pm\frac\pi2$: $f(x)+f(1-x)=\frac{3\pi}4$. The integral is half of that, 1.178. $\blacksquare$`]),
-    part([r`(Tambahan) Ruas kanannya diganti $1+x$. Berapa $f(2)$?`, r`(Extra) The right side becomes $1+x$. What is $f(2)$?`], '', 0.75, [r`$2f(2)=(1+2)-\left(1+\frac12\right)+(1-1)=\frac32$.`, r`$2f(2)=(1+2)-\left(1+\frac12\right)+(1-1)=\frac32$.`])),
+    [r`Fungsi $f$ terdefinisi untuk semua bilangan real $x$ kecuali 0 dan 1, dan memenuhi
+
+$$f(x)+f\left(1-\frac1x\right)=\arctan x$$
+
+untuk semua $x\ne0,1$. Di sini $\arctan x$ adalah sudut antara $-\frac\pi2$ dan $\frac\pi2$ yang tangennya $x$, dalam radian.
+
+Persamaan seperti ini disebut **persamaan fungsional**: yang dicari bukan sebuah bilangan, melainkan seluruh fungsinya. Soal aslinya meminta $\int_0^1f(x)\,dx$, yang di sini menjadi bagian (c). Bagian (a) dan (b) adalah langkah menuju ke sana, dan bagian (d) adalah tambahan.`, r`A function $f$ is defined for all real numbers $x$ except 0 and 1, and it satisfies
+
+$$f(x)+f\left(1-\frac1x\right)=\arctan x$$
+
+for all $x\ne0,1$. Here $\arctan x$ is the angle between $-\frac\pi2$ and $\frac\pi2$ whose tangent is $x$, in radians.
+
+An equation like this is called a **functional equation**: the unknown is not a number but a whole function. The original problem asks for $\int_0^1f(x)\,dx$, which is part (c) here. Parts (a) and (b) are steps on the way there, and part (d) is an addition.`],
+    src(r`Putnam 2016, A3 (ditulis ulang; (a), (b), dan (d) ditambahkan)`, putnam(2016)),
+    [r`Tulis $g(x)=1-\frac1x$. Hitung $g(g(x))$ dan $g(g(g(x)))$. Yang terakhir kembali ke $x$, jadi ada tiga persamaan untuk tiga nilai $f$.`, r`Write $g(x)=1-\frac1x$. Calculate $g(g(x))$ and $g(g(g(x)))$. The last one is $x$ again, so there are three equations for three values of $f$.`],
+    part([r`Berapa $f(2)$?`, r`What is $f(2)$?`], '', (atan(2) - PI / 4 - atan(0.5)) / 2, [r`Masukkan $x=2$. Maka $1-\frac12=\frac12$. Lalu dari $\frac12$ kita sampai di $1-2=-1$, dan dari $-1$ di $1+1=2$. Kita kembali ke awal, dan punya tiga persamaan:
+
+$$f(2)+f\left(\tfrac12\right)=\arctan2,\quad f\left(\tfrac12\right)+f(-1)=\arctan\tfrac12,\quad f(-1)+f(2)=\arctan(-1)$$
+
+Jumlahkan yang pertama dan yang ketiga, lalu kurangi yang kedua:
+
+$$2f(2)=\arctan2-\arctan\tfrac12-\frac\pi4\quad\Rightarrow\quad f(2)=-0.0710$$`, r`Insert $x=2$. Then $1-\frac12=\frac12$. From $\frac12$ we arrive at $1-2=-1$, and from $-1$ at $1+1=2$. We are back at the start, and have three equations:
+
+$$f(2)+f\left(\tfrac12\right)=\arctan2,\quad f\left(\tfrac12\right)+f(-1)=\arctan\tfrac12,\quad f(-1)+f(2)=\arctan(-1)$$
+
+Add the first and the third, and subtract the second:
+
+$$2f(2)=\arctan2-\arctan\tfrac12-\frac\pi4\quad\Rightarrow\quad f(2)=-0.0710$$`]),
+    part([r`Berapa $f(-1)$?`, r`What is $f(-1)$?`], '', (-PI / 4 - atan(2) + atan(0.5)) / 2, [r`Dari ketiga persamaan di (a), jumlahkan yang kedua dan yang ketiga, lalu kurangi yang pertama:
+
+$$2f(-1)=\arctan\tfrac12-\frac\pi4-\arctan2\quad\Rightarrow\quad f(-1)=-0.714$$
+
+Periksa dengan persamaan ketiga: $-0.714-0.071=-0.785=\arctan(-1)$. ✓`, r`From the three equations in (a), add the second and the third, and subtract the first:
+
+$$2f(-1)=\arctan\tfrac12-\frac\pi4-\arctan2\quad\Rightarrow\quad f(-1)=-0.714$$
+
+Check with the third equation: $-0.714-0.071=-0.785=\arctan(-1)$. ✓`]),
+    part([r`Berapa $\int_0^1f(x)\,dx$?`, r`What is $\int_0^1f(x)\,dx$?`], '', (3 * PI) / 8, [r`**Langkah 1: cari $f$.** Dengan $g(x)=1-\frac1x$ berlaku $g(g(x))=1-\frac x{x-1}=\frac1{1-x}$, dan $g(g(g(x)))=x$. Cara yang sama seperti di (a) memberi
+
+$$2f(x)=\arctan x-\arctan\frac{x-1}x+\arctan\frac1{1-x}$$
+
+**Langkah 2: pakai simetri.** Untuk $0<x<1$, tambahkan rumus yang sama dengan $1-x$ di tempat $x$:
+
+$$2f(x)+2f(1-x)=\left(\arctan x+\arctan\frac1x\right)+\left(\arctan(1-x)+\arctan\frac1{1-x}\right)-\arctan\frac{x-1}x-\arctan\frac x{x-1}$$
+
+Untuk $t>0$ berlaku $\arctan t+\arctan\frac1t=\frac\pi2$, dan untuk $t<0$ jumlah itu $-\frac\pi2$. Dua kurung pertama masing-masing $\frac\pi2$. Dua suku terakhir punya $t=\frac{x-1}x<0$, jadi setelah tanda minusnya juga $\frac\pi2$. Jumlahnya $\frac{3\pi}2$.
+
+**Langkah 3: integralkan.** Jadi $f(x)+f(1-x)=\frac{3\pi}4$. Integral $f(x)$ dan $f(1-x)$ di $[0,1]$ sama, jadi
+
+$$\int_0^1f(x)\,dx=\frac{3\pi}8=1.178\qquad\blacksquare$$`, r`**Step 1: find $f$.** With $g(x)=1-\frac1x$ we have $g(g(x))=1-\frac x{x-1}=\frac1{1-x}$, and $g(g(g(x)))=x$. The same method as in (a) gives
+
+$$2f(x)=\arctan x-\arctan\frac{x-1}x+\arctan\frac1{1-x}$$
+
+**Step 2: use a symmetry.** For $0<x<1$, add the same formula with $1-x$ in place of $x$:
+
+$$2f(x)+2f(1-x)=\left(\arctan x+\arctan\frac1x\right)+\left(\arctan(1-x)+\arctan\frac1{1-x}\right)-\arctan\frac{x-1}x-\arctan\frac x{x-1}$$
+
+For $t>0$ we have $\arctan t+\arctan\frac1t=\frac\pi2$, and for $t<0$ this sum is $-\frac\pi2$. The first two brackets are $\frac\pi2$ each. The last two terms have $t=\frac{x-1}x<0$, so with their minus sign they also give $\frac\pi2$. The total is $\frac{3\pi}2$.
+
+**Step 3: integrate.** So $f(x)+f(1-x)=\frac{3\pi}4$. The integrals of $f(x)$ and $f(1-x)$ over $[0,1]$ are equal, so
+
+$$\int_0^1f(x)\,dx=\frac{3\pi}8=1.178\qquad\blacksquare$$`]),
+    part([r`Ruas kanan persamaannya diganti dengan $1+x$, jadi $f(x)+f\left(1-\frac1x\right)=1+x$. Berapa $f(2)$ sekarang?`, r`The right side of the equation is replaced by $1+x$, so $f(x)+f\left(1-\frac1x\right)=1+x$. What is $f(2)$ now?`], '', 0.75, [r`Putarannya tetap $2\to\frac12\to-1\to2$. Ruas kanan ketiga persamaan sekarang $3$, $\frac32$, dan $0$. Seperti di (a):
+
+$$2f(2)=3-\frac32+0=\frac32\quad\Rightarrow\quad f(2)=\frac34$$`, r`The cycle is still $2\to\frac12\to-1\to2$. The right sides of the three equations are now $3$, $\frac32$ and $0$. As in (a):
+
+$$2f(2)=3-\frac32+0=\frac32\quad\Rightarrow\quad f(2)=\frac34$$`])),
 
   exam('ka-x-teleskop', 'ka-deret', 50, ['Teleskop trigonometri', 'A trigonometric telescope'],
-    [r`$a_n=\sum_{k=1}^{n-1}\frac{\sin\frac{(2k-1)\pi}{2n}}{\cos^2\frac{(k-1)\pi}{2n}\cos^2\frac{k\pi}{2n}}$.`, r`$a_n=\sum_{k=1}^{n-1}\frac{\sin\frac{(2k-1)\pi}{2n}}{\cos^2\frac{(k-1)\pi}{2n}\cos^2\frac{k\pi}{2n}}$.`],
-    src(r`Putnam 2019, B2`, putnam(2019)),
-    [r`$\cos^2A-\cos^2B=\sin(A+B)\sin(B-A)$ dengan dua sudut yang bertetangga.`, r`$\cos^2A-\cos^2B=\sin(A+B)\sin(B-A)$ for two neighbouring angles.`],
-    part([r`$a_2$?`, r`$a_2$?`], '', sqrt(2), [r`Satu suku: $\frac{\sin45°}{1\cdot\frac12}=1.414$.`, r`One term: $\frac{\sin45°}{1\cdot\frac12}=1.414$.`]),
-    part([r`$a_{10}$?`, r`$a_{10}$?`], '', 1 / Math.sin(PI / 20) ** 3 - 1 / Math.sin(PI / 20), [r`Tiap suku adalah $\frac1{\sin(\pi/2n)}\left(\frac1{\cos^2\frac{k\pi}{2n}}-\frac1{\cos^2\frac{(k-1)\pi}{2n}}\right)$. Teleskop, dan $\cos\frac{(n-1)\pi}{2n}=\sin\frac\pi{2n}$: $a_n=\frac1{\sin^3\frac\pi{2n}}-\frac1{\sin\frac\pi{2n}}=254.8$.`, r`Each term is $\frac1{\sin(\pi/2n)}\left(\frac1{\cos^2\frac{k\pi}{2n}}-\frac1{\cos^2\frac{(k-1)\pi}{2n}}\right)$. It telescopes, and $\cos\frac{(n-1)\pi}{2n}=\sin\frac\pi{2n}$: $a_n=\frac1{\sin^3\frac\pi{2n}}-\frac1{\sin\frac\pi{2n}}=254.8$.`]),
-    part([r`$\lim_{n\to\infty}\frac{a_n}{n^3}$?`, r`$\lim_{n\to\infty}\frac{a_n}{n^3}$?`], '', 8 / PI ** 3, [r`$n\sin\frac\pi{2n}\to\frac\pi2$, jadi $\left(\frac2\pi\right)^3=0.258$. $\blacksquare$`, r`$n\sin\frac\pi{2n}\to\frac\pi2$, so $\left(\frac2\pi\right)^3=0.258$. $\blacksquare$`]),
-    part([r`(Tambahan) Untuk $n$ besar, berapa persen $a_n$ datang dari suku terakhirnya saja?`, r`(Extra) For large $n$, what percentage of $a_n$ comes from its last term alone?`], '%', 75, [r`Suku ke-$j$ dari belakang menuju $\frac8{\pi^3}\left(\frac1{j^2}-\frac1{(j+1)^2}\right)n^3$. Untuk $j=1$: $1-\frac14$.`, r`The $j$-th term from the end tends to $\frac8{\pi^3}\left(\frac1{j^2}-\frac1{(j+1)^2}\right)n^3$. For $j=1$: $1-\frac14$.`])),
+    [r`Untuk setiap bilangan bulat $n\ge2$ didefinisikan
+
+$$a_n=\sum_{k=1}^{n-1}\frac{\sin\left(\frac{(2k-1)\pi}{2n}\right)}{\cos^2\left(\frac{(k-1)\pi}{2n}\right)\cos^2\left(\frac{k\pi}{2n}\right)}$$
+
+Soal aslinya meminta $\lim_{n\to\infty}\frac{a_n}{n^3}$, yang di sini menjadi bagian (c).
+
+Sebuah jumlah disebut **teleskop** kalau setiap sukunya bisa ditulis sebagai selisih dua nilai yang berurutan, $b_k-b_{k-1}$. Hampir semuanya lalu saling menghapus, dan yang tersisa hanya nilai terakhir dikurangi nilai pertama.`, r`For every integer $n\ge2$ we define
+
+$$a_n=\sum_{k=1}^{n-1}\frac{\sin\left(\frac{(2k-1)\pi}{2n}\right)}{\cos^2\left(\frac{(k-1)\pi}{2n}\right)\cos^2\left(\frac{k\pi}{2n}\right)}$$
+
+The original problem asks for $\lim_{n\to\infty}\frac{a_n}{n^3}$, which is part (c) here.
+
+A sum is called **telescoping** if each of its terms can be written as a difference of two successive values, $b_k-b_{k-1}$. Almost everything then cancels, and only the last value minus the first one is left.`],
+    src(r`Putnam 2019, B2 (ditulis ulang; (a), (b), dan (d) ditambahkan)`, putnam(2019)),
+    [r`Pakai $\cos^2A-\cos^2B=\sin(A+B)\sin(B-A)$ untuk $A=\frac{(k-1)\pi}{2n}$ dan $B=\frac{k\pi}{2n}$.`, r`Use $\cos^2A-\cos^2B=\sin(A+B)\sin(B-A)$ for $A=\frac{(k-1)\pi}{2n}$ and $B=\frac{k\pi}{2n}$.`],
+    part([r`Berapa $a_2$?`, r`What is $a_2$?`], '', sqrt(2), [r`Untuk $n=2$ hanya ada suku $k=1$:
+
+$$a_2=\frac{\sin45°}{\cos^20°\cdot\cos^245°}=\frac{1/\sqrt2}{1\cdot\frac12}=\sqrt2=1.414$$`, r`For $n=2$ there is only the term $k=1$:
+
+$$a_2=\frac{\sin45°}{\cos^20°\cdot\cos^245°}=\frac{1/\sqrt2}{1\cdot\frac12}=\sqrt2=1.414$$`]),
+    part([r`Cari rumus tertutup untuk $a_n$, yaitu rumus tanpa tanda jumlah. Berapa $a_{10}$?`, r`Find a closed formula for $a_n$, that is, a formula without a summation sign. What is $a_{10}$?`], '', 1 / Math.sin(PI / 20) ** 3 - 1 / Math.sin(PI / 20), [r`**Langkah 1: tulis suku sebagai selisih.** Dengan $A=\frac{(k-1)\pi}{2n}$ dan $B=\frac{k\pi}{2n}$ berlaku $A+B=\frac{(2k-1)\pi}{2n}$ dan $B-A=\frac\pi{2n}$. Jadi
+
+$$\frac1{\cos^2B}-\frac1{\cos^2A}=\frac{\cos^2A-\cos^2B}{\cos^2A\cos^2B}=\sin\frac\pi{2n}\cdot\frac{\sin(A+B)}{\cos^2A\cos^2B}$$
+
+Suku ke-$k$ dari $a_n$ adalah ruas kiri ini dibagi $\sin\frac\pi{2n}$.
+
+**Langkah 2: jumlahkan.** Semua nilai di tengah saling menghapus:
+
+$$a_n=\frac1{\sin\frac\pi{2n}}\left(\frac1{\cos^2\frac{(n-1)\pi}{2n}}-1\right)$$
+
+**Langkah 3: sederhanakan.** Karena $\frac{(n-1)\pi}{2n}=\frac\pi2-\frac\pi{2n}$, kosinusnya $\sin\frac\pi{2n}$:
+
+$$a_n=\frac1{\sin^3\frac\pi{2n}}-\frac1{\sin\frac\pi{2n}}$$
+
+Untuk $n=10$ hasilnya 254.8. Untuk $n=2$ rumus ini memberi $2\sqrt2-\sqrt2$, sama dengan (a).`, r`**Step 1: write a term as a difference.** With $A=\frac{(k-1)\pi}{2n}$ and $B=\frac{k\pi}{2n}$ we have $A+B=\frac{(2k-1)\pi}{2n}$ and $B-A=\frac\pi{2n}$. So
+
+$$\frac1{\cos^2B}-\frac1{\cos^2A}=\frac{\cos^2A-\cos^2B}{\cos^2A\cos^2B}=\sin\frac\pi{2n}\cdot\frac{\sin(A+B)}{\cos^2A\cos^2B}$$
+
+The $k$-th term of $a_n$ is this left side divided by $\sin\frac\pi{2n}$.
+
+**Step 2: add up.** All the values in the middle cancel:
+
+$$a_n=\frac1{\sin\frac\pi{2n}}\left(\frac1{\cos^2\frac{(n-1)\pi}{2n}}-1\right)$$
+
+**Step 3: simplify.** Since $\frac{(n-1)\pi}{2n}=\frac\pi2-\frac\pi{2n}$, the cosine is $\sin\frac\pi{2n}$:
+
+$$a_n=\frac1{\sin^3\frac\pi{2n}}-\frac1{\sin\frac\pi{2n}}$$
+
+For $n=10$ the result is 254.8. For $n=2$ this formula gives $2\sqrt2-\sqrt2$, the same as (a).`]),
+    part([r`Berapa $\lim_{n\to\infty}\frac{a_n}{n^3}$?`, r`What is $\lim_{n\to\infty}\frac{a_n}{n^3}$?`], '', 8 / PI ** 3, [r`Untuk sudut kecil $\frac{\sin u}u\to1$. Dengan $u=\frac\pi{2n}$ itu berarti $n\sin\frac\pi{2n}\to\frac\pi2$. Dari rumus di (b)
+
+$$\frac{a_n}{n^3}=\frac1{\left(n\sin\frac\pi{2n}\right)^3}-\frac1{n^2}\cdot\frac1{n\sin\frac\pi{2n}}\;\longrightarrow\;\left(\frac2\pi\right)^3-0=\frac8{\pi^3}=0.258\qquad\blacksquare$$`, r`For small angles $\frac{\sin u}u\to1$. With $u=\frac\pi{2n}$ this means $n\sin\frac\pi{2n}\to\frac\pi2$. From the formula in (b)
+
+$$\frac{a_n}{n^3}=\frac1{\left(n\sin\frac\pi{2n}\right)^3}-\frac1{n^2}\cdot\frac1{n\sin\frac\pi{2n}}\;\longrightarrow\;\left(\frac2\pi\right)^3-0=\frac8{\pi^3}=0.258\qquad\blacksquare$$`]),
+    part([r`Untuk $n$ yang sangat besar, berapa persen dari $a_n$ berasal dari suku terakhirnya saja, yaitu suku $k=n-1$?`, r`For very large $n$, what percentage of $a_n$ comes from its last term alone, the term $k=n-1$?`], '%', 75, [r`Dari langkah 1 di (b), suku ke-$k$ adalah $\frac1{\sin\frac\pi{2n}}\left(\frac1{\cos^2\frac{k\pi}{2n}}-\frac1{\cos^2\frac{(k-1)\pi}{2n}}\right)$. Tulis $k=n-j$, jadi $j$ menghitung dari belakang. Kosinusnya $\sin\frac{j\pi}{2n}\approx\frac{j\pi}{2n}$, dan suku itu kira-kira
+
+$$\frac{8n^3}{\pi^3}\left(\frac1{j^2}-\frac1{(j+1)^2}\right)$$
+
+Untuk suku terakhir, $j=1$, kurungnya $1-\frac14=\frac34$. Seluruh jumlahnya $\frac{8n^3}{\pi^3}$, jadi bagiannya 75%.`, r`By step 1 in (b), the $k$-th term is $\frac1{\sin\frac\pi{2n}}\left(\frac1{\cos^2\frac{k\pi}{2n}}-\frac1{\cos^2\frac{(k-1)\pi}{2n}}\right)$. Write $k=n-j$, so $j$ counts from the end. The cosine is $\sin\frac{j\pi}{2n}\approx\frac{j\pi}{2n}$, and the term is about
+
+$$\frac{8n^3}{\pi^3}\left(\frac1{j^2}-\frac1{(j+1)^2}\right)$$
+
+For the last term, $j=1$, the bracket is $1-\frac14=\frac34$. The whole sum is $\frac{8n^3}{\pi^3}$, so its share is 75%.`])),
 
   exam('ka-x-kosinus-kali', 'ka-aproksimasi', 40, ['Hasil kali kosinus', 'A product of cosines'],
-    [r`$f_n(x)=\cos x\cos2x\cos3x\cdots\cos nx$.`, r`$f_n(x)=\cos x\cos2x\cos3x\cdots\cos nx$.`],
-    src(r`Putnam 2023, A1`, putnam(2023)),
-    [r`Dekat 0, $\cos kx\approx1-\frac{k^2x^2}2$. Kalikan dan simpan sampai $x^2$.`, r`Near 0, $\cos kx\approx1-\frac{k^2x^2}2$. Multiply and keep terms up to $x^2$.`],
-    part([r`$f_3''(0)$?`, r`$f_3''(0)$?`], '', -14, [r`$-(1+4+9)$.`, r`$-(1+4+9)$.`], 0),
-    part([r`$n$ terkecil dengan $|f_n''(0)|>2023$?`, r`The smallest $n$ with $|f_n''(0)|>2023$?`], '', 18, [r`$|f_n''(0)|=\frac{n(n+1)(2n+1)}6$: 1785 untuk 17, 2109 untuk 18. $\blacksquare$`, r`$|f_n''(0)|=\frac{n(n+1)(2n+1)}6$: 1785 for 17, 2109 for 18. $\blacksquare$`], 0),
-    part([r`(Tambahan) Sama, tapi hanya frekuensi ganjil: $\cos x\cos3x\cdots\cos(2n-1)x$?`, r`(Extra) The same with odd frequencies only: $\cos x\cos3x\cdots\cos(2n-1)x$?`], '', 12, [r`$\frac{n(4n^2-1)}3$: 1771 untuk 11, 2300 untuk 12.`, r`$\frac{n(4n^2-1)}3$: 1771 for 11, 2300 for 12.`], 0),
-    part([r`(Tambahan) Taksir $f_{18}(0.01)$.`, r`(Extra) Estimate $f_{18}(0.01)$.`], '', exp(-2109 * 0.5e-4), [r`$\ln\cos u\approx-\frac{u^2}2$, jadi $f\approx e^{-2109x^2/2}=e^{-0.10545}=0.900$. Hasil kali banyak faktor hampir satu selalu menjadi Gauss: inilah inti teorema limit pusat.`, r`$\ln\cos u\approx-\frac{u^2}2$, so $f\approx e^{-2109x^2/2}=e^{-0.10545}=0.900$. A product of many factors near one always becomes a Gaussian: that is the heart of the central limit theorem.`])),
+    [r`Untuk setiap bilangan bulat positif $n$ didefinisikan
+
+$$f_n(x)=\cos(x)\cos(2x)\cos(3x)\cdots\cos(nx)$$
+
+Tulis $f_n''(0)$ untuk turunan keduanya di $x=0$. Soal aslinya meminta $n$ terkecil dengan $\lvert f_n''(0)\rvert>2023$, yang di sini menjadi bagian (b). Bagian lainnya kami tambahkan.`, r`For every positive integer $n$ we define
+
+$$f_n(x)=\cos(x)\cos(2x)\cos(3x)\cdots\cos(nx)$$
+
+Write $f_n''(0)$ for its second derivative at $x=0$. The original problem asks for the smallest $n$ with $\lvert f_n''(0)\rvert>2023$, which is part (b) here. The other parts were added by us.`],
+    src(r`Putnam 2023, A1 (ditulis ulang; (a), (c), dan (d) ditambahkan)`, putnam(2023)),
+    [r`Di dekat 0 berlaku $\cos kx\approx1-\frac{k^2x^2}2$. Kalikan semua faktornya, dan simpan hanya suku sampai $x^2$.`, r`Near 0 we have $\cos kx\approx1-\frac{k^2x^2}2$. Multiply all factors, and keep only the terms up to $x^2$.`],
+    part([r`Berapa $f_3''(0)$?`, r`What is $f_3''(0)$?`], '', -14, [r`Kalikan tiga deret Taylor dan simpan sampai $x^2$:
+
+$$\left(1-\frac{x^2}2\right)\left(1-\frac{4x^2}2\right)\left(1-\frac{9x^2}2\right)=1-\frac{1+4+9}2x^2+\dots$$
+
+Koefisien $x^2$ di sebuah deret Taylor adalah $\frac{f''(0)}2$. Jadi $f_3''(0)=-(1+4+9)=-14$.`, r`Multiply three Taylor series and keep the terms up to $x^2$:
+
+$$\left(1-\frac{x^2}2\right)\left(1-\frac{4x^2}2\right)\left(1-\frac{9x^2}2\right)=1-\frac{1+4+9}2x^2+\dots$$
+
+The coefficient of $x^2$ in a Taylor series is $\frac{f''(0)}2$. So $f_3''(0)=-(1+4+9)=-14$.`], 0),
+    part([r`Berapa $n$ terkecil dengan $\lvert f_n''(0)\rvert>2023$?`, r`What is the smallest $n$ with $\lvert f_n''(0)\rvert>2023$?`], '', 18, [r`Cara di (a) berlaku untuk setiap $n$, dan jumlah kuadratnya punya rumus yang sudah dikenal:
+
+$$\lvert f_n''(0)\rvert=1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6$$
+
+Untuk $n=17$ nilainya $\frac{17\cdot18\cdot35}6=1785$. Untuk $n=18$ nilainya $1785+18^2=2109$. Jumlah ini selalu naik dengan $n$, jadi yang terkecil 18. $\blacksquare$`, r`The method of (a) works for every $n$, and the sum of squares has a well-known formula:
+
+$$\lvert f_n''(0)\rvert=1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6$$
+
+For $n=17$ it is $\frac{17\cdot18\cdot35}6=1785$. For $n=18$ it is $1785+18^2=2109$. This sum always grows with $n$, so the smallest one is 18. $\blacksquare$`], 0),
+    part([r`Sekarang hanya kelipatan ganjil yang dikalikan: $h_n(x)=\cos(x)\cos(3x)\cos(5x)\cdots\cos((2n-1)x)$, dengan $n$ faktor. Berapa $n$ terkecil dengan $\lvert h_n''(0)\rvert>2023$?`, r`Now only the odd multiples are multiplied: $h_n(x)=\cos(x)\cos(3x)\cos(5x)\cdots\cos((2n-1)x)$, with $n$ factors. What is the smallest $n$ with $\lvert h_n''(0)\rvert>2023$?`], '', 12, [r`Yang dijumlahkan sekarang kuadrat bilangan ganjil:
+
+$$1^2+3^2+\dots+(2n-1)^2=\frac{n(4n^2-1)}3$$
+
+Nilainya 1771 untuk $n=11$, dan $1771+23^2=2300$ untuk $n=12$.`, r`The numbers added are now the squares of the odd numbers:
+
+$$1^2+3^2+\dots+(2n-1)^2=\frac{n(4n^2-1)}3$$
+
+It is 1771 for $n=11$, and $1771+23^2=2300$ for $n=12$.`], 0),
+    part([r`Taksir $f_{18}(0.01)$ tanpa mengalikan 18 kosinus.`, r`Estimate $f_{18}(0.01)$ without multiplying 18 cosines.`], '', exp(-2109 * 0.5e-4), [r`Ambil logaritmanya, supaya hasil kali menjadi jumlah. Untuk $u$ kecil $\ln\cos u\approx\ln\left(1-\frac{u^2}2\right)\approx-\frac{u^2}2$. Jadi
+
+$$\ln f_{18}(x)\approx-\frac{x^2}2\left(1^2+2^2+\dots+18^2\right)=-\frac{2109\,x^2}2$$
+
+Untuk $x=0.01$ itu $-0.10545$, jadi $f_{18}(0.01)\approx e^{-0.10545}=0.900$.
+
+Kurva $e^{-cx^2}$ adalah kurva Gauss. Hasil kali banyak faktor yang masing-masing hampir satu selalu mendekati bentuk itu. Inilah inti dari teorema limit pusat di teori peluang.`, r`Take the logarithm, so that the product becomes a sum. For small $u$, $\ln\cos u\approx\ln\left(1-\frac{u^2}2\right)\approx-\frac{u^2}2$. So
+
+$$\ln f_{18}(x)\approx-\frac{x^2}2\left(1^2+2^2+\dots+18^2\right)=-\frac{2109\,x^2}2$$
+
+For $x=0.01$ this is $-0.10545$, so $f_{18}(0.01)\approx e^{-0.10545}=0.900$.
+
+The curve $e^{-cx^2}$ is a Gaussian. A product of many factors that are each close to one always approaches this shape. This is the heart of the central limit theorem in probability.`])),
 
   exam('ka-x-kebalikan', 'ka-ekstrem', 40, ['Fungsi dan kebalikannya', 'A function and its reciprocal'],
-    [r`$f:[0,1]\to(0,\infty)$ terintegralkan dan $f(x)f(1-x)=1$ untuk semua $x$. Soal aslinya: buktikan $\int_0^1f\ge1$.`, r`$f:[0,1]\to(0,\infty)$ is integrable and $f(x)f(1-x)=1$ for all $x$. The original asks: prove $\int_0^1f\ge1$.`],
-    src(r`IMC 2022, Problem 1`, 'https://www.imc-math.org.uk/imc2022/imc2022day1solutions.pdf'),
-    [r`Lipat selangnya di tengah, dan pakai $u+\frac1u\ge2$.`, r`Fold the interval in the middle, and use $u+\frac1u\ge2$.`],
-    part([r`$\int_0^1f$ untuk $f=e^{x-1/2}$?`, r`$\int_0^1f$ for $f=e^{x-1/2}$?`], '', 2 * Math.sinh(0.5), [r`Memenuhi syarat. $e^{1/2}-e^{-1/2}=1.042$.`, r`It qualifies. $e^{1/2}-e^{-1/2}=1.042$.`]),
-    part([r`$\int_0^1f$ untuk $f=\frac{1+x}{2-x}$?`, r`$\int_0^1f$ for $f=\frac{1+x}{2-x}$?`], '', 3 * log(2) - 1, [r`$\frac3{2-x}-1$: $3\ln2-1=1.079$.`, r`$\frac3{2-x}-1$: $3\ln2-1=1.079$.`]),
-    part([r`$f=4$ di $\left[0,\frac12\right)$. Lengkapi dengan syaratnya. $\int_0^1f$?`, r`$f=4$ on $\left[0,\frac12\right)$. Complete it by the condition. $\int_0^1f$?`], '', 2.125, [r`$\frac14$ di setengah lainnya: $2+\frac18$. **Bukti umum:** $\int_0^1f=\int_0^{1/2}\left(f(x)+\frac1{f(x)}\right)dx\ge\int_0^{1/2}2\,dx=1$. $\blacksquare$`, r`$\frac14$ on the other half: $2+\frac18$. **General proof:** $\int_0^1f=\int_0^{1/2}\left(f(x)+\frac1{f(x)}\right)dx\ge\int_0^{1/2}2\,dx=1$. $\blacksquare$`]),
-    part([r`(Tambahan) Syaratnya jadi $f(x)f(1-x)=9$. Nilai terkecil $\int_0^1f$?`, r`(Extra) The condition becomes $f(x)f(1-x)=9$. The smallest $\int_0^1f$?`], '', 3, [r`$u+\frac9u\ge6$, tercapai di $f=3$. Setengahnya 3.`, r`$u+\frac9u\ge6$, reached at $f=3$. Half of it is 3.`])),
+    [r`Fungsi $f$ terdefinisi di $[0,1]$, nilainya selalu positif, dan $f$ bisa diintegralkan. Fungsi itu memenuhi
+
+$$f(x)\cdot f(1-x)=1\text{ untuk semua }x\in[0,1]$$
+
+Jadi nilai di dua titik yang simetris terhadap tengah selang selalu saling berkebalikan. Soal aslinya: buktikan bahwa
+
+$$\int_0^1f(x)\,dx\ge1$$
+
+Bagian (a) sampai (c) memeriksa tiga contoh. Buktinya ada di pembahasan (c). Bagian (d) mengubah syaratnya.`, r`A function $f$ is defined on $[0,1]$, its values are always positive, and it is integrable. It satisfies
+
+$$f(x)\cdot f(1-x)=1\text{ for all }x\in[0,1]$$
+
+So the values at two points that are symmetric about the middle of the interval are always reciprocals. The original problem: prove that
+
+$$\int_0^1f(x)\,dx\ge1$$
+
+Parts (a) to (c) examine three examples. The proof is in the solution of (c). Part (d) changes the condition.`],
+    src(r`IMC 2022, Problem 1 (ditulis ulang; contoh dan bagian (d) ditambahkan)`, 'https://www.imc-math.org.uk/imc2022/imc2022day1solutions.pdf'),
+    [r`Lipat selangnya di tengah, sehingga titik $x$ dan $1-x$ bertemu. Lalu pakai $u+\frac1u\ge2$ untuk $u>0$.`, r`Fold the interval in the middle, so that the points $x$ and $1-x$ meet. Then use $u+\frac1u\ge2$ for $u>0$.`],
+    part([r`Periksa bahwa $f(x)=e^{x-1/2}$ memenuhi syaratnya. Berapa $\int_0^1f(x)\,dx$?`, r`Check that $f(x)=e^{x-1/2}$ satisfies the condition. What is $\int_0^1f(x)\,dx$?`], '', 2 * Math.sinh(0.5), [r`Syaratnya terpenuhi: $e^{x-1/2}\cdot e^{(1-x)-1/2}=e^0=1$. Integralnya
+
+$$\Big[e^{x-1/2}\Big]_0^1=e^{1/2}-e^{-1/2}=1.042$$
+
+Itu sedikit di atas 1.`, r`The condition holds: $e^{x-1/2}\cdot e^{(1-x)-1/2}=e^0=1$. The integral is
+
+$$\Big[e^{x-1/2}\Big]_0^1=e^{1/2}-e^{-1/2}=1.042$$
+
+This is slightly above 1.`]),
+    part([r`Periksa bahwa $f(x)=\frac{1+x}{2-x}$ memenuhi syaratnya. Berapa $\int_0^1f(x)\,dx$?`, r`Check that $f(x)=\frac{1+x}{2-x}$ satisfies the condition. What is $\int_0^1f(x)\,dx$?`], '', 3 * log(2) - 1, [r`Mengganti $x$ dengan $1-x$ memberi $\frac{2-x}{1+x}$, yaitu kebalikannya. ✓
+
+Untuk integralnya, tulis $\frac{1+x}{2-x}=\frac3{2-x}-1$. Jadi
+
+$$\int_0^1f(x)\,dx=3\ln2-1=1.079$$`, r`Replacing $x$ by $1-x$ gives $\frac{2-x}{1+x}$, which is the reciprocal. ✓
+
+For the integral, write $\frac{1+x}{2-x}=\frac3{2-x}-1$. So
+
+$$\int_0^1f(x)\,dx=3\ln2-1=1.079$$`]),
+    part([r`Sebuah fungsi bernilai $f(x)=4$ di $\left[0,\frac12\right)$. Syarat di atas menentukan nilainya di setengah yang lain. Berapa $\int_0^1f(x)\,dx$? Lalu buktikan pertidaksamaan umumnya.`, r`A function has the value $f(x)=4$ on $\left[0,\frac12\right)$. The condition above determines its values on the other half. What is $\int_0^1f(x)\,dx$? Then prove the general inequality.`], '', 2.125, [r`Di setengah yang lain nilainya $\frac14$, jadi integralnya $4\cdot\frac12+\frac14\cdot\frac12=2.125$.
+
+**Bukti umum.** Pecah integralnya di $\frac12$. Di bagian kedua ganti $x$ dengan $1-x$, dan pakai $f(1-x)=\frac1{f(x)}$:
+
+$$\int_0^1f(x)\,dx=\int_0^{1/2}\left(f(x)+f(1-x)\right)dx=\int_0^{1/2}\left(f(x)+\frac1{f(x)}\right)dx$$
+
+Untuk $u>0$ berlaku $u+\frac1u-2=\frac{(u-1)^2}u\ge0$. Jadi fungsi di dalam integral paling sedikit 2, dan integralnya paling sedikit $\frac12\cdot2=1$. $\blacksquare$`, r`On the other half its value is $\frac14$, so the integral is $4\cdot\frac12+\frac14\cdot\frac12=2.125$.
+
+**General proof.** Split the integral at $\frac12$. In the second part replace $x$ by $1-x$, and use $f(1-x)=\frac1{f(x)}$:
+
+$$\int_0^1f(x)\,dx=\int_0^{1/2}\left(f(x)+f(1-x)\right)dx=\int_0^{1/2}\left(f(x)+\frac1{f(x)}\right)dx$$
+
+For $u>0$ we have $u+\frac1u-2=\frac{(u-1)^2}u\ge0$. So the function inside the integral is at least 2, and the integral is at least $\frac12\cdot2=1$. $\blacksquare$`]),
+    part([r`Syaratnya sekarang $f(x)\,f(1-x)=9$ untuk semua $x$, dan $f$ tetap positif. Berapa nilai terkecil yang mungkin untuk $\int_0^1f(x)\,dx$?`, r`The condition is now $f(x)\,f(1-x)=9$ for all $x$, and $f$ is still positive. What is the smallest possible value of $\int_0^1f(x)\,dx$?`], '', 3, [r`Lipatan yang sama memberi $\int_0^{1/2}\left(f+\frac9f\right)dx$. Di sini $u+\frac9u-6=\frac{(u-3)^2}u\ge0$, jadi integralnya paling sedikit $\frac12\cdot6=3$. Nilai itu tercapai untuk fungsi tetap $f(x)=3$, yang memenuhi syaratnya.`, r`The same folding gives $\int_0^{1/2}\left(f+\frac9f\right)dx$. Here $u+\frac9u-6=\frac{(u-3)^2}u\ge0$, so the integral is at least $\frac12\cdot6=3$. This value is reached by the constant function $f(x)=3$, which satisfies the condition.`])),
 ];
 
 export const CALCULUS_EXAM_TOPICS = [
