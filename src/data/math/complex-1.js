@@ -2,177 +2,223 @@
 import { lesson } from '../notation.js';
 
 export const ANALYTIC = [
-lesson('vk-bidang', 'vk-analitik', 'Bidang kompleks ¦ The complex plane', 'Mengalikan berarti memutar dan meregang. Dari situ datang akar kesatuan, dan juga alasan kenapa logaritma harus dipotong. ¦ To multiply is to turn and stretch. Roots of unity come from that, and so does the reason why the logarithm must be cut.', String.raw`
-. Fasor, kutub, respons frekuensi: kamu sudah memakai bilangan kompleks sebagai alat hitung. Mata kuliah ini membahas **fungsinya**. Hasil akhirnya mengejutkan: fungsi yang bisa diturunkan sekali di bidang kompleks sudah ditentukan seluruhnya oleh nilainya di satu lingkaran kecil. ¦ Phasors, poles, frequency responses: you already use complex numbers as a tool for calculating. This course is about their **functions**. The outcome is surprising: a function that can be differentiated once in the complex plane is completely determined by its values on one small circle.
+lesson('vk-bidang', 'vk-analitik', 'Bidang kompleks ¦ The complex plane', 'Bab ini menjelaskan bilangan kompleks sebagai titik di bidang, arti perkaliannya sebagai putaran, akar kesatuan, dan mengapa logaritma harus dipotong. ¦ This chapter explains complex numbers as points in a plane, what their multiplication means as a rotation, the roots of unity, and why the logarithm must be cut.', String.raw`
+. Persamaan $x^2=-1$ tidak punya jawaban di garis bilangan, karena kuadrat bilangan real tidak pernah negatif. Kalau kita tetap menambahkan sebuah bilangan $i$ dengan $i^2=-1$, ternyata tidak ada yang rusak, dan banyak hal malah menjadi lebih sederhana. [Fasor](#/circuits/lessons/fasor) di teori rangkaian adalah salah satu contohnya. ¦ The equation $x^2=-1$ has no answer on the number line, because the square of a real number is never negative. If we add a number $i$ with $i^2=-1$ anyway, nothing turns out to break, and many things even become simpler. [Phasors](#/circuits/lessons/fasor) in circuit theory are one example.
+. Mata kuliah ini membahas **fungsi** dari bilangan kompleks. Hasilnya mengejutkan: fungsi yang bisa diturunkan satu kali di bidang kompleks sudah ditentukan seluruhnya oleh nilainya di sebuah lingkaran kecil. Bab ini menyiapkan bilangannya dulu. ¦ This course is about **functions** of complex numbers. Its result is surprising: a function that can be differentiated once in the complex plane is completely determined by its values on one small circle. This chapter first prepares the numbers.
+: Bilangan kompleks ¦ Complex number :: $z=x+iy$ dengan $x$ dan $y$ real dan $i^2=-1$. $x=\operatorname{Re}z$ adalah bagian realnya dan $y=\operatorname{Im}z$ bagian imajinernya. Di teknik elektro $i$ sering ditulis $j$, supaya tidak tertukar dengan arus. ¦ $z=x+iy$ with $x$ and $y$ real and $i^2=-1$. $x=\operatorname{Re}z$ is its real part and $y=\operatorname{Im}z$ its imaginary part. Electrical engineers often write $j$ for $i$, so that it is not confused with a current.
+: Bidang kompleks ¦ Complex plane :: bidang tempat $z=x+iy$ digambar sebagai titik $(x,y)$. ¦ the plane in which $z=x+iy$ is drawn as the point $(x,y)$.
+: Konjugat ¦ Complex conjugate :: $\bar z=x-iy$, cermin $z$ terhadap sumbu real. Berlaku $z\bar z=x^2+y^2=|z|^2$. ¦ $\bar z=x-iy$, the mirror image of $z$ in the real axis. It satisfies $z\bar z=x^2+y^2=|z|^2$.
 # Kali berarti putar dan regang ¦ To multiply is to turn and stretch
-. Tulis $z=x+iy=re^{i\theta}$ dengan $r=|z|$ dan $\theta=\arg z$. Di teknik elektro satuannya sering ditulis $j$, di sini $i$. ¦ Write $z=x+iy=re^{i\theta}$ with $r=|z|$ and $\theta=\arg z$. Electrical engineers often write $j$ for the unit; here it is $i$.
-{! (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$, jadi $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ untuk $n$ bulat. ¦ (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$, so $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ for whole $n$.
-. **Asumsi:** $e^{i\theta}$ didefinisikan sebagai $\cos\theta+i\sin\theta$, dan $i^2=-1$. ¦ **Assumption:** $e^{i\theta}$ is defined as $\cos\theta+i\sin\theta$, and $i^2=-1$.
-. Kalikan: $(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. Itu rumus jumlah sudut, jadi sama dengan $e^{i(\theta+\phi)}$ ✓. ¦ Multiply out: $(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. These are the angle-sum formulas, so it equals $e^{i(\theta+\phi)}$ ✓.
-. Induksi memberi $n\ge0$. Untuk $n<0$ pakai $\frac1{e^{i\theta}}=e^{-i\theta}$, karena hasil kalinya 1 ✓. $\blacksquare$ ¦ Induction gives $n\ge0$. For $n<0$ use $\frac1{e^{i\theta}}=e^{-i\theta}$, because their product is 1 ✓. $\blacksquare$
-. **Batas berlakunya:** untuk pangkat pecahan rumusnya cuma memberi **satu** dari beberapa jawaban. $(-1)^{1/2}$ adalah $i$ dan juga $-i$. ¦ **Where it stops:** for fractional powers the formula gives only **one** of several answers. $(-1)^{1/2}$ is $i$ and also $-i$.
+. Menjumlahkan bilangan kompleks sama dengan menjumlahkan panah. Untuk perkalian lebih baik menggambarkan titiknya dengan jarak dan sudut. ¦ Adding complex numbers is adding arrows. For multiplication it is better to describe the point by a distance and an angle.
+: Bentuk polar ¦ Polar form :: $z=re^{i\theta}$, dengan $r=|z|$ jaraknya dari 0, $\theta=\arg z$ sudutnya dari sumbu real positif, dan $e^{i\theta}=\cos\theta+i\sin\theta$ ([rumus Euler](#/math/lessons/pd-fasor)). ¦ $z=re^{i\theta}$, with $r=|z|$ its distance from 0, $\theta=\arg z$ its angle from the positive real axis, and $e^{i\theta}=\cos\theta+i\sin\theta$ ([Euler’s formula](#/math/lessons/pd-fasor)).
+{! (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$. Karena itu $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ untuk setiap $n$ bulat. ¦ (De Moivre) $re^{i\theta}\cdot\rho e^{i\phi}=r\rho\,e^{i(\theta+\phi)}$. Hence $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ for every whole $n$.
+. **Asumsi:** $e^{i\theta}$ berarti $\cos\theta+i\sin\theta$, dan $i^2=-1$. ¦ **Assumption:** $e^{i\theta}$ means $\cos\theta+i\sin\theta$, and $i^2=-1$.
+. **Langkah 1: kalikan.** $e^{i\theta}e^{i\phi}=(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. Menurut rumus jumlah sudut itu sama dengan $\cos(\theta+\phi)+i\sin(\theta+\phi)$. ¦ **Step 1: multiply out.** $e^{i\theta}e^{i\phi}=(\cos\theta\cos\phi-\sin\theta\sin\phi)+i(\sin\theta\cos\phi+\cos\theta\sin\phi)$. By the angle-sum formulas this equals $\cos(\theta+\phi)+i\sin(\theta+\phi)$.
+. **Langkah 2: ulangi.** Mengalikan $n$ kali memberi rumus untuk $n\ge0$. Untuk $n<0$ pakai $\frac1{e^{i\theta}}=e^{-i\theta}$, karena hasil kali keduanya 1. $\blacksquare$ ¦ **Step 2: repeat.** Multiplying $n$ times gives the formula for $n\ge0$. For $n<0$ use $\frac1{e^{i\theta}}=e^{-i\theta}$, because the product of the two is 1. $\blacksquare$
+. **Artinya.** Mengalikan dengan $\rho e^{i\phi}$ memutar setiap titik sebesar $\phi$ dan meregangkannya $\rho$ kali. ¦ **What it means.** Multiplying by $\rho e^{i\phi}$ turns every point through $\phi$ and stretches it by a factor $\rho$.
+. **Batas berlakunya:** untuk pangkat pecahan rumus itu hanya memberi **satu** dari beberapa jawaban. $(-1)^{1/2}$ misalnya adalah $i$ dan juga $-i$. ¦ **Where it stops:** for fractional powers the formula gives only **one** of several answers. $(-1)^{1/2}$, for example, is $i$ and also $-i$.
 }
 {= Cari semua $z$ dengan $z^3=8i$. ¦ Find all $z$ with $z^3=8i$.
-. $8i=8e^{i(\pi/2+2\pi k)}$, jadi $z=2e^{i(\pi/6+2\pi k/3)}$ untuk $k=0,1,2$: $\sqrt3+i$, $-\sqrt3+i$, dan $-2i$. ¦ $8i=8e^{i(\pi/2+2\pi k)}$, so $z=2e^{i(\pi/6+2\pi k/3)}$ for $k=0,1,2$: $\sqrt3+i$, $-\sqrt3+i$ and $-2i$.
-. Cek: jumlah ketiganya 0, sesuai koefisien $z^2$ yang nol di $z^3-8i$ ✓. ¦ Check: the three add up to 0, as the missing $z^2$ in $z^3-8i$ requires ✓.
+. **Bentuk polar.** $8i$ berjarak 8 dan bersudut $\frac\pi2$. Sudutnya boleh ditambah kelipatan $2\pi$, jadi $8i=8e^{i(\pi/2+2\pi k)}$ untuk setiap $k$ bulat. ¦ **Polar form.** $8i$ has the distance 8 and the angle $\frac\pi2$. Multiples of $2\pi$ may be added to the angle, so $8i=8e^{i(\pi/2+2\pi k)}$ for every whole $k$.
+. **Ambil akar pangkat tiga.** $z=2e^{i(\pi/6+2\pi k/3)}$. Untuk $k=0,1,2$ didapat $\sqrt3+i$, $-\sqrt3+i$ dan $-2i$. Sesudah itu nilainya berulang. ¦ **Take the cube root.** $z=2e^{i(\pi/6+2\pi k/3)}$. For $k=0,1,2$ this gives $\sqrt3+i$, $-\sqrt3+i$ and $-2i$. After that the values repeat.
+. **Periksa.** Jumlah ketiganya 0, dan itu cocok dengan $z^3-8i$, yang tidak punya suku $z^2$. ¦ **Check.** The three add up to 0, and that fits $z^3-8i$, which has no term in $z^2$.
 }
 # Akar kesatuan ¦ Roots of unity
-. $z^n=1$ punya $n$ akar, $\omega^k$ dengan $\omega=e^{2\pi i/n}$: titik sudut segi-$n$ beraturan. ¦ $z^n=1$ has $n$ roots, $\omega^k$ with $\omega=e^{2\pi i/n}$: the corners of a regular $n$-gon.
+: Akar kesatuan ¦ Roots of unity :: $n$ penyelesaian dari $z^n=1$, yaitu $\omega^k$ dengan $\omega=e^{2\pi i/n}$ dan $k=0,1,\dots,n-1$. Mereka titik-titik sudut sebuah segi-$n$ beraturan di lingkaran $|z|=1$. ¦ the $n$ solutions of $z^n=1$, namely $\omega^k$ with $\omega=e^{2\pi i/n}$ and $k=0,1,\dots,n-1$. They are the corners of a regular $n$-gon on the circle $|z|=1$.
 & vk-segi Akar kesatuan, dan gambarnya setelah semua titik dipangkatkan dua. Kalau $n$ genap, hasilnya cuma $\frac n2$ titik: itulah penghematan di FFT. ¦ The roots of unity, and what they become when every point is squared. For even $n$ only $\frac n2$ points are left: that is the saving in the FFT.
-{! $\sum_{k=0}^{n-1}\omega^{mk}=n$ kalau $n$ membagi $m$, dan $0$ kalau nggak. Juga $\prod_{k=1}^{n-1}(1-\omega^k)=n$. ¦ $\sum_{k=0}^{n-1}\omega^{mk}=n$ if $n$ divides $m$, and $0$ otherwise. Also $\prod_{k=1}^{n-1}(1-\omega^k)=n$.
-. **Asumsi:** $n\ge2$ dan $m$ bulat. ¦ **Assumption:** $n\ge2$ and $m$ is whole.
-. Misalkan $q=\omega^m$. Kalau $q=1$, semua sukunya 1. Kalau nggak, deret geometri: $\frac{q^n-1}{q-1}=0$, karena $q^n=(\omega^n)^m=1$ ✓. ¦ Let $q=\omega^m$. If $q=1$, all terms are 1. If not, the geometric series gives $\frac{q^n-1}{q-1}=0$, because $q^n=(\omega^n)^m=1$ ✓.
-. Untuk hasil kali: $\frac{z^n-1}{z-1}=\prod_{k=1}^{n-1}(z-\omega^k)=1+z+\dots+z^{n-1}$. Masukkan $z=1$ ✓. $\blacksquare$ ¦ For the product: $\frac{z^n-1}{z-1}=\prod_{k=1}^{n-1}(z-\omega^k)=1+z+\dots+z^{n-1}$. Put in $z=1$ ✓. $\blacksquare$
-. Yang pertama adalah ortogonalitas kolom [DFT](#/signals/lessons/dft). Yang kedua bilang: hasil kali jarak dari satu sudut segi-$n$ ke semua sudut lain persis $n$. ¦ The first is the orthogonality of the columns of the [DFT](#/signals/lessons/dft). The second says: the product of the distances from one corner of the $n$-gon to all the others is exactly $n$.
+{! $\sum_{k=0}^{n-1}\omega^{mk}=n$ kalau $n$ membagi $m$, dan $0$ kalau tidak. Selain itu $\prod_{k=1}^{n-1}(1-\omega^k)=n$. ¦ $\sum_{k=0}^{n-1}\omega^{mk}=n$ if $n$ divides $m$, and $0$ otherwise. Moreover $\prod_{k=1}^{n-1}(1-\omega^k)=n$.
+. **Asumsi:** $n\ge2$ dan $m$ bilangan bulat. ¦ **Assumption:** $n\ge2$ and $m$ is a whole number.
+. **Langkah 1: jumlahnya.** Sebut $q=\omega^m$. Kalau $n$ membagi $m$, $q=1$ dan semua sukunya 1. Kalau tidak, $q\ne1$, dan deret geometrinya $\frac{q^n-1}{q-1}=0$, karena $q^n=(\omega^n)^m=1$. ¦ **Step 1: the sum.** Call $q=\omega^m$. If $n$ divides $m$, $q=1$ and all terms are 1. If not, $q\ne1$, and the geometric series is $\frac{q^n-1}{q-1}=0$, because $q^n=(\omega^n)^m=1$.
+. **Langkah 2: hasil kalinya.** $z^n-1$ punya akar-akar $\omega^k$, dan salah satunya 1. Jadi $\prod_{k=1}^{n-1}(z-\omega^k)=\frac{z^n-1}{z-1}=1+z+\dots+z^{n-1}$. Masukkan $z=1$. $\blacksquare$ ¦ **Step 2: the product.** $z^n-1$ has the roots $\omega^k$, one of which is 1. So $\prod_{k=1}^{n-1}(z-\omega^k)=\frac{z^n-1}{z-1}=1+z+\dots+z^{n-1}$. Put $z=1$. $\blacksquare$
+. **Artinya.** Rumus pertama mengatakan bahwa kolom-kolom [transformasi Fourier diskrit](#/signals/lessons/dft) saling tegak lurus. Rumus kedua mengatakan bahwa hasil kali jarak dari satu sudut segi-$n$ ke semua sudut yang lain tepat $n$. ¦ **What it means.** The first formula says that the columns of the [discrete Fourier transform](#/signals/lessons/dft) are orthogonal. The second says that the product of the distances from one corner of the $n$-gon to all the others is exactly $n$.
+. **Batas berlakunya:** rumus ini untuk segi-$n$ yang berpusat di 0 dan berjari-jari 1. Untuk jari-jari $R$ hasil kali jaraknya menjadi $nR^{n-1}$. ¦ **Where it stops:** this formula is for an $n$-gon centred at 0 with radius 1. For radius $R$ the product of the distances becomes $nR^{n-1}$.
 }
 # Logaritma harus dipotong ¦ The logarithm must be cut
-. $e^{w}=z$ dengan $z=re^{i\theta}$ punya jawaban $w=\ln r+i(\theta+2\pi k)$. Semuanya benar. Untuk mendapat **fungsi**, pilih satu $k$ di tiap titik. Pilihan biasa, $-\pi<\theta\le\pi$, disebut cabang utama $\operatorname{Log}z$, dan melompat $2\pi i$ di sumbu real negatif. ¦ $e^{w}=z$ with $z=re^{i\theta}$ has the answers $w=\ln r+i(\theta+2\pi k)$. All are correct. To get a **function**, choose one $k$ at each point. The usual choice, $-\pi<\theta\le\pi$, is the principal branch $\operatorname{Log}z$; it jumps by $2\pi i$ on the negative real axis.
-{! Nggak ada fungsi $L$ yang kontinu di seluruh lingkaran $|z|=1$ dengan $e^{L(z)}=z$. ¦ There is no function $L$ that is continuous on the whole circle $|z|=1$ with $e^{L(z)}=z$.
-. **Asumsi:** andaikan ada, lalu cari pertentangan. ¦ **Assumption:** suppose there is one, and look for a contradiction.
-. Lihat $g(t)=\frac{L(e^{it})-it}{2\pi i}$ untuk $0\le t\le2\pi$. Karena $e^{L(e^{it})-it}=1$, nilai $g(t)$ selalu bilangan bulat ✓. ¦ Look at $g(t)=\frac{L(e^{it})-it}{2\pi i}$ for $0\le t\le2\pi$. Since $e^{L(e^{it})-it}=1$, the value $g(t)$ is always a whole number ✓.
-. Fungsi kontinu yang nilainya bulat pasti konstan, jadi $g(0)=g(2\pi)$. Padahal $L(e^{2\pi i})=L(e^0)$, jadi $g(2\pi)=g(0)-1$. Bertentangan ✓. $\blacksquare$ ¦ A continuous function with whole values is constant, so $g(0)=g(2\pi)$. But $L(e^{2\pi i})=L(e^0)$, so $g(2\pi)=g(0)-1$. A contradiction ✓. $\blacksquare$
-. **Batas berlakunya:** di daerah yang nggak mengelilingi 0, cabang yang kontinu ada. Lompatan itu soal mengelilingi titik asal, bukan soal rumusnya. ¦ **Where it stops:** on a region that does not surround 0 a continuous branch does exist. The jump is about going round the origin, not about the formula.
+. Logaritma $w$ dari $z$ adalah jawaban dari $e^w=z$. Untuk $z=re^{i\theta}$ jawabannya $w=\ln r+i\theta$. Tetapi sudut $\theta+2\pi$ menunjuk ke titik yang sama, jadi $w=\ln r+i(\theta+2\pi k)$ benar untuk setiap $k$ bulat. ¦ The logarithm $w$ of $z$ is the answer of $e^w=z$. For $z=re^{i\theta}$ the answer is $w=\ln r+i\theta$. But the angle $\theta+2\pi$ points to the same place, so $w=\ln r+i(\theta+2\pi k)$ is correct for every whole $k$.
+: Cabang ¦ Branch :: pilihan satu dari nilai-nilai itu di setiap titik, sehingga didapat sebuah fungsi biasa. ¦ a choice of one of those values at every point, so that an ordinary function results.
+: Cabang utama $\operatorname{Log}z$ ¦ Principal branch $\operatorname{Log}z$ :: cabang dengan $-\pi<\theta\le\pi$. Kalau kita menyeberangi sumbu real negatif, nilainya melompat sebesar $2\pi i$. Garis lompatan itu disebut **potongan cabang**. ¦ the branch with $-\pi<\theta\le\pi$. When we cross the negative real axis, its value jumps by $2\pi i$. That line of jumps is called the **branch cut**.
+. Bisakah lompatan itu dihindari dengan pilihan yang lebih pintar? Tidak. ¦ Could that jump be avoided by a cleverer choice? No.
+{! Tidak ada fungsi $L$ yang kontinu di seluruh lingkaran $|z|=1$ dan memenuhi $e^{L(z)}=z$ di sana. ¦ There is no function $L$ that is continuous on the whole circle $|z|=1$ and satisfies $e^{L(z)}=z$ there.
+. **Asumsi:** andaikan fungsi seperti itu ada. Kita mencari pertentangan. ¦ **Assumption:** suppose such a function exists. We look for a contradiction.
+. **Langkah 1: sebuah bilangan bulat.** Untuk $0\le t\le2\pi$ ambil $g(t)=\frac{L(e^{it})-it}{2\pi i}$. Karena $e^{L(e^{it})-it}=1$, $g(t)$ selalu sebuah bilangan bulat. ¦ **Step 1: a whole number.** For $0\le t\le2\pi$ take $g(t)=\frac{L(e^{it})-it}{2\pi i}$. As $e^{L(e^{it})-it}=1$, $g(t)$ is always a whole number.
+. **Langkah 2: ia konstan.** Fungsi kontinu yang hanya punya nilai bulat tidak bisa berubah, jadi $g(2\pi)=g(0)$. ¦ **Step 2: it is constant.** A continuous function with only whole values cannot change, so $g(2\pi)=g(0)$.
+. **Langkah 3: pertentangannya.** $e^{2\pi i}=e^0$ adalah titik yang sama, jadi $L$ di sana sama, dan $g(2\pi)=g(0)-1$. $\blacksquare$ ¦ **Step 3: the contradiction.** $e^{2\pi i}=e^0$ is the same point, so $L$ is the same there, and $g(2\pi)=g(0)-1$. $\blacksquare$
+. **Batas berlakunya:** di daerah yang tidak mengelilingi 0 cabang yang kontinu memang ada. Jadi lompatan itu datang dari mengelilingi titik asal, bukan dari rumusnya. ¦ **Where it stops:** on a region that does not go around 0 a continuous branch does exist. So the jump comes from going round the origin, not from the formula.
 }
-. Pangkat umum memakai logaritma: $z^a=e^{a\log z}$. Kalau $a$ bukan bilangan bulat, nilainya lebih dari satu. ¦ General powers use the logarithm: $z^a=e^{a\log z}$. If $a$ is not whole, there is more than one value.
-{= Semua nilai $i^i$? ¦ All values of $i^i$?
-. $\log i=i\left(\frac\pi2+2\pi k\right)$, jadi $i^i=e^{-\pi/2-2\pi k}$. Semuanya **real**. Cabang utamanya $e^{-\pi/2}=0.2079$. ¦ $\log i=i\left(\frac\pi2+2\pi k\right)$, so $i^i=e^{-\pi/2-2\pi k}$. They are all **real**. The principal one is $e^{-\pi/2}=0.2079$.
+. Pangkat dengan eksponen apa pun didefinisikan lewat logaritma: $z^a=e^{a\log z}$. Kalau $a$ bukan bilangan bulat, ada lebih dari satu nilai. ¦ Powers with any exponent are defined through the logarithm: $z^a=e^{a\log z}$. If $a$ is not a whole number, there is more than one value.
+{= Cari semua nilai $i^i$. ¦ Find all values of $i^i$.
+. **Logaritmanya.** $i$ berjarak 1 dan bersudut $\frac\pi2$, jadi $\log i=i\left(\frac\pi2+2\pi k\right)$. ¦ **The logarithm.** $i$ has the distance 1 and the angle $\frac\pi2$, so $\log i=i\left(\frac\pi2+2\pi k\right)$.
+. **Kalikan dengan $i$.** $i^i=e^{i\log i}=e^{-\pi/2-2\pi k}$. Semua nilainya **real**. Cabang utama memberi $e^{-\pi/2}=0.2079$. ¦ **Multiply by $i$.** $i^i=e^{i\log i}=e^{-\pi/2-2\pi k}$. All the values are **real**. The principal branch gives $e^{-\pi/2}=0.2079$.
 }
-! Aturan yang biasa bisa gagal: $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ salah untuk $z=w=-1+i$. Kiri $-\frac{i\pi}2+\ln2$, kanan $\frac{3i\pi}2+\ln2$. Program yang "meluruskan" fase (phase unwrap) memperbaiki lompatan ini. ¦ Familiar rules can fail: $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ is wrong for $z=w=-1+i$. The left side is $-\frac{i\pi}2+\ln2$, the right side $\frac{3i\pi}2+\ln2$. Programs that "unwrap" a phase repair this jump.
+! Aturan yang biasa kita pakai bisa gagal. $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ salah untuk $z=w=-1+i$: ruas kirinya $\ln2-\frac{i\pi}2$, dan ruas kanannya $\ln2+\frac{3i\pi}2$. Program yang mengukur fase sinyal harus memperbaiki lompatan seperti ini, dan itu disebut phase unwrapping. ¦ Rules we normally use can fail. $\operatorname{Log}(zw)=\operatorname{Log}z+\operatorname{Log}w$ is wrong for $z=w=-1+i$: the left side is $\ln2-\frac{i\pi}2$, and the right side $\ln2+\frac{3i\pi}2$. Programs that measure the phase of a signal have to repair such jumps, which is called phase unwrapping.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $z=x+iy=re^{i\theta}$ | Bilangan kompleks, dalam dua bentuk ¦ Complex number, in two forms |
+| $\bar z=x-iy$ | Konjugat, cermin di sumbu real ¦ Conjugate, mirrored in the real axis |
+| $\rho e^{i\phi}\cdot z$ | $z$ diputar sebesar $\phi$ dan diregangkan $\rho$ kali ¦ $z$ turned through $\phi$ and stretched $\rho$ times |
+| $\omega=e^{2\pi i/n}$ | Akar kesatuan ke-$n$ ¦ $n$-th root of unity |
+| $\log z=\ln r+i(\theta+2\pi k)$ | Semua logaritma $z$ ¦ All logarithms of $z$ |
+| $\operatorname{Log}z$ | Cabang utama, dengan $-\pi<\theta\le\pi$ ¦ Principal branch, with $-\pi<\theta\le\pi$ |
 # Tantangan ¦ Challenges
-{ (Inversi) Tunjukkan bahwa $w=\frac1z$ memetakan lingkaran $|z-1|=1$ ke sebuah garis lurus. Garis yang mana? ¦ (Inversion) Show that $w=\frac1z$ maps the circle $|z-1|=1$ to a straight line. Which line?
-. $|z-1|^2=1$ berarti $|z|^2-2\operatorname{Re}z=0$. Bagi dengan $|z|^2$: $1=\frac{2\operatorname{Re}z}{|z|^2}=2\operatorname{Re}\frac{\bar z}{|z|^2}=2\operatorname{Re}\frac1z$. ¦ $|z-1|^2=1$ means $|z|^2-2\operatorname{Re}z=0$. Divide by $|z|^2$: $1=\frac{2\operatorname{Re}z}{|z|^2}=2\operatorname{Re}\frac{\bar z}{|z|^2}=2\operatorname{Re}\frac1z$.
-. Jadi garis $\operatorname{Re}w=\frac12$. Titik $z=0$ di lingkaran itu pergi ke tak hingga, makanya hasilnya garis. $\blacksquare$ ¦ So the line $\operatorname{Re}w=\frac12$. The point $z=0$ on the circle goes to infinity, which is why the image is a line. $\blacksquare$
+{ **Inversi.** Pemetaan $w=\frac1z$ mengubah setiap titik $z\ne0$ menjadi titik lain. Tunjukkan bahwa ia memetakan lingkaran $|z-1|=1$ menjadi sebuah garis lurus. Garis yang mana? ¦ **Inversion.** The map $w=\frac1z$ turns every point $z\ne0$ into another. Show that it takes the circle $|z-1|=1$ to a straight line. Which line?
+. **Tulis lingkarannya.** $|z-1|^2=(z-1)(\bar z-1)=1$ berarti $|z|^2-2\operatorname{Re}z=0$. ¦ **Write the circle.** $|z-1|^2=(z-1)(\bar z-1)=1$ means $|z|^2-2\operatorname{Re}z=0$.
+. **Bagi dengan $|z|^2$.** Karena $\frac1z=\frac{\bar z}{|z|^2}$, $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}=\frac12$. ¦ **Divide by $|z|^2$.** Since $\frac1z=\frac{\bar z}{|z|^2}$, $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}=\frac12$.
+. **Hasilnya** garis tegak $\operatorname{Re}w=\frac12$. Titik $z=0$ terletak di lingkaran itu dan pergi ke tak hingga, jadi bayangannya tidak bisa sebuah lingkaran. $\blacksquare$ ¦ **The result** is the vertical line $\operatorname{Re}w=\frac12$. The point $z=0$ lies on the circle and goes to infinity, so the image cannot be a circle. $\blacksquare$
 }
-{ (Jumlah kosinus) Hitung $1+2\sum_{k=1}^n\cos k\theta$ dalam bentuk tertutup, dan cari nilainya di $\theta=\frac{2\pi}{2n+1}$. ¦ (A sum of cosines) Find $1+2\sum_{k=1}^n\cos k\theta$ in closed form, and its value at $\theta=\frac{2\pi}{2n+1}$.
-. $\sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}$. Bagi atas dan bawah dengan $e^{i\theta/2}$ yang sesuai: $\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}$. ¦ $\sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}$. Pull the right half-angles out of top and bottom: $\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}$.
-. Di $\theta=\frac{2\pi}{2n+1}$ pembilangnya $\sin\pi=0$. Itu akar kesatuan ke-$(2n+1)$ yang dijumlahkan. $\blacksquare$ ¦ At $\theta=\frac{2\pi}{2n+1}$ the numerator is $\sin\pi=0$. It is the sum of the $(2n+1)$-th roots of unity. $\blacksquare$
+{ **Jumlah kosinus.** Cari rumus tanpa penjumlahan untuk $1+2\sum_{k=1}^n\cos k\theta$, dan nilainya di $\theta=\frac{2\pi}{2n+1}$. ¦ **A sum of cosines.** Find a formula without a sum for $1+2\sum_{k=1}^n\cos k\theta$, and its value at $\theta=\frac{2\pi}{2n+1}$.
+. **Tulis sebagai deret geometri.** Karena $2\cos k\theta=e^{ik\theta}+e^{-ik\theta}$, jumlahnya ¦ **Write it as a geometric series.** Since $2\cos k\theta=e^{ik\theta}+e^{-ik\theta}$, the sum is
+= \sum_{k=-n}^ne^{ik\theta}=e^{-in\theta}\,\frac{e^{i(2n+1)\theta}-1}{e^{i\theta}-1}=\frac{\sin\left(n+\frac12\right)\theta}{\sin\frac\theta2}
+. Di langkah terakhir pembilang dan penyebut dibagi dengan eksponensial setengah sudutnya. ¦ In the last step the numerator and the denominator are divided by the exponential of half their angle.
+. **Nilainya.** Di $\theta=\frac{2\pi}{2n+1}$ pembilangnya $\sin\pi=0$. Itu jumlah semua akar kesatuan ke-$(2n+1)$. $\blacksquare$ ¦ **The value.** At $\theta=\frac{2\pi}{2n+1}$ the numerator is $\sin\pi=0$. It is the sum of all $(2n+1)$-th roots of unity. $\blacksquare$
 }
-{ (Hasil kali sinus) Buktikan $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$. ¦ (A product of sines) Prove $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$.
-. $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$. ¦ $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$.
-. Ambil nilai mutlak dari $\prod(1-\omega^k)=n$: $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$ ¦ Take absolute values in $\prod(1-\omega^k)=n$: $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$
+{ **Hasil kali sinus.** Buktikan $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$ untuk $n\ge2$. ¦ **A product of sines.** Prove $\prod_{k=1}^{n-1}\sin\frac{\pi k}n=\frac n{2^{n-1}}$ for $n\ge2$.
+. **Jarak ke setiap sudut.** $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$. ¦ **The distance to each corner.** $|1-\omega^k|=|e^{-i\pi k/n}-e^{i\pi k/n}|=2\sin\frac{\pi k}n$.
+. **Kalikan semuanya.** Menurut rumus tadi $\prod(1-\omega^k)=n$, jadi $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$ ¦ **Multiply them all.** By the formula above $\prod(1-\omega^k)=n$, so $2^{n-1}\prod\sin\frac{\pi k}n=n$. $\blacksquare$
 }
-? $(1+i)^{10}$?
+? Berapa $(1+i)^{10}$? ¦ What is $(1+i)^{10}$?
 + $32i$
 - $32$
 - $-32i$
 - $1024i$
-^ $(1+i)^2=2i$, lalu $(2i)^5$. ¦ $(1+i)^2=2i$, then $(2i)^5$.
-? Himpunan $|z-i|=|z+i|$? ¦ The set $|z-i|=|z+i|$?
+^ $(1+i)^2=2i$, dan $(2i)^5=32i^5=32i$. ¦ $(1+i)^2=2i$, and $(2i)^5=32i^5=32i$.
+? Titik-titik mana yang memenuhi $|z-i|=|z+i|$? ¦ Which points satisfy $|z-i|=|z+i|$?
 + Sumbu real ¦ The real axis
 - Sumbu imajiner ¦ The imaginary axis
 - Lingkaran satuan ¦ The unit circle
-- Titik asal saja ¦ Only the origin
-^ Titik yang sama jauh dari $i$ dan $-i$. ¦ Points equally far from $i$ and $-i$.
-? $\operatorname{Log}(-1-i)$ di cabang utama? ¦ $\operatorname{Log}(-1-i)$ on the principal branch?
+- Hanya titik asal ¦ Only the origin
+^ Itu titik-titik yang jaraknya ke $i$ dan ke $-i$ sama. ¦ These are the points equally far from $i$ and from $-i$.
+? Berapa $\operatorname{Log}(-1-i)$ di cabang utama? ¦ What is $\operatorname{Log}(-1-i)$ on the principal branch?
 + $\frac12\ln2-\frac{3\pi i}4$
 - $\frac12\ln2+\frac{5\pi i}4$
 - $\ln2-\frac{3\pi i}4$
 - $\frac12\ln2+\frac{\pi i}4$
-^ Sudutnya harus di antara $-\pi$ dan $\pi$. ¦ The angle must lie between $-\pi$ and $\pi$.
-? Jumlah kuadrat semua akar ke-7 dari 1? ¦ The sum of the squares of all 7th roots of 1?
+^ $|z|=\sqrt2$, dan sudutnya harus terletak di antara $-\pi$ dan $\pi$. ¦ $|z|=\sqrt2$, and the angle must lie between $-\pi$ and $\pi$.
+? Berapa jumlah kuadrat semua akar kesatuan ke-7? ¦ What is the sum of the squares of all 7th roots of unity?
 + 0
 - 1
 - 7
 - $-1$
-^ $m=2$ nggak habis dibagi 7. ¦ $m=2$ is not divisible by 7.
-? Berapa nilai berbeda yang dimiliki $z^{2/3}$ di $z\ne0$? ¦ How many different values does $z^{2/3}$ have at $z\ne0$?
+^ Itu rumus jumlahnya dengan $m=2$, dan 7 tidak membagi 2. ¦ That is the formula for the sum with $m=2$, and 7 does not divide 2.
+? Berapa banyak nilai berbeda yang dimiliki $z^{2/3}$ untuk $z\ne0$? ¦ How many different values does $z^{2/3}$ have for $z\ne0$?
 + 3
 - 2
 - 1
-- Tak hingga ¦ Infinitely many
-^ $e^{\frac23\cdot2\pi ik}$ berulang setelah $k=3$. ¦ $e^{\frac23\cdot2\pi ik}$ repeats after $k=3$.
-? Mengalikan dengan $-i$ berarti? ¦ Multiplying by $-i$ means?
+- Tak hingga banyak ¦ Infinitely many
+^ Faktor $e^{\frac23\cdot2\pi ik}$ berulang sesudah tiga nilai $k$. ¦ The factor $e^{\frac23\cdot2\pi ik}$ repeats after three values of $k$.
+? Apa arti mengalikan dengan $-i$? ¦ What does multiplying by $-i$ mean?
 + Memutar $90°$ searah jarum jam ¦ Turning $90°$ clockwise
-- Memutar $90°$ berlawanan jarum jam ¦ Turning $90°$ anticlockwise
-- Mencerminkan ke sumbu real ¦ Reflecting in the real axis
+- Memutar $90°$ berlawanan arah jarum jam ¦ Turning $90°$ anticlockwise
+- Mencerminkan di sumbu real ¦ Reflecting in the real axis
 - Memutar $180°$ ¦ Turning $180°$
-^ $-i=e^{-i\pi/2}$.
+^ $-i=e^{-i\pi/2}$, jadi sudutnya berkurang $90°$. ¦ $-i=e^{-i\pi/2}$, so the angle becomes $90°$ smaller.
 `),
-lesson('vk-turunan', 'vk-analitik', 'Fungsi analitik ¦ Analytic functions', 'Limitnya harus sama dari semua arah di bidang. Syarat kecil itu mengunci bagian real dan imajiner jadi satu. ¦ The limit must be the same from every direction in the plane. That small condition locks the real and imaginary parts together.', String.raw`
-. Turunan kompleks ditulis persis seperti yang real: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$. Bedanya, $h$ sekarang bisa datang dari segala arah. ¦ The complex derivative is written exactly like the real one: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$. The difference is that $h$ may now come from any direction.
+lesson('vk-turunan', 'vk-analitik', 'Fungsi analitik ¦ Analytic functions', 'Bab ini menjelaskan turunan dari fungsi kompleks, persamaan Cauchy-Riemann yang harus dipenuhinya, dan mengapa bagian real hampir menentukan bagian imajinernya. ¦ This chapter explains the derivative of a complex function, the Cauchy-Riemann equations it must satisfy, and why the real part almost determines the imaginary part.', String.raw`
+. Turunan sebuah fungsi real mengukur perubahan ke kiri dan ke kanan. Di [bidang kompleks](#/math/lessons/vk-bidang) kita bisa mendekati sebuah titik dari segala arah. Kalau kita meminta bahwa turunannya sama dari **semua** arah, syarat itu jauh lebih keras daripada kelihatannya. Seluruh mata kuliah ini mengikuti darinya. ¦ The derivative of a real function measures change to the left and to the right. In the [complex plane](#/math/lessons/vk-bidang) we can approach a point from every direction. If we ask that the derivative be the same from **all** directions, that condition is much stronger than it looks. The whole of this course follows from it.
+: Turunan kompleks ¦ Complex derivative :: $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$, dengan $h$ bilangan kompleks. Limitnya harus sama dari arah mana pun $h$ menuju 0. ¦ $f'(z)=\lim_{h\to0}\frac{f(z+h)-f(z)}h$, with $h$ a complex number. The limit must be the same from whatever direction $h$ tends to 0.
+: Analitik ¦ Analytic :: $f$ analitik di $z_0$ kalau $f'$ ada di semua titik sebuah cakram kecil di sekitar $z_0$. ¦ $f$ is analytic at $z_0$ if $f'$ exists at all points of a small disc around $z_0$.
 # Persamaan Cauchy-Riemann ¦ The Cauchy-Riemann equations
-. Tulis $f=u+iv$ dengan $u(x,y)$ dan $v(x,y)$ real. ¦ Write $f=u+iv$ with real $u(x,y)$ and $v(x,y)$.
-{! (Perlu) Kalau $f'(z)$ ada, maka $u_x=v_y$ dan $u_y=-v_x$ di titik itu, dan $f'=u_x+iv_x$. ¦ (Necessary) If $f'(z)$ exists, then $u_x=v_y$ and $u_y=-v_x$ at that point, and $f'=u_x+iv_x$.
-. **Asumsi:** cuma keberadaan limitnya. ¦ **Assumption:** only that the limit exists.
-. Dekati lewat $h$ real: $f'=u_x+iv_x$. Dekati lewat $h=ik$: $f'=\frac{u_y+iv_y}i=v_y-iu_y$. Dua-duanya limit yang sama. Samakan bagian real dan imajinernya ✓. $\blacksquare$ ¦ Come in along real $h$: $f'=u_x+iv_x$. Come in along $h=ik$: $f'=\frac{u_y+iv_y}i=v_y-iu_y$. Both are the same limit. Equate real and imaginary parts ✓. $\blacksquare$
+. Bagaimana kita memeriksa bahwa semua arah memberi hasil yang sama? Tulis $z=x+iy$ dan $f=u+iv$, dengan $u(x,y)$ dan $v(x,y)$ dua fungsi real. Kita menulis $u_x$ untuk [turunan parsial](#/math/lessons/mv-parsial) $\frac{\partial u}{\partial x}$, dan seterusnya. ¦ How can we check that all directions give the same result? Write $z=x+iy$ and $f=u+iv$, with $u(x,y)$ and $v(x,y)$ two real functions. We write $u_x$ for the [partial derivative](#/math/lessons/mv-parsial) $\frac{\partial u}{\partial x}$, and so on.
+{! (Syarat perlu) Kalau $f'(z)$ ada, maka $u_x=v_y$ dan $u_y=-v_x$ di titik itu, dan $f'=u_x+iv_x$. ¦ (Necessary) If $f'(z)$ exists, then $u_x=v_y$ and $u_y=-v_x$ at that point, and $f'=u_x+iv_x$.
+. **Asumsi:** hanya bahwa limitnya ada. ¦ **Assumption:** only that the limit exists.
+. **Langkah 1: datang mendatar.** Dengan $h$ real hanya $x$ yang berubah, jadi $f'=u_x+iv_x$. ¦ **Step 1: come in horizontally.** With real $h$ only $x$ changes, so $f'=u_x+iv_x$.
+. **Langkah 2: datang tegak.** Dengan $h=ik$ hanya $y$ yang berubah, dan $f'=\frac{u_y+iv_y}i=v_y-iu_y$. ¦ **Step 2: come in vertically.** With $h=ik$ only $y$ changes, and $f'=\frac{u_y+iv_y}i=v_y-iu_y$.
+. **Langkah 3: samakan.** Keduanya limit yang sama, jadi bagian real dan bagian imajinernya sama. $\blacksquare$ ¦ **Step 3: equate.** Both are the same limit, so their real parts and their imaginary parts are equal. $\blacksquare$
+. **Artinya.** Kedua persamaan ini disebut **persamaan Cauchy-Riemann**. Mereka mengikat $u$ dan $v$: kita tidak bebas memilih dua fungsi real sembarang. ¦ **What it means.** These two equations are called the **Cauchy-Riemann equations**. They tie $u$ and $v$ together: we are not free to choose any two real functions.
 }
-{! (Cukup) Kalau $u,v$ punya turunan parsial yang kontinu di sekitar titik itu dan memenuhi Cauchy-Riemann, maka $f'$ ada. ¦ (Sufficient) If $u,v$ have continuous partial derivatives near the point and satisfy Cauchy-Riemann, then $f'$ exists.
-. **Asumsi:** kontinunya turunan parsial, supaya $u$ dan $v$ benar-benar bisa didekati secara linear. ¦ **Assumption:** the partial derivatives are continuous, so that $u$ and $v$ really have a linear approximation.
-. Dengan $h=a+ib$: $\Delta u=u_xa+u_yb+o(|h|)$ dan $\Delta v=v_xa+v_yb+o(|h|)$ ✓. ¦ With $h=a+ib$: $\Delta u=u_xa+u_yb+o(|h|)$ and $\Delta v=v_xa+v_yb+o(|h|)$ ✓.
-. Ganti $u_y=-v_x$ dan $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$ ✓. Bagi dengan $h$. $\blacksquare$ ¦ Replace $u_y=-v_x$ and $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$ ✓. Divide by $h$. $\blacksquare$
-. **Batas berlakunya:** Cauchy-Riemann di satu titik saja, tanpa kontinuitas, nggak cukup. $f=\frac{z^5}{|z|^4}$ dengan $f(0)=0$ memenuhinya di 0, tapi $\frac{f(h)}h=e^{4i\arg h}$ bergantung pada arah. ¦ **Where it stops:** Cauchy-Riemann at a single point, without continuity, is not enough. $f=\frac{z^5}{|z|^4}$ with $f(0)=0$ satisfies it at 0, yet $\frac{f(h)}h=e^{4i\arg h}$ depends on the direction.
+. Dua arah sudah cocok. Apakah semua arah yang lain lalu ikut cocok? Ya, asalkan turunan-turunan parsialnya kontinu. ¦ Two directions agree. Do all the other directions then agree as well? Yes, provided the partial derivatives are continuous.
+{! (Syarat cukup) Kalau $u$ dan $v$ punya turunan parsial yang kontinu di sekitar sebuah titik dan memenuhi persamaan Cauchy-Riemann di sana, maka $f'$ ada di titik itu. ¦ (Sufficient) If $u$ and $v$ have continuous partial derivatives near a point and satisfy the Cauchy-Riemann equations there, then $f'$ exists at that point.
+. **Asumsi:** turunan parsialnya kontinu, supaya $u$ dan $v$ benar-benar bisa didekati dengan fungsi linear. $o(|h|)$ berarti sisa yang lebih kecil daripada $|h|$: dibagi $|h|$ ia menuju 0. ¦ **Assumption:** the partial derivatives are continuous, so that $u$ and $v$ really can be approximated by linear functions. $o(|h|)$ means a remainder smaller than $|h|$: divided by $|h|$ it tends to 0.
+. **Langkah 1: dekati secara linear.** Dengan $h=a+ib$ berlaku $\Delta u=u_xa+u_yb+o(|h|)$ dan $\Delta v=v_xa+v_yb+o(|h|)$. ¦ **Step 1: approximate linearly.** With $h=a+ib$ we have $\Delta u=u_xa+u_yb+o(|h|)$ and $\Delta v=v_xa+v_yb+o(|h|)$.
+. **Langkah 2: pakai Cauchy-Riemann.** Ganti $u_y=-v_x$ dan $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$. ¦ **Step 2: use Cauchy-Riemann.** Replace $u_y=-v_x$ and $v_y=u_x$: $\Delta f=u_x(a+ib)+iv_x(a+ib)+o(|h|)=(u_x+iv_x)h+o(|h|)$.
+. **Langkah 3: bagi dengan $h$.** Limitnya $u_x+iv_x$, dari setiap arah. $\blacksquare$ ¦ **Step 3: divide by $h$.** The limit is $u_x+iv_x$, from every direction. $\blacksquare$
+. **Batas berlakunya:** persamaan Cauchy-Riemann di satu titik saja, tanpa kontinuitas, tidak cukup. $f=\frac{z^5}{|z|^4}$ dengan $f(0)=0$ memenuhinya di 0, tetapi $\frac{f(h)}h=e^{4i\arg h}$ bergantung pada arahnya. ¦ **Where it stops:** the Cauchy-Riemann equations at a single point, without continuity, are not enough. $f=\frac{z^5}{|z|^4}$ with $f(0)=0$ satisfies them at 0, but $\frac{f(h)}h=e^{4i\arg h}$ depends on the direction.
 }
-. Dalam bahasa matriks: Jacobian $f$ adalah $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, yaitu putaran kali regangan. Fungsi analitik, dilihat dari dekat, cuma memutar dan membesarkan. Determinannya $|f'|^2$. ¦ In the language of matrices: the Jacobian of $f$ is $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, a rotation times a stretch. Seen from close up, an analytic function only turns and magnifies. Its determinant is $|f'|^2$.
-. $f$ disebut **analitik** di titik $z_0$ kalau $f'$ ada di seluruh cakram kecil di sekitar $z_0$. ¦ $f$ is called **analytic** at $z_0$ if $f'$ exists throughout a small disc around $z_0$.
-{= Di mana $\bar z$, $|z|^2$, dan $z^2$ bisa diturunkan? ¦ Where are $\bar z$, $|z|^2$ and $z^2$ differentiable?
-. $\bar z$: $u=x$, $v=-y$, $u_x=1\ne-1=v_y$. Nggak di mana pun. ¦ $\bar z$: $u=x$, $v=-y$, $u_x=1\ne-1=v_y$. Nowhere.
-. $|z|^2$: $v=0$, jadi perlu $2x=0$ dan $2y=0$. Cuma di $z=0$, jadi nggak analitik di mana pun. ¦ $|z|^2$: $v=0$, so it needs $2x=0$ and $2y=0$. Only at $z=0$, so it is analytic nowhere.
-. $z^2$: $u=x^2-y^2$, $v=2xy$: $u_x=2x=v_y$, $u_y=-2y=-v_x$ ✓ di mana-mana. ¦ $z^2$: $u=x^2-y^2$, $v=2xy$: $u_x=2x=v_y$, $u_y=-2y=-v_x$ ✓ everywhere.
+. Dalam bahasa matriks artinya jelas. Matriks turunan-turunan parsial $f$ adalah $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, yaitu sebuah putaran dikalikan sebuah regangan. Jadi dari dekat sebuah fungsi analitik hanya memutar dan memperbesar. Determinannya, faktor untuk luas, adalah $|f'|^2$. ¦ In the language of matrices the meaning is clear. The matrix of partial derivatives of $f$ is $\begin{bmatrix}u_x&u_y\\v_x&v_y\end{bmatrix}=\begin{bmatrix}a&-b\\b&a\end{bmatrix}$, a rotation times a stretch. So seen closely an analytic function only turns and magnifies. Its determinant, the factor for areas, is $|f'|^2$.
+{= Di titik mana $\bar z$, $|z|^2$ dan $z^2$ punya turunan? ¦ At which points do $\bar z$, $|z|^2$ and $z^2$ have a derivative?
+. **Fungsi $\bar z$.** $u=x$ dan $v=-y$, jadi $u_x=1$ dan $v_y=-1$. Tidak di mana pun. ¦ **The function $\bar z$.** $u=x$ and $v=-y$, so $u_x=1$ and $v_y=-1$. Nowhere.
+. **Fungsi $|z|^2$.** $u=x^2+y^2$ dan $v=0$, jadi harus $2x=0$ dan $2y=0$. Hanya di $z=0$. Karena tidak ada cakram di sekitarnya, fungsi ini tidak analitik di mana pun. ¦ **The function $|z|^2$.** $u=x^2+y^2$ and $v=0$, so we need $2x=0$ and $2y=0$. Only at $z=0$. As there is no disc around it, this function is analytic nowhere.
+. **Fungsi $z^2$.** $u=x^2-y^2$ dan $v=2xy$, jadi $u_x=2x=v_y$ dan $u_y=-2y=-v_x$. Ini benar di mana-mana. ¦ **The function $z^2$.** $u=x^2-y^2$ and $v=2xy$, so $u_x=2x=v_y$ and $u_y=-2y=-v_x$. This is true everywhere.
 }
-. Aturan jumlah, kali, bagi, dan rantai sama seperti kalkulus real, dengan bukti yang sama. Jadi polinom, $e^z$, $\sin z$, dan fungsi rasional di luar kutubnya semuanya analitik. Yang merusak biasanya $\bar z$, $|z|$, $\operatorname{Re}z$, $\arg z$. ¦ The rules for sums, products, quotients and chains are those of real calculus, with the same proofs. So polynomials, $e^z$, $\sin z$, and rational functions away from their poles are all analytic. The usual spoilers are $\bar z$, $|z|$, $\operatorname{Re}z$, $\arg z$.
+. Aturan untuk jumlah, hasil kali, hasil bagi dan fungsi bersusun sama dengan di kalkulus real, dengan bukti yang sama. Jadi polinom, $e^z$ dan $\sin z$ analitik di mana-mana, dan hasil bagi dua polinom analitik kecuali di tempat penyebutnya nol. Yang biasanya merusak adalah $\bar z$, $|z|$, $\operatorname{Re}z$ dan $\arg z$. ¦ The rules for sums, products, quotients and composed functions are those of real calculus, with the same proofs. So polynomials, $e^z$ and $\sin z$ are analytic everywhere, and a quotient of two polynomials is analytic except where the denominator is zero. What usually spoils it is $\bar z$, $|z|$, $\operatorname{Re}z$ and $\arg z$.
 # Satu bagian menentukan yang lain ¦ One part determines the other
-{= $u=x^3-3xy^2+2y$. Cari $v$ dan tulis $f$ sebagai fungsi $z$. ¦ $u=x^3-3xy^2+2y$. Find $v$ and write $f$ as a function of $z$.
-. $v_y=u_x=3x^2-3y^2$, jadi $v=3x^2y-y^3+c(x)$. Lalu $v_x=6xy+c'(x)$ harus sama dengan $-u_y=6xy-2$, jadi $c=-2x+C$. ¦ $v_y=u_x=3x^2-3y^2$, so $v=3x^2y-y^3+c(x)$. Then $v_x=6xy+c'(x)$ must equal $-u_y=6xy-2$, so $c=-2x+C$.
-. $f=z^3-2iz+iC$. Cek: $\operatorname{Re}(-2iz)=2y$ ✓. ¦ $f=z^3-2iz+iC$. Check: $\operatorname{Re}(-2iz)=2y$ ✓.
+. Kalau $u$ sudah diketahui, persamaan Cauchy-Riemann memberi kedua turunan $v$. Jadi $v$ sudah ditentukan, kecuali sebuah konstanta. ¦ If $u$ is known, the Cauchy-Riemann equations give both derivatives of $v$. So $v$ is determined, up to a constant.
+{= Bagian real sebuah fungsi analitik adalah $u=x^3-3xy^2+2y$. Cari $v$, dan tulis $f$ sebagai fungsi dari $z$. ¦ The real part of an analytic function is $u=x^3-3xy^2+2y$. Find $v$, and write $f$ as a function of $z$.
+. **Persamaan pertama.** $v_y=u_x=3x^2-3y^2$, jadi $v=3x^2y-y^3+c(x)$, dengan $c(x)$ yang belum diketahui. ¦ **The first equation.** $v_y=u_x=3x^2-3y^2$, so $v=3x^2y-y^3+c(x)$, with $c(x)$ still unknown.
+. **Persamaan kedua.** $v_x=6xy+c'(x)$ harus sama dengan $-u_y=6xy-2$. Jadi $c=-2x+C$. ¦ **The second equation.** $v_x=6xy+c'(x)$ must equal $-u_y=6xy-2$. So $c=-2x+C$.
+. **Kenali fungsinya.** $z^3=(x^3-3xy^2)+i(3x^2y-y^3)$ dan $-2iz=2y-2ix$. Jadi $f=z^3-2iz+iC$. ¦ **Recognise the function.** $z^3=(x^3-3xy^2)+i(3x^2y-y^3)$ and $-2iz=2y-2ix$. So $f=z^3-2iz+iC$.
 }
-. Di [filter fase minimum](#/signals/lessons/tunda-grup), inilah alasan besar dan fase saling terikat. ¦ In [minimum-phase filters](#/signals/lessons/tunda-grup) this is why magnitude and phase are tied together.
-{! Fungsi analitik di daerah terhubung yang $|f|$-nya konstan pasti konstan. ¦ An analytic function on a connected region with constant $|f|$ is constant.
-. **Asumsi:** daerahnya terhubung, dan $|f|=c$. Kalau $c=0$ selesai, jadi ambil $c>0$. ¦ **Assumption:** the region is connected and $|f|=c$. If $c=0$ we are done, so take $c>0$.
-. Turunkan $u^2+v^2=c^2$: $uu_x+vv_x=0$ dan $uu_y+vv_y=0$. Dengan Cauchy-Riemann yang kedua jadi $-uv_x+vu_x=0$ ✓. ¦ Differentiate $u^2+v^2=c^2$: $uu_x+vv_x=0$ and $uu_y+vv_y=0$. By Cauchy-Riemann the second becomes $-uv_x+vu_x=0$ ✓.
-. Dua persamaan linear untuk $(u_x,v_x)$ dengan determinan $-(u^2+v^2)=-c^2\ne0$. Jadi $u_x=v_x=0$, artinya $f'=0$, dan $f$ konstan di sepanjang tiap lintasan ✓. $\blacksquare$ ¦ Two linear equations for $(u_x,v_x)$ with determinant $-(u^2+v^2)=-c^2\ne0$. So $u_x=v_x=0$, that is $f'=0$, and $f$ is constant along every path ✓. $\blacksquare$
-. **Artinya:** filter all-pass punya $|H|=1$ di sumbu frekuensi, tapi nggak mungkin di seluruh bidang, kecuali filternya nggak melakukan apa-apa. ¦ **Meaning:** an all-pass filter has $|H|=1$ on the frequency axis, but it cannot have it on the whole plane, unless the filter does nothing.
+. Hal yang sama muncul pada filter. Untuk [filter fase minimum](#/signals/lessons/tunda-grup) penguatan dan fasenya adalah bagian real dan imajiner dari $\log H$, jadi yang satu menentukan yang lain. ¦ The same thing appears in filters. For a [minimum-phase filter](#/signals/lessons/tunda-grup) the gain and the phase are the real and imaginary parts of $\log H$, so one determines the other.
+{! Sebuah fungsi analitik di daerah yang terhubung dan yang $|f|$-nya konstan adalah fungsi konstan. ¦ An analytic function on a connected region whose $|f|$ is constant is a constant function.
+. **Asumsi:** daerahnya terhubung, jadi setiap dua titiknya bisa dihubungkan oleh sebuah lintasan di dalamnya, dan $|f|=c$. Kalau $c=0$, $f=0$. Jadi ambil $c>0$. ¦ **Assumption:** the region is connected, so any two of its points can be joined by a path inside it, and $|f|=c$. If $c=0$, $f=0$. So take $c>0$.
+. **Langkah 1: turunkan $u^2+v^2=c^2$.** Didapat $uu_x+vv_x=0$ dan $uu_y+vv_y=0$. Dengan Cauchy-Riemann yang kedua menjadi $-uv_x+vu_x=0$. ¦ **Step 1: differentiate $u^2+v^2=c^2$.** This gives $uu_x+vv_x=0$ and $uu_y+vv_y=0$. By Cauchy-Riemann the second becomes $-uv_x+vu_x=0$.
+. **Langkah 2: dua persamaan linear.** Untuk $(u_x,v_x)$ determinannya $-(u^2+v^2)=-c^2\ne0$, jadi $u_x=v_x=0$ dan $f'=0$. ¦ **Step 2: two linear equations.** For $(u_x,v_x)$ the determinant is $-(u^2+v^2)=-c^2\ne0$, so $u_x=v_x=0$ and $f'=0$.
+. **Langkah 3: ikuti lintasannya.** Dengan $f'=0$ $f$ tidak berubah sepanjang lintasan apa pun. $\blacksquare$ ¦ **Step 3: follow a path.** With $f'=0$ $f$ does not change along any path. $\blacksquare$
+. **Artinya.** Filter all-pass punya $|H|=1$ di seluruh sumbu frekuensi. Di seluruh bidang itu tidak mungkin, kecuali filternya tidak melakukan apa pun. ¦ **What it means.** An all-pass filter has $|H|=1$ along the whole frequency axis. On the whole plane that is impossible, unless the filter does nothing.
 }
 & vk-kisi Kisi garis tegak dan mendatar setelah dipetakan $z\mapsto z^2$: dua keluarga parabola yang selalu berpotongan tegak lurus. Penggeser: letak garisnya. ¦ A vertical and a horizontal line mapped by $z\mapsto z^2$: two parabolas that always cross at right angles. Slider: where the lines are.
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Artinya ¦ Meaning |
+| $f=u+iv$ | Bagian real dan imajiner sebuah fungsi ¦ Real and imaginary parts of a function |
+| $u_x=v_y$, $u_y=-v_x$ | Persamaan Cauchy-Riemann ¦ The Cauchy-Riemann equations |
+| $f'=u_x+iv_x$ | Turunannya ¦ The derivative |
+| $\arg f'$, $\lvert f'\rvert$ | Putaran dan perbesaran di dekat titik itu ¦ Rotation and magnification near that point |
+| Analitik ¦ Analytic | Punya turunan di seluruh cakram kecil di sekitar titiknya ¦ Has a derivative throughout a small disc around the point |
 # Tantangan ¦ Challenges
-{ (Koordinat polar) Turunkan Cauchy-Riemann dalam $r,\theta$ dan pakai untuk membuktikan $(\operatorname{Log}z)'=\frac1z$. ¦ (Polar coordinates) Derive Cauchy-Riemann in $r,\theta$ and use it to prove $(\operatorname{Log}z)'=\frac1z$.
-. Sepanjang $r$: $h=e^{i\theta}dr$, $f'=e^{-i\theta}(u_r+iv_r)$. Sepanjang $\theta$: $h=ire^{i\theta}d\theta$, $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. Samakan: $u_r=\frac1rv_\theta$, $v_r=-\frac1ru_\theta$. ¦ Along $r$: $h=e^{i\theta}dr$, $f'=e^{-i\theta}(u_r+iv_r)$. Along $\theta$: $h=ire^{i\theta}d\theta$, $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. Equate them: $u_r=\frac1rv_\theta$, $v_r=-\frac1ru_\theta$.
-. $u=\ln r$, $v=\theta$: $\frac1r=\frac1r\cdot1$ ✓ dan $0=0$ ✓. Turunan parsialnya kontinu di luar potongan, jadi $f'=e^{-i\theta}\frac1r=\frac1z$. $\blacksquare$ ¦ $u=\ln r$, $v=\theta$: $\frac1r=\frac1r\cdot1$ ✓ and $0=0$ ✓. The partial derivatives are continuous off the cut, so $f'=e^{-i\theta}\frac1r=\frac1z$. $\blacksquare$
+{ **Koordinat polar.** Turunkan persamaan Cauchy-Riemann untuk $u$ dan $v$ sebagai fungsi dari $r$ dan $\theta$. Pakai hasilnya untuk membuktikan $(\operatorname{Log}z)'=\frac1z$. ¦ **Polar coordinates.** Derive the Cauchy-Riemann equations for $u$ and $v$ as functions of $r$ and $\theta$. Use the result to prove $(\operatorname{Log}z)'=\frac1z$.
+. **Datang dari dua arah.** Sepanjang $r$ $h=e^{i\theta}dr$, jadi $f'=e^{-i\theta}(u_r+iv_r)$. Sepanjang $\theta$ $h=ire^{i\theta}d\theta$, jadi $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$. ¦ **Come in from two directions.** Along $r$ $h=e^{i\theta}dr$, so $f'=e^{-i\theta}(u_r+iv_r)$. Along $\theta$ $h=ire^{i\theta}d\theta$, so $f'=\frac{e^{-i\theta}}{ir}(u_\theta+iv_\theta)$.
+. **Samakan.** $u_r=\frac1rv_\theta$ dan $v_r=-\frac1ru_\theta$. ¦ **Equate them.** $u_r=\frac1rv_\theta$ and $v_r=-\frac1ru_\theta$.
+. **Logaritma.** $u=\ln r$ dan $v=\theta$ memberi $\frac1r=\frac1r$ dan $0=0$. Turunan parsialnya kontinu di luar potongan cabang, jadi $f'=e^{-i\theta}\cdot\frac1r=\frac1z$. $\blacksquare$ ¦ **The logarithm.** $u=\ln r$ and $v=\theta$ give $\frac1r=\frac1r$ and $0=0$. The partial derivatives are continuous away from the branch cut, so $f'=e^{-i\theta}\cdot\frac1r=\frac1z$. $\blacksquare$
 }
-{ (Operator $\bar\partial$) Definisikan $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Tunjukkan Cauchy-Riemann sama dengan $\frac{\partial f}{\partial\bar z}=0$, dan pakai untuk menilai $f=z^2\bar z+3\bar z$. ¦ (The operator $\bar\partial$) Define $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Show that Cauchy-Riemann is the same as $\frac{\partial f}{\partial\bar z}=0$, and use it on $f=z^2\bar z+3\bar z$.
-. $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Nol persis kalau kedua persamaannya berlaku ✓. ¦ $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Zero exactly when both equations hold ✓.
-. Operator ini memperlakukan $z$ sebagai konstanta: $\frac{\partial z}{\partial\bar z}=0$, $\frac{\partial\bar z}{\partial\bar z}=1$. Jadi $\frac{\partial f}{\partial\bar z}=z^2+3$. Bisa diturunkan hanya di $z=\pm i\sqrt3$, dan nggak analitik di mana pun. $\blacksquare$ ¦ The operator treats $z$ as a constant: $\frac{\partial z}{\partial\bar z}=0$, $\frac{\partial\bar z}{\partial\bar z}=1$. So $\frac{\partial f}{\partial\bar z}=z^2+3$. It is differentiable only at $z=\pm i\sqrt3$, and analytic nowhere. $\blacksquare$
+{ **Operator $\bar\partial$.** Definisikan $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Tunjukkan bahwa kedua persamaan Cauchy-Riemann bersama sama artinya dengan $\frac{\partial f}{\partial\bar z}=0$. Pakai itu untuk $f=z^2\bar z+3\bar z$. ¦ **The operator $\bar\partial$.** Define $\frac{\partial}{\partial\bar z}=\frac12\left(\partial_x+i\partial_y\right)$. Show that the two Cauchy-Riemann equations together mean the same as $\frac{\partial f}{\partial\bar z}=0$. Use this for $f=z^2\bar z+3\bar z$.
+. **Jabarkan.** $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. Itu nol tepat kalau kedua persamaannya berlaku. ¦ **Expand.** $\frac12(u_x+iv_x+iu_y-v_y)=\frac12\left[(u_x-v_y)+i(v_x+u_y)\right]$. That is zero exactly when both equations hold.
+. **Cara memakainya.** $\frac{\partial z}{\partial\bar z}=0$ dan $\frac{\partial\bar z}{\partial\bar z}=1$, jadi operator ini memperlakukan $z$ sebagai konstanta. ¦ **How to use it.** $\frac{\partial z}{\partial\bar z}=0$ and $\frac{\partial\bar z}{\partial\bar z}=1$, so this operator treats $z$ as a constant.
+. **Contohnya.** $\frac{\partial f}{\partial\bar z}=z^2+3$, yang nol hanya di $z=\pm i\sqrt3$. Di dua titik itu $f$ punya turunan, tetapi ia tidak analitik di mana pun. $\blacksquare$ ¦ **The example.** $\frac{\partial f}{\partial\bar z}=z^2+3$, which is zero only at $z=\pm i\sqrt3$. At those two points $f$ has a derivative, but it is analytic nowhere. $\blacksquare$
 }
-{ (Konjugat ganda) $f$ analitik di sebuah daerah $D$. Buktikan $g(z)=\overline{f(\bar z)}$ analitik di cermin $D$. Kapan $g=f$? ¦ (Double conjugate) $f$ is analytic on a region $D$. Prove that $g(z)=\overline{f(\bar z)}$ is analytic on the mirror image of $D$. When is $g=f$?
-. $\frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}$, dari semua arah ✓. ¦ $\frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}$, from every direction ✓.
-. Untuk deret pangkat, $g=f$ persis kalau semua koefisiennya real. Karena itu sistem dengan respons impuls real punya $H(\bar s)=\overline{H(s)}$, dan kutubnya datang berpasangan. $\blacksquare$ ¦ For a power series $g=f$ exactly when all coefficients are real. That is why a system with a real impulse response has $H(\bar s)=\overline{H(s)}$, and its poles come in pairs. $\blacksquare$
+{ **Konjugat ganda.** $f$ analitik di sebuah daerah $D$. Buktikan bahwa $g(z)=\overline{f(\bar z)}$ analitik di cermin $D$ terhadap sumbu real. Kapan $g=f$? ¦ **Double conjugate.** $f$ is analytic on a region $D$. Prove that $g(z)=\overline{f(\bar z)}$ is analytic on the mirror image of $D$ in the real axis. When is $g=f$?
+. **Hitung hasil baginya.** ¦ **Compute the quotient.** We have
+= \frac{g(z+h)-g(z)}h=\overline{\left(\frac{f(\bar z+\bar h)-f(\bar z)}{\bar h}\right)}\to\overline{f'(\bar z)}
+. Limit ini ada dari setiap arah, karena $\bar h$ juga menuju 0. ¦ This limit exists from every direction, because $\bar h$ tends to 0 as well.
+. **Kapan sama.** Untuk sebuah deret pangkat $\sum a_nz^n$ fungsi $g$ adalah $\sum\bar a_nz^n$. Jadi $g=f$ tepat kalau semua koefisiennya real. ¦ **When they are equal.** For a power series $\sum a_nz^n$ the function $g$ is $\sum\bar a_nz^n$. So $g=f$ exactly when all coefficients are real.
+. **Akibatnya.** Sistem dengan respons impuls yang real punya $H(\bar s)=\overline{H(s)}$, dan karena itu kutub kompleksnya selalu datang berpasangan. $\blacksquare$ ¦ **What follows.** A system with a real impulse response has $H(\bar s)=\overline{H(s)}$, and that is why its complex poles always come in pairs. $\blacksquare$
 }
-? $f=u+iv$ analitik dan $u=e^x\cos y$. $v$? ¦ $f=u+iv$ is analytic and $u=e^x\cos y$. What is $v$?
+? $f=u+iv$ analitik dan $u=e^x\cos y$. Apa $v$? ¦ $f=u+iv$ is analytic and $u=e^x\cos y$. What is $v$?
 + $e^x\sin y+C$
 - $-e^x\sin y+C$
 - $e^x\cos y+C$
 - $e^{-x}\sin y+C$
-^ $f=e^z$.
-? Yang mana analitik di seluruh bidang? ¦ Which one is analytic on the whole plane?
+^ $u$ adalah bagian real dari $e^z=e^x(\cos y+i\sin y)$. ¦ $u$ is the real part of $e^z=e^x(\cos y+i\sin y)$.
+? Fungsi mana yang analitik di seluruh bidang? ¦ Which function is analytic on the whole plane?
 + $ze^{z^2}$
 - $z\bar z$
 - $\operatorname{Re}z$
 - $\frac1{z^2+1}$
-^ Yang terakhir gagal di $\pm i$. ¦ The last one fails at $\pm i$.
-? Bisakah $u=x^2+y^2$ jadi bagian real fungsi analitik? ¦ Can $u=x^2+y^2$ be the real part of an analytic function?
-+ Nggak, karena $u_{xx}+u_{yy}=4\ne0$ ¦ No, since $u_{xx}+u_{yy}=4\ne0$
-- Ya, dari $z^2$ ¦ Yes, from $z^2$
-- Ya, dari $|z|^2$ ¦ Yes, from $|z|^2$
-- Cuma kalau $v=0$ ¦ Only if $v=0$
-^ $v_{xy}=v_{yx}$ memaksa $u_{xx}=-u_{yy}$. ¦ $v_{xy}=v_{yx}$ forces $u_{xx}=-u_{yy}$.
-? $f'(z)=3-4i$. Petak kecil di dekat $z$ luasnya jadi berapa kali? ¦ $f'(z)=3-4i$. By what factor does the area of a small patch near $z$ grow?
+^ Yang terakhir gagal di $\pm i$, dan $z\bar z$ serta $\operatorname{Re}z$ memuat $\bar z$. ¦ The last one fails at $\pm i$, and $z\bar z$ and $\operatorname{Re}z$ contain $\bar z$.
+? Bisakah $u=x^2+y^2$ menjadi bagian real sebuah fungsi analitik? ¦ Can $u=x^2+y^2$ be the real part of an analytic function?
++ Tidak, karena $u_{xx}+u_{yy}=4\ne0$ ¦ No, because $u_{xx}+u_{yy}=4\ne0$
+- Ya, dari $z^2$ ¦ Yes, of $z^2$
+- Ya, dari $|z|^2$ ¦ Yes, of $|z|^2$
+- Hanya kalau $v=0$ ¦ Only if $v=0$
+^ Dari $v_{xy}=v_{yx}$ dan Cauchy-Riemann didapat $u_{xx}=-u_{yy}$. ¦ From $v_{xy}=v_{yx}$ and Cauchy-Riemann it follows that $u_{xx}=-u_{yy}$.
+? $f'(z)=3-4i$. Berapa kali lebih besar luas sebuah petak kecil di dekat $z$ sesudah dipetakan? ¦ $f'(z)=3-4i$. By what factor does the area of a small patch near $z$ grow when it is mapped?
 + 25
 - 5
 - 7
 - 12
-^ $|f'|^2$.
-? $\frac{d}{dz}\cos(iz)$ di $z=1$? ¦ $\frac{d}{dz}\cos(iz)$ at $z=1$?
+^ Panjang menjadi $|f'|=5$ kali, jadi luasnya $|f'|^2$ kali. ¦ Lengths grow by $|f'|=5$, so areas by $|f'|^2$.
+? Berapa turunan $\cos(iz)$ di $z=1$? ¦ What is the derivative of $\cos(iz)$ at $z=1$?
 + $\sinh1$
 - $-\sinh1$
 - $i\sin1$
 - $\cosh1$
-^ $\cos(iz)=\cosh z$.
-? Fungsi analitik yang nilainya selalu real di daerah terhubung? ¦ An analytic function on a connected region whose values are always real?
-+ Konstan ¦ Is constant
-- Polinom real ¦ Is a real polynomial
-- Nggak ada ¦ Does not exist
-- Selalu $e^x$ ¦ Is always $e^x$
-^ $v=0$, jadi $u_x=u_y=0$. ¦ $v=0$, so $u_x=u_y=0$.
+^ $\cos(iz)=\cosh z$, dan turunannya $\sinh z$. ¦ $\cos(iz)=\cosh z$, and its derivative is $\sinh z$.
+? Sebuah fungsi analitik di daerah yang terhubung hanya punya nilai real. Seperti apa fungsi itu? ¦ An analytic function on a connected region takes only real values. What is that function like?
++ Ia konstan ¦ It is constant
+- Ia polinom dengan koefisien real ¦ It is a polynomial with real coefficients
+- Fungsi seperti itu tidak ada ¦ There is no such function
+- Ia selalu $e^x$ ¦ It is always $e^x$
+^ $v=0$, jadi menurut Cauchy-Riemann $u_x=u_y=0$. ¦ $v=0$, so by Cauchy-Riemann $u_x=u_y=0$.
 `),
+
 lesson('vk-cauchy', 'vk-analitik', 'Teorema Cauchy ¦ Cauchy\'s theorem', 'Integral di lintasan tertutup hilang selama fungsinya analitik di dalam. Jadi lintasannya boleh kamu geser sesukamu. ¦ The integral round a closed path vanishes as long as the function is analytic inside. So you may move the path as you like.', String.raw`
 . Integral kontur adalah integral garis: potong lintasan $C$ jadi langkah kecil $dz$, kalikan dengan $f$, jumlahkan. Dengan $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$. ¦ A contour integral is a line integral: cut the path $C$ into small steps $dz$, multiply by $f$ and add. With $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$.
 # Satu integral yang memegang semuanya ¦ One integral that holds everything
