@@ -52242,317 +52242,390 @@ $ laplace.py
 - 4.4 kPa
 - 0.44 Pa
 ^ Tarikannya $\frac{\varepsilon_0E^2}{2}=\frac{8.85\cdot10^{-12}\cdot10^{12}}2$ Pa. ¦ The pull is $\frac{\varepsilon_0E^2}{2}=\frac{8.85\cdot10^{-12}\cdot10^{12}}2$ Pa.
-`),f("eg-bidang","eg-medan","Gelombang bidang dan polarisasi ¦ Plane waves and polarisation","Satu vektor k, satu impedansi, dan dua cara bergetar yang menjelaskan kacamata 3D sampai antena satelit. ¦ One vector k, one impedance, and two ways to vibrate that explain everything from 3D glasses to satellite antennas.",String.raw`
-. Jauh dari sumbernya, setiap gelombang tampak datar. Jadi gelombang bidang adalah alfabetnya: medan apa pun bisa disusun dari jumlah gelombang bidang, persis seperti sinyal dari sinus. ¦ Far from its source every wave looks flat. So plane waves are the alphabet: any field can be built as a sum of plane waves, just as a signal is built from sines.
+`),f("eg-bidang","eg-medan","Gelombang bidang dan polarisasi ¦ Plane waves and polarisation","Bab ini menjelaskan gelombang bidang ke arah sembarang di dalam bahan, impedansinya, dan arah getar medannya yang disebut polarisasi. ¦ This chapter explains plane waves in any direction inside a material, their impedance, and the direction in which their field vibrates, called polarisation.",String.raw`
+. Di [bab gelombang elektromagnetik](#/physics/lessons/em-gelombang) gelombangnya berjalan sepanjang sumbu $x$ di ruang hampa. Untuk mempelajari pantulan, serat optik dan antena kita membutuhkan gelombang ke arah sembarang dan di dalam bahan. Jauh dari sumbernya setiap gelombang tampak datar. Selain itu, medan apa pun bisa disusun dari jumlah gelombang bidang, seperti sinyal disusun dari gelombang sinus. ¦ In the [chapter on electromagnetic waves](#/physics/lessons/em-gelombang) the wave travelled along the $x$ axis in empty space. To study reflection, optical fibres and antennas we need waves in any direction and inside materials. Far from its source every wave looks flat. Moreover, any field can be built as a sum of plane waves, just as a signal is built from sines.
 # Tiga vektor yang saling tegak lurus ¦ Three perpendicular vectors
-{! $\vec E = \mathrm{Re}\left[\vec E_0e^{j(\omega t-\vec k\cdot\vec r)}\right]$ memenuhi Maxwell di bahan $\varepsilon, \mu$ jika dan hanya jika $k = \omega\sqrt{\mu\varepsilon}$, $\vec k\cdot\vec E_0 = 0$, dan $\vec H = \frac1\eta\hat k\times\vec E$ dengan $\eta = \sqrt{\frac\mu\varepsilon}$. ¦ $\vec E = \mathrm{Re}\left[\vec E_0e^{j(\omega t-\vec k\cdot\vec r)}\right]$ satisfies Maxwell in a material $\varepsilon, \mu$ if and only if $k = \omega\sqrt{\mu\varepsilon}$, $\vec k\cdot\vec E_0 = 0$, and $\vec H = \frac1\eta\hat k\times\vec E$ with $\eta = \sqrt{\frac\mu\varepsilon}$.
-. **Asumsi:** bahan linear, seragam, tanpa rugi, tanpa muatan bebas. ¦ **Assumption:** a linear, uniform, lossless material without free charge.
-. Pada $e^{-j\vec k\cdot\vec r}$, operator $\nabla$ menjadi perkalian dengan $-j\vec k$. Maxwell menjadi aljabar: ¦ On $e^{-j\vec k\cdot\vec r}$ the operator $\nabla$ becomes multiplication by $-j\vec k$. Maxwell turns into algebra:
+: Vektor gelombang $\vec k$ ¦ Wave vector $\vec k$ :: vektor yang searah dengan jalannya gelombang, dengan panjang $k=\frac{2\pi}\lambda$ dalam rad/m. $\vec k\cdot\vec r$ adalah fase yang tertinggal di titik $\vec r$ dibandingkan dengan titik asal. ¦ a vector along the direction of travel, of length $k=\frac{2\pi}\lambda$ in rad/m. $\vec k\cdot\vec r$ is the phase by which the point $\vec r$ lags behind the origin.
+: Impedansi gelombang $\eta$ ¦ Wave impedance $\eta$ :: perbandingan $\frac EH$ di gelombang bidang, $\eta=\sqrt{\frac\mu\varepsilon}$. Satuannya V/m dibagi A/m, yaitu ohm. Di ruang hampa $\eta_0=376.7$ Ω. ¦ the ratio $\frac EH$ in a plane wave, $\eta=\sqrt{\frac\mu\varepsilon}$. Its unit is V/m divided by A/m, that is, the ohm. In empty space $\eta_0=376.7$ Ω.
+. Seperti di [bab fasor](#/circuits/lessons/fasor), gelombang sinus ditulis sebagai bagian real, $\mathrm{Re}$, dari sebuah fungsi kompleks. $\vec E_0$ adalah vektor amplitudo, yang komponennya boleh kompleks, dan $\hat k$ vektor satuan searah $\vec k$. ¦ As in the [chapter on phasors](#/circuits/lessons/fasor), a sine wave is written as the real part, $\mathrm{Re}$, of a complex function. $\vec E_0$ is the amplitude vector, whose components may be complex, and $\hat k$ the unit vector along $\vec k$.
+{! $\vec E = \mathrm{Re}\left[\vec E_0e^{j(\omega t-\vec k\cdot\vec r)}\right]$ memenuhi persamaan Maxwell di bahan $\varepsilon, \mu$ jika dan hanya jika $k = \omega\sqrt{\mu\varepsilon}$, $\vec k\cdot\vec E_0 = 0$, dan $\vec H = \frac1\eta\hat k\times\vec E$ dengan $\eta = \sqrt{\frac\mu\varepsilon}$. ¦ $\vec E = \mathrm{Re}\left[\vec E_0e^{j(\omega t-\vec k\cdot\vec r)}\right]$ satisfies Maxwell's equations in a material $\varepsilon, \mu$ if and only if $k = \omega\sqrt{\mu\varepsilon}$, $\vec k\cdot\vec E_0 = 0$, and $\vec H = \frac1\eta\hat k\times\vec E$ with $\eta = \sqrt{\frac\mu\varepsilon}$.
+. **Asumsi:** bahannya linear, seragam, tidak menyerap energi, dan tanpa muatan bebas. ¦ **Assumption:** the material is linear, uniform, absorbs no energy, and holds no free charge.
+. **Langkah 1: turunan menjadi perkalian.** Setiap turunan terhadap posisi dari $e^{-j\vec k\cdot\vec r}$ mengalikannya dengan komponen $-j\vec k$. Jadi $\nabla$ boleh diganti dengan $-j\vec k$, dan persamaan Maxwell menjadi aljabar: ¦ **Step 1: derivatives become products.** Every space derivative of $e^{-j\vec k\cdot\vec r}$ multiplies it by a component of $-j\vec k$. So $\nabla$ may be replaced by $-j\vec k$, and Maxwell's equations become algebra:
 = \vec k\cdot\vec E = 0, \quad \vec k\cdot\vec H = 0, \quad \vec k\times\vec E = \omega\mu\vec H, \quad \vec k\times\vec H = -\omega\varepsilon\vec E
-. Yang ketiga memberi $\vec H$. Masukkan ke yang keempat: $\vec k\times(\vec k\times\vec E) = -k^2\vec E = -\omega^2\mu\varepsilon\vec E$. $\blacksquare$ ¦ The third gives $\vec H$. Put it into the fourth: $\vec k\times(\vec k\times\vec E) = -k^2\vec E = -\omega^2\mu\varepsilon\vec E$. $\blacksquare$
-. Di ruang hampa $\eta_0 = \sqrt{\frac{\mu_0}{\varepsilon_0}} = 376.7$ Ω, dan $\bar S = \frac{|E_0|^2}{2\eta}$ persis $\frac{V^2}{2R}$. ¦ In empty space $\eta_0 = \sqrt{\frac{\mu_0}{\varepsilon_0}} = 376.7$ Ω, and $\bar S = \frac{|E_0|^2}{2\eta}$ is just $\frac{V^2}{2R}$.
-. **Batas berlakunya:** gelombang bidang mengisi seluruh ruang dan energinya tak hingga. Berkas nyata adalah jumlah banyak $\vec k$, dan karena itu melebar (materi [Celah dan difraksi](#/physics/lessons/eg-difraksi)). ¦ **Where it stops:** a plane wave fills all space and has infinite energy. A real beam is a sum of many $\vec k$, and spreads because of it (lesson [Apertures and diffraction](#/physics/lessons/eg-difraksi)).
+. **Langkah 2: syarat untuk $k$.** Persamaan ketiga memberi $\vec H$. Masukkan ke yang keempat: $\vec k\times(\vec k\times\vec E) = -k^2\vec E = -\omega^2\mu\varepsilon\vec E$. Jadi $k=\omega\sqrt{\mu\varepsilon}$, dan $\frac EH=\frac{\omega\mu}k=\eta$. $\blacksquare$ ¦ **Step 2: the condition on $k$.** The third equation gives $\vec H$. Put it into the fourth: $\vec k\times(\vec k\times\vec E) = -k^2\vec E = -\omega^2\mu\varepsilon\vec E$. So $k=\omega\sqrt{\mu\varepsilon}$, and $\frac EH=\frac{\omega\mu}k=\eta$. $\blacksquare$
+. **Artinya.** $\vec E$, $\vec H$ dan $\vec k$ saling tegak lurus. Intensitasnya $\bar S = \frac{|E_0|^2}{2\eta}$, sebentuk dengan daya $\frac{V^2}{2R}$ sebuah resistor pada tegangan sinus. ¦ **What it means.** $\vec E$, $\vec H$ and $\vec k$ are mutually perpendicular. The intensity is $\bar S = \frac{|E_0|^2}{2\eta}$, of the same form as the power $\frac{V^2}{2R}$ of a resistor at a sinusoidal voltage.
+. **Batas berlakunya:** gelombang bidang yang sempurna mengisi seluruh ruang, jadi energinya tak hingga. Berkas yang nyata adalah jumlah gelombang dengan banyak $\vec k$ yang sedikit berbeda arah, dan karena itu melebar. Ini dibahas di [bab celah dan difraksi](#/physics/lessons/eg-difraksi). ¦ **Where it stops:** a perfect plane wave fills all of space, so its energy is infinite. A real beam is a sum of waves with many $\vec k$ of slightly different directions, and spreads because of it. The [chapter on apertures and diffraction](#/physics/lessons/eg-difraksi) deals with this.
 }
-{= Gelombang 2.4 GHz berjalan di plastik $\varepsilon_r = 2.25$ dengan amplitudo 10 V/m. Panjang gelombang, $H$, dan dayanya? ¦ A 2.4 GHz wave travels in plastic with $\varepsilon_r = 2.25$ at an amplitude of 10 V/m. Its wavelength, $H$ and power?
-. Indeksnya 1.5: $\lambda = \frac{12.5}{1.5} = 8.33$ cm. $\eta = \frac{376.7}{1.5} = 251$ Ω, $H = 39.8$ mA/m, $\bar S = \frac{100}{2\cdot251} = 0.199$ W/m². ¦ Its index is 1.5: $\lambda = \frac{12.5}{1.5} = 8.33$ cm. $\eta = \frac{376.7}{1.5} = 251$ Ω, $H = 39.8$ mA/m, $\bar S = \frac{100}{2\cdot251} = 0.199$ W/m².
+: Indeks bias $n$ ¦ Refractive index $n$ :: perbandingan laju cahaya di ruang hampa dan di bahan, $n=\sqrt{\varepsilon_r\mu_r}$. Di dalam bahan panjang gelombangnya $n$ kali lebih pendek. ¦ the ratio of the speed of light in empty space to that in the material, $n=\sqrt{\varepsilon_r\mu_r}$. Inside the material the wavelength is $n$ times shorter.
+{= Gelombang 2.4 GHz dengan amplitudo 10 V/m berjalan di plastik dengan $\varepsilon_r = 2.25$. Berapa panjang gelombang, amplitudo $H$, dan intensitasnya? ¦ A 2.4 GHz wave of amplitude 10 V/m travels in plastic with $\varepsilon_r = 2.25$. What are its wavelength, the amplitude of $H$, and its intensity?
+. **Panjang gelombangnya.** $n=\sqrt{2.25}=1.5$, dan di ruang hampa $\lambda_0=\frac cf=12.5$ cm. Jadi $\lambda = \frac{12.5}{1.5} = 8.33$ cm. ¦ **The wavelength.** $n=\sqrt{2.25}=1.5$, and in empty space $\lambda_0=\frac cf=12.5$ cm. So $\lambda = \frac{12.5}{1.5} = 8.33$ cm.
+. **Medan $H$.** $\eta = \frac{376.7}{1.5} = 251$ Ω, jadi $H =\frac{10}{251}= 39.8$ mA/m. ¦ **The field $H$.** $\eta = \frac{376.7}{1.5} = 251$ Ω, so $H =\frac{10}{251}= 39.8$ mA/m.
+. **Intensitasnya.** $\bar S = \frac{100}{2\cdot251} = 0.199$ W/m². ¦ **The intensity.** $\bar S = \frac{100}{2\cdot251} = 0.199$ W/m².
 }
 # Polarisasi ¦ Polarisation
-. Ujung $\vec E$ di satu titik menggambar elips: $E_x = a\cos\omega t$, $E_y = b\cos(\omega t + \delta)$. $\delta = 0$: garis. $a = b$, $\delta = \pm90°$: lingkaran. ¦ The tip of $\vec E$ at one point draws an ellipse: $E_x = a\cos\omega t$, $E_y = b\cos(\omega t + \delta)$. $\delta = 0$: a line. $a = b$, $\delta = \pm90°$: a circle.
-& eg-polarisasi Jejak ujung $\vec E$ untuk $a = 1$, $b = 0.8$. Geser beda fasenya. ¦ The path of the tip of $\vec E$ for $a = 1$, $b = 0.8$. Move the phase difference.
-{! Setiap polarisasi adalah jumlah satu gelombang lingkaran kanan dan satu lingkaran kiri, dan daya keduanya dijumlahkan tanpa suku silang. ¦ Every polarisation is the sum of one right-hand and one left-hand circular wave, and their powers add without a cross term.
-. **Asumsi:** satu frekuensi, satu arah rambat. ¦ **Assumption:** one frequency, one direction of travel.
-. Vektor $\hat e_\pm = \frac{\hat x \mp j\hat y}{\sqrt2}$ ortonormal terhadap hasil kali dalam kompleks: $\hat e_+^*\cdot\hat e_- = \frac{1 + j^2}{2} = 0$. Jadi keduanya basis dari ruang dua dimensi $\{(E_x, E_y)\}$, dan $\vec E = c_+\hat e_+ + c_-\hat e_-$ dengan $c_\pm = \frac{E_x \pm jE_y}{\sqrt2}$. ¦ The vectors $\hat e_\pm = \frac{\hat x \mp j\hat y}{\sqrt2}$ are orthonormal for the complex inner product: $\hat e_+^*\cdot\hat e_- = \frac{1 + j^2}{2} = 0$. So they are a basis of the two-dimensional space $\{(E_x, E_y)\}$, and $\vec E = c_+\hat e_+ + c_-\hat e_-$ with $c_\pm = \frac{E_x \pm jE_y}{\sqrt2}$.
-. Karena basisnya ortonormal, $|E_x|^2 + |E_y|^2 = |c_+|^2 + |c_-|^2$, dan $\bar S$ sebanding dengan itu. $\blacksquare$ ¦ Since the basis is orthonormal, $|E_x|^2 + |E_y|^2 = |c_+|^2 + |c_-|^2$, and $\bar S$ is proportional to that. $\blacksquare$
-. Jari-jari kedua lingkarannya $r_\pm = \frac{|c_\pm|}{\sqrt2}$; sumbu elipsnya $r_+ + r_-$ dan $|r_+ - r_-|$. ¦ The two circles have radii $r_\pm = \frac{|c_\pm|}{\sqrt2}$; the axes of the ellipse are $r_+ + r_-$ and $|r_+ - r_-|$.
-. **Batas berlakunya:** cahaya lampu berganti polarisasi tiap nanodetik. Itu "nggak terpolarisasi", dan butuh rata-rata, bukan satu vektor. ¦ **Where it stops:** lamp light changes its polarisation every nanosecond. That is "unpolarised", and needs averages rather than one vector.
+. Syarat $\vec k\cdot\vec E_0=0$ masih membiarkan dua arah untuk $\vec E$. Untuk gelombang sepanjang $z$ keduanya adalah $x$ dan $y$. ¦ The condition $\vec k\cdot\vec E_0=0$ still leaves two directions for $\vec E$. For a wave along $z$ they are $x$ and $y$.
+: Polarisasi gelombang ¦ Polarisation of a wave :: bentuk yang digambar ujung $\vec E$ di satu titik selama satu periode. Kata ini sama dengan polarisasi bahan $\vec P$, tetapi artinya berbeda. ¦ the shape drawn by the tip of $\vec E$ at one point during one period. The word is the same as for the polarisation $\vec P$ of a material, but the meaning is different.
+. Secara umum $E_x = a\cos\omega t$ dan $E_y = b\cos(\omega t + \delta)$, dengan amplitudo $a$ dan $b$ dan beda fase $\delta$. Bentuknya elips, dengan dua kasus khusus: ¦ In general $E_x = a\cos\omega t$ and $E_y = b\cos(\omega t + \delta)$, with amplitudes $a$ and $b$ and a phase difference $\delta$. The shape is an ellipse, with two special cases:
+* **Polarisasi garis:** $\delta = 0$ atau $180°$. Ujung $\vec E$ bergerak bolak-balik di satu garis. ¦ **Linear polarisation:** $\delta = 0$ or $180°$. The tip of $\vec E$ moves back and forth along a line.
+* **Polarisasi lingkaran:** $a = b$ dan $\delta = \pm90°$. Ujung $\vec E$ berputar dengan panjang yang tetap, ke kanan atau ke kiri. ¦ **Circular polarisation:** $a = b$ and $\delta = \pm90°$. The tip of $\vec E$ rotates at constant length, right-handed or left-handed.
+& eg-polarisasi Jejak ujung $\vec E$ untuk $a = 1$ dan $b = 0.8$. Geser beda fasenya: jejaknya berubah dari garis menjadi elips dan kembali menjadi garis. ¦ The path of the tip of $\vec E$ for $a = 1$ and $b = 0.8$. Move the phase difference: the path changes from a line to an ellipse and back to a line.
+{! Setiap polarisasi adalah jumlah satu gelombang lingkaran kanan dan satu gelombang lingkaran kiri, dan daya totalnya adalah jumlah daya keduanya. ¦ Every polarisation is the sum of one right-hand and one left-hand circular wave, and the total power is the sum of their two powers.
+. **Asumsi:** gelombangnya punya satu frekuensi dan satu arah rambat. ¦ **Assumption:** the wave has a single frequency and a single direction of travel.
+. **Langkah 1: dua vektor dasar.** Dua gelombang lingkaran berdaya satu ditulis $\hat e_\pm = \frac{\hat x \mp j\hat y}{\sqrt2}$, sebab faktor $\mp j$ adalah beda fase $\mp90°$. Hasil kali dalam kompleksnya $\hat e_+^*\cdot\hat e_- = \frac{1 + j^2}{2} = 0$, jadi keduanya tegak lurus. ¦ **Step 1: two basis vectors.** Two circular waves of unit power are written $\hat e_\pm = \frac{\hat x \mp j\hat y}{\sqrt2}$, because the factor $\mp j$ is a phase difference of $\mp90°$. Their complex inner product is $\hat e_+^*\cdot\hat e_- = \frac{1 + j^2}{2} = 0$, so they are orthogonal.
+. **Langkah 2: uraikan.** Semua polarisasi adalah pasangan $(E_x, E_y)$, jadi ruangnya berdimensi dua, dan dua vektor yang tegak lurus cukup: $\vec E = c_+\hat e_+ + c_-\hat e_-$ dengan $c_\pm = \frac{E_x \pm jE_y}{\sqrt2}$. ¦ **Step 2: decompose.** All polarisations are pairs $(E_x, E_y)$, so the space has two dimensions, and two orthogonal vectors suffice: $\vec E = c_+\hat e_+ + c_-\hat e_-$ with $c_\pm = \frac{E_x \pm jE_y}{\sqrt2}$.
+. **Langkah 3: dayanya.** Karena kedua vektor itu tegak lurus dan panjangnya 1, $|E_x|^2 + |E_y|^2 = |c_+|^2 + |c_-|^2$. Intensitas sebanding dengan jumlah ini. $\blacksquare$ ¦ **Step 3: the power.** Since the two vectors are orthogonal and have length 1, $|E_x|^2 + |E_y|^2 = |c_+|^2 + |c_-|^2$. The intensity is proportional to this sum. $\blacksquare$
+. **Artinya.** Kedua lingkarannya berjari-jari $r_\pm = \frac{|c_\pm|}{\sqrt2}$. Setengah sumbu elipsnya $r_+ + r_-$, saat kedua vektor yang berputar itu searah, dan $|r_+ - r_-|$, saat berlawanan. ¦ **What it means.** The two circles have radii $r_\pm = \frac{|c_\pm|}{\sqrt2}$. The half-axes of the ellipse are $r_+ + r_-$, when the two rotating vectors line up, and $|r_+ - r_-|$, when they are opposite.
+. **Batas berlakunya:** polarisasi cahaya lampu berubah acak setiap beberapa nanodetik. Cahaya seperti itu disebut **tidak terpolarisasi**, dan harus dijelaskan dengan rata-rata, tidak dengan satu vektor. ¦ **Where it stops:** the polarisation of lamp light changes at random every few nanoseconds. Such light is called **unpolarised**, and must be described by averages, not by one vector.
 }
-{= $E_x = 2\cos\omega t$, $E_y = \sin\omega t$. Berapa bagian daya yang ditangkap antena lingkaran yang cocok arahnya? ¦ $E_x = 2\cos\omega t$, $E_y = \sin\omega t$. Which share of the power does a matching circular antenna catch?
-. Sumbu elips 2 dan 1: $r_+ = 1.5$, $r_- = 0.5$. Bagiannya $\frac{1.5^2}{1.5^2+0.5^2} = 90\%$. Antena lingkaran yang salah arah hanya dapat 10%. ¦ Ellipse axes 2 and 1: $r_+ = 1.5$, $r_- = 0.5$. The share is $\frac{1.5^2}{1.5^2+0.5^2} = 90\%$. A circular antenna of the wrong hand gets only 10%.
-. Rasio aksialnya $\frac21$, atau 6 dB. GPS memakai polarisasi lingkaran supaya penerimanya boleh menghadap mana saja, dan pantulan (yang membalik arah putarnya) tertolak sendiri. ¦ Its axial ratio is $\frac21$, or 6 dB. GPS uses circular polarisation so that the receiver may face any way, and reflections (which reverse the hand) are rejected for free.
+{= Sebuah gelombang punya $E_x = 2\cos\omega t$ dan $E_y = \sin\omega t$. Berapa bagian dayanya yang ditangkap antena lingkaran dengan arah putar yang cocok? ¦ A wave has $E_x = 2\cos\omega t$ and $E_y = \sin\omega t$. What share of its power does a circular antenna of the matching hand catch?
+. **Kedua lingkarannya.** Setengah sumbu elipsnya 2 dan 1, jadi $r_+ + r_-=2$ dan $r_+-r_-=1$. Hasilnya $r_+ = 1.5$ dan $r_- = 0.5$. ¦ **The two circles.** The half-axes of the ellipse are 2 and 1, so $r_+ + r_-=2$ and $r_+-r_-=1$. This gives $r_+ = 1.5$ and $r_- = 0.5$.
+. **Bagian dayanya.** $\frac{1.5^2}{1.5^2+0.5^2} = 90\%$. Antena dengan arah putar yang salah hanya menangkap 10%. ¦ **The share.** $\frac{1.5^2}{1.5^2+0.5^2} = 90\%$. An antenna of the wrong hand catches only 10%.
+. **Rasio aksial.** Perbandingan kedua sumbu elips disebut rasio aksial. Di sini nilainya 2, atau 6 dB. ¦ **The axial ratio.** The ratio of the two axes of the ellipse is called the axial ratio. Here it is 2, or 6 dB.
+. **Contoh pemakaian.** Satelit GPS memakai polarisasi lingkaran, sehingga penerima boleh diputar ke arah mana pun. Pantulan dari gedung membalik arah putarnya, jadi sebagian besar tertolak dengan sendirinya. ¦ **An example of use.** GPS satellites use circular polarisation, so that the receiver may be turned any way. Reflections from buildings reverse the hand, so they are mostly rejected by themselves.
 }
+# Ringkasan ¦ Summary
+| Besaran atau hasil ¦ Quantity or result | Rumus ¦ Formula |
+| Panjang vektor gelombang ¦ Length of the wave vector | $k=\frac{2\pi}\lambda=\omega\sqrt{\mu\varepsilon}$ |
+| Impedansi gelombang ¦ Wave impedance | $\eta=\sqrt{\frac\mu\varepsilon}$, $\eta_0=376.7$ Ω |
+| Medan $\vec H$ ¦ The field $\vec H$ | $\frac1\eta\hat k\times\vec E$ |
+| Intensitas ¦ Intensity | $\frac{\lvert E_0\rvert^2}{2\eta}$ |
+| Indeks bias ¦ Refractive index | $n=\sqrt{\varepsilon_r\mu_r}$ |
+| Setengah sumbu elips polarisasi ¦ Half-axes of the polarisation ellipse | $r_++r_-$, $\lvert r_+-r_-\rvert$ |
 # Tantangan ¦ Challenges
-{ Kristal punya indeks berbeda untuk dua arah getar, $\Delta n = 0.009$ (kuarsa, 590 nm). Setebal apa ia mengubah polarisasi garis $45°$ menjadi lingkaran? ¦ A crystal has different indices for two directions of vibration, $\Delta n = 0.009$ (quartz, 590 nm). How thick must it be to turn linear polarisation at $45°$ into circular?
-. Beda fasenya $\frac{2\pi}{\lambda}\Delta n\,d = \frac\pi2$: $d = \frac{\lambda}{4\Delta n} = 16.4$ µm, atau itu ditambah kelipatan $\frac{\lambda}{\Delta n} = 65.6$ µm. Namanya pelat seperempat gelombang. ¦ The phase difference $\frac{2\pi}{\lambda}\Delta n\,d = \frac\pi2$: $d = \frac{\lambda}{4\Delta n} = 16.4$ µm, or that plus multiples of $\frac{\lambda}{\Delta n} = 65.6$ µm. It is called a quarter-wave plate.
+{ **Pelat seperempat gelombang.** Sebuah kristal kuarsa punya indeks bias yang berbeda untuk dua arah getar yang saling tegak lurus, dengan selisih $\Delta n = 0.009$ pada panjang gelombang 590 nm. Cahaya dengan polarisasi garis masuk pada sudut $45°$ terhadap kedua arah itu. Berapa tebal kristalnya supaya cahaya keluar dengan polarisasi lingkaran? ¦ **The quarter-wave plate.** A quartz crystal has different refractive indices for two perpendicular directions of vibration, with a difference $\Delta n = 0.009$ at a wavelength of 590 nm. Linearly polarised light enters at $45°$ to the two directions. How thick must the crystal be for the light to leave circularly polarised?
+. **Syaratnya.** Pada $45°$ kedua komponennya sama besar. Yang dibutuhkan tinggal beda fase $90°$: $\frac{2\pi}{\lambda}\Delta n\,d = \frac\pi2$. ¦ **The condition.** At $45°$ the two components are equal. All that is needed is a phase difference of $90°$: $\frac{2\pi}{\lambda}\Delta n\,d = \frac\pi2$.
+. **Hasil.** $d = \frac{\lambda}{4\Delta n} = 16.4$ µm. Menambah tebalnya dengan kelipatan $\frac{\lambda}{\Delta n} = 65.6$ µm menambah satu putaran fase penuh, jadi hasilnya sama. ¦ **Result.** $d = \frac{\lambda}{4\Delta n} = 16.4$ µm. Adding multiples of $\frac{\lambda}{\Delta n} = 65.6$ µm adds full turns of phase, so the result is the same.
 }
-{ Dua polarisator saling silang memadamkan cahaya. Selipkan $N - 1$ polarisator di antaranya, masing-masing berputar $\frac{90°}{N}$. Berapa yang lolos, dan ke mana batasnya untuk $N \to \infty$? ¦ Two crossed polarisers block all light. Slip $N - 1$ polarisers between them, each turned by $\frac{90°}{N}$. How much gets through, and what is the limit as $N \to \infty$?
-. Tiap langkah meloloskan $\cos^2\frac{\pi}{2N}$ (relatif terhadap cahaya setelah polarisator pertama): $\cos^{2N}\frac{\pi}{2N}$. $N = 2$: 0.25. $N = 20$: 0.884. ¦ Each step passes $\cos^2\frac{\pi}{2N}$ (relative to the light after the first polariser): $\cos^{2N}\frac{\pi}{2N}$. $N = 2$: 0.25. $N = 20$: 0.884.
-. $\ln = 2N\ln\cos\frac{\pi}{2N} \approx -\frac{\pi^2}{4N} \to 0$, jadi semuanya lolos dengan polarisasi yang sudah diputar $90°$. Kristal cair di layarmu melakukan ini secara kontinu, dan tegangan menghentikannya. $\blacksquare$ ¦ $\ln = 2N\ln\cos\frac{\pi}{2N} \approx -\frac{\pi^2}{4N} \to 0$, so everything passes with its polarisation turned by $90°$. The liquid crystal in your screen does this continuously, and a voltage stops it. $\blacksquare$
+{ **Memutar polarisasi.** Polarisator hanya meloloskan komponen $\vec E$ sepanjang sumbunya. Dua polarisator yang sumbunya tegak lurus memadamkan cahaya. Selipkan $N - 1$ polarisator di antaranya, masing-masing diputar $\frac{90°}{N}$ dari yang sebelumnya. Berapa bagian cahaya setelah polarisator pertama yang lolos, dan ke mana nilainya menuju untuk $N \to \infty$? ¦ **Turning the polarisation.** A polariser passes only the component of $\vec E$ along its axis. Two polarisers with perpendicular axes block all light. Slip $N - 1$ polarisers between them, each turned by $\frac{90°}{N}$ from the one before. What fraction of the light after the first polariser gets through, and what is its limit as $N \to \infty$?
+. **Satu langkah.** Komponen medan yang lolos $\cos\frac{\pi}{2N}$, jadi dayanya $\cos^2\frac{\pi}{2N}$. Setelah $N$ langkah: $\cos^{2N}\frac{\pi}{2N}$. Untuk $N = 2$ nilainya 0.25, dan untuk $N = 20$ nilainya 0.884. ¦ **One step.** The field component that passes is $\cos\frac{\pi}{2N}$, so the power is $\cos^2\frac{\pi}{2N}$. After $N$ steps: $\cos^{2N}\frac{\pi}{2N}$. For $N = 2$ this is 0.25, and for $N = 20$ it is 0.884.
+. **Limitnya.** Logaritmanya $2N\ln\cos\frac{\pi}{2N} \approx -\frac{\pi^2}{4N} \to 0$, jadi bagiannya menuju 1. Semua cahaya lolos, dengan polarisasi yang sudah berputar $90°$. $\blacksquare$ ¦ **The limit.** The logarithm is $2N\ln\cos\frac{\pi}{2N} \approx -\frac{\pi^2}{4N} \to 0$, so the fraction tends to 1. All the light passes, with its polarisation turned by $90°$. $\blacksquare$
+. **Di layar.** Kristal cair di layar memutar polarisasi secara bertahap dengan cara ini. Tegangan meluruskan molekulnya dan menghentikan putaran itu, sehingga titik tersebut menjadi gelap. ¦ **In a display.** The liquid crystal in a display turns the polarisation gradually in this way. A voltage straightens its molecules and stops the turning, so that the pixel becomes dark.
 }
-{ (Rotasi Faraday) Di sebuah bahan, gelombang lingkaran kanan dan kiri punya $k_R \ne k_L$. Buktikan polarisasi garis berputar $\frac{(k_L-k_R)L}{2}$ setelah jarak $L$. ¦ (Faraday rotation) In some material right and left circular waves have $k_R \ne k_L$. Prove that linear polarisation turns by $\frac{(k_L-k_R)L}{2}$ over a distance $L$.
-. Garis adalah dua lingkaran sama besar. Yang satu diputar fasenya $-k_RL$, yang lain $-k_LL$. Jumlah dua vektor yang berputar berlawanan, dengan fase $\alpha$ dan $\beta$, selalu garis di sudut $\frac{\alpha-\beta}{2}$. Di sini $\frac{(-k_R + k_L)L}{2}$. $\blacksquare$ ¦ A line is two equal circles. One has its phase turned by $-k_RL$, the other by $-k_LL$. The sum of two counter-rotating vectors with phases $\alpha$ and $\beta$ is always a line at the angle $\frac{\alpha-\beta}{2}$. Here $\frac{(-k_R + k_L)L}{2}$. $\blacksquare$
-. Kalau penyebabnya medan magnet, arah putarnya sama untuk gelombang yang berbalik, jadi putarannya jadi dua kali, bukan batal. Dari situ dibuat **isolator**: katup satu arah untuk cahaya. ¦ If a magnetic field is the cause, the sense of rotation is the same for the returning wave, so it doubles instead of cancelling. That makes an **isolator**: a one-way valve for light.
+{ **Rotasi Faraday.** Di sebuah bahan gelombang lingkaran kanan dan kiri punya bilangan gelombang yang berbeda, $k_R \ne k_L$. Buktikan bahwa polarisasi garis berputar sebesar $\frac{(k_L-k_R)L}{2}$ setelah menempuh jarak $L$. ¦ **Faraday rotation.** In some material right and left circular waves have different wave numbers, $k_R \ne k_L$. Prove that linear polarisation turns by $\frac{(k_L-k_R)L}{2}$ over a distance $L$.
+. **Uraikan.** Polarisasi garis adalah jumlah dua gelombang lingkaran yang sama besar. Setelah jarak $L$ fase yang satu berubah $-k_RL$ dan yang lain $-k_LL$. ¦ **Decompose.** Linear polarisation is the sum of two equal circular waves. After a distance $L$ the phase of one has changed by $-k_RL$ and that of the other by $-k_LL$.
+. **Jumlahkan lagi.** Dua vektor yang sama panjang dan berputar berlawanan dengan fase $\alpha$ dan $\beta$ selalu bertemu di garis dengan sudut $\frac{\alpha-\beta}{2}$. Di sini sudutnya $\frac{(-k_R + k_L)L}{2}$. $\blacksquare$ ¦ **Add again.** Two equally long vectors rotating in opposite directions with phases $\alpha$ and $\beta$ always meet on a line at the angle $\frac{\alpha-\beta}{2}$. Here the angle is $\frac{(-k_R + k_L)L}{2}$. $\blacksquare$
+. **Katup untuk cahaya.** Kalau bedanya ditimbulkan medan magnet, arah putarnya tetap sama untuk gelombang yang kembali. Putarannya lalu menjadi dua kali lipat dan tidak terhapus. Dengan ini dibuat **isolator**, yaitu alat yang meloloskan cahaya ke satu arah saja. ¦ **A valve for light.** If the difference is caused by a magnetic field, the sense of rotation is the same for a returning wave. The rotation then doubles instead of cancelling. This is used to make an **isolator**, a device that passes light in one direction only.
 }
-? $\vec E$ sepanjang $\hat y$, $\vec H$ sepanjang $\hat x$. Arah rambatnya? ¦ $\vec E$ along $\hat y$, $\vec H$ along $\hat x$. The direction of travel?
+? $\vec E$ searah $\hat y$ dan $\vec H$ searah $\hat x$. Ke mana gelombangnya berjalan? ¦ $\vec E$ points along $\hat y$ and $\vec H$ along $\hat x$. Which way does the wave travel?
 + $-\hat z$
 - $+\hat z$
 - $\hat y$
 - $\hat x$
-^ $\hat y\times\hat x = -\hat z$.
-? $\varepsilon_r = 9$, $\mu_r = 1$. $\eta$? ¦ $\varepsilon_r = 9$, $\mu_r = 1$. $\eta$?
+^ Arah jalannya $\vec E\times\vec H$, dan $\hat y\times\hat x = -\hat z$. ¦ The direction of travel is $\vec E\times\vec H$, and $\hat y\times\hat x = -\hat z$.
+? Sebuah bahan punya $\varepsilon_r = 9$ dan $\mu_r = 1$. Berapa impedansi gelombangnya? ¦ A material has $\varepsilon_r = 9$ and $\mu_r = 1$. What is its wave impedance?
 + 126 Ω
 - 42 Ω
 - 377 Ω
 - 1130 Ω
-^ $\frac{376.7}{3}$.
-? $E_x = \cos\omega t$, $E_y = \cos(\omega t + 180°)$. Polarisasinya? ¦ $E_x = \cos\omega t$, $E_y = \cos(\omega t + 180°)$. The polarisation?
-+ Garis di $-45°$ ¦ Linear at $-45°$
+^ $\eta=\frac{\eta_0}{\sqrt{\varepsilon_r}}=\frac{376.7}{3}$ Ω. ¦ $\eta=\frac{\eta_0}{\sqrt{\varepsilon_r}}=\frac{376.7}{3}$ Ω.
+? Sebuah gelombang punya $E_x = \cos\omega t$ dan $E_y = \cos(\omega t + 180°)$. Apa polarisasinya? ¦ A wave has $E_x = \cos\omega t$ and $E_y = \cos(\omega t + 180°)$. What is its polarisation?
++ Garis pada sudut $-45°$ ¦ Linear at $-45°$
 - Lingkaran ¦ Circular
-- Garis di $+45°$ ¦ Linear at $+45°$
+- Garis pada sudut $+45°$ ¦ Linear at $+45°$
 - Elips ¦ Elliptical
-^ $E_y = -E_x$ setiap saat. ¦ $E_y = -E_x$ at all times.
-? Antena garis menerima gelombang lingkaran. Berapa daya yang hilang? ¦ A linear antenna receives a circular wave. How much power is lost?
+^ Setiap saat berlaku $E_y = -E_x$. ¦ At every moment $E_y = -E_x$.
+? Sebuah antena berpolarisasi garis menerima gelombang berpolarisasi lingkaran. Berapa daya yang hilang karena polarisasinya tidak cocok? ¦ A linearly polarised antenna receives a circularly polarised wave. How much power is lost because the polarisations do not match?
 + 3 dB
 - 0 dB
 - 6 dB
-- Semuanya ¦ All of it
-^ Setengah dayanya ada di arah getar yang lain. ¦ Half the power is in the other direction of vibration.
-? $\vec k = (3, 0, 4)$ rad/m di ruang hampa. Frekuensinya? ¦ $\vec k = (3, 0, 4)$ rad/m in empty space. The frequency?
+- Seluruh dayanya ¦ All of the power
+^ Setengah dayanya berada di arah getar yang tidak ditangkap antena itu. ¦ Half the power is in the direction of vibration that the antenna does not catch.
+? Sebuah gelombang di ruang hampa punya $\vec k = (3, 0, 4)$ rad/m. Berapa frekuensinya? ¦ A wave in empty space has $\vec k = (3, 0, 4)$ rad/m. What is its frequency?
 + 239 MHz
 - 1.5 GHz
 - 334 MHz
 - 143 MHz
-^ $k = 5$, $f = \frac{5c}{2\pi}$.
-? Tiga polarisator di 0°, 45°, 90°. Cahaya tak terpolarisasi yang lolos? ¦ Three polarisers at 0°, 45°, 90°. The share of unpolarised light that passes?
+^ Panjangnya $k = 5$ rad/m, dan $f = \frac{kc}{2\pi}$. ¦ Its length is $k = 5$ rad/m, and $f = \frac{kc}{2\pi}$.
+? Tiga polarisator berurutan bersudut 0°, 45° dan 90°. Berapa bagian cahaya tidak terpolarisasi yang lolos? ¦ Three polarisers in a row stand at 0°, 45° and 90°. What fraction of unpolarised light gets through?
 + $\frac18$
 - 0
 - $\frac14$
 - $\frac12$
-^ $\frac12\cdot\frac12\cdot\frac12$.
-`),f("eg-poynting","eg-medan","Aliran energi dan teorema Poynting ¦ Energy flow and Poynting's theorem","Kabel nggak membawa energi, ruang di antaranya yang membawa. Versi kompleksnya memberi R, X, dan Q dari medan. ¦ Wires do not carry the energy, the space between them does. The complex version gives R, X and Q straight from the fields.",String.raw`
-. Teorema Poynting sudah dibuktikan di [Gelombang elektromagnetik](#/physics/lessons/em-gelombang): energi mengalir sebesar $\vec S = \vec E\times\vec H$ per luas. Sekarang kita pakai untuk hal yang lebih sulit. ¦ Poynting's theorem was proved in [Electromagnetic waves](#/physics/lessons/em-gelombang): energy flows at $\vec S = \vec E\times\vec H$ per area. Now we use it for harder things.
+^ Yang pertama meloloskan $\frac12$, dan dua berikutnya masing-masing $\cos^245°=\frac12$. ¦ The first passes $\frac12$, and the next two pass $\cos^245°=\frac12$ each.
+`),f("eg-poynting","eg-medan","Aliran energi dan teorema Poynting ¦ Energy flow and Poynting's theorem","Bab ini menunjukkan di mana energi mengalir di sebuah kabel, dan bagaimana hambatan serta reaktansi sebuah komponen didapat dari energi medannya. ¦ This chapter shows where energy flows in a cable, and how the resistance and reactance of a component follow from its field energy.",String.raw`
+. Kabel menghubungkan baterai dengan lampu, jadi kita mudah mengira energinya mengalir di dalam tembaga. [Teorema Poynting](#/physics/lessons/em-gelombang) mengatakan hal lain. Di dalam bahan bentuknya $\vec S = \vec E\times\vec H$, yaitu daya per luas, dan energi hanya mengalir di tempat $\vec E$ dan $\vec H$ keduanya ada. ¦ A cable connects the battery to the lamp, so it is easy to think that the energy flows inside the copper. [Poynting's theorem](#/physics/lessons/em-gelombang) says otherwise. Inside materials its form is $\vec S = \vec E\times\vec H$, the power per area, and energy flows only where both $\vec E$ and $\vec H$ are present.
 # Kabel koaksial ¦ The coaxial cable
-{! Di kabel koaksial tanpa rugi, $\iint\vec S\cdot d\vec A$ di celah antara kedua konduktornya tepat $VI$. ¦ In a lossless coaxial cable $\iint\vec S\cdot d\vec A$ over the gap between the conductors is exactly $VI$.
-. **Asumsi:** konduktor sempurna berjari-jari $a$ dan $b$, medannya hanya bergantung pada $r$. ¦ **Assumption:** perfect conductors of radii $a$ and $b$, fields that depend on $r$ only.
-. Gauss: $E_r = \frac{V}{r\ln(b/a)}$. Ampère: $H_\varphi = \frac{I}{2\pi r}$. Keduanya tegak lurus dan $\vec S$ sejajar kabel: ¦ Gauss: $E_r = \frac{V}{r\ln(b/a)}$. Ampère: $H_\varphi = \frac{I}{2\pi r}$. They are perpendicular and $\vec S$ points along the cable:
+{! Di kabel koaksial tanpa hambatan yang bertegangan $V$ dan berarus $I$, fluks $\iint\vec S\cdot d\vec A$ lewat celah antara kedua konduktornya tepat $VI$. ¦ In a coaxial cable without resistance, at voltage $V$ and current $I$, the flux $\iint\vec S\cdot d\vec A$ through the gap between its conductors is exactly $VI$.
+. **Asumsi:** konduktornya sempurna dengan jari-jari $a$ (inti) dan $b$ (selubung), dan medannya hanya bergantung pada jarak $r$ dari sumbu. ¦ **Assumption:** the conductors are perfect with radii $a$ (core) and $b$ (shield), and the fields depend only on the distance $r$ from the axis.
+. **Langkah 1: kedua medannya.** Hukum Gauss memberi $E_r = \frac{V}{r\ln(b/a)}$, yang mengarah radial. Hukum Ampère memberi $H_\varphi = \frac{I}{2\pi r}$, yang melingkari sumbu. Keduanya tegak lurus, jadi $\vec S$ sejajar dengan kabel. ¦ **Step 1: the two fields.** Gauss's law gives $E_r = \frac{V}{r\ln(b/a)}$, which points radially. Ampère's law gives $H_\varphi = \frac{I}{2\pi r}$, which circles the axis. They are perpendicular, so $\vec S$ points along the cable.
+. **Langkah 2: jumlahkan di celah.** Cincin berjari-jari $r$ punya luas $2\pi r\,dr$: ¦ **Step 2: add over the gap.** A ring of radius $r$ has area $2\pi r\,dr$:
 = \int_a^b\frac{V}{r\ln(b/a)}\cdot\frac{I}{2\pi r}\,2\pi r\,dr = \frac{VI}{\ln(b/a)}\int_a^b\frac{dr}{r} = VI \qquad\blacksquare
-. Di dalam tembaga $\vec E = 0$, jadi $\vec S = 0$: nggak ada energi yang lewat logamnya. ¦ Inside the copper $\vec E = 0$, so $\vec S = 0$: no energy passes through the metal.
-. **Batas berlakunya:** dengan resistansi, $\vec E$ punya komponen kecil sejajar kawat dan $\vec S$ sedikit miring ke dalam. Bagian itulah yang menjadi panas. ¦ **Where it stops:** with resistance $\vec E$ has a small part along the wire and $\vec S$ tilts slightly inwards. That part becomes heat.
+. **Artinya.** Di dalam konduktor sempurna $\vec E = 0$, jadi $\vec S = 0$ dan tidak ada energi yang lewat logamnya. Seluruh daya $VI$ mengalir di celah di antara keduanya. Logamnya menuntun medan. ¦ **What it means.** Inside a perfect conductor $\vec E = 0$, so $\vec S = 0$ and no energy passes through the metal. All of the power $VI$ flows in the gap between the conductors. The metal guides the field.
+. **Batas berlakunya:** kalau konduktornya punya hambatan, $\vec E$ punya komponen kecil sejajar kawat, sehingga $\vec S$ sedikit miring ke arah logam. Bagian yang masuk ke logam itulah yang menjadi panas. ¦ **Where it stops:** if the conductors have resistance, $\vec E$ has a small component along the wire, so $\vec S$ tilts slightly towards the metal. The part that enters the metal is what becomes heat.
 }
-{= Kabel dengan $a = 1$ mm, $b = 3.5$ mm membawa 100 V, 2 A. Rapat daya terbesarnya? ¦ A cable with $a = 1$ mm, $b = 3.5$ mm carries 100 V, 2 A. Its greatest power density?
-. $S = \frac{VI}{2\pi r^2\ln(b/a)}$, terbesar di $r = a$: $\frac{200}{2\pi\cdot10^{-6}\cdot1.253} = 25$ MW/m², 19 ribu kali sinar matahari, di kabel biasa. ¦ $S = \frac{VI}{2\pi r^2\ln(b/a)}$, greatest at $r = a$: $\frac{200}{2\pi\cdot10^{-6}\cdot1.253} = 25$ MW/m², 19 thousand times sunlight, in an ordinary cable.
+{= Sebuah kabel dengan $a = 1$ mm dan $b = 3.5$ mm membawa 2 A pada 100 V. Berapa rapat daya terbesar di dalamnya? ¦ A cable with $a = 1$ mm and $b = 3.5$ mm carries 2 A at 100 V. What is the greatest power density in it?
+. **Rumusnya.** $S = EH=\frac{VI}{2\pi r^2\ln(b/a)}$, paling besar di permukaan inti, $r = a$. ¦ **The formula.** $S = EH=\frac{VI}{2\pi r^2\ln(b/a)}$, greatest at the surface of the core, $r = a$.
+. **Hasil.** $\frac{200}{2\pi\cdot10^{-6}\cdot1.253} = 25$ MW/m². Ini sekitar 19 ribu kali intensitas sinar matahari di atas atmosfer, padahal kabelnya biasa saja. ¦ **Result.** $\frac{200}{2\pi\cdot10^{-6}\cdot1.253} = 25$ MW/m². This is about 19 thousand times the intensity of sunlight above the atmosphere, in a quite ordinary cable.
 }
-# Versi kompleks ¦ The complex version
-{! Untuk medan sinus dengan fasor puncak, $\vec S_c = \frac12\vec E\times\vec H^*$ memenuhi: daya kompleks yang masuk lewat permukaan tertutup $= P_{rugi} + 2j\omega(W_m - W_e)$, dengan $W$ energi rata-rata waktu. ¦ For sinusoidal fields with peak phasors, $\vec S_c = \frac12\vec E\times\vec H^*$ satisfies: the complex power entering a closed surface $= P_{loss} + 2j\omega(W_m - W_e)$, with $W$ the time-averaged energies.
-. **Asumsi:** bahan linear dengan $\varepsilon, \mu$ real dan $\vec J = \sigma\vec E$. ¦ **Assumption:** linear material with real $\varepsilon, \mu$ and $\vec J = \sigma\vec E$.
-. $\nabla\cdot(\vec E\times\vec H^*) = \vec H^*\cdot\nabla\times\vec E - \vec E\cdot\nabla\times\vec H^* = -j\omega\mu|\vec H|^2 - \sigma|\vec E|^2 + j\omega\varepsilon|\vec E|^2$. ¦ Start from $\nabla\cdot(\vec E\times\vec H^*) = \vec H^*\cdot\nabla\times\vec E - \vec E\cdot\nabla\times\vec H^* = -j\omega\mu|\vec H|^2 - \sigma|\vec E|^2 + j\omega\varepsilon|\vec E|^2$.
-. Rata-rata energi: $W_m = \iiint\frac{\mu|\vec H|^2}{4}dV$, $W_e = \iiint\frac{\varepsilon|\vec E|^2}{4}dV$, $P = \iiint\frac{\sigma|\vec E|^2}{2}dV$. Integralkan $-\frac12\nabla\cdot(\cdot)$ dan pakai teorema divergensi. $\blacksquare$ ¦ Average energies: $W_m = \iiint\frac{\mu|\vec H|^2}{4}dV$, $W_e = \iiint\frac{\varepsilon|\vec E|^2}{4}dV$, $P = \iiint\frac{\sigma|\vec E|^2}{2}dV$. Integrate $-\frac12\nabla\cdot(\cdot)$ and use the divergence theorem. $\blacksquare$
-. Untuk komponen dengan dua terminal, daya kompleks yang masuk adalah $\frac12VI^* = \frac12Z|I|^2$. Jadi ¦ For a component with two terminals the complex power entering is $\frac12VI^* = \frac12Z|I|^2$. So
-= Z = \frac{2P + 4j\omega(W_m - W_e)}{|I|^2}
-. **Induktansi dan kapasitansi adalah kelebihan energi**, bukan bentuk benda. Resonansi berarti $W_m = W_e$. ¦ **Inductance and capacitance are surpluses of energy**, not shapes. Resonance means $W_m = W_e$.
-. **Batas berlakunya:** kalau permukaannya dilewati radiasi, daya yang pergi muncul di bagian real, sebagai **resistansi radiasi**. ¦ **Where it stops:** if radiation crosses the surface, the power that leaves shows up in the real part, as a **radiation resistance**.
+# Daya kompleks ¦ Complex power
+. Untuk medan yang berayun dengan satu frekuensi kita ingin tahu dua hal: berapa daya yang hilang rata-rata, dan berapa energi yang hanya berpindah bolak-balik. Fasor memberikan keduanya dalam satu bilangan kompleks. ¦ For fields oscillating at a single frequency we want to know two things: how much power is lost on average, and how much energy merely moves back and forth. Phasors give both in one complex number.
+: Vektor Poynting kompleks ¦ Complex Poynting vector :: $\vec S_c = \frac12\vec E\times\vec H^*$, dengan $\vec E$ dan $\vec H$ fasor yang panjangnya amplitudo puncak, dan $^*$ berarti konjugat kompleks. Bagian realnya adalah daya rata-rata per luas. ¦ $\vec S_c = \frac12\vec E\times\vec H^*$, with $\vec E$ and $\vec H$ phasors whose length is the peak amplitude, and $^*$ the complex conjugate. Its real part is the average power per area.
+{! Untuk medan sinus daya kompleks yang masuk lewat sebuah permukaan tertutup, yaitu fluks $\vec S_c = \frac12\vec E\times\vec H^*$ ke dalam, sama dengan $P_L + 2j\omega(W_m - W_e)$. $P_L$ adalah daya rata-rata yang menjadi panas di dalamnya, dan $W_m$ dan $W_e$ energi magnet dan energi listrik rata-ratanya. ¦ For sinusoidal fields the complex power entering a closed surface, the inward flux of $\vec S_c = \frac12\vec E\times\vec H^*$, equals $P_L + 2j\omega(W_m - W_e)$. $P_L$ is the average power turned into heat inside, and $W_m$ and $W_e$ are the average magnetic and electric energies.
+. **Asumsi:** bahannya linear dengan $\varepsilon$ dan $\mu$ yang real, dan arusnya memenuhi $\vec J = \sigma\vec E$. ¦ **Assumption:** the material is linear with real $\varepsilon$ and $\mu$, and the current satisfies $\vec J = \sigma\vec E$.
+. **Langkah 1: aturan hasil kali.** Pakai kedua persamaan curl dalam bentuk fasor: $\nabla\cdot(\vec E\times\vec H^*) = \vec H^*\cdot\nabla\times\vec E - \vec E\cdot\nabla\times\vec H^* = -j\omega\mu|\vec H|^2 - \sigma|\vec E|^2 + j\omega\varepsilon|\vec E|^2$. ¦ **Step 1: a product rule.** Use the two curl equations in phasor form: $\nabla\cdot(\vec E\times\vec H^*) = \vec H^*\cdot\nabla\times\vec E - \vec E\cdot\nabla\times\vec H^* = -j\omega\mu|\vec H|^2 - \sigma|\vec E|^2 + j\omega\varepsilon|\vec E|^2$.
+. **Langkah 2: rata-ratanya.** Rata-rata kuadrat sebuah sinus adalah setengah kuadrat puncaknya. Jadi $W_m = \iiint\frac{\mu|\vec H|^2}{4}dV$, $W_e = \iiint\frac{\varepsilon|\vec E|^2}{4}dV$ dan $P_L = \iiint\frac{\sigma|\vec E|^2}{2}dV$. ¦ **Step 2: the averages.** The average of the square of a sine is half the square of its peak. So $W_m = \iiint\frac{\mu|\vec H|^2}{4}dV$, $W_e = \iiint\frac{\varepsilon|\vec E|^2}{4}dV$ and $P_L = \iiint\frac{\sigma|\vec E|^2}{2}dV$.
+. **Langkah 3: integralkan.** Kalikan langkah 1 dengan $-\frac12$, integralkan meliputi volume, dan ubah ruas kiri menjadi fluks dengan teorema divergensi. $\blacksquare$ ¦ **Step 3: integrate.** Multiply step 1 by $-\frac12$, integrate over the volume, and turn the left side into a flux with the divergence theorem. $\blacksquare$
+. **Batas berlakunya:** kalau permukaannya juga dilewati radiasi, daya yang pergi muncul di bagian real, dan disebut **resistansi radiasi**. ¦ **Where it stops:** if radiation also crosses the surface, the power that leaves appears in the real part, and is called a **radiation resistance**.
 }
-{= Sebuah komponen dialiri 0.2 A (puncak) di 10 MHz. Simulator medan melaporkan $W_m = 60$ nJ, $W_e = 10$ nJ, rugi 0.1 W. Impedansi dan Q-nya? ¦ A component carries 0.2 A (peak) at 10 MHz. A field simulator reports $W_m = 60$ nJ, $W_e = 10$ nJ, a loss of 0.1 W. Its impedance and Q?
-. $R = \frac{0.2}{0.04} = 5$ Ω. $X = \frac{4\cdot2\pi\cdot10^7\cdot50\cdot10^{-9}}{0.04} = 314$ Ω, seperti 5 µH. ¦ $R = \frac{0.2}{0.04} = 5$ Ω. $X = \frac{4\cdot2\pi\cdot10^7\cdot50\cdot10^{-9}}{0.04} = 314$ Ω, like 5 µH.
-. Induktansi sebenarnya $\frac{4W_m}{|I|^2} = 6$ µH; energi listrik antar lilitan menguranginya. $\frac XR = 63$. ¦ The true inductance is $\frac{4W_m}{|I|^2} = 6$ µH; the electric energy between the turns takes some away. $\frac XR = 63$.
+. Untuk komponen dengan dua terminal daya kompleks yang masuk adalah $\frac12VI^* = \frac12Z|I|^2$, dengan $Z$ [impedansi](#/circuits/lessons/fasor)nya. Jadi impedansi bisa dihitung langsung dari energi medan: ¦ For a component with two terminals the complex power entering is $\frac12VI^* = \frac12Z|I|^2$, with $Z$ its [impedance](#/circuits/lessons/fasor). So the impedance can be computed directly from the field energies:
+= Z = R+jX=\frac{2P_L + 4j\omega(W_m - W_e)}{|I|^2}
+. Kalau energi magnetnya lebih besar, reaktansi $X$ positif dan komponennya berperilaku seperti induktor. Kalau energi listriknya lebih besar, komponennya berperilaku seperti kapasitor. Resonansi berarti $W_m = W_e$. ¦ If the magnetic energy is larger, the reactance $X$ is positive and the component behaves as an inductor. If the electric energy is larger, it behaves as a capacitor. Resonance means $W_m = W_e$.
+{= Sebuah komponen dialiri arus dengan puncak 0.2 A pada 10 MHz. Simulator medan melaporkan $W_m = 60$ nJ, $W_e = 10$ nJ, dan rugi rata-rata 0.1 W. Berapa impedansinya, dan berapa $\frac XR$? ¦ A component carries a current with a peak of 0.2 A at 10 MHz. A field simulator reports $W_m = 60$ nJ, $W_e = 10$ nJ and an average loss of 0.1 W. What is its impedance, and what is $\frac XR$?
+. **Hambatannya.** $R = \frac{2P_L}{|I|^2}=\frac{0.2}{0.04} = 5$ Ω. ¦ **The resistance.** $R = \frac{2P_L}{|I|^2}=\frac{0.2}{0.04} = 5$ Ω.
+. **Reaktansinya.** $X = \frac{4\cdot2\pi\cdot10^7\cdot50\cdot10^{-9}}{0.04} = 314$ Ω, sama dengan induktor 5 µH. Jadi $\frac XR = 63$. ¦ **The reactance.** $X = \frac{4\cdot2\pi\cdot10^7\cdot50\cdot10^{-9}}{0.04} = 314$ Ω, the same as an inductor of 5 µH. So $\frac XR = 63$.
+. **Induktansi yang sebenarnya.** Dari energi magnet saja didapat $\frac{4W_m}{|I|^2} = 6$ µH. Medan listrik di antara lilitannya mengurangi nilai yang terukur di terminal. ¦ **The true inductance.** The magnetic energy alone gives $\frac{4W_m}{|I|^2} = 6$ µH. The electric field between the turns lowers the value measured at the terminals.
 }
-# Momentum ¦ Momentum
-. Medan juga membawa momentum: $\vec g = \frac{\vec S}{c^2}$ per volume. Cahaya yang diserap mendorong dengan $\frac Pc$, yang dipantulkan dengan $\frac{2P}{c}$. ¦ Fields carry momentum too: $\vec g = \frac{\vec S}{c^2}$ per volume. Absorbed light pushes with $\frac Pc$, reflected light with $\frac{2P}{c}$.
+# Momentum medan ¦ Momentum of the field
+. Medan juga membawa momentum, sebesar $\vec g = \frac{\vec S}{c^2}$ per volume di ruang hampa. Karena itu cahaya dengan daya $P$ yang diserap mendorong dengan gaya $\frac Pc$, dan cahaya yang dipantulkan tegak lurus mendorong dengan $\frac{2P}{c}$. ¦ Fields carry momentum too, $\vec g = \frac{\vec S}{c^2}$ per volume in empty space. So absorbed light of power $P$ pushes with a force $\frac Pc$, and light reflected straight back pushes with $\frac{2P}{c}$.
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula |
+| Aliran energi di dalam bahan ¦ Energy flow inside materials | $\vec S=\vec E\times\vec H$ |
+| Daya rata-rata dari fasor ¦ Average power from phasors | $\frac12\mathrm{Re}(\vec E\times\vec H^*)$ |
+| Hambatan dari rugi ¦ Resistance from loss | $\frac{2P_L}{\lvert I\rvert^2}$ |
+| Reaktansi dari energi ¦ Reactance from energy | $\frac{4\omega(W_m-W_e)}{\lvert I\rvert^2}$ |
+| Rapat momentum medan ¦ Momentum density of the field | $\frac{\vec S}{c^2}$ |
 # Tantangan ¦ Challenges
-{ (Daya terbesar koaksial) Udara jebol di $E_m$. Untuk $b$ tetap, cari $\frac ba$ yang membuat daya terbesar yang bisa lewat, dan impedansinya. ($Z_0 = \frac{\eta_0}{2\pi}\ln\frac ba$, $P = \frac{V^2}{2Z_0}$.) ¦ (The strongest coax) Air breaks down at $E_m$. For fixed $b$ find the $\frac ba$ that lets the most power through, and its impedance. ($Z_0 = \frac{\eta_0}{2\pi}\ln\frac ba$, $P = \frac{V^2}{2Z_0}$.)
-. Medan terbesar di konduktor dalam: $V = E_ma\ln\frac ba$. Dengan $x = \frac ba$: $P \propto \frac{a^2\ln^2x}{\ln x} = b^2\frac{\ln x}{x^2}$. ¦ The field is greatest at the inner conductor: $V = E_ma\ln\frac ba$. With $x = \frac ba$: $P \propto \frac{a^2\ln^2x}{\ln x} = b^2\frac{\ln x}{x^2}$.
-. Turunannya nol di $\ln x = \frac12$: $x = \sqrt e = 1.65$, $Z_0 = 60\cdot\frac12 = 30$ Ω. $\blacksquare$ Redaman paling kecil justru di 77 Ω (materi [Saluran di ranah frekuensi](#/physics/lessons/eg-tl-frekuensi)), dan 50 Ω adalah komprominya. ¦ The derivative is zero at $\ln x = \frac12$: $x = \sqrt e = 1.65$, $Z_0 = 60\cdot\frac12 = 30$ Ω. $\blacksquare$ The lowest attenuation is at 77 Ω instead (lesson [Lines in the frequency domain](#/physics/lessons/eg-tl-frekuensi)), and 50 Ω is the compromise.
+{ **Kabel koaksial untuk daya terbesar.** Udara di dalam kabel tembus kalau medannya mencapai $E_m$. Jari-jari selubung $b$ tetap. Cari $\frac ba$ yang meloloskan daya terbesar, dan impedansi kabel itu. Pakai $P = \frac{V^2}{2Z_0}$ dengan $Z_0 = \frac{\eta_0}{2\pi}\ln\frac ba$. ¦ **The coaxial cable for the most power.** The air in the cable breaks down when the field reaches $E_m$. The radius $b$ of the shield is fixed. Find the $\frac ba$ that lets the most power through, and the impedance of that cable. Use $P = \frac{V^2}{2Z_0}$ with $Z_0 = \frac{\eta_0}{2\pi}\ln\frac ba$.
+. **Tegangan terbesar.** Medannya paling besar di permukaan inti, jadi $V = E_ma\ln\frac ba$. Dengan $x = \frac ba$ dayanya $P \propto \frac{a^2\ln^2x}{\ln x} = b^2\frac{\ln x}{x^2}$. ¦ **The largest voltage.** The field is greatest at the surface of the core, so $V = E_ma\ln\frac ba$. With $x = \frac ba$ the power is $P \propto \frac{a^2\ln^2x}{\ln x} = b^2\frac{\ln x}{x^2}$.
+. **Puncaknya.** Turunannya nol di $\ln x = \frac12$, jadi $x = \sqrt e = 1.65$ dan $Z_0 = 60\cdot\frac12 = 30$ Ω. $\blacksquare$ ¦ **The maximum.** The derivative is zero at $\ln x = \frac12$, so $x = \sqrt e = 1.65$ and $Z_0 = 60\cdot\frac12 = 30$ Ω. $\blacksquare$
+. **Kenapa kabel umum 50 Ω.** Redaman paling kecil terjadi di 77 Ω, seperti dihitung di [bab saluran di ranah frekuensi](#/physics/lessons/eg-tl-frekuensi). Nilai 50 Ω adalah kompromi di antara keduanya. ¦ **Why common cables are 50 Ω.** The lowest attenuation occurs at 77 Ω, as computed in the [chapter on lines in the frequency domain](#/physics/lessons/eg-tl-frekuensi). The value of 50 Ω is a compromise between the two.
 }
-{ (Ekor komet) Butir debu bulat (massa jenis 2000 kg/m³) menyerap semua sinar matahari yang mengenainya. Mulai jari-jari berapa ke bawah cahaya mengalahkan gravitasi matahari? ($L_\odot = 3.83\cdot10^{26}$ W, $GM_\odot = 1.33\cdot10^{20}$ m³/s².) ¦ (Comet tails) A round dust grain (density 2000 kg/m³) absorbs all sunlight that hits it. Below which radius does light beat the Sun's gravity? ($L_\odot = 3.83\cdot10^{26}$ W, $GM_\odot = 1.33\cdot10^{20}$ m³/s².)
-. $\frac{L}{4\pi R^2c}\pi r^2 = \frac{GM}{R^2}\cdot\frac43\pi r^3\rho$. Jarak $R$ hilang: $r = \frac{3L}{16\pi cGM\rho} = 0.29$ µm. ¦ $\frac{L}{4\pi R^2c}\pi r^2 = \frac{GM}{R^2}\cdot\frac43\pi r^3\rho$. The distance $R$ drops out: $r = \frac{3L}{16\pi cGM\rho} = 0.29$ µm.
-. Itu sudah lebih kecil dari panjang gelombangnya, jadi penampang geometrisnya hanya perkiraan. Tapi ordenya benar: ekor debu komet memang menjauhi matahari. ¦ That is already below the wavelength, so the geometric cross-section is only an estimate. But the order is right: a comet's dust tail does point away from the Sun.
+{ **Ekor debu komet.** Butir debu berbentuk bola dengan massa jenis 2000 kg/m³ menyerap semua sinar matahari yang mengenainya. Di bawah jari-jari berapa dorongan cahaya mengalahkan gravitasi Matahari? Daya pancar Matahari $L_\odot = 3.83\cdot10^{26}$ W, dan $GM_\odot = 1.33\cdot10^{20}$ m³/s². ¦ **The dust tail of a comet.** A round dust grain of density 2000 kg/m³ absorbs all the sunlight that hits it. Below which radius does the push of the light beat the Sun's gravity? The Sun radiates $L_\odot = 3.83\cdot10^{26}$ W, and $GM_\odot = 1.33\cdot10^{20}$ m³/s².
+. **Kedua gayanya.** Pada jarak $R$ dari Matahari: $\frac{L_\odot}{4\pi R^2c}\pi r^2 = \frac{GM_\odot}{R^2}\cdot\frac43\pi r^3\rho$. Jaraknya hilang, dan $r = \frac{3L_\odot}{16\pi cGM_\odot\rho} = 0.29$ µm. ¦ **The two forces.** At distance $R$ from the Sun: $\frac{L_\odot}{4\pi R^2c}\pi r^2 = \frac{GM_\odot}{R^2}\cdot\frac43\pi r^3\rho$. The distance drops out, and $r = \frac{3L_\odot}{16\pi cGM_\odot\rho} = 0.29$ µm.
+. **Ketelitiannya.** Butir ini sudah lebih kecil dari panjang gelombang cahaya, jadi memakai luas penampangnya $\pi r^2$ hanya perkiraan. Besarnya kira-kira tetap benar, dan ekor debu komet memang menjauhi Matahari. ¦ **How accurate it is.** This grain is already smaller than the wavelength of light, so using its cross-section $\pi r^2$ is only an estimate. The size is still about right, and a comet's dust tail does point away from the Sun.
 }
-{ Kapasitor pelat lingkaran diisi arus $I$. Buktikan energi masuk dari **samping**, lewat celahnya, dengan laju tepat $\frac{d}{dt}\left(\frac12CV^2\right)$. ¦ A capacitor with circular plates is charged by a current $I$. Prove that the energy enters from the **side**, through the gap, at exactly the rate $\frac{d}{dt}\left(\frac12CV^2\right)$.
-. Di tepi $r = a$: $E = \frac Vd$ dan $H = \frac{1}{2\pi a}\cdot\pi a^2\varepsilon\dot E = \frac{\varepsilon a\dot V}{2d}$. $\vec E\times\vec H$ menunjuk ke dalam: ¦ At the edge $r = a$: $E = \frac Vd$ and $H = \frac{1}{2\pi a}\cdot\pi a^2\varepsilon\dot E = \frac{\varepsilon a\dot V}{2d}$. $\vec E\times\vec H$ points inwards:
+{ **Energi masuk dari samping.** Sebuah kapasitor dengan dua pelat lingkaran berjari-jari $a$ dan berjarak $d$ sedang diisi. Buktikan bahwa energinya masuk dari **samping**, lewat tepi celah, dengan laju tepat $\frac{d}{dt}\left(\frac12CV^2\right)$. ¦ **Energy enters from the side.** A capacitor with two circular plates of radius $a$, a distance $d$ apart, is being charged. Prove that its energy enters from the **side**, through the edge of the gap, at exactly the rate $\frac{d}{dt}\left(\frac12CV^2\right)$.
+. **Medan di tepinya.** Di $r = a$ berlaku $E = \frac Vd$ dan $H = \frac{1}{2\pi a}\cdot\pi a^2\varepsilon\dot E = \frac{\varepsilon a\dot V}{2d}$. Arah $\vec E\times\vec H$ ke dalam. Luas sisi celahnya $2\pi ad$: ¦ **Fields at the edge.** At $r = a$ we have $E = \frac Vd$ and $H = \frac{1}{2\pi a}\cdot\pi a^2\varepsilon\dot E = \frac{\varepsilon a\dot V}{2d}$. $\vec E\times\vec H$ points inwards. The area of the side of the gap is $2\pi ad$:
 = S\cdot2\pi ad = \frac Vd\cdot\frac{\varepsilon a\dot V}{2d}\cdot2\pi ad = \frac{\varepsilon\pi a^2}{d}V\dot V = CV\dot V \qquad\blacksquare
-. Dari kabelnya sendiri energi yang masuk nol. ¦ Along the wires themselves no energy arrives at all.
+. **Artinya.** Tidak ada energi yang masuk ke celah lewat logam pelat atau kabelnya. ¦ **What it means.** No energy enters the gap through the metal of the plates or the wires.
 }
-? Energi dari baterai ke lampu mengalir terutama di? ¦ Energy from a battery to a lamp flows mainly in?
-+ Ruang di sekitar kabel ¦ The space around the wires
-- Elektron di tembaga ¦ The electrons in the copper
-- Kabel positif saja ¦ The positive wire only
-- Inti kabel ¦ The core of the wire
-^ $\vec S \ne 0$ hanya di tempat $\vec E$ dan $\vec H$ ada. ¦ $\vec S \ne 0$ only where $\vec E$ and $\vec H$ are.
-? $W_e > W_m$. Komponennya tampak seperti? ¦ $W_e > W_m$. The component looks like?
-+ Kapasitor ¦ A capacitor
-- Induktor ¦ An inductor
-- Resistor ¦ A resistor
-- Rangkaian resonansi ¦ A resonant circuit
-^ $X < 0$.
-? Laser 5 mW diserap kertas hitam. Gayanya? ¦ A 5 mW laser is absorbed by black paper. The force?
+? Di mana sebagian besar energi mengalir dari baterai ke lampu? ¦ Where does most of the energy flow from a battery to a lamp?
++ Di ruang di sekitar kabel ¦ In the space around the wires
+- Di dalam elektron-elektron tembaga ¦ Inside the electrons of the copper
+- Hanya di kabel positif ¦ Only in the positive wire
+- Di bagian tengah inti kabel ¦ In the middle of the wire's core
+^ $\vec S = \vec E\times\vec H$ hanya tidak nol di tempat kedua medannya ada. ¦ $\vec S = \vec E\times\vec H$ is nonzero only where both fields are present.
+? Sebuah komponen punya $W_e > W_m$ pada suatu frekuensi. Seperti komponen apa perilakunya? ¦ A component has $W_e > W_m$ at some frequency. Which component does it behave like?
++ Seperti kapasitor ¦ Like a capacitor
+- Seperti induktor ¦ Like an inductor
+- Seperti resistor ¦ Like a resistor
+- Seperti rangkaian yang beresonansi ¦ Like a circuit at resonance
+^ Reaktansinya negatif, $X < 0$. ¦ Its reactance is negative, $X < 0$.
+? Cahaya laser 5 mW diserap seluruhnya oleh kertas hitam. Berapa gaya pada kertas itu? ¦ Laser light of 5 mW is fully absorbed by black paper. What is the force on the paper?
 + 17 pN
 - 17 nN
 - 5 mN
 - 1.7 fN
-^ $\frac Pc$.
-? Di gelombang bidang yang merambat, $W_m - W_e$ per volume? ¦ In a travelling plane wave, $W_m - W_e$ per volume?
+^ Gayanya $\frac Pc=\frac{0.005}{3\cdot10^8}$ N. ¦ The force is $\frac Pc=\frac{0.005}{3\cdot10^8}$ N.
+? Berapa selisih $W_m - W_e$ per volume di gelombang bidang yang merambat? ¦ What is the difference $W_m - W_e$ per volume in a travelling plane wave?
 + 0
 - $\frac{\varepsilon E^2}{2}$
 - $\frac{\mu H^2}{2}$
-- Negatif ¦ Negative
-^ $\mu H^2 = \varepsilon E^2$, karena itu $\eta$ real. ¦ $\mu H^2 = \varepsilon E^2$, which is why $\eta$ is real.
-? $\frac12\mathrm{Re}(\vec E\times\vec H^*)$ di gelombang berdiri di depan cermin sempurna? ¦ $\frac12\mathrm{Re}(\vec E\times\vec H^*)$ in the standing wave in front of a perfect mirror?
+- Selalu negatif ¦ It is always negative
+^ Karena $E=\eta H$ berlaku $\mu H^2 = \varepsilon E^2$. Itu juga sebabnya $\eta$ real. ¦ Since $E=\eta H$ we have $\mu H^2 = \varepsilon E^2$. That is also why $\eta$ is real.
+? Berapa $\frac12\mathrm{Re}(\vec E\times\vec H^*)$ di gelombang berdiri di depan cermin yang sempurna? ¦ What is $\frac12\mathrm{Re}(\vec E\times\vec H^*)$ in the standing wave in front of a perfect mirror?
 + 0
 - $\frac{E_0^2}{2\eta}$
 - $\frac{2E_0^2}{\eta}$
 - $-\frac{E_0^2}{2\eta}$
-^ $E$ dan $H$ berbeda fase $90°$. ¦ $E$ and $H$ are $90°$ apart.
-? Koaksial yang membawa daya terbesar punya impedansi sekitar? ¦ The coax that carries the most power has an impedance of about?
+^ $E$ dan $H$ berbeda fase $90°$, jadi rata-rata aliran energinya nol. ¦ $E$ and $H$ are $90°$ apart in phase, so the average energy flow is zero.
+? Berapa kira-kira impedansi kabel koaksial berisi udara yang meloloskan daya terbesar? ¦ Roughly what impedance has the air-filled coaxial cable that lets the most power through?
 + 30 Ω
 - 50 Ω
 - 77 Ω
 - 377 Ω
-^ $\ln\frac ba = \frac12$.
-`),f("eg-gaya","eg-medan","Gaya, motor, dan sensor ¦ Forces, motors and sensors","Turunkan energi terhadap posisi, dan kamu dapat gaya di MEMS, elektromagnet, dan motor tanpa sekali pun menjumlahkan gaya Coulomb. ¦ Differentiate the energy with respect to position, and you get the force in MEMS, electromagnets and motors without ever adding up Coulomb forces.",String.raw`
-. Menjumlahkan gaya pada tiap muatan di pelat yang tepinya rumit itu mustahil dengan tangan. Energi jauh lebih mudah: satu angka, lalu turunkan. ¦ Adding the force on every charge of a plate with awkward edges is hopeless by hand. Energy is far easier: one number, then differentiate.
+^ Puncaknya di $\ln\frac ba = \frac12$, dan $Z_0=60\ln\frac ba$ Ω. ¦ The maximum is at $\ln\frac ba = \frac12$, and $Z_0=60\ln\frac ba$ Ω.
+`),f("eg-gaya","eg-medan","Gaya, motor, dan sensor ¦ Forces, motors and sensors","Bab ini menjelaskan cara mendapat gaya listrik dan gaya magnet dengan menurunkan energi terhadap posisi, dan memakainya untuk aktuator kecil, elektromagnet, dan motor. ¦ This chapter explains how to obtain electric and magnetic forces by differentiating the energy with respect to position, and uses it for small actuators, electromagnets and motors.",String.raw`
+. Berapa gaya tarik antara dua pelat kapasitor? Kita bisa menjumlahkan gaya Coulomb pada setiap muatan, tetapi di tepi pelat medannya rumit. Ada cara yang jauh lebih mudah. Hitung energi medannya sebagai fungsi posisi, lalu lihat berapa energi itu berubah kalau pelatnya digeser sedikit. ¦ How strongly do the two plates of a capacitor attract each other? We could add the Coulomb force on every charge, but at the edges of the plates the field is complicated. There is a much easier way. Compute the field energy as a function of position, then see how much it changes when a plate is moved a little.
+: Metode kerja maya ¦ Method of virtual work :: mencari gaya $F$ dari kekekalan energi pada geseran kecil $dx$: energi yang masuk dari sumber listrik sama dengan pertambahan energi medan ditambah kerja mekanis $F\,dx$. ¦ finding a force $F$ from the conservation of energy in a small displacement $dx$: the energy supplied by the electric source equals the growth of the field energy plus the mechanical work $F\,dx$.
 # Gaya listrik ¦ Electric force
-{! Gaya pada bagian yang bergerak ke arah $x$ adalah $F = \frac12V^2\frac{dC}{dx}$, baik saat baterainya terpasang maupun tidak. ¦ The force on a part that moves along $x$ is $F = \frac12V^2\frac{dC}{dx}$, whether or not the battery is connected.
-. **Asumsi:** gerakannya lambat (tanpa radiasi), $C$ hanya bergantung pada $x$, tanpa rugi. ¦ **Assumption:** slow motion (no radiation), $C$ depends on $x$ only, no loss.
-. **Tanpa baterai** ($Q$ tetap): energi $W = \frac{Q^2}{2C}$ hanya bisa jadi kerja: $F = -\frac{dW}{dx} = \frac{Q^2}{2C^2}\frac{dC}{dx} = \frac12V^2\frac{dC}{dx}$. ¦ **No battery** ($Q$ fixed): the energy $W = \frac{Q^2}{2C}$ can only turn into work: $F = -\frac{dW}{dx} = \frac{Q^2}{2C^2}\frac{dC}{dx} = \frac12V^2\frac{dC}{dx}$.
-. **Dengan baterai** ($V$ tetap): baterai memberi $V\,dQ = V^2dC$, energi medan naik $\frac12V^2dC$, sisanya kerja: $F\,dx = \frac12V^2dC$. Sama, seperti seharusnya: gayanya ditentukan muatan yang ada di sana sekarang, bukan apa yang terpasang di luar. $\blacksquare$ ¦ **With a battery** ($V$ fixed): the battery supplies $V\,dQ = V^2dC$, the field energy grows by $\frac12V^2dC$, the rest is work: $F\,dx = \frac12V^2dC$. The same, as it must be: the force is set by the charge that is there now, not by what is connected outside. $\blacksquare$
-. **Batas berlakunya:** di kasus kedua $F = +\frac{dW}{dx}$, bukan minus. Lupa menghitung baterainya adalah kesalahan paling umum di topik ini. ¦ **Where it stops:** in the second case $F = +\frac{dW}{dx}$, not minus. Forgetting the battery is the most common mistake of this topic.
+{! Gaya pada bagian kapasitor yang bisa bergerak ke arah $x$ adalah $F = \frac12V^2\frac{dC}{dx}$, baik saat baterainya terpasang maupun tidak. ¦ The force on a part of a capacitor that can move along $x$ is $F = \frac12V^2\frac{dC}{dx}$, whether or not the battery is connected.
+. **Asumsi:** geraknya lambat, kapasitansi $C$ hanya bergantung pada $x$, dan tidak ada energi yang hilang. ¦ **Assumption:** the motion is slow, the capacitance $C$ depends only on $x$, and no energy is lost.
+. **Tanpa baterai.** Muatan $Q$ tetap, jadi energi $W = \frac{Q^2}{2C}$ hanya bisa berubah menjadi kerja: $F = -\frac{dW}{dx} = \frac{Q^2}{2C^2}\frac{dC}{dx} = \frac12V^2\frac{dC}{dx}$. ¦ **Without a battery.** The charge $Q$ is fixed, so the energy $W = \frac{Q^2}{2C}$ can only turn into work: $F = -\frac{dW}{dx} = \frac{Q^2}{2C^2}\frac{dC}{dx} = \frac12V^2\frac{dC}{dx}$.
+. **Dengan baterai.** Tegangan $V$ tetap. Baterai memberi energi $V\,dQ = V^2dC$. Energi medannya bertambah $\frac12V^2dC$, dan sisanya menjadi kerja: $F\,dx = \frac12V^2dC$. $\blacksquare$ ¦ **With a battery.** The voltage $V$ is fixed. The battery supplies the energy $V\,dQ = V^2dC$. The field energy grows by $\frac12V^2dC$, and the rest becomes work: $F\,dx = \frac12V^2dC$. $\blacksquare$
+. **Artinya.** Kedua hasilnya memang harus sama. Gaya ditentukan oleh muatan yang ada di pelat sekarang, dan tidak bergantung pada apa yang terpasang di luar. ¦ **What it means.** The two results have to agree. The force is set by the charge that is on the plates now, and does not depend on what is connected outside.
+. **Batas berlakunya:** kalau baterainya terpasang, $F = +\frac{dW}{dx}$ dengan tanda plus. Lupa menghitung energi dari baterai memberi tanda yang salah, dan ini kesalahan yang paling sering terjadi. ¦ **Where it stops:** with the battery connected, $F = +\frac{dW}{dx}$ with a plus sign. Forgetting the energy from the battery gives the wrong sign, which is the most common mistake here.
 }
-. Untuk pelat sejajar $F = \frac{\varepsilon AV^2}{2g^2}$, yaitu tarikan $\frac{\varepsilon E^2}{2}$ per luas. ¦ For parallel plates $F = \frac{\varepsilon AV^2}{2g^2}$, a pull of $\frac{\varepsilon E^2}{2}$ per area.
-{= (MEMS) Pelat $100\times100$ µm digantung pegas 1 N/m, 2 µm di atas elektroda. Di tegangan berapa ia jatuh menempel? ¦ (MEMS) A $100\times100$ µm plate hangs on a 1 N/m spring, 2 µm above an electrode. At which voltage does it snap down?
-. Setimbang: $kx = \frac{\varepsilon_0AV^2}{2(g-x)^2}$, jadi $V^2 = \frac{2k}{\varepsilon_0A}x(g-x)^2$. Ruas kanan punya maksimum di $x = \frac g3$. Di atas itu nggak ada titik setimbang. ¦ Balance: $kx = \frac{\varepsilon_0AV^2}{2(g-x)^2}$, so $V^2 = \frac{2k}{\varepsilon_0A}x(g-x)^2$. The right side has a maximum at $x = \frac g3$. Above that there is no balance.
+. Untuk pelat sejajar seluas $A$ dengan jarak $g$ berlaku $C=\frac{\varepsilon A}g$, jadi tarikannya $F = \frac{\varepsilon AV^2}{2g^2}$. Per luas ini $\frac{\varepsilon E^2}{2}$, sama dengan yang kita dapat di [bab syarat batas](#/physics/lessons/eg-batas). ¦ For parallel plates of area $A$ a distance $g$ apart $C=\frac{\varepsilon A}g$, so the pull is $F = \frac{\varepsilon AV^2}{2g^2}$. Per area this is $\frac{\varepsilon E^2}{2}$, the same as we found in the [chapter on boundary conditions](#/physics/lessons/eg-batas).
+: MEMS ¦ MEMS device :: komponen mekanis berukuran mikrometer yang dibuat dengan cara yang sama seperti chip, misalnya sensor percepatan di telepon. ¦ a mechanical part of micrometre size made in the same way as a chip, for example the acceleration sensor in a phone.
+{= Sebuah pelat MEMS berukuran $100\times100$ µm digantung pada pegas dengan $k=1$ N/m, sejauh $g=2$ µm dari elektroda. Pada tegangan berapa pelat itu jatuh dan menempel? ¦ A MEMS plate of $100\times100$ µm hangs on a spring with $k=1$ N/m, a distance $g=2$ µm from an electrode. At which voltage does it snap down?
+. **Keseimbangan.** Kalau pelat bergeser sejauh $x$ berlaku $kx = \frac{\varepsilon_0AV^2}{2(g-x)^2}$, jadi $V^2 = \frac{2k}{\varepsilon_0A}x(g-x)^2$. ¦ **Balance.** If the plate moves by $x$, $kx = \frac{\varepsilon_0AV^2}{2(g-x)^2}$, so $V^2 = \frac{2k}{\varepsilon_0A}x(g-x)^2$.
+. **Tegangan terbesar.** Ruas kanan punya nilai terbesar. Turunannya nol di $x = \frac g3$. Untuk tegangan yang lebih besar tidak ada lagi titik seimbang, dan pelat jatuh: ¦ **The largest voltage.** The right-hand side has a largest value. Its derivative is zero at $x = \frac g3$. For a larger voltage no point of balance is left, and the plate falls:
 = V_{PI} = \sqrt{\frac{8kg^3}{27\varepsilon_0A}} = 5.17\ \text{V}
-. Karena itu pelat MEMS hanya bisa dikendalikan sepertiga celahnya. Saklar RF MEMS sengaja melewatinya. ¦ That is why a MEMS plate can only be positioned over a third of its gap. RF MEMS switches cross it on purpose.
+. **Artinya.** Tegangan ini disebut **tegangan pull-in**. Pelat hanya bisa diatur posisinya di sepertiga pertama celah. Sakelar MEMS untuk frekuensi radio sengaja melewati batas ini. ¦ **What it means.** This is called the **pull-in voltage**. The position of the plate can only be controlled over the first third of the gap. MEMS switches for radio frequencies cross this limit on purpose.
 }
-& eg-tarik Gaya listrik dan gaya pegas di MEMS itu. Geser tegangannya: dua titik potong bertemu di $\frac g3$, lalu hilang. ¦ Electric force and spring force in that MEMS device. Move the voltage: two crossings meet at $\frac g3$ and vanish.
+& eg-tarik Gaya listrik dan gaya pegas pada pelat itu sebagai fungsi geseran. Naikkan tegangannya: dua titik potong mendekat, bertemu di $\frac g3$, lalu hilang. ¦ Electric force and spring force on that plate against its displacement. Raise the voltage: two crossings approach each other, meet at $\frac g3$ and vanish.
 # Gaya magnet ¦ Magnetic force
-{! Dengan arus tetap $F = \frac12I^2\frac{dL}{dx}$, dan di celah udara sempit sebuah inti tariknya $\frac{B^2A}{2\mu_0}$ per permukaan kutub. ¦ At constant current $F = \frac12I^2\frac{dL}{dx}$, and in a narrow air gap of a core the pull is $\frac{B^2A}{2\mu_0}$ per pole face.
-. **Asumsi:** inti linear dengan $\mu \gg \mu_0$, tanpa kejenuhan dan tanpa histeresis. ¦ **Assumption:** a linear core with $\mu \gg \mu_0$, no saturation and no hysteresis.
-. Sumber arus memberi $I\,d\lambda = I^2dL$; energi medan naik $\frac12I^2dL$; sisanya kerja. ¦ The current source supplies $I\,d\lambda = I^2dL$; the field energy grows by $\frac12I^2dL$; the rest is work.
-. Tutup celah sejauh $dx$ sambil menjaga fluksnya: energi $\frac{B^2}{2\mu_0}A\,dx$ hilang dari celah dan jadi kerja (di besi, $\frac{B^2}{2\mu}$ bisa diabaikan). $\blacksquare$ ¦ Close the gap by $dx$ at fixed flux: the energy $\frac{B^2}{2\mu_0}A\,dx$ leaves the gap and becomes work (in the iron $\frac{B^2}{2\mu}$ is negligible). $\blacksquare$
-. **Batas berlakunya:** besi jenuh di sekitar 1.5 sampai 2 T, jadi tarikannya mentok di 10 sampai 16 atm. Udara jebol di 3 MV/m, yang hanya 40 Pa. **Karena itu motor besar magnetis, bukan listrik.** Di skala mikrometer udaranya kuat menahan medan jauh lebih besar, dan keadaannya terbalik. ¦ **Where it stops:** iron saturates around 1.5 to 2 T, so the pull tops out at 10 to 16 atm. Air breaks down at 3 MV/m, which is only 40 Pa. **That is why big motors are magnetic, not electric.** At micrometre scale air stands far larger fields, and the tables turn.
+{! Pada arus yang tetap $F = \frac12I^2\frac{dL}{dx}$. Di celah udara yang sempit di sebuah inti tarikannya $\frac{B^2A}{2\mu_0}$ per permukaan kutub seluas $A$. ¦ At constant current $F = \frac12I^2\frac{dL}{dx}$. In a narrow air gap in a core the pull is $\frac{B^2A}{2\mu_0}$ per pole face of area $A$.
+. **Asumsi:** intinya linear dengan $\mu \gg \mu_0$, jadi tidak jenuh dan tanpa histeresis. ¦ **Assumption:** the core is linear with $\mu \gg \mu_0$, so there is no saturation and no hysteresis.
+. **Langkah 1: arus tetap.** Fluks total kumparan $\lambda=LI$. Sumber arus memberi energi $I\,d\lambda = I^2dL$. Energi medannya bertambah $\frac12I^2dL$, dan sisanya kerja. ¦ **Step 1: constant current.** The total flux of the coil is $\lambda=LI$. The current source supplies the energy $I\,d\lambda = I^2dL$. The field energy grows by $\frac12I^2dL$, and the rest is work.
+. **Langkah 2: celah udara.** Persempit celahnya sejauh $dx$ sambil menjaga fluksnya tetap, sehingga sumber tidak memberi energi. Energi medan $\frac{B^2}{2\mu_0}A\,dx$ hilang dari celah dan menjadi kerja. Di besi energinya $\frac{B^2}{2\mu}$ per volume, yang bisa diabaikan. $\blacksquare$ ¦ **Step 2: the air gap.** Narrow the gap by $dx$ while keeping the flux constant, so that the source supplies no energy. The field energy $\frac{B^2}{2\mu_0}A\,dx$ disappears from the gap and becomes work. In the iron the energy is $\frac{B^2}{2\mu}$ per volume, which can be neglected. $\blacksquare$
+. **Batas berlakunya:** besi jenuh di sekitar 1.5 sampai 2 T, jadi tarikannya paling besar sekitar 10 sampai 16 kali tekanan atmosfer. ¦ **Where it stops:** iron saturates at about 1.5 to 2 T, so the pull is at most about 10 to 16 times atmospheric pressure.
 }
-{= Elektromagnet U: 200 lilitan, 1 A, dua celah 1 mm, tiap kutub 4 cm². Gaya angkatnya? ¦ A U-shaped electromagnet: 200 turns, 1 A, two 1 mm gaps, each pole 4 cm². Its lifting force?
-. $B = \frac{\mu_0NI}{2g} = 0.126$ T. $F = 2\cdot\frac{B^2A}{2\mu_0} = 5.0$ N. Tempelkan ($g \to 0.1$ mm) dan gayanya 100 kali lipat, sampai besinya jenuh. ¦ $B = \frac{\mu_0NI}{2g} = 0.126$ T. $F = 2\cdot\frac{B^2A}{2\mu_0} = 5.0$ N. Bring it closer ($g \to 0.1$ mm) and the force is 100 times larger, until the iron saturates.
+. Medan listrik di udara paling besar 3 MV/m, dan tarikannya hanya 40 Pa. Karena itu motor yang besar memakai medan magnet. Di celah selebar beberapa mikrometer udara tahan terhadap medan yang jauh lebih besar, sehingga alat yang sangat kecil justru sering memakai gaya listrik. ¦ The electric field in air is at most 3 MV/m, and its pull is only 40 Pa. That is why large motors use magnetic fields. In gaps a few micrometres wide air withstands much larger fields, so very small devices often use electric force instead.
+{= Sebuah elektromagnet berbentuk U punya 200 lilitan dengan arus 1 A. Ada dua celah udara 1 mm, dan setiap kutub luasnya 4 cm². Berapa gaya angkatnya? ¦ A U-shaped electromagnet has 200 turns carrying 1 A. There are two air gaps of 1 mm, and each pole has an area of 4 cm². What is its lifting force?
+. **Medannya.** Hampir semua ampere-lilitan dipakai di kedua celah: $B = \frac{\mu_0NI}{2g} = 0.126$ T. ¦ **The field.** Almost all ampere-turns are spent in the two gaps: $B = \frac{\mu_0NI}{2g} = 0.126$ T.
+. **Gayanya.** $F = 2\cdot\frac{B^2A}{2\mu_0} = 5.0$ N. ¦ **The force.** Two poles together give $F = 2\cdot\frac{B^2A}{2\mu_0} = 5.0$ N.
+. **Artinya.** Kalau celahnya dipersempit menjadi 0.1 mm, gayanya menjadi 100 kali lebih besar, selama besinya belum jenuh. ¦ **What it means.** If the gaps are narrowed to 0.1 mm, the force becomes 100 times larger, as long as the iron is not saturated.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula |
+| Gaya listrik dari kapasitansi ¦ Electric force from capacitance | $\frac12V^2\frac{dC}{dx}$ |
+| Tarikan antara pelat sejajar ¦ Pull between parallel plates | $\frac{\varepsilon AV^2}{2g^2}$ |
+| Tegangan pull-in ¦ Pull-in voltage | $\sqrt{\frac{8kg^3}{27\varepsilon_0A}}$ |
+| Gaya magnet dari induktansi ¦ Magnetic force from inductance | $\frac12I^2\frac{dL}{dx}$ |
+| Tarikan di celah udara per kutub ¦ Pull in an air gap per pole | $\frac{B^2A}{2\mu_0}$ |
 # Tantangan ¦ Challenges
-{ (Sisir elektrostatik) $N$ jari setebal $h$ masuk di antara jari lawan dengan celah $g$ di kedua sisi. Buktikan gayanya $\frac{N\varepsilon_0hV^2}{g}$, nggak bergantung pada posisinya. Hitung untuk 100 jari, $h = 20$ µm, $g = 2$ µm, 30 V. ¦ (The comb drive) $N$ fingers of height $h$ slide between opposing fingers with a gap $g$ on both sides. Prove that the force is $\frac{N\varepsilon_0hV^2}{g}$, independent of position. Work it out for 100 fingers, $h = 20$ µm, $g = 2$ µm, 30 V.
-. $C = 2N\frac{\varepsilon_0hx}{g}$, jadi $\frac{dC}{dx} = \frac{2N\varepsilon_0h}{g}$ tetap. $\blacksquare$ $F = \frac{100\cdot8.85\cdot10^{-12}\cdot20\cdot10^{-6}\cdot900}{2\cdot10^{-6}} = 8.0$ µN. ¦ $C = 2N\frac{\varepsilon_0hx}{g}$, so $\frac{dC}{dx} = \frac{2N\varepsilon_0h}{g}$ is constant. $\blacksquare$ $F = \frac{100\cdot8.85\cdot10^{-12}\cdot20\cdot10^{-6}\cdot900}{2\cdot10^{-6}} = 8.0$ µN.
-. Dibaca terbalik, struktur yang sama adalah akselerometer di HP-mu: percepatan menggeser sisirnya dan $C$ yang diukur. ¦ Read backwards, the same structure is the accelerometer in your phone: acceleration moves the comb and $C$ is measured.
+{ **Sisir elektrostatik.** $N$ jari setinggi $h$ masuk sejauh $x$ di antara jari-jari lawannya, dengan celah $g$ di kedua sisi setiap jari. Buktikan bahwa gayanya $\frac{N\varepsilon_0hV^2}{g}$ dan tidak bergantung pada $x$. Hitung untuk 100 jari dengan $h = 20$ µm, $g = 2$ µm dan 30 V. ¦ **The comb drive.** $N$ fingers of height $h$ reach a distance $x$ between opposing fingers, with a gap $g$ on both sides of each finger. Prove that the force is $\frac{N\varepsilon_0hV^2}{g}$ and does not depend on $x$. Compute it for 100 fingers with $h = 20$ µm, $g = 2$ µm and 30 V.
+. **Bukti.** Setiap jari membentuk dua kapasitor seluas $hx$, jadi $C = 2N\frac{\varepsilon_0hx}{g}$. Turunannya $\frac{dC}{dx} = \frac{2N\varepsilon_0h}{g}$ tetap. $\blacksquare$ ¦ **Proof.** Each finger forms two capacitors of area $hx$, so $C = 2N\frac{\varepsilon_0hx}{g}$. Its derivative $\frac{dC}{dx} = \frac{2N\varepsilon_0h}{g}$ is constant. $\blacksquare$
+. **Hasil.** $F = \frac{100\cdot8.85\cdot10^{-12}\cdot20\cdot10^{-6}\cdot900}{2\cdot10^{-6}} = 8.0$ µN. ¦ **Result.** The force is $F = \frac{100\cdot8.85\cdot10^{-12}\cdot20\cdot10^{-6}\cdot900}{2\cdot10^{-6}} = 8.0$ µN.
+. **Dipakai sebagai sensor.** Susunan yang sama bisa dipakai terbalik. Percepatan menggeser sisirnya, dan perubahan $C$ yang diukur. Sensor percepatan di telepon bekerja dengan cara ini. ¦ **Used as a sensor.** The same structure can be used the other way round. Acceleration moves the comb, and the change of $C$ is measured. The acceleration sensor in a phone works this way.
 }
-{ (Motor reluktansi) Rotor besi tanpa magnet membuat $L = L_0 + L_2\cos2\theta$. Arusnya $I\cos\omega t$ dan rotor berputar serempak, $\theta = \omega t - \delta$. Hitung torsi rata-ratanya. ¦ (Reluctance motor) An iron rotor without magnets makes $L = L_0 + L_2\cos2\theta$. The current is $I\cos\omega t$ and the rotor turns in step, $\theta = \omega t - \delta$. Find the average torque.
-. $\tau = \frac12i^2\frac{dL}{d\theta} = -L_2I^2\cos^2\omega t\,\sin(2\omega t - 2\delta)$. Dengan $\cos^2 = \frac{1+\cos2\omega t}{2}$, hanya suku $\cos2\omega t\sin(2\omega t-2\delta)$ yang punya rata-rata, yaitu $-\frac12\sin2\delta$. ¦ $\tau = \frac12i^2\frac{dL}{d\theta} = -L_2I^2\cos^2\omega t\,\sin(2\omega t - 2\delta)$. With $\cos^2 = \frac{1+\cos2\omega t}{2}$, only the term $\cos2\omega t\sin(2\omega t-2\delta)$ has an average, $-\frac12\sin2\delta$.
+{ **Motor reluktansi.** Rotor besi tanpa magnet membuat induktansi kumparan bergantung pada sudut rotor $\theta$: $L = L_0 + L_2\cos2\theta$. Arusnya $I\cos\omega t$, dan rotor berputar serempak dengannya, $\theta = \omega t - \delta$, dengan $\delta$ sudut tertinggal. Hitung torsi rata-ratanya. ¦ **The reluctance motor.** An iron rotor without magnets makes the inductance of a coil depend on the rotor angle $\theta$: $L = L_0 + L_2\cos2\theta$. The current is $I\cos\omega t$, and the rotor turns in step with it, $\theta = \omega t - \delta$, with $\delta$ the angle by which it lags. Find the average torque.
+. **Torsi sesaat.** Untuk putaran, $x$ diganti dengan sudut: $\tau = \frac12i^2\frac{dL}{d\theta} = -L_2I^2\cos^2\omega t\,\sin(2\omega t - 2\delta)$. ¦ **The instantaneous torque.** For rotation $x$ is replaced by the angle: $\tau = \frac12i^2\frac{dL}{d\theta} = -L_2I^2\cos^2\omega t\,\sin(2\omega t - 2\delta)$.
+. **Rata-ratanya.** Tulis $\cos^2\omega t = \frac{1+\cos2\omega t}{2}$. Hanya hasil kali $\cos2\omega t\sin(2\omega t-2\delta)$ yang rata-ratanya tidak nol, yaitu $-\frac12\sin2\delta$. ¦ **The average.** Write $\cos^2\omega t = \frac{1+\cos2\omega t}{2}$. Only the product $\cos2\omega t\sin(2\omega t-2\delta)$ has a nonzero average, $-\frac12\sin2\delta$.
 = \bar\tau = \tfrac14L_2I^2\sin2\delta \qquad\blacksquare
-. Paling besar di $\delta = 45°$. Bebani lebih dari itu dan rotornya lepas dari langkah. ¦ Largest at $\delta = 45°$. Load it beyond that and the rotor falls out of step.
+. **Artinya.** Torsinya paling besar di $\delta = 45°$. Kalau bebannya lebih besar dari itu, rotor tidak bisa mengikuti lagi dan berhenti serempak. ¦ **What it means.** The torque is largest at $\delta = 45°$. If the load is greater than that, the rotor can no longer follow and falls out of step.
 }
-{ (Cairan yang naik) Pelat kapasitor tegak dicelupkan ke minyak ($\kappa = 2.2$, 850 kg/m³). Setinggi apa minyaknya naik di medan 1 MV/m? ¦ (The climbing liquid) Upright capacitor plates dip into oil ($\kappa = 2.2$, 850 kg/m³). How high does the oil rise in a field of 1 MV/m?
-. Lebar $w$, celah $d$: $\frac{dC}{dh} = \frac{(\kappa-1)\varepsilon_0w}{d}$, jadi $F = \frac12(\kappa-1)\varepsilon_0E^2wd$, melawan berat $\rho ghwd$: ¦ Width $w$, gap $d$: $\frac{dC}{dh} = \frac{(\kappa-1)\varepsilon_0w}{d}$, so $F = \frac12(\kappa-1)\varepsilon_0E^2wd$, against the weight $\rho ghwd$:
+{ **Cairan yang naik.** Dua pelat kapasitor yang tegak dicelupkan ke minyak dengan $\kappa = 2.2$ dan massa jenis $\rho=850$ kg/m³. Setinggi apa minyak naik di antara pelat kalau medannya 1 MV/m? ¦ **The climbing liquid.** Two upright capacitor plates dip into oil with $\kappa = 2.2$ and density $\rho=850$ kg/m³. How high does the oil rise between the plates in a field of 1 MV/m?
+. **Gaya ke atas.** Untuk pelat selebar $w$ dengan jarak $d$ berlaku $\frac{dC}{dh} = \frac{(\kappa-1)\varepsilon_0w}{d}$, dengan $h$ tinggi minyak. Jadi $F = \frac12V^2\frac{dC}{dh}=\frac12(\kappa-1)\varepsilon_0E^2wd$. ¦ **The upward force.** For plates of width $w$ a distance $d$ apart $\frac{dC}{dh} = \frac{(\kappa-1)\varepsilon_0w}{d}$, with $h$ the height of the oil. So $F = \frac12V^2\frac{dC}{dh}=\frac12(\kappa-1)\varepsilon_0E^2wd$.
+. **Seimbang dengan berat.** Berat minyak yang naik $\rho ghwd$, dengan $g$ percepatan gravitasi: ¦ **Balance with the weight.** The raised oil weighs $\rho ghwd$, with $g$ the acceleration of gravity:
 = h = \frac{(\kappa-1)\varepsilon_0E^2}{2\rho g} = 0.64\ \text{mm}
-. Gayanya bekerja di tepi, di medan yang nggak seragam. Kita dapat jawabannya tanpa pernah tahu bentuk medan tepi itu. ¦ The force acts at the edge, in the non-uniform field. We got the answer without ever knowing what that fringe field looks like.
+. **Yang menarik.** Gaya ini sebenarnya bekerja di tepi bawah pelat, tempat medannya tidak seragam. Metode energi memberi jawabannya tanpa kita perlu mengetahui bentuk medan di tepi itu. ¦ **The point to notice.** This force actually acts at the lower edge of the plates, where the field is not uniform. The energy method gives the answer without our needing to know the shape of that edge field.
 }
-? Tegangan di aktuator elektrostatik digandakan. Gayanya? ¦ The voltage on an electrostatic actuator is doubled. The force?
+? Tegangan di sebuah aktuator elektrostatik dijadikan dua kali lipat. Menjadi berapa kali gayanya? ¦ The voltage on an electrostatic actuator is doubled. By what factor does its force change?
 + 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
-- Sama ¦ The same
+- Tetap sama ¦ It stays the same
 - 8 kali ¦ 8 times
-^ $F \propto V^2$. Tandanya juga nggak berubah kalau $V$ dibalik. ¦ $F \propto V^2$. Its sign does not change either if $V$ is reversed.
-? $Q$ tetap, pelat dijauhkan. Energi medannya? ¦ $Q$ fixed, the plates are pulled apart. The field energy?
-+ Naik, dari kerjamu ¦ Rises, from your work
-- Turun ¦ Falls
-- Tetap ¦ Stays
-- Naik, dari baterai ¦ Rises, from the battery
-^ $W = \frac{Q^2}{2C}$ dan $C$ turun. ¦ $W = \frac{Q^2}{2C}$ and $C$ falls.
-? Tarikan magnet di celah bermedan 1 T? ¦ The magnetic pull in a 1 T gap?
+^ Gayanya sebanding dengan $V^2$. Karena itu arahnya juga tidak berubah kalau tegangannya dibalik. ¦ The force is proportional to $V^2$. So its direction does not change either when the voltage is reversed.
+? Muatan sebuah kapasitor tetap, lalu pelatnya dijauhkan. Apa yang terjadi dengan energi medannya? ¦ The charge of a capacitor is fixed, and its plates are pulled apart. What happens to the field energy?
++ Energinya naik, dan asalnya kerja yang kita lakukan ¦ It rises, supplied by the work we do
+- Energinya turun ¦ It falls
+- Energinya tetap ¦ It stays the same
+- Energinya naik, dan asalnya baterai ¦ It rises, supplied by the battery
+^ $W = \frac{Q^2}{2C}$, dan $C$ turun kalau pelatnya menjauh. ¦ $W = \frac{Q^2}{2C}$, and $C$ falls when the plates move apart.
+? Berapa tarikan magnet per luas di celah udara dengan medan 1 T? ¦ What is the magnetic pull per area in an air gap with a field of 1 T?
 + 398 kPa
 - 4 kPa
 - 796 Pa
 - 40 MPa
-^ $\frac{1}{2\mu_0}$, sekitar 4 atm. ¦ $\frac{1}{2\mu_0}$, about 4 atm.
-? Pelat MEMS bercelah 3 µm. Simpangan stabil terbesarnya? ¦ A MEMS plate with a 3 µm gap. Its largest stable travel?
+^ $\frac{B^2}{2\mu_0}$, sekitar empat kali tekanan atmosfer. ¦ $\frac{B^2}{2\mu_0}$, about four times atmospheric pressure.
+? Sebuah pelat MEMS punya celah 3 µm. Berapa geseran stabil terbesarnya? ¦ A MEMS plate has a gap of 3 µm. What is its largest stable displacement?
 + 1 µm
 - 1.5 µm
 - 3 µm
 - 0.5 µm
-^ Sepertiga celah. ¦ A third of the gap.
-? Sebatang besi ditarik solenoida ke arah? ¦ A solenoid pulls an iron rod towards?
-+ Induktansi yang lebih besar ¦ Greater inductance
-- Induktansi yang lebih kecil ¦ Smaller inductance
-- Arus yang lebih besar ¦ Greater current
-- Bergantung arah arusnya ¦ It depends on the direction of current
-^ $\frac12I^2\frac{dL}{dx}$, dan $I^2$ nggak punya tanda. ¦ $\frac12I^2\frac{dL}{dx}$, and $I^2$ has no sign.
-? $L$ naik linear dari 10 ke 30 mH dalam 2 cm. Gaya di 3 A? ¦ $L$ rises linearly from 10 to 30 mH over 2 cm. The force at 3 A?
+^ Pelatnya hanya stabil sampai sepertiga celah. ¦ The plate is stable only up to a third of the gap.
+? Sebatang besi berada di dekat solenoida berarus. Ke mana besi itu ditarik? ¦ An iron rod is near a solenoid that carries a current. Which way is the rod pulled?
++ Ke posisi dengan induktansi yang lebih besar ¦ To positions of greater inductance
+- Ke posisi dengan induktansi yang lebih kecil ¦ To positions of smaller inductance
+- Ke posisi dengan arus yang lebih besar ¦ To positions of greater current
+- Bergantung pada arah arusnya ¦ It depends on the direction of the current
+^ $F=\frac12I^2\frac{dL}{dx}$, dan $I^2$ selalu positif. ¦ $F=\frac12I^2\frac{dL}{dx}$, and $I^2$ is always positive.
+? Induktansi sebuah aktuator naik lurus dari 10 mH menjadi 30 mH sepanjang geseran 2 cm. Berapa gayanya pada 3 A? ¦ The inductance of an actuator rises in a straight line from 10 mH to 30 mH over a displacement of 2 cm. What is its force at 3 A?
 + 4.5 N
 - 9 N
 - 1.5 N
 - 0.09 N
-^ $\frac12\cdot9\cdot\frac{0.02}{0.02}$.
-`),f("eg-laplace","eg-medan","Persamaan Laplace ¦ Laplace's equation","Satu teorema keunikan membuat tebakan jadi bukti, dan pemisahan variabel menyelesaikan kotak dan bola. ¦ One uniqueness theorem turns a guess into a proof, and separation of variables solves boxes and spheres.",String.raw`
-. Di ruang tanpa muatan $\nabla^2\phi = 0$. Tegangan di elektrodanya kamu yang tentukan. Berapa medan di antaranya? Soal yang sama muncul untuk suhu tunak, aliran air, dan arus di pelat resistif. ¦ Where there is no charge $\nabla^2\phi = 0$. You set the voltages on the electrodes. What is the field between them? The same problem appears for steady temperature, water flow and current in a resistive sheet.
+^ $\frac12I^2\frac{dL}{dx}=\frac12\cdot9\cdot\frac{0.02}{0.02}$ N. ¦ $\frac12I^2\frac{dL}{dx}=\frac12\cdot9\cdot\frac{0.02}{0.02}$ N.
+`),f("eg-laplace","eg-medan","Persamaan Laplace ¦ Laplace's equation","Bab ini menjelaskan persamaan untuk potensial di ruang tanpa muatan, bukti bahwa penyelesaiannya hanya satu, dan penyelesaiannya untuk kotak dan bola. ¦ This chapter explains the equation for the potential in space without charge, the proof that it has only one solution, and its solution for boxes and spheres.",String.raw`
+. Kita memasang tegangan pada beberapa elektroda dan ingin mengetahui medan di antaranya. Hukum Coulomb tidak bisa langsung dipakai, sebab kita tidak tahu bagaimana muatan tersebar di elektroda. Yang kita tahu hanya potensialnya di batas ruang itu. Bab ini menunjukkan bahwa pengetahuan itu sudah cukup. ¦ We set the voltages on some electrodes and want to know the field between them. Coulomb's law cannot be used directly, because we do not know how the charge is spread over the electrodes. All we know is the potential on the boundary of the space. This chapter shows that this knowledge is enough.
+# Persamaannya ¦ The equation
+: Persamaan Laplace ¦ Laplace's equation :: $\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}=0$. Ini berlaku untuk potensial $\phi$ di ruang tanpa muatan. ¦ $\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}=0$. It holds for the potential $\phi$ in space without charge.
+. Persamaan ini mengikuti dari $\vec E=-\nabla\phi$ dan hukum Gauss dengan $\rho=0$. Persamaan yang sama muncul untuk suhu yang sudah tidak berubah, aliran air yang tenang, dan arus di pelat yang punya hambatan. ¦ It follows from $\vec E=-\nabla\phi$ and Gauss's law with $\rho=0$. The same equation appears for temperatures that no longer change, for calm flow of water, and for current in a resistive sheet.
+: Syarat batas ¦ Boundary condition :: nilai yang ditentukan di permukaan yang membatasi ruang itu, di sini tegangan elektrodanya. ¦ the values prescribed on the surface that bounds the space, here the voltages of the electrodes.
 # Keunikan ¦ Uniqueness
-{! Solusi $\nabla^2\phi = 0$ di sebuah volume dengan $\phi$ ditentukan di seluruh batasnya hanya ada satu. ¦ In a volume with $\phi$ prescribed on its whole boundary, $\nabla^2\phi = 0$ has only one solution.
-. **Asumsi:** volumenya terbatas (atau $\phi \to 0$ cukup cepat di jauh), $\varepsilon$ tetap. ¦ **Assumption:** a bounded volume (or $\phi \to 0$ fast enough far away), constant $\varepsilon$.
-. Misalkan ada dua, dan $u = \phi_1 - \phi_2$. Maka $\nabla^2u = 0$ di dalam dan $u = 0$ di batas. Teorema divergensi pada $u\nabla u$: ¦ Suppose there are two, and $u = \phi_1 - \phi_2$. Then $\nabla^2u = 0$ inside and $u = 0$ on the boundary. The divergence theorem on $u\nabla u$:
+{! Kalau $\phi$ ditentukan di seluruh batas sebuah volume, persamaan $\nabla^2\phi = 0$ di dalamnya hanya punya satu penyelesaian. ¦ If $\phi$ is prescribed on the whole boundary of a volume, the equation $\nabla^2\phi = 0$ inside has only one solution.
+. **Asumsi:** volumenya terbatas, atau $\phi$ menuju nol dengan cukup cepat di tempat yang jauh. ¦ **Assumption:** the volume is bounded, or $\phi$ goes to zero fast enough far away.
+. **Langkah 1: andaikan ada dua.** Misalkan $\phi_1$ dan $\phi_2$ keduanya penyelesaian, dan $u = \phi_1 - \phi_2$. Maka $\nabla^2u = 0$ di dalam dan $u = 0$ di batas. ¦ **Step 1: suppose there are two.** Let $\phi_1$ and $\phi_2$ both be solutions, and $u = \phi_1 - \phi_2$. Then $\nabla^2u = 0$ inside and $u = 0$ on the boundary.
+. **Langkah 2: teorema divergensi.** Pakai pada medan vektor $u\nabla u$, yang divergensinya $|\nabla u|^2+u\nabla^2u$: ¦ **Step 2: the divergence theorem.** Use it on the vector field $u\nabla u$, whose divergence is $|\nabla u|^2+u\nabla^2u$:
 = \iiint|\nabla u|^2dV = \oiint u\nabla u\cdot d\vec A - \iiint u\nabla^2u\,dV = 0
-. Integran yang nggak negatif berintegral nol, jadi $\nabla u = 0$ di mana-mana, dan $u = 0$. $\blacksquare$ ¦ A non-negative integrand with zero integral, so $\nabla u = 0$ everywhere, and $u = 0$. $\blacksquare$
-. Bukti yang sama jalan kalau yang ditentukan $\frac{\partial\phi}{\partial n}$ (sampai konstanta). ¦ The same proof works if $\frac{\partial\phi}{\partial n}$ is prescribed (up to a constant).
-. **Batas berlakunya:** ini izin untuk menebak: kalau tebakanmu memenuhi persamaan dan batasnya, ia **satu-satunya** jawaban. Muatan bayangan sah karena ini. ¦ **Where it stops:** it is a licence to guess: if your guess meets the equation and the boundary, it is the **only** answer. Image charges are legal because of it.
+. **Langkah 3: kesimpulannya.** Fungsi yang tidak pernah negatif tetapi integralnya nol harus nol di mana-mana. Jadi $\nabla u = 0$, $u$ tetap, dan karena nol di batas $u = 0$. $\blacksquare$ ¦ **Step 3: the conclusion.** A function that is never negative but has zero integral must be zero everywhere. So $\nabla u = 0$, $u$ is constant, and since it is zero on the boundary $u = 0$. $\blacksquare$
+. **Artinya.** Kita boleh menebak. Kalau tebakannya memenuhi persamaan dan syarat batasnya, itulah **satu-satunya** jawaban, bagaimanapun cara kita menemukannya. Metode [muatan bayangan](#/physics/lessons/em-konduktor) dibenarkan oleh teorema ini. ¦ **What it means.** We are allowed to guess. If the guess satisfies the equation and the boundary conditions, it is the **only** answer, however we found it. The method of [image charges](#/physics/lessons/em-konduktor) is justified by this theorem.
+. **Batas berlakunya:** syarat batasnya harus diketahui di **seluruh** permukaan. Kalau di batas yang diketahui $\frac{\partial\phi}{\partial n}$, yaitu medan normalnya, bukti yang sama berlaku, tetapi $\phi$ hanya tertentu sampai sebuah tetapan. ¦ **Where it stops:** the boundary condition must be known on the **whole** surface. If what is known there is $\frac{\partial\phi}{\partial n}$, the normal field, the same proof works, but $\phi$ is fixed only up to a constant.
 }
-. Akibat lain: nilai $\phi$ di suatu titik adalah rata-ratanya di bola mana pun di sekelilingnya, jadi $\phi$ **nggak punya** maksimum atau minimum di dalam. ¦ Another consequence: $\phi$ at a point is its average over any sphere around it, so $\phi$ has **no** maximum or minimum inside.
-# Kotak: pemisahan variabel ¦ The box: separating variables
-. Cari solusi berbentuk $X(x)Y(y)$: $\frac{X''}{X} = -\frac{Y''}{Y}$, jadi keduanya konstan. Dinding di $x = 0, a$ yang ditanahkan memilih $\sin\frac{n\pi x}{a}$, dan ke arah $y$ ia harus $\sinh$. Jumlahkan dengan koefisien Fourier. ¦ Look for solutions $X(x)Y(y)$: $\frac{X''}{X} = -\frac{Y''}{Y}$, so both are constant. Grounded walls at $x = 0, a$ select $\sin\frac{n\pi x}{a}$, and along $y$ it must be $\sinh$. Add them with Fourier coefficients.
+. Persamaan Laplace punya akibat lain. Nilai $\phi$ di satu titik sama dengan rata-ratanya di permukaan bola mana pun yang berpusat di titik itu, selama bolanya tidak memuat muatan. Karena itu $\phi$ tidak punya maksimum atau minimum di dalam ruang kosong. Nilai terbesar dan terkecilnya selalu ada di batas. ¦ Laplace's equation has another consequence. The value of $\phi$ at a point equals its average over the surface of any sphere centred there, as long as the sphere contains no charge. So $\phi$ has no maximum or minimum inside empty space. Its largest and smallest values are always on the boundary.
+# Kotak: pemisahan variabel ¦ A box: separation of variables
+. Ambil sebuah kotak dua dimensi dengan lebar $a$ dan tinggi $b$. Tiga sisinya ditanahkan, dan sisi atasnya bertegangan $V$. Kita mencari penyelesaian berbentuk hasil kali $X(x)Y(y)$. ¦ Take a two-dimensional box of width $a$ and height $b$. Three sides are grounded, and the top is at voltage $V$. We look for solutions in the form of a product $X(x)Y(y)$.
+. **Langkah 1.** Persamaan Laplace menjadi $\frac{X''}{X} = -\frac{Y''}{Y}$. Ruas kiri hanya bergantung pada $x$ dan ruas kanan hanya pada $y$, jadi keduanya harus tetap. ¦ **Step 1.** Laplace's equation becomes $\frac{X''}{X} = -\frac{Y''}{Y}$. The left side depends only on $x$ and the right side only on $y$, so both must be constant.
+. **Langkah 2.** Dinding di $x = 0$ dan $x=a$ ditanahkan. Ini hanya dipenuhi oleh $\sin\frac{n\pi x}{a}$ dengan $n$ bilangan bulat. Fungsi terhadap $y$ yang cocok dan nol di dasar adalah $\sinh\frac{n\pi y}a$. ¦ **Step 2.** The walls at $x = 0$ and $x=a$ are grounded. Only $\sin\frac{n\pi x}{a}$ with integer $n$ satisfies this. The matching function of $y$ that is zero at the bottom is $\sinh\frac{n\pi y}a$.
+. **Langkah 3.** Jumlahkan semuanya dengan koefisien yang membuat sisi atasnya $V$. Koefisien itu didapat dari [deret Fourier](#/signals/lessons/deret-fourier) sebuah tegangan yang tetap: ¦ **Step 3.** Add them all with coefficients that make the top side $V$. These coefficients follow from the [Fourier series](#/signals/lessons/deret-fourier) of a constant voltage:
 = \phi(x,y) = \sum_{n = 1,3,5,\dots}\frac{4V}{n\pi}\,\sin\frac{n\pi x}{a}\,\frac{\sinh(n\pi y/a)}{\sinh(n\pi b/a)}
-{= Kotak persegi: tiga sisi 0 V, sisi atas 100 V. Tegangan di pusatnya? ¦ A square box: three sides at 0 V, the top at 100 V. The voltage at its centre?
-. Tanpa deret: jumlahkan empat kotak yang diputar $90°$. Totalnya semua sisi 100 V, yang solusi tunggalnya 100 V di mana-mana. Keempatnya sama di pusat, jadi masing-masing **25 V**. ¦ Without the series: add four boxes rotated by $90°$. Their sum has all sides at 100 V, whose only solution is 100 V everywhere. All four agree at the centre, so each gives **25 V**.
-. Deretnya setuju: suku pertama 25.37, kedua $-0.38$, ketiga $+0.01$. ¦ The series agrees: first term 25.37, second $-0.38$, third $+0.01$.
+{= Tiga sisi sebuah kotak persegi bertegangan 0 V, dan sisi atasnya 100 V. Berapa tegangan di pusatnya? ¦ Three sides of a square box are at 0 V, and its top is at 100 V. What is the voltage at its centre?
+. **Tanpa deret.** Jumlahkan empat kotak yang sama, masing-masing diputar $90°$. Di jumlahnya keempat sisi bertegangan 100 V, dan satu-satunya penyelesaian untuk itu adalah 100 V di mana-mana. Di pusat keempat kotak memberi nilai yang sama, jadi masing-masing **25 V**. ¦ **Without the series.** Add four copies of the box, each turned by $90°$. In the sum all four sides are at 100 V, and the only solution for that is 100 V everywhere. At the centre the four boxes give the same value, so each gives **25 V**.
+. **Pemeriksaan dengan deret.** Suku pertama 25.37 V, suku kedua $-0.38$ V, dan suku ketiga $+0.01$ V. Jumlahnya 25 V. ¦ **Check with the series.** The first term is 25.37 V, the second $-0.38$ V and the third $+0.01$ V. They add up to 25 V.
 }
-& eg-kotak Tegangan melintang di kotak persegi itu pada beberapa ketinggian. Dekat tutupnya kotak, makin ke bawah tinggal satu sinus. ¦ The voltage across that square box at different heights. Near the lid it is square, lower down only one sine is left.
+& eg-kotak Tegangan melintang di kotak persegi itu pada beberapa ketinggian. Di dekat sisi atas bentuknya hampir rata seperti tegangan yang dipasang. Makin ke bawah suku dengan $n$ besar menghilang, dan yang tersisa hampir satu gelombang sinus. ¦ The voltage across that square box at several heights. Near the top it is almost flat, like the applied voltage. Lower down the terms with large $n$ disappear, and what is left is almost a single sine.
 # Bola di dalam medan ¦ A sphere in a field
-{! Bola dielektrik $\kappa$ di medan seragam $E_0$ punya medan **seragam** di dalamnya, $E_{dalam} = \frac{3E_0}{\kappa+2}$, dan di luar ditambah medan dipol $p = 4\pi\varepsilon_0R^3\frac{\kappa-1}{\kappa+2}E_0$. ¦ A dielectric sphere $\kappa$ in a uniform field $E_0$ has a **uniform** field inside, $E_{in} = \frac{3E_0}{\kappa+2}$, and outside a dipole field $p = 4\pi\varepsilon_0R^3\frac{\kappa-1}{\kappa+2}E_0$ is added.
-. **Asumsi:** bola linear di ruang hampa, sumber $E_0$ jauh sekali dan nggak terganggu. ¦ **Assumption:** a linear sphere in empty space, with the sources of $E_0$ far away and undisturbed.
-. Tebak: $\phi_{dalam} = -Er\cos\theta$ dan $\phi_{luar} = -E_0r\cos\theta + \frac{B\cos\theta}{r^2}$. Keduanya memenuhi Laplace. ¦ Guess: $\phi_{in} = -Er\cos\theta$ and $\phi_{out} = -E_0r\cos\theta + \frac{B\cos\theta}{r^2}$. Both satisfy Laplace.
-. $\phi$ kontinu di $R$: $E = E_0 - \frac{B}{R^3}$. $D_n$ kontinu: $\kappa E = E_0 + \frac{2B}{R^3}$. Jumlahkan dua kali yang pertama dengan yang kedua: $(\kappa+2)E = 3E_0$. Keunikan menutup buktinya. $\blacksquare$ ¦ $\phi$ continuous at $R$: $E = E_0 - \frac{B}{R^3}$. $D_n$ continuous: $\kappa E = E_0 + \frac{2B}{R^3}$. Add twice the first to the second: $(\kappa+2)E = 3E_0$. Uniqueness closes the proof. $\blacksquare$
-. **Batas berlakunya:** elips juga bermedan seragam, bentuk lain nggak. Dan kalau frekuensinya tinggi, bolanya harus jauh lebih kecil dari $\lambda$. ¦ **Where it stops:** ellipsoids also have a uniform field, other shapes do not. And at high frequency the sphere must be much smaller than $\lambda$.
+{! Sebuah bola dielektrik dengan tetapan $\kappa$ dan jari-jari $R$ di medan seragam $E_0$ punya medan yang **seragam** di dalamnya, $E_1 = \frac{3E_0}{\kappa+2}$. Di luar, medan $E_0$ ditambah medan sebuah dipol dengan momen $p = 4\pi\varepsilon_0R^3\frac{\kappa-1}{\kappa+2}E_0$. ¦ A dielectric sphere of constant $\kappa$ and radius $R$ in a uniform field $E_0$ has a **uniform** field inside, $E_1 = \frac{3E_0}{\kappa+2}$. Outside, the field of a dipole of moment $p = 4\pi\varepsilon_0R^3\frac{\kappa-1}{\kappa+2}E_0$ is added to $E_0$.
+. **Asumsi:** bolanya linear dan berada di ruang hampa, dan muatan yang menimbulkan $E_0$ sangat jauh sehingga tidak terganggu. ¦ **Assumption:** the sphere is linear and in empty space, and the charges that produce $E_0$ are so far away that they are not disturbed.
+. **Langkah 1: tebakan.** $r$ adalah jarak dari pusat dan $\theta$ sudut dari arah $E_0$. Di dalam coba $\phi = -E_1r\cos\theta$, yaitu medan seragam. Di luar coba $\phi = -E_0r\cos\theta + \frac{B\cos\theta}{r^2}$, yaitu medan asal ditambah dipol dengan tetapan $B$. Keduanya memenuhi persamaan Laplace. ¦ **Step 1: the guess.** $r$ is the distance from the centre and $\theta$ the angle from the direction of $E_0$. Inside try $\phi = -E_1r\cos\theta$, a uniform field. Outside try $\phi = -E_0r\cos\theta + \frac{B\cos\theta}{r^2}$, the original field plus a dipole with constant $B$. Both satisfy Laplace's equation.
+. **Langkah 2: syarat di permukaan.** $\phi$ kontinu di $r=R$: $E_1 = E_0 - \frac{B}{R^3}$. $D_n$ kontinu: $\kappa E_1 = E_0 + \frac{2B}{R^3}$. ¦ **Step 2: conditions at the surface.** $\phi$ is continuous at $r=R$: $E_1 = E_0 - \frac{B}{R^3}$. $D_n$ is continuous: $\kappa E_1 = E_0 + \frac{2B}{R^3}$.
+. **Langkah 3: selesaikan.** Dua kali persamaan pertama ditambah yang kedua memberi $(\kappa+2)E_1 = 3E_0$. Dari $B$ didapat $p=4\pi\varepsilon_0B$. Menurut teorema keunikan tebakan ini satu-satunya jawaban. $\blacksquare$ ¦ **Step 3: solve.** Twice the first equation plus the second gives $(\kappa+2)E_1 = 3E_0$. From $B$ we get $p=4\pi\varepsilon_0B$. By the uniqueness theorem this guess is the only answer. $\blacksquare$
+. **Batas berlakunya:** di dalam elipsoid medannya juga seragam, tetapi untuk bentuk lain tidak. Untuk medan yang berayun, bolanya harus jauh lebih kecil dari panjang gelombang. ¦ **Where it stops:** inside ellipsoids the field is uniform too, but not for other shapes. For oscillating fields the sphere must be much smaller than the wavelength.
 }
-{= Tetes air ($\kappa = 80$) di medan awan $E_0$. Medan terbesar di permukaannya? ¦ A water drop ($\kappa = 80$) in a cloud's field $E_0$. The greatest field at its surface?
-. Di kutubnya $\kappa E_{dalam} = \frac{3\kappa}{\kappa+2}E_0 = 2.93E_0$, hampir sama dengan konduktor ($3E_0$). Udara di sekitar tetes jebol di medan sepertiga dari biasanya: satu alasan petir mulai lebih mudah di awan basah. ¦ At its poles $\kappa E_{in} = \frac{3\kappa}{\kappa+2}E_0 = 2.93E_0$, almost the same as a conductor ($3E_0$). Air around a drop breaks down at a third of the usual field: one reason lightning starts more easily in wet clouds.
+{= Setetes air ($\kappa = 80$) berada di medan awan $E_0$. Berapa medan terbesar di permukaannya? ¦ A drop of water ($\kappa = 80$) is in the field $E_0$ of a cloud. What is the greatest field at its surface?
+. **Di kutubnya.** Di titik yang searah dengan $E_0$ medannya normal terhadap permukaan, dan di luar besarnya $\kappa E_1 = \frac{3\kappa}{\kappa+2}E_0 = 2.93E_0$. Untuk bola konduktor nilainya $3E_0$. ¦ **At its poles.** At the points along $E_0$ the field is normal to the surface, and outside its size is $\kappa E_1 = \frac{3\kappa}{\kappa+2}E_0 = 2.93E_0$. For a conducting sphere it is $3E_0$.
+. **Artinya.** Udara di sekitar tetes air tembus pada medan awan yang hanya sepertiga dari biasanya. Ini salah satu alasan petir lebih mudah mulai di awan yang basah. ¦ **What it means.** Air around a drop of water breaks down in a cloud field of only a third of the usual value. This is one reason why lightning starts more easily in wet clouds.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Isi ¦ Content |
+| Persamaan Laplace ¦ Laplace's equation | $\nabla^2\phi=0$ di ruang tanpa muatan ¦ $\nabla^2\phi=0$ in space without charge |
+| Keunikan ¦ Uniqueness | $\phi$ di seluruh batas menentukan $\phi$ di dalam ¦ $\phi$ on the whole boundary determines $\phi$ inside |
+| Nilai rata-rata ¦ Mean value | tidak ada maksimum atau minimum di dalam ¦ no maximum or minimum inside |
+| Pemisahan variabel ¦ Separation of variables | jumlah $\sin\frac{n\pi x}a\sinh\frac{n\pi y}a$ ¦ a sum of $\sin\frac{n\pi x}a\sinh\frac{n\pi y}a$ |
+| Medan di dalam bola dielektrik ¦ Field inside a dielectric sphere | $\frac{3E_0}{\kappa+2}$ |
 # Tantangan ¦ Challenges
-{ (Teorema Earnshaw) Buktikan muatan nggak bisa ditahan diam hanya oleh medan elektrostatik. ¦ (Earnshaw's theorem) Prove that a charge cannot be held at rest by electrostatic fields alone.
-. Setimbang stabil butuh minimum $q\phi$ di ruang tanpa muatan. Tapi $\phi$ sama dengan rata-ratanya di bola kecil mana pun, jadi ada titik di sekitar yang lebih rendah (atau $\phi$ konstan). $\blacksquare$ ¦ A stable balance needs a minimum of $q\phi$ in charge-free space. But $\phi$ equals its average over any small sphere, so some nearby point is lower (or $\phi$ is constant). $\blacksquare$
-. Jalan keluarnya: medan yang berubah cepat. Perangkap Paul memutar pelananya sebelum ionnya sempat jatuh, dan komputer kuantum ion memakainya. ¦ The way out: rapidly changing fields. A Paul trap turns the saddle over before the ion can fall, and ion quantum computers use it.
+{ **Teorema Earnshaw.** Buktikan bahwa sebuah muatan tidak bisa ditahan diam dengan stabil hanya oleh medan listrik yang statis. ¦ **Earnshaw's theorem.** Prove that a charge cannot be held stably at rest by static electric fields alone.
+. **Bukti.** Keseimbangan yang stabil membutuhkan titik di ruang kosong tempat energi $q\phi$ minimum. Namun $\phi$ di sebuah titik sama dengan rata-ratanya di bola kecil di sekitarnya. Jadi di dekatnya selalu ada titik yang lebih rendah, atau $\phi$ tetap. $\blacksquare$ ¦ **Proof.** Stable equilibrium needs a point in empty space where the energy $q\phi$ has a minimum. But $\phi$ at a point equals its average over a small sphere around it. So some nearby point is always lower, or $\phi$ is constant. $\blacksquare$
+. **Jalan keluarnya.** Pakai medan yang berubah cepat. Perangkap Paul membalik arah medannya sebelum ion sempat keluar, dan komputer kuantum dengan ion memakai perangkap ini. ¦ **The way out.** Use fields that change rapidly. A Paul trap reverses its field before the ion can escape, and quantum computers with ions use such traps.
 }
-{ (Celah di pelindung) Alur panjang selebar $a$ dan dalam, dindingnya ditanahkan, mulutnya $V$. Sedalam apa tegangannya turun jadi sepersejuta $V$? ¦ (A slot in a shield) A deep, long groove of width $a$ has grounded walls and $V$ across its mouth. How deep down has the voltage fallen to a millionth of $V$?
-. Untuk alur dalam tinggal suku pertama: $\frac{4V}{\pi}e^{-\pi y/a}$ di tengah. $y = \frac a\pi\ln\frac{4\cdot10^6}{\pi} = 4.5a$. ¦ In a deep groove only the first term is left: $\frac{4V}{\pi}e^{-\pi y/a}$ in the middle. $y = \frac a\pi\ln\frac{4\cdot10^6}{\pi} = 4.5a$.
-. Tiap lebar celah mengurangi 27 dB. Aturan praktis: lubang yang dalamnya lima kali lebarnya kedap medan statis. ¦ Each slot width takes off 27 dB. A rule of thumb: a hole five times deeper than it is wide is tight to static fields.
+{ **Alur di pelindung logam.** Sebuah alur yang panjang dan dalam selebar $a$ punya dinding yang ditanahkan, dan di mulutnya ada tegangan $V$. Pada kedalaman berapa tegangannya tinggal sepersejuta dari $V$? ¦ **A groove in a metal shield.** A long, deep groove of width $a$ has grounded walls, and there is a voltage $V$ across its mouth. At which depth has the voltage fallen to a millionth of $V$?
+. **Suku yang tersisa.** Di alur yang dalam suku ke-$n$ turun sebagai $e^{-n\pi y/a}$, dengan $y$ kedalaman. Jadi di tempat yang dalam hanya suku pertama yang tersisa, dan di tengah alur nilainya $\frac{4V}{\pi}e^{-\pi y/a}$. ¦ **The term that remains.** In a deep groove the $n$th term falls as $e^{-n\pi y/a}$, with $y$ the depth. So deep down only the first term is left, and in the middle of the groove it is $\frac{4V}{\pi}e^{-\pi y/a}$.
+. **Hasil.** $y = \frac a\pi\ln\frac{4\cdot10^6}{\pi} = 4.5a$. Setiap kedalaman sebesar $a$ mengurangi tegangannya 27 dB. Jadi lubang yang dalamnya lima kali lebarnya praktis kedap terhadap medan statis. ¦ **Result.** $y = \frac a\pi\ln\frac{4\cdot10^6}{\pi} = 4.5a$. Every depth of $a$ reduces the voltage by 27 dB. So a hole five times deeper than it is wide is practically tight against static fields.
 }
-{ Selesaikan silinder **konduktor** panjang tegak lurus medan $E_0$. Berapa medan terbesarnya, dan kenapa lebih kecil dari bola? ¦ Solve a long **conducting** cylinder perpendicular to a field $E_0$. What is its greatest field, and why is it below that of a sphere?
-. Di dua dimensi solusi yang mengecil adalah $\frac{\cos\theta}{r}$: $\phi = -E_0\left(r - \frac{R^2}{r}\right)\cos\theta$, nol di $r = R$. $E_r = E_0\left(1 + \frac{R^2}{r^2}\right)\cos\theta$: paling besar $2E_0$. $\blacksquare$ ¦ In two dimensions the decaying solution is $\frac{\cos\theta}{r}$: $\phi = -E_0\left(r - \frac{R^2}{r}\right)\cos\theta$, zero at $r = R$. $E_r = E_0\left(1 + \frac{R^2}{r^2}\right)\cos\theta$: at most $2E_0$. $\blacksquare$
-. Garis medan berkumpul dari satu arah samping saja, bukan dua. Penguatannya $1 + (d-1)$ dengan $d$ dimensi. ¦ Field lines crowd in from one sideways direction only, not two. The enhancement is $1 + (d-1)$ in $d$ dimensions.
+{ **Silinder konduktor.** Sebuah silinder konduktor yang panjang dengan jari-jari $R$ tegak lurus medan seragam $E_0$. Berapa medan terbesar di permukaannya, dan mengapa lebih kecil daripada di bola? ¦ **A conducting cylinder.** A long conducting cylinder of radius $R$ is perpendicular to a uniform field $E_0$. What is the greatest field at its surface, and why is it smaller than for a sphere?
+. **Tebakan.** Di dua dimensi penyelesaian yang mengecil ke luar adalah $\frac{\cos\theta}{r}$. Pilih $\phi = -E_0\left(r - \frac{R^2}{r}\right)\cos\theta$, yang nol di $r = R$. ¦ **The guess.** In two dimensions the solution that decays outwards is $\frac{\cos\theta}{r}$. Choose $\phi = -E_0\left(r - \frac{R^2}{r}\right)\cos\theta$, which is zero at $r = R$.
+. **Medannya.** $E_r = E_0\left(1 + \frac{R^2}{r^2}\right)\cos\theta$, paling besar $2E_0$ di permukaan. $\blacksquare$ ¦ **The field.** $E_r = E_0\left(1 + \frac{R^2}{r^2}\right)\cos\theta$, at most $2E_0$ at the surface. $\blacksquare$
+. **Artinya.** Di silinder garis medan hanya terkumpul dari satu arah samping, sedangkan di bola dari dua arah. ¦ **What it means.** At a cylinder field lines are gathered from only one sideways direction, while at a sphere they are gathered from two.
 }
-? $\phi$ di batas sebuah ruang kosong berkisar 0 sampai 10 V. Di dalam mungkinkah 12 V? ¦ $\phi$ on the boundary of an empty region runs from 0 to 10 V. Can it be 12 V inside?
-+ Nggak pernah ¦ Never
+? Potensial di batas sebuah ruang kosong bernilai antara 0 dan 10 V. Mungkinkah potensialnya 12 V di suatu titik di dalam? ¦ The potential on the boundary of an empty region lies between 0 and 10 V. Can the potential be 12 V somewhere inside?
++ Tidak mungkin ¦ No, never
 - Ya, di pusatnya ¦ Yes, at the centre
-- Ya, kalau ruangnya besar ¦ Yes, if the region is large
-- Hanya di 3D ¦ Only in 3D
-^ Nggak ada maksimum di dalam. ¦ There is no maximum inside.
-? Kubus dengan satu sisi 60 V dan lima sisi 0 V. Pusatnya? ¦ A cube with one face at 60 V and five at 0 V. Its centre?
+- Ya, kalau ruangnya cukup besar ¦ Yes, if the region is large enough
+- Hanya di tiga dimensi ¦ Only in three dimensions
+^ Nilai terbesar $\phi$ selalu ada di batas. ¦ The largest value of $\phi$ is always on the boundary.
+? Satu sisi sebuah kubus bertegangan 60 V dan lima sisi lainnya 0 V. Berapa potensial di pusatnya? ¦ One face of a cube is at 60 V and the other five at 0 V. What is the potential at its centre?
 + 10 V
 - 12 V
 - 15 V
 - 30 V
-^ Enam kubus yang diputar berjumlah 60 V. ¦ Six rotated cubes add up to 60 V.
-? Bola $\kappa = 4$ di medan 6 kV/m. Medan di dalamnya? ¦ A sphere with $\kappa = 4$ in a field of 6 kV/m. The field inside?
+^ Enam kubus yang diputar berjumlah 60 V di mana-mana, jadi masing-masing memberi seperenamnya di pusat. ¦ Six rotated cubes add up to 60 V everywhere, so each gives a sixth of it at the centre.
+? Sebuah bola dengan $\kappa = 4$ berada di medan 6 kV/m. Berapa medan di dalamnya? ¦ A sphere with $\kappa = 4$ is in a field of 6 kV/m. What is the field inside it?
 + 3 kV/m
 - 1.5 kV/m
 - 6 kV/m
 - 4 kV/m
-^ $\frac{3}{6}\cdot6$.
-? Kenapa di soal kotak arah $y$ memakai $\sinh$, bukan $\sin$? ¦ Why does the box use $\sinh$ along $y$, not $\sin$?
-+ Jumlah kedua turunan keduanya harus nol ¦ The two second derivatives must add to zero
+^ $\frac{3E_0}{\kappa+2}=\frac36\cdot6$ kV/m. ¦ $\frac{3E_0}{\kappa+2}=\frac36\cdot6$ kV/m.
+? Mengapa di soal kotak fungsi terhadap $y$ berupa $\sinh$, dan bukan $\sin$? ¦ Why is the function of $y$ in the box problem a $\sinh$, and not a $\sin$?
++ Karena jumlah kedua turunan keduanya harus nol ¦ Because the two second derivatives must add up to zero
 - Karena kotaknya tinggi ¦ Because the box is tall
-- Karena batasnya kotak ¦ Because the boundary is square
-- Supaya deretnya konvergen ¦ To make the series converge
-^ Kalau $X'' = -k^2X$, maka $Y'' = +k^2Y$. ¦ If $X'' = -k^2X$ then $Y'' = +k^2Y$.
-? Dekat bola konduktor di medan 1 MV/m, medan terbesarnya? ¦ Near a conducting sphere in a 1 MV/m field, the greatest field?
+- Karena bentuk batasnya persegi ¦ Because the boundary is a square
+- Supaya deretnya konvergen ¦ So that the series converges
+^ Kalau $X'' = -k^2X$, maka haruslah $Y'' = +k^2Y$. ¦ If $X'' = -k^2X$, then $Y'' = +k^2Y$ is needed.
+? Sebuah bola konduktor berada di medan 1 MV/m. Berapa medan terbesar di permukaannya? ¦ A conducting sphere is in a field of 1 MV/m. What is the greatest field at its surface?
 + 3 MV/m
 - 2 MV/m
 - 1 MV/m
 - 9 MV/m
-^ $\kappa \to \infty$: $3E_0$.
-? Dua metode memberi dua rumus berbeda untuk $\phi$ yang sama-sama memenuhi Laplace dan batasnya. Artinya? ¦ Two methods give two different formulas for $\phi$, both meeting Laplace and the boundary. So?
-+ Keduanya sama di semua titik ¦ They agree at every point
-- Salah satunya salah ¦ One is wrong
-- Dua-duanya boleh, medannya beda ¦ Both are fine, with different fields
-- Batasnya kurang ¦ The boundary is incomplete
-^ Itu isi teorema keunikan. ¦ That is what uniqueness says.
+^ Konduktor sama dengan batas $\kappa \to \infty$ dari $\frac{3\kappa}{\kappa+2}E_0$. ¦ A conductor is the limit $\kappa \to \infty$ of $\frac{3\kappa}{\kappa+2}E_0$.
+? Dua metode memberi dua rumus yang tampak berbeda untuk $\phi$. Keduanya memenuhi persamaan Laplace dan syarat batas yang sama. Apa kesimpulannya? ¦ Two methods give two formulas for $\phi$ that look different. Both satisfy Laplace's equation and the same boundary conditions. What follows?
++ Nilai keduanya sama di setiap titik ¦ They have the same value at every point
+- Salah satunya pasti salah ¦ One of them must be wrong
+- Keduanya benar, dengan medan yang berbeda ¦ Both are right, with different fields
+- Syarat batasnya belum cukup ¦ The boundary conditions are not sufficient
+^ Inilah isi teorema keunikan. ¦ This is exactly what the uniqueness theorem says.
 `)],cia=[f("eg-rugi","eg-gelombang","Media rugi-rugi dan plasma ¦ Lossy media and plasma","Satu bilangan kompleks menjelaskan pelindung ponsel, kapal selam yang tuli, dan radio AM yang memantul di langit malam. ¦ One complex number explains phone shields, deaf submarines and AM radio bouncing off the night sky.",String.raw`
 . Di konduktor, medan menggerakkan muatan dan muatan membakar energi. Dalam fasor semuanya masuk ke satu huruf: $\nabla\times\vec H = \sigma\vec E + j\omega\varepsilon\vec E = j\omega\varepsilon_c\vec E$. ¦ In a conductor the field moves charges and the charges burn energy. In phasors all of that goes into one letter: $\nabla\times\vec H = \sigma\vec E + j\omega\varepsilon\vec E = j\omega\varepsilon_c\vec E$.
 = \varepsilon_c = \varepsilon - j\frac\sigma\omega, \qquad jk = \alpha + j\beta = j\omega\sqrt{\mu\varepsilon_c}
