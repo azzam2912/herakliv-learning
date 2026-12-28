@@ -64,6 +64,7 @@ based. Raw `<a>` links to pages need `href="#/path"`; `Link` and `Button to=` ta
   examples, 3 challenges, 6 quiz questions, a practice generator and an exam problem. Every number is checked a second way in
   `tests/electronics.test.js`, `tests/signals.test.js`, `tests/math.test.js` (with `calculus`, `multivariable`, `ode`, `complex`, `probability`, `python` and `algorithms`), `tests/physics.test.js` (with `electromagnetism` and `electrodynamics`) or `tests/quantum.test.js` (shared checks: `tests/track.js`). Olympiad problems are rewritten in our own words and link to their source.
 - Every Japanese lesson has at least 10 quiz questions, each with exactly one defensible answer.
+- In the line notation, live simulations are added after the lesson with `insertAfter(LESSONS, id, 'drawing or Indonesian heading', simTime(…))`.
 - `proof()` and `challenge()` fold a derivation or solution away. `simTime()` / `simBode()` run live, and each
   needs a `check` against the closed-form value.
 - Chip lessons: `‹code›` marks inline code, `¦` separates the languages. Never show output that was not produced by running the code. Job postings are dated samples; say so.

@@ -1,6 +1,6 @@
 // Basic circuits in textbook style: Thévenin and Norton, transients, phasors and the ideal op-amp.
 // Notation: ../notation.js; drawings in drawings.js and drawings-symbols.js.
-import { lesson } from '../notation.js';
+import { lesson, insertAfter } from '../notation.js';
 import { simTime } from '../blocks.js';
 
 export const BASIC_2 = [
@@ -429,9 +429,7 @@ lesson('op-amp', 'basic', 'Op-amp ideal ¦ The ideal op-amp', 'Penguat dengan du
 `),
 ];
 
-// The live simulation of the charging capacitor goes right after its drawing; the calculator tab opens from the lesson's foot.
-const transients = BASIC_2.find((l) => l.id === 'transien');
-transients.lab = 'rc';
-transients.blocks.splice(transients.blocks.findIndex((b) => b.type === 'drawing' && b.name === 'rc') + 1, 0,
+BASIC_2.find((l) => l.id === 'transien').lab = 'rc'; // the button to the calculator at the lesson's foot
+insertAfter(BASIC_2, 'transien', 'rc',
   simTime('V1 s 0 10\nR1 s a 10k\nC1 a 0 100u', { tEnd: 5, nodes: ['a'], check: [{ node: 'a', t: 1, v: 10 * (1 - Math.exp(-1)), tol: 5e-3 }, { node: 'a', t: 3, v: 10 * (1 - Math.exp(-3)), tol: 5e-3 }] },
     'Tegangan kapasitor selama lima detik pertama. Kurvanya curam di awal, lalu makin landai mendekati 10 V.', 'The capacitor voltage during the first five seconds. The curve is steep at first, then flattens as it approaches 10 V.'));

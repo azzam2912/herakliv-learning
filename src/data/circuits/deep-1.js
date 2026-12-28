@@ -1,6 +1,6 @@
 // Level "deep" in textbook style: where the laws and theorems come from. Continues in deep-2.js.
 // Notation: ../notation.js; drawings in drawings.js and drawings-deep.js.
-import { lesson } from '../notation.js';
+import { lesson, insertAfter } from '../notation.js';
 import { simTime } from '../blocks.js';
 
 export const DEEP_1 = [
@@ -279,6 +279,7 @@ lesson('sumber-dependen', 'deep', 'Sumber dependen dan hambatan negatif ¦ Depen
 . **Batas berlakunya:** pertumbuhan itu berhenti ketika elemen aktifnya jenuh, karena sejak saat itu modelnya tidak linear lagi. ¦ **Where it stops:** the growth ends when the active element saturates, for from then on the model is no longer linear.
 }
 . Sifat ini berguna sekaligus berbahaya. Osilator memulai ayunannya dengan cara ini, dan penguat yang salah rancang bisa berubah menjadi osilator. ¦ This property is both useful and dangerous. An oscillator starts its oscillation this way, and a badly designed amplifier can turn into an oscillator.
+# Simulasi ¦ Simulation
 # Membuat hambatan negatif ¦ Making a negative resistance
 . Satu op-amp dan tiga resistor sudah cukup. ¦ One op-amp and three resistors are enough.
 @ skema/nic Konverter impedansi negatif. $R_1=R_2$, dan $R_3$ menghubungkan keluaran ke masukan $+$. ¦ A negative impedance converter. $R_1=R_2$, and $R_3$ joins the output to the $+$ input.
@@ -463,8 +464,6 @@ lesson('teorema', 'deep', 'Membuktikan teorema ¦ Proving the theorems', 'Superp
 ];
 
 // Two nodes with the same capacitor, one with a positive and one with a negative Thévenin resistance.
-const dependent = DEEP_1.find((l) => l.id === 'sumber-dependen');
-const making = dependent.blocks.findIndex((b) => b.type === 'h' && b.text.id === 'Membuat hambatan negatif');
-dependent.blocks.splice(making, 0,
+insertAfter(DEEP_1, 'sumber-dependen', 'Simulasi',
   simTime('V1 s 0 10m\nR1 s a 2\nG1 0 a a 0 0.75\nC1 a 0 1m\nG2 0 b b 0 0.25\nR2 s b 2\nC2 b 0 1m', { tEnd: 0.012, nodes: ['a', 'b'], check: [{ node: 'a', t: 0.012, v: -0.02 * (1 - Math.exp(3)), tol: 2e-3 }, { node: 'b', t: 0.012, v: 0.02 * (1 - Math.exp(-3)), tol: 1e-4 }] },
     'Sumbernya hanya 10 mV dan kapasitornya 1 mF. Dengan $g=0.25$ S (simpul b) tegangannya menetap di 20 mV. Dengan $g=0.75$ S (simpul a) tegangannya terus membesar.', 'The source is only 10 mV and the capacitors are 1 mF. With $g=0.25$ S (node b) the voltage settles at 20 mV. With $g=0.75$ S (node a) it keeps growing.'));

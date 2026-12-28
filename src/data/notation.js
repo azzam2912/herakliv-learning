@@ -58,3 +58,12 @@ export function lesson(id, level, title, summary, source) {
   if (fold) throw new Error(`${id}: fold not closed`);
   return { id, level, title: text(title), summary: text(summary), blocks, quiz: questions };
 }
+
+// Puts extra blocks (live simulations, which have no mark here) into a lesson, right after a drawing or a heading.
+// `after` is the drawing's name or the Indonesian heading.
+export function insertAfter(lessons, id, after, ...blocks) {
+  const l = lessons.find((x) => x.id === id);
+  const at = l.blocks.findIndex((b) => (b.type === 'drawing' && b.name === after) || (b.type === 'h' && b.text.id === after));
+  if (at < 0) throw new Error(`${id}: nothing called "${after}"`);
+  l.blocks.splice(at + 1, 0, ...blocks);
+}
