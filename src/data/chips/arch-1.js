@@ -326,349 +326,438 @@ $ arch/rv.py
 ^ Selain itu kesalahan yang nanti tertimpa juga ditemukan. ¦ Besides, mistakes that are overwritten later are found as well.
 `),
 
-lesson('ak-epoch', 'ak-prosesor', 'Mengambil sebelum tahu: hazard kontrol ¦ Fetching before you know: control hazards', 'Pipeline menebak alamat berikutnya. Satu bit cukup untuk membuang tebakan yang salah. ¦ A pipeline guesses the next address. One bit is enough to throw away the wrong guesses.', String.raw`
-. Potong prosesornya di satu tempat saja: satu tahap mengambil, satu tahap mengerjakan. Sekarang tahap pertama harus mengambil instruksi berikutnya **sebelum** instruksi ini dihitung. Kalau instruksi ini cabang, ia menebak. ¦ Cut the processor in just one place: one stage fetches, one stage executes. Now the first must fetch the next instruction **before** this one has been computed. If this one is a branch, it is guessing.
-# Tebakan dan zaman ¦ Guesses and epochs
-. Tebakan paling sederhana: $pc+4$. Kalau salah, tahap kedua mengirim alamat yang benar ke belakang, dan instruksi yang telanjur diambil harus dibuang. Tapi yang mana? Kalau di antara keduanya ada FIFO, jumlahnya nggak tetap. ¦ The simplest guess: $pc+4$. If it is wrong, the second stage sends the right address back, and what was already fetched must be thrown away. But which ones? With a FIFO in between, their number is not fixed.
-. Jawabannya **epoch** (zaman): beri tiap instruksi cap dengan nomor zaman saat diambil. Tahap kedua punya nomor zamannya sendiri, dan mengerjakan sebuah instruksi cuma kalau capnya sama. Setiap kali mengoreksi, zamannya berganti. ¦ The answer is an **epoch**: stamp each instruction with the epoch number at fetch. The second stage has its own epoch number and executes an instruction only if the stamp matches. With every correction the epoch changes.
-{! (Epoch benar) Tahap kedua mengerjakan tepat instruksi yang dijalankan ISA, dalam urutan ISA, seberapa pun panjang FIFO dan lama koreksinya. ¦ (Epochs work) The second stage executes exactly the instructions the ISA executes, in ISA order, however long the FIFO is and however long corrections take.
-. **Asumsi:** FIFO menjaga urutan, dan tiap instruksi membawa tebakan alamat berikutnya $g$. Instruksi yang dikerjakan dengan alamat berikutnya $n\ne g$ mengirim koreksi $n$ dan menaikkan zaman. ¦ **Assumption:** the FIFO keeps order, and each instruction carries its guess $g$ of the next address. An executed instruction whose next address is $n\ne g$ sends the correction $n$ and raises the epoch.
-. Invarian: instruksi bercap sama yang berikutnya sampai di tahap kedua adalah yang diinginkan ISA. Dua kasus sesudah mengerjakan satu instruksi: ¦ Invariant: the next instruction with a matching stamp to reach the second stage is the one the ISA wants. Two cases after executing one:
-. $n=g$: yang diambil sesudahnya memang di $g$, dengan cap yang sama ✓. ¦ $n=g$: what was fetched next is indeed at $g$, with the same stamp ✓.
-. $n\ne g$: zaman tahap kedua berganti, jadi semua yang ada di FIFO nggak cocok lagi dan dibuang. Yang pertama dengan cap baru adalah yang diambil setelah koreksi sampai, yaitu di alamat $n$ ✓. $\blacksquare$ ¦ $n\ne g$: the second stage's epoch changes, so nothing in the FIFO matches any more and all of it is dropped. The first with the new stamp is the one fetched after the correction arrived, at address $n$ ✓. $\blacksquare$
+lesson('ak-epoch', 'ak-prosesor', 'Mengambil sebelum tahu: hazard kontrol ¦ Fetching before you know: control hazards', 'Bab ini menjelaskan kenapa sebuah pipeline harus menebak alamat dari instruksi berikutnya, dan cara membuang instruksi yang diambil karena tebakan yang salah. ¦ This chapter explains why a pipeline must guess the address of the next instruction, and how to throw away the instructions fetched because of a wrong guess.', String.raw`
+. Kita mulai dengan [prosesor satu periode](#/chips/lessons/ak-satu), dan memotongnya di satu tempat saja. Tahap yang pertama **mengambil** sebuah instruksi dari memori. Tahap yang kedua **mengerjakannya**. Di setiap periode keduanya bekerja, untuk dua instruksi yang berturut-turut. ¦ We start with the [one-period processor](#/chips/lessons/ak-satu), and cut it in just one place. The first stage **fetches** an instruction from memory. The second stage **executes** it. In every period both work, on two successive instructions.
+. Segera muncul sebuah masalah. Tahap yang pertama harus mengambil instruksi berikutnya **sebelum** instruksi yang sekarang dikerjakan. Biasanya itu yang ada tepat di belakangnya di memori. Tetapi kalau yang sekarang sebuah percabangan, programnya mungkin melompat ke tempat lain. ¦ At once a problem appears. The first stage must fetch the next instruction **before** the current one has been executed. Usually that is the one right behind it in memory. But if the current one is a branch, the program may jump somewhere else.
+: Hazard ¦ Hazard :: Situasi di mana instruksi di dalam pipeline memerlukan sesuatu yang baru diketahui kemudian. Sebuah **hazard kontrol** adalah tentang alamat dari instruksi berikutnya. **Hazard data** ada di bab yang berikutnya. ¦ A situation in which an instruction in the pipeline needs something that becomes known only later. A **control hazard** is about the address of the next instruction. **Data hazards** are in the next chapter.
+# Menebak, dan mengoreksi ¦ Guessing, and correcting
+. Tahap yang pertama tidak menunggu. Ia **menebak**. Tebakan yang paling sederhana adalah $pc+4$, yaitu instruksi yang tepat di belakangnya. Kalau ternyata salah, tahap yang kedua mengirim alamat yang benar ke belakang. Itu disebut sebuah **koreksi**. Instruksi yang sudah terlanjur diambil harus dibuang. ¦ The first stage does not wait. It **guesses**. The simplest guess is $pc+4$, which is the instruction right behind. If that turns out to be wrong, the second stage sends the right address back. This is called a **correction**. The instructions that were already fetched must be thrown away.
+. Tetapi yang mana? Kalau ada sebuah FIFO di antara kedua tahapnya, banyaknya instruksi yang salah di sana berbeda setiap kali. Menghitungnya sulit. Lebih mudah untuk memberi setiap instruksi sebuah cap. ¦ But which ones? If there is a FIFO between the two stages, the number of wrong instructions in it is different every time. Counting them is hard. It is easier to give every instruction a stamp.
+: Epoch ¦ Epoch :: Nomor dari sebuah “zaman”. Setiap instruksi mendapat nomor zaman saat ia diambil. Setiap koreksi memulai zaman yang baru. ¦ The number of an “era”. Every instruction gets the current epoch number when it is fetched. Every correction starts a new epoch.
+. Tahap yang kedua punya nomornya sendiri. Ia hanya mengerjakan sebuah instruksi kalau cap dari instruksi itu sama dengan nomornya. Yang lain dibuang. ¦ The second stage has a number of its own. It executes an instruction only if the stamp of that instruction equals its number. The others are dropped.
+{! **Epoch bekerja.** Tahap yang kedua mengerjakan tepat instruksi yang juga dikerjakan ISA-nya, dalam urutan yang sama. Ini tidak bergantung pada panjang dari FIFO-nya atau lamanya sebuah koreksi. ¦ **Epochs work.** The second stage executes exactly the instructions that the ISA executes, in the same order. This does not depend on the length of the FIFO or on how long a correction takes.
+. **Asumsi:** FIFO-nya menjaga urutan. Setiap instruksi membawa tebakan $g$ untuk alamat berikutnya. Kalau alamat berikutnya yang sebenarnya $n\ne g$, tahap yang kedua mengirim $n$ sebagai koreksi, dan menaikkan zamannya. ¦ **Assumptions:** the FIFO keeps the order. Every instruction carries the guess $g$ of its next address. If the real next address is $n\ne g$, the second stage sends $n$ as a correction, and raises its epoch.
+. **Langkah 1: invariannya.** Instruksi berikutnya dengan cap yang cocok yang sampai di tahap yang kedua adalah yang diinginkan ISA. Di awal itu benar. ¦ **Step 1: the invariant.** The next instruction with a matching stamp to reach the second stage is the one that the ISA wants. At the start this is true.
+. **Langkah 2: tebakannya benar.** Kalau $n=g$, instruksi yang diambil sesudahnya memang yang di $g$, dengan cap yang sama. ¦ **Step 2: the guess was right.** If $n=g$, the instruction fetched after it is indeed the one at $g$, with the same stamp.
+. **Langkah 3: tebakannya salah.** Kalau $n\ne g$, nomor dari tahap yang kedua berubah. Semua yang masih ada di FIFO tidak cocok lagi, dan dibuang. Yang pertama dengan cap yang baru diambil setelah koreksinya sampai, jadi di alamat $n$. $\blacksquare$ ¦ **Step 3: the guess was wrong.** If $n\ne g$, the number of the second stage changes. Everything still in the FIFO no longer matches, and is dropped. The first one with the new stamp was fetched after the correction arrived, so at address $n$. $\blacksquare$
 }
-{! (Satu bit cukup) Nomor zamannya boleh 0 dan 1 bergantian. ¦ (One bit is enough) The epoch number may simply alternate between 0 and 1.
-. **Asumsi:** cuma satu tahap yang mengirim koreksi. ¦ **Assumption:** only one stage sends corrections.
-. Bahayanya: instruksi dari dua zaman lalu punya cap yang sama lagi. Itu butuh dua koreksi sementara instruksi lama masih ada di FIFO. ¦ The danger: an instruction from two epochs ago has the same stamp again. That needs two corrections while the old instruction is still in the FIFO.
-. Koreksi kedua dikirim oleh instruksi yang capnya cocok dengan zaman kedua, jadi yang diambil **setelah** koreksi pertama sampai. FIFO menjaga urutan, jadi semua yang lebih tua sudah keluar ✓. $\blacksquare$ ¦ The second correction comes from an instruction whose stamp matches the second epoch, so one fetched **after** the first correction arrived. The FIFO keeps order, so everything older has already left ✓. $\blacksquare$
-. **Batas berlakunya:** kalau tahap dekode juga boleh mengoreksi (misalnya untuk ‹jal›), tiap sumber koreksi butuh bit zamannya sendiri. ¦ **Where it stops:** if decode may correct as well (for instance on ‹jal›), each source of corrections needs an epoch bit of its own.
+. Nomor yang terus bertambah memerlukan banyak bit. Ternyata satu sudah cukup. ¦ A number that keeps growing needs many bits. It turns out that one is enough.
+{! **Satu bit cukup.** Nomor zamannya boleh bergantian di antara 0 dan 1. ¦ **One bit is enough.** The epoch number may alternate between 0 and 1.
+. **Asumsi:** hanya satu tahap yang mengirim koreksi. ¦ **Assumption:** only one stage sends corrections.
+. **Langkah 1: bahayanya.** Sebuah instruksi dari dua zaman yang lalu punya cap yang sama lagi. Itu hanya berbahaya kalau ada dua koreksi selama instruksi itu masih ada di FIFO. ¦ **Step 1: the danger.** An instruction from two epochs ago has the same stamp again. That is a danger only if two corrections happen while that instruction is still in the FIFO.
+. **Langkah 2: itu tidak mungkin.** Koreksi yang kedua dikirim oleh sebuah instruksi dari zaman yang kedua, jadi oleh satu yang diambil **setelah** koreksi yang pertama sampai. FIFO-nya menjaga urutan. Jadi semua yang lebih tua sudah keluar. $\blacksquare$ ¦ **Step 2: that is impossible.** The second correction is sent by an instruction of the second epoch, so by one that was fetched **after** the first correction arrived. The FIFO keeps the order. So everything older has already left. $\blacksquare$
+. **Batas berlakunya:** kalau tahap dekode juga boleh mengoreksi, misalnya untuk ‹jal›, setiap sumber dari koreksi memerlukan bit zamannya sendiri. ¦ **Where it stops:** if the decode stage may correct too, for example for ‹jal›, every source of corrections needs an epoch bit of its own.
 }
-# Di pipeline lima tahap ¦ In the five-stage pipeline
+# Di pipeline dengan lima tahap ¦ In the pipeline with five stages
+. Sekarang kita memotong prosesornya di empat tempat. Itulah pipeline yang ada di hampir setiap buku. ¦ Now we cut the processor in four places. This is the pipeline found in almost every textbook.
 @ ak-pipa Lima tahap. Alamat berikutnya kembali dari tahap hitung atau, untuk trap, dari tahap terakhir. ¦ Five stages. The next address comes back from execute or, for a trap, from the last stage.
-. Di pipeline kaku, tanpa FIFO di antaranya, letak instruksi yang salah selalu diketahui. Jadi bit zaman diganti bit ‹valid› yang dimatikan: koreksi dari tahap hitung mematikan yang lebih muda. ¦ In a rigid pipeline, with no FIFOs in between, the place of the wrong instructions is always known. So the epoch bit becomes a ‹valid› bit that is switched off: a correction from execute kills the younger ones.
+| Tahap ¦ Stage | Pekerjaannya ¦ Its work |
+| Ambil (fetch) ¦ Fetch | Baca instruksinya dari memori, dan tebak alamat berikutnya ¦ Read the instruction from memory, and guess the next address |
+| Dekode (decode) ¦ Decode | Potong instruksinya menjadi bagian-bagian, dan baca registernya ¦ Cut the instruction into its parts, and read its registers |
+| Hitung (execute) ¦ Execute | ALU, dan putuskan percabangannya ¦ The ALU, and decide branches |
+| Memori (memory) ¦ Memory | Load dan store ¦ Loads and stores |
+| Tulis (write back) ¦ Write back | Tulis hasilnya ke register, dan commit ¦ Write the result to its register, and commit |
+. Pipeline ini **kaku**: tidak ada FIFO di antara tahapnya. Jadi kita selalu tahu di mana instruksi yang salah berada. Itu yang lebih muda dari percabangannya, di tahap ambil dan dekode. Bit zamannya kita ganti dengan sebuah bit ‹valid› di setiap tahap. Sebuah koreksi mematikan bit itu untuk yang lebih muda. Tahap dengan ‹valid› = 0 berisi sebuah **gelembung**. ¦ This pipeline is **rigid**: there are no FIFOs between its stages. So we always know where the wrong instructions are. They are the ones younger than the branch, in fetch and decode. We replace the epoch bit by a ‹valid› bit in every stage. A correction switches that bit off for the younger ones. A stage with ‹valid› = 0 holds a **bubble**.
+. Kode berikut adalah seluruh pipeline-nya. Ia dipakai di bab ini dan di tiga bab yang berikutnya, jadi kamu tidak perlu mengerti semuanya sekarang. Nama dari setiap sinyal dimulai dengan huruf dari tahapnya: ‹f›, ‹x›, ‹m›, dan ‹w›. ¦ The next code is the whole pipeline. It is used in this chapter and in the next three, so you need not understand all of it now. The name of every signal starts with the letter of its stage: ‹f›, ‹x›, ‹m› and ‹w›.
 $ arch/pipe.sv
-. Cari ‹wrong_way›: satu baris menangani cabang, ‹jal›, ‹jalr›, dan tebakan yang salah dari prediktor. Semuanya pertanyaan yang sama: **apakah alamat sesungguhnya sama dengan tebakannya?** ¦ Look for ‹wrong_way›: one line handles branches, ‹jal›, ‹jalr› and wrong guesses by a predictor. They are all one question: **is the real address equal to the guess?**
-. Dengan $w$ clock menunggu dan $c$ koreksi per instruksi, dan $p$ clock hilang tiap koreksi: ¦ With $w$ clocks of waiting and $c$ corrections per instruction, and $p$ clocks lost per correction:
+. Cari sinyal ‹wrong_way›. Satu baris itu menangani percabangan, ‹jal›, ‹jalr›, dan juga tebakan yang salah dari sebuah prediktor. Semuanya adalah pertanyaan yang sama: **apakah alamat yang sebenarnya sama dengan tebakannya?** ¦ Look for the signal ‹wrong_way›. That one line handles branches, ‹jal›, ‹jalr›, and also wrong guesses by a predictor. They are all the same question: **is the real address equal to the guess?**
+# Berapa harganya ¦ What it costs
+. Tanpa hazard setiap instruksi memakai satu periode, dan CPI-nya 1. Setiap periode yang hilang menambah. Sebut $w$ banyaknya periode menunggu per instruksi, $c$ banyaknya koreksi per instruksi, dan $p$ banyaknya periode yang hilang untuk setiap koreksi. Maka ¦ Without hazards every instruction takes one period, and the CPI is 1. Every lost period adds to that. Call $w$ the number of periods of waiting per instruction, $c$ the number of corrections per instruction, and $p$ the number of periods lost for every correction. Then
 = \text{CPI}=1+w+c\,p
+. Tabel berikut mengukur itu untuk empat program yang kecil: mengurutkan (‹sort›), berjalan melalui sebuah senarai berantai (‹list›), menghitung sebuah checksum (‹crc›), dan bilangan Fibonacci yang rekursif (‹fib›). Kolom-kolomnya adalah versi yang berbeda dari pipeline ini. ¦ The next table measures this for four small programs: sorting (‹sort›), walking through a linked list (‹list›), computing a checksum (‹crc›), and recursive Fibonacci numbers (‹fib›). The columns are different versions of this pipeline.
 > pipe_cpi
-{= Cocokkan tabelnya untuk ‹crc›: kolom ‹bypass› (koreksi langsung, $p=1$) dan ‹repair late› (koreksi lewat register, $p=2$). ¦ Check the table for ‹crc›: the columns ‹bypass› (corrected at once, $p=1$) and ‹repair late› (corrected through a register, $p=2$).
-. Untuk ‹bypass›: $1+0.011+0.266\cdot1=1.277$ ✓. ¦ For ‹bypass›: $1+0.011+0.266\cdot1=1.277$ ✓.
-. ‹repair late›: $1+0.011+0.096\cdot2=1.203$, dan tabelnya 1.204. Bedanya beberapa clock untuk mengisi pipeline di awal ✓. ¦ ‹repair late›: $1+0.011+0.096\cdot2=1.203$, and the table says 1.204. The difference is the few clocks that fill the pipeline at the start ✓.
-. Kalau hitungan tangan dan simulasi nggak cocok sampai tiga angka, ada yang kamu salah pahami. Itu bug performa yang paling murah ditemukan sekarang. ¦ If hand count and simulation disagree in the third digit, there is something you misunderstand. This is the cheapest moment to find a performance bug.
+. ‹wait› menunggu sampai setiap register ditulis. ‹bypass› mengambil hasil lebih awal, dan itu dijelaskan di [bab berikutnya](#/chips/lessons/ak-bypass). ‹and guess› menambahkan [prediktor percabangan](#/chips/lessons/ak-tebak). ‹repair late› mengirim koreksinya satu periode kemudian, dan gunanya ada di [bab tentang kedalaman](#/chips/lessons/ak-dalam). ¦ ‹wait› waits until every register is written. ‹bypass› takes results earlier, and is explained in the [next chapter](#/chips/lessons/ak-bypass). ‹and guess› adds a [branch predictor](#/chips/lessons/ak-tebak). ‹repair late› sends its correction one period later, and its use is in the [chapter on depth](#/chips/lessons/ak-dalam).
+{= **Periksa tabel itu untuk ‹crc›.** Di kolom ‹bypass› koreksinya langsung, jadi $p=1$. Di kolom ‹repair late› ia melewati sebuah register, jadi $p=2$. ¦ **Check that table for ‹crc›.** In the column ‹bypass› the correction is immediate, so $p=1$. In the column ‹repair late› it goes through a register, so $p=2$.
+. **‹bypass›.** 1.1 periode menunggu dan 26.6 koreksi per 100 instruksi: $1+0.011+0.266\cdot1=1.277$. Itu tepat yang ada di tabel. ¦ **‹bypass›.** 1.1 waits and 26.6 corrections per 100 instructions: $1+0.011+0.266\cdot1=1.277$. That is exactly what the table says.
+. **‹repair late›.** $1+0.011+0.096\cdot2=1.203$. Tabelnya mengatakan 1.204. Bedanya adalah beberapa periode di awal, saat pipeline-nya masih diisi. ¦ **‹repair late›.** $1+0.011+0.096\cdot2=1.203$. The table says 1.204. The difference is a few periods at the start, while the pipeline is still being filled.
+. **Artinya.** Kalau hitungan tanganmu dan simulasinya sudah berbeda di angka yang ketiga, ada sesuatu yang belum kamu mengerti. Sekarang adalah saat yang paling murah untuk menemukan sebuah bug di kecepatannya. ¦ **What it means.** If your count by hand and the simulation differ in the third digit, there is something that you do not understand yet. Now is the cheapest moment to find a bug in the speed.
 }
-{= Sebuah program punya 18% cabang yang 60% di antaranya diambil, dan 4% ‹jal›/‹jalr›. Tebakannya selalu $pc+4$. Koreksi terjadi di tahap ke-3, atau di tahap ke-6 di pipeline yang lebih dalam. CPI? ¦ A program has 18% branches of which 60% are taken, and 4% ‹jal›/‹jalr›. The guess is always $pc+4$. Corrections happen in stage 3, or in stage 6 of a deeper pipeline. The CPI?
-. Koreksi per instruksi $0.18\cdot0.6+0.04=0.148$. Hilang $3-1=2$ atau $6-1=5$ clock tiap koreksi (alamat yang benar baru dipakai di clock sesudahnya). ¦ Corrections per instruction $0.18\cdot0.6+0.04=0.148$. Each loses $3-1=2$ or $6-1=5$ clocks (the right address is used only in the next clock).
-. CPI 1.296 dan 1.74. Clock yang lebih cepat dibayar oleh setiap cabang. ¦ CPI 1.296 and 1.74. A faster clock is paid for by every branch.
+{= **Pipeline yang lebih dalam.** Sebuah program berisi 18 % percabangan, dan 60 % darinya diambil. Selain itu 4 % adalah ‹jal› atau ‹jalr›. Tebakannya selalu $pc+4$. Berapa CPI-nya kalau koreksinya terjadi di tahap ke-3? Berapa kalau di tahap ke-6? ¦ **A deeper pipeline.** A program contains 18 % branches, of which 60 % are taken. Besides these, 4 % are ‹jal› or ‹jalr›. The guess is always $pc+4$. What is the CPI if corrections happen in stage 3? What if in stage 6?
+. **Koreksi per instruksi.** $0.18\cdot0.6+0.04=0.148$. ¦ **Corrections per instruction.** $0.18\cdot0.6+0.04=0.148$.
+. **Periode yang hilang.** Untuk koreksi di tahap ke-$k$ hilang $k-1$ periode: 2 atau 5. ¦ **Periods lost.** For a correction in stage $k$, $k-1$ periods are lost: 2 or 5.
+. **CPI-nya** 1.296 dan 1.74. Jadi pipeline yang lebih dalam dibayar oleh setiap percabangan. ¦ **The CPI** is 1.296 and 1.74. So a deeper pipeline is paid for by every branch.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Hazard kontrol ¦ Control hazard | Alamat berikutnya belum diketahui ¦ The next address is not known yet |
+| Epoch | Cap yang membedakan instruksi yang benar dan yang salah ¦ A stamp that separates right from wrong instructions |
+| ‹valid› | Pengganti epoch di pipeline yang kaku ¦ Replaces the epoch in a rigid pipeline |
+| CPI | $1+w+c\,p$ |
 # Tantangan ¦ Challenges
-{ (Dua sumber) Tahap dekode bisa mengoreksi ‹jal› lebih awal, dan tahap hitung mengoreksi cabang. Tiap instruksi membawa dua bit zaman, $(d,e)$. Tulis aturan kapan tiap tahap membuang instruksi. Kenapa koreksi dari tahap hitung harus menang kalau keduanya datang bersamaan? ¦ (Two sources) Decode can correct ‹jal› early, and execute corrects branches. Each instruction carries two epoch bits $(d,e)$. Write the rule for when each stage drops an instruction. Why must the correction from execute win if both arrive together?
-. Hitung: buang kalau $e$ nggak cocok. Dekode: buang kalau $e$ nggak cocok **atau** $d$ nggak cocok, dengan $e$ yang ia tahu sejauh ini. Koreksi dekode membalik $d$; koreksi hitung membalik $e$. ¦ Execute: drop if $e$ does not match. Decode: drop if $e$ does not match **or** $d$ does not match, with the $e$ it knows so far. A decode correction flips $d$; an execute correction flips $e$.
-. Instruksi di tahap hitung lebih tua. Kalau ia salah jalan, instruksi di dekode seharusnya nggak pernah ada, jadi koreksinya juga nggak ada artinya ✓. $\blacksquare$ ¦ The instruction in execute is older. If it went the wrong way, the one in decode should never have existed, so its correction means nothing ✓. $\blacksquare$
+{ **Dua sumber koreksi.** Tahap dekode bisa mengoreksi ‹jal› lebih awal. Tahap hitung mengoreksi percabangan. Setiap instruksi membawa dua bit zaman, $d$ dan $e$. Tulis aturan kapan setiap tahap membuang sebuah instruksi. Kenapa koreksi dari tahap hitung harus menang kalau keduanya datang bersamaan? ¦ **Two sources of corrections.** The decode stage can correct ‹jal› earlier. The execute stage corrects branches. Every instruction carries two epoch bits, $d$ and $e$. Write the rule for when each stage drops an instruction. Why must the correction from execute win if both arrive together?
+. **Langkah 1: tahap hitung** membuang sebuah instruksi kalau $e$-nya tidak cocok. Koreksinya membalik $e$. ¦ **Step 1: the execute stage** drops an instruction if its $e$ does not match. Its corrections flip $e$.
+. **Langkah 2: tahap dekode** membuangnya kalau $e$ tidak cocok **atau** $d$ tidak cocok, menurut nomor yang diketahuinya saat itu. Koreksinya membalik $d$. ¦ **Step 2: the decode stage** drops it if $e$ does not match **or** $d$ does not match, by the numbers that it knows at that moment. Its corrections flip $d$.
+. **Langkah 3: siapa yang menang.** Instruksi di tahap hitung lebih tua. Kalau ia pergi ke arah lain, instruksi di dekode seharusnya tidak pernah ada. Jadi koreksinya tidak berarti apa-apa. $\blacksquare$ ¦ **Step 3: who wins.** The instruction in execute is older. If it went the other way, the instruction in decode should never have existed. So its correction means nothing. $\blacksquare$
 }
-{ (Slot tunda) MIPS lama menjalankan instruksi sesudah cabang **selalu**, diambil atau nggak. Kompiler mengisinya dengan instruksi berguna 60% dari waktu, dan ‹nop› selain itu. Dengan 20% cabang, 65% diambil, bandingkan dengan membuang satu instruksi. Kenapa ide ini ditinggalkan? ¦ (Delay slots) Old MIPS **always** executed the instruction after a branch, taken or not. The compiler filled it with something useful 60% of the time, and a ‹nop› otherwise. With 20% branches, 65% taken, compare it with killing one instruction. Why was the idea abandoned?
-. Slot tunda: hilang $0.2\cdot0.4=0.08$ clock per instruksi. Membuang: $0.2\cdot0.65=0.13$. Lebih baik ✓. ¦ Delay slot: it loses $0.2\cdot0.4=0.08$ clocks per instruction. Killing: $0.2\cdot0.65=0.13$. Better ✓.
-. Tapi slotnya bagian dari ISA selamanya. Pipeline sepuluh tahap butuh lebih banyak slot, prediktor membuatnya nggak berguna, dan trap di dalam slot butuh dua PC untuk dipulihkan. Rincian satu pipeline jadi beban semua pipeline sesudahnya. $\blacksquare$ ¦ But the slot is part of the ISA forever. A ten-stage pipeline needs more slots, a predictor makes it pointless, and a trap inside a slot needs two PCs to recover. A detail of one pipeline became a burden to all later ones. $\blacksquare$
+{ **Slot tunda.** Prosesor MIPS yang lama **selalu** mengerjakan instruksi tepat setelah sebuah percabangan, diambil atau tidak. Tempat itu disebut **slot tunda**. Kompilernya menemukan sesuatu yang berguna untuk slot itu di 60 % kasus, dan menulis sebuah ‹nop› di sisanya. Ada 20 % percabangan, dan 65 % darinya diambil. Bandingkan itu dengan membuang satu instruksi. Kenapa gagasan ini ditinggalkan? ¦ **Delay slots.** Old MIPS processors **always** executed the instruction right after a branch, taken or not. That place is called a **delay slot**. The compiler found something useful for that slot in 60 % of the cases, and wrote a ‹nop› in the rest. There are 20 % branches, and 65 % of them are taken. Compare this with dropping one instruction. Why was this idea abandoned?
+. **Langkah 1: bandingkan.** Slot tunda kehilangan $0.2\cdot0.4=0.08$ periode per instruksi. Membuang kehilangan $0.2\cdot0.65=0.13$. Jadi slot tunda lebih baik di sini. ¦ **Step 1: compare.** The delay slot loses $0.2\cdot0.4=0.08$ periods per instruction. Dropping loses $0.2\cdot0.65=0.13$. So the delay slot is better here.
+. **Langkah 2: harganya kemudian.** Slot itu menjadi bagian dari ISA untuk selamanya. Pipeline dengan sepuluh tahap memerlukan lebih banyak slot. Dengan sebuah prediktor slotnya tidak berguna. Dan sebuah trap di dalam slot memerlukan dua PC untuk dilanjutkan. $\blacksquare$ ¦ **Step 2: the price later.** The slot became part of the ISA forever. A pipeline with ten stages needs more slots. With a predictor the slot is useless. And a trap inside a slot needs two PCs to continue. $\blacksquare$
+. **Artinya.** Sebuah rincian dari satu pipeline menjadi beban untuk semua yang datang sesudahnya. ¦ **What it means.** A detail of one pipeline became a burden for all that came after.
 }
-{ (FIFO yang penuh) Di pipeline dua tahap dengan FIFO $k$ tempat, tahap hitung sempat berhenti lama sehingga FIFO-nya penuh. Lalu sebuah cabang salah tebak. Berapa clock hilang kalau instruksi yang salah dibuang satu per clock? Bandingkan dengan mengosongkan FIFO sekaligus, dan jelaskan syarat supaya itu aman. ¦ (A full FIFO) In a two-stage pipeline with a FIFO of $k$ places, execute paused for long, so the FIFO is full. Then a branch was guessed wrong. How many clocks are lost if wrong instructions are dropped one per clock? Compare with emptying the FIFO at once, and state what makes that safe.
-. Satu per satu: $k$ clock, sementara instruksi yang benar menunggu di belakang. Mengosongkan sekaligus: cuma waktu mengambil lagi. ¦ One by one: $k$ clocks, while the right instruction waits behind. Emptying at once: only the time to fetch again.
-. Aman kalau tahap ambil nggak memasukkan instruksi zaman lama di clock yang sama atau sesudahnya. Kalau alamat koreksi sampai lewat register, satu instruksi lama masih bisa masuk. Jadi bit zamannya tetap dibutuhkan. $\blacksquare$ ¦ Safe if fetch puts no instruction of the old epoch in during that clock or later. If the correction arrives through a register, one old instruction can still get in. So the epoch bit is needed all the same. $\blacksquare$
+{ **FIFO yang penuh.** Di pipeline dengan dua tahap ada sebuah FIFO dengan $k$ tempat di antaranya. Tahap yang kedua lama berhenti, jadi FIFO-nya penuh. Lalu sebuah percabangan ternyata salah ditebak. Berapa periode yang hilang kalau instruksi yang salah dibuang satu per periode? Bandingkan dengan mengosongkan FIFO-nya sekaligus. Apa syarat supaya itu aman? ¦ **A full FIFO.** In the pipeline of two stages there is a FIFO with $k$ places in between. The second stage paused for a long time, so the FIFO is full. Then a branch turns out to be guessed wrong. How many periods are lost if the wrong instructions are dropped one per period? Compare with emptying the FIFO at once. What is needed to make that safe?
+. **Langkah 1: satu per satu.** $k$ periode, sementara instruksi yang benar menunggu di belakang mereka. Kalau dikosongkan sekaligus, hanya waktu untuk mengambil lagi yang hilang. ¦ **Step 1: one by one.** $k$ periods, while the right instruction waits behind them. If it is emptied at once, only the time to fetch again is lost.
+. **Langkah 2: syaratnya.** Tahap yang pertama tidak boleh lagi memasukkan instruksi dari zaman yang lama setelah itu. Kalau koreksinya sampai melalui sebuah register, satu instruksi lama masih bisa masuk. Jadi bit zamannya tetap diperlukan. $\blacksquare$ ¦ **Step 2: the condition.** The first stage must not put in any instruction of the old epoch after that. If the correction arrives through a register, one old instruction can still get in. So the epoch bit is needed all the same. $\blacksquare$
 }
-? Kenapa menghitung "berapa instruksi yang harus dibuang" nggak cukup kalau ada FIFO? ¦ Why is counting "how many instructions to drop" not enough with a FIFO?
-+ Jumlah yang sudah diambil bergantung pada penundaan ¦ How many were fetched depends on delays
-- FIFO mengubah urutan ¦ The FIFO changes the order
-- FIFO nggak bisa dikosongkan ¦ The FIFO cannot be emptied
-- Cabang selalu diambil ¦ Branches are always taken
-^ Cap zaman nggak butuh hitungan itu. ¦ An epoch stamp does not need that count.
-? Berapa bit zaman kalau dua tahap boleh mengoreksi? ¦ How many epoch bits if two stages may correct?
-+ Satu per sumber koreksi: dua ¦ One per source of corrections: two
+? Kenapa tidak cukup untuk menghitung berapa instruksi yang harus dibuang, kalau ada sebuah FIFO? ¦ Why is it not enough to count how many instructions must be dropped, if there is a FIFO?
++ Karena berapa yang sudah diambil bergantung pada penundaannya ¦ Because how many were fetched depends on the delays
+- Karena FIFO-nya mengubah urutannya ¦ Because the FIFO changes the order
+- Karena sebuah FIFO tidak bisa dikosongkan ¦ Because a FIFO cannot be emptied
+- Karena percabangan selalu diambil ¦ Because branches are always taken
+^ Dengan sebuah cap kita tidak perlu mengetahui banyaknya. ¦ With a stamp we do not need to know the number.
+? Berapa bit zaman yang diperlukan kalau dua tahap boleh mengirim koreksi? ¦ How many epoch bits are needed if two stages may send corrections?
++ Satu untuk setiap sumber, jadi dua ¦ One for each source, so two
 - Satu ¦ One
-- Sebanyak tempat di FIFO ¦ As many as places in the FIFO
+- Sebanyak tempat di FIFO-nya ¦ As many as there are places in the FIFO
 - 32
-^ Buktinya memakai "cuma satu tahap yang mengirim". ¦ The proof uses "only one stage sends".
-? CPI 1.0 tanpa cabang. 12% instruksi memicu koreksi yang memakan 3 clock. CPI? ¦ CPI 1.0 without branches. 12% of instructions cause a correction costing 3 clocks. The CPI?
+^ Bukti untuk satu bit memakai asumsi bahwa hanya satu tahap yang mengirim koreksi. ¦ The proof for one bit uses the assumption that only one stage sends corrections.
+? Tanpa percabangan CPI-nya 1.0. Sekarang 12 % dari instruksinya memicu koreksi yang memakan 3 periode. Berapa CPI-nya? ¦ Without branches the CPI is 1.0. Now 12 % of the instructions cause a correction that takes 3 periods. What is the CPI?
 + 1.36
 - 1.12
 - 3.12
 - 1.04
-^ $1+0.12\cdot3$.
-? Di ‹pipe.sv›, ‹jal› ke alamat yang tetap masih bisa dikoreksi. Kapan? ¦ In ‹pipe.sv›, a ‹jal› to a fixed address can still be corrected. When?
-+ Saat pertama kali, karena tebakannya $pc+4$ ¦ The first time, since the guess is $pc+4$
+^ $1+0.12\cdot3$. ¦ $1+0.12\cdot3=1.36$.
+? Di ‹pipe.sv› dengan prediktor, kapan sebuah ‹jal› ke alamat yang tetap masih dikoreksi? ¦ In ‹pipe.sv› with a predictor, when is a ‹jal› to a fixed address still corrected?
++ Saat ia pertama kali datang, karena tebakannya lalu $pc+4$ ¦ When it comes for the first time, because the guess is then $pc+4$
 - Setiap kali ¦ Every time
-- Nggak pernah ¦ Never
-- Kalau tujuannya di belakang ¦ If its target is backwards
-^ Sesudah itu tabel tujuannya mengingatnya. ¦ After that the target table remembers it.
-? Instruksi yang dibuang boleh sudah melakukan apa? ¦ What may a killed instruction already have done?
-+ Dihitung, tapi nggak menulis register atau memori ¦ Computed, but not written a register or memory
-- Menulis memori ¦ Written memory
-- Menulis register ¦ Written a register
+- Tidak pernah ¦ Never
+- Kalau tujuannya ada di belakang ¦ If its target lies backwards
+^ Setelah itu tabel dari tujuannya mengingatnya. ¦ After that the table of targets remembers it.
+? Apa yang boleh sudah dilakukan oleh sebuah instruksi yang lalu dibuang? ¦ What may an instruction that is then dropped already have done?
++ Menghitung, tetapi tidak menulis ke register atau memori ¦ Computed, but not written to a register or to memory
+- Menulis ke memori ¦ Written to memory
+- Menulis ke sebuah register ¦ Written to a register
 - Mengubah ‹mepc› ¦ Changed ‹mepc›
-^ Yang terlihat program cuma boleh berubah lewat commit. ¦ What the program sees may change only by a commit.
-? Tabel: ‹fib› dengan ‹bypass› punya 26.3 tunggu dan 26.3 koreksi per 100 instruksi, $p=1$. CPI? ¦ The table: ‹fib› with ‹bypass› has 26.3 waits and 26.3 corrections per 100 instructions, $p=1$. The CPI?
+^ Apa yang dilihat programnya hanya boleh berubah saat commit. ¦ What the program sees may change only at the commit.
+? Untuk ‹fib› dengan ‹bypass› tabelnya menunjukkan 26.3 periode menunggu dan 26.3 koreksi per 100 instruksi, dengan $p=1$. Berapa CPI-nya? ¦ For ‹fib› with ‹bypass› the table shows 26.3 waits and 26.3 corrections per 100 instructions, with $p=1$. What is the CPI?
 + 1.526
 - 1.263
 - 2.63
 - 1.789
-^ $1+0.263+0.263$, dan simulasinya 1.527. ¦ $1+0.263+0.263$, and the simulation says 1.527.
+^ $1+0.263+0.263$, dan simulasinya memberi 1.527. ¦ $1+0.263+0.263$, and the simulation gives 1.527.
 `),
 
-lesson('ak-bypass', 'ak-prosesor', 'Menunggu atau menyalip: hazard data ¦ Waiting or bypassing: data hazards', 'Nilainya sudah ada di pipeline, cuma belum sampai di register. Kapan boleh diambil lebih awal, dan kapan menunggu nggak bisa dihindari? ¦ The value is already in the pipeline, just not yet in the registers. When may you take it early, and when is waiting unavoidable?', String.raw`
-. ‹add x3, x1, x2› lalu ‹sub x4, x3, x1›. Saat yang kedua membaca register, yang pertama baru sampai di tahap hitung. Register ‹x3› masih berisi nilai lama. Itu **hazard data**. ¦ ‹add x3, x1, x2› followed by ‹sub x4, x3, x1›. When the second reads its registers, the first has only reached execute. Register ‹x3› still holds the old value. That is a **data hazard**.
-# Nilai yang benar ¦ The right value
-{! (Bypass) Misalkan instruksi jalan berurutan dan register ditulis di tahap terakhir. Nilai yang harus dibaca instruksi $I$ dari register $r\ne0$ adalah hasil instruksi **termuda yang lebih tua** dari $I$ dan menulis $r$, kalau ada di pipeline; kalau nggak ada, isi register file. ¦ (Bypass) Let instructions move in order, with registers written in the last stage. The value instruction $I$ must read from register $r\ne0$ is the result of the **youngest older** instruction that writes $r$, if one is in the pipeline; otherwise the contents of the register file.
-. **Asumsi:** satu instruksi per tahap, nggak ada yang menyalip, dan semua yang lebih tua dari $I$ nggak akan dibuang (atau $I$ ikut dibuang). ¦ **Assumption:** one instruction per stage, no overtaking, and nothing older than $I$ will be killed (or $I$ is killed too).
-. ISA menjalankan semua yang lebih tua dulu. Jadi $r$ berisi tulisan **terakhir** di antara mereka. ¦ The ISA runs everything older first. So $r$ holds the **last** write among them.
-. Yang lebih tua terbagi dua: yang sudah selesai, dan yang masih di pipeline. Karena berurutan, yang di pipeline semuanya lebih muda daripada yang sudah selesai. ¦ The older ones split in two: those finished, and those still in the pipeline. Since they move in order, those in the pipeline are all younger than those finished.
-. Jadi kalau ada penulis $r$ di pipeline, tulisan terakhir berasal dari situ, dari yang termuda, yaitu yang paling dekat di depan $I$ ✓. Kalau nggak ada, register file sudah berisi tulisan terakhirnya ✓. $\blacksquare$ ¦ So if a writer of $r$ is in the pipeline, the last write comes from there, from the youngest, which is the closest ahead of $I$ ✓. If there is none, the register file already holds the last write ✓. $\blacksquare$
+lesson('ak-bypass', 'ak-prosesor', 'Menunggu atau menyalip: hazard data ¦ Waiting or bypassing: data hazards', 'Bab ini menjelaskan apa yang terjadi kalau sebuah instruksi memerlukan hasil yang belum ditulis, kapan hasil itu boleh diambil lebih awal, dan kapan menunggu tidak bisa dihindari. ¦ This chapter explains what happens when an instruction needs a result that has not been written yet, when that result may be taken earlier, and when waiting cannot be avoided.', String.raw`
+. Lihat dua instruksi ini: ‹add x3, x1, x2›, dan tepat setelahnya ‹sub x4, x3, x1›. Yang kedua memerlukan hasil dari yang pertama. ¦ Look at these two instructions: ‹add x3, x1, x2›, and right after it ‹sub x4, x3, x1›. The second needs the result of the first.
+. Di [pipeline dengan lima tahap](#/chips/lessons/ak-epoch) ‹sub› membaca registernya di tahap dekode. Pada saat itu ‹add› baru ada di tahap hitung. Ia baru menulis ‹x3› dua periode kemudian, di tahap tulis. Jadi di register file ‹x3› masih berisi nilai yang lama. Itu sebuah **hazard data**. ¦ In the [pipeline of five stages](#/chips/lessons/ak-epoch) ‹sub› reads its registers in the decode stage. At that moment ‹add› is only in the execute stage. It writes ‹x3› only two periods later, in write back. So in the register file ‹x3› still holds the old value. That is a **data hazard**.
+. Cara yang mudah adalah menunggu sampai ‹x3› ditulis. Tetapi hasil dari ‹add› sebenarnya sudah ada di dalam pipeline-nya. Kita hanya perlu mengambilnya dari sana. ¦ The easy way is to wait until ‹x3› is written. But the result of ‹add› is in fact already inside the pipeline. We only need to take it from there.
+: Bypass ¦ Bypass :: Sebuah jalur yang membawa sebuah hasil dari tahap yang lebih lanjut langsung ke instruksi yang memerlukannya, tanpa lewat register file. Juga disebut forwarding. ¦ A path that carries a result from a later stage directly to the instruction that needs it, without passing through the register file. Also called forwarding.
+# Nilai mana yang benar? ¦ Which value is right?
+. Beberapa instruksi di dalam pipeline-nya mungkin semuanya menulis ke ‹x3›. Yang mana yang harus kita ambil? ¦ Several instructions in the pipeline may all write to ‹x3›. Which one must we take?
+{! **Aturan untuk bypass.** Sebuah instruksi $I$ membaca register $r\ne0$. Nilai yang benar adalah hasil dari yang **termuda di antara yang lebih tua** dari $I$ di pipeline yang menulis $r$. Kalau tidak ada, nilainya ada di register file. ¦ **The rule for a bypass.** An instruction $I$ reads register $r\ne0$. The right value is the result of the **youngest among those older** than $I$ in the pipeline that write $r$. If there is none, the value is in the register file.
+. **Asumsi:** ada satu instruksi per tahap, dan tidak ada yang menyalip. Register ditulis di tahap yang terakhir. Tidak ada yang lebih tua dari $I$ yang masih akan dibuang, atau kalau ada, $I$ ikut dibuang. ¦ **Assumptions:** there is one instruction per stage, and none overtakes another. Registers are written in the last stage. Nothing older than $I$ will still be dropped, or if so, $I$ is dropped too.
+. **Langkah 1: apa kata ISA.** Ia mengerjakan semua yang lebih tua dulu. Jadi $r$ berisi penulisan yang **terakhir** di antara mereka. ¦ **Step 1: what the ISA says.** It does everything older first. So $r$ holds the **last** write among them.
+. **Langkah 2: di mana itu.** Yang lebih tua terbagi menjadi yang sudah selesai dan yang masih di pipeline. Karena tidak ada yang menyalip, yang masih di pipeline semuanya lebih muda dari yang sudah selesai. ¦ **Step 2: where that is.** The older ones are divided into those finished and those still in the pipeline. Because none overtakes, those still in the pipeline are all younger than those finished.
+. **Langkah 3: simpulkan.** Kalau ada penulis dari $r$ di pipeline, penulisan yang terakhir datang dari yang termuda di antaranya. Itu yang paling dekat di depan $I$. Kalau tidak ada, register file sudah berisi penulisan yang terakhir. $\blacksquare$ ¦ **Step 3: conclude.** If there is a writer of $r$ in the pipeline, the last write comes from the youngest of them. That is the one closest ahead of $I$. If there is none, the register file already holds the last write. $\blacksquare$
 }
-. Di ‹pipe.sv› itu menjadi tiga ‹if› berurutan: tahap tulis, lalu memori, lalu hitung. Yang terakhir menang, jadi yang termuda. ¦ In ‹pipe.sv› that becomes three ‹if›s in a row: write back, then memory, then execute. The last one wins, so the youngest does.
-# Kapan harus menunggu ¦ When you must wait
-{! (Jadwal tercepat) Misalkan instruksi $j$ dikeluarkan di clock $t_j$ dan hasilnya boleh dipakai instruksi yang dikeluarkan paling cepat di $t_j+\lambda_j$. Untuk prosesor yang mengeluarkan paling banyak satu per clock, berurutan, waktu tercepat adalah $t_i=\max\left(t_{i-1}+1,\ \max_{j\text{ dibaca }i}(t_j+\lambda_j)\right)$. ¦ (The earliest schedule) Let instruction $j$ issue in clock $t_j$, with its result usable by instructions issued at $t_j+\lambda_j$ at the earliest. For a processor that issues at most one per clock, in order, the earliest times are $t_i=\max\left(t_{i-1}+1,\ \max_{j\text{ read by }i}(t_j+\lambda_j)\right)$.
-. **Asumsi:** semua tebakan alamat benar, dan memori selalu menjawab tepat waktu. ¦ **Assumption:** all address guesses are right, and memory always answers on time.
-. Tiap syarat di kanan perlu untuk jadwal mana pun. Induksi: kalau semua $t_j$ yang lebih awal sudah paling kecil, sisi kanan paling kecil juga, dan ia bisa dicapai dengan menunggu tepat sampai saat itu ✓. $\blacksquare$ ¦ Each condition on the right is necessary for any schedule. Induction: if all earlier $t_j$ are as small as possible, so is the right side, and it is reached by waiting exactly until then ✓. $\blacksquare$
-. **Batas berlakunya:** itu untuk urutan yang diberikan. Mengubah urutannya, oleh kompiler atau [perangkat keras](#/chips/lessons/ak-dalam), bisa lebih cepat. ¦ **Where it stops:** that is for the given order. Changing the order, by a compiler or by [hardware](#/chips/lessons/ak-dalam), can be faster.
-}
-| $\lambda$ di ‹pipe.sv› ¦ $\lambda$ in ‹pipe.sv› | Tanpa bypass ¦ No bypass | Dengan bypass ¦ With bypass
+. Di ‹pipe.sv› itu tiga ‹if› yang berturut-turut: tahap tulis, lalu tahap memori, dan lalu tahap hitung. Di ‹always_comb› yang terakhir menang, dan itu yang termuda. ¦ In ‹pipe.sv› these are three ‹if›s in a row: write back, then memory, and then execute. In an ‹always_comb› the last one wins, and that is the youngest.
+# Kapan kita harus menunggu ¦ When we must wait
+. Sebuah bypass hanya bisa mengambil apa yang sudah dihitung. Untuk sebuah load datanya baru datang dari memori di tahap yang terakhir. Jadi kadang menunggu tidak bisa dihindari. ¦ A bypass can only take what has already been computed. For a load the data come from memory only in the last stage. So sometimes waiting cannot be avoided.
+: Latensi hasil $\lambda$ ¦ Result latency $\lambda$ :: Jarak yang paling pendek, dalam periode, di antara sebuah instruksi dan instruksi yang memakai hasilnya tanpa harus menunggu. ¦ The shortest distance, in periods, between an instruction and an instruction that uses its result without having to wait.
+| $\lambda$ di ‹pipe.sv› ¦ $\lambda$ in ‹pipe.sv› | Tanpa bypass ¦ Without bypass | Dengan bypass ¦ With bypass
 | ALU, ‹lui›, ‹jal› | 4 | 1
 | ‹lw›, ‹csrrw› | 4 | 3
-. Load tetap 3: datanya keluar dari memori satu clock setelah alamatnya, di tahap tulis. Meneruskannya langsung dari memori ke ALU mungkin, tapi jalurnya jadi memori + ALU dalam satu clock. ¦ A load stays at 3: its data leaves memory one clock after the address, in write back. Passing it straight from memory to the ALU is possible, but then one path holds memory + ALU in one clock.
-{= Hitung CPI ‹list› dengan bypass, tanpa prediksi. Loopnya: ‹lw x2, 4(x1)›; ‹lw x1, 0(x1)›; ‹add x3, x3, x2›; ‹bne x1, x0, walk›. ¦ Work out the CPI of ‹list› with bypass and without prediction. The loop: ‹lw x2, 4(x1)›; ‹lw x1, 0(x1)›; ‹add x3, x3, x2›; ‹bne x1, x0, walk›.
-. $t=0,1$ untuk kedua load. ‹add› butuh ‹x2›: $\max(2,0+3)=3$. ‹bne› butuh ‹x1›: $\max(4,1+3)=4$. ¦ $t=0,1$ for the two loads. ‹add› needs ‹x2›: $\max(2,0+3)=3$. ‹bne› needs ‹x1›: $\max(4,1+3)=4$.
-. Cabangnya diambil: satu clock hilang, jadi putaran berikutnya mulai di 6. $\frac64=1.5$, dan tabelnya 1.495 ✓. Loop luarnya sedikit lebih baik. ¦ The branch is taken: one clock lost, so the next round starts at 6. $\frac64=1.5$, and the table says 1.495 ✓. The outer loop does a little better.
+. Kita bilang sebuah instruksi **dikeluarkan** saat ia meninggalkan tahap dekode. Dengan $\lambda$ kita bisa menghitung kapan setiap instruksi dikeluarkan. ¦ We say that an instruction **issues** when it leaves the decode stage. With $\lambda$ we can compute when every instruction issues.
+{! **Jadwal yang paling cepat.** Instruksi ke-$j$ dikeluarkan di periode $t_j$, dan hasilnya bisa dipakai mulai $t_j+\lambda_j$. Prosesornya mengeluarkan paling banyak satu per periode, dalam urutan dari programnya. Maka waktu yang paling awal adalah ¦ **The fastest schedule.** Instruction $j$ issues in period $t_j$, and its result can be used from $t_j+\lambda_j$ on. The processor issues at most one per period, in the order of the program. Then the earliest times are
+= t_i=\max\Big(t_{i-1}+1,\ \max_j\,(t_j+\lambda_j)\Big)
+. Di sini $j$ berjalan melalui semua instruksi yang hasilnya dibaca oleh $i$. ¦ Here $j$ runs over all instructions whose results are read by $i$.
+. **Asumsi:** semua alamat ditebak benar, dan memorinya selalu menjawab tepat waktu. ¦ **Assumptions:** all addresses are guessed right, and memory always answers in time.
+. **Langkah 1: tidak bisa lebih awal.** Setiap syarat di ruas kanan harus dipenuhi oleh jadwal mana pun. ¦ **Step 1: it cannot be earlier.** Every condition on the right-hand side must be met by any schedule.
+. **Langkah 2: ini bisa dicapai.** Dengan induksi: kalau semua $t_j$ yang lebih awal sudah sekecil mungkin, ruas kanannya juga. Dan ia dicapai dengan menunggu tepat sampai saat itu. $\blacksquare$ ¦ **Step 2: this can be reached.** By induction: if all earlier $t_j$ are as small as possible, so is the right-hand side. And it is reached by waiting exactly until then. $\blacksquare$
+. **Batas berlakunya:** ini untuk urutan yang diberikan. Sebuah kompiler atau [perangkat keras yang lebih pintar](#/chips/lessons/al-acak) boleh mengubah urutannya, dan itu bisa lebih cepat. ¦ **Where it stops:** this is for the given order. A compiler or [smarter hardware](#/chips/lessons/al-acak) may change that order, and that can be faster.
 }
-{= Hal yang sama untuk loop dalam ‹sort›: ‹blt›, ‹lw x4›, ‹bge x2, x4›, ‹sw›, ‹addi›, ‹jal›. ¦ The same for the inner loop of ‹sort›: ‹blt›, ‹lw x4›, ‹bge x2, x4›, ‹sw›, ‹addi›, ‹jal›.
-. $t=0,1$, lalu ‹bge› di $1+3=4$, dan 5, 6, 7. ‹jal› diambil: 8 berikutnya jadi 9. $\frac96=1.5$, dan tabelnya 1.500 ✓. ¦ $t=0,1$, then ‹bge› at $1+3=4$, then 5, 6, 7. ‹jal› is taken: 8 becomes 9. $\frac96=1.5$, and the table says 1.500 ✓.
-. Dengan prediksi, ‹jal› gratis: $\frac86=1.333$, tabelnya 1.338 ✓. ¦ With prediction ‹jal› is free: $\frac86=1.333$, the table says 1.338 ✓.
+{= **CPI dari ‹list›.** Loop dari program itu berjalan melalui sebuah senarai berantai: ‹lw x2, 4(x1)›, ‹lw x1, 0(x1)›, ‹add x3, x3, x2›, ‹bne x1, x0, walk›. Hitung CPI-nya dengan bypass, tanpa prediksi. ¦ **The CPI of ‹list›.** The loop of that program walks through a linked list: ‹lw x2, 4(x1)›, ‹lw x1, 0(x1)›, ‹add x3, x3, x2›, ‹bne x1, x0, walk›. Work out its CPI with bypass, without prediction.
+. **Kedua load** dikeluarkan di periode 0 dan 1. ¦ **The two loads** issue in periods 0 and 1.
+. **‹add›** memerlukan ‹x2›: $\max(2,0+3)=3$. **‹bne›** memerlukan ‹x1› yang baru: $\max(4,1+3)=4$. ¦ **‹add›** needs ‹x2›: $\max(2,0+3)=3$. **‹bne›** needs the new ‹x1›: $\max(4,1+3)=4$.
+. **Putaran berikutnya.** Percabangannya diambil, jadi satu periode hilang. Putaran itu mulai di 6. $\frac64=1.5$, dan tabel di bab sebelumnya mengatakan 1.495. Bagian program di luar loop ini sedikit lebih cepat. ¦ **The next round.** The branch is taken, so one period is lost. That round starts at 6. $\frac64=1.5$, and the table in the previous chapter says 1.495. The part of the program outside this loop is slightly faster.
+}
+{= **CPI dari ‹sort›.** Loop di dalamnya: ‹blt›, ‹lw x4›, ‹bge x2, x4›, ‹sw›, ‹addi›, ‹jal›. Hitung CPI-nya tanpa dan dengan prediksi. ¦ **The CPI of ‹sort›.** Its inner loop: ‹blt›, ‹lw x4›, ‹bge x2, x4›, ‹sw›, ‹addi›, ‹jal›. Work out the CPI without and with prediction.
+. **Jadwalnya.** ‹blt› di 0 dan ‹lw› di 1. ‹bge› memerlukan ‹x4›, jadi $1+3=4$. Lalu 5, 6, dan 7. ¦ **The schedule.** ‹blt› at 0 and ‹lw› at 1. ‹bge› needs ‹x4›, so $1+3=4$. Then 5, 6 and 7.
+. **Tanpa prediksi.** ‹jal› selalu melompat, jadi putaran berikutnya mulai di 9: $\frac96=1.5$. Tabelnya mengatakan 1.500. ¦ **Without prediction.** ‹jal› always jumps, so the next round starts at 9: $\frac96=1.5$. The table says 1.500.
+. **Dengan prediksi** ‹jal› tidak memakan waktu tambahan: $\frac86=1.333$. Tabelnya mengatakan 1.338. ¦ **With prediction** ‹jal› costs no extra time: $\frac86=1.333$. The table says 1.338.
 }
 & ak-tunggu CPI terhadap bagian instruksi yang berupa load, kalau 40% load langsung dipakai instruksi berikutnya. Penggeser: $\lambda$ untuk load. ¦ CPI against the share of loads, if 40% of loads are used by the very next instruction. Slider: $\lambda$ of a load.
-# Papan skor ¦ A scoreboard
-. Kalau lama tiap instruksi berbeda-beda (perkalian 4 clock, pembagian 30, load yang meleset 200), membandingkan dengan semua tahap jadi mahal. **Scoreboard** menyimpan satu bit per register: "masih ada yang akan menulis ke sini". Dekode menunggu kalau bit sumbernya menyala, dan menyalakan bit tujuannya saat mengeluarkan instruksi. ¦ When instructions take different times (a multiply 4 clocks, a divide 30, a missing load 200), comparing with all stages gets expensive. A **scoreboard** keeps one bit per register: "someone is still going to write here". Decode waits if a source bit is set, and sets the bit of the destination when it issues.
-{! Scoreboard satu bit per register benar kalau instruksi juga menunggu saat bit **tujuannya** menyala. ¦ A scoreboard with one bit per register is right if an instruction also waits while the bit of its **destination** is set.
-. **Asumsi:** sumber dibaca saat instruksi dikeluarkan, dan penulis mematikan bitnya saat menulis. ¦ **Assumption:** sources are read at issue, and a writer clears the bit when it writes.
-. Dengan aturan itu, paling banyak satu penulis per register sedang jalan. Jadi "bit mati" berarti tulisan terakhir yang lebih tua sudah masuk ✓. ¦ With that rule at most one writer per register is under way. So "bit clear" means that the last older write has landed ✓.
-. Tanpa aturan itu: ‹div x1› (30 clock), ‹add x1› (1 clock). ‹add› selesai dulu dan mematikan bitnya, pembaca mengambil nilainya, dan nanti ‹div› menimpa ‹x1› dengan nilai lama ✗. Satu bit nggak bisa menghitung dua penulis. $\blacksquare$ ¦ Without it: ‹div x1› (30 clocks), ‹add x1› (1 clock). ‹add› finishes first and clears the bit, a reader takes its value, and later ‹div› overwrites ‹x1› with an old one ✗. One bit cannot count two writers. $\blacksquare$
+# Sebuah scoreboard ¦ A scoreboard
+. Di pipeline kita setiap instruksi memakan waktu yang sama. Di prosesor yang lebih besar tidak: sebuah perkalian mungkin memakan 4 periode, sebuah pembagian 30, dan sebuah load yang tidak ada di cache 200. Lalu tidak praktis lagi untuk membandingkan dengan setiap tahap. ¦ In our pipeline every instruction takes the same time. In larger processors that is not so: a multiplication may take 4 periods, a division 30, and a load that is not in the cache 200. Then it is no longer practical to compare with every stage.
+: Scoreboard ¦ Scoreboard :: Satu bit untuk setiap register, yang mengatakan “masih ada yang akan menulis ke sini”. ¦ One bit for every register, which says “someone is still going to write here”.
+. Dekode menunggu kalau bit dari sebuah register yang dibacanya menyala. Saat ia mengeluarkan sebuah instruksi, ia menyalakan bit dari register tujuannya. Yang menulis mematikannya lagi. Tetapi itu belum cukup. ¦ Decode waits if the bit of a register that it reads is on. When it issues an instruction, it switches on the bit of the destination register. The writer switches it off again. But that is not enough yet.
+{! **Tujuannya juga harus diperiksa.** Sebuah scoreboard dengan satu bit per register benar, kalau sebuah instruksi juga menunggu selama bit dari register **tujuannya** masih menyala. ¦ **The destination must be checked too.** A scoreboard with one bit per register is right, if an instruction also waits while the bit of its **destination** register is still on.
+. **Asumsi:** register dibaca saat instruksinya dikeluarkan. Yang menulis mematikan bitnya pada saat ia menulis. ¦ **Assumptions:** registers are read when the instruction issues. The writer switches off the bit at the moment it writes.
+. **Langkah 1: dengan aturan itu.** Untuk setiap register paling banyak satu penulis sedang berjalan. Jadi kalau bitnya mati, penulisan lebih tua yang terakhir sudah masuk. ¦ **Step 1: with that rule.** For every register at most one writer is under way. So if the bit is off, the last older write has gone in.
+. **Langkah 2: tanpa aturan itu.** Misalkan ‹div x1› (30 periode) diikuti oleh ‹add x1› (1 periode). ‹add› selesai lebih dulu, dan mematikan bitnya. Pembaca mengambil nilai yang benar. Tetapi 29 periode kemudian ‹div› menimpa ‹x1› dengan nilai yang lama. Satu bit tidak bisa menghitung dua penulis. $\blacksquare$ ¦ **Step 2: without that rule.** Suppose ‹div x1› (30 periods) is followed by ‹add x1› (1 period). ‹add› finishes first, and switches off the bit. A reader takes the right value. But 29 periods later ‹div› overwrites ‹x1› with the old value. One bit cannot count two writers. $\blacksquare$
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Hazard data ¦ Data hazard | Hasil yang diperlukan belum ditulis ¦ The result needed has not been written yet |
+| Bypass | Ambil dari yang termuda di antara yang lebih tua ¦ Take it from the youngest among the older ones |
+| $\lambda$ | ALU 1, load 3 ¦ ALU 1, load 3 periods |
+| Jadwal ¦ Schedule | $t_i=\max(t_{i-1}+1,\ t_j+\lambda_j)$ |
+| Scoreboard | Periksa sumber dan juga tujuannya ¦ Check the sources and the destination too |
 # Tantangan ¦ Challenges
-{ (Batas bawah) Buktikan: di pipeline ini, loop ‹list› nggak bisa lebih cepat dari 5 clock per simpul dengan urutan apa pun dari empat instruksi yang sama, kalau semua cabang ditebak benar. ¦ (A lower bound) Prove: on this pipeline the ‹list› loop cannot run faster than 5 clocks per node, for any order of the same four instructions, even if all branches are guessed right.
-. ‹lw x2, 4(x1)› harus sebelum ‹lw x1, 0(x1)›, karena yang kedua menghancurkan alamatnya. Jadi $t(\text{lw }x_1)\ge t(\text{lw }x_2)+1$. ¦ ‹lw x2, 4(x1)› must come before ‹lw x1, 0(x1)›, since the second destroys the address. So $t(\text{lw }x_1)\ge t(\text{lw }x_2)+1$.
-. ‹bne› membaca ‹x1› yang baru: $\ge t(\text{lw }x_1)+3\ge t(\text{lw }x_2)+4$. ‹bne› yang terakhir di putarannya, jadi putaran berikutnya mulai paling cepat di $+5$ ✓. ¦ ‹bne› reads the new ‹x1›: $\ge t(\text{lw }x_1)+3\ge t(\text{lw }x_2)+4$. ‹bne› is last in its round, so the next round starts at $+5$ at the earliest ✓.
-. Dengan prediksi tabelnya 1.254, yaitu 5.02 per simpul. Pipeline ini sudah di batasnya: yang perlu diubah adalah programnya (membuka loop nggak menolong, karena tiap alamat menunggu load sebelumnya). $\blacksquare$ ¦ With prediction the table says 1.254, that is 5.02 per node. The pipeline is at its limit: what must change is the program (unrolling does not help, since each address waits for the load before). $\blacksquare$
+{ **Sebuah batas bawah.** Buktikan: di pipeline ini loop dari ‹list› tidak bisa lebih cepat dari 5 periode per simpul. Itu berlaku untuk setiap urutan dari keempat instruksi yang sama, juga kalau semua percabangannya ditebak benar. ¦ **A lower bound.** Prove: on this pipeline the loop of ‹list› cannot be faster than 5 periods per node. This holds for any order of the same four instructions, even if all branches are guessed right.
+. **Langkah 1: urutan dari kedua load.** ‹lw x2, 4(x1)› harus datang sebelum ‹lw x1, 0(x1)›, karena yang kedua menghapus alamatnya. Jadi yang kedua dikeluarkan paling sedikit satu periode kemudian. ¦ **Step 1: the order of the two loads.** ‹lw x2, 4(x1)› must come before ‹lw x1, 0(x1)›, because the second destroys the address. So the second issues at least one period later.
+. **Langkah 2: percabangannya.** ‹bne› membaca ‹x1› yang baru, jadi 3 periode setelah load yang kedua. Itu paling sedikit 4 periode setelah yang pertama. ¦ **Step 2: the branch.** ‹bne› reads the new ‹x1›, so 3 periods after the second load. That is at least 4 periods after the first.
+. **Langkah 3: putaran berikutnya.** ‹bne› adalah yang terakhir di putarannya. Jadi yang berikutnya mulai paling cepat di $+5$. $\blacksquare$ ¦ **Step 3: the next round.** ‹bne› is the last in its round. So the next one starts at $+5$ at the earliest. $\blacksquare$
+. **Artinya.** Dengan prediksi tabelnya mengatakan 1.254, atau 5.02 per simpul. Pipeline ini sudah ada di batasnya. Yang harus berubah adalah programnya. ¦ **What it means.** With prediction the table says 1.254, or 5.02 per node. This pipeline is already at its limit. What must change is the program.
 }
-{ (Harga jaringannya) Sebuah prosesor mengeluarkan $w$ instruksi per clock, masing-masing dua sumber, dan hasil bisa diteruskan dari $s$ tahap. Berapa pembanding dan masukan mux? Bandingkan $w=1,s=3$ dengan $w=8,s=4$. ¦ (The price of the network) A processor issues $w$ instructions per clock with two sources each, and results can be passed on from $s$ stages. How many comparators and mux inputs? Compare $w=1,s=3$ with $w=8,s=4$.
-. Tiap sumber dibandingkan dengan $ws$ tujuan: $2w\cdot ws=2sw^2$ pembanding, dan tiap mux punya $ws+1$ masukan. ¦ Each source is compared with $ws$ destinations: $2w\cdot ws=2sw^2$ comparators, and each mux has $ws+1$ inputs.
-. 6 pembanding dan mux 4 masukan, lawan 512 pembanding dan 16 mux dengan 33 masukan 64 bit. Tumbuhnya kuadrat, dan kawatnya juga makin panjang. Karena itu inti yang lebar dibagi jadi kelompok (cluster). $\blacksquare$ ¦ 6 comparators and 4-input muxes, against 512 comparators and 16 muxes with 33 inputs of 64 bits. It grows as the square, and the wires get longer too. That is why wide cores are split into clusters. $\blacksquare$
+{ **Harga dari jaringannya.** Sebuah prosesor mengeluarkan $w$ instruksi per periode, masing-masing dengan dua sumber. Hasilnya bisa diambil dari $s$ tahap. Berapa pembanding yang diperlukan, dan berapa masukan dari setiap mux? Bandingkan $w=1$, $s=3$ dengan $w=8$, $s=4$. ¦ **The price of the network.** A processor issues $w$ instructions per period, each with two sources. Results can be taken from $s$ stages. How many comparators are needed, and how many inputs does every mux have? Compare $w=1$, $s=3$ with $w=8$, $s=4$.
+. **Langkah 1: rumusnya.** Setiap dari $2w$ sumber dibandingkan dengan $ws$ tujuan: $2sw^2$ pembanding. Setiap mux punya $ws+1$ masukan. ¦ **Step 1: the formula.** Each of the $2w$ sources is compared with $ws$ destinations: $2sw^2$ comparators. Every mux has $ws+1$ inputs.
+. **Langkah 2: bilangannya.** Yang pertama punya 6 pembanding dan mux dengan 4 masukan. Yang kedua punya 512 pembanding, dan 16 mux dengan masing-masing 33 masukan. $\blacksquare$ ¦ **Step 2: the numbers.** The first has 6 comparators and muxes with 4 inputs. The second has 512 comparators, and 16 muxes with 33 inputs each. $\blacksquare$
+. **Artinya.** Banyaknya tumbuh dengan kuadrat dari $w$, dan kawatnya juga menjadi lebih panjang. Karena itu inti yang lebar dibagi menjadi beberapa kelompok. ¦ **What it means.** The number grows with the square of $w$, and the wires become longer as well. That is why wide cores are divided into several clusters.
 }
-{ (Bug yang halus) Seorang teman menulis bypass tanpa ‹valid›: ia cuma membandingkan nomor register. Uji dengan program lurus selalu lulus. Program seperti apa yang membongkarnya? ¦ (A subtle bug) A friend writes the bypass without ‹valid›: it only compares register numbers. Tests with straight-line programs always pass. Which program exposes it?
-. Yang dibutuhkan: gelembung (slot yang nggak ‹valid›) yang masih memuat nomor tujuan yang cocok. Itu muncul setelah instruksi dibuang. ¦ Needed: a bubble (a slot that is not ‹valid›) that still carries a matching destination number. That appears after an instruction was killed.
-. Cabang yang diambil, diikuti di memori oleh ‹addi x5, x0, 99› (dibuang), dan di tujuannya sebuah instruksi yang membaca ‹x5›. Ia akan membaca 99. Pembuat program acak menemukannya karena cabang pendeknya melompati instruksi yang menulis register kecil. $\blacksquare$ ¦ A taken branch, followed in memory by ‹addi x5, x0, 99› (killed), and at its target an instruction reading ‹x5›. It will read 99. The random generator finds this because its short branches jump over instructions that write low registers. $\blacksquare$
+{ **Sebuah bug yang halus.** Seseorang menulis bypass-nya tanpa memeriksa ‹valid›. Ia hanya membandingkan nomor registernya. Program tanpa percabangan selalu lolos ujinya. Program seperti apa yang menemukan bug ini? ¦ **A subtle bug.** Someone writes the bypass without checking ‹valid›. It only compares the register numbers. Programs without branches always pass the test. What kind of program finds this bug?
+. **Langkah 1: apa yang diperlukan.** Sebuah gelembung yang masih berisi nomor register yang cocok. Itu muncul setelah sebuah instruksi dibuang. ¦ **Step 1: what is needed.** A bubble that still contains a matching register number. That appears after an instruction has been dropped.
+. **Langkah 2: sebuah contoh.** Sebuah percabangan yang diambil. Tepat di belakangnya di memori ada ‹addi x5, x0, 99›, yang diambil dan lalu dibuang. Di tujuan percabangannya ada sebuah instruksi yang membaca ‹x5›. Ia akan membaca 99. $\blacksquare$ ¦ **Step 2: an example.** A branch that is taken. Right behind it in memory is ‹addi x5, x0, 99›, which is fetched and then dropped. At the target of the branch is an instruction that reads ‹x5›. It will read 99. $\blacksquare$
+. **Artinya.** Pembuat program acak kita menemukan ini, karena percabangannya yang pendek melompati instruksi yang menulis ke register yang sama. ¦ **What it means.** Our random generator finds this, because its short branches jump over instructions that write to the same registers.
 }
-? ‹x5› ditulis oleh instruksi di tahap hitung dan juga oleh yang di tahap tulis. Mana yang dibaca instruksi di dekode? ¦ ‹x5› is written by the instruction in execute and also by the one in write back. Which does the instruction in decode read?
-+ Yang di tahap hitung ¦ The one in execute
-- Yang di tahap tulis ¦ The one in write back
-- Isi register file ¦ The register file
-- Ia harus menunggu keduanya ¦ It must wait for both
-^ Yang termuda di antara yang lebih tua. ¦ The youngest among the older ones.
-? ‹lw x1› lalu dua instruksi lain, lalu ‹add x2, x1, x1›. Berapa clock menunggu dengan $\lambda=3$? ¦ ‹lw x1›, then two unrelated instructions, then ‹add x2, x1, x1›. How many clocks of waiting with $\lambda=3$?
+? ‹x5› ditulis oleh instruksi di tahap hitung, dan juga oleh yang di tahap tulis. Nilai mana yang harus dibaca oleh instruksi di dekode? ¦ ‹x5› is written by the instruction in execute, and also by the one in write back. Which value must the instruction in decode read?
++ Yang dari tahap hitung ¦ The one from execute
+- Yang dari tahap tulis ¦ The one from write back
+- Yang di register file ¦ The one in the register file
+- Ia harus menunggu keduanya selesai ¦ It must wait until both have finished
+^ Itu yang termuda di antara yang lebih tua. ¦ That is the youngest among the older ones.
+? Setelah ‹lw x1› datang dua instruksi yang tidak berhubungan, dan lalu ‹add x2, x1, x1›. Berapa periode ‹add› menunggu kalau $\lambda=3$? ¦ After ‹lw x1› come two unrelated instructions, and then ‹add x2, x1, x1›. How many periods does ‹add› wait if $\lambda=3$?
 + 0
 - 1
 - 2
 - 3
 ^ Jaraknya sudah 3. ¦ The distance is already 3.
-? Kenapa ‹x0› dikecualikan dari bypass? ¦ Why is ‹x0› left out of the bypass?
-+ Tulisan ke ‹x0› hilang, jadi nilainya tetap nol ¦ Writes to ‹x0› vanish, so its value stays zero
-- ‹x0› nggak punya nomor ¦ ‹x0› has no number
-- ‹x0› terlalu lambat ¦ ‹x0› is too slow
-- Supaya hemat daya ¦ To save power
-^ Tanpa itu ‹addi x0, x0, 5› meneruskan 5. ¦ Otherwise ‹addi x0, x0, 5› would pass on 5.
-? $t=0$: ‹lw x1›; lalu ‹add x2, x1, x3›; lalu ‹add x4, x2, x2›. Kapan yang terakhir dikeluarkan? ¦ $t=0$: ‹lw x1›; then ‹add x2, x1, x3›; then ‹add x4, x2, x2›. When does the last one issue?
+? Kenapa ‹x0› tidak ikut di bypass? ¦ Why is ‹x0› left out of the bypass?
++ Karena penulisan ke ‹x0› hilang, dan nilainya selalu nol ¦ Because writes to ‹x0› vanish, and its value is always zero
+- Karena ‹x0› tidak punya nomor ¦ Because ‹x0› has no number
+- Karena ‹x0› terlalu lambat ¦ Because ‹x0› is too slow
+- Untuk menghemat daya ¦ To save power
+^ Tanpa pengecualian itu ‹addi x0, x0, 5› akan meneruskan 5. ¦ Without that exception ‹addi x0, x0, 5› would pass on 5.
+? Di periode 0 dikeluarkan ‹lw x1›, lalu ‹add x2, x1, x3›, dan lalu ‹add x4, x2, x2›. Kapan yang terakhir dikeluarkan? ¦ In period 0 ‹lw x1› issues, then ‹add x2, x1, x3›, and then ‹add x4, x2, x2›. When does the last one issue?
 + 4
 - 2
 - 3
 - 6
-^ $3$, lalu $3+1$. ¦ $3$, then $3+1$.
-? Bug apa yang muncul kalau scoreboard nggak memeriksa bit tujuan? ¦ Which bug appears if a scoreboard does not check the destination bit?
-+ Tulisan lama menimpa tulisan baru ¦ An old write overwrites a new one
-- Load membaca alamat yang salah ¦ A load reads the wrong address
-- Cabang selalu diambil ¦ Branches are always taken
-- Prosesor macet ¦ The processor gets stuck
-^ Dua penulis dengan lama yang berbeda. ¦ Two writers of different durations.
-? Melipatgandakan lebar pengeluaran $w$ membuat pembanding bypass jadi? ¦ Doubling the issue width $w$ makes the bypass comparators grow by?
+^ Yang kedua di $0+3=3$, dan yang ketiga di $3+1$. ¦ The second at $0+3=3$, and the third at $3+1$.
+? Bug apa yang muncul kalau sebuah scoreboard tidak memeriksa register tujuannya? ¦ Which bug appears if a scoreboard does not check the destination register?
++ Sebuah penulisan yang lama menimpa yang baru ¦ An old write overwrites a newer one
+- Sebuah load membaca dari alamat yang salah ¦ A load reads from the wrong address
+- Percabangan selalu diambil ¦ Branches are always taken
+- Prosesornya macet ¦ The processor gets stuck
+^ Itu terjadi dengan dua penulis yang lamanya berbeda. ¦ That happens with two writers that take different times.
+? Prosesornya dibuat supaya mengeluarkan dua kali lebih banyak instruksi per periode. Berapa kali lebih banyak pembanding yang diperlukan untuk bypass-nya? ¦ The processor is made to issue twice as many instructions per period. How many times more comparators does its bypass need?
 + Empat kali ¦ Four times
 - Dua kali ¦ Twice
 - Delapan kali ¦ Eight times
-- Tetap ¦ Not at all
-^ $2sw^2$.
+- Sama banyak ¦ The same number
+^ Banyaknya $2sw^2$. ¦ Their number is $2sw^2$.
 `),
 
-lesson('ak-dalam', 'ak-prosesor', 'Seberapa dalam pipelinenya? ¦ How deep should a pipeline be?', 'Lebih banyak tahap berarti clock lebih cepat dan tebakan lebih mahal. Di antaranya ada titik terbaik. ¦ More stages mean a faster clock and costlier wrong guesses. There is a best point in between.', String.raw`
-. Kinerja bukan frekuensi dan bukan CPI. Ia hasil bagi keduanya. ¦ Performance is not frequency, and it is not CPI. It is their quotient.
+lesson('ak-dalam', 'ak-prosesor', 'Seberapa dalam pipelinenya? ¦ How deep should a pipeline be?', 'Bab ini menjelaskan kenapa lebih banyak tahap tidak selalu lebih cepat, menghitung kedalaman yang terbaik, dan menunjukkan lingkaran di rangkaian yang membatasi clock-nya. ¦ This chapter explains why more stages are not always faster, computes the best depth, and shows the loops in a circuit that limit its clock.', String.raw`
+. Sebuah pipeline dengan lebih banyak tahap punya lebih sedikit logika per tahap, jadi clock-nya lebih cepat. Tetapi [setiap percabangan yang salah ditebak](#/chips/lessons/ak-epoch) lalu membuang lebih banyak periode. Mana yang menang? ¦ A pipeline with more stages has less logic per stage, so its clock is faster. But [every wrongly guessed branch](#/chips/lessons/ak-epoch) then throws away more periods. Which one wins?
+. Yang ingin kita ketahui bukan frekuensinya, dan juga bukan CPI-nya. Yang penting adalah banyaknya instruksi $N$ yang selesai dalam waktu $t$. Itu hasil bagi dari keduanya, dengan $f$ frekuensinya: ¦ What we want to know is not the frequency, and not the CPI either. What counts is the number of instructions $N$ finished in the time $t$. That is the quotient of the two, with $f$ the frequency:
 = \frac Nt=\frac f{\text{CPI}}
-# Kedalaman terbaik ¦ The best depth
-{! Misalkan logika seluruhnya $L$, tiap register menambah $o$, dan pipeline $n$ tahap membuat tiap instruksi menunggu rata-rata $\gamma n$ clock tambahan. Waktu per instruksi $\tau(n)=\left(\frac Ln+o\right)(1+\gamma n)$ paling kecil di $n^*=\sqrt{\frac L{\gamma o}}$, dan nilainya $\left(\sqrt o+\sqrt{\gamma L}\right)^2$. ¦ Let the whole logic take $L$, each register add $o$, and let a pipeline of $n$ stages make every instruction wait $\gamma n$ extra clocks on average. The time per instruction $\tau(n)=\left(\frac Ln+o\right)(1+\gamma n)$ is smallest at $n^*=\sqrt{\frac L{\gamma o}}$, where it equals $\left(\sqrt o+\sqrt{\gamma L}\right)^2$.
-. **Asumsi:** logikanya bisa dipotong rata di mana saja, dan clock yang hilang per koreksi sebanding dengan kedalaman. ¦ **Assumption:** the logic can be cut evenly anywhere, and the clocks lost per correction grow in proportion to the depth.
-. Kalikan: $\tau=\frac Ln+\gamma on+o+\gamma L$. Dua suku terakhir tetap. ¦ Multiply out: $\tau=\frac Ln+\gamma on+o+\gamma L$. The last two terms are constant.
-. AM-GM: $\frac Ln+\gamma on\ge2\sqrt{\gamma oL}$, sama kalau $\frac Ln=\gamma on$ ✓. ¦ AM-GM: $\frac Ln+\gamma on\ge2\sqrt{\gamma oL}$, with equality when $\frac Ln=\gamma on$ ✓.
-. Jumlahnya $o+2\sqrt{\gamma oL}+\gamma L$, kuadrat sempurna ✓. $\blacksquare$ ¦ The sum is $o+2\sqrt{\gamma oL}+\gamma L$, a perfect square ✓. $\blacksquare$
-. **Batas berlakunya:** di sekitar $n^*$ kurvanya sangat datar. Dan modelnya nggak menghitung daya, yang naik terus dengan frekuensi. ¦ **Where it stops:** near $n^*$ the curve is very flat. And the model leaves out power, which keeps growing with frequency.
+# Kedalaman yang terbaik ¦ The best depth
+. Kita membuat sebuah model yang sederhana. Ia punya tiga bilangan. ¦ We make a simple model. It has three numbers.
+| Simbol ¦ Symbol | Artinya ¦ Meaning |
+| $L$ | Waktu untuk semua logika dari satu instruksi ¦ The time of all the logic of one instruction |
+| $o$ | Waktu yang ditambahkan oleh satu register dari pipeline-nya ¦ The time added by one pipeline register |
+| $\gamma$ | Periode tambahan per instruksi untuk setiap tahap ¦ Extra periods per instruction for every stage |
+. Misalnya, kalau 15 % dari instruksinya memicu koreksi, dan setiap koreksi membuang 60 % dari kedalamannya, maka $\gamma=0.15\cdot0.6=0.09$. ¦ For example, if 15 % of the instructions cause a correction, and every correction throws away 60 % of the depth, then $\gamma=0.15\cdot0.6=0.09$.
+{! **Kedalaman yang terbaik.** Dengan $n$ tahap waktu per instruksi $\tau(n)=\left(\frac Ln+o\right)(1+\gamma n)$. Itu paling kecil untuk $n^*=\sqrt{\frac L{\gamma o}}$, dan lalu sama dengan $\left(\sqrt o+\sqrt{\gamma L}\right)^2$. ¦ **The best depth.** With $n$ stages the time per instruction is $\tau(n)=\left(\frac Ln+o\right)(1+\gamma n)$. It is smallest for $n^*=\sqrt{\frac L{\gamma o}}$, and then equals $\left(\sqrt o+\sqrt{\gamma L}\right)^2$.
+. **Asumsi:** logikanya bisa dipotong rata di mana saja. Banyaknya periode yang hilang per koreksi sebanding dengan kedalamannya. ¦ **Assumptions:** the logic can be cut evenly anywhere. The number of periods lost per correction is proportional to the depth.
+. **Langkah 1: kalikan.** $\tau=\frac Ln+\gamma on+o+\gamma L$. Dua suku yang terakhir tidak bergantung pada $n$. ¦ **Step 1: multiply out.** $\tau=\frac Ln+\gamma on+o+\gamma L$. The last two terms do not depend on $n$.
+. **Langkah 2: rata-rata aritmetika dan geometri.** Untuk dua bilangan positif $u+v\ge2\sqrt{uv}$, dengan sama dengan hanya kalau $u=v$. Jadi $\frac Ln+\gamma on\ge2\sqrt{\gamma oL}$, dan itu dicapai untuk $\frac Ln=\gamma on$. ¦ **Step 2: arithmetic and geometric mean.** For two positive numbers $u+v\ge2\sqrt{uv}$, with equality only if $u=v$. So $\frac Ln+\gamma on\ge2\sqrt{\gamma oL}$, and this is reached for $\frac Ln=\gamma on$.
+. **Langkah 3: jumlahkan.** $o+2\sqrt{\gamma oL}+\gamma L$ adalah kuadrat dari $\sqrt o+\sqrt{\gamma L}$. $\blacksquare$ ¦ **Step 3: add up.** $o+2\sqrt{\gamma oL}+\gamma L$ is the square of $\sqrt o+\sqrt{\gamma L}$. $\blacksquare$
+. **Batas berlakunya:** di sekitar $n^*$ kurvanya sangat datar. Dan model ini tidak menghitung dayanya, yang terus naik dengan frekuensi. ¦ **Where it stops:** around $n^*$ the curve is very flat. And this model does not count the power, which keeps growing with the frequency.
 }
-{= $L=2000$ ps, $o=40$ ps. 15% instruksi memicu koreksi yang membuang 60% dari kedalaman. Kedalaman terbaik, dan berapa ruginya memakai separuhnya? ¦ $L=2000$ ps, $o=40$ ps. 15% of instructions cause a correction that loses 60% of the depth. The best depth, and how much does half of it lose?
-. Masukkan angkanya: $\gamma=0.15\cdot0.6=0.09$. $n^*=\sqrt{\frac{2000}{0.09\cdot40}}=23.6$. $\tau=\left(\sqrt{40}+\sqrt{180}\right)^2=389.7$ ps. ¦ Put in the numbers: $\gamma=0.15\cdot0.6=0.09$. $n^*=\sqrt{\frac{2000}{0.09\cdot40}}=23.6$. $\tau=\left(\sqrt{40}+\sqrt{180}\right)^2=389.7$ ps.
-. Di $n=12$: $(166.7+40)(1+1.08)=429.9$ ps, cuma 10% lebih lambat, dengan clock 4.8 GHz dan bukan 8 GHz. Itu sebabnya pipeline 31 tahap ditinggalkan. ¦ At $n=12$: $(166.7+40)(1+1.08)=429.9$ ps, just 10% slower, with a clock of 4.8 GHz instead of 8 GHz. That is why 31-stage pipelines were abandoned.
+{= **Sebuah contoh.** $L=2000$ ps, $o=40$ ps, dan $\gamma=0.09$. Berapa kedalaman yang terbaik? Berapa ruginya kalau kita memakai kira-kira separuhnya, 12 tahap? ¦ **An example.** $L=2000$ ps, $o=40$ ps, and $\gamma=0.09$. What is the best depth? How much do we lose if we use about half of it, 12 stages?
+. **Yang terbaik.** $n^*=\sqrt{\frac{2000}{0.09\cdot40}}=23.6$, dan $\tau=\left(\sqrt{40}+\sqrt{180}\right)^2=389.7$ ps. Periodenya $\frac{2000}{23.6}+40=125$ ps, atau 8 GHz. ¦ **The best.** $n^*=\sqrt{\frac{2000}{0.09\cdot40}}=23.6$, and $\tau=\left(\sqrt{40}+\sqrt{180}\right)^2=389.7$ ps. The period is $\frac{2000}{23.6}+40=125$ ps, or 8 GHz.
+. **Dengan 12 tahap.** $(166.7+40)(1+1.08)=429.9$ ps. Itu hanya 10 % lebih lambat, dengan sebuah clock 4.8 GHz. ¦ **With 12 stages.** $(166.7+40)(1+1.08)=429.9$ ps. That is only 10 % slower, with a clock of 4.8 GHz.
+. **Artinya.** Untuk 10 % itu kita menghemat hampir separuh dari frekuensinya. Karena itu pipeline dengan 31 tahap dari masa Pentium 4 ditinggalkan. ¦ **What it means.** For that 10 % we save almost half of the frequency. That is why the 31-stage pipelines of the Pentium 4 era were abandoned.
 }
 & ak-dalam Waktu per instruksi terhadap kedalaman, $L=2000$ ps, $o=40$ ps. Penggeser: $\gamma$ dalam persen. Prediktor yang lebih baik menggeser titik terbaiknya ke kanan. ¦ Time per instruction against depth, $L=2000$ ps, $o=40$ ps. Slider: $\gamma$ in percent. A better predictor moves the best point to the right.
-# Lingkaran yang nggak bisa dipotong ¦ Loops that cannot be cut
-{! Untuk setiap lingkaran di rangkaian dengan tundaan total $D$ dan $R$ register, periodenya $T\ge\frac DR$. Memindahkan register nggak mengubah batas ini. ¦ For every loop in a circuit with total delay $D$ and $R$ registers, the period satisfies $T\ge\frac DR$. Moving registers does not change this limit.
-. **Asumsi:** tundaan register dihitung di dalam $D$. ¦ **Assumption:** register delays are counted in $D$.
-. $R$ register memotong lingkaran jadi $R$ ruas, tiap ruas paling lama $T$. Jadi $D\le RT$ ✓. ¦ $R$ registers cut the loop into $R$ pieces, each at most $T$. So $D\le RT$ ✓.
-. Memindahkan register melewati sebuah gerbang mengambil satu di masukan dan memberi satu di keluarannya. Setiap lingkaran yang lewat gerbang itu punya tepat satu masukan dan satu keluaran di sana, jadi $R$-nya tetap ✓. $\blacksquare$ ¦ Moving a register across a gate takes one from its input and adds one at its output. Any loop through that gate uses exactly one input and one output there, so its $R$ is unchanged ✓. $\blacksquare$
+# Lingkaran yang tidak bisa dipotong ¦ Loops that cannot be cut
+. Model itu menganggap bahwa logikanya bisa dipotong di mana saja. Ada tempat di mana itu tidak benar. Hasil dari ALU dibawa oleh [bypass](#/chips/lessons/ak-bypass) kembali ke masukan dari ALU. Itu sebuah lingkaran, dan ia hanya punya satu register. ¦ That model assumes that the logic can be cut anywhere. There are places where this is not true. The result of the ALU is carried by the [bypass](#/chips/lessons/ak-bypass) back to the input of the ALU. That is a loop, and it has only one register.
+{! **Batas dari sebuah lingkaran.** Sebuah lingkaran di rangkaian punya tunda total $D$ dan $R$ register. Maka periodenya $T\ge\frac DR$. Memindahkan register-registernya tidak mengubah batas ini. ¦ **The limit of a loop.** A loop in a circuit has a total delay $D$ and $R$ registers. Then the period satisfies $T\ge\frac DR$. Moving the registers does not change this limit.
+. **Asumsi:** tunda dari registernya sendiri sudah dihitung di $D$. ¦ **Assumption:** the delay of the registers themselves is counted in $D$.
+. **Langkah 1: potong.** $R$ register membagi lingkarannya menjadi $R$ potongan. Setiap potongan harus selesai dalam satu periode. Jadi $D\le RT$. ¦ **Step 1: cut.** $R$ registers divide the loop into $R$ pieces. Every piece must finish within one period. So $D\le RT$.
+. **Langkah 2: pindahkan sebuah register.** Memindahkannya melewati sebuah gerbang mengambil satu dari setiap masukannya dan menaruh satu di keluarannya. Lingkaran yang melewati gerbang itu memakai satu masukan dan satu keluaran. Jadi $R$-nya tetap sama. $\blacksquare$ ¦ **Step 2: move a register.** Moving it across a gate takes one away from each of its inputs and puts one at its output. A loop through that gate uses one input and one output. So its $R$ stays the same. $\blacksquare$
 }
-. Prosesor punya beberapa lingkaran seperti itu: PC → tebakan → PC, ALU → bypass → ALU, dan cabang → koreksi → ambil. **Menambah** register di sebuah lingkaran mengubah artinya: hasilnya datang satu clock lebih lambat, dan CPI yang membayar. ¦ A processor has several such loops: PC → guess → PC, ALU → bypass → ALU, and branch → correction → fetch. **Adding** a register to a loop changes its meaning: the result comes a clock later, and CPI pays.
+. Sebuah prosesor punya beberapa lingkaran seperti itu: ¦ A processor has several such loops:
+* PC, tebakan, dan kembali ke PC. ¦ The PC, the guess, and back to the PC.
+* ALU, bypass, dan kembali ke ALU. ¦ The ALU, the bypass, and back to the ALU.
+* Percabangan, koreksi, dan kembali ke tahap ambil. ¦ A branch, its correction, and back to fetch.
+. Kita bisa **menambah** sebuah register di sebuah lingkaran. Tetapi itu mengubah artinya: hasilnya datang satu periode lebih lambat, dan CPI-nya yang membayar. ¦ We can **add** a register to a loop. But this changes its meaning: the result comes one period later, and the CPI pays for it.
+. Tabel berikut menunjukkan ukuran dan clock dari beberapa versi di sebuah FPGA. ¦ The next table shows the size and the clock of several versions on an FPGA.
 > pipe_fpga
-. Baris pertama memalukan: prosesor satu siklus nyaris secepat pipeline. Sebagian karena memorinya cuma 64 kata tanpa clock. Tapi sisanya nyata: di ‹pipeline›, jalur kritisnya adalah lingkaran koreksi, ‹x_a› → hitung → bandingkan → alamat → memori, semuanya di **satu** clock. ¦ The first line is embarrassing: the one-cycle processor is nearly as fast as a pipeline. Partly because its memories are just 64 words without a clock. But the rest is real: in ‹pipeline› the critical path is the correction loop, ‹x_a› → compute → compare → address → memory, all in **one** clock.
-. Di dua baris terakhir lingkaran itu dipotong register. Yang kritis lalu berpindah ke lingkaran berikutnya: ALU → bypass → masukan ALU. Angkanya dari satu kali penempatan per baris, jadi beda beberapa persen nggak berarti apa-apa. ¦ In the last two lines a register cuts that loop. The critical path then moves to the next loop: ALU → bypass → ALU input. The numbers come from one placement per line, so a gap of a few percent means nothing.
-{= Untuk ‹crc› dan ‹sort›, mana yang lebih cepat: mengoreksi langsung atau lewat register? ¦ For ‹crc› and ‹sort›, which is faster: correcting at once or through a register?
-. Langsung, dengan prediksi: $\frac{38.45}{1.107}=34.7$ dan $\frac{38.45}{1.338}=28.7$ juta instruksi per detik. Lewat register: $\frac{46.90}{1.204}=39.0$ dan $\frac{46.90}{1.350}=34.7$. Satu register di lingkaran itu memberi 12% dan 21%. ¦ At once, with prediction: $\frac{38.45}{1.107}=34.7$ and $\frac{38.45}{1.338}=28.7$ million instructions per second. Through a register: $\frac{46.90}{1.204}=39.0$ and $\frac{46.90}{1.350}=34.7$. One register in that loop buys 12% and 21%.
-. Dan satu siklus: 43.9, dengan CPI 1. Di FPGA kecil ini pipeline **kalah**, selama programnya muat di 64 kata. Pipeline baru menang kalau memorinya butuh clock atau ALU-nya jadi bagian kecil dari periode. Selalu ukur. ¦ And one cycle: 43.9, with a CPI of 1. On this small FPGA the pipeline **loses**, as long as the program fits in 64 words. Pipelines win once memory needs a clock, or once the ALU is a small part of the period. Always measure.
+. Baris yang pertama mengejutkan. Prosesor satu periode lebih cepat dari pipeline yang biasa. Sebagian penyebabnya adalah memorinya di sini hanya 64 kata, dan menjawab tanpa clock. Tetapi sisanya nyata. Di ‹pipeline› jalur yang terlama adalah lingkaran dari koreksinya: hitung, bandingkan, pilih alamatnya, dan baca memori. Semuanya terjadi dalam **satu** periode. ¦ The first line is a surprise. The one-period processor is faster than the plain pipeline. Part of the reason is that its memories here have only 64 words, and answer without a clock. But the rest is real. In ‹pipeline› the longest path is the loop of the correction: compute, compare, choose the address, and read the memory. All of this happens in **one** period.
+. Di dua baris yang terakhir (‹repair late›) sebuah register memotong lingkaran itu. Jalur yang terlama lalu berpindah ke lingkaran yang berikutnya: ALU, bypass, dan kembali ke ALU. ¦ In the last two lines (‹repair late›) a register cuts that loop. The longest path then moves to the next loop: the ALU, the bypass, and back to the ALU.
+. Setiap baris datang dari hanya satu penempatan. Jadi perbedaan sebesar beberapa persen tidak berarti apa-apa. ¦ Every line comes from only one placement. So a difference of a few percent means nothing.
+{= **Koreksi langsung, atau lewat sebuah register?** Bandingkan keduanya untuk ‹crc› dan ‹sort›, dengan prediksi. Pakai [tabel dari CPI](#/chips/lessons/ak-epoch). ¦ **Correct at once, or through a register?** Compare the two for ‹crc› and ‹sort›, with prediction. Use the [table of CPIs](#/chips/lessons/ak-epoch).
+. **Langsung.** $\frac{38.45}{1.107}=34.7$ untuk ‹crc› dan $\frac{38.45}{1.338}=28.7$ juta instruksi per detik untuk ‹sort›. ¦ **At once.** $\frac{38.45}{1.107}=34.7$ for ‹crc› and $\frac{38.45}{1.338}=28.7$ million instructions per second for ‹sort›.
+. **Lewat sebuah register.** $\frac{46.90}{1.204}=39.0$ dan $\frac{46.90}{1.350}=34.7$. Jadi 12 % dan 21 % lebih cepat, untuk satu register. ¦ **Through a register.** $\frac{46.90}{1.204}=39.0$ and $\frac{46.90}{1.350}=34.7$. So 12 % and 21 % faster, for one register.
+. **Dan prosesor satu periode?** Ia punya CPI 1, jadi 43.9. Di FPGA yang kecil ini pipeline-nya **kalah**, selama programnya muat di 64 kata. Pipeline menang kalau memorinya memerlukan clock, atau kalau ALU hanya bagian kecil dari periodenya. Jadi selalu ukur. ¦ **And the one-period processor?** It has a CPI of 1, so 43.9. On this small FPGA the pipeline **loses**, as long as the program fits in 64 words. Pipelines win if the memory needs a clock, or if the ALU is only a small part of the period. So always measure.
 }
-! Versi pertama lebih lambat lagi: sinyal "instruksi ini ilegal" ikut menentukan apakah dekode menunggu. Itu nggak perlu, karena siapa pun yang membaca hasil instruksi ilegal akan dibuang juga. Membuangnya dari jalur itu gratis. **Cari di jalur kritis sesuatu yang nggak perlu tahu sekarang.** ¦ The first version was slower still: the signal "this instruction is illegal" helped decide whether decode waits. It need not, since whoever reads the result of an illegal instruction will be killed as well. Taking it off that path was free. **Look on the critical path for something that need not be known now.**
+! Versi yang pertama lebih lambat lagi. Di sana sinyal “instruksi ini ilegal” ikut menentukan apakah dekode harus menunggu. Itu tidak perlu: siapa pun yang membaca hasil dari instruksi yang ilegal juga akan dibuang. Menghapus sinyal itu dari jalurnya gratis. **Cari di jalur yang terlama sesuatu yang tidak perlu diketahui sekarang.** ¦ The first version was slower still. There the signal “this instruction is illegal” helped to decide whether decode must wait. That is not needed: whoever reads the result of an illegal instruction will be dropped as well. Removing that signal from the path was free. **Look on the longest path for something that need not be known now.**
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Rumusnya ¦ Its formula |
+| Waktu per instruksi ¦ Time per instruction | $\left(\frac Ln+o\right)(1+\gamma n)$ |
+| Kedalaman yang terbaik ¦ Best depth | $n^*=\sqrt{\frac L{\gamma o}}$ |
+| Batas dari sebuah lingkaran ¦ Limit of a loop | $T\ge\frac DR$ |
 # Tantangan ¦ Challenges
-{ (Dengan daya) Pilih $n$ yang memaksimalkan $\frac{\text{kinerja}^3}{\text{daya}}$, dengan daya sebanding $n^{1.1}\cdot f$ (register yang bertambah, dan frekuensi). Tulis syaratnya dan selesaikan untuk $L=2000$, $o=40$, $\gamma=0.09$. ¦ (With power) Choose $n$ to maximise $\frac{\text{performance}^3}{\text{power}}$, with power proportional to $n^{1.1}\cdot f$ (more registers, and frequency). Write the condition and solve it for $L=2000$, $o=40$, $\gamma=0.09$.
-. Minimumkan $3\ln\tau+1.1\ln n-\ln T$ dengan $T=\frac Ln+o$ dan $\tau=T(1+\gamma n)$: jadi $2\ln T+3\ln(1+\gamma n)+1.1\ln n$. ¦ Minimise $3\ln\tau+1.1\ln n-\ln T$ with $T=\frac Ln+o$ and $\tau=T(1+\gamma n)$: that is $2\ln T+3\ln(1+\gamma n)+1.1\ln n$.
-. Turunan kali $n$: $-\frac{2L}{L+on}+\frac{3\gamma n}{1+\gamma n}+1.1=0$. Di $n=5$: $-1.818+0.931+1.1=0.21$. Di $n=3$: $-1.887+0.638+1.1=-0.15$. Akarnya $n\approx3.8$. ¦ The derivative times $n$: $-\frac{2L}{L+on}+\frac{3\gamma n}{1+\gamma n}+1.1=0$. At $n=5$: $-1.818+0.931+1.1=0.21$. At $n=3$: $-1.887+0.638+1.1=-0.15$. The root is $n\approx3.8$.
-. Dari 24 tahap jadi 4. Ukuran yang kamu pilih menentukan jawabannya, dan itu yang membedakan inti ponsel dari inti server. $\blacksquare$ ¦ From 24 stages down to 4. The measure you choose decides the answer, and that is what separates a phone core from a server core. $\blacksquare$
+{ **Dengan daya.** Sekarang kita ingin memaksimalkan $\frac{\text{kinerja}^3}{\text{daya}}$. Dayanya sebanding dengan $n^{1.1}\cdot f$, karena ada lebih banyak register dan clock yang lebih cepat. Tulis syarat untuk $n$ yang terbaik, dan selesaikan untuk $L=2000$, $o=40$, dan $\gamma=0.09$. ¦ **With power.** Now we want to maximise $\frac{\text{performance}^3}{\text{power}}$. The power is proportional to $n^{1.1}\cdot f$, because there are more registers and a faster clock. Write the condition for the best $n$, and solve it for $L=2000$, $o=40$ and $\gamma=0.09$.
+. **Langkah 1: apa yang diminimumkan.** Kinerja adalah $\frac1\tau$, dan $f=\frac1T$ dengan $T=\frac Ln+o$. Jadi kita meminimumkan $3\ln\tau+1.1\ln n-\ln T$. Dengan $\tau=T(1+\gamma n)$ itu $2\ln T+3\ln(1+\gamma n)+1.1\ln n$. ¦ **Step 1: what to minimise.** Performance is $\frac1\tau$, and $f=\frac1T$ with $T=\frac Ln+o$. So we minimise $3\ln\tau+1.1\ln n-\ln T$. With $\tau=T(1+\gamma n)$ that is $2\ln T+3\ln(1+\gamma n)+1.1\ln n$.
+. **Langkah 2: turunannya, dikali $n$.** ¦ **Step 2: its derivative, times $n$.**
+= -\frac{2L}{L+on}+\frac{3\gamma n}{1+\gamma n}+1.1=0
+. **Langkah 3: coba.** Untuk $n=5$: $-1.818+0.931+1.1=0.21$. Untuk $n=3$: $-1.887+0.638+1.1=-0.15$. Akarnya kira-kira 3.8. $\blacksquare$ ¦ **Step 3: try.** For $n=5$: $-1.818+0.931+1.1=0.21$. For $n=3$: $-1.887+0.638+1.1=-0.15$. The root is about 3.8. $\blacksquare$
+. **Artinya.** Dari 24 tahap turun ke 4. Ukuran yang kamu pilih menentukan jawabannya. Itu perbedaan di antara inti untuk sebuah ponsel dan untuk sebuah server. ¦ **What it means.** From 24 stages down to 4. The measure that you choose decides the answer. That is the difference between a core for a phone and one for a server.
 }
-{ (Tahap yang nggak rata) Tundaan 5 blok: 200, 350, 150, 400, 300 ps, yang nggak bisa dipotong, dan $o=50$ ps. Berapa periode terbaik untuk 2, 3, dan 4 tahap? ¦ (Uneven stages) Five blocks of 200, 350, 150, 400, 300 ps that cannot be cut, and $o=50$ ps. The best period for 2, 3 and 4 stages?
-. Jumlahnya 1400. Dua tahap: $\{200,350,150\}=700$ dan $\{400,300\}=700$: 750 ps. ¦ They total 1400. Two stages: $\{200,350,150\}=700$ and $\{400,300\}=700$: 750 ps.
-. Tiga: batas bawah 467. $\{200,350\},\{150,400\},\{300\}$: 550 + 50 = 600 ps. Lebih baik nggak bisa: di bawah 550 blok 200 dan 350 harus terpisah, begitu juga 150 dan 400, lalu $200|350,150|400|300$ sudah empat ✓. ¦ Three: the lower bound is 467. $\{200,350\},\{150,400\},\{300\}$: 550 + 50 = 600 ps. No better: below 550 the blocks 200 and 350 must part, and so must 150 and 400, and then $200|350,150|400|300$ is already four ✓.
-. Empat: $200|350,150|400|300$: 500 + 50 = 550 ps. Lima tahap: 450 ps. $\blacksquare$ ¦ Four: $200|350,150|400|300$: 500 + 50 = 550 ps. Five stages: 450 ps. $\blacksquare$
+{ **Tahap yang tidak rata.** Ada lima blok yang berturut-turut dengan tunda 200, 350, 150, 400, dan 300 ps. Mereka tidak bisa dipotong. $o=50$ ps. Berapa periode yang terbaik untuk 2, 3, dan 4 tahap? ¦ **Uneven stages.** There are five successive blocks with delays of 200, 350, 150, 400 and 300 ps. They cannot be cut. $o=50$ ps. What is the best period for 2, 3 and 4 stages?
+. **Dua tahap.** Jumlahnya 1400. $\{200,350,150\}$ dan $\{400,300\}$ keduanya 700, jadi 750 ps. ¦ **Two stages.** They total 1400. $\{200,350,150\}$ and $\{400,300\}$ are both 700, so 750 ps.
+. **Tiga tahap.** $\{200,350\},\{150,400\},\{300\}$ memberi $550+50=600$ ps. Lebih baik tidak bisa: di bawah 550 blok 200 dan 350 harus terpisah, dan juga 150 dan 400. Itu sudah memberi empat tahap. ¦ **Three stages.** $\{200,350\},\{150,400\},\{300\}$ gives $550+50=600$ ps. Better is impossible: below 550 the blocks 200 and 350 must be separated, and also 150 and 400. That already gives four stages.
+. **Empat tahap.** $\{200\},\{350,150\},\{400\},\{300\}$ memberi $500+50=550$ ps. $\blacksquare$ ¦ **Four stages.** $\{200\},\{350,150\},\{400\},\{300\}$ gives $500+50=550$ ps. $\blacksquare$
 }
-{ (ALU dua tahap) ALU membatasi clock di 500 ps. Membelahnya jadi dua memberi 320 ps, tapi hasilnya datang satu clock lebih lambat ($\lambda=2$). Kalau 35% instruksi memakai hasil instruksi tepat sebelumnya, apakah layak? Di bagian berapa untungnya habis? ¦ (A two-stage ALU) The ALU limits the clock to 500 ps. Splitting it gives 320 ps, but results come a clock later ($\lambda=2$). If 35% of instructions use the result of the one just before, is it worth it? At what share does the gain vanish?
-. CPI dasar $c$ (misalkan 1.3): $\frac{1.3\cdot500}{1.65\cdot320}=1.23$ kali lebih cepat ✓. ¦ With a base CPI of $c$ (say 1.3): $\frac{1.3\cdot500}{1.65\cdot320}=1.23$ times faster ✓.
-. Impas: $(1.3+x)\cdot320=650$, $x=73\%$. ¦ Break-even: $(1.3+x)\cdot320=650$, $x=73\%$.
-. Pentium 4 membelah ALU-nya per 16 bit: bagian bawah siap setelah setengah clock, dan penjumlahan berantai nggak pernah menunggu. $\blacksquare$ ¦ The Pentium 4 split its ALU by 16 bits: the low half was ready after half a clock, and chained additions never waited. $\blacksquare$
+{ **ALU dengan dua tahap.** ALU-nya membatasi periodenya di 500 ps. Kalau ia dibelah menjadi dua tahap, periodenya menjadi 320 ps, tetapi hasilnya datang satu periode lebih lambat. CPI-nya sekarang 1.3, dan 35 % dari instruksinya memakai hasil dari yang tepat sebelumnya. Apakah itu layak? Di bagian berapa keuntungannya habis? ¦ **An ALU of two stages.** The ALU limits the period to 500 ps. If it is split into two stages, the period becomes 320 ps, but its results come one period later. The CPI is now 1.3, and 35 % of the instructions use the result of the one right before. Is it worth it? At what share does the gain vanish?
+. **Langkah 1: bandingkan.** CPI yang baru $1.3+0.35=1.65$. Jadi $\frac{1.3\cdot500}{1.65\cdot320}=1.23$ kali lebih cepat. Itu layak. ¦ **Step 1: compare.** The new CPI is $1.3+0.35=1.65$. So $\frac{1.3\cdot500}{1.65\cdot320}=1.23$ times faster. It is worth it.
+. **Langkah 2: titik impasnya.** $(1.3+x)\cdot320=650$ memberi $x=73$ %. $\blacksquare$ ¦ **Step 2: the break-even point.** $(1.3+x)\cdot320=650$ gives $x=73$ %. $\blacksquare$
+. **Sebuah trik.** Pentium 4 membelah ALU-nya per 16 bit. Separuh yang rendah sudah siap setelah setengah periode. Jadi penjumlahan yang berturut-turut tidak pernah menunggu. ¦ **A trick.** The Pentium 4 split its ALU by 16 bits. The low half was ready after half a period. So additions one after another never waited.
 }
-? Prosesor A: 3 GHz, CPI 1.5. Prosesor B: 2 GHz, CPI 0.8. Yang lebih cepat (ISA sama)? ¦ Processor A: 3 GHz, CPI 1.5. Processor B: 2 GHz, CPI 0.8. Which is faster (same ISA)?
-+ B, 25% lebih cepat ¦ B, by 25%
-- A, 50% lebih cepat ¦ A, by 50%
-- Sama ¦ Equal
-- A, 25% lebih cepat ¦ A, by 25%
-^ 2 lawan 2.5 instruksi per ns. ¦ 2 against 2.5 instructions per ns.
-? Prediktor baru memotong $\gamma$ jadi seperempat. Kedalaman terbaik menjadi? ¦ A new predictor cuts $\gamma$ to a quarter. The best depth becomes?
-+ Dua kali ¦ Twice as deep
-- Empat kali ¦ Four times
-- Separuh ¦ Half
-- Tetap ¦ Unchanged
-^ $n^*\propto\frac1{\sqrt\gamma}$.
-? Sebuah lingkaran punya tundaan 900 ps dan 2 register. Periode terkecil? ¦ A loop has a delay of 900 ps and 2 registers. The smallest period?
+? Prosesor A punya 3 GHz dan CPI 1.5. Prosesor B punya 2 GHz dan CPI 0.8. ISA-nya sama. Yang mana yang lebih cepat? ¦ Processor A has 3 GHz and a CPI of 1.5. Processor B has 2 GHz and a CPI of 0.8. Their ISA is the same. Which one is faster?
++ B, sebesar 25 % ¦ B, by 25 %
+- A, sebesar 50 % ¦ A, by 50 %
+- Keduanya sama cepat ¦ They are equally fast
+- A, sebesar 25 % ¦ A, by 25 %
+^ A mengerjakan 2 instruksi per ns, dan B 2.5. ¦ A does 2 instructions per ns, and B 2.5.
+? Sebuah prediktor yang baru membuat $\gamma$ empat kali lebih kecil. Apa yang terjadi dengan kedalaman yang terbaik? ¦ A new predictor makes $\gamma$ four times smaller. What happens to the best depth?
++ Ia menjadi dua kali lebih dalam ¦ It becomes twice as deep
+- Ia menjadi empat kali lebih dalam ¦ It becomes four times as deep
+- Ia menjadi separuhnya ¦ It becomes half
+- Ia tidak berubah ¦ It does not change
+^ $n^*$ sebanding dengan $\frac1{\sqrt\gamma}$. ¦ $n^*$ is proportional to $\frac1{\sqrt\gamma}$.
+? Sebuah lingkaran punya tunda 900 ps dan 2 register. Berapa periode yang paling pendek? ¦ A loop has a delay of 900 ps and 2 registers. What is the shortest period?
 + 450 ps
 - 900 ps
 - 300 ps
 - 1800 ps
-^ $\frac DR$.
-? Kenapa menambah register di lingkaran ALU → bypass → ALU nggak gratis? ¦ Why is adding a register to the loop ALU → bypass → ALU not free?
-+ Instruksi yang bergantung harus menunggu satu clock lagi ¦ Dependent instructions must wait one more clock
-- Periodenya jadi lebih panjang ¦ The period gets longer
-- ALU-nya jadi salah ¦ The ALU becomes wrong
-- Register nggak muat ¦ There is no room for registers
-^ CPI naik, dan itu yang harus dibandingkan dengan periode. ¦ CPI rises, and that must be weighed against the period.
-? Di $n^*$, apa yang sama besar? ¦ At $n^*$, which two are equal?
+^ $\frac DR=\frac{900}2$. ¦ $\frac DR=\frac{900}2=450$.
+? Kenapa menambah sebuah register di lingkaran dari ALU dan bypass tidak gratis? ¦ Why is adding a register to the loop of ALU and bypass not free?
++ Karena instruksi yang memerlukan hasilnya harus menunggu satu periode lagi ¦ Because instructions that need the result must wait one more period
+- Karena periodenya menjadi lebih panjang ¦ Because the period becomes longer
+- Karena ALU-nya lalu salah menghitung ¦ Because the ALU then computes wrongly
+- Karena tidak ada tempat untuk registernya ¦ Because there is no room for the register
+^ CPI-nya naik, dan itu harus dibandingkan dengan periode yang lebih pendek. ¦ The CPI rises, and that must be weighed against the shorter period.
+? Dua besaran mana yang sama besar di $n^*$? ¦ Which two quantities are equal at $n^*$?
 + $\frac Ln$ dan $\gamma on$ ¦ $\frac Ln$ and $\gamma on$
 - $\frac Ln$ dan $o$ ¦ $\frac Ln$ and $o$
 - $L$ dan $\gamma$ ¦ $L$ and $\gamma$
-- $n$ dan CPI ¦ $n$ and CPI
-^ Syarat sama di AM-GM. ¦ The equality case of AM-GM.
-? Kinerja di $n=12$ cuma 10% di bawah yang terbaik di $n=24$. Kenapa orang memilih 12? ¦ Performance at $n=12$ is just 10% below the best at $n=24$. Why do people pick 12?
-+ Clocknya jauh lebih lambat, jadi dayanya lebih kecil ¦ The clock is much slower, so it uses less power
-- CPI-nya lebih besar ¦ Its CPI is larger
-- $n=24$ nggak bisa dibuat ¦ $n=24$ cannot be built
-- Programnya lebih pendek ¦ Programs are shorter
-^ Daya kira-kira sebanding dengan frekuensi dan jumlah register. ¦ Power grows roughly with frequency and with the number of registers.
+- $n$ dan CPI-nya ¦ $n$ and the CPI
+^ Itu kasus di mana kedua rata-ratanya sama. ¦ That is the case in which the two means are equal.
+? Dengan $n=12$ kinerjanya hanya 10 % di bawah yang terbaik di $n=24$. Kenapa orang lalu memilih 12? ¦ With $n=12$ the performance is only 10 % below the best at $n=24$. Why do people then choose 12?
++ Karena clock-nya jauh lebih lambat, jadi ia memakai lebih sedikit daya ¦ Because its clock is much slower, so it uses less power
+- Karena CPI-nya lebih besar ¦ Because its CPI is larger
+- Karena $n=24$ tidak bisa dibuat ¦ Because $n=24$ cannot be built
+- Karena programnya menjadi lebih pendek ¦ Because programs become shorter
+^ Dayanya naik dengan frekuensi dan dengan banyaknya register. ¦ The power grows with the frequency and with the number of registers.
 `),
 
-lesson('ak-tebak', 'ak-prosesor', 'Menebak cabang ¦ Guessing branches', 'Dua bit per cabang, rantai Markov yang menghitung akurasinya, dan sejarah yang mengalahkan keduanya. ¦ Two bits per branch, a Markov chain that computes their accuracy, and a history that beats both.', String.raw`
-. Tiap instruksi kelima atau keenam adalah cabang. Prosesor modern menebak semuanya dan benar lebih dari 95% dari waktu. Di sini kita hitung **kenapa** itu mungkin, dan kapan nggak. ¦ Every fifth or sixth instruction is a branch. Modern processors guess them all and are right more than 95% of the time. Here we work out **why** that is possible, and when it is not.
-# Ke mana dan apakah ¦ Where to and whether
-. Tahap ambil cuma tahu PC. Ia bahkan belum tahu instruksinya cabang. Jadi ia butuh tabel yang diindeks PC: **target buffer** menyimpan alamat tujuan terakhir, dan **penghitung** di sebelahnya bilang mau diambil atau nggak. ‹pipe.sv› punya 64 baris seperti itu. ¦ Fetch knows only the PC. It does not even know yet that the instruction is a branch. So it needs a table indexed by PC: the **target buffer** stores the last target, and a **counter** beside it says whether to take it. ‹pipe.sv› has 64 such rows.
-. Penghitung dua bit: naik kalau diambil, turun kalau nggak, berhenti di 0 dan 3. Tebak "diambil" kalau isinya 2 atau 3. ¦ A two-bit counter: up if taken, down if not, stopping at 0 and 3. Guess "taken" if it holds 2 or 3.
-{! (Akurasi untuk cabang acak) Cabang yang diambil dengan peluang $p$, saling bebas, dan $q=1-p$. Penghitung satu bit benar $p^2+q^2$ dari waktu, dan dua bit $\frac{p^3+q^3}{p^2+q^2}$. Keduanya nggak pernah melebihi $\max(p,q)$. ¦ (Accuracy on random branches) A branch taken with probability $p$, independently, and $q=1-p$. A one-bit counter is right $p^2+q^2$ of the time, and a two-bit one $\frac{p^3+q^3}{p^2+q^2}$. Neither ever exceeds $\max(p,q)$.
-. **Asumsi:** $0<p<1$ dan sudah jalan lama, jadi penghitungnya di distribusi tetapnya. ¦ **Assumption:** $0<p<1$, and long after the start, so the counter is in its steady distribution.
-. Satu bit: tebakannya adalah hasil terakhir. Cocok kalau dua hasil berurutan sama: $p^2+q^2$ ✓. ¦ One bit: the guess is the last outcome. Right if two outcomes in a row agree: $p^2+q^2$ ✓.
-. Dua bit: rantai lurus dengan langkah naik $p$ dan turun $q$. Di keadaan tetap arus antar tetangga seimbang, $\pi_ip=\pi_{i+1}q$, jadi $\pi_i\propto r^i$ dengan $r=\frac pq$. ¦ Two bits: a chain in a line with steps up $p$ and down $q$. In steady state the flow between neighbours balances, $\pi_ip=\pi_{i+1}q$, so $\pi_i\propto r^i$ with $r=\frac pq$.
-. $\pi_2+\pi_3=\frac{r^2(1+r)}{(1+r)(1+r^2)}=\frac{p^2}{p^2+q^2}$. Benar kalau menebak diambil dan diambil, atau sebaliknya: $p\cdot\frac{p^2}{p^2+q^2}+q\cdot\frac{q^2}{p^2+q^2}$ ✓. ¦ $\pi_2+\pi_3=\frac{r^2(1+r)}{(1+r)(1+r^2)}=\frac{p^2}{p^2+q^2}$. Right if it guesses taken and it is, or the reverse: $p\cdot\frac{p^2}{p^2+q^2}+q\cdot\frac{q^2}{p^2+q^2}$ ✓.
-. Tebakan apa pun yang nggak tahu hasil berikutnya benar dengan peluang $xp+(1-x)q\le\max(p,q)$ ✓. $\blacksquare$ ¦ Any guess that does not know the next outcome is right with probability $xp+(1-x)q\le\max(p,q)$ ✓. $\blacksquare$
-. **Batas berlakunya:** cabang sungguhan nggak acak. Semua prediktor yang bagus hidup dari situ. ¦ **Where it stops:** real branches are not random. All good predictors live on that.
+lesson('ak-tebak', 'ak-prosesor', 'Menebak cabang ¦ Guessing branches', 'Bab ini menjelaskan cara sebuah prosesor menebak percabangan dengan dua bit per cabang, menghitung seberapa sering ia benar, dan menunjukkan kenapa sejarah dari cabangnya menolong. ¦ This chapter explains how a processor guesses branches with two bits each, computes how often it is right, and shows why the history of a branch helps.', String.raw`
+. Kira-kira setiap instruksi yang kelima atau keenam adalah sebuah percabangan. [Setiap tebakan yang salah](#/chips/lessons/ak-epoch) membuang beberapa periode, dan di pipeline yang dalam belasan. Prosesor yang modern menebak semua percabangan, dan benar di lebih dari 95 % kasus. ¦ About every fifth or sixth instruction is a branch. [Every wrong guess](#/chips/lessons/ak-epoch) throws away some periods, and in deep pipelines more than ten. Modern processors guess all branches, and are right in more than 95 % of the cases.
+. Bagaimana itu mungkin, tanpa mengetahui datanya? Dan kapan itu tidak mungkin? ¦ How is that possible, without knowing the data? And when is it impossible?
+: Diambil ¦ Taken :: Sebuah percabangan diambil kalau ia melompat ke tujuannya, dan tidak diambil kalau programnya berjalan terus ke instruksi berikutnya. ¦ A branch is taken if it jumps to its target, and not taken if the program goes on to the next instruction.
+: Akurasi ¦ Accuracy :: Bagian dari percabangan yang ditebak benar. ¦ The share of branches that are guessed right.
+# Ke mana, dan apakah? ¦ Where to, and whether?
+. Tahap ambil hanya mengetahui PC-nya. Ia bahkan belum mengetahui bahwa instruksi di sana sebuah percabangan, karena instruksinya masih dibaca. Jadi ia memerlukan sebuah tabel yang dicari dengan PC itu. ¦ The fetch stage knows only the PC. It does not even know yet that the instruction there is a branch, because the instruction is still being read. So it needs a table that is looked up with that PC.
+: Target buffer ¦ Target buffer :: Sebuah tabel yang mengingat, untuk setiap percabangan, ke mana ia pergi terakhir kali. ¦ A table that remembers, for every branch, where it went last time.
+: Penghitung dua bit ¦ Two-bit counter :: Sebuah bilangan dari 0 sampai 3 di sebelahnya. Ia naik satu kalau cabangnya diambil, dan turun satu kalau tidak. Ia berhenti di 0 dan di 3. Tebakannya “diambil” kalau isinya 2 atau 3. ¦ A number from 0 to 3 beside it. It goes up by one if the branch is taken, and down by one if not. It stops at 0 and at 3. The guess is “taken” if it holds 2 or 3.
+. ‹pipe.sv› punya 64 baris seperti itu. Seberapa baik sebuah penghitung seperti itu? Kita mulai dengan kasus yang paling sulit: sebuah cabang yang acak. ¦ ‹pipe.sv› has 64 such rows. How good is such a counter? We start with the hardest case: a random branch.
+{! **Akurasi untuk cabang yang acak.** Sebuah cabang diambil dengan peluang $p$, saling bebas. Tulis $q=1-p$. Penghitung dengan satu bit benar dengan peluang $p^2+q^2$. Yang dengan dua bit benar dengan peluang $\frac{p^3+q^3}{p^2+q^2}$. Keduanya tidak pernah lebih baik dari $\max(p,q)$. ¦ **Accuracy for random branches.** A branch is taken with probability $p$, independently. Write $q=1-p$. A one-bit counter is right with probability $p^2+q^2$. A two-bit counter is right with probability $\frac{p^3+q^3}{p^2+q^2}$. Neither is ever better than $\max(p,q)$.
+. **Asumsi:** $0<p<1$, dan prediktornya sudah lama berjalan. Jadi isi dari penghitungnya tersebar menurut distribusi yang tetap. ¦ **Assumptions:** $0<p<1$, and the predictor has been running for long. So the contents of its counter follow the steady distribution.
+. **Langkah 1: satu bit.** Tebakannya adalah hasil yang terakhir. Ia benar kalau dua hasil yang berturut-turut sama: $p^2+q^2$. ¦ **Step 1: one bit.** The guess is the last outcome. It is right if two successive outcomes are equal: $p^2+q^2$.
+. **Langkah 2: dua bit.** Isi dari penghitungnya adalah sebuah [rantai Markov](#/math/lessons/pr-markov) dengan empat keadaan di sebuah garis. Tulis $\pi_i$ peluang bahwa isinya $i$. Dalam jangka panjang sama banyak yang naik dan yang turun di antara dua tetangga: $\pi_ip=\pi_{i+1}q$. Jadi $\pi_i$ sebanding dengan $r^i$, dengan $r=\frac pq$. ¦ **Step 2: two bits.** The contents of the counter are a [Markov chain](#/math/lessons/pr-markov) with four states on a line. Write $\pi_i$ for the probability that it holds $i$. In the long run as many go up as down between two neighbours: $\pi_ip=\pi_{i+1}q$. So $\pi_i$ is proportional to $r^i$, with $r=\frac pq$.
+. **Langkah 3: peluang untuk menebak “diambil”.** ¦ **Step 3: the probability of guessing “taken”.**
+= \pi_2+\pi_3=\frac{r^2+r^3}{1+r+r^2+r^3}=\frac{r^2(1+r)}{(1+r)(1+r^2)}=\frac{p^2}{p^2+q^2}
+. **Langkah 4: kapan ia benar.** Ia menebak “diambil” dan itu terjadi, atau sebaliknya: $p\cdot\frac{p^2}{p^2+q^2}+q\cdot\frac{q^2}{p^2+q^2}$. ¦ **Step 4: when it is right.** It guesses “taken” and that happens, or the reverse: $p\cdot\frac{p^2}{p^2+q^2}+q\cdot\frac{q^2}{p^2+q^2}$.
+. **Langkah 5: batasnya.** Sebuah tebakan yang tidak mengetahui hasil berikutnya memilih “diambil” dengan suatu peluang $x$. Ia benar dengan peluang $xp+(1-x)q\le\max(p,q)$. $\blacksquare$ ¦ **Step 5: the limit.** A guess that does not know the next outcome chooses “taken” with some probability $x$. It is right with probability $xp+(1-x)q\le\max(p,q)$. $\blacksquare$
+. **Batas berlakunya:** cabang yang sebenarnya tidak acak. Semua prediktor yang bagus hidup dari itu. ¦ **Where it stops:** real branches are not random. All good predictors live on that.
 }
 & ak-tebak Akurasi terhadap peluang diambil. Penggeser: bit per penghitung. Garis putus-putus: tebakan tetap yang terbaik. ¦ Accuracy against the chance of being taken. Slider: bits per counter. Dashed: the best fixed guess.
-{= Cabang yang diambil 90% dari waktu, acak. Bandingkan satu bit, dua bit, dan selalu menebak "diambil". ¦ A branch taken 90% of the time, at random. Compare one bit, two bits, and always guessing "taken".
-. $0.81+0.01=0.82$. $\frac{0.729+0.001}{0.82}=0.890$. Selalu: 0.900. ¦ $0.81+0.01=0.82$. $\frac{0.729+0.001}{0.82}=0.890$. Always: 0.900.
-. Jadi kesalahan satu bit hampir dua kali lipat. Bit kedua membuat penghitung tahan terhadap satu kejutan. ¦ So one bit nearly doubles the mistakes. The second bit makes the counter immune to a single surprise.
+{= **Sebuah cabang yang diambil 90 % dari waktu.** Bandingkan satu bit, dua bit, dan selalu menebak “diambil”. ¦ **A branch taken 90 % of the time.** Compare one bit, two bits, and always guessing “taken”.
+. **Satu bit.** $0.81+0.01=0.82$. ¦ **One bit.** $0.81+0.01=0.82$.
+. **Dua bit.** $\frac{0.729+0.001}{0.82}=0.890$. ¦ **Two bits.** $\frac{0.729+0.001}{0.82}=0.890$.
+. **Selalu “diambil”.** 0.900. ¦ **Always “taken”.** 0.900.
+. **Artinya.** Satu bit membuat hampir dua kali lebih banyak kesalahan. Bit yang kedua membuat penghitungnya tahan terhadap satu kejutan. ¦ **What it means.** One bit makes almost twice as many mistakes. The second bit makes the counter immune to a single surprise.
 }
 # Loop dan sejarah ¦ Loops and history
-{! (Loop) Cabang penutup loop diambil $n-1$ kali lalu nggak diambil sekali, dan loopnya dijalankan berulang-ulang, $n\ge3$. Per putaran penuh, satu bit salah 2 kali dan dua bit salah 1 kali. Kalau prediktornya mengindeks tabelnya dengan $h\ge n-1$ hasil terakhir cabang itu, ia akhirnya nggak pernah salah. ¦ (Loops) A loop's closing branch is taken $n-1$ times and then not taken once, and the loop is run again and again, $n\ge3$. Per full run, one bit is wrong twice and two bits once. If the predictor indexes its table with the last $h\ge n-1$ outcomes of that branch, it is eventually never wrong.
-. **Asumsi:** panjang loop selalu sama, dan nggak ada cabang lain di baris tabel yang sama. ¦ **Assumption:** the loop always has the same length, and no other branch shares the table entry.
-. Satu bit: salah saat keluar, dan salah lagi di putaran pertama berikutnya karena ingat "nggak" ✓. ¦ One bit: wrong at the exit, and wrong again on the next first round, because it remembers "not taken" ✓.
-. Dua bit: saat keluar isinya 3, salah, turun ke 2. Putaran berikutnya masih menebak "diambil", benar, kembali ke 3 (butuh $n-1\ge1$ kali naik) ✓. ¦ Two bits: at the exit it holds 3, is wrong, and falls to 2. The next round still guesses "taken", is right, and returns to 3 (which takes $n-1\ge1$ steps up) ✓.
-. Sejarah: $h$ hasil terakhir dari pola periodik dengan satu "nggak" per $n$ langkah menentukan posisinya. Kalau ada "nggak" di antaranya, posisinya adalah jarak darinya. Kalau semuanya "diambil", jaraknya paling sedikit $n-1$ dan itu cuma satu posisi: tepat sebelum keluar ✓. Tiap baris tabel selalu melihat hasil yang sama, jadi penghitungnya jenuh di arah yang benar ✓. $\blacksquare$ ¦ History: the last $h$ outcomes of a periodic pattern with one "not taken" per $n$ steps fix the position. If a "not taken" is among them, the position is the distance from it. If all are "taken", that distance is at least $n-1$, which is a single position: right before the exit ✓. Each table entry always sees the same outcome, so its counter saturates in the right direction ✓. $\blacksquare$
+. Cabang yang paling umum bukan acak. Ia ada di akhir dari sebuah loop: diambil berkali-kali untuk kembali ke atas, dan sekali tidak diambil di akhirnya. ¦ The most common branch is not random. It sits at the end of a loop: taken many times to go back up, and once not taken at its end.
+: Sejarah ¦ History :: Hasil dari $h$ percabangan yang terakhir, sebagai sebuah kata dengan $h$ bit. Prediktornya punya satu penghitung untuk setiap kata seperti itu. **Sejarah sendiri** hanya melihat cabang yang sama. **Sejarah global** melihat semua cabang. ¦ The outcomes of the last $h$ branches, as a word of $h$ bits. The predictor has one counter for every such word. **Own history** looks only at the same branch. **Global history** looks at all branches.
+{! **Percabangan dari sebuah loop.** Sebuah cabang diambil $n-1$ kali, dan lalu sekali tidak. Itu terus berulang, dan $n\ge3$. Per putaran penuh satu bit salah 2 kali, dan dua bit salah 1 kali. Dengan sejarah sendiri sepanjang $h\ge n-1$ prediktornya akhirnya tidak pernah salah. ¦ **The branch of a loop.** A branch is taken $n-1$ times, and then once not. This repeats again and again, and $n\ge3$. Per full run one bit is wrong 2 times, and two bits 1 time. With own history of length $h\ge n-1$ the predictor is in the end never wrong.
+. **Asumsi:** panjang dari loop-nya selalu sama. Tidak ada cabang lain yang memakai penghitung yang sama. ¦ **Assumptions:** the length of the loop is always the same. No other branch uses the same counters.
+. **Langkah 1: satu bit.** Ia salah saat loop-nya berakhir. Ia salah lagi di putaran yang pertama dari loop berikutnya, karena ia mengingat “tidak”. ¦ **Step 1: one bit.** It is wrong when the loop ends. It is wrong again in the first round of the next loop, because it remembers “not taken”.
+. **Langkah 2: dua bit.** Di akhir loop-nya isinya 3. Ia salah, dan turun ke 2. Putaran berikutnya ia tetap menebak “diambil”, dan itu benar. Isinya kembali ke 3. ¦ **Step 2: two bits.** At the end of the loop it holds 3. It is wrong, and goes down to 2. In the next round it still guesses “taken”, and that is right. It returns to 3.
+. **Langkah 3: sejarah.** Kalau ada sebuah “tidak” di antara $h$ hasil yang terakhir, jaraknya memberitahu tempat kita di loop-nya. Kalau semuanya “diambil”, jaraknya paling sedikit $n-1$, dan itu hanya satu tempat: tepat sebelum akhirnya. Jadi setiap kata sejarah selalu diikuti oleh hasil yang sama, dan penghitungnya segera mempelajarinya. $\blacksquare$ ¦ **Step 3: history.** If there is a “not taken” among the last $h$ outcomes, its distance tells our place in the loop. If all are “taken”, the distance is at least $n-1$, and that is only one place: right before the end. So every history word is always followed by the same outcome, and its counter soon learns it. $\blacksquare$
 }
+. Program berikut mengukur lima prediktor. Kolom yang terakhir adalah sebuah loop dengan 4 putaran. ¦ The next program measures five predictors. The last column is a loop of 4 rounds.
 $ arch/predict.py
 > predict
-{= Jelaskan tiga angka: ‹crc› 73.4%, ‹fib› 50.0% untuk dua bit, dan ‹fib› 90.9% dengan sejarah. ¦ Explain three numbers: ‹crc› 73.4%, ‹fib› 50.0% for two bits, and ‹fib› 90.9% with history.
-. ‹crc› punya dua cabang di loop dalamnya. Satu mengikuti bit CRC yang acak: 50%. Satu menutup loop 32: $\frac{31}{32}=96.9\%$. Rata-ratanya 73.4% ✓. Nggak ada sejarah yang menolong yang acak. ¦ ‹crc› has two branches in its inner loop. One follows a random CRC bit: 50%. One closes a loop of 32: $\frac{31}{32}=96.9\%$. Their mean is 73.4% ✓. No history helps with the random one.
-. ‹fib› punya satu cabang: "$n<2$?". Di pohon rekursinya daun dan simpul hampir bergantian, dan penghitung dua bit yang mulai di tengah bisa salah hampir setiap saat. Separuhnya masih beruntung. ¦ ‹fib› has one branch: "$n<2$?". In its recursion tree leaves and inner nodes nearly alternate, and a two-bit counter hovering in the middle can be wrong almost every time. Half is a lucky result.
-. Sejarah 8 hasil terakhir mengenali posisi di pohonnya. Yang tersisa adalah tempat-tempat yang ditentukan oleh sesuatu yang lebih lama dari itu. ¦ A history of the last 8 outcomes recognises the place in the tree. What remains are the places decided by something older than that.
+{= **Jelaskan tiga angka itu.** Dengan dua bit ‹crc› 73.4 % dan ‹fib› 50.0 %. Dengan sejarah ‹fib› menjadi 90.9 %. ¦ **Explain three of those numbers.** With two bits ‹crc› has 73.4 % and ‹fib› 50.0 %. With history ‹fib› becomes 90.9 %.
+. **‹crc›** punya dua cabang di loop dalamnya. Yang pertama mengikuti sebuah bit dari checksum-nya, dan itu praktis acak: 50 %. Yang kedua menutup sebuah loop dengan 32 putaran: $\frac{31}{32}=96.9$ %. Rata-ratanya 73.4 %. Tidak ada sejarah yang bisa menolong yang acak. ¦ **‹crc›** has two branches in its inner loop. The first follows a bit of the checksum, and that is practically random: 50 %. The second closes a loop of 32 rounds: $\frac{31}{32}=96.9$ %. Their mean is 73.4 %. No history can help with the random one.
+. **‹fib› dengan dua bit** hanya punya satu cabang: “apakah $n<2$?”. Di pohon dari rekursinya daun dan simpul yang lain hampir bergantian. Penghitungnya terus berada di tengah, dan sering salah. ¦ **‹fib› with two bits** has only one branch: “is $n<2$?”. In the tree of its recursion leaves and other nodes almost take turns. The counter hovers in the middle, and is often wrong.
+. **‹fib› dengan sejarah.** Delapan hasil yang terakhir memberitahu tempat kita di pohon itu. Yang masih salah adalah tempat yang ditentukan oleh sesuatu yang lebih lama. ¦ **‹fib› with history.** The last eight outcomes tell our place in that tree. What is still wrong are places decided by something older.
 }
 # Ukuran yang jujur ¦ An honest measure
-. Akurasi menipu. Yang dibayar adalah kesalahan per seribu **instruksi**, dengan $b$ bagian cabang dan $A$ akurasi: ¦ Accuracy misleads. What you pay for is mistakes per thousand **instructions**, with $b$ the share of branches and $A$ the accuracy:
-= \text{MPKI}=1000\cdot b\,(1-A)
-. Dari 95% ke 97.5% kedengarannya sedikit. Itu memotong separuh dari semua clock yang hilang. ¦ From 95% to 97.5% sounds small. It halves all the clocks lost.
+. Akurasi bisa menipu. Dari 95 % ke 97.5 % terdengar seperti sedikit. Tetapi kesalahannya turun dari 5 % ke 2.5 %, jadi separuh dari semua periode yang hilang ikut hilang. ¦ Accuracy can mislead. From 95 % to 97.5 % sounds like little. But the mistakes fall from 5 % to 2.5 %, so half of all lost periods disappear.
+: MPKI ¦ MPKI :: Banyaknya kesalahan per seribu instruksi: $1000\cdot b\,(1-A)$, dengan $b$ bagian dari percabangan dan $A$ akurasinya. ¦ The number of mistakes per thousand instructions: $1000\cdot b\,(1-A)$, with $b$ the share of branches and $A$ the accuracy.
+# Ringkasan ¦ Summary
+| Prediktor ¦ Predictor | Cabang acak ¦ Random branch | Loop dengan $n$ putaran ¦ Loop of $n$ rounds |
+| Satu bit ¦ One bit | $p^2+q^2$ | 2 kesalahan ¦ 2 mistakes |
+| Dua bit ¦ Two bits | $\frac{p^3+q^3}{p^2+q^2}$ | 1 kesalahan ¦ 1 mistake |
+| Sejarah ¦ History | Paling baik $\max(p,q)$ ¦ At best $\max(p,q)$ | 0, kalau $h\ge n-1$ ¦ 0, if $h\ge n-1$ |
 # Tantangan ¦ Challenges
-{ (Lawan terburuk) Buktikan: untuk **setiap** prediktor yang deterministik ada deret hasil yang membuatnya salah 100% dari waktu. Apa artinya untuk uji kecepatan dan untuk keamanan? ¦ (The worst opponent) Prove: for **every** deterministic predictor there is a sequence of outcomes that makes it wrong 100% of the time. What does that mean for benchmarks and for security?
-. Buat deretnya langkah demi langkah: jalankan prediktornya pada hasil sejauh ini, lihat tebakannya, dan pilih kebalikannya ✓. ¦ Build the sequence step by step: run the predictor on the outcomes so far, see its guess, and choose the opposite ✓.
-. Jadi akurasi selalu tentang program tertentu, nggak pernah tentang prediktornya sendiri. Dan penyerang yang tahu prediktornya bisa memaksa salah tebak di tempat yang ia mau. Itu langkah pertama serangan Spectre. $\blacksquare$ ¦ So accuracy is always about particular programs, never about the predictor alone. And an attacker who knows the predictor can force a wrong guess wherever they like. That is the first step of the Spectre attacks. $\blacksquare$
+{ **Lawan yang terburuk.** Buktikan bahwa untuk **setiap** prediktor yang deterministik ada sebuah deret dari hasil yang membuatnya selalu salah. Apa artinya untuk uji kecepatan? Apa artinya untuk keamanan? ¦ **The worst opponent.** Prove that for **every** deterministic predictor there is a sequence of outcomes that makes it always wrong. What does that mean for benchmarks? What does it mean for security?
+. **Langkah 1: buat deretnya satu per satu.** Jalankan prediktornya untuk hasil-hasil yang sudah ada. Lihat tebakannya untuk yang berikutnya, dan pilih kebalikannya. $\blacksquare$ ¦ **Step 1: build the sequence one by one.** Run the predictor on the outcomes so far. Look at its guess for the next one, and choose the opposite. $\blacksquare$
+. **Langkah 2: uji kecepatan.** Sebuah akurasi selalu tentang program tertentu, dan tidak pernah tentang prediktornya sendiri. ¦ **Step 2: benchmarks.** An accuracy is always about certain programs, and never about the predictor alone.
+. **Langkah 3: keamanan.** Seorang penyerang yang mengenal prediktornya bisa memaksa sebuah tebakan yang salah di tempat yang dipilihnya. Itu langkah yang pertama dari serangan Spectre. ¦ **Step 3: security.** An attacker who knows the predictor can force a wrong guess at a place of their choice. That is the first step of the Spectre attacks.
 }
-{ (Tumpukan kembali) ‹fib› punya satu ‹jalr› untuk kembali, dan dua tempat pemanggil. Target buffer mengingat tujuan terakhir. Kenapa ia sering salah? Rancang tumpukan alamat kembali, dan bilang kapan tumpukan 8 tempat gagal. ¦ (A return stack) ‹fib› has one returning ‹jalr› and two call sites. The target buffer remembers the last target. Why is it often wrong? Design a return-address stack, and say when a stack of 8 places fails.
-. Fungsi yang sama kembali ke tempat berbeda tiap kali. "Yang terakhir" cuma benar kalau pemanggilnya sama dua kali berturut-turut. ¦ The same function returns to a different place each time. "The last one" is right only if the caller is the same twice in a row.
-. Tumpukan: ‹jal x1› mendorong $pc+4$, ‹jalr x0, 0(x1)› mengambil puncaknya sebagai tebakan. Panggilan dan kembali bersarang, jadi puncaknya selalu benar ✓. ¦ A stack: ‹jal x1› pushes $pc+4$, ‹jalr x0, 0(x1)› pops the top as its guess. Calls and returns are nested, so the top is always right ✓.
-. Gagal kalau sarangnya lebih dalam dari 8: yang tertua tertimpa, dan salah tebak muncul saat rekursi sudah naik lebih dari 8 tingkat. Untuk ‹fib(15)› kebanyakan panggilan ada di dekat daun, jadi 8 hampir selalu cukup. Tumpukannya juga harus dipulihkan setelah salah tebak. $\blacksquare$ ¦ It fails if the nesting is deeper than 8: the oldest is overwritten, and wrong guesses appear once the recursion has climbed more than 8 levels. In ‹fib(15)› most calls are near the leaves, so 8 is nearly always enough. The stack must also be repaired after a wrong guess. $\blacksquare$
+{ **Tumpukan alamat kembali.** ‹fib› memanggil dirinya sendiri dari dua tempat, dan kembali dengan satu ‹jalr›. Target buffer-nya mengingat tujuan yang terakhir. Kenapa ia sering salah? Rancang sebuah tumpukan untuk alamat kembalinya. Kapan sebuah tumpukan dengan 8 tempat gagal? ¦ **A stack of return addresses.** ‹fib› calls itself from two places, and returns with one ‹jalr›. The target buffer remembers the last target. Why is it often wrong? Design a stack for the return addresses. When does a stack of 8 places fail?
+. **Langkah 1: kenapa.** Fungsi yang sama kembali ke tempat yang berbeda setiap kali. “Yang terakhir” hanya benar kalau ia dipanggil dari tempat yang sama dua kali berturut-turut. ¦ **Step 1: why.** The same function returns to a different place each time. “The last one” is right only if it is called from the same place twice in a row.
+. **Langkah 2: tumpukannya.** Setiap panggilan (‹jal x1›) menaruh $pc+4$ di atas. Setiap kembali (‹jalr x0, 0(x1)›) mengambil yang teratas sebagai tebakannya. Panggilan selalu bersarang, jadi yang teratas selalu benar. ¦ **Step 2: the stack.** Every call (‹jal x1›) puts $pc+4$ on top. Every return (‹jalr x0, 0(x1)›) takes the top as its guess. Calls are always nested, so the top is always right.
+. **Langkah 3: kapan ia gagal.** Kalau panggilannya bersarang lebih dalam dari 8, yang tertua tertimpa. Di ‹fib(15)› kebanyakan panggilan ada di dekat daunnya, jadi 8 hampir selalu cukup. Setelah sebuah tebakan yang salah tumpukannya juga harus diperbaiki. $\blacksquare$ ¦ **Step 3: when it fails.** If the calls are nested deeper than 8, the oldest are overwritten. In ‹fib(15)› most calls are near the leaves, so 8 is almost always enough. After a wrong guess the stack must also be repaired. $\blacksquare$
 }
-{ (Tabrakan) Sebuah tabel 1024 penghitung tanpa tag dipakai bersama 300 cabang yang tersebar acak. Berapa cabang yang punya baris sendiri? Kapan berbagi baris nggak merugikan? ¦ (Collisions) A table of 1024 counters without tags is shared by 300 branches spread at random. How many branches have an entry of their own? When does sharing do no harm?
-. Peluang satu cabang sendirian: $\left(1-\frac1{1024}\right)^{299}=0.747$. Jadi sekitar 224 cabang. ¦ The chance that a branch is alone: $\left(1-\frac1{1024}\right)^{299}=0.747$. So about 224 branches.
-. Berbagi nggak merugikan kalau keduanya condong ke arah yang sama. Trik yang dipakai: simpan "cocok dengan arah biasanya" dan bukan "diambil". Karena kebanyakan cabang mengikuti arah biasanya, hampir semua tabrakan jadi ramah. $\blacksquare$ ¦ Sharing does no harm if both lean the same way. A trick in use: store "agrees with its usual direction" instead of "taken". Since most branches follow their usual direction, nearly all collisions become friendly. $\blacksquare$
+{ **Berbagi penghitung.** Sebuah tabel dengan 1024 penghitung tidak memeriksa cabang mana yang memakainya. 300 cabang tersebar acak di sana. Berapa di antaranya yang punya sebuah penghitung sendiri? Kapan berbagi tidak merugikan? ¦ **Sharing counters.** A table of 1024 counters does not check which branch uses them. 300 branches are spread over it at random. How many of them have a counter of their own? When does sharing do no harm?
+. **Langkah 1: peluangnya.** Untuk satu cabang tidak satu pun dari 299 yang lain boleh memilih tempat yang sama: $\left(1-\frac1{1024}\right)^{299}=0.747$. Jadi kira-kira 224 cabang. ¦ **Step 1: the probability.** For one branch none of the 299 others may choose the same place: $\left(1-\frac1{1024}\right)^{299}=0.747$. So about 224 branches.
+. **Langkah 2: kapan tidak merugikan.** Kalau keduanya biasanya pergi ke arah yang sama. $\blacksquare$ ¦ **Step 2: when it does no harm.** If both usually go the same way. $\blacksquare$
+. **Sebuah trik.** Simpan “sama dengan arah yang biasa”, dan bukan “diambil”. Kebanyakan cabang mengikuti arahnya yang biasa. Jadi hampir semua yang berbagi lalu cocok. ¦ **A trick.** Store “the same as its usual direction” instead of “taken”. Most branches follow their usual direction. So almost all that share then agree.
 }
-? Cabang acak dengan $p=0.8$. Akurasi penghitung dua bit? ¦ A random branch with $p=0.8$. The accuracy of a two-bit counter?
+? Sebuah cabang yang acak punya $p=0.8$. Berapa akurasi dari sebuah penghitung dua bit? ¦ A random branch has $p=0.8$. What is the accuracy of a two-bit counter?
 + 0.765
 - 0.80
 - 0.68
 - 0.64
-^ $\frac{0.512+0.008}{0.68}$.
-? Loop 10 putaran dijalankan berkali-kali. Akurasi satu bit dan dua bit untuk cabang penutupnya? ¦ A loop of 10 rounds is run many times. The accuracy of one bit and two bits on its closing branch?
-+ 80% dan 90% ¦ 80% and 90%
-- 90% dan 95% ¦ 90% and 95%
-- 90% dan 100% ¦ 90% and 100%
-- 50% dan 90% ¦ 50% and 90%
-^ Dua dan satu kesalahan per 10. ¦ Two and one mistakes per 10.
-? Kenapa target buffer dibutuhkan kalau arah cabangnya sudah ditebak benar? ¦ Why is a target buffer needed if the direction is already guessed right?
-+ Tahap ambil belum melihat instruksinya, jadi belum tahu tujuannya ¦ Fetch has not seen the instruction yet, so it does not know the target
-- Tujuannya selalu berubah ¦ The target always changes
-- Penghitungnya terlalu lambat ¦ The counter is too slow
-- Supaya hemat memori ¦ To save memory
-^ Alamat berikutnya harus ada sebelum kata ini selesai dibaca. ¦ The next address must exist before this word has been read.
-? 20% cabang, akurasi 96%, 14 clock per kesalahan. Tambahan CPI? ¦ 20% branches, 96% accuracy, 14 clocks per mistake. The added CPI?
+^ $\frac{p^3+q^3}{p^2+q^2}=\frac{0.512+0.008}{0.68}$. ¦ $\frac{p^3+q^3}{p^2+q^2}=\frac{0.512+0.008}{0.68}=0.765$.
+? Sebuah loop dengan 10 putaran dijalankan berkali-kali. Berapa akurasi dari satu bit dan dari dua bit untuk cabang di akhirnya? ¦ A loop of 10 rounds is run many times. What are the accuracies of one bit and of two bits for the branch at its end?
++ 80 % dan 90 % ¦ 80 % and 90 %
+- 90 % dan 95 % ¦ 90 % and 95 %
+- 90 % dan 100 % ¦ 90 % and 100 %
+- 50 % dan 90 % ¦ 50 % and 90 %
+^ Mereka membuat dua dan satu kesalahan per 10. ¦ They make two and one mistakes per 10.
+? Arah dari sebuah cabang sudah ditebak benar. Kenapa target buffer-nya tetap diperlukan? ¦ The direction of a branch has been guessed right. Why is the target buffer still needed?
++ Karena tahap ambil belum melihat instruksinya, jadi belum mengetahui tujuannya ¦ Because fetch has not seen the instruction yet, so it does not know the target
+- Karena tujuannya selalu berubah ¦ Because the target always changes
+- Karena penghitungnya terlalu lambat ¦ Because the counter is too slow
+- Untuk menghemat memori ¦ To save memory
+^ Alamat berikutnya harus sudah ada sebelum instruksi ini selesai dibaca. ¦ The next address must be there before this instruction has been read.
+? Ada 20 % percabangan, dengan akurasi 96 % dan 14 periode per kesalahan. Berapa yang ditambahkan ke CPI-nya? ¦ There are 20 % branches, with an accuracy of 96 % and 14 periods per mistake. How much is added to the CPI?
 + 0.112
 - 0.56
 - 2.69
 - 0.0112
-^ $0.2\cdot0.04\cdot14$.
-? Sejarah berapa panjang untuk menebak loop 7 putaran dengan sempurna? ¦ How long a history guesses a loop of 7 rounds perfectly?
+^ $0.2\cdot0.04\cdot14$. ¦ $0.2\cdot0.04\cdot14=0.112$.
+? Berapa panjang sejarah yang diperlukan untuk menebak sebuah loop dengan 7 putaran dengan sempurna? ¦ How long a history is needed to guess a loop of 7 rounds perfectly?
 + 6
 - 3
 - 7
 - 14
-^ $h\ge n-1$.
-? Prediktor mana yang benar lebih dari 50% di cabang yang mengikuti bit acak yang adil? ¦ Which predictor is right more than 50% of the time on a branch that follows fair random bits?
-+ Nggak ada ¦ None
+^ Syaratnya $h\ge n-1$. ¦ The condition is $h\ge n-1$.
+? Sebuah cabang mengikuti lemparan dari koin yang adil. Prediktor mana yang benar di lebih dari separuh kasusnya? ¦ A branch follows the tosses of a fair coin. Which predictor is right in more than half of the cases?
++ Tidak ada satu pun ¦ None at all
 - Sejarah global ¦ Global history
-- Dua bit ¦ Two bits
+- Penghitung dua bit ¦ A two-bit counter
 - Sejarah sendiri dengan 16 bit ¦ Own history of 16 bits
-^ $\max(p,q)=\frac12$. Ganti cabangnya dengan perhitungan tanpa cabang. ¦ $\max(p,q)=\frac12$. Replace the branch by a computation without one.
+^ $\max(p,q)=\frac12$. Lebih baik ganti cabang seperti itu dengan sebuah perhitungan tanpa percabangan. ¦ $\max(p,q)=\frac12$. It is better to replace such a branch by a computation without one.
 `),
 ];
