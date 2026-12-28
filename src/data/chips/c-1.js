@@ -255,253 +255,346 @@ $ c/loops.c
 ^ Indeksnya berjalan dari 0 sampai $n-1$. C tidak memeriksa apakah sebuah indeks sah. ¦ The indices run from 0 to $n-1$. C does not check whether an index is valid.
 `),
 
-lesson('ca-penunjuk', 'ca-bahasa', 'Pointer dan larik ¦ Pointers and arrays', 'Alamat adalah bilangan dengan tipe. Dari situ semua ikut: aritmetika, larik yang kehilangan ukurannya, matriks, dan harga urutan yang salah. ¦ An address is a number with a type. Everything follows from that: arithmetic, arrays that lose their size, matrices, and the price of the wrong order.', String.raw`
-. Memori adalah larik byte bernomor. ‹&x› adalah nomor tempat ‹x› tinggal, dan ‹*p› adalah isi di nomor ‹p›. Di perangkat keras itu persis kabel alamat dan kabel data. ¦ Memory is a numbered array of bytes. ‹&x› is the number where ‹x› lives, and ‹*p› is the content at number ‹p›. In hardware these are exactly the address and the data wires.
+lesson('ca-penunjuk', 'ca-bahasa', 'Pointer dan larik ¦ Pointers and arrays', 'Bab ini menjelaskan alamat sebagai bilangan dengan tipe, hubungan antara pointer dan larik, matriks di memori, dan kenapa urutan sebuah loop menentukan kecepatannya. ¦ This chapter explains addresses as numbers with a type, the relation between pointers and arrays, matrices in memory, and why the order of a loop decides its speed.', String.raw`
+. Di [bab sebelumnya](#/chips/lessons/ca-kontrol) kita melihat bahwa sebuah fungsi hanya menerima salinan. Lalu bagaimana sebuah fungsi bisa menukar dua variabel dari pemanggilnya? Ia tidak memerlukan nilainya, tetapi **tempat** mereka. ¦ In the [previous chapter](#/chips/lessons/ca-kontrol) we saw that a function receives only copies. Then how can a function swap two variables of its caller? It does not need their values, but their **places**.
+# Alamat ¦ Addresses
+. Memori adalah deretan byte yang panjang, dan setiap byte punya nomor. Setiap variabel menempati satu atau beberapa byte berurutan di dalamnya. ¦ Memory is a long row of bytes, and every byte has a number. Every variable takes up one or more bytes in a row in it.
+: Alamat ¦ Address :: Nomor dari byte pertama yang ditempati sesuatu di memori. ¦ The number of the first byte that something occupies in memory.
+: Pointer ¦ Pointer :: Sebuah variabel yang isinya sebuah alamat. Tipenya juga mengatakan apa yang ada di alamat itu: ‹int *p› berarti bahwa di alamat ‹p› ada sebuah ‹int›. ¦ A variable whose content is an address. Its type also says what is at that address: ‹int *p› means that at address ‹p› there is an ‹int›.
+. Dua operator menghubungkan keduanya. ‹&x› adalah alamat dari ‹x›. ‹*p› adalah isi dari memori di alamat ‹p›, dan ia bisa dibaca maupun ditulis. Di perangkat keras itu tepat kabel alamat dan kabel data dari sebuah memori. ¦ Two operators connect them. ‹&x› is the address of ‹x›. ‹*p› is the content of memory at address ‹p›, and it can be read as well as written. In hardware these are exactly the address wires and the data wires of a memory.
 _ int x = 7;
 _ int *p = &x;     // p holds an address; its type says what lives there
 _ *p = 8;          // now x is 8
 _ void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }   // the way to change the caller's variables
+. ‹swap› dipanggil dengan ‹swap(&x, &y)›. Ia tetap menerima salinan, tetapi sekarang itu salinan dari dua **alamat**. Lewat alamat itu ia mencapai variabel yang asli. ¦ ‹swap› is called as ‹swap(&x, &y)›. It still receives copies, but now they are copies of two **addresses**. Through those addresses it reaches the original variables.
+. Pointer yang tidak menunjuk ke apa pun diberi nilai khusus ‹NULL›. Membaca lewat pointer itu adalah [undefined behaviour](#/chips/lessons/ca-bit). ¦ A pointer that points to nothing gets the special value ‹NULL›. Reading through such a pointer is [undefined behaviour](#/chips/lessons/ca-bit).
 # Aritmetika alamat ¦ Address arithmetic
-. ‹p + i› maju $i$ **elemen**, bukan byte: alamatnya $p+i\cdot s$ dengan $s$ ukuran tipenya. ‹a[i]› cuma nama lain untuk ‹*(a + i)›, dan nama larik berubah jadi alamat elemen pertamanya hampir di mana pun, terutama waktu masuk ke fungsi. ¦ ‹p + i› moves $i$ **elements**, not bytes: its address is $p+i\cdot s$, with $s$ the size of the type. ‹a[i]› is just another name for ‹*(a + i)›, and an array's name turns into the address of its first element almost everywhere, above all on the way into a function.
+: Larik (array) ¦ Array :: Beberapa elemen dengan tipe yang sama, yang disimpan berurutan di memori tanpa celah. ‹int a[4]› punya elemen ‹a[0]› sampai ‹a[3]›. ¦ Several elements of the same type, stored one after another in memory without gaps. ‹int a[4]› has the elements ‹a[0]› to ‹a[3]›.
+. Kalau ‹p› menunjuk ke sebuah elemen, ‹p + i› menunjuk ke elemen yang $i$ tempat lebih jauh. C menghitung dalam **elemen**, dan bukan dalam byte. Kalau tipenya berukuran $s$ byte, alamat dari ‹p + i› adalah $p+i\cdot s$. ¦ If ‹p› points to an element, ‹p + i› points to the element $i$ places further. C counts in **elements**, and not in bytes. If the type has a size of $s$ bytes, the address of ‹p + i› is $p+i\cdot s$.
+. ‹a[i]› hanyalah nama lain untuk ‹*(a + i)›. Dan nama sebuah larik hampir di mana pun berubah menjadi alamat dari elemen pertamanya. Itu juga terjadi saat sebuah larik diberikan kepada sebuah fungsi: yang sampai di sana hanya sebuah pointer, dan **ukurannya hilang**. Karena itu panjangnya harus diberikan sebagai argumen tersendiri. ‹sizeof› memberi ukuran dari sesuatu dalam byte. ¦ ‹a[i]› is just another name for ‹*(a + i)›. And the name of an array turns into the address of its first element almost everywhere. This also happens when an array is given to a function: all that arrives there is a pointer, and **the size is lost**. So the length must be given as an argument of its own. ‹sizeof› gives the size of something in bytes.
 @ ca-alamat ‹int a[4]› di alamat ‹0x1000›, dan sebuah pointer ke ‹a[2]›. Alamat naik 4 tiap elemen. ¦ ‹int a[4]› at address ‹0x1000›, and a pointer to ‹a[2]›. Addresses rise by 4 per element.
-{! (Larik berdimensi dua) Elemen ‹m[i][j]› dari ‹T m[R][C]› ada di $A+(iC+j)s$, dan alamat yang berbeda menunjuk pasangan $(i,j)$ yang berbeda. ¦ (Two-dimensional arrays) Element ‹m[i][j]› of ‹T m[R][C]› is at $A+(iC+j)s$, and different addresses belong to different pairs $(i,j)$.
-. **Asumsi:** $0\le i<R$, $0\le j<C$, dan $s$ ukuran ‹T›. ¦ **Assumptions:** $0\le i<R$, $0\le j<C$, and $s$ is the size of ‹T›.
-. ‹m› adalah larik berisi $R$ larik, masing-masing sebesar $Cs$ byte. ‹m[i]› mulai di $A+i\cdot Cs$, dan di dalamnya ‹[j]› menambah $js$ ✓. ¦ ‹m› is an array of $R$ arrays, each of $Cs$ bytes. ‹m[i]› starts at $A+i\cdot Cs$, and inside it ‹[j]› adds $js$ ✓.
-. $iC+j$ dengan $0\le j<C$ adalah pembagian dengan sisa: $i$ dan $j$ bisa didapat kembali secara tunggal ✓. $\blacksquare$ ¦ $iC+j$ with $0\le j<C$ is division with remainder: $i$ and $j$ can be recovered uniquely ✓. $\blacksquare$
-. **Batas berlakunya:** $C$ harus diketahui untuk menghitung alamat, $R$ nggak. Karena itu parameter fungsi ditulis ‹int m[][512]›. Dan ‹m[0][600]› menghitung alamat ‹m[1][88]›, tapi menurut C itu tetap di luar batas. ¦ **Where it stops:** $C$ is needed to compute the address, $R$ is not. Hence function parameters read ‹int m[][512]›. And ‹m[0][600]› computes the address of ‹m[1][88]›, but for C it is out of bounds all the same.
+# Matriks ¦ Matrices
+. Memori hanya punya satu dimensi. Sebuah matriks dengan $R$ baris dan $C$ kolom karena itu disimpan baris demi baris: dulu seluruh baris 0, lalu baris 1, dan seterusnya. ¦ Memory has only one dimension. So a matrix with $R$ rows and $C$ columns is stored row by row: first all of row 0, then row 1, and so on.
+{! **Alamat di dalam sebuah matriks.** Sebuah matriks ‹T m[R][C]› mulai di alamat $A$, dan tipe ‹T› berukuran $s$ byte. Elemen ‹m[i][j]› lalu ada di alamat $A+(iC+j)s$, dan dua pasangan $(i,j)$ yang berbeda selalu punya alamat yang berbeda. ¦ **Addresses in a matrix.** A matrix ‹T m[R][C]› starts at address $A$, and the type ‹T› has a size of $s$ bytes. The element ‹m[i][j]› is then at address $A+(iC+j)s$, and two different pairs $(i,j)$ always have different addresses.
+. **Asumsi:** $0\le i<R$ dan $0\le j<C$. ¦ **Assumptions:** $0\le i<R$ and $0\le j<C$.
+. **Langkah 1: baris.** Bagi C ‹m› adalah sebuah larik dengan $R$ elemen, dan setiap elemennya adalah sebuah larik dengan $C$ elemen. Ukuran satu baris $Cs$ byte. Jadi ‹m[i]› mulai di $A+i\cdot Cs$. ¦ **Step 1: rows.** To C, ‹m› is an array of $R$ elements, and each of its elements is an array of $C$ elements. The size of one row is $Cs$ bytes. So ‹m[i]› starts at $A+i\cdot Cs$.
+. **Langkah 2: kolom.** Di dalam baris itu elemen ke-$j$ ada $js$ byte lebih jauh. Jumlahnya $A+(iC+j)s$. ¦ **Step 2: columns.** Within that row element $j$ is $js$ bytes further. Together that is $A+(iC+j)s$.
+. **Langkah 3: tidak ada yang bertabrakan.** Misalkan $N=iC+j$ dengan $0\le j<C$. Itu pembagian $N$ oleh $C$ dengan hasil bagi $i$ dan sisa $j$. Keduanya ditentukan secara tunggal oleh $N$. Jadi dari alamatnya $i$ dan $j$ bisa dihitung kembali. $\blacksquare$ ¦ **Step 3: no collisions.** Let $N=iC+j$ with $0\le j<C$. That is the division of $N$ by $C$ with quotient $i$ and remainder $j$. Both are determined uniquely by $N$. So from the address $i$ and $j$ can be computed back. $\blacksquare$
+. **Artinya.** Untuk menghitung alamat diperlukan $C$, tetapi tidak $R$. Karena itu parameter dari sebuah fungsi ditulis ‹int m[][512]›, dengan ukuran pertamanya kosong. ¦ **What it means.** To compute an address $C$ is needed, but $R$ is not. That is why a parameter of a function is written ‹int m[][512]›, with its first size empty.
+. **Batas berlakunya:** ‹m[0][600]› pada matriks dengan 512 kolom menghasilkan alamat yang sama dengan ‹m[1][88]›. Tetapi menurut C indeks 600 ada di luar baris itu, dan membacanya tetap tidak terdefinisi. ¦ **Where it stops:** ‹m[0][600]› in a matrix of 512 columns gives the same address as ‹m[1][88]›. But to C the index 600 is outside that row, and reading it is undefined all the same.
 }
-{= ‹int32_t m[512][512]› mulai di ‹0x10000›. Alamat ‹m[3][5]›? ¦ ‹int32_t m[512][512]› starts at ‹0x10000›. The address of ‹m[3][5]›?
-. $(3\cdot512+5)\cdot4=6164=\texttt{0x1814}$, jadi ‹0x11814›. ¦ $(3\cdot512+5)\cdot4=6164=\texttt{0x1814}$, so ‹0x11814›.
-. Dengan $C$ pangkat dua, perkaliannya cuma geseran. Untuk $C=500$ prosesor harus mengalikan, atau kompilator menambah 2000 tiap baris. ¦ With $C$ a power of two the product is a mere shift. For $C=500$ the processor must multiply, or the compiler adds 2000 per row.
+{= **Sebuah alamat dengan angka.** Diketahui ‹int32_t m[512][512]› mulai di alamat heksadesimal ‹0x10000›. Di mana ‹m[3][5]›? ¦ **An address in numbers.** Given is ‹int32_t m[512][512]› starting at the hexadecimal address ‹0x10000›. Where is ‹m[3][5]›?
+. **Jaraknya dari awal.** Sebuah ‹int32_t› berukuran 4 byte: ¦ **Its distance from the start.** An ‹int32_t› has 4 bytes:
+= (3\cdot512+5)\cdot4=6164=\texttt{0x1814}
+. **Alamatnya.** ‹0x10000 + 0x1814 = 0x11814›. ¦ **Its address.** ‹0x10000 + 0x1814 = 0x11814›.
+. **Artinya.** Karena 512 adalah pangkat dua, prosesor bisa menggeser dan tidak perlu mengalikan. Untuk $C=500$ kompilator harus mengalikan, atau menambahkan 2000 byte setiap kali barisnya berganti. ¦ **What it means.** Since 512 is a power of two, the processor can shift and need not multiply. For $C=500$ the compiler must multiply, or add 2000 bytes every time the row changes.
 }
 $ c/pointers.c
 > pointers
+. ‹3[a]› di baris ketiga dari keluarannya kelihatan aneh, tetapi sah. ‹3[a]› adalah ‹*(3 + a)›, dan itu sama dengan ‹*(a + 3)›. Jangan pernah menulisnya. ¦ ‹3[a]› in the third line of the output looks strange, but it is legal. ‹3[a]› is ‹*(3 + a)›, and that is the same as ‹*(a + 3)›. Never write it.
 # Urutan yang salah ¦ The wrong order
-{! (Harga menyusuri kolom) Menyusuri matriks $R\times C$ baris demi baris berpindah blok cache sekitar $\frac{RCs}L$ kali. Kolom demi kolom, dengan $Cs\ge L$, ia berpindah di **tiap** langkah: $RC$ kali. ¦ (The price of walking columns) Walking an $R\times C$ matrix row by row changes cache block about $\frac{RCs}L$ times. Column by column, with $Cs\ge L$, it changes at **every** step: $RC$ times.
-. **Asumsi:** blok $L$ byte, $s$ membagi $L$, matriksnya mulai di awal blok, $R\ge3$. ¦ **Assumptions:** blocks of $L$ bytes, $s$ divides $L$, the matrix starts at a block's start, $R\ge3$.
-. Per baris: alamatnya naik $s$ tiap langkah dan melewati $RCs$ byte berurutan: $\left\lceil\frac{RCs}L\right\rceil$ blok, masing-masing sekali ✓. ¦ By rows: the address rises by $s$ each step through $RCs$ consecutive bytes: $\left\lceil\frac{RCs}L\right\rceil$ blocks, each once ✓.
-. Per kolom: langkahnya $Cs\ge L$, jadi selalu ke blok lain. Dari dasar satu kolom ke puncak kolom berikutnya jaraknya $(R-1)Cs-s$. Itu juga blok lain kalau $\ge L$, yang pasti karena $R\ge3$. $\blacksquare$ ¦ By columns: the step is $Cs\ge L$, so always another block. From the bottom of one column to the top of the next it is $(R-1)Cs-s$. That is another block too if $\ge L$, which $R\ge3$ ensures. $\blacksquare$
-. **Batas berlakunya:** pindah blok belum tentu gagal. Kalau $R$ blok muat di [cache](#/chips/lessons/ak-cache), kolom berikutnya masih menemukannya di sana. ¦ **Where it stops:** a change of block is not always a miss. If $R$ blocks fit in the [cache](#/chips/lessons/ak-cache), the next column still finds them there.
+. Baris terakhir dari keluarannya membandingkan dua cara menjalani matriks yang sama. Keduanya melihat setiap elemen tepat sekali. Tetapi yang satu berpindah tempat enam belas kali lebih sering. Untuk mengerti kenapa itu penting, kita perlu satu gagasan dari perangkat keras. ¦ The last line of the output compares two ways of walking through the same matrix. Both look at every element exactly once. But one of them moves to another place sixteen times as often. To understand why that matters, we need one idea from hardware.
+: Blok cache ¦ Cache block :: Prosesor tidak mengambil satu ‹int› dari memori, tetapi selalu satu blok yang utuh, biasanya 64 byte. Blok itu disimpan di sebuah memori kecil yang cepat, yang disebut cache. ¦ A processor does not fetch one ‹int› from memory, but always a whole block, usually 64 bytes. That block is kept in a small, fast memory, called the cache.
+. Jadi kalau elemen berikutnya ada di blok yang sama, ia hampir gratis. Kalau ia ada di blok lain, prosesor mungkin harus menunggu. [Bab tentang cache](#/chips/lessons/ak-cache) membahas ini sepenuhnya. ¦ So if the next element is in the same block, it is almost free. If it is in another block, the processor may have to wait. The [chapter on caches](#/chips/lessons/ak-cache) treats this in full.
+{! **Harga dari menyusuri kolom.** Sebuah matriks punya $R$ baris, $C$ kolom, dan elemen berukuran $s$ byte. Blok cache berukuran $L$ byte. Menyusuri matriks itu baris demi baris berpindah blok sebanyak $\left\lceil\frac{RCs}L\right\rceil$ kali. Kolom demi kolom, kalau $Cs\ge L$, ia berpindah di **setiap** langkah, jadi $RC$ kali. ¦ **The price of walking along columns.** A matrix has $R$ rows, $C$ columns, and elements of $s$ bytes. A cache block has $L$ bytes. Walking through that matrix row by row changes block $\left\lceil\frac{RCs}L\right\rceil$ times. Column by column, if $Cs\ge L$, it changes at **every** step, so $RC$ times.
+. **Asumsi:** $L$ adalah kelipatan dari $s$, matriksnya mulai di awal sebuah blok, dan $R\ge3$. Langkah pertama kita hitung sebagai sebuah perpindahan. ¦ **Assumptions:** $L$ is a multiple of $s$, the matrix starts at the start of a block, and $R\ge3$. We count the first step as a change.
+. **Langkah 1: baris demi baris.** Alamatnya naik $s$ di setiap langkah, dan seluruhnya melewati $RCs$ byte berurutan. Itu $\left\lceil\frac{RCs}L\right\rceil$ blok, dan masing-masing dimasuki tepat sekali. ¦ **Step 1: row by row.** The address rises by $s$ in every step, and altogether passes through $RCs$ consecutive bytes. Those are $\left\lceil\frac{RCs}L\right\rceil$ blocks, and each is entered exactly once.
+. **Langkah 2: di dalam satu kolom.** Elemen berikutnya ada tepat satu baris lebih jauh, jadi $Cs$ byte. Karena $Cs\ge L$, itu selalu blok yang lain. ¦ **Step 2: within one column.** The next element is exactly one row further, so $Cs$ bytes. Since $Cs\ge L$, that is always another block.
+. **Langkah 3: ke kolom berikutnya.** Dari dasar satu kolom ke puncak kolom berikutnya jaraknya $(R-1)Cs-s$ byte. Karena $R\ge3$ dan $Cs\ge L\ge s$, itu paling sedikit $2Cs-s\ge Cs\ge L$. Jadi itu juga blok yang lain. $\blacksquare$ ¦ **Step 3: to the next column.** From the bottom of one column to the top of the next the distance is $(R-1)Cs-s$ bytes. Since $R\ge3$ and $Cs\ge L\ge s$, that is at least $2Cs-s\ge Cs\ge L$. So that is another block as well. $\blacksquare$
+. **Artinya.** Untuk matriks di program itu $R=C=512$, $s=4$, dan $L=64$. Teorinya memberi 16 384 dan 262 144, sama dengan keluaran programnya. Perbandingannya $\frac Ls=16$. ¦ **What it means.** For the matrix in the program $R=C=512$, $s=4$ and $L=64$. The theory gives 16,384 and 262,144, the same as the program's output. Their ratio is $\frac Ls=16$.
+. **Batas berlakunya:** pindah ke blok lain belum tentu berarti menunggu. Kalau $R$ blok muat di cache, kolom berikutnya masih menemukan semuanya di sana. ¦ **Where it stops:** moving to another block does not always mean waiting. If $R$ blocks fit in the cache, the next column still finds them all there.
 }
-. Program menghitung 16 384 lawan 262 144: enam belas kali, yaitu $\frac Ls$. ¦ The program counts 16,384 against 262,144: sixteen times, which is $\frac Ls$.
 & ca-langkah Bagian akses yang berpindah blok 64 byte, terhadap jarak antara dua akses. Penggeser: ukuran elemen. ¦ The share of accesses that change 64-byte block, against the distance between two accesses. Slider: the element size.
-{= Teks di C adalah larik ‹char› yang diakhiri byte 0. Berapa byte ‹"halo"›, dan apa bahayanya? ¦ Text in C is an array of ‹char› ended by a 0 byte. How many bytes is ‹"halo"›, and what is the danger?
-. 5 byte: ‹sizeof "halo"› = 5, tapi ‹strlen("halo")› = 4. ¦ 5 bytes: ‹sizeof "halo"› = 5, but ‹strlen("halo")› = 4.
-. Kalau nolnya hilang, semua fungsi teks terus membaca. Kalau tujuannya terlalu kecil, ‹strcpy› terus menulis: itulah *buffer overflow*, dan [yang ada di sana](#/chips/lessons/ca-tumpukan) termasuk alamat pulang fungsi. ¦ Without that zero all text functions read on. If the destination is too small, ‹strcpy› writes on: that is a *buffer overflow*, and [what lies there](#/chips/lessons/ca-tumpukan) includes the function's return address.
+# Teks ¦ Text
+. C tidak punya tipe khusus untuk teks. Sebuah teks adalah larik dari ‹char›, dan akhirnya ditandai oleh sebuah byte dengan nilai 0. ¦ C has no special type for text. A text is an array of ‹char›, and its end is marked by a byte with the value 0.
+{= **Berapa byte untuk “halo”?** Fungsi ‹strlen› menghitung huruf sampai byte 0, dan ‹sizeof› memberi ukuran seluruh lariknya. Berapa keduanya untuk ‹"halo"›, dan bahaya apa yang ada di sini? ¦ **How many bytes for “halo”?** The function ‹strlen› counts letters up to the 0 byte, and ‹sizeof› gives the size of the whole array. What are the two for ‹"halo"›, and what danger lies here?
+. **Ukurannya.** Empat huruf dan satu byte 0, jadi ‹sizeof "halo"› adalah 5, sedangkan ‹strlen("halo")› adalah 4. ¦ **Its size.** Four letters and one 0 byte, so ‹sizeof "halo"› is 5, while ‹strlen("halo")› is 4.
+. **Kalau byte 0 itu hilang,** semua fungsi untuk teks terus membaca, melewati akhir dari lariknya. ¦ **If that 0 byte is missing,** all functions for text read on, past the end of the array.
+. **Kalau tujuannya terlalu kecil,** ‹strcpy›, yang menyalin sebuah teks, terus menulis. Ini disebut **buffer overflow**. Yang tertimpa bisa termasuk alamat tempat fungsi itu akan kembali, seperti yang kita lihat di [bab tentang stack](#/chips/lessons/ca-tumpukan). Dengan cara ini banyak program sudah diambil alih oleh penyerang. ¦ **If the destination is too small,** ‹strcpy›, which copies a text, writes on. This is called a **buffer overflow**. What is overwritten may include the address to which the function will return, as we see in the [chapter on the stack](#/chips/lessons/ca-tumpukan). In this way attackers have taken over many programs.
 }
+# Ringkasan ¦ Summary
+| Tulisan ¦ Notation | Artinya ¦ Meaning |
+| ‹&x› | Alamat dari ‹x› ¦ The address of ‹x› |
+| ‹*p› | Isi di alamat ‹p› ¦ The content at address ‹p› |
+| ‹p + i› | $p+i\cdot s$ |
+| ‹a[i]› | ‹*(a + i)› |
+| ‹m[i][j]› | $A+(iC+j)s$ |
 # Tantangan ¦ Challenges
-{ (Balik kata) Balik urutan kata dalam teks tanpa larik tambahan. Buktikan caranya. ¦ (Reverse the words) Reverse the order of the words in a text without extra arrays. Prove the method.
-. Balik seluruhnya, lalu balik tiap kata. Dengan $R$ untuk membalik: $R(uv)=R(v)R(u)$. Jadi $R(w_1w_2\dots w_k)=R(w_k)\dots R(w_1)$, dan $R(R(w))=w$ ✓. ¦ Reverse everything, then reverse each word. With $R$ for reversal: $R(uv)=R(v)R(u)$. So $R(w_1w_2\dots w_k)=R(w_k)\dots R(w_1)$, and $R(R(w))=w$ ✓.
-. Hal yang sama memutar larik sebanyak $k$ tempat: tiga pembalikan. $\blacksquare$ ¦ The same rotates an array by $k$ places: three reversals. $\blacksquare$
+{ **Membalik kata-kata.** Sebuah teks berisi beberapa kata yang dipisahkan spasi. Balik urutan **kata-katanya** tanpa larik tambahan, supaya “aku suka chip” menjadi “chip suka aku”. Buktikan bahwa caramu benar. ¦ **Reversing the words.** A text contains several words separated by spaces. Reverse the order of its **words** without an extra array, so that “I like chips” becomes “chips like I”. Prove that your method is right.
+. **Langkah 1: caranya.** Balik dulu seluruh teksnya, huruf demi huruf. Lalu balik setiap kata sendiri-sendiri. Membalik bisa dilakukan di tempat, dengan menukar dari kedua ujung ke tengah. ¦ **Step 1: the method.** First reverse the whole text, letter by letter. Then reverse every word on its own. Reversing can be done in place, by swapping from both ends towards the middle.
+. **Langkah 2: buktinya.** Tulis $R(w)$ untuk teks $w$ yang dibalik. Kalau dua teks digabung, $R(uv)=R(v)R(u)$. Dengan mengulanginya untuk $k$ kata: ¦ **Step 2: the proof.** Write $R(w)$ for the text $w$ reversed. If two texts are joined, $R(uv)=R(v)R(u)$. Repeating this for $k$ words:
+= R(w_1w_2\dots w_k)=R(w_k)\dots R(w_2)R(w_1)
+. Spasi di antara kata-katanya hanyalah kata dengan satu huruf. Membalik setiap kata sekali lagi memberi $R(R(w))=w$. Yang tersisa adalah $w_k\dots w_2w_1$. $\blacksquare$ ¦ The spaces between the words are just words of one letter. Reversing every word once more gives $R(R(w))=w$. What is left is $w_k\dots w_2w_1$. $\blacksquare$
+. **Artinya.** Dengan cara yang sama sebuah larik bisa **diputar** sejauh $k$ tempat: anggap ia sebagai dua kata, dan lakukan tiga pembalikan. ¦ **What it means.** In the same way an array can be **rotated** by $k$ places: treat it as two words, and do three reversals.
 }
-{ (Menyalin yang bertumpuk) ‹copy(d, s, n)› menyalin $n$ byte. Kapan urutan naik merusak datanya sendiri, dan kenapa urutan turun lalu aman? ¦ (Overlapping copies) ‹copy(d, s, n)› copies $n$ bytes. When does the rising order destroy its own data, and why is the falling order then safe?
-. Naik: di langkah $i$ kita menulis $d+i$. Itu merusak kalau $d+i=s+j$ dengan $j>i$ yang belum dibaca: $0<d-s<n$. ¦ Rising: at step $i$ we write $d+i$. That destroys if $d+i=s+j$ with $j>i$ not yet read: $0<d-s<n$.
-. Turun: merusak kalau $d+i=s+j$ dengan $j<i$: $d<s$. Jadi kalau $d>s$, turun aman. ‹memmove› memilih arahnya, ‹memcpy› berjanji itu nggak perlu. $\blacksquare$ ¦ Falling: destroys if $d+i=s+j$ with $j<i$: $d<s$. So for $d>s$, falling is safe. ‹memmove› chooses the direction, ‹memcpy› is promised that it need not. $\blacksquare$
+{ **Menyalin yang bertumpuk.** ‹copy(d, s, n)› menyalin $n$ byte dari alamat $s$ ke alamat $d$, satu per satu. Kedua daerah itu boleh bertumpuk. Kapan urutan naik merusak data yang belum dibaca? Kenapa urutan turun aman dalam kasus itu? ¦ **Overlapping copies.** ‹copy(d, s, n)› copies $n$ bytes from address $s$ to address $d$, one by one. The two regions may overlap. When does the rising order destroy data that has not been read yet? Why is the falling order safe in that case?
+. **Langkah 1: urutan naik.** Di langkah $i$ kita menulis di alamat $d+i$. Yang belum dibaca adalah $s+j$ dengan $j>i$. Ada kerusakan kalau $d+i=s+j$ untuk sebuah $j>i$, jadi kalau $d-s=j-i$ positif dan kurang dari $n$. Itu berarti $0<d-s<n$. ¦ **Step 1: the rising order.** In step $i$ we write at address $d+i$. What has not been read yet is $s+j$ with $j>i$. There is damage if $d+i=s+j$ for some $j>i$, so if $d-s=j-i$ is positive and less than $n$. That means $0<d-s<n$.
+. **Langkah 2: urutan turun.** Sekarang yang belum dibaca adalah $s+j$ dengan $j<i$. Kerusakan memerlukan $d-s=j-i<0$. Kalau $d>s$, itu tidak mungkin, jadi urutan turun aman. $\blacksquare$ ¦ **Step 2: the falling order.** Now what has not been read is $s+j$ with $j<i$. Damage requires $d-s=j-i<0$. If $d>s$, that is impossible, so the falling order is safe. $\blacksquare$
+. **Artinya.** Fungsi ‹memmove› dari pustaka C memilih arah yang benar. Fungsi ‹memcpy› tidak memeriksanya. Di sana kamu yang berjanji bahwa kedua daerahnya tidak bertumpuk. ¦ **What it means.** The function ‹memmove› of the C library chooses the right direction. The function ‹memcpy› does not check. There it is you who promises that the two regions do not overlap.
 }
-{ (Lingkaran di senarai) Senarai berantai mungkin kembali ke dirinya sendiri. Temukan itu dengan dua pointer dan tanpa memori tambahan, dan buktikan mereka bertemu. ¦ (A loop in a list) A linked list may run back into itself. Detect it with two pointers and no extra memory, and prove that they meet.
-. Yang lambat maju 1, yang cepat maju 2. Kalau ada ujung, yang cepat menemukannya. ¦ The slow one moves 1, the fast one 2. If there is an end, the fast one finds it.
-. Kalau ada lingkaran sepanjang $\lambda$: begitu keduanya di dalamnya, jarak dari yang cepat ke yang lambat turun 1 modulo $\lambda$ tiap langkah, jadi dalam $<\lambda$ langkah ia nol. Turun **satu**, jadi nggak mungkin saling melompati. $\blacksquare$ ¦ If there is a loop of length $\lambda$: once both are inside, the distance from the fast to the slow one falls by 1 modulo $\lambda$ each step, so within $<\lambda$ steps it is zero. It falls by **one**, so they cannot jump past each other. $\blacksquare$
+{ **Lingkaran di sebuah senarai.** Di sebuah senarai berantai setiap simpul menyimpan alamat dari simpul berikutnya, dan simpul terakhir menyimpan ‹NULL›. Karena sebuah kesalahan senarainya mungkin kembali ke dirinya sendiri, dan lalu tidak punya akhir. Temukan itu dengan hanya dua pointer, tanpa memori tambahan. Buktikan bahwa caramu selalu selesai. ¦ **A loop in a list.** In a linked list every node stores the address of the next node, and the last node stores ‹NULL›. By some mistake the list may run back into itself, and then has no end. Detect this with only two pointers, without extra memory. Prove that your method always finishes.
+. **Langkah 1: caranya.** Satu pointer maju 1 simpul per langkah, dan yang lain maju 2. Kalau senarainya punya akhir, yang cepat menemukannya. Kalau mereka bertemu, ada sebuah lingkaran. ¦ **Step 1: the method.** One pointer moves on by 1 node per step, and the other by 2. If the list has an end, the fast one finds it. If they meet, there is a loop.
+. **Langkah 2: mereka pasti bertemu.** Misalkan ada lingkaran dengan $\lambda$ simpul. Setelah beberapa waktu keduanya ada di dalamnya. Sebut $g$ banyaknya simpul yang masih harus dikejar oleh yang cepat, dengan $0\le g<\lambda$. Di setiap langkah $g$ turun tepat 1. Jadi setelah kurang dari $\lambda$ langkah $g=0$. ¦ **Step 2: they must meet.** Suppose there is a loop of $\lambda$ nodes. After some time both are inside it. Call $g$ the number of nodes that the fast one still has to catch up, with $0\le g<\lambda$. In every step $g$ falls by exactly 1. So after fewer than $\lambda$ steps $g=0$.
+. **Langkah 3: mereka tidak bisa saling melompati.** Itu karena $g$ turun **satu** setiap kali, dan bukan dua. $\blacksquare$ ¦ **Step 3: they cannot jump past each other.** That is because $g$ falls by **one** each time, and not by two. $\blacksquare$
 }
-? ‹double *p› berisi 1000. ‹p + 3› menunjuk ke? ¦ ‹double *p› holds 1000. ‹p + 3› points to?
+? Sebuah ‹double *p› berisi alamat 1000, dan sebuah ‹double› berukuran 8 byte. Ke alamat mana ‹p + 3› menunjuk? ¦ A ‹double *p› contains the address 1000, and a ‹double› has 8 bytes. To which address does ‹p + 3› point?
 + 1024
 - 1003
 - 1012
 - 1006
-^ $3\cdot8$ byte. ¦ $3\cdot8$ bytes.
-? ‹void f(int a[10])›. Apa ‹sizeof(a)› di dalam ‹f›? ¦ ‹void f(int a[10])›. What is ‹sizeof(a)› inside ‹f›?
-+ Ukuran sebuah pointer ¦ The size of a pointer
-- 40
-- 10
-- 4
-^ Panjangnya harus dikirim sebagai argumen lain. ¦ The length must be passed as another argument.
-? ‹int m[10][20]›. Berapa ‹&m[4][3] - &m[1][1]› (dalam ‹int›)? ¦ ‹int m[10][20]›. What is ‹&m[4][3] - &m[1][1]› (in ‹int›s)?
+^ Pointer dihitung dalam elemen, jadi jaraknya $3\cdot8=24$ byte. ¦ Pointers count in elements, so the distance is $3\cdot8=24$ bytes.
+? Sebuah fungsi ditulis sebagai ‹void f(int a[10])›. Berapa ‹sizeof(a)› di dalam ‹f›? ¦ A function is written as ‹void f(int a[10])›. What is ‹sizeof(a)› inside ‹f›?
++ Ukuran dari sebuah pointer ¦ The size of a pointer
+- 40, ukuran dari sepuluh ‹int› ¦ 40, the size of ten ‹int›s
+- 10, banyaknya elemen ¦ 10, the number of elements
+- 4, ukuran dari satu ‹int› ¦ 4, the size of one ‹int›
+^ Yang diterima fungsi itu hanya sebuah alamat. Panjangnya harus diberikan sebagai argumen lain. ¦ All that the function receives is an address. The length must be given as another argument.
+? Diketahui ‹int m[10][20]›. Berapa ‹&m[4][3] - &m[1][1]›, dalam satuan ‹int›? ¦ Given is ‹int m[10][20]›. What is ‹&m[4][3] - &m[1][1]›, counted in ‹int›s?
 + 62
 - 32
 - 248
 - 50
-^ $3\cdot20+2$. ¦ $3\cdot20+2$.
-? Fungsi harus mengubah variabel pemanggilnya. Apa yang dikirim? ¦ A function must change its caller's variable. What is passed?
-+ Alamatnya ¦ Its address
-- Nilainya ¦ Its value
-- Namanya ¦ Its name
-- Ukurannya ¦ Its size
-^ ‹scanf("%d", &x)› adalah contohnya. ¦ ‹scanf("%d", &x)› is an example.
-? Loop menyusuri kolom matriks besar 4 kali lebih lambat. Perbaikan paling murah? ¦ A loop over the columns of a large matrix is 4 times slower. The cheapest fix?
-+ Tukar urutan kedua loop ¦ Swap the order of the two loops
-- Pakai ‹double› ¦ Use ‹double›
-- Pakai pointer sebagai ganti indeks ¦ Use pointers instead of indices
-- Kosongkan cache dulu ¦ Empty the cache first
-^ Kalau hasilnya nggak bergantung pada urutannya. ¦ If the result does not depend on the order.
-? Berapa byte yang harus disediakan untuk teks berisi 12 huruf ASCII? ¦ How many bytes must be reserved for a text of 12 ASCII letters?
+^ Selisihnya tiga baris dan dua kolom: $3\cdot20+2=62$. ¦ The difference is three rows and two columns: $3\cdot20+2=62$.
+? Sebuah fungsi harus mengubah sebuah variabel dari pemanggilnya. Apa yang harus diberikan kepadanya? ¦ A function must change a variable of its caller. What must be given to it?
++ Alamat dari variabel itu ¦ The address of that variable
+- Nilai dari variabel itu ¦ The value of that variable
+- Nama dari variabel itu ¦ The name of that variable
+- Ukuran dari variabel itu ¦ The size of that variable
+^ Contohnya ‹scanf("%d", &x)›, yang membaca sebuah bilangan ke dalam ‹x›. ¦ An example is ‹scanf("%d", &x)›, which reads a number into ‹x›.
+? Sebuah loop menyusuri kolom-kolom dari sebuah matriks besar, dan 4 kali lebih lambat dari yang diharapkan. Apa perbaikan yang paling murah? ¦ A loop walks along the columns of a large matrix, and is 4 times slower than expected. What is the cheapest repair?
++ Menukar urutan dari kedua loopnya ¦ Swapping the order of its two loops
+- Memakai ‹double› sebagai ganti ‹int› ¦ Using ‹double› instead of ‹int›
+- Memakai pointer sebagai ganti indeks ¦ Using pointers instead of indices
+- Mengosongkan cache sebelum loopnya mulai ¦ Emptying the cache before the loop starts
+^ Itu boleh kalau hasilnya tidak bergantung pada urutan elemennya. ¦ This is allowed if the result does not depend on the order of the elements.
+? Berapa byte yang harus disediakan untuk sebuah teks dengan 12 huruf ASCII, masing-masing satu byte? ¦ How many bytes must be reserved for a text of 12 ASCII letters, one byte each?
 + 13
 - 12
 - 24
 - 16
-^ Ditambah byte 0 di akhir. ¦ Plus the 0 byte at the end.
+^ Dua belas huruf, dan satu byte 0 yang menandai akhirnya. ¦ Twelve letters, and one 0 byte that marks the end.
 `),
 
-lesson('ca-struktur', 'ca-bahasa', 'Struct dan tata letaknya ¦ Structs and their layout', 'Di mana tiap medan tinggal, kenapa ada lubang, urutan yang terbukti paling hemat, dan senarai tanpa kasus khusus. ¦ Where each field lives, why there are holes, an order proved to be the tightest, and lists without special cases.', String.raw`
-. ‹struct› mengumpulkan beberapa medan jadi satu blok memori. Seperti ‹packed struct› di SystemVerilog, kecuali satu hal: C menaruh **lubang** di antaranya. ¦ A ‹struct› gathers several fields into one block of memory. It is like a ‹packed struct› in SystemVerilog, except for one thing: C puts **holes** between them.
+lesson('ca-struktur', 'ca-bahasa', 'Struct dan tata letaknya ¦ Structs and their layout', 'Bab ini menjelaskan bagaimana C menaruh medan-medan sebuah struct di memori, kenapa ada lubang di antaranya, dan cara mengubah senarai berantai tanpa kasus khusus. ¦ This chapter explains how C places the fields of a struct in memory, why there are holes between them, and how to change a linked list without special cases.', String.raw`
+. Sering beberapa nilai termasuk bersama. Sebuah pengukuran misalnya punya waktu, nilai, dan nomor kanal. Di Python kamu akan membuat sebuah kelas. Di C kita mengumpulkannya dalam sebuah struct. ¦ Several values often belong together. A measurement, for example, has a time, a value, and a channel number. In Python you would make a class. In C we gather them in a struct.
+: Struct ¦ Struct :: Sebuah tipe yang terdiri dari beberapa medan dengan nama, yang disimpan bersama dalam satu blok memori. ¦ A type that consists of several named fields, stored together in one block of memory.
+. Kalau ‹s› adalah sebuah struct, ‹s.x› adalah medannya yang bernama ‹x›. Kalau ‹p› adalah pointer ke sebuah struct, kita menulis ‹p->x›, dan itu singkatan dari ‹(*p).x›. ¦ If ‹s› is a struct, ‹s.x› is its field called ‹x›. If ‹p› is a pointer to a struct, we write ‹p->x›, and that is short for ‹(*p).x›.
+. Ini mirip dengan ‹packed struct› di [SystemVerilog](#/chips/lessons/sv-desain), kecuali satu hal yang penting: C menaruh **lubang** di antara medan-medannya. ¦ This resembles a ‹packed struct› in [SystemVerilog](#/chips/lessons/sv-desain), except for one important thing: C puts **holes** between its fields.
 # Kenapa ada lubang ¦ Why there are holes
-. Bus memori membaca kata yang utuh. ‹uint32_t› di alamat 5 akan butuh dua bacaan, atau trap di banyak prosesor. Jadi tiap tipe punya **alignment** $a$, sebuah pangkat dua, dan alamatnya harus kelipatan $a$. Biasanya $a$ sama dengan ukurannya. ¦ A memory bus reads whole words. A ‹uint32_t› at address 5 would take two reads, or a trap on many processors. So each type has an **alignment** $a$, a power of two, and its address must be a multiple of $a$. Usually $a$ equals its size.
-. Aturannya: tiap medan di offset kelipatan $a$ yang pertama sesudah medan sebelumnya. Alignment struct adalah yang terbesar di antara medannya, dan ukurannya dibulatkan ke kelipatannya, supaya elemen kedua di larik struct juga benar. ¦ The rule: each field goes to the first multiple of its $a$ after the previous field. A struct's alignment is the largest among its fields, and its size is rounded up to a multiple of it, so that the second element of an array of structs is right too.
-{! (Dari besar ke kecil) Urutkan medan menurut alignment, terbesar dulu. Maka nggak ada lubang di antara medan, dan ukurannya yang terkecil di antara semua urutan. ¦ (From large to small) Sort the fields by alignment, largest first. Then there are no holes between fields, and the size is the smallest of all orders.
-. **Asumsi:** ukuran tiap medan kelipatan alignmentnya sendiri (selalu begitu di C). ¦ **Assumption:** each field's size is a multiple of its own alignment (always so in C).
-. Offset medan ke-$k$ tanpa lubang adalah jumlah ukuran sebelumnya. Masing-masing kelipatan alignmentnya, yang $\ge a_k$ dan sama-sama pangkat dua, jadi kelipatan $a_k$ juga ✓. Jumlahnya kelipatan $a_k$: nggak perlu lubang. ¦ Without holes the offset of field $k$ is the sum of the sizes before it. Each is a multiple of its own alignment, which is $\ge a_k$ and also a power of two, so a multiple of $a_k$ ✓. The sum is a multiple of $a_k$: no hole needed.
-. Ukurannya $\left\lceil\frac{\sum s_i}{a_{max}}\right\rceil a_{max}$. Urutan mana pun butuh paling sedikit $\sum s_i$ dan harus kelipatan $a_{max}$: nggak bisa lebih kecil. $\blacksquare$ ¦ Its size is $\left\lceil\frac{\sum s_i}{a_{max}}\right\rceil a_{max}$. Any order needs at least $\sum s_i$ and must be a multiple of $a_{max}$: none is smaller. $\blacksquare$
-. **Batas berlakunya:** C **nggak** boleh mengurutkan medan sendiri. Dan yang paling hemat belum tentu yang paling cepat: dua medan yang ditulis dua inti sebaiknya di [blok cache yang berbeda](#/chips/lessons/ak-koheren). ¦ **Where it stops:** C may **not** reorder fields itself. And the tightest is not always the fastest: two fields written by two cores are better off in [different cache blocks](#/chips/lessons/ak-koheren).
+. Memori tidak memberi satu byte per satu byte. Ia memberi sebuah kata yang utuh, misalnya byte 4 sampai 7. Sebuah ‹uint32_t› di alamat 5 menempati byte 5 sampai 8, jadi ia ada di **dua** kata. Untuk membacanya diperlukan dua kali akses, dan beberapa prosesor menolaknya sama sekali. ¦ A memory does not deliver bytes one by one. It delivers a whole word, for example bytes 4 to 7. A ‹uint32_t› at address 5 occupies bytes 5 to 8, so it lies in **two** words. Reading it takes two accesses, and some processors refuse to do it at all.
+: Alignment ¦ Alignment :: Sebuah pangkat dua $a$ untuk setiap tipe. Alamat dari sebuah variabel dengan tipe itu harus kelipatan dari $a$. Untuk tipe-tipe dasar $a$ biasanya sama dengan ukurannya. ¦ A power of two $a$ for every type. The address of a variable of that type must be a multiple of $a$. For the basic types $a$ is usually equal to their size.
+: Offset ¦ Offset :: Jarak dari awal sebuah struct ke awal sebuah medan, dalam byte. ¦ The distance from the start of a struct to the start of a field, in bytes.
+. Dari situ ikut tiga aturan untuk sebuah struct. ¦ From this follow three rules for a struct.
+* Medan-medannya ditaruh dalam urutan yang kamu tulis. Setiap medan mendapat offset pertama yang merupakan kelipatan dari alignment-nya sendiri, setelah medan sebelumnya. ¦ The fields are placed in the order in which you write them. Every field gets the first offset that is a multiple of its own alignment, after the previous field.
+* Alignment dari seluruh struct adalah yang terbesar di antara medan-medannya. ¦ The alignment of the whole struct is the largest among its fields.
+* Ukurannya dibulatkan ke atas ke kelipatan dari alignment itu. Tanpa ini struct kedua di sebuah larik akan salah tempat, karena larik tidak punya celah di antara elemennya. ¦ Its size is rounded up to a multiple of that alignment. Without this the second struct in an array would be out of place, because an array has no gaps between its elements.
+{! **Dari besar ke kecil.** Urutkan medan-medan sebuah struct menurut alignment-nya, dari yang terbesar. Lalu tidak ada lubang di antara mereka, dan ukuran struct itu yang terkecil di antara semua urutan. ¦ **From large to small.** Sort the fields of a struct by their alignment, from the largest. Then there are no holes between them, and the size of that struct is the smallest among all orders.
+. **Asumsi:** ukuran dari setiap medan adalah kelipatan dari alignment-nya sendiri. Di C itu selalu benar. Kita sebut ukuran dan alignment dari medan ke-$k$ $s_k$ dan $a_k$. ¦ **Assumption:** the size of every field is a multiple of its own alignment. In C this is always true. We call the size and the alignment of field number $k$ $s_k$ and $a_k$.
+. **Langkah 1: tidak perlu lubang.** Tanpa lubang offset dari medan ke-$k$ adalah $s_1+\dots+s_{k-1}$. Setiap $s_i$ di sini adalah kelipatan dari $a_i$. Karena urutannya $a_i\ge a_k$, dan keduanya pangkat dua, $a_i$ sendiri kelipatan dari $a_k$. Jadi seluruh jumlahnya kelipatan dari $a_k$, dan medan itu boleh ditaruh tepat di sana. ¦ **Step 1: no hole is needed.** Without holes the offset of field number $k$ is $s_1+\dots+s_{k-1}$. Every $s_i$ here is a multiple of $a_i$. By the order $a_i\ge a_k$, and both are powers of two, so $a_i$ itself is a multiple of $a_k$. So the whole sum is a multiple of $a_k$, and the field may be placed exactly there.
+. **Langkah 2: ukurannya.** Yang tersisa hanyalah pembulatan di akhir: ¦ **Step 2: the size.** What remains is only the rounding at the end:
+= \text{sizeof}=\left\lceil\frac{\sum s_i}{a_{\max}}\right\rceil a_{\max}
+. **Langkah 3: tidak ada yang lebih kecil.** Urutan mana pun memerlukan paling sedikit $\sum s_i$ byte, dan ukurannya harus kelipatan dari $a_{\max}$. Rumus di atas adalah bilangan terkecil dengan kedua sifat itu. $\blacksquare$ ¦ **Step 3: nothing is smaller.** Any order needs at least $\sum s_i$ bytes, and its size must be a multiple of $a_{\max}$. The formula above is the smallest number with these two properties. $\blacksquare$
+. **Batas berlakunya:** C sendiri **tidak** boleh mengubah urutan medanmu, jadi kamu yang harus melakukannya. Dan yang paling kecil belum tentu yang paling cepat. Dua medan yang ditulis oleh dua inti prosesor lebih baik ada di [blok cache yang berbeda](#/chips/lessons/ak-koheren). ¦ **Where it stops:** C itself may **not** change the order of your fields, so you have to do it. And the smallest is not always the fastest. Two fields written by two processor cores are better placed in [different cache blocks](#/chips/lessons/ak-koheren).
 }
+. Program berikut mencetak offset dari medan-medan dua struct. Keduanya berisi data yang sama, dalam urutan yang berbeda. Bagian keduanya memakai senarai berantai, yang kita bahas sesudah ini. ¦ The next program prints the offsets of the fields of two structs. Both contain the same data, in a different order. Its second part uses a linked list, which we discuss after this.
 $ c/layout.c
 > layout
 @ ca-lubang ‹struct careless› dan ‹struct sorted›, 8 byte per baris. Yang bertitik-titik adalah lubang. ¦ ‹struct careless› and ‹struct sorted›, 8 bytes per row. Dashed areas are holes.
-{= ‹struct { char c; double d; char e; }›: ukurannya? Dan sejuta buah sesudah diurutkan? ¦ ‹struct { char c; double d; char e; }›: its size? And a million of them once sorted?
-. $c$ di 0, $d$ di 8, $e$ di 16, dibulatkan ke 24. Terurut: $d,c,e$: 10, jadi 16. Sejuta: 16 MB, bukan 24 MB. ¦ $c$ at 0, $d$ at 8, $e$ at 16, rounded to 24. Sorted: $d,c,e$: 10, so 16. A million: 16 MB instead of 24 MB.
+. Kedua struct itu berisi 16 byte data. Yang ditulis sembarangan memakai 32 byte, jadi separuhnya lubang. ¦ Both structs hold 16 bytes of data. The one written carelessly uses 32 bytes, so half of it is holes.
+{= **Sejuta struct.** Berapa ukuran dari ‹struct { char c; double d; char e; }›? Berapa memori yang dihemat dengan mengurutkannya, kalau kamu menyimpan sejuta buah? ¦ **A million structs.** What is the size of ‹struct { char c; double d; char e; }›? How much memory is saved by sorting it, if you store a million of them?
+. **Seperti yang ditulis.** ‹c› ada di offset 0. ‹d› memerlukan kelipatan 8, jadi ia di offset 8. ‹e› ada di 16, dan akhirnya di 17. Dibulatkan ke kelipatan 8 itu **24** byte. ¦ **As written.** ‹c› is at offset 0. ‹d› needs a multiple of 8, so it is at offset 8. ‹e› is at 16, and the end at 17. Rounded to a multiple of 8 that is **24** bytes.
+. **Terurut.** ‹d› di 0, ‹c› di 8, ‹e› di 9, dan akhirnya di 10. Dibulatkan itu **16** byte. ¦ **Sorted.** ‹d› at 0, ‹c› at 8, ‹e› at 9, and the end at 10. Rounded that is **16** bytes.
+. **Artinya.** Sejuta buah memerlukan 16 MB, dan bukan 24 MB. Karena lebih banyak struct muat di satu blok cache, programnya biasanya juga lebih cepat. ¦ **What it means.** A million of them need 16 MB, and not 24 MB. Since more structs fit in one cache block, the program is usually faster as well.
 }
 & ca-lubangnya Ukuran struct berisi $n$ medan besar dan $n$ medan 1 byte, ditaruh berselang-seling dan diurutkan. Penggeser: ukuran medan besarnya. ¦ The size of a struct with $n$ large fields and $n$ one-byte fields, alternating and sorted. Slider: the size of the large field.
 # Senarai tanpa kasus khusus ¦ Lists without special cases
-. Menyisipkan ke senarai berantai biasanya punya dua kasus: di depan, dan di tengah. Tapi kedua kasus mengubah hal yang sama: **sebuah pointer yang menunjuk ke simpul berikutnya**. Pointer itu tinggal di ‹head› atau di ‹next› simpul lain. Jadi bawa alamatnya. ¦ Inserting into a linked list usually has two cases: at the front and in the middle. But both change the same thing: **a pointer to the next node**. That pointer lives in ‹head› or in some node's ‹next›. So carry its address.
-{! (Sisip dengan pointer ganda) ‹insert› di program menjaga senarai tetap terurut dan nggak kehilangan simpul, juga untuk senarai kosong. ¦ (Insertion with a double pointer) ‹insert› in the program keeps the list sorted and loses no node, also for an empty list.
-. **Asumsi:** senarainya terurut naik, tanpa lingkaran, dan ‹n› belum ada di sana. ¦ **Assumptions:** the list is sorted, without loops, and ‹n› is not in it yet.
-. Invarian: ‹at› adalah alamat pointer yang menunjuk ke sisa senarai, dan semua sebelum sisa itu lebih kecil dari ‹n->value› ✓ (di awal: ‹&head›, nggak ada yang sebelumnya). ¦ Invariant: ‹at› is the address of the pointer to the rest of the list, and everything before that rest is below ‹n->value› ✓ (at the start: ‹&head›, with nothing before).
-. Berhenti kalau sisanya kosong atau mulai dengan yang $\ge$. ‹n->next = *at› menempelkan sisanya di belakang ‹n›, lalu ‹*at = n› menempelkan ‹n› di belakang yang sebelumnya. Urutannya: yang kecil, ‹n›, yang $\ge$ ✓. $\blacksquare$ ¦ It stops if the rest is empty or starts with one $\ge$. ‹n->next = *at› hangs the rest behind ‹n›, then ‹*at = n› hangs ‹n› behind what came before. The order: smaller ones, ‹n›, those $\ge$ ✓. $\blacksquare$
-. **Batas berlakunya:** kedua tulisan itu harus dalam urutan ini, dan dua utas butuh [kunci](#/chips/lessons/al-kunci). ¦ **Where it stops:** the two writes must come in this order, and two threads need a [lock](#/chips/lessons/al-kunci).
+: Senarai berantai ¦ Linked list :: Sederetan struct, yang disebut simpul. Setiap simpul menyimpan sebuah nilai, dan sebuah pointer ‹next› ke simpul berikutnya. Pointer ‹head› menunjuk ke simpul pertama, dan ‹next› dari simpul terakhir adalah ‹NULL›. ¦ A chain of structs, called nodes. Every node stores a value, and a pointer ‹next› to the next node. The pointer ‹head› points to the first node, and ‹next› of the last node is ‹NULL›.
+. Kita ingin menyisipkan sebuah simpul baru ke senarai yang terurut. Biasanya orang menulis dua kasus. Di depan harus diubah ‹head›, dan di tengah harus diubah ‹next› dari simpul sebelumnya. Kasus khusus seperti itu mudah terlupa, dan lalu menjadi kesalahan. ¦ We want to insert a new node into a sorted list. People usually write two cases. At the front ‹head› must be changed, and in the middle ‹next› of the previous node must be changed. Such a special case is easily forgotten, and then becomes a mistake.
+. Tetapi lihat lebih dekat. Di kedua kasus kita mengubah hal yang sama: **sebuah pointer yang menunjuk ke sisa dari senarainya**. Hanya tempat dari pointer itu yang berbeda. Jadi kita membawa **alamat** dari pointer itu. Tipenya ‹struct node **›, sebuah pointer ke sebuah pointer. ¦ But look more closely. In both cases we change the same thing: **a pointer to the rest of the list**. Only the place of that pointer differs. So we carry the **address** of that pointer. Its type is ‹struct node **›, a pointer to a pointer.
+{! **Menyisipkan dengan pointer ke pointer.** Fungsi ‹insert› di program di atas menjaga senarainya tetap terurut dan tidak kehilangan satu simpul pun, juga kalau senarainya kosong. ¦ **Inserting with a pointer to a pointer.** The function ‹insert› in the program above keeps the list sorted and loses not a single node, also if the list is empty.
+. **Asumsi:** senarainya terurut naik, tidak punya lingkaran, dan simpul baru ‹n› belum ada di dalamnya. ¦ **Assumptions:** the list is sorted in rising order, has no loop, and the new node ‹n› is not in it yet.
+. **Langkah 1: invariannya.** ‹at› adalah alamat dari pointer ke sisa senarainya. Semua simpul sebelum sisa itu punya nilai yang lebih kecil dari ‹n->value›. Di awal ‹at› adalah ‹&head›, dan tidak ada simpul sebelumnya. ¦ **Step 1: the invariant.** ‹at› is the address of the pointer to the rest of the list. All nodes before that rest have a value smaller than ‹n->value›. At the start ‹at› is ‹&head›, and there are no nodes before it.
+. **Langkah 2: satu putaran.** Kalau simpul pertama dari sisanya lebih kecil, ‹at› maju ke alamat dari ‹next›-nya. Invariannya tetap benar, dan sisanya satu simpul lebih pendek. ¦ **Step 2: one round.** If the first node of the rest is smaller, ‹at› moves on to the address of its ‹next›. The invariant stays true, and the rest is one node shorter.
+. **Langkah 3: akhir.** Loopnya berhenti kalau sisanya kosong, atau kalau ia mulai dengan nilai yang $\ge$ ‹n->value›. Lalu ‹n->next = *at› menyambungkan sisanya di belakang ‹n›, dan ‹*at = n› menyambungkan ‹n› di belakang simpul-simpul sebelumnya. Urutannya jadi: yang lebih kecil, ‹n›, lalu yang $\ge$. $\blacksquare$ ¦ **Step 3: the end.** The loop stops if the rest is empty, or if it begins with a value $\ge$ ‹n->value›. Then ‹n->next = *at› attaches the rest behind ‹n›, and ‹*at = n› attaches ‹n› behind the earlier nodes. So the order is: the smaller ones, ‹n›, then those $\ge$. $\blacksquare$
+. **Batas berlakunya:** kedua penulisan itu harus terjadi dalam urutan ini. Kalau dua utas menyisipkan bersamaan, mereka juga memerlukan sebuah [kunci](#/chips/lessons/al-kunci). ¦ **Where it stops:** the two writes must happen in this order. If two threads insert at the same time, they also need a [lock](#/chips/lessons/al-kunci).
 }
-{= Larik atau senarai? Sejuta ‹int›, dijumlahkan. Berapa byte per data, dan apa yang lebih cepat? ¦ Array or list? A million ‹int›s to add up. How many bytes per item, and which is faster?
-. Larik: 4. Senarai di mesin 64 bit: 4 + 4 lubang + 8 pointer = 16, ditambah kepala ‹malloc›. ¦ Array: 4. List on a 64-bit machine: 4 + 4 hole + 8 pointer = 16, plus the ‹malloc› header.
-. Lagi pula alamat simpul berikutnya baru diketahui sesudah yang sekarang dibaca. Kalau tiap simpul meleset di cache, prosesor menunggu di **tiap** langkah; untuk larik ia bisa menebak di muka. Senarai menang waktu kamu menyisipkan di tempat yang pointernya sudah kamu pegang. ¦ Besides, the next node's address is known only once the current one is read. If every node misses the cache, the processor waits at **every** step; for an array it can fetch ahead. Lists win when you insert at a place whose pointer you already hold.
+{= **Larik atau senarai?** Sejuta ‹int› harus dijumlahkan, di sebuah komputer dengan pointer 8 byte. Berapa byte yang diperlukan per nilai untuk sebuah larik dan untuk sebuah senarai? Mana yang lebih cepat? ¦ **Array or list?** A million ‹int›s must be added up, on a computer with 8-byte pointers. How many bytes per value are needed for an array and for a list? Which is faster?
+. **Memorinya.** Larik: 4 byte per nilai. Senarai: 4 byte nilai, 4 byte lubang, dan 8 byte pointer, jadi 16. Ditambah lagi beberapa byte yang dipakai oleh [‹malloc›](#/chips/lessons/ca-tumpukan) untuk setiap simpul. ¦ **Memory.** An array: 4 bytes per value. A list: 4 bytes of value, 4 bytes of hole, and 8 bytes of pointer, so 16. On top of that come some bytes used by [‹malloc›](#/chips/lessons/ca-tumpukan) for every node.
+. **Kecepatannya.** Di sebuah larik prosesor tahu di mana data berikutnya, dan mengambilnya lebih dulu. Di sebuah senarai alamat berikutnya baru diketahui setelah simpul yang sekarang dibaca. Kalau setiap simpul ada di blok cache yang lain, ia menunggu di **setiap** langkah. ¦ **Speed.** In an array the processor knows where the next data are, and fetches them ahead. In a list the next address is known only after the present node has been read. If every node lies in another cache block, it waits at **every** step.
+. **Kapan senarai menang.** Itu terjadi kalau kamu sering menyisipkan di tempat yang pointer-nya sudah kamu pegang. Di sebuah larik semua yang di belakangnya lalu harus digeser. ¦ **When a list wins.** That happens if you often insert at a place to which you already hold a pointer. In an array everything behind it must then be shifted.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Alignment | Alamat dari sebuah tipe harus kelipatan dari $a$ ¦ The address of a type must be a multiple of $a$ |
+| Ukuran terkecil ¦ Smallest size | $\left\lceil\sum s_i/a_{\max}\right\rceil a_{\max}$ |
+| ‹p->x› | ‹(*p).x› |
+| Pointer ke pointer ¦ Pointer to a pointer | Kepala dan tengah dari sebuah senarai diperlakukan sama ¦ The head and the middle of a list are treated alike |
 # Tantangan ¦ Challenges
-{ (Kembali ke struct) Diberi ‹struct node *p› yang menunjuk ke **medan** ‹link› di dalam ‹struct task›, dapatkan alamat ‹struct task›-nya. Kenapa kernel Linux melakukan itu? ¦ (Back to the struct) Given a ‹struct node *p› pointing to the **field** ‹link› inside a ‹struct task›, get the address of the ‹struct task›. Why does the Linux kernel do this?
-. ‹(struct task *)((char *)p - offsetof(struct task, link))›: medannya selalu di offset yang sama. ¦ ‹(struct task *)((char *)p - offsetof(struct task, link))›: the field is always at the same offset.
-. Dengan itu satu kode senarai melayani semua jenis struct, tanpa alokasi tambahan, dan satu task bisa ada di beberapa senarai sekaligus. $\blacksquare$ ¦ So one list code serves all kinds of structs, without extra allocation, and one task can be in several lists at once. $\blacksquare$
+{ **Kembali ke struct-nya.** Sebuah ‹struct task› punya sebuah **medan** ‹link› dengan tipe ‹struct node›. Kamu hanya memegang sebuah pointer ‹struct node *p› ke medan itu. Bagaimana mendapatkan alamat dari ‹struct task›-nya? Kenapa kernel Linux melakukan ini? ¦ **Back to the struct.** A ‹struct task› has a **field** ‹link› of type ‹struct node›. You hold only a pointer ‹struct node *p› to that field. How do you get the address of its ‹struct task›? Why does the Linux kernel do this?
+. **Langkah 1: gagasannya.** Medan ‹link› selalu ada di offset yang sama dari awal struct-nya. Jadi kita tinggal mengurangi offset itu dari alamatnya. ¦ **Step 1: the idea.** The field ‹link› is always at the same offset from the start of its struct. So we need only subtract that offset from the address.
+_ struct task *t = (struct task *)((char *)p - offsetof(struct task, link));
+. ‹(char *)p› membuat pointer-nya menjadi pointer ke byte, supaya pengurangannya dihitung dalam byte. ‹offsetof› memberi offset dari sebuah medan. ¦ ‹(char *)p› turns the pointer into a pointer to bytes, so that the subtraction counts in bytes. ‹offsetof› gives the offset of a field.
+. **Langkah 2: gunanya.** Kode untuk senarai cukup ditulis sekali, untuk ‹struct node›, dan melayani semua jenis struct. Tidak diperlukan memori tambahan untuk simpulnya. Dan satu task bisa ada di beberapa senarai sekaligus, dengan satu medan untuk masing-masing. $\blacksquare$ ¦ **Step 2: the use.** The code for lists is written only once, for ‹struct node›, and serves all kinds of structs. No extra memory for the nodes is needed. And one task can be in several lists at once, with one field for each. $\blacksquare$
 }
-{ (Balik senarai) Balik senarai berantai dengan tiga pointer, dan tulis invariannya. ¦ (Reverse a list) Reverse a linked list with three pointers, and write down the invariant.
-. ‹while (p) { next = p->next; p->next = done; done = p; p = next; }›, mulai dengan ‹done = NULL›. ¦ ‹while (p) { next = p->next; p->next = done; done = p; p = next; }›, starting with ‹done = NULL›.
-. Invarian: ‹done› berisi simpul yang sudah dilewati dalam urutan terbalik, dan ‹p› sisanya dalam urutan asli. Di akhir sisanya kosong ✓. Tiap langkah memindahkan satu simpul. $\blacksquare$ ¦ Invariant: ‹done› holds the nodes passed so far in reverse order, and ‹p› the rest in the original order. At the end the rest is empty ✓. Each step moves one node. $\blacksquare$
+{ **Membalik sebuah senarai.** Balik urutan dari sebuah senarai berantai dengan hanya tiga pointer, dalam satu lintasan. Tulis invariannya. ¦ **Reversing a list.** Reverse the order of a linked list with only three pointers, in one pass. Write down the invariant.
+_ struct node *done = NULL, *p = head, *next;
+_ while (p) { next = p->next; p->next = done; done = p; p = next; }
+. **Invariannya.** ‹done› adalah senarai dari simpul-simpul yang sudah dilewati, dalam urutan terbalik. ‹p› adalah sisanya, dalam urutan yang asli. ¦ **The invariant.** ‹done› is the list of the nodes already passed, in reverse order. ‹p› is the rest, in its original order.
+. **Satu putaran.** Simpul pertama dari sisanya dilepaskan, dan ditaruh di depan ‹done›. ‹next› menyimpan sisanya, karena ‹p->next› akan ditimpa. ¦ **One round.** The first node of the rest is detached, and placed at the front of ‹done›. ‹next› keeps the rest, because ‹p->next› is about to be overwritten.
+. **Akhirnya.** Setiap putaran memindahkan satu simpul. Saat sisanya kosong, ‹done› berisi seluruh senarai dalam urutan terbalik. $\blacksquare$ ¦ **The end.** Every round moves one node. When the rest is empty, ‹done› contains the whole list in reverse order. $\blacksquare$
 }
-{ (Struct di berkas) Sebuah program menulis ‹struct› langsung ke berkas dengan ‹fwrite›, dan mesin lain membacanya dengan salah. Sebutkan tiga sebabnya dan perbaikannya. ¦ (Structs in files) A program writes a ‹struct› straight to a file with ‹fwrite›, and another machine reads it wrongly. Name three causes and the cure.
-. (1) Lubangnya bisa berbeda, dan isinya sampah. (2) Lebar ‹long› atau pointer berbeda. (3) Urutan byte: *little endian* menyimpan ‹0x12345678› sebagai ‹78 56 34 12›. ¦ (1) Holes may differ, and hold garbage. (2) The width of ‹long› or pointers differs. (3) Byte order: *little endian* stores ‹0x12345678› as ‹78 56 34 12›.
-. Tulis medan satu per satu, byte demi byte, dengan geseran: ‹b[0] = x; b[1] = x >> 8; …›. Geseran bekerja pada nilai, bukan pada memori, jadi hasilnya sama di mana pun. Register perangkat keras yang dipetakan ke memori punya masalah yang sama. $\blacksquare$ ¦ Write fields one by one, byte by byte, with shifts: ‹b[0] = x; b[1] = x >> 8; …›. Shifts work on values, not on memory, so the result is the same everywhere. Memory-mapped hardware registers have the same problem. $\blacksquare$
+{ **Struct di dalam sebuah berkas.** Sebuah program menulis sebuah struct langsung ke sebuah berkas dengan ‹fwrite›. Komputer yang lain membacanya, dan mendapat nilai yang salah. Sebutkan tiga penyebab yang mungkin, dan cara menulisnya yang benar. ¦ **Structs in a file.** A program writes a struct directly to a file with ‹fwrite›. Another computer reads it, and gets wrong values. Name three possible causes, and the right way to write it.
+* **Lubangnya.** Di komputer lain lubangnya mungkin ada di tempat lain. Isinya juga tidak ditentukan. ¦ **The holes.** On another computer the holes may be in other places. Their content is not defined either.
+* **Lebar tipenya.** Sebuah ‹long› atau pointer bisa punya 4 atau 8 byte. ¦ **The width of the types.** A ‹long› or a pointer may have 4 or 8 bytes.
+* **Urutan bytenya.** Sebagian besar prosesor menaruh byte yang terendah di alamat terendah, dan itu disebut **little endian**. ‹0x12345678› lalu disimpan sebagai ‹78 56 34 12›. Yang lain memakai urutan sebaliknya. ¦ **The byte order.** Most processors put the lowest byte at the lowest address, and that is called **little endian**. ‹0x12345678› is then stored as ‹78 56 34 12›. Others use the opposite order.
+. **Cara yang benar.** Tulis medan-medannya satu per satu, byte demi byte, dengan pergeseran: ‹b[0] = x; b[1] = x >> 8; …›. Sebuah pergeseran bekerja pada **nilai** dari bilangannya, dan bukan pada letaknya di memori. Jadi hasilnya sama di setiap komputer. $\blacksquare$ ¦ **The right way.** Write the fields one by one, byte by byte, with shifts: ‹b[0] = x; b[1] = x >> 8; …›. A shift works on the **value** of the number, and not on its layout in memory. So the result is the same on every computer. $\blacksquare$
 }
-? ‹struct { uint8_t a; uint32_t b; uint16_t c; }›: ukurannya? ¦ ‹struct { uint8_t a; uint32_t b; uint16_t c; }›: its size?
+? Berapa ukuran dari ‹struct { uint8_t a; uint32_t b; uint16_t c; }›? ¦ What is the size of ‹struct { uint8_t a; uint32_t b; uint16_t c; }›?
 + 12
 - 7
 - 8
 - 10
-^ Offset 0, 4, 8, lalu dibulatkan ke 12. ¦ Offsets 0, 4, 8, then rounded to 12.
-? Dan sesudah diurutkan dari besar ke kecil? ¦ And once sorted from large to small?
+^ Offsetnya 0, 4, dan 8. Akhirnya di 10, dan itu dibulatkan ke kelipatan 4. ¦ The offsets are 0, 4 and 8. The end is at 10, and that is rounded up to a multiple of 4.
+? Berapa ukuran struct dari soal sebelumnya kalau medannya diurutkan dari besar ke kecil? ¦ What is the size of the struct of the previous question if its fields are sorted from large to small?
 + 8
 - 7
 - 12
 - 16
-^ $4+2+1=7$, dibulatkan ke 8. ¦ $4+2+1=7$, rounded to 8.
-? Kenapa ada lubang di **akhir** struct? ¦ Why is there a hole at the **end** of a struct?
-+ Supaya elemen berikutnya di larik juga pas alignmentnya ¦ So that the next element of an array is aligned too
-- Untuk byte 0 penutup ¦ For a closing 0 byte
-- Untuk alamat struct berikutnya ¦ For the next struct's address
-- Kompilator menyimpan ukurannya di sana ¦ The compiler keeps its size there
-^ Larik nggak punya lubang di antara elemennya. ¦ Arrays have no gaps between elements.
-? ‹p->x› adalah singkatan dari? ¦ ‹p->x› is short for?
+^ $4+2+1=7$ byte tanpa lubang, dibulatkan ke 8. ¦ $4+2+1=7$ bytes without holes, rounded up to 8.
+? Kenapa bisa ada lubang di **akhir** dari sebuah struct? ¦ Why may there be a hole at the **end** of a struct?
++ Supaya elemen berikutnya di sebuah larik juga punya alignment yang benar ¦ So that the next element of an array has the right alignment as well
+- Untuk sebuah byte 0 yang menandai akhirnya ¦ For a 0 byte that marks its end
+- Untuk alamat dari struct berikutnya ¦ For the address of the next struct
+- Karena kompilator menyimpan ukurannya di sana ¦ Because the compiler stores its size there
+^ Di antara elemen-elemen sebuah larik tidak ada celah, jadi celahnya harus menjadi bagian dari struct itu sendiri. ¦ Between the elements of an array there are no gaps, so the gap must be part of the struct itself.
+? ‹p->x› adalah singkatan dari apa? ¦ ‹p->x› is short for what?
 + ‹(*p).x›
 - ‹*(p.x)›
 - ‹&p.x›
 - ‹p[x]›
-^ Di mesinnya: muat dari alamat ‹p› ditambah offset ‹x›. ¦ In the machine: load from address ‹p› plus the offset of ‹x›.
-? Apa gunanya ‹struct node **at› waktu menyisipkan? ¦ What does ‹struct node **at› buy when inserting?
-+ Kepala senarai dan tengahnya diperlakukan sama ¦ The head of the list and its middle are treated alike
-- Senarainya jadi berarah dua ¦ The list becomes doubly linked
-- Aksesnya dua kali lebih cepat ¦ Access is twice as fast
-- Ia mencegah kebocoran memori ¦ It prevents memory leaks
-^ Dua-duanya "sebuah pointer yang harus diubah". ¦ Both are "a pointer to be changed".
-? Di RV32 (*little endian*) ‹0xA1B2C3D4› disimpan di alamat 100. Byte di alamat 101? ¦ On RV32 (*little endian*) ‹0xA1B2C3D4› is stored at address 100. The byte at address 101?
+^ Untuk prosesornya ini satu pembacaan dari alamat ‹p› ditambah offset dari ‹x›. ¦ For the processor this is one read from the address ‹p› plus the offset of ‹x›.
+? Apa keuntungan dari ‹struct node **at› saat menyisipkan ke sebuah senarai? ¦ What is the advantage of ‹struct node **at› when inserting into a list?
++ Kepala dan tengah senarainya diperlakukan dengan cara yang sama ¦ The head and the middle of the list are treated in the same way
+- Senarainya bisa dijalani dalam dua arah ¦ The list can be walked in two directions
+- Aksesnya menjadi dua kali lebih cepat ¦ Access becomes twice as fast
+- Kebocoran memori tidak mungkin terjadi lagi ¦ Memory leaks become impossible
+^ Di kedua tempat itu yang harus diubah adalah sebuah pointer, dan ‹at› adalah alamatnya. ¦ In both places what must be changed is a pointer, and ‹at› is its address.
+? Di sebuah prosesor little endian ‹0xA1B2C3D4› disimpan di alamat 100. Byte apa yang ada di alamat 101? ¦ On a little-endian processor ‹0xA1B2C3D4› is stored at address 100. Which byte is at address 101?
 + ‹0xC3›
 - ‹0xB2›
 - ‹0xD4›
 - ‹0xA1›
-^ Byte terendah di alamat terendah. ¦ The lowest byte at the lowest address.
+^ Byte yang terendah, ‹0xD4›, ada di alamat terendah, dan ‹0xC3› ada di alamat berikutnya. ¦ The lowest byte, ‹0xD4›, is at the lowest address, and ‹0xC3› is at the next.
 `),
 
-lesson('ca-tumpukan', 'ca-bahasa', 'Stack dan heap ¦ Stack and heap', 'Dua cara memesan memori: yang satu gratis tapi harus dikembalikan terbalik, yang lain bebas tapi bisa bocor dan berlubang. ¦ Two ways to ask for memory: one is free but must be returned in reverse, the other is flexible but can leak and fragment.', String.raw`
+lesson('ca-tumpukan', 'ca-bahasa', 'Stack dan heap ¦ Stack and heap', 'Bab ini menjelaskan dua cara sebuah program C memesan memori, cara kerja malloc, dan kesalahan khas dari masing-masing. ¦ This chapter explains the two ways in which a C program asks for memory, how malloc works, and the typical mistakes of each.', String.raw`
+. Di Python kamu membuat objek, dan tidak pernah memikirkan di mana ia disimpan atau kapan ia dibuang. Di C itu keputusanmu. Ada dua daerah memori untuk itu, dan keduanya punya aturan yang sangat berbeda. ¦ In Python you create objects, and never think about where they are stored or when they are thrown away. In C that is your decision. There are two regions of memory for it, and they have very different rules.
+: Stack ¦ Stack :: Daerah memori untuk variabel lokal dari fungsi-fungsi yang sedang berjalan. Yang dipesan terakhir selalu dikembalikan lebih dulu. ¦ The region of memory for the local variables of the functions that are running. What was allocated last is always returned first.
+: Heap ¦ Heap :: Daerah memori untuk blok yang kamu pesan dengan ‹malloc› dan kamu kembalikan sendiri dengan ‹free›, dalam urutan apa pun. ¦ The region of memory for blocks that you allocate with ‹malloc› and return yourself with ‹free›, in any order.
 @ ca-memori Memori sebuah program sederhana. Stack tumbuh ke bawah, heap ke atas. ¦ The memory of a simple program. The stack grows down, the heap grows up.
-| | Stack | Heap
-| Memesan ¦ To allocate | kurangi ‹sp› ¦ lower ‹sp› | ‹malloc(n)›
-| Mengembalikan ¦ To return | otomatis di akhir fungsi ¦ automatic when the function ends | ‹free(p)›, sekali saja ¦ ‹free(p)›, exactly once
-| Umurnya ¦ Lifetime | selama fungsinya jalan ¦ while its function runs | sampai kamu mengembalikannya ¦ until you return it
-| Kesalahan khas ¦ Typical mistake | mengembalikan alamat variabel lokal ¦ returning the address of a local variable | bocor, dipakai sesudah ‹free› ¦ leaks, use after ‹free›
+| | Stack | Heap |
+| Memesan ¦ To allocate | Kurangi register ‹sp› ¦ Lower the register ‹sp› | ‹malloc(n)› |
+| Mengembalikan ¦ To return | Otomatis di akhir fungsinya ¦ Automatic at the end of the function | ‹free(p)›, tepat sekali ¦ ‹free(p)›, exactly once |
+| Umurnya ¦ Lifetime | Selama fungsinya berjalan ¦ While its function runs | Sampai kamu mengembalikannya ¦ Until you return it |
+| Kesalahan khas ¦ Typical mistake | Mengembalikan alamat dari variabel lokal ¦ Returning the address of a local variable | Lupa mengembalikan, atau memakainya sesudah ‹free› ¦ Forgetting to return it, or using it after ‹free› |
 # Stack
-. Tiap pemanggilan mendapat **bingkai**: variabel lokal dan register yang harus disimpan. Karena yang dipanggil terakhir selesai duluan, memesan dan mengembalikan cuma penambahan pada ‹sp›. ¦ Each call gets a **frame**: local variables and registers to be saved. Since what was called last finishes first, allocating and returning is a mere addition on ‹sp›.
-{! (Berapa dalam?) Kalau graf pemanggilan nggak punya lingkaran, stack terdalam adalah **jalan terpanjang** di sana, dengan ukuran bingkai sebagai bobot. ¦ (How deep?) If the call graph has no loops, the deepest stack is the **longest path** in it, weighted by frame sizes.
-. **Asumsi:** ukuran bingkai tetap, tanpa pointer fungsi, dan interupsi dihitung terpisah. ¦ **Assumptions:** fixed frame sizes, no function pointers, and interrupts counted apart.
-. Di saat mana pun, bingkai yang ada di stack adalah rantai pemanggilan yang belum selesai: sebuah jalan dari ‹main›. Jadi dalamnya paling banyak jalan terpanjang ✓, dan tercapai kalau rantai itu memang bisa terjadi. ¦ At any time the frames on the stack are the chain of unfinished calls: a path from ‹main›. So the depth is at most the longest path ✓, reached if that chain can really occur.
-. Tanpa lingkaran, itu [satu putaran menurut urutan topologis](#/math/lessons/ag-jalur). $\blacksquare$ ¦ Without loops this is [one round in topological order](#/math/lessons/ag-jalur). $\blacksquare$
-. **Batas berlakunya:** rekursi adalah lingkaran. Dalamnya lalu bergantung pada data, dan perangkat lunak kritis biasanya melarangnya. ¦ **Where it stops:** recursion is a loop. Depth then depends on the data, and safety-critical software usually forbids it.
+. Setiap kali sebuah fungsi dipanggil, ia memerlukan tempat untuk variabel lokalnya dan untuk beberapa register yang harus disimpan. Tempat ini disebut **bingkai** (frame). Fungsi yang dipanggil terakhir selalu selesai lebih dulu. Jadi bingkai-bingkainya bisa ditumpuk. ¦ Every time a function is called, it needs room for its local variables and for some registers that must be saved. This room is called a **frame**. The function that was called last always finishes first. So the frames can be stacked.
+. Sebuah register khusus, ‹sp› (stack pointer), menunjuk ke ujung dari tumpukan itu. Memesan sebuah bingkai hanyalah mengurangi ‹sp›, dan mengembalikannya adalah menambahnya lagi. Karena itu memori di stack hampir gratis. ¦ A special register, ‹sp› (the stack pointer), points to the end of that pile. Allocating a frame is just lowering ‹sp›, and returning it is raising ‹sp› again. That is why memory on the stack is almost free.
+. Di sebuah mikrokontroler stack-nya mungkin hanya beberapa kilobyte. Kalau ia terlalu penuh, ia menimpa data yang lain, tanpa peringatan. Jadi kita ingin tahu sebelumnya berapa dalam ia bisa menjadi. Untuk itu kita menggambar **graf pemanggilan**: satu titik untuk setiap fungsi, dan sebuah panah dari $f$ ke $g$ kalau $f$ bisa memanggil $g$. ¦ On a microcontroller the stack may have only a few kilobytes. If it becomes too full, it overwrites other data, without a warning. So we want to know beforehand how deep it can become. For that we draw the **call graph**: one point for every function, and an arrow from $f$ to $g$ if $f$ can call $g$.
+{! **Seberapa dalam stack-nya?** Kalau graf pemanggilannya tidak punya lingkaran, stack-nya tidak pernah lebih dalam dari **jalan terpanjang** yang mulai di ‹main›, dengan ukuran bingkai sebagai bobot dari setiap titik. ¦ **How deep is the stack?** If the call graph has no loops, the stack is never deeper than the **longest path** that starts at ‹main›, with the frame size as the weight of every point.
+. **Asumsi:** ukuran setiap bingkai tetap, tidak ada pemanggilan lewat pointer ke sebuah fungsi, dan interupsi dihitung terpisah. ¦ **Assumptions:** the size of every frame is fixed, there are no calls through a pointer to a function, and interrupts are counted separately.
+. **Langkah 1: apa yang ada di stack.** Di setiap saat di sana ada bingkai dari semua fungsi yang sudah mulai tetapi belum selesai. Masing-masing dipanggil oleh yang sebelumnya. Jadi mereka membentuk sebuah jalan di graf itu, yang mulai di ‹main›. ¦ **Step 1: what is on the stack.** At every moment it holds the frames of all functions that have started but not finished. Each was called by the one before it. So they form a path in that graph, which starts at ‹main›.
+. **Langkah 2: batasnya.** Kedalaman di saat itu adalah jumlah bobot di jalan itu, jadi paling banyak bobot dari jalan terpanjang. Batas itu tercapai kalau rantai pemanggilan itu memang bisa terjadi. ¦ **Step 2: the bound.** The depth at that moment is the sum of the weights on that path, so at most the weight of the longest path. That bound is reached if the chain of calls can really occur.
+. **Langkah 3: menghitungnya.** Tanpa lingkaran jalan terpanjang bisa dihitung dengan [satu lintasan menurut urutan topologis](#/math/lessons/ag-jalur). $\blacksquare$ ¦ **Step 3: computing it.** Without loops the longest path can be computed in [one pass in topological order](#/math/lessons/ag-jalur). $\blacksquare$
+. **Batas berlakunya:** sebuah fungsi yang memanggil dirinya sendiri (**rekursi**) adalah sebuah lingkaran. Kedalamannya lalu bergantung pada datanya. Karena itu aturan untuk perangkat lunak yang kritis biasanya melarang rekursi. ¦ **Where it stops:** a function that calls itself (**recursion**) is a loop. The depth then depends on the data. That is why the rules for safety-critical software usually forbid recursion.
 }
-{= ‹main› (64) memanggil ‹read› (128) dan ‹solve› (48). ‹solve› memanggil ‹sort› (96) dan ‹log› (32). ‹read› memanggil ‹log›. Interupsi bisa datang kapan saja dan butuh 160. Berapa byte yang harus disediakan? ¦ ‹main› (64) calls ‹read› (128) and ‹solve› (48). ‹solve› calls ‹sort› (96) and ‹log› (32). ‹read› calls ‹log›. An interrupt may come at any time and needs 160. How many bytes must be reserved?
-. $64+128+32=224$, $64+48+96=208$. Ditambah 160: 384 byte. ¦ $64+128+32=224$, $64+48+96=208$. Plus 160: 384 bytes.
+{= **Contoh dengan angka.** Di dalam kurung ada ukuran bingkai dalam byte. ‹main› (64) memanggil ‹read› (128) dan ‹solve› (48). ‹solve› memanggil ‹sort› (96) dan ‹log› (32). ‹read› juga memanggil ‹log›. Sebuah interupsi bisa datang kapan saja, dan memerlukan 160 byte. Berapa byte yang harus disediakan? ¦ **An example with numbers.** In brackets are the frame sizes in bytes. ‹main› (64) calls ‹read› (128) and ‹solve› (48). ‹solve› calls ‹sort› (96) and ‹log› (32). ‹read› also calls ‹log›. An interrupt may come at any time, and needs 160 bytes. How many bytes must be reserved?
+. **Semua jalan.** ‹main›, ‹read›, ‹log›: $64+128+32=224$. ‹main›, ‹solve›, ‹sort›: $64+48+96=208$. ‹main›, ‹solve›, ‹log›: $64+48+32=144$. ¦ **All paths.** ‹main›, ‹read›, ‹log›: $64+128+32=224$. ‹main›, ‹solve›, ‹sort›: $64+48+96=208$. ‹main›, ‹solve›, ‹log›: $64+48+32=144$.
+. **Hasilnya.** Yang terpanjang 224. Interupsinya bisa datang tepat di titik terdalam, jadi $224+160=384$ byte. ¦ **The result.** The longest is 224. The interrupt may come exactly at the deepest point, so $224+160=384$ bytes.
 }
 # Heap
-. ‹malloc› nggak ajaib. Ini versi yang bekerja dalam 25 baris: tiap blok punya kepala berisi ukurannya, jadi blok berikutnya selalu bisa ditemukan. ¦ ‹malloc› is no magic. Here is a working one in 25 lines: each block has a header with its size, so the next block can always be found.
+. Stack tidak cukup kalau sebuah blok harus hidup lebih lama dari fungsi yang membuatnya, atau kalau ukurannya baru diketahui saat programnya berjalan. Untuk itu ada ‹malloc(n)›. Ia mencari $n$ byte yang bebas di heap, dan memberi alamatnya, atau ‹NULL› kalau tidak ada. ‹free(p)› mengembalikan blok itu. ¦ The stack is not enough if a block must live longer than the function that made it, or if its size becomes known only while the program runs. For that there is ‹malloc(n)›. It finds $n$ free bytes in the heap, and gives their address, or ‹NULL› if there are none. ‹free(p)› returns the block.
+. Bagaimana ‹free› tahu berapa besar blok itu? Ia hanya menerima alamatnya. Jawabannya: tepat sebelum setiap blok disimpan sebuah **kepala** (header) kecil dengan ukurannya. Dengan ukuran itu juga selalu diketahui di mana blok berikutnya mulai. Program berikut adalah sebuah ‹malloc› yang bekerja, dengan nama ‹get› dan ‹put›. Ia memakai blok bebas pertama yang cukup besar, dan cara ini disebut **first fit**. ¦ How does ‹free› know how large the block is? It receives only the address. The answer: just before every block a small **header** with its size is stored. With that size it is also always known where the next block starts. The next program is a ‹malloc› that works, under the names ‹get› and ‹put›. It uses the first free block that is large enough, and this method is called **first fit**.
 $ c/heap.c
 > heap
-. Angka dengan minus itu bebas. Di baris kedua ada 576 byte bebas, tapi permintaan 300 gagal: **fragmentasi**. Sesudah semuanya dikembalikan, potongannya digabung lagi. ¦ Numbers with a minus are free. In the second line 576 bytes are free, yet a request for 300 fails: **fragmentation**. Once all is returned, the pieces are merged again.
-{! (Aturan 50 persen, Knuth) Dalam keadaan tunak, dengan blok bebas yang selalu digabung, banyaknya lubang rata-rata sekitar **setengah** dari banyaknya blok terpakai. ¦ (The fifty percent rule, Knuth) In a steady state, with adjacent free blocks always merged, the number of holes averages about **half** the number of used blocks.
-. **Asumsi:** memesan dan mengembalikan sama sering, blok yang dikembalikan dipilih acak, dan pemesanan hampir selalu menyisakan sisa di lubangnya. ¦ **Assumptions:** allocations and returns are equally frequent, the returned block is random, and an allocation nearly always leaves a rest of its hole.
-. Beri tiap blok terpakai nilai $h$ = banyaknya tetangga yang bebas (0, 1, atau 2). Dua lubang nggak pernah bersebelahan, jadi tiap lubang punya dua tetangga terpakai (abaikan ujungnya): $2M=\sum h$ dengan $M$ banyaknya lubang. ¦ Give each used block the value $h$ = the number of its free neighbours (0, 1 or 2). Two holes are never adjacent, so each hole has two used neighbours (ignoring the ends): $2M=\sum h$, with $M$ the number of holes.
-. Mengembalikan blok dengan $h=0,1,2$ mengubah $M$ sebesar $+1,0,-1$: yaitu $1-h$. Memesan nggak mengubah $M$. Di keadaan tunak rata-rata $1-h$ harus 0, jadi $\bar h=1$ dan $2M=N$ ✓. $\blacksquare$ ¦ Returning a block with $h=0,1,2$ changes $M$ by $+1,0,-1$: that is $1-h$. Allocating does not change $M$. In a steady state the mean of $1-h$ must be 0, so $\bar h=1$ and $2M=N$ ✓. $\blacksquare$
-. **Batas berlakunya:** kalau semua permintaan berukuran sama, pemesanan sering memakai lubang sampai habis, dan lubangnya jauh lebih sedikit. ¦ **Where it stops:** if all requests have the same size, allocations often use up a hole completely, and there are far fewer holes.
+. Setiap bilangan di keluarannya adalah ukuran satu blok, termasuk kepalanya. Yang dengan tanda minus itu bebas. Lihat baris kedua: 576 byte bebas, tetapi permintaan untuk 300 byte gagal. ¦ Every number in the output is the size of one block, including its header. Those with a minus sign are free. Look at the second line: 576 bytes are free, but a request for 300 bytes fails.
+: Fragmentasi ¦ Fragmentation :: Keadaan di mana memori yang bebas terbagi menjadi banyak lubang kecil, jadi sebuah permintaan besar gagal walaupun jumlahnya cukup. ¦ A situation in which the free memory is split into many small holes, so that a large request fails although the total is enough.
+. Seberapa buruk itu dalam praktik? Knuth menemukan sebuah jawaban sederhana untuk program yang sudah lama berjalan. ¦ How bad is this in practice? Knuth found a simple answer for a program that has been running for a long time.
+{! **Aturan 50 persen.** Di sebuah heap dalam keadaan tunak, di mana lubang yang bersebelahan selalu digabung, banyaknya lubang rata-rata sekitar **setengah** dari banyaknya blok yang terpakai. ¦ **The fifty percent rule.** In a heap in a steady state, where adjacent holes are always merged, the number of holes is on average about **half** the number of used blocks.
+. **Asumsi:** memesan dan mengembalikan terjadi sama sering. Blok yang dikembalikan dipilih secara acak. Sebuah pemesanan hampir tidak pernah mengisi sebuah lubang dengan pas, jadi selalu tersisa sebagian dari lubang itu. ¦ **Assumptions:** allocating and returning happen equally often. The block that is returned is chosen at random. An allocation hardly ever fills a hole exactly, so a part of the hole always remains.
+. **Langkah 1: hitung tetangganya.** Sebut $N$ banyaknya blok yang terpakai, dan $M$ banyaknya lubang. Untuk setiap blok yang terpakai sebut $h$ banyaknya tetangganya yang bebas, jadi 0, 1, atau 2. Dua lubang tidak pernah bersebelahan. Jadi setiap lubang punya dua tetangga yang terpakai, kalau kita mengabaikan ujung-ujung dari heap. Dengan menghitung semua pasangan yang bersebelahan dari dua sisi: ¦ **Step 1: count neighbours.** Call $N$ the number of used blocks, and $M$ the number of holes. For every used block call $h$ the number of its neighbours that are free, so 0, 1 or 2. Two holes are never adjacent. So every hole has two used neighbours, if we ignore the ends of the heap. Counting all adjacent pairs from both sides:
+= 2M=\sum h=N\,\bar h
+. dengan $\bar h$ rata-rata dari $h$. ¦ where $\bar h$ is the average of $h$.
+. **Langkah 2: apa yang terjadi di setiap ‹free›.** Kalau $h=0$, muncul satu lubang baru. Kalau $h=1$, lubang tetangganya hanya membesar. Kalau $h=2$, dua lubang bergabung menjadi satu. Jadi $M$ berubah sebesar $+1$, $0$, atau $-1$, yaitu $1-h$. Sebuah pemesanan tidak mengubah $M$, menurut asumsi kita. ¦ **Step 2: what happens at every ‹free›.** If $h=0$, a new hole appears. If $h=1$, the neighbouring hole only grows. If $h=2$, two holes merge into one. So $M$ changes by $+1$, $0$ or $-1$, that is by $1-h$. An allocation does not change $M$, by our assumption.
+. **Langkah 3: keadaan tunak.** Di sana $M$ rata-rata tidak berubah lagi, jadi rata-rata dari $1-h$ adalah nol. Itu berarti $\bar h=1$, dan $2M=N$. $\blacksquare$ ¦ **Step 3: the steady state.** There $M$ no longer changes on average, so the average of $1-h$ is zero. That means $\bar h=1$, and $2M=N$. $\blacksquare$
+. **Batas berlakunya:** kalau semua permintaan punya ukuran yang sama, sebuah pemesanan sering mengisi satu lubang dengan pas. Lubangnya lalu jauh lebih sedikit. ¦ **Where it stops:** if all requests have the same size, an allocation often fills a hole exactly. There are then far fewer holes.
 }
 & ca-separuh Lubang per blok terpakai, disimulasikan dengan ‹malloc› first-fit seperti di atas. Penggeser: ragam ukuran permintaan. Makin sedikit ragamnya, makin sering lubang terisi pas, dan makin jauh ia di bawah $\frac12$. ¦ Holes per used block, simulated with a first-fit ‹malloc› like the one above. Slider: how varied the request sizes are. The fewer sizes, the more often a hole is filled exactly, and the farther it falls below $\frac12$.
-{= 10 000 blok terpakai rata-rata 64 byte. Lubangnya rata-rata sama besar. Berapa bagian heap yang terbuang? ¦ 10,000 used blocks of 64 bytes on average. Holes are of the same average size. What share of the heap is wasted?
-. 5000 lubang: $\frac{5000}{15000}=\frac13$. Karena itu ‹malloc› modern menyimpan daftar terpisah per ukuran, seperti di keterangan batas tadi. ¦ 5000 holes: $\frac{5000}{15000}=\frac13$. That is why a modern ‹malloc› keeps separate lists per size, as in the limit just mentioned.
+{= **Berapa yang terbuang?** Sebuah heap punya 10 000 blok yang terpakai, dengan ukuran rata-rata 64 byte. Lubang-lubangnya punya ukuran rata-rata yang sama. Berapa bagian dari heap itu yang terbuang? ¦ **How much is wasted?** A heap has 10,000 used blocks, with an average size of 64 bytes. Its holes have the same average size. What part of the heap is wasted?
+. **Banyaknya lubang.** Menurut aturan tadi ada sekitar 5000 lubang. ¦ **The number of holes.** By the rule above there are about 5000 holes.
+. **Bagiannya.** Ukuran rata-ratanya sama, jadi kita cukup menghitung banyaknya: $\frac{5000}{15\,000}=\frac13$. ¦ **The part.** The average sizes are equal, so we need only count: $\frac{5000}{15\,000}=\frac13$.
+. **Artinya.** Karena itu ‹malloc› yang modern menyimpan daftar terpisah untuk setiap ukuran. Permintaannya lalu sering pas, dan itu tepat batas dari aturan tadi. ¦ **What it means.** That is why a modern ‹malloc› keeps a separate list for every size. Requests then often fit exactly, and that is just the limit of the rule above.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Bingkai (frame) ¦ Frame | Tempat di stack untuk satu pemanggilan ¦ Room on the stack for one call |
+| Stack terdalam ¦ Deepest stack | Jalan terpanjang di graf pemanggilan ¦ The longest path in the call graph |
+| Fragmentasi ¦ Fragmentation | Cukup jumlahnya, tetapi tidak ada satu lubang yang cukup ¦ Enough in total, but no single hole is large enough |
+| Aturan 50 persen ¦ Fifty percent rule | $M\approx\frac N2$ |
 # Tantangan ¦ Challenges
-{ (Menggabung dalam waktu tetap) Program tadi menggabung sambil berjalan dari depan. Tunjukkan cara menggabung ke **dua** arah dalam waktu tetap waktu ‹free›, dan kenapa paling banyak dua penggabungan cukup. ¦ (Merging in constant time) The program merges while walking from the front. Show how to merge in **both** directions in constant time at ‹free›, and why two merges are enough.
-. Simpan ukuran juga di **akhir** tiap blok. Tepat sebelum kepala sebuah blok ada akhir blok sebelumnya, jadi awalnya diketahui. ¦ Store the size at the **end** of each block too. Just before a block's header lies the end of the previous one, so its start is known.
-. Invarian: nggak ada dua blok bebas yang bersebelahan. Sebelum ‹free›, tetangga kiri dan kanan masing-masing bebas atau nggak, tapi yang di belakang mereka pasti terpakai. Jadi paling banyak satu penggabungan per sisi, dan invariannya kembali. $\blacksquare$ ¦ Invariant: no two free blocks are adjacent. Before ‹free›, the left and right neighbours may be free, but those behind them are surely used. So at most one merge per side, and the invariant is back. $\blacksquare$
+{ **Menggabung dalam waktu tetap.** Program di atas menggabung lubang sambil berjalan dari depan. Rancang sebuah ‹free› yang menggabung sebuah blok dengan tetangga di **kedua** sisinya dalam waktu yang tetap. Kenapa paling banyak dua penggabungan cukup? ¦ **Merging in constant time.** The program above merges holes while walking from the front. Design a ‹free› that merges a block with its neighbours on **both** sides in constant time. Why are at most two merges enough?
+. **Langkah 1: tetangga di kanan.** Alamatnya diketahui dari ukuran blok itu sendiri. ¦ **Step 1: the right neighbour.** Its address follows from the size of the block itself.
+. **Langkah 2: tetangga di kiri.** Simpan ukurannya juga di **akhir** dari setiap blok. Tepat sebelum kepala dari sebuah blok lalu ada ukuran dari blok sebelumnya. Dari situ awalnya bisa dihitung. ¦ **Step 2: the left neighbour.** Store the size at the **end** of every block as well. Just before the header of a block there is then the size of the block before it. From that its start can be computed.
+. **Langkah 3: dua cukup.** Kita menjaga sebuah invarian: tidak pernah ada dua lubang yang bersebelahan. Sebelum ‹free› tetangga kiri dan kanan mungkin bebas. Tetapi blok-blok di belakang mereka lalu pasti terpakai. Jadi paling banyak ada satu penggabungan di setiap sisi, dan setelah itu invariannya berlaku lagi. $\blacksquare$ ¦ **Step 3: two are enough.** We keep an invariant: there are never two adjacent holes. Before ‹free› the left and the right neighbour may be free. But the blocks behind them are then surely in use. So there is at most one merge on each side, and after that the invariant holds again. $\blacksquare$
 }
-{ (Arena) Sebuah kompilator memesan jutaan simpul kecil dan membuang semuanya sekaligus di akhir. Rancang cara yang memesan dalam beberapa instruksi. Apa yang kamu korbankan? ¦ (An arena) A compiler allocates millions of small nodes and drops them all at once at the end. Design a way that allocates in a few instructions. What do you give up?
-. Satu blok besar dan satu pointer: ‹p = (top + 7) & ~7; top = p + n;›, lalu cek batasnya. Kalau penuh, pesan blok besar baru. Mengembalikan semuanya: ‹top = start›. ¦ One big block and one pointer: ‹p = (top + 7) & ~7; top = p + n;›, then check the limit. If full, get a new big block. Returning everything: ‹top = start›.
-. Nggak ada kepala dan fragmentasi, dan data yang dibuat bersamaan tinggal berdekatan. Yang hilang: mengembalikan satu simpul saja. Ini stack dengan umur yang kamu pilih sendiri. $\blacksquare$ ¦ No headers, no fragmentation, and data made together lives together. What is lost: returning a single node. It is a stack whose lifetime you choose. $\blacksquare$
+{ **Sebuah arena.** Sebuah kompilator memesan jutaan simpul kecil, dan membuang semuanya sekaligus di akhir. Rancang sebuah cara memesan yang hanya memerlukan beberapa instruksi. Apa yang kamu korbankan? ¦ **An arena.** A compiler allocates millions of small nodes, and throws them all away at once at the end. Design a way of allocating that takes only a few instructions. What do you give up?
+. **Caranya.** Pesan satu blok yang besar, dan simpan sebuah pointer ‹top› ke bagiannya yang masih bebas. ¦ **The method.** Allocate one large block, and keep a pointer ‹top› to the part of it that is still free.
+_ p = (top + 7) & ~7;      // round up to a multiple of 8
+_ top = p + n;             // if this passes the end, get a new big block
+. Baris pertama membulatkan ke atas ke kelipatan 8, untuk [alignment](#/chips/lessons/ca-struktur). Untuk mengembalikan semuanya ‹top› cukup ditaruh kembali di awal bloknya. ¦ The first line rounds up to a multiple of 8, for the [alignment](#/chips/lessons/ca-struktur). To return everything it is enough to put ‹top› back at the start of the block.
+. **Yang didapat.** Tidak ada kepala, tidak ada fragmentasi, dan data yang dibuat bersamaan tinggal berdekatan. ¦ **What is gained.** No headers, no fragmentation, and data made together lies close together.
+. **Yang dikorbankan.** Satu simpul saja tidak bisa dikembalikan. Sebuah arena adalah stack dengan umur yang kamu pilih sendiri. $\blacksquare$ ¦ **What is given up.** A single node cannot be returned. An arena is a stack with a lifetime that you choose yourself. $\blacksquare$
 }
-{ (Menghitung penunjuk) Tiap blok menyimpan berapa pointer yang menunjuk kepadanya, dan dikembalikan waktu hitungannya nol. Buktikan ia nggak pernah mengembalikan blok yang masih bisa dicapai, dan tunjukkan kapan ia bocor. ¦ (Counting references) Each block stores how many pointers point to it, and is returned when the count is zero. Prove it never returns a block that can still be reached, and show when it leaks.
-. Bisa dicapai berarti ada rantai pointer dari variabel program. Yang terakhir di rantai itu menunjuk bloknya, jadi hitungannya $\ge1$ ✓. ¦ Reachable means a chain of pointers from the program's variables. The last of that chain points to the block, so its count is $\ge1$ ✓.
-. Bocor: dua blok yang saling menunjuk. Hitungannya tetap 1 walau nggak ada yang mencapainya. Python memakai hitungan seperti ini **dan** pencari lingkaran. $\blacksquare$ ¦ A leak: two blocks pointing to each other. Their counts stay 1 though nothing reaches them. Python uses such counts **and** a search for loops. $\blacksquare$
+{ **Menghitung pointer.** Setiap blok menyimpan berapa banyak pointer yang menunjuk kepadanya, dan dikembalikan begitu hitungan itu nol. Buktikan bahwa cara ini tidak pernah mengembalikan sebuah blok yang masih bisa dicapai oleh programnya. Tunjukkan juga kapan ia **lupa** mengembalikan. ¦ **Counting pointers.** Every block stores how many pointers point to it, and is returned as soon as that count is zero. Prove that this method never returns a block that the program can still reach. Also show when it **forgets** to return one.
+. **Langkah 1: tidak pernah terlalu awal.** Sebuah blok bisa dicapai kalau ada rantai pointer dari sebuah variabel di program sampai ke blok itu. Pointer terakhir di rantai itu menunjuk ke bloknya. Jadi hitungannya paling sedikit 1, dan ia tidak dikembalikan. ¦ **Step 1: never too early.** A block can be reached if there is a chain of pointers from a variable of the program to that block. The last pointer of that chain points to the block. So its count is at least 1, and it is not returned.
+. **Langkah 2: kadang tidak pernah.** Dua blok yang saling menunjuk selalu punya hitungan 1, juga kalau tidak ada variabel lagi yang mencapai mereka. Memori itu hilang, dan ini disebut kebocoran. $\blacksquare$ ¦ **Step 2: sometimes never.** Two blocks that point to each other always have a count of 1, also if no variable reaches them any more. That memory is lost, and this is called a leak. $\blacksquare$
+. **Artinya.** Karena itu Python memakai hitungan seperti ini **dan** sebuah pencari lingkaran, yang berjalan dari waktu ke waktu. ¦ **What it means.** That is why Python uses counts like this **and** a search for loops, which runs from time to time.
 }
-? Fungsi mengembalikan ‹&x› dengan ‹x› variabel lokal. Apa yang salah? ¦ A function returns ‹&x› for a local variable ‹x›. What is wrong?
-+ Bingkainya sudah nggak ada; panggilan berikutnya menimpanya ¦ Its frame is gone; the next call overwrites it
-- ‹x› disalin dua kali ¦ ‹x› is copied twice
-- Memorinya bocor ¦ The memory leaks
-- Nggak ada ¦ Nothing
-^ Kadang masih "benar" sampai fungsi lain dipanggil. ¦ It may look "right" until another function is called.
-? ‹free(p); *p = 1;›. Itu? ¦ ‹free(p); *p = 1;›. That is?
-+ Nggak terdefinisi: blok itu mungkin sudah milik yang lain ¦ Undefined: the block may already belong to someone else
-- Aman, asal segera ¦ Safe if done at once
-- Kebocoran memori ¦ A memory leak
-- Ditolak kompilator ¦ Rejected by the compiler
-^ ‹-fsanitize=address› menemukannya waktu dijalankan. ¦ ‹-fsanitize=address› finds it at run time.
-? Kenapa memesan di stack hampir gratis? ¦ Why is allocating on the stack almost free?
-+ Cuma satu penambahan pada ‹sp› untuk seluruh bingkai ¦ It is one addition on ‹sp› for the whole frame
-- Stack ada di dalam register ¦ The stack is in registers
-- Stack nggak pernah penuh ¦ The stack is never full
-- Kompilator mengosongkannya dulu ¦ The compiler clears it first
-^ Dan isinya sampah sampai kamu menulisnya. ¦ And it holds garbage until you write to it.
-? Heap punya 1 MB bebas, tapi ‹malloc(100000)› gagal. Kenapa bisa? ¦ A heap has 1 MB free, yet ‹malloc(100000)› fails. How come?
-+ Nggak ada satu lubang pun yang sebesar itu ¦ No single hole is that large
-- ‹malloc› cuma untuk blok kecil ¦ ‹malloc› is only for small blocks
-- Stacknya penuh ¦ The stack is full
-- Memorinya bocor ¦ Memory has leaked
-^ C nggak bisa memindahkan blok, karena ada yang memegang alamatnya. ¦ C cannot move blocks, since someone holds their addresses.
-? Fungsi rekursif dengan bingkai 48 byte, stack 8 MB. Kira-kira berapa dalam sebelum ia meluap? ¦ A recursive function with 48-byte frames and a stack of 8 MB. Roughly how deep before it overflows?
-+ 175 ribu ¦ 175 thousand
-- 8 juta ¦ 8 million
-- 48 ribu ¦ 48 thousand
-- 1000
-^ $\frac{8\cdot2^{20}}{48}$. ¦ $\frac{8\cdot2^{20}}{48}$.
-? Program memesan 1 kB di tiap permintaan dan lupa mengembalikannya, 100 kali per detik. Berapa lama sampai 1 GB habis? ¦ A program allocates 1 kB per request and forgets to return it, 100 times per second. How long until 1 GB is gone?
+? Sebuah fungsi mengembalikan ‹&x›, dengan ‹x› sebuah variabel lokal. Apa yang salah? ¦ A function returns ‹&x›, where ‹x› is a local variable. What is wrong?
++ Bingkainya sudah tidak ada lagi, dan pemanggilan berikutnya akan menimpanya ¦ Its frame no longer exists, and the next call will overwrite it
+- Nilai dari ‹x› disalin dua kali ¦ The value of ‹x› is copied twice
+- Memori dari ‹x› tidak pernah dikembalikan ¦ The memory of ‹x› is never returned
+- Tidak ada yang salah dengan itu ¦ There is nothing wrong with it
+^ Kadang nilainya masih kelihatan benar, sampai fungsi yang lain dipanggil. ¦ Sometimes the value still looks right, until another function is called.
+? Apa arti dari ‹free(p); *p = 1;›? ¦ What does ‹free(p); *p = 1;› amount to?
++ Itu tidak terdefinisi, karena blok itu mungkin sudah dipakai oleh yang lain ¦ It is undefined, because the block may already be used by something else
+- Itu aman, asalkan dilakukan segera setelahnya ¦ It is safe, as long as it is done immediately afterwards
+- Itu sebuah kebocoran memori ¦ It is a memory leak
+- Kompilator akan menolaknya ¦ The compiler will reject it
+^ Pilihan ‹-fsanitize=address› menemukannya saat programnya dijalankan. ¦ The option ‹-fsanitize=address› finds it while the program runs.
+? Kenapa memesan memori di stack hampir gratis? ¦ Why is allocating memory on the stack almost free?
++ Karena seluruh bingkainya dipesan dengan satu perubahan dari ‹sp› ¦ Because the whole frame is allocated by one change of ‹sp›
+- Karena stack-nya ada di dalam register-register ¦ Because the stack is inside the registers
+- Karena stack tidak pernah bisa penuh ¦ Because the stack can never be full
+- Karena kompilator mengosongkannya terlebih dulu ¦ Because the compiler clears it beforehand
+^ Isinya juga tidak dibersihkan: di sana ada sisa-sisa lama sampai kamu menulisnya. ¦ Its content is not cleared either: old leftovers are there until you write to it.
+? Sebuah heap punya 1 MB yang bebas, tetapi ‹malloc(100000)› gagal. Bagaimana itu bisa terjadi? ¦ A heap has 1 MB free, but ‹malloc(100000)› fails. How can that happen?
++ Tidak ada satu lubang pun yang cukup besar ¦ There is no single hole that is large enough
+- ‹malloc› hanya bisa memberi blok yang kecil ¦ ‹malloc› can give only small blocks
+- Stack dari programnya sudah penuh ¦ The stack of the program is full
+- Ada memori yang bocor di tempat lain ¦ Memory has leaked somewhere else
+^ C tidak bisa menggeser blok-bloknya supaya rapat, karena program masih memegang alamat mereka. ¦ C cannot move the blocks closer together, because the program still holds their addresses.
+? Sebuah fungsi rekursif memakai bingkai 48 byte, dan stack-nya 8 MB. Kira-kira berapa dalam ia bisa memanggil dirinya sendiri? ¦ A recursive function uses frames of 48 bytes, and the stack has 8 MB. Roughly how deep can it call itself?
++ 175 ribu kali ¦ 175 thousand times
+- 8 juta kali ¦ 8 million times
+- 48 ribu kali ¦ 48 thousand times
+- 1000 kali ¦ 1000 times
+^ $\frac{8\cdot2^{20}}{48}\approx175\,000$. ¦ That is $\frac{8\cdot2^{20}}{48}\approx175\,000$.
+? Sebuah program memesan 1 kB untuk setiap permintaan, 100 kali per detik, dan lupa mengembalikannya. Berapa lama sampai 1 GB habis? ¦ A program allocates 1 kB for every request, 100 times per second, and forgets to return it. How long until 1 GB is used up?
 + Sekitar 3 jam ¦ About 3 hours
-- 10 detik ¦ 10 seconds
-- Sebulan ¦ A month
-- Nggak pernah ¦ Never
-^ $10^4$ detik. Karena itu kebocoran sering lolos dari tes yang singkat. ¦ $10^4$ seconds. This is why leaks often escape short tests.
+- Sekitar 10 detik ¦ About 10 seconds
+- Sekitar satu bulan ¦ About a month
+- Itu tidak pernah terjadi ¦ That never happens
+^ $\frac{10^9}{10^3\cdot100}=10^4$ detik. Karena itu sebuah kebocoran sering lolos dari tes yang singkat. ¦ $\frac{10^9}{10^3\cdot100}=10^4$ seconds. That is why a leak often escapes short tests.
 `),
 ];
