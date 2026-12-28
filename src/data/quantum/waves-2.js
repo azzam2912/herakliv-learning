@@ -1,327 +1,478 @@
 // Quantum physics 1, lessons 5–8: probability, wave packets, momentum space, Hermitian operators.
+// Notation: ../notation.js; written in the textbook style of CLAUDE.md.
 import { lesson } from '../notation.js';
 
 export const WAVES_2 = [
-lesson('ku-peluang', 'ku-gelombang', 'Tafsir peluang dan arusnya ¦ Probability and its current', 'Peluang nggak pernah hilang: ia mengalir, dan persamaan Schrödinger memberi tahu arusnya. ¦ Probability never disappears: it flows, and the Schrödinger equation gives its current.', String.raw`
-. $|\psi(x,t)|^2dx$ adalah peluang menemukan partikel di antara $x$ dan $x+dx$ (aturan Born). Totalnya harus 1, **setiap saat**. Kalau persamaannya mengizinkan total itu berubah, tafsirnya runtuh. Untungnya nggak. ¦ $|\psi(x,t)|^2dx$ is the probability of finding the particle between $x$ and $x+dx$ (Born's rule). The total must be 1, **at all times**. If the equation let that total change, the interpretation would collapse. Happily it does not.
-= \int_{-\infty}^\infty|\psi|^2dx=1,\qquad\langle x\rangle=\int x|\psi|^2dx,\qquad(\Delta x)^2=\langle x^2\rangle-\langle x\rangle^2
-{= Normalkan $\psi=Ne^{-|x|/a}$, lalu cari $\Delta x$ dan peluang di dalam $|x|<a$. ¦ Normalise $\psi=Ne^{-|x|/a}$, then find $\Delta x$ and the probability inside $|x|<a$.
-. $\int e^{-2|x|/a}dx=a$, jadi $N=\frac{1}{\sqrt a}$. Satuannya $\text{panjang}^{-1/2}$: $\psi$ sendiri bukan peluang. ¦ $\int e^{-2|x|/a}dx=a$, so $N=\frac{1}{\sqrt a}$. Its unit is $\text{length}^{-1/2}$: $\psi$ itself is no probability.
-. $\langle x\rangle=0$, $\langle x^2\rangle=\frac2a\int_0^\infty x^2e^{-2x/a}dx=\frac{a^2}2$, jadi $\Delta x=\frac{a}{\sqrt2}$. Di dalam $|x|<a$: $1-e^{-2}=86.5\%$. ¦ $\langle x\rangle=0$, $\langle x^2\rangle=\frac2a\int_0^\infty x^2e^{-2x/a}dx=\frac{a^2}2$, so $\Delta x=\frac{a}{\sqrt2}$. Inside $|x|<a$: $1-e^{-2}=86.5\%$.
+lesson('ku-peluang', 'ku-gelombang', 'Tafsir peluang dan arusnya ¦ Probability and its current', 'Apa arti fungsi gelombang untuk sebuah pengukuran, kenapa peluang totalnya selalu 1, dan bagaimana peluang mengalir dari satu tempat ke tempat lain. ¦ What the wave function means for a measurement, why the total probability is always 1, and how probability flows from one place to another.', String.raw`
+. Di [bab sebelumnya](#/quantum/lessons/ku-schrodinger) kita menemukan aturan yang menentukan bagaimana $\psi(x,t)$ berubah. Sekarang kita perlu tahu dengan teliti apa yang dikatakan $\psi$ tentang sebuah pengukuran. Kita juga harus memeriksa bahwa arti itu tetap masuk akal ketika waktu berjalan. ¦ In the [previous chapter](#/quantum/lessons/ku-schrodinger) we found the rule that decides how $\psi(x,t)$ changes. Now we need to know precisely what $\psi$ says about a measurement. We must also check that this meaning stays sensible as time goes on.
+# Kerapatan peluang ¦ Probability density
+. Untuk partikel yang hanya bisa berada di dua tempat, setiap tempat punya peluang sendiri. Partikel di sepanjang garis bisa berada di tak terhingga banyak titik, sehingga peluang untuk **tepat** satu titik adalah nol. Yang bisa ditanyakan adalah peluang untuk sebuah selang. ¦ For a particle that can only be in two places, each place has its own probability. A particle on a line can be at infinitely many points, so the probability of **exactly** one point is zero. What can be asked is the probability of an interval.
+: Kerapatan peluang ¦ Probability density :: Besaran $\rho(x,t)=|\psi(x,t)|^2$. Peluang menemukan partikel di antara $x$ dan $x+dx$, dengan $dx$ sangat kecil, adalah $\rho\,dx$. Untuk selang dari $a$ sampai $b$ peluangnya $\int_a^b|\psi|^2dx$, yaitu luas di bawah grafik $|\psi|^2$. ¦ The quantity $\rho(x,t)=|\psi(x,t)|^2$. The probability of finding the particle between $x$ and $x+dx$, with $dx$ very small, is $\rho\,dx$. For an interval from $a$ to $b$ it is $\int_a^b|\psi|^2dx$, the area under the graph of $|\psi|^2$.
+. Partikelnya pasti ada di suatu tempat, jadi peluang untuk seluruh garis harus 1. Syarat ini disebut **normalisasi**: ¦ The particle is certainly somewhere, so the probability for the whole line must be 1. This condition is called **normalisation**:
+= \int_{-\infty}^\infty|\psi|^2dx=1
+. Kalau sebuah fungsi $f$ punya $\int|f|^2dx=c$, ia bisa dinormalkan dengan membaginya dengan $\sqrt c$. Fungsi yang integralnya tak terhingga tidak bisa dinormalkan, jadi tidak bisa menjadi keadaan sebuah partikel. Gelombang bidang $e^{ikx}$ termasuk di sini, karena modulusnya 1 di mana-mana. Ia berguna sebagai bahan untuk menyusun keadaan, seperti yang akan kita lihat di bab berikutnya. ¦ If a function $f$ has $\int|f|^2dx=c$, it can be normalised by dividing it by $\sqrt c$. A function whose integral is infinite cannot be normalised, so it cannot be the state of a particle. The plane wave $e^{ikx}$ is of this kind, because its modulus is 1 everywhere. It is useful as material for building states, as we will see in the next chapter.
+. Dari kerapatan peluang kita bisa menghitung dua bilangan yang merangkum hasil banyak pengukuran. ¦ From the probability density we can compute two numbers that sum up the results of many measurements.
+: Nilai harap ¦ Expectation value :: Rata-rata hasil pengukuran kalau percobaan yang sama diulang berkali-kali, selalu dengan keadaan yang sama. Untuk posisi, $\langle x\rangle=\int x|\psi|^2dx$, dan untuk kuadratnya $\langle x^2\rangle=\int x^2|\psi|^2dx$. ¦ The mean of the measured results when the same experiment is repeated many times, always with the same state. For the position, $\langle x\rangle=\int x|\psi|^2dx$, and for its square $\langle x^2\rangle=\int x^2|\psi|^2dx$.
+: Ketidakpastian ¦ Uncertainty :: Simpangan baku hasil pengukuran, $\Delta x=\sqrt{\langle x^2\rangle-\langle x\rangle^2}$. Bilangan ini menyatakan seberapa jauh hasil-hasilnya tersebar di sekitar rata-ratanya. ¦ The standard deviation of the measured results, $\Delta x=\sqrt{\langle x^2\rangle-\langle x\rangle^2}$. It says how far the results are spread around their mean.
+{= Keadaan sebuah partikel sebanding dengan $e^{-|x|/a}$, dengan $a$ sebuah panjang. Normalkan keadaan itu. Lalu cari $\Delta x$ dan peluang menemukan partikel di dalam $|x|<a$. ¦ The state of a particle is proportional to $e^{-|x|/a}$, with $a$ a length. Normalise the state. Then find $\Delta x$ and the probability of finding the particle inside $|x|<a$.
+. **Normalisasi.** Tulis $\psi=Ne^{-|x|/a}$. Fungsi ini simetris, jadi integralnya dua kali integral dari 0: $N^2\cdot2\int_0^\infty e^{-2x/a}dx=N^2a$. Supaya hasilnya 1, $N=\frac1{\sqrt a}$. ¦ **Normalisation.** Write $\psi=Ne^{-|x|/a}$. The function is symmetric, so its integral is twice the one from 0: $N^2\cdot2\int_0^\infty e^{-2x/a}dx=N^2a$. For this to be 1, $N=\frac1{\sqrt a}$.
+. Perhatikan satuannya: $\psi$ punya satuan $\frac1{\sqrt{\text{meter}}}$. Itu memang harus demikian, sebab $|\psi|^2dx$ adalah peluang dan tidak bersatuan. ¦ Note the unit: $\psi$ has the unit $\frac1{\sqrt{\text{metre}}}$. It has to be so, because $|\psi|^2dx$ is a probability and has no unit.
+. **Ketidakpastian.** Karena simetris, $\langle x\rangle=0$. Dengan $\int_0^\infty x^2e^{-bx}dx=\frac2{b^3}$ dan $b=\frac2a$: ¦ **Uncertainty.** By symmetry $\langle x\rangle=0$. With $\int_0^\infty x^2e^{-bx}dx=\frac2{b^3}$ and $b=\frac2a$:
+= \langle x^2\rangle=\frac2a\int_0^\infty x^2e^{-2x/a}dx=\frac2a\cdot\frac{2a^3}8=\frac{a^2}2\quad\Rightarrow\quad\Delta x=\frac a{\sqrt2}
+. **Peluang.** $\frac2a\int_0^ae^{-2x/a}dx=1-e^{-2}=86.5\%$. ¦ **Probability.** $\frac2a\int_0^ae^{-2x/a}dx=1-e^{-2}=86.5\%$.
 }
 # Kekekalan peluang ¦ Conservation of probability
-{! $\frac{\partial}{\partial t}|\psi|^2+\frac{\partial J}{\partial x}=0$ dengan $J=\frac\hbar m\,\mathrm{Im}\left(\bar\psi\frac{\partial\psi}{\partial x}\right)$. Jadi $\int|\psi|^2dx$ tetap. ¦ $\frac{\partial}{\partial t}|\psi|^2+\frac{\partial J}{\partial x}=0$ with $J=\frac\hbar m\,\mathrm{Im}\left(\bar\psi\frac{\partial\psi}{\partial x}\right)$. So $\int|\psi|^2dx$ is constant.
-. **Asumsi:** $V$ real, dan $\psi,\psi'\to0$ di tak hingga. ¦ **Assumption:** $V$ is real, and $\psi,\psi'\to0$ at infinity.
-. Dari persamaannya, $\dot\psi=\frac{i\hbar}{2m}\psi''-\frac i\hbar V\psi$. Konjugatnya $\dot{\bar\psi}=-\frac{i\hbar}{2m}\bar\psi''+\frac i\hbar V\bar\psi$. Suku $V$ saling hapus: ¦ From the equation, $\dot\psi=\frac{i\hbar}{2m}\psi''-\frac i\hbar V\psi$. Its conjugate is $\dot{\bar\psi}=-\frac{i\hbar}{2m}\bar\psi''+\frac i\hbar V\bar\psi$. The $V$ terms cancel:
-= \frac{\partial}{\partial t}(\bar\psi\psi)=\frac{i\hbar}{2m}(\bar\psi\psi''-\bar\psi''\psi)=-\frac{\partial}{\partial x}\left[\frac{\hbar}{2mi}(\bar\psi\psi'-\bar\psi'\psi)\right]
-. Kurung siku itu $J$. Integralkan atas semua $x$: $\frac{d}{dt}\int|\psi|^2=J(-\infty)-J(\infty)=0$. $\blacksquare$ ¦ The bracket is $J$. Integrate over all $x$: $\frac{d}{dt}\int|\psi|^2=J(-\infty)-J(\infty)=0$. $\blacksquare$
-. **Batas berlakunya:** $V$ yang kompleks membuat partikel bocor (tantangan kedua). Dan ini bentuk yang sama dengan muatan dan arus di elektromagnetik: kekal **secara lokal**, nggak ada teleportasi. ¦ **Where it stops:** a complex $V$ makes particles leak (second challenge). And it is the same form as charge and current in electromagnetism: conserved **locally**, no teleporting.
+. Misalkan $\psi$ dinormalkan pada $t=0$. Sesudah itu persamaan Schrödinger yang menentukan nilainya, dan kita tidak boleh lagi mengubahnya dengan tangan. Kalau peluang totalnya ternyata berubah menjadi 0,8 atau 1,3, seluruh tafsir ini tidak berlaku. Bukti berikut menunjukkan bahwa hal itu tidak terjadi, dan sekaligus menemukan **ke mana** peluang bergerak. ¦ Suppose $\psi$ is normalised at $t=0$. After that Schrödinger's equation determines its values, and we may no longer adjust it by hand. If the total probability turned out to become 0.8 or 1.3, the whole interpretation would fail. The following proof shows that this does not happen, and at the same time finds **where** the probability goes.
+: Arus peluang ¦ Probability current :: Besaran $J(x,t)$ yang menyatakan berapa peluang per detik yang melewati titik $x$ ke arah kanan. Nilai negatif berarti aliran ke kiri. ¦ The quantity $J(x,t)$ that says how much probability per second passes the point $x$ towards the right. A negative value means a flow to the left.
+{! Kerapatan peluang memenuhi $\frac{\partial\rho}{\partial t}+\frac{\partial J}{\partial x}=0$ dengan $J=\frac\hbar m\,\mathrm{Im}\left(\bar\psi\frac{\partial\psi}{\partial x}\right)$. Akibatnya $\int|\psi|^2dx$ tidak berubah seiring waktu. ¦ The probability density satisfies $\frac{\partial\rho}{\partial t}+\frac{\partial J}{\partial x}=0$ with $J=\frac\hbar m\,\mathrm{Im}\left(\bar\psi\frac{\partial\psi}{\partial x}\right)$. As a consequence $\int|\psi|^2dx$ does not change with time.
+. **Asumsi:** potensial $V$ bernilai real, dan $\psi$ beserta turunannya menuju nol di tempat yang sangat jauh. Tanda petik berarti turunan terhadap $x$ dan titik berarti turunan terhadap $t$. ¦ **Assumption:** the potential $V$ is real, and $\psi$ and its derivative go to zero far away. A prime means a derivative with respect to $x$ and a dot one with respect to $t$.
+. **Langkah 1.** Bagi persamaan Schrödinger dengan $i\hbar$, dan tulis juga konjugatnya, yang diperoleh dengan mengganti setiap $i$ menjadi $-i$ dan $\psi$ menjadi $\bar\psi$: ¦ **Step 1.** Divide Schrödinger's equation by $i\hbar$, and write its conjugate too, obtained by replacing every $i$ by $-i$ and $\psi$ by $\bar\psi$:
+= \dot\psi=\frac{i\hbar}{2m}\psi''-\frac i\hbar V\psi,\qquad\dot{\bar\psi}=-\frac{i\hbar}{2m}\bar\psi''+\frac i\hbar V\bar\psi
+. **Langkah 2.** Turunkan $\rho=\bar\psi\psi$ dengan aturan hasil kali, lalu masukkan langkah 1. Kedua suku dengan $V$ sama besar dan berlawanan tanda, jadi hilang: ¦ **Step 2.** Differentiate $\rho=\bar\psi\psi$ with the product rule, then insert step 1. The two terms with $V$ are equal and opposite, so they drop out:
+= \dot\rho=\dot{\bar\psi}\psi+\bar\psi\dot\psi=\frac{i\hbar}{2m}\left(\bar\psi\psi''-\bar\psi''\psi\right)
+. **Langkah 3.** Isi kurung itu adalah turunan dari $\bar\psi\psi'-\bar\psi'\psi$, sebab suku $\bar\psi'\psi'$ muncul dua kali dengan tanda berlawanan. Untuk bilangan kompleks apa pun $z-\bar z=2i\,\mathrm{Im}\,z$, jadi $\bar\psi\psi'-\bar\psi'\psi=2i\,\mathrm{Im}(\bar\psi\psi')$. Maka ¦ **Step 3.** The bracket is the derivative of $\bar\psi\psi'-\bar\psi'\psi$, because the term $\bar\psi'\psi'$ appears twice with opposite signs. For any complex number $z-\bar z=2i\,\mathrm{Im}\,z$, so $\bar\psi\psi'-\bar\psi'\psi=2i\,\mathrm{Im}(\bar\psi\psi')$. Hence
+= \dot\rho=\frac{i\hbar}{2m}\cdot2i\,\frac\partial{\partial x}\mathrm{Im}(\bar\psi\psi')=-\frac{\partial J}{\partial x}
+. **Langkah 4.** Integralkan atas semua $x$. Integral sebuah turunan adalah selisih nilainya di kedua ujung: $\frac d{dt}\int\rho\,dx=J(-\infty)-J(\infty)=0$. $\blacksquare$ ¦ **Step 4.** Integrate over all $x$. The integral of a derivative is the difference of its values at the two ends: $\frac d{dt}\int\rho\,dx=J(-\infty)-J(\infty)=0$. $\blacksquare$
+. **Batas berlakunya:** kalau $V$ dibuat kompleks, langkah 2 tidak lagi benar dan peluang totalnya berubah. Hal itu kadang dipakai dengan sengaja untuk menggambarkan partikel yang bisa hilang, seperti di tantangan kedua. ¦ **Where it stops:** if $V$ is made complex, step 2 is no longer right and the total probability changes. This is sometimes used on purpose to describe particles that can disappear, as in the second challenge.
 }
-. Untuk $\psi=\sqrt\rho\,e^{i\theta}$, $J=\rho\frac{\hbar\theta'}{m}$: kerapatan kali kecepatan, dengan kecepatan dari **kemiringan fase**. $\psi$ yang real nggak mengalir. ¦ For $\psi=\sqrt\rho\,e^{i\theta}$, $J=\rho\frac{\hbar\theta'}{m}$: density times velocity, where the velocity is the **slope of the phase**. A real $\psi$ does not flow.
-{= $\psi=Ae^{ikx}+Be^{-ikx}$. Berapa arusnya? ¦ $\psi=Ae^{ikx}+Be^{-ikx}$. What is its current?
-. $\bar\psi\psi'=ik(|A|^2-|B|^2)+ik(A\bar Be^{2ikx}-\bar ABe^{-2ikx})$. Kurung terakhir bentuknya $z-\bar z$, imajiner, jadi dikali $ik$ hasilnya real dan hilang dari Im. ¦ $\bar\psi\psi'=ik(|A|^2-|B|^2)+ik(A\bar Be^{2ikx}-\bar ABe^{-2ikx})$. The last bracket has the form $z-\bar z$, imaginary, so times $ik$ it is real and drops out of Im.
-= J=\frac{\hbar k}{m}\left(|A|^2-|B|^2\right)
-. Arus maju dikurangi arus mundur, tanpa suku interferensi, walau $|\psi|^2$-nya bergaris-garis. Ini dasar koefisien pantul di materi hamburan. ¦ Forward current minus backward current, with no interference term, although $|\psi|^2$ has fringes. This is the basis of the reflection coefficient in the scattering lesson.
+. Persamaan $\dot\rho+J'=0$ disebut **persamaan kontinuitas**. Muatan listrik dan arusnya memenuhi persamaan yang sama. Kalau diintegralkan dari $a$ sampai $b$, artinya menjadi jelas: peluang di dalam selang hanya bisa berubah karena ada yang masuk di $a$ atau keluar di $b$. ¦ The equation $\dot\rho+J'=0$ is called the **continuity equation**. Electric charge and its current satisfy the same equation. Integrated from $a$ to $b$ its meaning becomes clear: the probability inside the interval can change only because some enters at $a$ or leaves at $b$.
+= \frac d{dt}\int_a^b|\psi|^2dx=J(a)-J(b)
+. Jadi peluang tidak bisa lenyap di satu tempat dan muncul tiba-tiba di tempat lain. Ia harus melewati semua titik di antaranya. ¦ So probability cannot vanish in one place and suddenly appear in another. It has to pass through all the points in between.
+. Rumus untuk $J$ juga menjelaskan arti fase. Tulis $\psi=\sqrt\rho\,e^{i\theta}$ dengan $\theta(x)$ fasenya. Maka $\bar\psi\psi'=\frac12\rho'+i\rho\theta'$, dan ¦ The formula for $J$ also explains the meaning of the phase. Write $\psi=\sqrt\rho\,e^{i\theta}$ with $\theta(x)$ its phase. Then $\bar\psi\psi'=\frac12\rho'+i\rho\theta'$, and
+= J=\rho\cdot\frac{\hbar\,\theta'}m
+. Bandingkan dengan arus air, yaitu kerapatan kali kecepatan. Kecepatannya di sini adalah $\frac{\hbar\theta'}m$. Jadi **modulus** $\psi$ mengatakan di mana partikel mungkin berada, dan **kemiringan fasenya** mengatakan ke mana ia bergerak. Kalau $\psi$ real, fasenya tidak miring dan arusnya nol. ¦ Compare this with a current of water, which is density times velocity. The velocity here is $\frac{\hbar\theta'}m$. So the **modulus** of $\psi$ says where the particle may be, and the **slope of its phase** says where it is going. If $\psi$ is real, its phase has no slope and the current is zero.
+{= Sebuah gelombang terdiri dari bagian yang bergerak ke kanan dan bagian yang bergerak ke kiri, $\psi=Ae^{ikx}+Be^{-ikx}$. Berapa arus peluangnya? ¦ A wave consists of a part moving to the right and a part moving to the left, $\psi=Ae^{ikx}+Be^{-ikx}$. What is its probability current?
+. **Hitung hasil kalinya.** $\psi'=ik\left(Ae^{ikx}-Be^{-ikx}\right)$, dan $\bar\psi=\bar Ae^{-ikx}+\bar Be^{ikx}$. Maka ¦ **Work out the product.** $\psi'=ik\left(Ae^{ikx}-Be^{-ikx}\right)$, and $\bar\psi=\bar Ae^{-ikx}+\bar Be^{ikx}$. Then
+= \bar\psi\psi'=ik\left(|A|^2-|B|^2\right)+ik\left(A\bar Be^{2ikx}-\bar ABe^{-2ikx}\right)
+. **Ambil bagian imajinernya.** Isi kurung kedua berbentuk $z-\bar z$, jadi imajiner murni. Dikalikan $ik$ hasilnya real, dan tidak menyumbang apa pun. Yang tersisa: ¦ **Take the imaginary part.** The second bracket has the form $z-\bar z$, so it is purely imaginary. Times $ik$ it is real, and contributes nothing. What remains is:
+= J=\frac{\hbar k}m\left(|A|^2-|B|^2\right)
+. Arusnya adalah arus ke kanan dikurangi arus ke kiri, dengan kecepatan $\frac{\hbar k}m=\frac pm$. $|\psi|^2$ sendiri punya garis-garis interferensi, tetapi garis-garis itu diam dan tidak ikut mengalir. Rumus ini menjadi dasar koefisien pantulan di [bab hamburan](#/quantum/lessons/ku-terobos). ¦ The current is the current to the right minus the current to the left, with the velocity $\frac{\hbar k}m=\frac pm$. $|\psi|^2$ itself has interference fringes, but these stand still and do not flow. This formula is the basis of the reflection coefficient in the [chapter on scattering](#/quantum/lessons/ku-terobos).
 }
-# Rata-rata menuruti Newton ¦ Averages obey Newton
-{! (Ehrenfest) $\frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}{m}$ dan $\frac{d\langle p\rangle}{dt}=-\left\langle\frac{dV}{dx}\right\rangle$. ¦ (Ehrenfest) $\frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}{m}$ and $\frac{d\langle p\rangle}{dt}=-\left\langle\frac{dV}{dx}\right\rangle$.
-. **Asumsi:** $\psi$ meluruh cukup cepat supaya suku tepi hilang. $\langle p\rangle=\int\bar\psi(-i\hbar\psi')dx$. ¦ **Assumption:** $\psi$ decays fast enough for boundary terms to vanish. $\langle p\rangle=\int\bar\psi(-i\hbar\psi')dx$.
-. $\frac{d}{dt}\int x|\psi|^2=-\int xJ'dx=\int J\,dx=\frac\hbar m\mathrm{Im}\int\bar\psi\psi'dx=\frac{\langle p\rangle}m$. ¦ $\frac{d}{dt}\int x|\psi|^2=-\int xJ'dx=\int J\,dx=\frac\hbar m\mathrm{Im}\int\bar\psi\psi'dx=\frac{\langle p\rangle}m$.
-. Untuk $\langle p\rangle$: suku kinetiknya habis oleh integral parsial, dan yang tersisa $\int\bar\psi(V\psi'-(V\psi)')dx=-\int V'|\psi|^2dx$. $\blacksquare$ ¦ For $\langle p\rangle$: the kinetic terms vanish by parts, and what remains is $\int\bar\psi(V\psi'-(V\psi)')dx=-\int V'|\psi|^2dx$. $\blacksquare$
-. **Batas berlakunya:** $\langle V'(x)\rangle\ne V'(\langle x\rangle)$, kecuali $V$ paling tinggi kuadrat. Jadi pusat paket mengikuti Newton hanya kalau paketnya sempit dibanding skala perubahan gaya. ¦ **Where it stops:** $\langle V'(x)\rangle\ne V'(\langle x\rangle)$ unless $V$ is at most quadratic. So the packet's centre follows Newton only if the packet is narrow on the scale over which the force changes.
+# Rata-rata mengikuti hukum Newton ¦ Averages follow Newton's law
+. Benda besar mematuhi hukum Newton. Kalau persamaan Schrödinger benar untuk semua benda, hukum Newton harus muncul darinya. Kita akan melihat bahwa hukum itu berlaku untuk **nilai harap**. ¦ Large objects obey Newton's law. If Schrödinger's equation is right for all objects, Newton's law must come out of it. We will see that it holds for **expectation values**.
+. Untuk itu kita membutuhkan nilai harap momentum. Dengan operator $\hat p=-i\hbar\frac\partial{\partial x}$ dari bab sebelumnya, nilainya adalah $\langle p\rangle=\int\bar\psi\,\hat p\,\psi\,dx$. Alasannya dibuktikan di [bab ruang momentum](#/quantum/lessons/ku-momentum). Di sini kita pakai sebagai definisi. ¦ For this we need the expectation value of the momentum. With the operator $\hat p=-i\hbar\frac\partial{\partial x}$ of the previous chapter, it is $\langle p\rangle=\int\bar\psi\,\hat p\,\psi\,dx$. The reason is proved in the [chapter on momentum space](#/quantum/lessons/ku-momentum). Here we use it as a definition.
+{! **(Ehrenfest)** $\frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}m$ dan $\frac{d\langle p\rangle}{dt}=-\left\langle\frac{dV}{dx}\right\rangle$. ¦ **(Ehrenfest)** $\frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}m$ and $\frac{d\langle p\rangle}{dt}=-\left\langle\frac{dV}{dx}\right\rangle$.
+. **Asumsi:** $V$ real, dan $\psi$ menuju nol cukup cepat di tempat jauh. Dalam setiap integral parsial, $\int fg'dx=[fg]-\int f'g\,dx$, suku tepi $[fg]$ karena itu hilang. ¦ **Assumption:** $V$ is real, and $\psi$ goes to zero fast enough far away. In every integration by parts, $\int fg'dx=[fg]-\int f'g\,dx$, the boundary term $[fg]$ therefore vanishes.
+. **Langkah 1, posisi.** Pakai persamaan kontinuitas, lalu integral parsial: ¦ **Step 1, position.** Use the continuity equation, then integrate by parts:
+= \frac{d\langle x\rangle}{dt}=\int x\dot\rho\,dx=-\int xJ'dx=\int J\,dx=\frac\hbar m\,\mathrm{Im}\int\bar\psi\psi'dx
+. Integral $\int\bar\psi\psi'dx$ imajiner murni, sebab bagian realnya $\frac12\int\rho'dx=0$. Jadi $\hbar\,\mathrm{Im}\int\bar\psi\psi'dx=-i\hbar\int\bar\psi\psi'dx=\langle p\rangle$. ¦ The integral $\int\bar\psi\psi'dx$ is purely imaginary, because its real part is $\frac12\int\rho'dx=0$. So $\hbar\,\mathrm{Im}\int\bar\psi\psi'dx=-i\hbar\int\bar\psi\psi'dx=\langle p\rangle$.
+. **Langkah 2, momentum.** Turunkan $\langle p\rangle$ dan pindahkan satu turunan ruang dengan integral parsial: ¦ **Step 2, momentum.** Differentiate $\langle p\rangle$ and move one space derivative by parts:
+= \frac{d\langle p\rangle}{dt}=-i\hbar\int\left(\dot{\bar\psi}\psi'+\bar\psi\dot\psi'\right)dx=-i\hbar\int\left(\dot{\bar\psi}\psi'-\bar\psi'\dot\psi\right)dx
+. **Langkah 3.** Masukkan $\dot\psi$ dan $\dot{\bar\psi}$. Suku-suku kinetiknya bergabung menjadi $-\frac{\hbar^2}{2m}\int(\bar\psi'\psi')'dx$, yang nol. Suku-suku potensialnya memberi ¦ **Step 3.** Insert $\dot\psi$ and $\dot{\bar\psi}$. The kinetic terms combine to $-\frac{\hbar^2}{2m}\int(\bar\psi'\psi')'dx$, which is zero. The potential terms give
+= \frac{d\langle p\rangle}{dt}=\int V\left(\bar\psi\psi'+\bar\psi'\psi\right)dx=\int V\rho'dx=-\int V'\rho\,dx\quad\blacksquare
+. Karena gaya adalah $F=-\frac{dV}{dx}$, kedua hasil itu bersama-sama berbunyi $m\frac{d^2\langle x\rangle}{dt^2}=\langle F\rangle$. ¦ As the force is $F=-\frac{dV}{dx}$, the two results together read $m\frac{d^2\langle x\rangle}{dt^2}=\langle F\rangle$.
+. **Batas berlakunya:** di ruas kanan ada **rata-rata gaya**, bukan gaya di posisi rata-rata. Keduanya sama persis hanya kalau gayanya linear terhadap $x$, yaitu $V$ paling tinggi berpangkat dua. Untuk potensial lain keduanya hampir sama selama $\psi$ sempit dibandingkan jarak tempat gayanya berubah. Itulah keadaan benda sehari-hari. ¦ **Where it stops:** the right side contains the **mean of the force**, not the force at the mean position. The two agree exactly only if the force is linear in $x$, that is if $V$ is at most quadratic. For other potentials they nearly agree as long as $\psi$ is narrow compared with the distance over which the force changes. That is the situation of everyday objects.
 }
+# Ringkasan ¦ Summary
+| Simbol atau rumus ¦ Symbol or formula | Arti ¦ Meaning
+| $\rho=|\psi|^2$ | kerapatan peluang, peluang per satuan panjang ¦ probability density, probability per unit length
+| $\int|\psi|^2dx=1$ | normalisasi ¦ normalisation
+| $\langle x\rangle$ | nilai harap, rata-rata banyak pengukuran ¦ expectation value, the mean of many measurements
+| $\Delta x$ | ketidakpastian, simpangan baku ¦ uncertainty, the standard deviation
+| $J=\frac\hbar m\mathrm{Im}(\bar\psi\psi')$ | arus peluang ke kanan ¦ probability current to the right
+| $\dot\rho+J'=0$ | peluang tidak pernah hilang, hanya mengalir ¦ probability never disappears, it only flows
+| $m\frac{d^2\langle x\rangle}{dt^2}=\langle F\rangle$ | teorema Ehrenfest ¦ Ehrenfest's theorem
 # Tantangan ¦ Challenges
-{ Untuk $\alpha$ mana $\psi=\frac{N}{(1+x^2)^{\alpha}}$ bisa dinormalkan? Untuk mana $\langle x^2\rangle$ berhingga? ¦ For which $\alpha$ can $\psi=\frac{N}{(1+x^2)^{\alpha}}$ be normalised? For which is $\langle x^2\rangle$ finite?
-. Di jauh $|\psi|^2\sim|x|^{-4\alpha}$: perlu $4\alpha>1$. Untuk $\langle x^2\rangle$: $4\alpha-2>1$, $\alpha>\frac34$. ¦ Far out $|\psi|^2\sim|x|^{-4\alpha}$: we need $4\alpha>1$. For $\langle x^2\rangle$: $4\alpha-2>1$, $\alpha>\frac34$.
-. Di antaranya, misalnya $\alpha=\frac12$, keadaannya sah tapi $\Delta x=\infty$ (distribusi Cauchy). Mengukur ribuan kali pun rata-ratanya nggak pernah tenang. ¦ In between, for instance $\alpha=\frac12$, the state is legitimate but $\Delta x=\infty$ (the Cauchy distribution). However often you measure, the average never settles.
+{ Untuk nilai $\alpha$ mana fungsi $\psi=\frac N{(1+x^2)^\alpha}$ bisa dinormalkan? Untuk nilai mana $\langle x^2\rangle$ berhingga? Apa yang terjadi di antara kedua batas itu? ¦ For which values of $\alpha$ can the function $\psi=\frac N{(1+x^2)^\alpha}$ be normalised? For which is $\langle x^2\rangle$ finite? What happens between these two limits?
+. **Langkah 1.** Di dekat pusat fungsinya berhingga, jadi hanya perilakunya di tempat jauh yang penting. Di sana $|\psi|^2\approx N^2|x|^{-4\alpha}$. Integral $\int^\infty x^{-q}dx$ berhingga tepat kalau $q>1$. ¦ **Step 1.** Near the centre the function is finite, so only its behaviour far away matters. There $|\psi|^2\approx N^2|x|^{-4\alpha}$. The integral $\int^\infty x^{-q}dx$ is finite exactly when $q>1$.
+. **Langkah 2.** Untuk normalisasi: $4\alpha>1$, jadi $\alpha>\frac14$. Untuk $\langle x^2\rangle$ ada tambahan faktor $x^2$, jadi $4\alpha-2>1$ dan $\alpha>\frac34$. ¦ **Step 2.** For normalisation: $4\alpha>1$, so $\alpha>\frac14$. For $\langle x^2\rangle$ there is an extra factor $x^2$, so $4\alpha-2>1$ and $\alpha>\frac34$.
+. **Di antaranya**, misalnya $\alpha=\frac12$, keadaannya sah, tetapi $\Delta x$ tak terhingga. Kerapatannya disebut distribusi Cauchy. Hasil yang sangat jauh muncul cukup sering, sehingga simpangan baku dari data yang dikumpulkan terus membesar, berapa pun banyaknya pengukuran. ¦ **In between**, for example at $\alpha=\frac12$, the state is legitimate, but $\Delta x$ is infinite. This density is called the Cauchy distribution. Very distant results appear often enough that the standard deviation of the collected data keeps growing, however many measurements are made.
 }
-{ Potensialnya $V=V_0-\frac{i\Gamma}2$ dengan $\Gamma>0$ tetap. Buktikan peluang total meluruh secara eksponensial, dan hubungkan dengan umur partikel. ¦ The potential is $V=V_0-\frac{i\Gamma}2$ with constant $\Gamma>0$. Prove that the total probability decays exponentially, and relate it to a particle's lifetime.
-. Suku $V$ nggak lagi saling hapus: $\frac{\partial\rho}{\partial t}+J'=\frac{2}{\hbar}\mathrm{Im}(V)\rho=-\frac\Gamma\hbar\rho$. Integralkan: $P(t)=e^{-\Gamma t/\hbar}$. $\blacksquare$ ¦ The $V$ terms no longer cancel: $\frac{\partial\rho}{\partial t}+J'=\frac{2}{\hbar}\mathrm{Im}(V)\rho=-\frac\Gamma\hbar\rho$. Integrate: $P(t)=e^{-\Gamma t/\hbar}$. $\blacksquare$
-. Umurnya $\tau=\frac\hbar\Gamma$. $\Gamma=1$ µeV berarti 0.66 ns. Ini cara praktis mewakili "ada jalan keluar lain" tanpa menghitungnya. ¦ The lifetime is $\tau=\frac\hbar\Gamma$. $\Gamma=1$ µeV means 0.66 ns. It is a practical way to say "there is another way out" without computing it.
+{ Partikel yang bisa meluruh kadang digambarkan dengan potensial kompleks $V=V_0-\frac{i\Gamma}2$, dengan $V_0$ dan $\Gamma>0$ tetap. Buktikan bahwa peluang total untuk masih menemukan partikel itu berkurang secara eksponensial, dan cari umur rata-ratanya. Berapa umur itu untuk $\Gamma=1$ µeV? ¦ A particle that can decay is sometimes described by a complex potential $V=V_0-\frac{i\Gamma}2$, with $V_0$ and $\Gamma>0$ constant. Prove that the total probability of still finding the particle decreases exponentially, and find its mean lifetime. What is that lifetime for $\Gamma=1$ µeV?
+. **Langkah 1.** Ulangi bukti kekekalan peluang. Di langkah 2 suku potensialnya sekarang $\frac i\hbar(\bar V-V)\rho=\frac2\hbar\,\mathrm{Im}(V)\,\rho$, karena $\bar V-V=-2i\,\mathrm{Im}V$. Dengan $\mathrm{Im}V=-\frac\Gamma2$: ¦ **Step 1.** Repeat the proof of conservation. In step 2 the potential terms are now $\frac i\hbar(\bar V-V)\rho=\frac2\hbar\,\mathrm{Im}(V)\,\rho$, because $\bar V-V=-2i\,\mathrm{Im}V$. With $\mathrm{Im}V=-\frac\Gamma2$:
+= \dot\rho+J'=-\frac\Gamma\hbar\,\rho
+. **Langkah 2.** Integralkan atas semua $x$. Suku $J'$ hilang, dan untuk $P=\int\rho\,dx$ tersisa $\dot P=-\frac\Gamma\hbar P$, jadi $P(t)=e^{-\Gamma t/\hbar}$. $\blacksquare$ ¦ **Step 2.** Integrate over all $x$. The term $J'$ vanishes, and for $P=\int\rho\,dx$ what remains is $\dot P=-\frac\Gamma\hbar P$, so $P(t)=e^{-\Gamma t/\hbar}$. $\blacksquare$
+. **Langkah 3.** Umur rata-ratanya $\tau=\frac\hbar\Gamma$. Untuk $\Gamma=1$ µeV: $\frac{6.58\times10^{-16}}{10^{-6}}=0.66$ ns. Cara ini praktis kalau kita tahu partikelnya bisa keluar lewat jalan lain, tetapi tidak ingin menghitung jalan itu sendiri. ¦ **Step 3.** The mean lifetime is $\tau=\frac\hbar\Gamma$. For $\Gamma=1$ µeV: $\frac{6.58\times10^{-16}}{10^{-6}}=0.66$ ns. The method is practical when we know that the particle can leave by another way, but do not want to calculate that way itself.
 }
-{ Partikel bebas dengan $\langle p\rangle=0$. Buktikan $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\langle p^2\rangle}{m^2}$. Apa artinya untuk lebar paket **apa pun**? ¦ A free particle has $\langle p\rangle=0$. Prove $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\langle p^2\rangle}{m^2}$. What does it mean for the width of **any** packet?
-. Turunan pertama: $\int x^2\dot\rho=2\int xJ=\frac1m\langle xp+px\rangle$. Turunan kedua, dengan cara yang sama (dan $\frac{d}{dt}\langle xp+px\rangle=\frac{2\langle p^2\rangle}m$ untuk $V=0$): hasilnya di atas. $\blacksquare$ ¦ First derivative: $\int x^2\dot\rho=2\int xJ=\frac1m\langle xp+px\rangle$. Second derivative in the same way (with $\frac{d}{dt}\langle xp+px\rangle=\frac{2\langle p^2\rangle}m$ for $V=0$): the result above. $\blacksquare$
-. $\langle p^2\rangle$ tetap, jadi $(\Delta x)^2$ **selalu** parabola terhadap waktu: $(\Delta x)^2=(\Delta x_{\min})^2+\frac{(\Delta p)^2}{m^2}(t-t_0)^2$. Setiap paket akhirnya melebar, apa pun bentuknya. ¦ $\langle p^2\rangle$ is constant, so $(\Delta x)^2$ is **always** a parabola in time: $(\Delta x)^2=(\Delta x_{\min})^2+\frac{(\Delta p)^2}{m^2}(t-t_0)^2$. Every packet spreads in the end, whatever its shape.
+{ Sebuah partikel bebas punya $\langle p\rangle=0$. Buktikan bahwa $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\langle p^2\rangle}{m^2}$, dengan $\langle p^2\rangle=\hbar^2\int|\psi'|^2dx$. Apa artinya untuk lebar keadaan **apa pun**? ¦ A free particle has $\langle p\rangle=0$. Prove that $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\langle p^2\rangle}{m^2}$, with $\langle p^2\rangle=\hbar^2\int|\psi'|^2dx$. What does this mean for the width of **any** state?
+. **Langkah 1.** Dengan persamaan kontinuitas dan integral parsial: $\frac d{dt}\langle x^2\rangle=-\int x^2J'dx=2\int xJ\,dx=\frac{2\hbar}m\,\mathrm{Im}\,G$, dengan $G=\int x\bar\psi\psi'dx$. ¦ **Step 1.** With the continuity equation and integration by parts: $\frac d{dt}\langle x^2\rangle=-\int x^2J'dx=2\int xJ\,dx=\frac{2\hbar}m\,\mathrm{Im}\,G$, with $G=\int x\bar\psi\psi'dx$.
+. **Langkah 2.** Untuk $V=0$, $\dot\psi=\frac{i\hbar}{2m}\psi''$. Jadi $\dot G=\frac{i\hbar}{2m}\int x\left(\bar\psi\psi'''-\bar\psi''\psi'\right)dx$. ¦ **Step 2.** For $V=0$, $\dot\psi=\frac{i\hbar}{2m}\psi''$. So $\dot G=\frac{i\hbar}{2m}\int x\left(\bar\psi\psi'''-\bar\psi''\psi'\right)dx$.
+. **Langkah 3.** Integral parsial pada suku pertama memberi $\int x\bar\psi\psi'''dx=\int|\psi'|^2dx-\int x\bar\psi'\psi''dx$. Digabung dengan suku kedua, muncul $-\int x\left(|\psi'|^2\right)'dx=\int|\psi'|^2dx$. Jadi $\dot G=\frac{i\hbar}m\int|\psi'|^2dx$. ¦ **Step 3.** Integrating the first term by parts gives $\int x\bar\psi\psi'''dx=\int|\psi'|^2dx-\int x\bar\psi'\psi''dx$. Together with the second term, $-\int x\left(|\psi'|^2\right)'dx=\int|\psi'|^2dx$ appears. So $\dot G=\frac{i\hbar}m\int|\psi'|^2dx$.
+. **Langkah 4.** $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\hbar}m\cdot\frac\hbar m\int|\psi'|^2dx=\frac{2\langle p^2\rangle}{m^2}$. $\blacksquare$ ¦ **Step 4.** $\frac{d^2}{dt^2}\langle x^2\rangle=\frac{2\hbar}m\cdot\frac\hbar m\int|\psi'|^2dx=\frac{2\langle p^2\rangle}{m^2}$. $\blacksquare$
+. Untuk partikel bebas $\langle p^2\rangle$ tetap, jadi $(\Delta x)^2$ adalah parabola terhadap waktu: $(\Delta x)^2=(\Delta x_{min})^2+\frac{(\Delta p)^2}{m^2}(t-t_0)^2$. Setiap keadaan, apa pun bentuknya, akhirnya melebar. ¦ For a free particle $\langle p^2\rangle$ is constant, so $(\Delta x)^2$ is a parabola in time: $(\Delta x)^2=(\Delta x_{min})^2+\frac{(\Delta p)^2}{m^2}(t-t_0)^2$. Every state, whatever its shape, spreads in the end.
 }
-? Satuan $\psi(x)$ di satu dimensi? ¦ The unit of $\psi(x)$ in one dimension?
+? Apa satuan $\psi(x)$ untuk partikel yang bergerak sepanjang garis? ¦ What is the unit of $\psi(x)$ for a particle moving along a line?
 + $\text{m}^{-1/2}$
-- Nggak bersatuan ¦ None
+- Tidak bersatuan ¦ No unit
 - $\text{m}^{-1}$
 - $\text{m}^{1/2}$
-^ $|\psi|^2dx$ nggak bersatuan. ¦ $|\psi|^2dx$ has no unit.
-? Arus $J$ untuk $\psi$ real? ¦ The current $J$ of a real $\psi$?
+^ $|\psi|^2dx$ adalah peluang, yang tidak bersatuan, jadi $|\psi|^2$ punya satuan $\text{m}^{-1}$. ¦ $|\psi|^2dx$ is a probability, which has no unit, so $|\psi|^2$ has the unit $\text{m}^{-1}$.
+? Berapa arus peluang $J$ kalau $\psi$ real di mana-mana? ¦ What is the probability current $J$ if $\psi$ is real everywhere?
 + 0
 - $\frac{\hbar k}m$
 - $|\psi|^2$
-- Tak tentu ¦ Undefined
-^ $\bar\psi\psi'$ real.
-? $\psi=2e^{ikx}+e^{-ikx}$. $J$ dalam satuan $\frac{\hbar k}m$? ¦ $\psi=2e^{ikx}+e^{-ikx}$. $J$ in units of $\frac{\hbar k}m$?
+- Tidak bisa ditentukan ¦ It cannot be determined
+^ $\bar\psi\psi'$ real, jadi bagian imajinernya nol. ¦ $\bar\psi\psi'$ is real, so its imaginary part is zero.
+? Berapa $J$ untuk $\psi=2e^{ikx}+e^{-ikx}$, dalam satuan $\frac{\hbar k}m$? ¦ What is $J$ for $\psi=2e^{ikx}+e^{-ikx}$, in units of $\frac{\hbar k}m$?
 + 3
 - 1
 - 5
 - 9
-^ $4-1$.
-? Kapan $\langle x\rangle$ **persis** mengikuti hukum Newton? ¦ When does $\langle x\rangle$ follow Newton's law **exactly**?
-+ Kalau $V$ paling tinggi kuadrat di $x$ ¦ If $V$ is at most quadratic in $x$
+^ $|A|^2-|B|^2=4-1$.
+? Kapan $\langle x\rangle$ mengikuti lintasan Newton dengan **tepat**? ¦ When does $\langle x\rangle$ follow Newton's path **exactly**?
++ Kalau $V$ paling tinggi berpangkat dua dalam $x$ ¦ If $V$ is at most quadratic in $x$
 - Selalu ¦ Always
-- Nggak pernah ¦ Never
-- Kalau $V=0$ saja ¦ Only if $V=0$
-^ Gaya linear: $\langle F(x)\rangle=F(\langle x\rangle)$. ¦ A linear force: $\langle F(x)\rangle=F(\langle x\rangle)$.
-? $\int|\psi|^2=4$. Faktor normalisasinya? ¦ $\int|\psi|^2=4$. The normalising factor?
+- Tidak pernah ¦ Never
+- Hanya kalau $V=0$ ¦ Only if $V=0$
+^ Untuk gaya yang linear, rata-rata gaya sama dengan gaya di posisi rata-rata. ¦ For a linear force, the mean force equals the force at the mean position.
+? Sebuah fungsi punya $\int|\psi|^2dx=4$. Dengan bilangan berapa ia harus dikalikan supaya ternormalkan? ¦ A function has $\int|\psi|^2dx=4$. By what number must it be multiplied to be normalised?
 + $\frac12$
 - $\frac14$
 - 2
 - 4
-^ $|N|^2\cdot4=1$.
-? Peluang di suatu daerah turun. Artinya... ¦ The probability in some region falls. That means...
-+ ada arus keluar lewat tepinya ¦ current flows out through its edges
-- partikelnya musnah ¦ the particle is destroyed
-- normalisasinya salah ¦ the normalisation is wrong
-- $V$ berubah ¦ $V$ changes
+^ Perlu $N^2\cdot4=1$. ¦ We need $N^2\cdot4=1$.
+? Peluang menemukan partikel di suatu selang berkurang. Apa artinya? ¦ The probability of finding a particle in some interval decreases. What does that mean?
++ Ada arus peluang yang keluar lewat tepi selang itu ¦ Probability current flows out through the ends of the interval
+- Partikelnya musnah ¦ The particle is destroyed
+- Normalisasinya salah ¦ The normalisation is wrong
+- Potensialnya berubah ¦ The potential changes
 ^ $\frac{dP}{dt}=J(a)-J(b)$.
 `),
 
-lesson('ku-paket', 'ku-gelombang', 'Paket gelombang ¦ Wave packets', 'Partikel yang bergerak adalah gelombang yang dikumpulkan. Pusatnya berjalan, dan lebarnya membesar. ¦ A moving particle is a gathered wave. Its centre travels, and its width grows.', String.raw`
-. Gelombang bidang ada di mana-mana. Untuk membuat sesuatu yang "ada di sini", jumlahkan banyak gelombang bidang yang saling menguatkan di satu tempat dan saling menghapus di tempat lain. ¦ A plane wave is everywhere. To build something that is "here", add many plane waves that reinforce each other in one place and cancel elsewhere.
-= \psi(x,t)=\frac{1}{\sqrt{2\pi}}\int\phi(k)\,e^{i(kx-\omega(k)t)}\,dk,\qquad\omega(k)=\frac{\hbar k^2}{2m}
+lesson('ku-paket', 'ku-gelombang', 'Paket gelombang ¦ Wave packets', 'Bagaimana banyak gelombang yang dijumlahkan membentuk partikel yang bergerak, dengan kecepatan berapa ia berjalan, dan kenapa ia melebar. ¦ How many waves added together form a moving particle, how fast it travels, and why it spreads.', String.raw`
+. Gelombang bidang $e^{ikx}$ punya momentum yang pasti, tetapi modulusnya sama di mana-mana. Ia tidak menggambarkan elektron yang ada di suatu tempat dan bergerak ke tempat lain. Di bab ini kita menyusun keadaan seperti itu, dan melihat bagaimana ia bergerak menurut persamaan Schrödinger. ¦ The plane wave $e^{ikx}$ has a definite momentum, but its modulus is the same everywhere. It does not describe an electron that is in one place and moves to another. In this chapter we build such a state, and see how it moves according to Schrödinger's equation.
+# Menjumlahkan gelombang ¦ Adding waves
+. Kuncinya superposisi. Kalau banyak gelombang bidang dengan bilangan gelombang yang sedikit berbeda dijumlahkan, ada satu tempat di mana semuanya sefase dan saling menguatkan. Makin jauh dari tempat itu, fasenya makin berbeda dan mereka saling menghapus. Yang tersisa adalah sebuah gelombang yang terkumpul di satu daerah. ¦ The key is superposition. If many plane waves with slightly different wavenumbers are added, there is one place where all of them are in phase and reinforce each other. The further from that place, the more their phases differ and the more they cancel. What remains is a wave gathered in one region.
+: Paket gelombang ¦ Wave packet :: Superposisi gelombang bidang dengan bilangan gelombang di sekitar suatu nilai $k_0$, yang hasilnya besar hanya di satu daerah. ¦ A superposition of plane waves with wavenumbers around some value $k_0$ whose result is large in one region only.
+. Karena $k$ boleh bernilai berapa pun, penjumlahannya menjadi integral. Setiap gelombang bidang berkembang dengan frekuensinya sendiri, $\omega(k)=\frac{\hbar k^2}{2m}$. Persamaannya linear, jadi superposisi mereka adalah ¦ As $k$ may take any value, the sum becomes an integral. Every plane wave evolves with its own frequency, $\omega(k)=\frac{\hbar k^2}{2m}$. The equation is linear, so their superposition is
+= \psi(x,t)=\frac1{\sqrt{2\pi}}\int_{-\infty}^\infty\phi(k)\,e^{i(kx-\omega(k)t)}\,dk
+. Fungsi $\phi(k)$ mengatakan seberapa besar bagian setiap gelombang. Faktor $\frac1{\sqrt{2\pi}}$ dipilih supaya $|\phi(k)|^2$ menjadi kerapatan peluang untuk $k$, seperti yang dibuktikan di [bab berikutnya](#/quantum/lessons/ku-momentum). Kalau $\psi(x,0)$ diketahui, $\phi$ diperoleh dengan transformasi Fourier. ¦ The function $\phi(k)$ says how large the share of each wave is. The factor $\frac1{\sqrt{2\pi}}$ is chosen so that $|\phi(k)|^2$ becomes the probability density for $k$, as is proved in the [next chapter](#/quantum/lessons/ku-momentum). If $\psi(x,0)$ is known, $\phi$ follows from the Fourier transform.
 # Kecepatan grup ¦ Group velocity
-{! Kalau $\phi(k)$ terpusat di $k_0$, puncak paketnya bergerak dengan $v_g=\frac{d\omega}{dk}\Big|_{k_0}=\frac{\hbar k_0}{m}=\frac pm$. ¦ If $\phi(k)$ is concentrated near $k_0$, the peak of the packet moves with $v_g=\frac{d\omega}{dk}\Big|_{k_0}=\frac{\hbar k_0}{m}=\frac pm$.
-. **Asumsi:** $\phi$ real dan sempit. (Kalau $\phi=|\phi|e^{i\alpha(k)}$, titik awalnya bergeser sebesar $-\alpha'(k_0)$.) ¦ **Assumption:** $\phi$ is real and narrow. (If $\phi=|\phi|e^{i\alpha(k)}$, the starting point shifts by $-\alpha'(k_0)$.)
-. Uraikan $\omega\approx\omega_0+v_g(k-k_0)$: ¦ Expand $\omega\approx\omega_0+v_g(k-k_0)$:
-= \psi(x,t)\approx e^{i(k_0v_g-\omega_0)t}\,\frac{1}{\sqrt{2\pi}}\int\phi(k)e^{ik(x-v_gt)}dk=e^{i(\dots)}\,\psi(x-v_gt,0)
-. Jadi $|\psi|^2$ bergeser utuh dengan kecepatan $v_g$. $\blacksquare$ Prinsipnya (**fase stasioner**): paket ada di tempat yang fasenya nggak berubah terhadap $k$. ¦ So $|\psi|^2$ slides along unchanged at speed $v_g$. $\blacksquare$ The principle (**stationary phase**): the packet is where the phase does not vary with $k$.
-. **Batas berlakunya:** suku kuadrat $\frac12\omega''(k-k_0)^2t$ diabaikan. Lama-lama ia menang, dan paketnya melebar. ¦ **Where it stops:** the quadratic term $\frac12\omega''(k-k_0)^2t$ was dropped. In time it wins, and the packet spreads.
+. Ada dua kecepatan yang mudah tertukar. ¦ There are two velocities that are easily confused.
+: Kecepatan fase ¦ Phase velocity :: Kecepatan puncak-puncak satu gelombang bidang. Fase $kx-\omega t$ tetap kalau $x=\frac\omega kt$, jadi $v_f=\frac\omega k$. ¦ The velocity of the crests of a single plane wave. The phase $kx-\omega t$ stays the same if $x=\frac\omega kt$, so $v_f=\frac\omega k$.
+: Kecepatan grup ¦ Group velocity :: Kecepatan paket gelombang sebagai keseluruhan, yaitu kecepatan daerah tempat $|\psi|^2$ besar. ¦ The velocity of a wave packet as a whole, that is, of the region where $|\psi|^2$ is large.
+{! Kalau $\phi(k)$ terkumpul di sekitar $k_0$, paketnya bergerak dengan $v_g=\frac{d\omega}{dk}$ yang dihitung di $k_0$. Untuk partikel lambat nilainya $\frac{\hbar k_0}m=\frac pm$. ¦ If $\phi(k)$ is concentrated around $k_0$, the packet moves with $v_g=\frac{d\omega}{dk}$ evaluated at $k_0$. For slow particles this is $\frac{\hbar k_0}m=\frac pm$.
+. **Asumsi:** $\phi(k)$ hanya besar untuk $k$ yang dekat dengan $k_0$, sehingga $\omega(k)$ boleh diganti garis singgungnya di sana. ¦ **Assumption:** $\phi(k)$ is large only for $k$ close to $k_0$, so $\omega(k)$ may be replaced by its tangent line there.
+. **Langkah 1.** Garis singgungnya $\omega(k)\approx\omega_0+v_g(k-k_0)$, dengan $\omega_0=\omega(k_0)$ dan $v_g=\frac{d\omega}{dk}$ di $k_0$. ¦ **Step 1.** The tangent line is $\omega(k)\approx\omega_0+v_g(k-k_0)$, with $\omega_0=\omega(k_0)$ and $v_g=\frac{d\omega}{dk}$ at $k_0$.
+. **Langkah 2.** Masukkan ke integral. Faktor yang tidak memuat $k$ boleh dikeluarkan: ¦ **Step 2.** Insert this into the integral. Factors that do not contain $k$ may be taken out:
+= \psi(x,t)\approx e^{i(k_0v_g-\omega_0)t}\cdot\frac1{\sqrt{2\pi}}\int\phi(k)\,e^{ik(x-v_gt)}dk=e^{i(k_0v_g-\omega_0)t}\;\psi(x-v_gt,\,0)
+. **Langkah 3.** Faktor di depan punya modulus 1. Jadi $|\psi(x,t)|^2=|\psi(x-v_gt,0)|^2$: bentuk awalnya bergeser sejauh $v_gt$. ¦ **Step 3.** The factor in front has modulus 1. So $|\psi(x,t)|^2=|\psi(x-v_gt,0)|^2$: the initial shape has moved by $v_gt$.
+. **Langkah 4.** Untuk $\omega=\frac{\hbar k^2}{2m}$ turunannya $\frac{\hbar k}m$. $\blacksquare$ ¦ **Step 4.** For $\omega=\frac{\hbar k^2}{2m}$ the derivative is $\frac{\hbar k}m$. $\blacksquare$
+. **Batas berlakunya:** $\omega(k)$ sebenarnya melengkung. Selisih dari garis singgungnya, $\frac12\omega''(k-k_0)^2$, dikalikan $t$, jadi lama-lama tidak bisa diabaikan. Akibatnya paket melebar, dan itu dihitung di bagian berikutnya. ¦ **Where it stops:** $\omega(k)$ is really curved. The difference from the tangent line, $\frac12\omega''(k-k_0)^2$, is multiplied by $t$, so in time it can no longer be neglected. As a result the packet spreads, and this is computed in the next section.
 }
-. Kecepatan **fase**, $\frac\omega k=\frac{p}{2m}$, cuma separuhnya. Riak di dalam paket berjalan mundur relatif terhadap paketnya. ¦ The **phase** velocity, $\frac\omega k=\frac{p}{2m}$, is only half of that. The ripples inside move backwards relative to the packet.
-# Paket Gauss ¦ The Gaussian packet
-{! Paket $\psi(x,0)\propto e^{-x^2/4\sigma^2}$ melebar jadi $\Delta x(t)=\sigma\sqrt{1+\left(\frac{\hbar t}{2m\sigma^2}\right)^2}$. ¦ The packet $\psi(x,0)\propto e^{-x^2/4\sigma^2}$ spreads to $\Delta x(t)=\sigma\sqrt{1+\left(\frac{\hbar t}{2m\sigma^2}\right)^2}$.
-. **Asumsi:** partikel bebas. Kita pakai $\int e^{-ak^2+ikx}dk=\sqrt{\frac\pi a}\,e^{-x^2/4a}$ untuk $\mathrm{Re}\,a>0$. ¦ **Assumption:** a free particle. We use $\int e^{-ak^2+ikx}dk=\sqrt{\frac\pi a}\,e^{-x^2/4a}$ for $\mathrm{Re}\,a>0$.
-. Transformasinya $\phi(k)\propto e^{-\sigma^2k^2}$. Waktu mengalikannya dengan $e^{-i\hbar k^2t/2m}$, jadi sama saja dengan mengganti $\sigma^2\to a=\sigma^2+\frac{i\hbar t}{2m}$: ¦ Its transform is $\phi(k)\propto e^{-\sigma^2k^2}$. Time multiplies it by $e^{-i\hbar k^2t/2m}$, which just replaces $\sigma^2\to a=\sigma^2+\frac{i\hbar t}{2m}$:
-= |\psi(x,t)|^2\propto\left|e^{-x^2/4a}\right|^2=\exp\left(-\frac{x^2}{2}\,\mathrm{Re}\frac1a\right),\qquad\mathrm{Re}\frac1a=\frac{\sigma^2}{\sigma^4+(\hbar t/2m)^2}
-. Bandingkan dengan $e^{-x^2/2(\Delta x)^2}$: $(\Delta x)^2=\sigma^2+\left(\frac{\hbar t}{2m\sigma}\right)^2$. $\blacksquare$ ¦ Compare with $e^{-x^2/2(\Delta x)^2}$: $(\Delta x)^2=\sigma^2+\left(\frac{\hbar t}{2m\sigma}\right)^2$. $\blacksquare$
-. **Batas berlakunya:** $\Delta k$ **nggak** berubah. Yang melebar cuma posisinya, karena bagian yang cepat mendahului yang lambat. Foton di vakum ($\omega=ck$) nggak melebar sama sekali. ¦ **Where it stops:** $\Delta k$ does **not** change. Only position spreads, because the fast parts run ahead of the slow ones. Photons in vacuum ($\omega=ck$) do not spread at all.
+. Kecepatan grup persis kecepatan partikel klasik dengan momentum $p=\hbar k_0$. Kecepatan fasenya hanya separuhnya, $\frac\omega k=\frac{\hbar k_0}{2m}$. Jadi kalau kita ikut bergerak bersama paketnya, riak-riak di dalamnya terlihat berjalan mundur. Kecepatan fase tidak bisa diukur, karena ia berkaitan dengan fase $\psi$ dan bukan dengan $|\psi|^2$. ¦ The group velocity is exactly the velocity of a classical particle of momentum $p=\hbar k_0$. The phase velocity is only half of it, $\frac\omega k=\frac{\hbar k_0}{2m}$. So if we move along with the packet, the ripples inside it are seen to run backwards. The phase velocity cannot be measured, because it concerns the phase of $\psi$ and not $|\psi|^2$.
+. Bukti di atas punya cara baca yang berguna. Di tempat paket berada, semua gelombang dengan $k$ dekat $k_0$ harus sefase, jadi fasenya tidak boleh berubah kalau $k$ diubah sedikit: $\frac d{dk}(kx-\omega t)=0$. Syarat ini langsung memberi $x=\frac{d\omega}{dk}t$. Cara ini disebut **asas fase stasioner**. ¦ There is a useful way to read this proof. Where the packet is, all waves with $k$ near $k_0$ must be in phase, so the phase must not change when $k$ is changed a little: $\frac d{dk}(kx-\omega t)=0$. This condition gives $x=\frac{d\omega}{dk}t$ at once. The method is called the **principle of stationary phase**.
+# Paket Gauss dan pelebarannya ¦ The Gaussian packet and its spreading
+. Untuk paket berbentuk lonceng semuanya bisa dihitung tanpa hampiran. Kita ambil keadaan awal ¦ For a bell-shaped packet everything can be calculated without approximation. We take the initial state
+= \psi(x,0)=\frac1{(2\pi\sigma^2)^{1/4}}\,e^{-x^2/4\sigma^2}\quad\Rightarrow\quad|\psi(x,0)|^2=\frac1{\sqrt{2\pi}\,\sigma}\,e^{-x^2/2\sigma^2}
+. Ini distribusi normal dengan simpangan baku $\sigma$, jadi $\Delta x=\sigma$ pada $t=0$. ¦ This is the normal distribution with standard deviation $\sigma$, so $\Delta x=\sigma$ at $t=0$.
+{! Paket Gauss bebas dengan lebar awal $\sigma$ punya lebar $\Delta x(t)=\sigma\sqrt{1+\left(\frac{\hbar t}{2m\sigma^2}\right)^2}$. ¦ A free Gaussian packet of initial width $\sigma$ has the width $\Delta x(t)=\sigma\sqrt{1+\left(\frac{\hbar t}{2m\sigma^2}\right)^2}$.
+. **Asumsi:** partikelnya bebas. Kita memakai integral Gauss $\int_{-\infty}^\infty e^{-ak^2+ikx}dk=\sqrt{\frac\pi a}\,e^{-x^2/4a}$, yang juga berlaku untuk $a$ kompleks selama bagian realnya positif. ¦ **Assumption:** the particle is free. We use the Gaussian integral $\int_{-\infty}^\infty e^{-ak^2+ikx}dk=\sqrt{\frac\pi a}\,e^{-x^2/4a}$, which also holds for complex $a$ as long as its real part is positive.
+. **Langkah 1.** Bandingkan $\psi(x,0)$ dengan integral itu: $e^{-x^2/4\sigma^2}$ muncul untuk $a=\sigma^2$. Jadi $\phi(k)$ sebanding dengan $e^{-\sigma^2k^2}$. ¦ **Step 1.** Compare $\psi(x,0)$ with that integral: $e^{-x^2/4\sigma^2}$ appears for $a=\sigma^2$. So $\phi(k)$ is proportional to $e^{-\sigma^2k^2}$.
+. **Langkah 2.** Setelah waktu $t$ setiap gelombang mendapat faktor $e^{-i\hbar k^2t/2m}$. Faktor itu juga berbentuk eksponen dari $k^2$, jadi bisa digabung. Hasilnya integral yang sama dengan ¦ **Step 2.** After a time $t$ each wave has acquired the factor $e^{-i\hbar k^2t/2m}$. This too is an exponential of $k^2$, so it can be combined. The result is the same integral with
+= a=\sigma^2+\frac{i\hbar t}{2m}
+. **Langkah 3.** Jadi $\psi(x,t)$ sebanding dengan $e^{-x^2/4a}$. Modulus sebuah eksponen hanya bergantung pada bagian real pangkatnya: ¦ **Step 3.** So $\psi(x,t)$ is proportional to $e^{-x^2/4a}$. The modulus of an exponential depends only on the real part of its exponent:
+= |\psi(x,t)|^2\propto\exp\left(-\frac{x^2}2\,\mathrm{Re}\frac1a\right),\qquad\mathrm{Re}\frac1a=\frac{\sigma^2}{\sigma^4+\left(\frac{\hbar t}{2m}\right)^2}
+. **Langkah 4.** Bandingkan dengan distribusi normal $e^{-x^2/2(\Delta x)^2}$: $(\Delta x)^2=\frac1{\mathrm{Re}(1/a)}=\sigma^2+\left(\frac{\hbar t}{2m\sigma}\right)^2$. $\blacksquare$ ¦ **Step 4.** Compare with the normal distribution $e^{-x^2/2(\Delta x)^2}$: $(\Delta x)^2=\frac1{\mathrm{Re}(1/a)}=\sigma^2+\left(\frac{\hbar t}{2m\sigma}\right)^2$. $\blacksquare$
+. **Batas berlakunya:** yang melebar hanya posisinya. $|\phi(k)|^2$ tidak berubah, karena waktu hanya mengubah fase $\phi$, jadi sebaran momentumnya tetap. Untuk cahaya di ruang hampa $\omega=ck$ lurus, $\omega''=0$, dan pulsanya tidak melebar sama sekali. ¦ **Where it stops:** only the position spreads. $|\phi(k)|^2$ does not change, since time only changes the phase of $\phi$, so the spread of momentum stays the same. For light in vacuum $\omega=ck$ is straight, $\omega''=0$, and pulses do not spread at all.
 }
-& ku-paket Paket elektron yang berjalan. Geser waktunya: riak panjang tertinggal di belakang, riak pendek di depan. ¦ A travelling electron packet. Move the time: long ripples lag behind, short ones lead.
-{= Elektron dilokalkan dalam $\sigma=1$ nm. Kapan lebarnya jadi dua kali? Dan untuk debu 1 µg dengan $\sigma=1$ nm? ¦ An electron is localised to $\sigma=1$ nm. When has its width doubled? And for a 1 µg speck of dust with $\sigma=1$ nm?
-. Perlu $\frac{\hbar t}{2m\sigma^2}=\sqrt3$, jadi $t=\frac{2\sqrt3\,m\sigma^2}\hbar=3.0\times10^{-14}$ s: 30 femtosekon. ¦ We need $\frac{\hbar t}{2m\sigma^2}=\sqrt3$, so $t=\frac{2\sqrt3\,m\sigma^2}\hbar=3.0\times10^{-14}$ s: 30 femtoseconds.
-. Debu: $m=10^{-9}$ kg, $10^{21}$ kali lebih berat: $3.3\times10^7$ s, setahun. Benda sehari-hari nggak "kabur" karena massanya, bukan karena hukumnya lain. ¦ The dust: $m=10^{-9}$ kg, $10^{21}$ times heavier: $3.3\times10^7$ s, a year. Everyday objects do not smear out because of their mass, not because other laws apply.
+. Penyebab pelebaran ini sederhana. Paketnya berisi gelombang dengan berbagai $k$, jadi berbagai kecepatan. Bagian yang cepat mendahului dan yang lambat tertinggal, seperti rombongan pelari yang berangkat bersama. Paket yang mula-mula lebih sempit membutuhkan rentang $k$ yang lebih lebar, dan karena itu melebar **lebih cepat**. ¦ The reason for this spreading is simple. The packet contains waves of various $k$, so of various velocities. The fast parts run ahead and the slow ones fall behind, like a group of runners who started together. A packet that is narrower at first needs a wider range of $k$, and therefore spreads **faster**.
+& ku-paket Paket elektron yang bergerak ke kanan. Geser waktunya dan perhatikan riaknya: gelombang panjang, yang lambat, tertinggal di belakang, dan gelombang pendek, yang cepat, ada di depan. ¦ An electron packet moving to the right. Move the time and watch the ripples: the long, slow waves fall behind, and the short, fast ones are in front.
+{= Sebuah elektron berada dalam paket dengan $\sigma=1$ nm. Setelah berapa lama lebarnya menjadi dua kali lipat? Berapa lama untuk butir debu bermassa 1 µg dengan $\sigma$ yang sama? ¦ An electron is in a packet with $\sigma=1$ nm. After what time has its width doubled? How long does it take for a speck of dust of mass 1 µg with the same $\sigma$?
+. **Syaratnya.** $\sqrt{1+q^2}=2$ dengan $q=\frac{\hbar t}{2m\sigma^2}$, jadi $q=\sqrt3$ dan $t=\frac{2\sqrt3\,m\sigma^2}\hbar$. ¦ **The condition.** $\sqrt{1+q^2}=2$ with $q=\frac{\hbar t}{2m\sigma^2}$, so $q=\sqrt3$ and $t=\frac{2\sqrt3\,m\sigma^2}\hbar$.
+. **Elektron.** $t=\frac{2\sqrt3\cdot9.11\times10^{-31}\cdot10^{-18}}{1.055\times10^{-34}}=3.0\times10^{-14}$ s, yaitu 30 femtosekon. ¦ **Electron.** $t=\frac{2\sqrt3\cdot9.11\times10^{-31}\cdot10^{-18}}{1.055\times10^{-34}}=3.0\times10^{-14}$ s, that is 30 femtoseconds.
+. **Debu.** Massanya $10^{-9}$ kg, sekitar $10^{21}$ kali lebih besar. Waktunya menjadi $3.3\times10^7$ s, kira-kira setahun. Hukumnya sama untuk keduanya. Benda sehari-hari tidak terlihat melebar hanya karena massanya besar. ¦ **Dust.** Its mass is $10^{-9}$ kg, about $10^{21}$ times larger. The time becomes $3.3\times10^7$ s, roughly a year. The law is the same for both. Everyday objects are not seen to spread only because their mass is large.
 }
-{= Berkas elektron 100 eV dipotong jadi pulsa sepanjang $\sigma=10$ nm. Berapa lebarnya setelah 1 cm? ¦ A 100 eV electron beam is chopped into pulses of length $\sigma=10$ nm. How long are they after 1 cm?
-. $v=\sqrt{\frac{2E}m}=5.93\times10^6$ m/s, jadi $t=1.69$ ns. $\frac{\hbar t}{2m\sigma}=\frac{1.055\times10^{-34}\cdot1.69\times10^{-9}}{2\cdot9.11\times10^{-31}\cdot10^{-8}}=9.8$ µm. ¦ $v=\sqrt{\frac{2E}m}=5.93\times10^6$ m/s, so $t=1.69$ ns. $\frac{\hbar t}{2m\sigma}=\frac{1.055\times10^{-34}\cdot1.69\times10^{-9}}{2\cdot9.11\times10^{-31}\cdot10^{-8}}=9.8$ µm.
-. Dari 10 nm jadi hampir 10 µm. Setelah lama, $\Delta x\approx\frac{\Delta p}m t$: lebarnya murni sebaran kecepatan, seperti pelari yang mulai bersama. ¦ From 10 nm to almost 10 µm. After a long time $\Delta x\approx\frac{\Delta p}m t$: the width is pure spread of velocities, like runners who started together.
+{= Berkas elektron 100 eV dipotong menjadi pulsa-pulsa dengan panjang $\sigma=10$ nm. Berapa panjang pulsa itu setelah menempuh 1 cm? ¦ A beam of 100 eV electrons is chopped into pulses of length $\sigma=10$ nm. How long are these pulses after travelling 1 cm?
+. **Waktu tempuh.** $v=\sqrt{\frac{2E}m}=5.93\times10^6$ m/s, jadi $t=\frac{0.01}{5.93\times10^6}=1.69$ ns. ¦ **Travel time.** $v=\sqrt{\frac{2E}m}=5.93\times10^6$ m/s, so $t=\frac{0.01}{5.93\times10^6}=1.69$ ns.
+. **Pelebaran.** $\frac{\hbar t}{2m\sigma}=\frac{1.055\times10^{-34}\cdot1.69\times10^{-9}}{2\cdot9.11\times10^{-31}\cdot10^{-8}}=9.8\times10^{-6}$ m. Dibandingkan nilai ini, $\sigma$ bisa diabaikan, jadi $\Delta x=9.8$ µm. ¦ **Spreading.** $\frac{\hbar t}{2m\sigma}=\frac{1.055\times10^{-34}\cdot1.69\times10^{-9}}{2\cdot9.11\times10^{-31}\cdot10^{-8}}=9.8\times10^{-6}$ m. Compared with this, $\sigma$ can be neglected, so $\Delta x=9.8$ µm.
+. Panjangnya bertambah hampir seribu kali. Setelah waktu yang lama selalu berlaku $\Delta x\approx\frac{\Delta p}mt$, yaitu sebaran kecepatan dikali waktu. ¦ The length has grown almost a thousandfold. After a long time $\Delta x\approx\frac{\Delta p}mt$ always holds, the spread of velocities times the time.
 }
+# Ringkasan ¦ Summary
+| Simbol atau rumus ¦ Symbol or formula | Arti ¦ Meaning
+| $\phi(k)$ | amplitudo gelombang dengan bilangan gelombang $k$ dalam paket ¦ the amplitude of the wave with wavenumber $k$ in the packet
+| $v_f=\frac\omega k$ | kecepatan fase, kecepatan riaknya ¦ phase velocity, the velocity of the ripples
+| $v_g=\frac{d\omega}{dk}$ | kecepatan grup, kecepatan partikelnya ¦ group velocity, the velocity of the particle
+| $\frac d{dk}(kx-\omega t)=0$ | fase stasioner: di mana paket berada ¦ stationary phase: where the packet is
+| $\Delta x(t)=\sigma\sqrt{1+\left(\frac{\hbar t}{2m\sigma^2}\right)^2}$ | lebar paket Gauss bebas ¦ the width of a free Gaussian packet
 # Tantangan ¦ Challenges
-{ Kamu ingin elektron sampai di layar setelah waktu $t$ dengan lebar sekecil mungkin. Berapa $\sigma$ awal terbaik, dan berapa lebar terkecilnya? ¦ You want an electron to reach a screen after time $t$ with the smallest possible width. What is the best initial $\sigma$, and what is that smallest width?
-. $(\Delta x)^2=\sigma^2+\frac{c^2}{\sigma^2}$ dengan $c=\frac{\hbar t}{2m}$. Ketaksamaan rata-rata: paling kecil $2c$, saat $\sigma^2=c$. Jadi $\Delta x_{\min}=\sqrt{\frac{\hbar t}m}$. ¦ $(\Delta x)^2=\sigma^2+\frac{c^2}{\sigma^2}$ with $c=\frac{\hbar t}{2m}$. By the mean inequality the least value is $2c$, at $\sigma^2=c$. So $\Delta x_{\min}=\sqrt{\frac{\hbar t}m}$.
-. Untuk elektron dan 1 ns: 0.34 µm. Ini "batas kuantum standar" untuk mengukur gerak benda bebas, dan LIGO sudah mendekatinya dengan cermin 40 kg. (Paket yang mula-mula **menyempit** bisa mengalahkannya di satu saat.) ¦ For an electron and 1 ns: 0.34 µm. This is the "standard quantum limit" for tracking a free object, and LIGO has approached it with 40 kg mirrors. (A packet that is initially **contracting** can beat it at one instant.)
+{ Sebuah elektron harus sampai di layar setelah waktu $t$ dengan lebar sekecil mungkin. Lebar awal $\sigma$ paket Gaussnya boleh dipilih. Berapa $\sigma$ yang terbaik, dan berapa lebar terkecil di layar? Hitung untuk $t=1$ ns. ¦ An electron is to reach a screen after a time $t$ with the smallest possible width. The initial width $\sigma$ of its Gaussian packet may be chosen. What is the best $\sigma$, and what is the smallest width at the screen? Evaluate it for $t=1$ ns.
+. **Langkah 1.** Tulis $c=\frac{\hbar t}{2m}$. Maka $(\Delta x)^2=\sigma^2+\frac{c^2}{\sigma^2}$. Kalau $\sigma$ kecil, suku kedua besar, dan kalau $\sigma$ besar, suku pertama besar. ¦ **Step 1.** Write $c=\frac{\hbar t}{2m}$. Then $(\Delta x)^2=\sigma^2+\frac{c^2}{\sigma^2}$. If $\sigma$ is small the second term is large, and if $\sigma$ is large the first one is.
+. **Langkah 2.** $\sigma^2+\frac{c^2}{\sigma^2}=\left(\sigma-\frac c\sigma\right)^2+2c$. Nilai terkecilnya $2c$, saat $\sigma^2=c$. Jadi $\Delta x_{min}=\sqrt{\frac{\hbar t}m}$. ¦ **Step 2.** $\sigma^2+\frac{c^2}{\sigma^2}=\left(\sigma-\frac c\sigma\right)^2+2c$. Its smallest value is $2c$, at $\sigma^2=c$. So $\Delta x_{min}=\sqrt{\frac{\hbar t}m}$.
+. **Langkah 3.** Untuk 1 ns: $\sqrt{\frac{1.055\times10^{-34}\cdot10^{-9}}{9.11\times10^{-31}}}=0.34$ µm. ¦ **Step 3.** For 1 ns: $\sqrt{\frac{1.055\times10^{-34}\cdot10^{-9}}{9.11\times10^{-31}}}=0.34$ µm.
+. Batas ini disebut **batas kuantum standar** untuk mengikuti gerak benda bebas. LIGO, dengan cermin 40 kg, sudah mendekatinya. Batasnya berlaku untuk paket yang mula-mula tidak sedang berubah lebarnya. Paket yang disiapkan sedang menyempit bisa lebih kecil pada satu saat tertentu. ¦ This is called the **standard quantum limit** for following the motion of a free object. LIGO, with its 40 kg mirrors, has come close to it. The limit holds for a packet whose width is not changing at first. A packet prepared to be contracting can be smaller at one particular moment.
 }
-{ Gelombang air dalam memenuhi $\omega=\sqrt{gk}$. Bandingkan kecepatan grup dan fasenya, dan bandingkan dengan partikel kuantum. Gelombang dari badai 3000 km jauhnya tiba dengan periode 15 s. Berapa hari yang lalu badainya? ¦ Deep water waves obey $\omega=\sqrt{gk}$. Compare their group and phase velocities, and compare with a quantum particle. Swell from a storm 3000 km away arrives with a period of 15 s. How many days ago was the storm?
-. $v_g=\frac12\sqrt{\frac gk}=\frac12v_f$: riak **mendahului** grupnya. Partikel kuantum sebaliknya: $v_g=2v_f$. ¦ $v_g=\frac12\sqrt{\frac gk}=\frac12v_f$: ripples **overtake** the group. A quantum particle is the reverse: $v_g=2v_f$.
-. $v_f=\frac g\omega=\frac{9.8\cdot15}{2\pi}=23.4$ m/s, $v_g=11.7$ m/s. $\frac{3\times10^6}{11.7}=2.56\times10^5$ s, sekitar 3 hari. Energi (dan peluang) selalu ikut $v_g$. ¦ $v_f=\frac g\omega=\frac{9.8\cdot15}{2\pi}=23.4$ m/s, $v_g=11.7$ m/s. $\frac{3\times10^6}{11.7}=2.56\times10^5$ s, about 3 days. Energy (and probability) always travels at $v_g$.
+{ Gelombang di laut yang dalam memenuhi $\omega=\sqrt{gk}$, dengan $g=9.8$ m/s². Bandingkan kecepatan grup dengan kecepatan fasenya. Ombak dari badai sejauh 3000 km tiba di pantai dengan periode 15 s. Berapa hari yang lalu badai itu terjadi? ¦ Waves on deep water satisfy $\omega=\sqrt{gk}$, with $g=9.8$ m/s². Compare their group velocity with their phase velocity. Swell from a storm 3000 km away reaches the beach with a period of 15 s. How many days ago was the storm?
+. **Langkah 1.** $v_f=\frac\omega k=\sqrt{\frac gk}$ dan $v_g=\frac{d\omega}{dk}=\frac12\sqrt{\frac gk}$. Jadi kecepatan grupnya **separuh** kecepatan fasenya. Untuk partikel kuantum kebalikannya, dua kali lipat. ¦ **Step 1.** $v_f=\frac\omega k=\sqrt{\frac gk}$ and $v_g=\frac{d\omega}{dk}=\frac12\sqrt{\frac gk}$. So the group velocity is **half** the phase velocity. For quantum particles it is the reverse, twice as large.
+. **Langkah 2.** $k=\frac{\omega^2}g$, jadi $v_f=\frac g\omega=\frac{9.8\cdot15}{2\pi}=23.4$ m/s dan $v_g=11.7$ m/s. ¦ **Step 2.** $k=\frac{\omega^2}g$, so $v_f=\frac g\omega=\frac{9.8\cdot15}{2\pi}=23.4$ m/s and $v_g=11.7$ m/s.
+. **Langkah 3.** Energi gelombang bergerak dengan kecepatan grup, jadi waktunya $\frac{3\times10^6}{11.7}=2.56\times10^5$ s, sekitar 3 hari. ¦ **Step 3.** The energy of the waves travels at the group velocity, so the time is $\frac{3\times10^6}{11.7}=2.56\times10^5$ s, about 3 days.
 }
-{ Untuk partikel relativistik, $\hbar\omega=\sqrt{\hbar^2k^2c^2+m^2c^4}$. Buktikan $v_fv_g=c^2$, dan bahwa $v_g$ adalah kecepatan partikelnya. Apakah $v_f>c$ masalah? ¦ For a relativistic particle, $\hbar\omega=\sqrt{\hbar^2k^2c^2+m^2c^4}$. Prove $v_fv_g=c^2$, and that $v_g$ is the particle's velocity. Is $v_f>c$ a problem?
-. Turunkan $\omega^2=k^2c^2+\dots$: $2\omega\,d\omega=2kc^2dk$, jadi $\frac\omega k\cdot\frac{d\omega}{dk}=c^2$. $\blacksquare$ Dan $v_g=\frac{pc^2}E$, rumus kecepatan relativistik. ¦ Differentiate $\omega^2=k^2c^2+\dots$: $2\omega\,d\omega=2kc^2dk$, so $\frac\omega k\cdot\frac{d\omega}{dk}=c^2$. $\blacksquare$ And $v_g=\frac{pc^2}E$, the relativistic velocity.
-. $v_f>c$ nggak masalah: puncak gelombang murni nggak membawa informasi. Bumbung gelombang (waveguide) di radar punya hubungan yang persis sama. ¦ $v_f>c$ is harmless: the crests of a pure wave carry no information. Waveguides in radar obey exactly the same relation.
+{ Partikel yang bergerak cepat memenuhi $\hbar\omega=\sqrt{\hbar^2k^2c^2+m^2c^4}$. Buktikan bahwa $v_fv_g=c^2$ dan bahwa $v_g$ sama dengan kecepatan partikel menurut relativitas, $\frac{pc^2}E$. Apakah $v_f>c$ bertentangan dengan relativitas? ¦ A fast particle satisfies $\hbar\omega=\sqrt{\hbar^2k^2c^2+m^2c^4}$. Prove that $v_fv_g=c^2$ and that $v_g$ equals the velocity of the particle according to relativity, $\frac{pc^2}E$. Does $v_f>c$ contradict relativity?
+. **Langkah 1.** Kuadratkan dan bagi dengan $\hbar^2$: $\omega^2=k^2c^2+\frac{m^2c^4}{\hbar^2}$. Turunkan terhadap $k$: $2\omega\frac{d\omega}{dk}=2kc^2$. ¦ **Step 1.** Square and divide by $\hbar^2$: $\omega^2=k^2c^2+\frac{m^2c^4}{\hbar^2}$. Differentiate with respect to $k$: $2\omega\frac{d\omega}{dk}=2kc^2$.
+. **Langkah 2.** Jadi $\frac\omega k\cdot\frac{d\omega}{dk}=c^2$. $\blacksquare$ Juga $v_g=\frac{kc^2}\omega=\frac{\hbar kc^2}{\hbar\omega}=\frac{pc^2}E$. $\blacksquare$ ¦ **Step 2.** So $\frac\omega k\cdot\frac{d\omega}{dk}=c^2$. $\blacksquare$ Also $v_g=\frac{kc^2}\omega=\frac{\hbar kc^2}{\hbar\omega}=\frac{pc^2}E$. $\blacksquare$
+. **Langkah 3.** Karena $v_g<c$, kecepatan fasenya selalu lebih besar daripada $c$. Ini tidak bertentangan dengan relativitas. Gelombang murni sama di mana-mana dan selamanya, jadi puncaknya tidak bisa dipakai untuk mengirim berita. Berita membutuhkan perubahan, yaitu paket, dan paket bergerak dengan $v_g$. ¦ **Step 3.** As $v_g<c$, the phase velocity is always larger than $c$. This does not contradict relativity. A pure wave is the same everywhere and for ever, so its crests cannot be used to send a message. A message needs a change, a packet, and packets move with $v_g$.
 }
-? Kecepatan paket elektron dengan $k_0$? ¦ The speed of an electron packet at $k_0$?
+? Dengan kecepatan berapa paket elektron di sekitar $k_0$ bergerak? ¦ With what velocity does an electron packet around $k_0$ move?
 + $\frac{\hbar k_0}m$
 - $\frac{\hbar k_0}{2m}$
-- $\frac{\omega}{k_0}$
+- $\frac\omega{k_0}$
 - $c$
-^ Kecepatan grup, sama dengan kecepatan klasik. ¦ The group velocity, equal to the classical one.
-? Paket yang awalnya **lebih sempit** melebar... ¦ A packet that starts **narrower** spreads...
-+ lebih cepat ¦ faster
-- lebih lambat ¦ slower
-- sama cepatnya ¦ equally fast
-- nggak pernah ¦ never
-^ $\Delta p\propto\frac1\sigma$.
-? Kenapa pulsa cahaya di vakum nggak melebar? ¦ Why do light pulses in vacuum not spread?
-+ $\omega$ linear terhadap $k$ ¦ $\omega$ is linear in $k$
-- Foton nggak punya momentum ¦ Photons have no momentum
-- Cahaya terlalu cepat ¦ Light is too fast
-- $\Delta k=0$
-^ $\omega''=0$.
-? Setelah lama sekali, $\Delta x$ tumbuh seperti? ¦ After a long time $\Delta x$ grows like?
-+ $t$
-- $\sqrt t$
-- $t^2$
-- $e^t$
-^ Beda dengan difusi, yang $\sqrt t$. ¦ Unlike diffusion, which goes as $\sqrt t$.
-? $\Delta k$ paket bebas seiring waktu? ¦ The $\Delta k$ of a free packet over time?
-+ Tetap ¦ Constant
-- Membesar ¦ Grows
-- Mengecil ¦ Shrinks
-- Berosilasi ¦ Oscillates
-^ Waktu hanya mengubah fase $\phi(k)$. ¦ Time only changes the phase of $\phi(k)$.
-? $\phi(k)$ dikali $e^{-ikd}$. Paketnya... ¦ $\phi(k)$ is multiplied by $e^{-ikd}$. The packet...
-+ bergeser sejauh $d$ ke kanan ¦ shifts right by $d$
-- bergerak lebih cepat ¦ moves faster
-- melebar ¦ spreads
-- nggak berubah ¦ is unchanged
-^ $\psi(x-d)$.
+^ Itu kecepatan grup $\frac{d\omega}{dk}$, sama dengan $\frac pm$. ¦ That is the group velocity $\frac{d\omega}{dk}$, equal to $\frac pm$.
+? Sebuah paket dibuat **lebih sempit** pada awalnya. Bagaimana ia melebar? ¦ A packet is made **narrower** at first. How does it spread?
++ Lebih cepat ¦ Faster
+- Lebih lambat ¦ More slowly
+- Sama cepatnya ¦ Equally fast
+- Tidak melebar ¦ It does not spread
+^ Suku pelebarannya $\frac{\hbar t}{2m\sigma}$, yang membesar kalau $\sigma$ mengecil. ¦ The spreading term is $\frac{\hbar t}{2m\sigma}$, which grows as $\sigma$ shrinks.
+? Kenapa pulsa cahaya di ruang hampa tidak melebar? ¦ Why do light pulses in vacuum not spread?
++ Karena $\omega$ sebanding lurus dengan $k$, jadi semua gelombang sama cepatnya ¦ Because $\omega$ is proportional to $k$, so all waves are equally fast
+- Karena foton tidak punya momentum ¦ Because photons have no momentum
+- Karena cahaya terlalu cepat ¦ Because light is too fast
+- Karena pulsa cahaya hanya punya satu $k$ ¦ Because a light pulse has only one $k$
+^ $\omega''=0$, jadi tidak ada yang mendahului atau tertinggal. ¦ $\omega''=0$, so nothing runs ahead or falls behind.
+? Bagaimana $\Delta x$ paket bebas tumbuh setelah waktu yang sangat lama? ¦ How does $\Delta x$ of a free packet grow after a very long time?
++ Sebanding dengan $t$ ¦ In proportion to $t$
+- Sebanding dengan $\sqrt t$ ¦ In proportion to $\sqrt t$
+- Sebanding dengan $t^2$ ¦ In proportion to $t^2$
+- Secara eksponensial ¦ Exponentially
+^ $\Delta x\approx\frac{\Delta p}mt$. Pada difusi, yang geraknya acak, pertumbuhannya $\sqrt t$. ¦ $\Delta x\approx\frac{\Delta p}mt$. In diffusion, with its random motion, the growth is $\sqrt t$.
+? Bagaimana sebaran $\Delta k$ paket bebas berubah seiring waktu? ¦ How does the spread $\Delta k$ of a free packet change with time?
++ Tidak berubah ¦ It does not change
+- Membesar ¦ It grows
+- Mengecil ¦ It shrinks
+- Berayun ¦ It oscillates
+^ Waktu hanya mengalikan $\phi(k)$ dengan bilangan bermodulus 1. ¦ Time only multiplies $\phi(k)$ by a number of modulus 1.
+? $\phi(k)$ dikalikan dengan $e^{-ikd}$. Apa yang terjadi dengan paketnya? ¦ $\phi(k)$ is multiplied by $e^{-ikd}$. What happens to the packet?
++ Bergeser sejauh $d$ ke kanan ¦ It shifts by $d$ to the right
+- Bergerak lebih cepat ¦ It moves faster
+- Melebar ¦ It spreads
+- Tidak berubah ¦ Nothing changes
+^ $e^{ikx}\cdot e^{-ikd}=e^{ik(x-d)}$, jadi $\psi(x)$ menjadi $\psi(x-d)$. ¦ $e^{ikx}\cdot e^{-ikd}=e^{ik(x-d)}$, so $\psi(x)$ becomes $\psi(x-d)$.
 `),
 
-lesson('ku-momentum', 'ku-formal', 'Ruang momentum ¦ Momentum space', 'Keadaan yang sama, dilihat dari sisi momentum. Transformasi Fourier adalah ganti basis. ¦ The same state, seen from the momentum side. The Fourier transform is a change of basis.', String.raw`
-. $\psi(x)$ memberi peluang posisi. Bagaimana dengan momentum? Uraikan $\psi$ jadi gelombang bidang: koefisiennya adalah amplitudo untuk tiap momentum. ¦ $\psi(x)$ gives the odds for position. What about momentum? Expand $\psi$ in plane waves: the coefficients are the amplitudes for each momentum.
-= \phi(k)=\frac{1}{\sqrt{2\pi}}\int\psi(x)e^{-ikx}dx,\qquad\psi(x)=\frac{1}{\sqrt{2\pi}}\int\phi(k)e^{ikx}dk,\qquad P(k)\,dk=|\phi(k)|^2dk
-# Peluangnya konsisten ¦ The odds are consistent
-{! (Parseval) $\int|\psi|^2dx=\int|\phi|^2dk$. ¦ (Parseval) $\int|\psi|^2dx=\int|\phi|^2dk$.
-. **Asumsi:** $\psi$ bisa dinormalkan dan cukup halus untuk menukar urutan integral. Dipakai $\frac{1}{2\pi}\int e^{i(k-k')x}dx=\delta(k-k')$. ¦ **Assumption:** $\psi$ is normalisable and smooth enough to swap the integrals. We use $\frac{1}{2\pi}\int e^{i(k-k')x}dx=\delta(k-k')$.
-= \int\bar\psi\psi\,dx=\iint\bar\phi(k')\phi(k)\left[\frac{1}{2\pi}\int e^{i(k-k')x}dx\right]dk\,dk'=\int|\phi(k)|^2dk\quad\blacksquare
-. Persis pernyataan $\lVert Qx\rVert=\lVert x\rVert$ untuk matriks uniter. Fourier adalah putaran di ruang fungsi, dan panjangnya terjaga. ¦ It is exactly the statement $\lVert Qx\rVert=\lVert x\rVert$ for a unitary matrix. Fourier is a rotation in function space, and it preserves length.
-. **Batas berlakunya:** gelombang bidang sendiri nggak bisa dinormalkan. Ia boleh dipakai sebagai **basis**, bukan sebagai keadaan. ¦ **Where it stops:** plane waves themselves cannot be normalised. They may serve as a **basis**, not as states.
+lesson('ku-momentum', 'ku-formal', 'Ruang momentum ¦ Momentum space', 'Satu keadaan bisa ditulis dengan amplitudo untuk posisi atau dengan amplitudo untuk momentum. Transformasi Fourier menerjemahkan yang satu ke yang lain. ¦ One state can be written with amplitudes for position or with amplitudes for momentum. The Fourier transform translates one into the other.', String.raw`
+. $|\psi(x)|^2$ memberi peluang untuk posisi. Kalau yang diukur bukan posisi tetapi momentum, peluang apa yang kita dapat? Jawabannya sudah ada di dalam $\psi$. Kita hanya perlu menuliskan keadaan yang sama dengan cara lain. ¦ $|\psi(x)|^2$ gives the probability for the position. If we measure not the position but the momentum, what probabilities do we get? The answer is already contained in $\psi$. We only need to write the same state in another way.
+# Amplitudo untuk momentum ¦ Amplitudes for momentum
+. Di [bab persamaan Schrödinger](#/quantum/lessons/ku-schrodinger) kita melihat bahwa gelombang $e^{ikx}$ punya momentum pasti $\hbar k$. Di sana juga ada contoh superposisi dua gelombang, dan peluang setiap hasil adalah kuadrat modulus koefisiennya. Keadaan umum adalah superposisi **semua** gelombang seperti itu. Jadi koefisiennya sebuah fungsi dari $k$. ¦ In the [chapter on Schrödinger's equation](#/quantum/lessons/ku-schrodinger) we saw that the wave $e^{ikx}$ has the definite momentum $\hbar k$. There was also an example of a superposition of two waves, and the probability of each result was the squared modulus of its coefficient. A general state is a superposition of **all** such waves. So its coefficients are a function of $k$.
+: Transformasi Fourier ¦ Fourier transform :: Perhitungan yang menemukan berapa banyak gelombang $e^{ikx}$ ada di dalam sebuah fungsi: $\phi(k)=\frac1{\sqrt{2\pi}}\int\psi(x)e^{-ikx}dx$. Kebalikannya menyusun fungsi itu kembali: $\psi(x)=\frac1{\sqrt{2\pi}}\int\phi(k)e^{ikx}dk$. ¦ The calculation that finds how much of the wave $e^{ikx}$ a function contains: $\phi(k)=\frac1{\sqrt{2\pi}}\int\psi(x)e^{-ikx}dx$. Its inverse puts the function together again: $\psi(x)=\frac1{\sqrt{2\pi}}\int\phi(k)e^{ikx}dk$.
+: Fungsi gelombang momentum ¦ Momentum wave function :: Fungsi $\phi(k)$, amplitudo untuk mendapat momentum $\hbar k$. $|\phi(k)|^2dk$ adalah peluang bahwa bilangan gelombangnya ada di antara $k$ dan $k+dk$. ¦ The function $\phi(k)$, the amplitude for obtaining the momentum $\hbar k$. $|\phi(k)|^2dk$ is the probability that the wavenumber lies between $k$ and $k+dk$.
+. $\psi$ dan $\phi$ berisi keterangan yang persis sama, sebab yang satu bisa dihitung dari yang lain. Bandingkan dengan sebuah panah di bidang: panahnya satu, tetapi komponennya bergantung pada sumbu yang dipilih. Di sini $\psi(x)$ adalah komponen keadaan itu terhadap basis posisi, dan $\phi(k)$ komponennya terhadap basis momentum. ¦ $\psi$ and $\phi$ hold exactly the same information, because each can be computed from the other. Compare an arrow in the plane: the arrow is one, but its components depend on the axes chosen. Here $\psi(x)$ are the components of the state in the position basis, and $\phi(k)$ its components in the momentum basis.
+# Peluangnya cocok ¦ The probabilities agree
+. Kalau $|\phi|^2$ memang kerapatan peluang, integralnya harus 1 setiap kali $\psi$ ternormalkan. Untuk membuktikannya kita membutuhkan satu alat. ¦ If $|\phi|^2$ really is a probability density, its integral must be 1 whenever $\psi$ is normalised. To prove it we need one tool.
+: Fungsi delta ¦ Delta function :: $\delta(u)$ adalah lonjakan yang sangat sempit dan sangat tinggi di $u=0$, dengan luas 1. Di dalam integral ia mengambil nilai fungsi di satu titik: $\int f(u)\,\delta(u-a)\,du=f(a)$. ¦ $\delta(u)$ is a very narrow and very tall spike at $u=0$ with area 1. Inside an integral it picks out the value of a function at one point: $\int f(u)\,\delta(u-a)\,du=f(a)$.
+. Fungsi delta muncul kalau gelombang dijumlahkan atas semua $x$: $\frac1{2\pi}\int e^{i(k-k')x}dx=\delta(k-k')$. Untuk $k=k'$ integrannya 1 di mana-mana dan jumlahnya tak terhingga. Untuk $k\ne k'$ gelombangnya berputar terus dan saling menghapus. Bahwa luasnya tepat 1 dibuktikan di [bab transformasi Fourier](#/signals/lessons/transformasi-fourier) di jalur Sinyal. ¦ The delta function appears when waves are added over all $x$: $\frac1{2\pi}\int e^{i(k-k')x}dx=\delta(k-k')$. For $k=k'$ the integrand is 1 everywhere and the sum is infinite. For $k\ne k'$ the waves keep turning and cancel. That the area is exactly 1 is proved in the [chapter on the Fourier transform](#/signals/lessons/transformasi-fourier) in the Signals track.
+{! **(Parseval)** Untuk dua fungsi $\psi_1,\psi_2$ dengan transformasi $\phi_1,\phi_2$ berlaku $\int\bar\psi_1\psi_2\,dx=\int\bar\phi_1\phi_2\,dk$. Khususnya $\int|\psi|^2dx=\int|\phi|^2dk$. ¦ **(Parseval)** For two functions $\psi_1,\psi_2$ with transforms $\phi_1,\phi_2$ we have $\int\bar\psi_1\psi_2\,dx=\int\bar\phi_1\phi_2\,dk$. In particular $\int|\psi|^2dx=\int|\phi|^2dk$.
+. **Asumsi:** kedua fungsi bisa dinormalkan dan cukup halus, sehingga urutan integralnya boleh ditukar. ¦ **Assumption:** both functions can be normalised and are smooth enough for the order of integration to be exchanged.
+. **Langkah 1.** Tulis $\psi_1$ dan $\psi_2$ dengan transformasinya. Dibutuhkan dua variabel yang berbeda, $k'$ untuk yang pertama dan $k$ untuk yang kedua. Lalu kumpulkan semua yang memuat $x$: ¦ **Step 1.** Write $\psi_1$ and $\psi_2$ through their transforms. Two different variables are needed, $k'$ for the first and $k$ for the second. Then collect everything that contains $x$:
+= \int\bar\psi_1\psi_2\,dx=\iint\bar\phi_1(k')\,\phi_2(k)\left[\frac1{2\pi}\int e^{i(k-k')x}dx\right]dk\,dk'
+. **Langkah 2.** Isi kurung siku adalah $\delta(k-k')$. Integral atas $k'$ mengganti $k'$ dengan $k$, dan yang tersisa $\int\bar\phi_1(k)\phi_2(k)\,dk$. $\blacksquare$ ¦ **Step 2.** The square bracket is $\delta(k-k')$. The integral over $k'$ replaces $k'$ by $k$, and what remains is $\int\bar\phi_1(k)\phi_2(k)\,dk$. $\blacksquare$
+. Ini sifat yang sama dengan matriks uniter di [bab interferometer](#/quantum/lessons/ku-interferometer): transformasi Fourier tidak mengubah panjang dan hasil kali dalam. ¦ This is the same property as that of a unitary matrix in the [interferometer chapter](#/quantum/lessons/ku-interferometer): the Fourier transform changes neither lengths nor inner products.
+. **Batas berlakunya:** gelombang $e^{ikx}$ sendiri tidak bisa dinormalkan, jadi bukan keadaan sebuah partikel. Ia hanya dipakai sebagai bahan untuk menuliskan keadaan. ¦ **Where it stops:** the wave $e^{ikx}$ itself cannot be normalised, so it is not the state of a particle. It serves only as material for writing states.
 }
-{! $\langle p\rangle=\int\hbar k|\phi|^2dk=\int\bar\psi\left(-i\hbar\frac{d}{dx}\right)\psi\,dx$. ¦ $\langle p\rangle=\int\hbar k|\phi|^2dk=\int\bar\psi\left(-i\hbar\frac{d}{dx}\right)\psi\,dx$.
-. **Asumsi:** $\psi\to0$ di tak hingga. ¦ **Assumption:** $\psi\to0$ at infinity.
-. Transformasi dari $\psi'$ adalah $ik\phi$ (integral parsial, suku tepi hilang). Jadi $-i\hbar\psi'$ punya transformasi $\hbar k\phi$. Parseval untuk **dua** fungsi, $\int\bar f g\,dx=\int\bar F G\,dk$, dengan $f=\psi$, $g=-i\hbar\psi'$, memberi hasilnya. $\blacksquare$ ¦ The transform of $\psi'$ is $ik\phi$ (integrate by parts, boundary terms vanish). So $-i\hbar\psi'$ has transform $\hbar k\phi$. Parseval for **two** functions, $\int\bar f g\,dx=\int\bar F G\,dk$, with $f=\psi$, $g=-i\hbar\psi'$, gives the result. $\blacksquare$
-. Operator $\hat p$ bukan aturan misterius: ia cuma "kalikan dengan $\hbar k$", ditulis di basis posisi. Di basis momentum, giliran posisi yang jadi turunan: $\hat x=i\frac{d}{dk}$. ¦ The operator $\hat p$ is no mysterious rule: it is "multiply by $\hbar k$", written in the position basis. In the momentum basis position becomes the derivative: $\hat x=i\frac{d}{dk}$.
-. **Batas berlakunya:** untuk $\langle p^4\rangle$ dan seterusnya $\psi$ harus cukup mulus. Dengan patahan di $\psi$, $\int\bar\psi\,\psi''''$ dan $\int k^4|\phi|^2$ bisa berbeda. ¦ **Where it stops:** for $\langle p^4\rangle$ and beyond $\psi$ must be smooth enough. If $\psi$ has a corner, $\int\bar\psi\,\psi''''$ and $\int k^4|\phi|^2$ can differ.
+# Dari mana operator momentum berasal ¦ Where the momentum operator comes from
+. Sekarang kita bisa menepati janji dari [bab tentang peluang](#/quantum/lessons/ku-peluang). Kalau $|\phi|^2$ kerapatan peluang untuk $k$, rata-rata momentumnya adalah $\int\hbar k|\phi|^2dk$. Bukti berikut menunjukkan bahwa rata-rata itu juga bisa dihitung langsung dari $\psi$. ¦ We can now keep the promise made in the [chapter on probability](#/quantum/lessons/ku-peluang). If $|\phi|^2$ is the probability density for $k$, the mean momentum is $\int\hbar k|\phi|^2dk$. The following proof shows that this mean can also be computed directly from $\psi$.
+{! $\langle p\rangle=\int\hbar k\,|\phi|^2dk=\int\bar\psi\left(-i\hbar\frac d{dx}\right)\psi\,dx$. ¦ $\langle p\rangle=\int\hbar k\,|\phi|^2dk=\int\bar\psi\left(-i\hbar\frac d{dx}\right)\psi\,dx$.
+. **Asumsi:** $\psi$ menuju nol di tempat yang jauh. ¦ **Assumption:** $\psi$ goes to zero far away.
+. **Langkah 1.** Cari transformasi dari $\psi'$ dengan integral parsial. Suku tepinya nol, dan turunan $e^{-ikx}$ adalah $-ike^{-ikx}$: ¦ **Step 1.** Find the transform of $\psi'$ by integrating by parts. The boundary term is zero, and the derivative of $e^{-ikx}$ is $-ike^{-ikx}$:
+= \frac1{\sqrt{2\pi}}\int\psi'e^{-ikx}dx=-\frac1{\sqrt{2\pi}}\int\psi\,(-ik)e^{-ikx}dx=ik\,\phi(k)
+. **Langkah 2.** Jadi fungsi $-i\hbar\psi'$ punya transformasi $-i\hbar\cdot ik\phi=\hbar k\,\phi$. ¦ **Step 2.** So the function $-i\hbar\psi'$ has the transform $-i\hbar\cdot ik\phi=\hbar k\,\phi$.
+. **Langkah 3.** Pakai Parseval dengan $\psi_1=\psi$ dan $\psi_2=-i\hbar\psi'$: $\int\bar\psi(-i\hbar\psi')dx=\int\bar\phi\,\hbar k\,\phi\,dk$. $\blacksquare$ ¦ **Step 3.** Use Parseval with $\psi_1=\psi$ and $\psi_2=-i\hbar\psi'$: $\int\bar\psi(-i\hbar\psi')dx=\int\bar\phi\,\hbar k\,\phi\,dk$. $\blacksquare$
+. **Batas berlakunya:** untuk pangkat yang lebih tinggi, seperti $\langle p^2\rangle$ dan $\langle p^4\rangle$, $\psi$ harus cukup mulus. Kalau $\psi$ punya patahan, turunan keduanya memuat fungsi delta yang tidak boleh dilupakan. ¦ **Where it stops:** for higher powers, such as $\langle p^2\rangle$ and $\langle p^4\rangle$, $\psi$ must be smooth enough. If $\psi$ has a corner, its second derivative contains a delta function that must not be forgotten.
 }
-{= Partikel rata di kotak: $\psi=\frac{1}{\sqrt a}$ untuk $|x|<\frac a2$. Cari distribusi momentumnya, dan peluang $|p|<\frac{2\pi\hbar}{a}$. ¦ A particle spread evenly over a slit: $\psi=\frac{1}{\sqrt a}$ for $|x|<\frac a2$. Find its momentum distribution, and the chance of $|p|<\frac{2\pi\hbar}{a}$.
-= \phi(k)=\sqrt{\frac{a}{2\pi}}\,\frac{\sin(ka/2)}{ka/2}
-. Nol pertamanya di $k=\frac{2\pi}a$. Peluang di puncak utama: $\frac1\pi\int_{-\pi}^{\pi}\frac{\sin^2u}{u^2}du=90.3\%$. Ini difraksi celah tunggal: celah menyaring posisi, dan layar yang jauh membaca momentum melintangnya. ¦ Its first zero is at $k=\frac{2\pi}a$. The chance inside the main peak: $\frac1\pi\int_{-\pi}^{\pi}\frac{\sin^2u}{u^2}du=90.3\%$. This is single-slit diffraction: the slit filters position, and a distant screen reads the sideways momentum.
-. Awas: $\langle p^2\rangle=\int\hbar^2k^2|\phi|^2dk=\infty$, karena tepi yang tajam. ¦ Beware: $\langle p^2\rangle=\int\hbar^2k^2|\phi|^2dk=\infty$, because of the sharp edges.
+. Jadi operator $\hat p$ bukan aturan yang misterius. Ia berarti "kalikan setiap gelombang dengan momentumnya", dan di basis posisi perintah itu berbentuk turunan. Di basis momentum keadaannya terbalik: $\hat p$ hanya mengalikan dengan $\hbar k$, dan operator posisi yang menjadi turunan, $\hat x=i\frac d{dk}$. ¦ So the operator $\hat p$ is no mysterious rule. It means "multiply each wave by its momentum", and in the position basis this instruction takes the form of a derivative. In the momentum basis things are reversed: $\hat p$ merely multiplies by $\hbar k$, and the position operator becomes a derivative, $\hat x=i\frac d{dk}$.
+{= Partikel melewati celah selebar $a$, sehingga $\psi=\frac1{\sqrt a}$ untuk $|x|<\frac a2$ dan nol di luarnya. Cari kerapatan peluang momentumnya, dan peluang bahwa $|p|<\frac{2\pi\hbar}a$. ¦ A particle passes a slit of width $a$, so that $\psi=\frac1{\sqrt a}$ for $|x|<\frac a2$ and zero outside. Find the probability density of its momentum, and the probability that $|p|<\frac{2\pi\hbar}a$.
+. **Transformasinya.** Integral $e^{-ikx}$ dari $-\frac a2$ sampai $\frac a2$ adalah $\frac{2\sin(ka/2)}k$, jadi ¦ **The transform.** The integral of $e^{-ikx}$ from $-\frac a2$ to $\frac a2$ is $\frac{2\sin(ka/2)}k$, so
+= \phi(k)=\frac1{\sqrt{2\pi a}}\cdot\frac{2\sin(ka/2)}k=\sqrt{\frac a{2\pi}}\;\frac{\sin(ka/2)}{ka/2}
+. **Bentuknya.** $|\phi|^2$ punya puncak utama di $k=0$, dan nol pertamanya di $\frac{ka}2=\pm\pi$, yaitu $k=\pm\frac{2\pi}a$. Jadi pertanyaannya adalah berapa bagian yang ada di puncak utama. ¦ **Its shape.** $|\phi|^2$ has a main peak at $k=0$, and its first zeros are at $\frac{ka}2=\pm\pi$, that is $k=\pm\frac{2\pi}a$. So the question asks for the share inside the main peak.
+. **Peluangnya.** Dengan $u=\frac{ka}2$: $\frac1\pi\int_{-\pi}^\pi\frac{\sin^2u}{u^2}du=90.3\%$, dihitung secara numerik. ¦ **The probability.** With $u=\frac{ka}2$: $\frac1\pi\int_{-\pi}^\pi\frac{\sin^2u}{u^2}du=90.3\%$, computed numerically.
+. Ini **difraksi celah tunggal**. Celah menentukan posisi partikel ke arah samping, dan layar yang jauh menunjukkan momentumnya ke arah samping. Celah yang lebih sempit memberi pola yang lebih lebar. ¦ This is **single-slit diffraction**. The slit fixes the sideways position of the particle, and a distant screen shows its sideways momentum. A narrower slit gives a wider pattern.
+. Untuk keadaan ini $\langle p^2\rangle$ tak terhingga, sebab $k^2|\phi|^2$ tidak mengecil di tempat jauh. Penyebabnya adalah tepi $\psi$ yang tajam, yang tidak pernah persis terjadi di alam. ¦ For this state $\langle p^2\rangle$ is infinite, because $k^2|\phi|^2$ does not decrease far out. The cause is the sharp edge of $\psi$, which never occurs exactly in nature.
 }
-{= Cari $\phi$ untuk $\psi=\frac{1}{\sqrt a}e^{-|x|/a}$, lalu $\langle p^2\rangle$ dengan dua cara. ¦ Find $\phi$ for $\psi=\frac{1}{\sqrt a}e^{-|x|/a}$, then $\langle p^2\rangle$ in two ways.
-= \phi(k)=\sqrt{\frac{2a}{\pi}}\,\frac{1}{1+a^2k^2},\qquad\langle p^2\rangle=\frac{2a\hbar^2}{\pi}\int\frac{k^2dk}{(1+a^2k^2)^2}=\frac{2a\hbar^2}\pi\cdot\frac{\pi}{2a^3}=\frac{\hbar^2}{a^2}
-. Cara kedua: $\int|\hbar\psi'|^2dx=\frac{\hbar^2}{a^2}\int|\psi|^2=\frac{\hbar^2}{a^2}$ ✓. Lewat $-\hbar^2\int\bar\psi\psi''$ kamu harus menghitung **delta** di patahan $x=0$, kalau lupa hasilnya negatif. ¦ Second way: $\int|\hbar\psi'|^2dx=\frac{\hbar^2}{a^2}\int|\psi|^2=\frac{\hbar^2}{a^2}$ ✓. By $-\hbar^2\int\bar\psi\psi''$ you must include the **delta** at the corner $x=0$; forget it and the result is negative.
+{= Cari $\phi(k)$ untuk $\psi=\frac1{\sqrt a}e^{-|x|/a}$. Lalu hitung $\langle p^2\rangle$ dengan dua cara. ¦ Find $\phi(k)$ for $\psi=\frac1{\sqrt a}e^{-|x|/a}$. Then compute $\langle p^2\rangle$ in two ways.
+. **Transformasinya.** Pisahkan integralnya di $x=0$. Kedua bagian memberi $\frac1{1/a+ik}+\frac1{1/a-ik}=\frac{2a}{1+a^2k^2}$, jadi ¦ **The transform.** Split the integral at $x=0$. The two parts give $\frac1{1/a+ik}+\frac1{1/a-ik}=\frac{2a}{1+a^2k^2}$, so
+= \phi(k)=\sqrt{\frac{2a}\pi}\;\frac1{1+a^2k^2}
+. **Cara pertama, dari $\phi$.** Dengan $\int_{-\infty}^\infty\frac{k^2dk}{(1+a^2k^2)^2}=\frac\pi{2a^3}$: ¦ **First way, from $\phi$.** With $\int_{-\infty}^\infty\frac{k^2dk}{(1+a^2k^2)^2}=\frac\pi{2a^3}$:
+= \langle p^2\rangle=\hbar^2\int k^2|\phi|^2dk=\hbar^2\cdot\frac{2a}\pi\cdot\frac\pi{2a^3}=\frac{\hbar^2}{a^2}
+. **Cara kedua, dari $\psi$.** Menurut Parseval $\langle p^2\rangle=\int|{-i\hbar\psi'}|^2dx$. Di sini $|\psi'|=\frac{|\psi|}a$, jadi hasilnya $\frac{\hbar^2}{a^2}\int|\psi|^2dx=\frac{\hbar^2}{a^2}$, sama seperti tadi. ¦ **Second way, from $\psi$.** By Parseval $\langle p^2\rangle=\int|{-i\hbar\psi'}|^2dx$. Here $|\psi'|=\frac{|\psi|}a$, so the result is $\frac{\hbar^2}{a^2}\int|\psi|^2dx=\frac{\hbar^2}{a^2}$, the same as before.
+. Hati-hati dengan $-\hbar^2\int\bar\psi\psi''dx$. Di $x=0$ fungsi ini punya patahan, dan $\psi''$ di sana memuat fungsi delta. Kalau bagian itu dilupakan, hasilnya negatif, yang tidak mungkin untuk rata-rata sebuah kuadrat. ¦ Be careful with $-\hbar^2\int\bar\psi\psi''dx$. At $x=0$ this function has a corner, and $\psi''$ there contains a delta function. If that part is forgotten, the result is negative, which is impossible for the mean of a square.
 }
 # Kamus kecil ¦ A small dictionary
-| Di posisi ¦ In position | Di momentum ¦ In momentum
-| $\psi(x-d)$ | $e^{-ikd}\phi(k)$
-| $e^{iqx}\psi(x)$ | $\phi(k-q)$
-| $\psi(x/s)/\sqrt s$ | $\sqrt s\,\phi(sk)$
-| $\psi$ real | $|\phi(-k)|=|\phi(k)|$, $\langle p\rangle=0$
-| Tepi tajam ¦ A sharp edge | Ekor $\sim\frac1{k^2}$ di $|\phi|^2$ ¦ A $\sim\frac1{k^2}$ tail in $|\phi|^2$
-. Baris kedua: mengalikan dengan $e^{iqx}$ adalah **tendangan** momentum $\hbar q$. Baris ketiga: persempit posisi, lebarkan momentum. ¦ Second row: multiplying by $e^{iqx}$ is a momentum **kick** of $\hbar q$. Third row: squeeze position, widen momentum.
+. Beberapa perubahan pada $\psi$ punya akibat yang sederhana pada $\phi$. Setiap baris diperoleh dengan mengganti variabel di dalam integral transformasi Fourier. ¦ Some changes to $\psi$ have simple consequences for $\phi$. Each row follows from a change of variable in the Fourier integral.
+| Di posisi ¦ In position | Di momentum ¦ In momentum | Arti ¦ Meaning
+| $\psi(x-d)$ | $e^{-ikd}\phi(k)$ | digeser sejauh $d$: peluang momentum tetap ¦ shifted by $d$: momentum probabilities unchanged
+| $e^{iqx}\psi(x)$ | $\phi(k-q)$ | didorong: momentum naik $\hbar q$ ¦ pushed: momentum rises by $\hbar q$
+| $\frac1{\sqrt s}\psi\left(\frac xs\right)$ | $\sqrt s\,\phi(sk)$ | posisi diregangkan $s$ kali, momentum menyempit $s$ kali ¦ position stretched $s$ times, momentum narrowed $s$ times
+| $\psi$ real | $|\phi(-k)|=|\phi(k)|$ | kedua arah sama mungkin, $\langle p\rangle=0$ ¦ both directions equally likely, $\langle p\rangle=0$
+. Baris ketiga adalah inti prinsip ketidakpastian: posisi dan momentum tidak bisa dipersempit bersama-sama. Batas pastinya dibuktikan di [bab prinsip ketidakpastian](#/quantum/lessons/ku-ketidakpastian). ¦ The third row is the heart of the uncertainty principle: position and momentum cannot both be narrowed at once. The exact limit is proved in the [chapter on the uncertainty principle](#/quantum/lessons/ku-ketidakpastian).
+# Ringkasan ¦ Summary
+| Simbol atau rumus ¦ Symbol or formula | Arti ¦ Meaning
+| $\phi(k)=\frac1{\sqrt{2\pi}}\int\psi e^{-ikx}dx$ | amplitudo untuk momentum $\hbar k$ ¦ the amplitude for the momentum $\hbar k$
+| $|\phi(k)|^2$ | kerapatan peluang untuk $k$ ¦ the probability density for $k$
+| $\int|\psi|^2dx=\int|\phi|^2dk$ | Parseval: peluang total sama ¦ Parseval: the total probability is the same
+| $\hat p=-i\hbar\frac d{dx}$ | operator momentum di basis posisi ¦ the momentum operator in the position basis
+| $\hat x=i\frac d{dk}$ | operator posisi di basis momentum ¦ the position operator in the momentum basis
 # Tantangan ¦ Challenges
-{ Buktikan: kalau $\psi$ real, $\langle p\rangle=0$. Lalu tunjukkan $\langle p\rangle=\hbar q$ untuk $e^{iqx}f(x)$ dengan $f$ real. ¦ Prove: if $\psi$ is real then $\langle p\rangle=0$. Then show $\langle p\rangle=\hbar q$ for $e^{iqx}f(x)$ with $f$ real.
-. $\int\psi\psi'dx=\frac12[\psi^2]=0$. $\blacksquare$ Yang kedua: $\bar\psi\psi'=iqf^2+ff'$, dan suku terakhir habis. $\langle p\rangle=-i\hbar\cdot iq=\hbar q$. $\blacksquare$ ¦ $\int\psi\psi'dx=\frac12[\psi^2]=0$. $\blacksquare$ The second: $\bar\psi\psi'=iqf^2+ff'$, and the last term integrates to zero. $\langle p\rangle=-i\hbar\cdot iq=\hbar q$. $\blacksquare$
-. Pengantar yang berguna: membuat partikel bergerak = memberi fase yang miring. ¦ A useful lesson: to set a particle moving, give it a sloping phase.
+{ Buktikan bahwa $\langle p\rangle=0$ kalau $\psi$ real. Lalu tunjukkan bahwa keadaan $e^{iqx}f(x)$, dengan $f$ real dan ternormalkan, punya $\langle p\rangle=\hbar q$. ¦ Prove that $\langle p\rangle=0$ if $\psi$ is real. Then show that the state $e^{iqx}f(x)$, with $f$ real and normalised, has $\langle p\rangle=\hbar q$.
+. **Langkah 1.** Untuk $\psi$ real, $\int\psi\psi'dx=\frac12\int(\psi^2)'dx=0$, karena $\psi$ nol di kedua ujung. Jadi $\langle p\rangle=0$. $\blacksquare$ ¦ **Step 1.** For real $\psi$, $\int\psi\psi'dx=\frac12\int(\psi^2)'dx=0$, because $\psi$ is zero at both ends. So $\langle p\rangle=0$. $\blacksquare$
+. **Langkah 2.** Untuk $\psi=e^{iqx}f$, $\psi'=e^{iqx}(iqf+f')$, jadi $\bar\psi\psi'=iqf^2+ff'$. Suku kedua integralnya nol menurut langkah 1, dan suku pertama memberi $iq$. Maka $\langle p\rangle=-i\hbar\cdot iq=\hbar q$. $\blacksquare$ ¦ **Step 2.** For $\psi=e^{iqx}f$, $\psi'=e^{iqx}(iqf+f')$, so $\bar\psi\psi'=iqf^2+ff'$. The second term integrates to zero by step 1, and the first gives $iq$. Hence $\langle p\rangle=-i\hbar\cdot iq=\hbar q$. $\blacksquare$
+. Jadi untuk membuat sebuah partikel bergerak, kita memberi fungsi gelombangnya fase yang miring. Itu sesuai dengan rumus arus di bab tentang peluang. ¦ So to make a particle move, we give its wave function a sloping phase. This agrees with the formula for the current in the chapter on probability.
 }
-{ Atom di dua sumur: $\psi=\frac{1}{\sqrt2}\bigl(f(x-\frac d2)+f(x+\frac d2)\bigr)$, dengan $f$ sempit. Cari distribusi momentumnya. Bagaimana orang membuktikan bahwa atomnya sungguh ada di **keduanya**? ¦ An atom in two wells: $\psi=\frac{1}{\sqrt2}\bigl(f(x-\frac d2)+f(x+\frac d2)\bigr)$ with narrow $f$. Find its momentum distribution. How do people prove that the atom really is in **both**?
-= \phi(k)=\sqrt2\cos\frac{kd}2\,F(k)\ \Rightarrow\ |\phi|^2=2\cos^2\frac{kd}{2}\,|F(k)|^2
-. Garis-garis di momentum, dengan jarak $\frac{2\pi}d$. Kalau atomnya ada di kiri **atau** kanan (campuran klasik), distribusinya $|F|^2$ polos. Jadi matikan perangkapnya, biarkan atom terbang, dan setelah lama posisi di layar $=\frac{\hbar k}mt$ memotret momentumnya. ¦ Fringes in momentum, $\frac{2\pi}d$ apart. If the atom were in the left **or** the right (a classical mixture), the distribution would be a plain $|F|^2$. So switch off the trap, let the atoms fly, and after a long time the position on a screen, $\frac{\hbar k}mt$, photographs the momentum.
+{ Sebuah atom berada dalam superposisi dua perangkap yang berjarak $d$: $\psi=\frac1{\sqrt2}\left(f(x-\frac d2)+f(x+\frac d2)\right)$, dengan $f$ jauh lebih sempit daripada $d$. Cari kerapatan peluang momentumnya. Bagaimana percobaan bisa menunjukkan bahwa atom itu berada dalam superposisi, dan tidak sekadar di salah satu perangkap yang belum kita ketahui? ¦ An atom is in a superposition of two traps a distance $d$ apart: $\psi=\frac1{\sqrt2}\left(f(x-\frac d2)+f(x+\frac d2)\right)$, with $f$ much narrower than $d$. Find the probability density of its momentum. How can an experiment show that the atom is in a superposition, and not merely in one of the traps without our knowing which?
+. **Langkah 1.** Pakai baris pertama kamus. Tulis $F(k)$ untuk transformasi dari $f$. Kedua pergeseran memberi $e^{-ikd/2}$ dan $e^{ikd/2}$, yang jumlahnya $2\cos\frac{kd}2$: ¦ **Step 1.** Use the first row of the dictionary. Write $F(k)$ for the transform of $f$. The two shifts give $e^{-ikd/2}$ and $e^{ikd/2}$, which add to $2\cos\frac{kd}2$:
+= \phi(k)=\sqrt2\cos\frac{kd}2\;F(k)\quad\Rightarrow\quad|\phi|^2=2\cos^2\frac{kd}2\;|F(k)|^2
+. **Langkah 2.** Momentumnya punya garis terang dan gelap dengan jarak $\frac{2\pi}d$. Kalau atomnya sekadar di salah satu perangkap, peluangnya yang dijumlahkan, dan faktor fasenya hilang: yang tersisa $|F(k)|^2$ tanpa garis. ¦ **Step 2.** The momentum has bright and dark bands spaced by $\frac{2\pi}d$. If the atom were merely in one of the traps, probabilities would be added and the phase factors would drop out: what remains is $|F(k)|^2$ without bands.
+. **Langkah 3.** Jadi matikan perangkapnya dan biarkan atom terbang bebas. Setelah waktu $t$ yang lama, atom dengan bilangan gelombang $k$ sampai di $x=\frac{\hbar k}mt$, jadi gambar di layar menunjukkan kerapatan momentumnya. Garis-garis di gambar itu membuktikan superposisinya. ¦ **Step 3.** So switch the traps off and let the atoms fly freely. After a long time $t$, an atom of wavenumber $k$ arrives at $x=\frac{\hbar k}mt$, so the picture on a screen shows the density of its momentum. The bands in that picture prove the superposition.
 }
-{ Tunjukkan $|\psi(x,t)|^2\to\frac{m}{\hbar t}\left|\phi\left(\frac{mx}{\hbar t}\right)\right|^2$ untuk partikel bebas saat $t\to\infty$. ¦ Show that $|\psi(x,t)|^2\to\frac{m}{\hbar t}\left|\phi\left(\frac{mx}{\hbar t}\right)\right|^2$ for a free particle as $t\to\infty$.
-. Lengkapkan kuadrat di fase: $kx-\frac{\hbar k^2t}{2m}=\frac{mx^2}{2\hbar t}-\frac{\hbar t}{2m}\left(k-\frac{mx}{\hbar t}\right)^2$. ¦ Complete the square in the phase: $kx-\frac{\hbar k^2t}{2m}=\frac{mx^2}{2\hbar t}-\frac{\hbar t}{2m}\left(k-\frac{mx}{\hbar t}\right)^2$.
-. Untuk $t$ besar, eksponensial itu berputar sangat cepat kecuali di $k^*=\frac{mx}{\hbar t}$. Ganti $\phi(k)$ dengan $\phi(k^*)$, sisanya integral Gauss (Fresnel) sebesar $\sqrt{\frac{2\pi m}{i\hbar t}}$. Bagi $\sqrt{2\pi}$ dan kuadratkan. $\blacksquare$ ¦ For large $t$ that exponential spins very fast except at $k^*=\frac{mx}{\hbar t}$. Replace $\phi(k)$ by $\phi(k^*)$; what is left is a Gaussian (Fresnel) integral equal to $\sqrt{\frac{2\pi m}{i\hbar t}}$. Divide by $\sqrt{2\pi}$ and square. $\blacksquare$
-. Di tempat $x$ kamu menemukan yang kecepatannya $\frac xt$: gambaran klasik muncul dari fase stasioner. Ini juga rumus difraksi jauh (Fraunhofer). ¦ At $x$ you find what had velocity $\frac xt$: the classical picture emerges from stationary phase. It is also the far-field (Fraunhofer) diffraction formula.
+{ Buktikan pernyataan yang dipakai di langkah terakhir tadi: untuk partikel bebas dan $t\to\infty$, $|\psi(x,t)|^2\to\frac m{\hbar t}\left|\phi\left(\frac{mx}{\hbar t}\right)\right|^2$. ¦ Prove the statement used in that last step: for a free particle and $t\to\infty$, $|\psi(x,t)|^2\to\frac m{\hbar t}\left|\phi\left(\frac{mx}{\hbar t}\right)\right|^2$.
+. **Langkah 1.** Lengkapkan kuadrat pada fase di integral paket gelombang: ¦ **Step 1.** Complete the square in the phase of the wave-packet integral:
+= kx-\frac{\hbar k^2t}{2m}=\frac{mx^2}{2\hbar t}-\frac{\hbar t}{2m}(k-k^*)^2,\qquad k^*=\frac{mx}{\hbar t}
+. **Langkah 2.** Suku pertama tidak memuat $k$ dan hanya memberi faktor bermodulus 1. Suku kedua berubah sangat cepat kalau $t$ besar, kecuali di dekat $k^*$. Di tempat lain sumbangan $\phi(k)$ yang mulus saling menghapus, jadi $\phi(k)$ boleh diganti $\phi(k^*)$. ¦ **Step 2.** The first term does not contain $k$ and only gives a factor of modulus 1. The second changes very fast for large $t$, except near $k^*$. Elsewhere the contributions of the smooth $\phi(k)$ cancel, so $\phi(k)$ may be replaced by $\phi(k^*)$.
+. **Langkah 3.** Sisanya integral Gauss dengan $a=\frac{i\hbar t}{2m}$, yang modulusnya $\sqrt{\frac{2\pi m}{\hbar t}}$. Dengan faktor $\frac1{\sqrt{2\pi}}$ di depan: $|\psi|\to\sqrt{\frac m{\hbar t}}\,|\phi(k^*)|$. Kuadratkan. $\blacksquare$ ¦ **Step 3.** What is left is a Gaussian integral with $a=\frac{i\hbar t}{2m}$, of modulus $\sqrt{\frac{2\pi m}{\hbar t}}$. With the factor $\frac1{\sqrt{2\pi}}$ in front: $|\psi|\to\sqrt{\frac m{\hbar t}}\,|\phi(k^*)|$. Square it. $\blacksquare$
+. Artinya, di tempat $x$ kita menemukan partikel yang kecepatannya $\frac xt$, persis seperti yang diharapkan secara klasik. Rumus yang sama menggambarkan difraksi cahaya di layar yang jauh. ¦ This means that at $x$ we find particles whose velocity was $\frac xt$, just as expected classically. The same formula describes the diffraction of light on a distant screen.
 }
-? $\int|\phi(k)|^2dk$ untuk keadaan yang ternormalkan? ¦ $\int|\phi(k)|^2dk$ for a normalised state?
+? Berapa $\int|\phi(k)|^2dk$ untuk keadaan yang ternormalkan? ¦ What is $\int|\phi(k)|^2dk$ for a normalised state?
 + 1
 - $2\pi$
 - $\hbar$
 - Bergantung pada keadaannya ¦ It depends on the state
-^ Parseval.
-? $\psi$ digeser ke kanan sejauh $d$. $|\phi|^2$? ¦ $\psi$ is shifted right by $d$. $|\phi|^2$?
-+ Nggak berubah ¦ Unchanged
-- Bergeser $d$ ¦ Shifts by $d$
-- Melebar ¦ Widens
-- Terbalik ¦ Flips
-^ Hanya fase $e^{-ikd}$. ¦ Only a phase $e^{-ikd}$.
-? $\psi$ dikalikan $e^{iqx}$. Akibatnya? ¦ $\psi$ is multiplied by $e^{iqx}$. The effect?
-+ Momentum naik $\hbar q$ ¦ Momentum rises by $\hbar q$
-- Posisi bergeser ¦ Position shifts
-- Energi tetap ¦ Energy stays the same
-- Normalisasinya rusak ¦ The normalisation is spoilt
-^ $\phi(k-q)$.
-? $\psi$ dibuat dua kali lebih sempit. Lebar $\phi$? ¦ $\psi$ is made twice as narrow. The width of $\phi$?
-+ Dua kali ¦ Doubled
-- Setengah ¦ Halved
-- Tetap ¦ Unchanged
-- Empat kali ¦ Four times
-^ $\sqrt s\,\phi(sk)$ dengan $s=\frac12$. ¦ $\sqrt s\,\phi(sk)$ with $s=\frac12$.
-? Operator posisi di ruang momentum? ¦ The position operator in momentum space?
-+ $i\frac{d}{dk}$
+^ Menurut Parseval nilainya sama dengan $\int|\psi|^2dx$. ¦ By Parseval it equals $\int|\psi|^2dx$.
+? Fungsi $\psi$ digeser sejauh $d$ ke kanan. Apa yang terjadi dengan $|\phi|^2$? ¦ The function $\psi$ is shifted by $d$ to the right. What happens to $|\phi|^2$?
++ Tidak berubah ¦ It does not change
+- Bergeser sejauh $d$ ¦ It shifts by $d$
+- Melebar ¦ It widens
+- Terbalik ¦ It is reversed
+^ $\phi$ hanya mendapat faktor $e^{-ikd}$, yang modulusnya 1. ¦ $\phi$ only acquires the factor $e^{-ikd}$, of modulus 1.
+? $\psi$ dikalikan dengan $e^{iqx}$. Apa akibatnya? ¦ $\psi$ is multiplied by $e^{iqx}$. What is the effect?
++ Momentumnya naik sebesar $\hbar q$ ¦ Its momentum rises by $\hbar q$
+- Posisinya bergeser ¦ Its position shifts
+- Energinya tetap ¦ Its energy stays the same
+- Normalisasinya rusak ¦ Its normalisation is spoilt
+^ $\phi(k)$ menjadi $\phi(k-q)$. ¦ $\phi(k)$ becomes $\phi(k-q)$.
+? $\psi$ dibuat dua kali lebih sempit dengan bentuk yang sama. Apa yang terjadi dengan lebar $\phi$? ¦ $\psi$ is made twice as narrow with the same shape. What happens to the width of $\phi$?
++ Menjadi dua kali lebih lebar ¦ It becomes twice as wide
+- Menjadi setengahnya ¦ It halves
+- Tetap ¦ It stays the same
+- Menjadi empat kali lebih lebar ¦ It becomes four times as wide
+^ Baris ketiga kamus dengan $s=\frac12$. ¦ The third row of the dictionary with $s=\frac12$.
+? Apa bentuk operator posisi di ruang momentum? ¦ What form does the position operator take in momentum space?
++ $i\frac d{dk}$
 - $k$
-- $-i\hbar\frac{d}{dk}$
+- $-i\hbar\frac d{dk}$
 - $\frac1k$
-^ $i\frac{d}{dk}e^{-ikx}=xe^{-ikx}$.
-? $\langle p\rangle$ untuk $\psi=Ne^{-x^2}$? ¦ $\langle p\rangle$ for $\psi=Ne^{-x^2}$?
+^ $i\frac d{dk}e^{-ikx}=x\,e^{-ikx}$.
+? Berapa $\langle p\rangle$ untuk $\psi=Ne^{-x^2}$? ¦ What is $\langle p\rangle$ for $\psi=Ne^{-x^2}$?
 + 0
 - $\hbar$
 - $-2\hbar$
-- Tak hingga ¦ Infinite
-^ $\psi$ real. ¦ $\psi$ is real.
+- Tak terhingga ¦ Infinite
+^ $\psi$ real, jadi kedua arah gerak sama mungkin. ¦ $\psi$ is real, so both directions of motion are equally likely.
 `),
 
-lesson('ku-hermitian', 'ku-formal', 'Operator Hermitian dan pengukuran ¦ Hermitian operators and measurement', 'Setiap besaran yang bisa diukur adalah operator Hermitian. Hasilnya nilai eigen, peluangnya proyeksi. ¦ Every measurable quantity is a Hermitian operator. The outcomes are eigenvalues, the odds are projections.', String.raw`
-. Produk skalar dua fungsi adalah $\langle f,g\rangle=\int\bar f g\,dx$. Operator $\hat Q$ disebut Hermitian kalau $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$ untuk semua $f,g$ yang diizinkan. Ini matriks Hermitian, hanya dengan indeks yang menerus. ¦ The inner product of two functions is $\langle f,g\rangle=\int\bar f g\,dx$. An operator $\hat Q$ is Hermitian if $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$ for all allowed $f,g$. It is a Hermitian matrix, only with a continuous index.
-{= Apakah $\hat x$, $\frac{d}{dx}$, $\hat p$, dan $\hat x\hat p$ Hermitian? ¦ Are $\hat x$, $\frac{d}{dx}$, $\hat p$ and $\hat x\hat p$ Hermitian?
-. $\hat x$: ya, karena $x$ real. $\frac{d}{dx}$: integral parsial memberi $\int\bar fg'=-\int\bar f'g$: tanda minus, **anti**-Hermitian. Kalikan $-i\hbar$, dan konjugasi $i$ membalik tandanya lagi: $\hat p$ Hermitian. ¦ $\hat x$: yes, since $x$ is real. $\frac{d}{dx}$: integrating by parts gives $\int\bar fg'=-\int\bar f'g$: a minus sign, **anti**-Hermitian. Multiply by $-i\hbar$, and conjugating $i$ flips the sign back: $\hat p$ is Hermitian.
-. $(\hat x\hat p)^\dagger=\hat p\hat x\ne\hat x\hat p$: nggak. Versi yang benar $\frac12(\hat x\hat p+\hat p\hat x)$. Selisihnya komutator: ¦ $(\hat x\hat p)^\dagger=\hat p\hat x\ne\hat x\hat p$: no. The proper version is $\frac12(\hat x\hat p+\hat p\hat x)$. The difference is the commutator:
-= [\hat x,\hat p]f=x(-i\hbar f')+i\hbar(xf)'=i\hbar f
+lesson('ku-hermitian', 'ku-formal', 'Operator Hermitian dan pengukuran ¦ Hermitian operators and measurement', 'Aturan umum untuk semua pengukuran: hasil apa saja yang mungkin, dengan peluang berapa, dan bagaimana keadaannya sesudah itu. ¦ The general rule for all measurements: which results are possible, with what probabilities, and what the state is afterwards.', String.raw`
+. Kita sudah punya aturan untuk mengukur posisi dan momentum. Energi, momentum sudut, dan banyak besaran lain membutuhkan aturan yang sama jelasnya. Di bab ini semuanya digabung menjadi satu aturan. Setiap besaran yang bisa diukur diwakili sebuah operator, dan sifat operator itu menentukan hasil yang mungkin beserta peluangnya. ¦ We already have rules for measuring position and momentum. Energy, angular momentum and many other quantities need rules just as clear. In this chapter they are all joined into one rule. Every quantity that can be measured is represented by an operator, and the properties of that operator determine the possible results and their probabilities.
+# Hasil kali dalam dan operator Hermitian ¦ Inner products and Hermitian operators
+. Di [bab interferometer](#/quantum/lessons/ku-interferometer) hasil kali dalam dua vektor adalah $\bar x_1y_1+\bar x_2y_2$. Fungsi gelombang adalah vektor dengan satu komponen untuk setiap titik $x$, jadi jumlahnya menjadi integral. ¦ In the [interferometer chapter](#/quantum/lessons/ku-interferometer) the inner product of two vectors was $\bar x_1y_1+\bar x_2y_2$. A wave function is a vector with one component for every point $x$, so the sum becomes an integral.
+: Hasil kali dalam dua fungsi ¦ Inner product of two functions :: Bilangan $\langle f,g\rangle=\int\bar f(x)\,g(x)\,dx$. Dua fungsi disebut **ortogonal** kalau hasil kali dalamnya nol. Panjang sebuah fungsi adalah $\lVert f\rVert=\sqrt{\langle f,f\rangle}$, dan keadaan yang ternormalkan punya panjang 1. ¦ The number $\langle f,g\rangle=\int\bar f(x)\,g(x)\,dx$. Two functions are called **orthogonal** if their inner product is zero. The length of a function is $\lVert f\rVert=\sqrt{\langle f,f\rangle}$, and a normalised state has length 1.
+. Nilai harap sebuah besaran dengan operator $\hat Q$ adalah $\langle Q\rangle=\langle\psi,\hat Q\psi\rangle$, seperti yang sudah kita lihat untuk momentum. Hasil pengukuran adalah bilangan real, jadi rata-ratanya juga harus real untuk **setiap** keadaan. Syarat itu dipenuhi oleh operator jenis berikut. ¦ The expectation value of a quantity with the operator $\hat Q$ is $\langle Q\rangle=\langle\psi,\hat Q\psi\rangle$, as we have already seen for the momentum. Results of measurements are real numbers, so their mean must be real for **every** state. This condition is met by the following kind of operator.
+: Operator Hermitian ¦ Hermitian operator :: Operator $\hat Q$ yang boleh dipindahkan dari satu sisi hasil kali dalam ke sisi lainnya: $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$ untuk semua fungsi $f$ dan $g$ yang diizinkan. ¦ An operator $\hat Q$ that may be moved from one side of the inner product to the other: $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$ for all allowed functions $f$ and $g$.
+. Untuk matriks, syarat ini berarti $Q=Q^\dagger$: matriksnya sama dengan adjoinnya. Untuk operator umum, **adjoin** $\hat Q^\dagger$ didefinisikan oleh $\langle f,\hat Qg\rangle=\langle\hat Q^\dagger f,g\rangle$, dan Hermitian berarti $\hat Q^\dagger=\hat Q$. ¦ For matrices this condition means $Q=Q^\dagger$: the matrix equals its adjoint. For a general operator, the **adjoint** $\hat Q^\dagger$ is defined by $\langle f,\hat Qg\rangle=\langle\hat Q^\dagger f,g\rangle$, and Hermitian means $\hat Q^\dagger=\hat Q$.
+{= Manakah dari $\hat x$, $\frac d{dx}$, $\hat p$, dan $\hat x\hat p$ yang Hermitian? Semua fungsinya menuju nol di tempat jauh. ¦ Which of $\hat x$, $\frac d{dx}$, $\hat p$ and $\hat x\hat p$ are Hermitian? All functions go to zero far away.
+. **Posisi.** $\int\bar f\,(xg)\,dx=\int\overline{(xf)}\,g\,dx$ karena $x$ real. Jadi $\hat x$ Hermitian. ¦ **Position.** $\int\bar f\,(xg)\,dx=\int\overline{(xf)}\,g\,dx$ because $x$ is real. So $\hat x$ is Hermitian.
+. **Turunan.** Integral parsial memberi $\int\bar fg'dx=-\int\bar f'g\,dx$. Ada tanda minus, jadi $\frac d{dx}$ tidak Hermitian. ¦ **Derivative.** Integration by parts gives $\int\bar fg'dx=-\int\bar f'g\,dx$. There is a minus sign, so $\frac d{dx}$ is not Hermitian.
+. **Momentum.** Kalikan dengan $-i\hbar$. Ketika dipindahkan ke $f$, faktor itu ikut dikonjugatkan dan menghasilkan tanda minus kedua. Kedua tanda minus saling menghapus, jadi $\hat p=-i\hbar\frac d{dx}$ Hermitian. Itulah alasan ada $i$ di dalam operator momentum. ¦ **Momentum.** Multiply by $-i\hbar$. When it is moved over to $f$, this factor is conjugated too and yields a second minus sign. The two minus signs cancel, so $\hat p=-i\hbar\frac d{dx}$ is Hermitian. That is why there is an $i$ in the momentum operator.
+. **Hasil kali.** Pindahkan $\hat x$ dulu, lalu $\hat p$: $\langle f,\hat x\hat pg\rangle=\langle\hat p\hat xf,g\rangle$. Jadi adjoin dari $\hat x\hat p$ adalah $\hat p\hat x$, dan keduanya tidak sama, seperti yang terlihat di bawah. $\hat x\hat p$ tidak Hermitian. ¦ **Product.** Move $\hat x$ first, then $\hat p$: $\langle f,\hat x\hat pg\rangle=\langle\hat p\hat xf,g\rangle$. So the adjoint of $\hat x\hat p$ is $\hat p\hat x$, and the two are not the same, as shown below. $\hat x\hat p$ is not Hermitian.
 }
-# Dua sifat yang membuatnya cocok ¦ Two properties that make it fit
-{! Nilai harap dan nilai eigen operator Hermitian real, dan fungsi eigen untuk nilai eigen berbeda saling ortogonal. ¦ Expectation values and eigenvalues of a Hermitian operator are real, and eigenfunctions for different eigenvalues are orthogonal.
-. **Asumsi:** $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$, dan fungsi eigennya bisa dinormalkan. ¦ **Assumption:** $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$, and the eigenfunctions are normalisable.
-. $\overline{\langle\psi,\hat Q\psi\rangle}=\langle\hat Q\psi,\psi\rangle=\langle\psi,\hat Q\psi\rangle$: real. Untuk $\hat Q\psi=q\psi$ nilai itu $q$. ¦ $\overline{\langle\psi,\hat Q\psi\rangle}=\langle\hat Q\psi,\psi\rangle=\langle\psi,\hat Q\psi\rangle$: real. For $\hat Q\psi=q\psi$ that value is $q$.
-. Untuk $\hat Q\psi_1=q_1\psi_1$ dan $\hat Q\psi_2=q_2\psi_2$: $q_2\langle\psi_1,\psi_2\rangle=\langle\psi_1,\hat Q\psi_2\rangle=\langle\hat Q\psi_1,\psi_2\rangle=q_1\langle\psi_1,\psi_2\rangle$. Karena $q_1\ne q_2$, produknya nol. $\blacksquare$ ¦ For $\hat Q\psi_1=q_1\psi_1$ and $\hat Q\psi_2=q_2\psi_2$: $q_2\langle\psi_1,\psi_2\rangle=\langle\psi_1,\hat Q\psi_2\rangle=\langle\hat Q\psi_1,\psi_2\rangle=q_1\langle\psi_1,\psi_2\rangle$. Since $q_1\ne q_2$, the product is zero. $\blacksquare$
-. **Batas berlakunya:** "Hermitian" bergantung pada syarat tepi. $\hat p$ di $[0,a]$ dengan $\psi(0)=\psi(a)=0$ memenuhi definisinya, tapi nggak punya satu pun fungsi eigen. Dengan syarat periodik ($\psi(0)=\psi(a)$) semuanya baik. ¦ **Where it stops:** "Hermitian" depends on the boundary conditions. $\hat p$ on $[0,a]$ with $\psi(0)=\psi(a)=0$ meets the definition but has no eigenfunction at all. With periodic conditions ($\psi(0)=\psi(a)$) all is well.
+: Komutator ¦ Commutator :: Selisih $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$. Kalau nilainya nol, urutan kedua operator tidak berpengaruh, dan keduanya disebut **komut**. ¦ The difference $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$. If it is zero, the order of the two operators does not matter, and they are said to **commute**.
+. Untuk posisi dan momentum, kenakan pada fungsi $f$ sembarang dan pakai aturan hasil kali: ¦ For position and momentum, apply it to an arbitrary function $f$ and use the product rule:
+= [\hat x,\hat p]f=x(-i\hbar f')+i\hbar(xf)'=-i\hbar xf'+i\hbar f+i\hbar xf'=i\hbar f
+. Jadi $[\hat x,\hat p]=i\hbar$. Hubungan sederhana ini akan menghasilkan prinsip ketidakpastian. ¦ So $[\hat x,\hat p]=i\hbar$. This simple relation will produce the uncertainty principle.
+# Nilai eigen dan fungsi eigen ¦ Eigenvalues and eigenfunctions
+: Nilai eigen dan fungsi eigen ¦ Eigenvalue and eigenfunction :: Kalau $\hat Q\psi=q\,\psi$ dengan $q$ sebuah bilangan dan $\psi$ bukan nol, $q$ disebut nilai eigen dari $\hat Q$, dan $\psi$ fungsi eigen atau **keadaan eigen** untuk nilai itu. ¦ If $\hat Q\psi=q\,\psi$ with $q$ a number and $\psi$ not zero, $q$ is called an eigenvalue of $\hat Q$, and $\psi$ an eigenfunction or **eigenstate** for that value.
+. Contohnya sudah kita kenal: $e^{ikx}$ adalah fungsi eigen $\hat p$ dengan nilai eigen $\hbar k$. Operator Hermitian punya dua sifat yang membuatnya cocok untuk menggambarkan pengukuran. ¦ We already know an example: $e^{ikx}$ is an eigenfunction of $\hat p$ with the eigenvalue $\hbar k$. Hermitian operators have two properties that make them suitable for describing measurements.
+{! Nilai harap dan nilai eigen operator Hermitian selalu real. Fungsi eigen untuk dua nilai eigen yang berbeda saling ortogonal. ¦ Expectation values and eigenvalues of a Hermitian operator are always real. Eigenfunctions for two different eigenvalues are orthogonal.
+. **Asumsi:** $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$, dan fungsi-fungsi eigennya bisa dinormalkan. ¦ **Assumption:** $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$, and the eigenfunctions can be normalised.
+. **Langkah 1.** Menukar kedua sisi hasil kali dalam sama dengan mengambil konjugatnya: $\overline{\langle f,g\rangle}=\langle g,f\rangle$. Jadi $\overline{\langle\psi,\hat Q\psi\rangle}=\langle\hat Q\psi,\psi\rangle=\langle\psi,\hat Q\psi\rangle$. Bilangan yang sama dengan konjugatnya adalah real. ¦ **Step 1.** Exchanging the two sides of an inner product is the same as conjugating it: $\overline{\langle f,g\rangle}=\langle g,f\rangle$. So $\overline{\langle\psi,\hat Q\psi\rangle}=\langle\hat Q\psi,\psi\rangle=\langle\psi,\hat Q\psi\rangle$. A number equal to its own conjugate is real.
+. **Langkah 2.** Untuk keadaan eigen yang ternormalkan, $\langle\psi,\hat Q\psi\rangle=q\langle\psi,\psi\rangle=q$. Jadi nilai eigennya juga real. ¦ **Step 2.** For a normalised eigenstate, $\langle\psi,\hat Q\psi\rangle=q\langle\psi,\psi\rangle=q$. So the eigenvalue is real too.
+. **Langkah 3.** Misalkan $\hat Q\psi_1=q_1\psi_1$ dan $\hat Q\psi_2=q_2\psi_2$. Hitung $\langle\psi_1,\hat Q\psi_2\rangle$ dengan dua cara: ¦ **Step 3.** Let $\hat Q\psi_1=q_1\psi_1$ and $\hat Q\psi_2=q_2\psi_2$. Compute $\langle\psi_1,\hat Q\psi_2\rangle$ in two ways:
+= q_2\langle\psi_1,\psi_2\rangle=\langle\psi_1,\hat Q\psi_2\rangle=\langle\hat Q\psi_1,\psi_2\rangle=q_1\langle\psi_1,\psi_2\rangle
+. Jadi $(q_2-q_1)\langle\psi_1,\psi_2\rangle=0$. Karena $q_1\ne q_2$, hasil kali dalamnya nol. $\blacksquare$ ¦ So $(q_2-q_1)\langle\psi_1,\psi_2\rangle=0$. As $q_1\ne q_2$, the inner product is zero. $\blacksquare$
+. **Batas berlakunya:** sifat Hermitian bergantung pada syarat di tepi. Untuk partikel di selang $[0,a]$ dengan $\psi=0$ di kedua ujung, $\hat p$ memenuhi definisinya tetapi tidak punya satu pun fungsi eigen, sebab $e^{ikx}$ tidak pernah nol. Pada cincin, dengan $\psi(0)=\psi(a)$, masalah itu tidak ada. ¦ **Where it stops:** being Hermitian depends on the conditions at the edges. For a particle on the interval $[0,a]$ with $\psi=0$ at both ends, $\hat p$ meets the definition but has not a single eigenfunction, since $e^{ikx}$ is never zero. On a ring, with $\psi(0)=\psi(a)$, this problem does not arise.
 }
-. Bahwa fungsi eigennya **lengkap** (setiap $\psi$ bisa diuraikan) adalah teorema spektral. Untuk matriks sudah terbukti di jalur Matematika, untuk operator di ruang tak hingga kita terima di sini. ¦ That the eigenfunctions are **complete** (every $\psi$ can be expanded) is the spectral theorem. For matrices it is proved in the Mathematics track; for operators on infinite spaces we accept it here.
+. Ada satu sifat lagi yang kita butuhkan: fungsi-fungsi eigennya **lengkap**, artinya setiap keadaan bisa ditulis sebagai superposisi mereka. Untuk matriks hal ini dibuktikan di [bab matriks kompleks](#/math/lessons/la-hermitian). Untuk operator pada fungsi buktinya jauh lebih panjang, dan kita menerimanya di sini tanpa bukti. ¦ There is one more property we need: the eigenfunctions are **complete**, meaning that every state can be written as a superposition of them. For matrices this is proved in the [chapter on complex matrices](#/math/lessons/la-hermitian). For operators on functions the proof is much longer, and we accept it here without proof.
 # Aturan pengukuran ¦ The rule of measurement
-= \psi=\sum_nc_n\psi_n,\quad c_n=\langle\psi_n,\psi\rangle\qquad\Rightarrow\qquad P(q_n)=|c_n|^2,\quad\langle Q\rangle=\sum q_n|c_n|^2=\langle\psi,\hat Q\psi\rangle
-. Sesudah hasil $q_n$ muncul, keadaannya jadi $\psi_n$. Ukur lagi segera, dan hasilnya pasti $q_n$ lagi. ¦ After the result $q_n$, the state becomes $\psi_n$. Measure again at once, and the result is certainly $q_n$ again.
-{= Kotak dengan lebar $a$ punya keadaan energi $\psi_n=\sqrt{\frac2a}\sin\frac{n\pi x}a$ dengan $E_n=n^2E_1$. Partikelnya disiapkan di $\psi=\sqrt{\frac{30}{a^5}}\,x(a-x)$. Berapa peluang terukur $E_1$, dan berapa $\langle E\rangle$? ¦ A box of width $a$ has energy states $\psi_n=\sqrt{\frac2a}\sin\frac{n\pi x}a$ with $E_n=n^2E_1$. The particle is prepared in $\psi=\sqrt{\frac{30}{a^5}}\,x(a-x)$. What is the chance of measuring $E_1$, and what is $\langle E\rangle$?
-. $\int_0^ax(a-x)\sin\frac{n\pi x}adx=\frac{4a^3}{n^3\pi^3}$ untuk $n$ ganjil, nol untuk genap. Jadi $c_n=\frac{8\sqrt{15}}{n^3\pi^3}$ dan $P_1=\frac{960}{\pi^6}=0.99855$. ¦ $\int_0^ax(a-x)\sin\frac{n\pi x}adx=\frac{4a^3}{n^3\pi^3}$ for odd $n$, zero for even. So $c_n=\frac{8\sqrt{15}}{n^3\pi^3}$ and $P_1=\frac{960}{\pi^6}=0.99855$.
-. $\langle E\rangle=\frac{\hbar^2}{2m}\int|\psi'|^2=\frac{5\hbar^2}{ma^2}$, yaitu $\frac{10}{\pi^2}E_1=1.0132E_1$. Lebih tinggi 1.3% dari $E_1$, walau hampir pasti hasilnya $E_1$: hasil langka yang besar ($9E_1$, $25E_1$) menariknya ke atas. ¦ $\langle E\rangle=\frac{\hbar^2}{2m}\int|\psi'|^2=\frac{5\hbar^2}{ma^2}$, that is $\frac{10}{\pi^2}E_1=1.0132E_1$. It is 1.3% above $E_1$, although the result is almost surely $E_1$: rare large results ($9E_1$, $25E_1$) pull it up.
+. Tulis keadaan $\psi$ sebagai superposisi keadaan-keadaan eigen $\psi_n$ yang ternormalkan, dengan nilai eigen $q_n$ yang semuanya berbeda. Karena mereka ortogonal, koefisiennya mudah diperoleh: kenakan $\langle\psi_n,\cdot\rangle$ di kedua ruas, dan hanya satu suku yang tersisa. ¦ Write the state $\psi$ as a superposition of the normalised eigenstates $\psi_n$, with eigenvalues $q_n$ that are all different. As they are orthogonal, the coefficients are easy to find: apply $\langle\psi_n,\cdot\rangle$ to both sides, and only one term remains.
+= \psi=\sum_nc_n\psi_n,\qquad c_n=\langle\psi_n,\psi\rangle
+: Aturan pengukuran ¦ The measurement rule :: (1) Satu pengukuran $\hat Q$ selalu memberi salah satu nilai eigennya, $q_n$. (2) Peluang mendapat $q_n$ adalah $|c_n|^2$. (3) Sesudah hasil $q_n$ muncul, keadaannya menjadi $\psi_n$. ¦ (1) A single measurement of $\hat Q$ always gives one of its eigenvalues, $q_n$. (2) The probability of obtaining $q_n$ is $|c_n|^2$. (3) After the result $q_n$ has appeared, the state is $\psi_n$.
+. Bagian ketiga menjelaskan kenapa pengukuran yang langsung diulang memberi hasil yang sama: keadaannya sudah $\psi_n$, jadi peluang mendapat $q_n$ adalah 1. Bagian kedua cocok dengan rumus nilai harap, sebab ¦ The third part explains why a measurement repeated at once gives the same result: the state is already $\psi_n$, so the probability of $q_n$ is 1. The second part agrees with the formula for the expectation value, because
+= \langle\psi,\hat Q\psi\rangle=\sum_{m,n}\bar c_mc_n\,q_n\langle\psi_m,\psi_n\rangle=\sum_nq_n|c_n|^2
+. yang memang rata-rata hasil dengan peluang masing-masing. ¦ which is indeed the mean of the results weighted with their probabilities.
+{= Partikel di dalam kotak selebar $a$ punya keadaan energi $\psi_n=\sqrt{\frac2a}\sin\frac{n\pi x}a$ dengan $E_n=n^2E_1$ dan $E_1=\frac{\pi^2\hbar^2}{2ma^2}$ (diturunkan di [bab sumur](#/quantum/lessons/ku-sumur)). Partikelnya disiapkan dalam keadaan $\psi=\sqrt{\frac{30}{a^5}}\,x(a-x)$. Berapa peluang energi yang terukur adalah $E_1$, dan berapa rata-rata energinya? ¦ A particle in a box of width $a$ has the energy states $\psi_n=\sqrt{\frac2a}\sin\frac{n\pi x}a$ with $E_n=n^2E_1$ and $E_1=\frac{\pi^2\hbar^2}{2ma^2}$ (derived in the [chapter on wells](#/quantum/lessons/ku-sumur)). The particle is prepared in the state $\psi=\sqrt{\frac{30}{a^5}}\,x(a-x)$. What is the probability that the measured energy is $E_1$, and what is the mean energy?
+. **Koefisiennya.** Dua kali integral parsial memberi $\int_0^ax(a-x)\sin\frac{n\pi x}adx=\frac{4a^3}{n^3\pi^3}$ untuk $n$ ganjil dan nol untuk $n$ genap. Jadi $c_n=\sqrt{\frac2a}\sqrt{\frac{30}{a^5}}\cdot\frac{4a^3}{n^3\pi^3}=\frac{8\sqrt{15}}{n^3\pi^3}$. ¦ **The coefficients.** Integrating by parts twice gives $\int_0^ax(a-x)\sin\frac{n\pi x}adx=\frac{4a^3}{n^3\pi^3}$ for odd $n$ and zero for even $n$. So $c_n=\sqrt{\frac2a}\sqrt{\frac{30}{a^5}}\cdot\frac{4a^3}{n^3\pi^3}=\frac{8\sqrt{15}}{n^3\pi^3}$.
+. **Peluangnya.** $|c_1|^2=\frac{960}{\pi^6}=0.99855$. Bentuk parabolanya memang sangat mirip dengan $\psi_1$. ¦ **The probability.** $|c_1|^2=\frac{960}{\pi^6}=0.99855$. The parabola is indeed very similar to $\psi_1$.
+. **Rata-rata energi.** Di dalam kotak energinya hanya kinetik, jadi $\langle E\rangle=\frac{\hbar^2}{2m}\int_0^a|\psi'|^2dx$. Dengan $\psi'=\sqrt{\frac{30}{a^5}}(a-2x)$ integralnya $\frac{30}{a^5}\cdot\frac{a^3}3=\frac{10}{a^2}$: ¦ **The mean energy.** Inside the box the energy is only kinetic, so $\langle E\rangle=\frac{\hbar^2}{2m}\int_0^a|\psi'|^2dx$. With $\psi'=\sqrt{\frac{30}{a^5}}(a-2x)$ the integral is $\frac{30}{a^5}\cdot\frac{a^3}3=\frac{10}{a^2}$:
+= \langle E\rangle=\frac{5\hbar^2}{ma^2}=\frac{10}{\pi^2}E_1=1.0132\,E_1
+. Hasil $E_1$ muncul hampir selalu, tetapi rata-ratanya 1,3% lebih tinggi. Penyebabnya hasil yang jarang namun besar, seperti $9E_1$ dan $25E_1$. ¦ The result $E_1$ appears almost always, yet the mean is 1.3% higher. The cause is results that are rare but large, such as $9E_1$ and $25E_1$.
 }
-{! $\Delta Q=0$ tepat kalau $\psi$ adalah keadaan eigen $\hat Q$. ¦ $\Delta Q=0$ exactly when $\psi$ is an eigenstate of $\hat Q$.
-. **Asumsi:** $\hat Q$ Hermitian, $\psi$ ternormalkan, $q=\langle Q\rangle$. ¦ **Assumption:** $\hat Q$ Hermitian, $\psi$ normalised, $q=\langle Q\rangle$.
+. Kapan hasil sebuah pengukuran bisa diramalkan dengan pasti? Bukti berikut menjawabnya. ¦ When can the result of a measurement be predicted with certainty? The following proof answers this.
+{! Ketidakpastian $\Delta Q$ sama dengan nol tepat kalau $\psi$ adalah keadaan eigen $\hat Q$. ¦ The uncertainty $\Delta Q$ is zero exactly when $\psi$ is an eigenstate of $\hat Q$.
+. **Asumsi:** $\hat Q$ Hermitian dan $\psi$ ternormalkan. Tulis $q=\langle Q\rangle$. ¦ **Assumption:** $\hat Q$ is Hermitian and $\psi$ is normalised. Write $q=\langle Q\rangle$.
+. **Langkah 1.** Kuadrat ketidakpastian adalah rata-rata dari $(\hat Q-q)^2$. Operator $\hat Q-q$ juga Hermitian, karena $q$ real, jadi salah satunya boleh dipindahkan ke kiri: ¦ **Step 1.** The squared uncertainty is the mean of $(\hat Q-q)^2$. The operator $\hat Q-q$ is Hermitian too, as $q$ is real, so one of the two may be moved to the left:
 = (\Delta Q)^2=\langle\psi,(\hat Q-q)^2\psi\rangle=\langle(\hat Q-q)\psi,(\hat Q-q)\psi\rangle=\lVert(\hat Q-q)\psi\rVert^2
-. Nol tepat kalau $(\hat Q-q)\psi=0$. $\blacksquare$ "Punya nilai pasti" dan "vektor eigen" adalah kalimat yang sama. ¦ It is zero exactly when $(\hat Q-q)\psi=0$. $\blacksquare$ "Having a definite value" and "being an eigenvector" are the same sentence.
-. **Batas berlakunya:** besaran dengan spektrum menerus ($\hat x$, $\hat p$ di garis tak hingga) nggak punya keadaan eigen yang sah, jadi $\Delta x$ dan $\Delta p$ nggak pernah tepat nol. ¦ **Where it stops:** quantities with continuous spectra ($\hat x$, $\hat p$ on an infinite line) have no legitimate eigenstates, so $\Delta x$ and $\Delta p$ are never exactly zero.
+. **Langkah 2.** Panjang sebuah fungsi nol tepat kalau fungsi itu nol. Jadi $\Delta Q=0$ tepat kalau $(\hat Q-q)\psi=0$, yaitu $\hat Q\psi=q\psi$. $\blacksquare$ ¦ **Step 2.** The length of a function is zero exactly when the function is zero. So $\Delta Q=0$ exactly when $(\hat Q-q)\psi=0$, that is $\hat Q\psi=q\psi$. $\blacksquare$
+. **Batas berlakunya:** posisi dan momentum di garis tak terhingga tidak punya keadaan eigen yang bisa dinormalkan. Karena itu $\Delta x$ dan $\Delta p$ tidak pernah tepat nol, hanya bisa dibuat kecil. ¦ **Where it stops:** position and momentum on an infinite line have no eigenstates that can be normalised. Therefore $\Delta x$ and $\Delta p$ are never exactly zero, but can only be made small.
 }
+# Ringkasan ¦ Summary
+| Simbol atau istilah ¦ Symbol or term | Arti ¦ Meaning
+| $\langle f,g\rangle=\int\bar fg\,dx$ | hasil kali dalam dua fungsi ¦ the inner product of two functions
+| $\langle f,\hat Qg\rangle=\langle\hat Qf,g\rangle$ | $\hat Q$ Hermitian: wakil besaran yang bisa diukur ¦ $\hat Q$ is Hermitian: it represents a measurable quantity
+| $\hat Q\psi=q\psi$ | $q$ nilai eigen, $\psi$ keadaan eigen ¦ $q$ an eigenvalue, $\psi$ an eigenstate
+| $c_n=\langle\psi_n,\psi\rangle$ | amplitudo untuk hasil $q_n$, dengan peluang $|c_n|^2$ ¦ the amplitude for the result $q_n$, with probability $|c_n|^2$
+| $[\hat x,\hat p]=i\hbar$ | komutator posisi dan momentum ¦ the commutator of position and momentum
+| $\Delta Q=0$ | hasilnya pasti, tepat untuk keadaan eigen ¦ the result is certain, exactly for eigenstates
 # Tantangan ¦ Challenges
-{ Buktikan $\langle\hat p^2\rangle\ge0$ untuk semua keadaan, dan bahwa hasil kali dua operator Hermitian Hermitian tepat kalau keduanya komut. ¦ Prove $\langle\hat p^2\rangle\ge0$ for every state, and that a product of two Hermitian operators is Hermitian exactly when they commute.
-. $\langle\psi,\hat p\hat p\psi\rangle=\lVert\hat p\psi\rVert^2\ge0$. $\blacksquare$ $(AB)^\dagger=B^\dagger A^\dagger=BA$, sama dengan $AB$ tepat kalau $[A,B]=0$. $\blacksquare$ ¦ $\langle\psi,\hat p\hat p\psi\rangle=\lVert\hat p\psi\rVert^2\ge0$. $\blacksquare$ $(AB)^\dagger=B^\dagger A^\dagger=BA$, which equals $AB$ exactly when $[A,B]=0$. $\blacksquare$
-. $i[A,B]$ selalu Hermitian. Itu yang akan muncul di prinsip ketidakpastian. ¦ $i[A,B]$ is always Hermitian. That is what will appear in the uncertainty principle.
+{ Buktikan bahwa $\langle\hat p^2\rangle\ge0$ untuk setiap keadaan. Buktikan juga bahwa hasil kali dua operator Hermitian $\hat A\hat B$ Hermitian tepat kalau keduanya komut. ¦ Prove that $\langle\hat p^2\rangle\ge0$ for every state. Prove also that the product of two Hermitian operators $\hat A\hat B$ is Hermitian exactly when they commute.
+. **Langkah 1.** Pindahkan satu $\hat p$ ke kiri: $\langle\psi,\hat p\hat p\psi\rangle=\langle\hat p\psi,\hat p\psi\rangle=\lVert\hat p\psi\rVert^2\ge0$. $\blacksquare$ ¦ **Step 1.** Move one $\hat p$ to the left: $\langle\psi,\hat p\hat p\psi\rangle=\langle\hat p\psi,\hat p\psi\rangle=\lVert\hat p\psi\rVert^2\ge0$. $\blacksquare$
+. **Langkah 2.** $\langle f,\hat A\hat Bg\rangle=\langle\hat Af,\hat Bg\rangle=\langle\hat B\hat Af,g\rangle$. Jadi $(\hat A\hat B)^\dagger=\hat B\hat A$, yang sama dengan $\hat A\hat B$ tepat kalau $[\hat A,\hat B]=0$. $\blacksquare$ ¦ **Step 2.** $\langle f,\hat A\hat Bg\rangle=\langle\hat Af,\hat Bg\rangle=\langle\hat B\hat Af,g\rangle$. So $(\hat A\hat B)^\dagger=\hat B\hat A$, which equals $\hat A\hat B$ exactly when $[\hat A,\hat B]=0$. $\blacksquare$
+. Dengan cara yang sama, $i[\hat A,\hat B]$ selalu Hermitian. Operator itu akan muncul di bab prinsip ketidakpastian. ¦ In the same way, $i[\hat A,\hat B]$ is always Hermitian. That operator will appear in the chapter on the uncertainty principle.
 }
-{ Dua besaran komut, dan nilai eigen $\hat A$ semuanya berbeda. Buktikan tiap keadaan eigen $\hat A$ juga keadaan eigen $\hat B$. Apa artinya untuk pengukuran? ¦ Two quantities commute, and the eigenvalues of $\hat A$ are all different. Prove that each eigenstate of $\hat A$ is also one of $\hat B$. What does that mean for measurement?
-. $\hat A(\hat B\psi)=\hat B\hat A\psi=a(\hat B\psi)$. Jadi $\hat B\psi$ ada di ruang eigen $a$, yang berdimensi satu: $\hat B\psi=b\psi$. $\blacksquare$ ¦ $\hat A(\hat B\psi)=\hat B\hat A\psi=a(\hat B\psi)$. So $\hat B\psi$ lies in the eigenspace of $a$, which is one-dimensional: $\hat B\psi=b\psi$. $\blacksquare$
-. Keduanya bisa punya nilai pasti bersamaan, dan mengukur yang satu nggak mengacaukan yang lain. Sebaliknya, kalau $[\hat A,\hat B]=ic$ dengan $c\ne0$ sebuah angka, nggak ada satu pun keadaan yang pasti di keduanya: $\langle\psi,[\hat A,\hat B]\psi\rangle$ akan nol. ¦ Both can have definite values at once, and measuring one does not disturb the other. Conversely, if $[\hat A,\hat B]=ic$ with a number $c\ne0$, no state is definite in both: $\langle\psi,[\hat A,\hat B]\psi\rangle$ would be zero.
+{ Dua operator Hermitian $\hat A$ dan $\hat B$ komut, dan untuk setiap nilai eigen $\hat A$ hanya ada satu keadaan eigen (sampai sebuah faktor). Buktikan bahwa setiap keadaan eigen $\hat A$ juga keadaan eigen $\hat B$. Apa artinya untuk pengukuran? Apa yang terjadi kalau $[\hat A,\hat B]=ic$ dengan $c$ bilangan yang bukan nol? ¦ Two Hermitian operators $\hat A$ and $\hat B$ commute, and for every eigenvalue of $\hat A$ there is only one eigenstate (up to a factor). Prove that every eigenstate of $\hat A$ is also an eigenstate of $\hat B$. What does this mean for measurements? What happens if $[\hat A,\hat B]=ic$ with a nonzero number $c$?
+. **Langkah 1.** Misalkan $\hat A\psi=a\psi$. Maka $\hat A(\hat B\psi)=\hat B(\hat A\psi)=a(\hat B\psi)$. Jadi $\hat B\psi$ juga keadaan eigen $\hat A$ untuk nilai $a$. ¦ **Step 1.** Let $\hat A\psi=a\psi$. Then $\hat A(\hat B\psi)=\hat B(\hat A\psi)=a(\hat B\psi)$. So $\hat B\psi$ is also an eigenstate of $\hat A$ for the value $a$.
+. **Langkah 2.** Untuk $a$ hanya ada satu keadaan eigen, jadi $\hat B\psi$ harus kelipatan $\psi$: $\hat B\psi=b\psi$. $\blacksquare$ ¦ **Step 2.** For $a$ there is only one eigenstate, so $\hat B\psi$ must be a multiple of $\psi$: $\hat B\psi=b\psi$. $\blacksquare$
+. **Artinya.** Kedua besaran bisa punya nilai pasti bersamaan, dan mengukur yang satu tidak mengubah hasil yang lain. ¦ **The meaning.** Both quantities can have definite values at the same time, and measuring one does not change the result of the other.
+. **Kalau tidak komut.** Andaikan ada keadaan ternormalkan dengan nilai pasti $a$ dan $b$. Maka $[\hat A,\hat B]\psi=(ab-ba)\psi=0$, padahal seharusnya $ic\psi\ne0$. Jadi keadaan seperti itu tidak ada. ¦ **If they do not commute.** Suppose there were a normalised state with definite values $a$ and $b$. Then $[\hat A,\hat B]\psi=(ab-ba)\psi=0$, although it should be $ic\psi\ne0$. So there is no such state.
 }
-{ Kotak tiba-tiba dilebarkan dari $a$ ke $2a$ saat partikelnya di keadaan dasar. Berapa peluang ia ditemukan di keadaan dasar yang **baru**? Keadaan mana yang paling mungkin? ¦ A box is suddenly widened from $a$ to $2a$ while its particle is in the ground state. What is the chance of finding it in the **new** ground state? Which state is most likely?
-. Tiba-tiba = $\psi$ belum sempat berubah. $c_n=\int_0^a\sqrt{\frac2a}\sin\frac{\pi x}a\cdot\sqrt{\frac1a}\sin\frac{n\pi x}{2a}dx$. Untuk $n=2$ fungsinya sama: $c_2=\frac{1}{\sqrt2}$, $P_2=\frac12$. ¦ Suddenly = $\psi$ has no time to change. $c_n=\int_0^a\sqrt{\frac2a}\sin\frac{\pi x}a\cdot\sqrt{\frac1a}\sin\frac{n\pi x}{2a}dx$. For $n=2$ the functions coincide: $c_2=\frac{1}{\sqrt2}$, $P_2=\frac12$.
-. Untuk $n$ ganjil $|c_n|=\frac{4\sqrt2}{\pi|n^2-4|}$: $P_1=\frac{32}{9\pi^2}=0.360$. Yang paling mungkin $n=2$, yang energinya **sama** dengan energi semula: dinding yang mundur mendadak nggak sempat menerima kerja. ¦ For odd $n$, $|c_n|=\frac{4\sqrt2}{\pi|n^2-4|}$: $P_1=\frac{32}{9\pi^2}=0.360$. The most likely is $n=2$, whose energy **equals** the old one: a wall that jumps away has no time to take up work.
+{ Sebuah partikel ada di keadaan dasar kotak selebar $a$. Tiba-tiba dinding kanannya dipindahkan, sehingga lebar kotaknya menjadi $2a$. Berapa peluang menemukan partikel itu di keadaan dasar kotak yang **baru**? Keadaan mana yang paling mungkin? ¦ A particle is in the ground state of a box of width $a$. Suddenly the right wall is moved, so that the width of the box becomes $2a$. What is the probability of finding the particle in the ground state of the **new** box? Which state is most likely?
+. **Langkah 1.** "Tiba-tiba" berarti $\psi$ tidak sempat berubah. Ia tetap $\sqrt{\frac2a}\sin\frac{\pi x}a$ untuk $0<x<a$ dan nol di bagian kotak yang baru. Keadaan kotak baru adalah $\sqrt{\frac1a}\sin\frac{n\pi x}{2a}$. ¦ **Step 1.** "Suddenly" means that $\psi$ has no time to change. It is still $\sqrt{\frac2a}\sin\frac{\pi x}a$ for $0<x<a$ and zero in the new part of the box. The states of the new box are $\sqrt{\frac1a}\sin\frac{n\pi x}{2a}$.
+. **Langkah 2.** Dengan $u=\frac{\pi x}a$ koefisiennya ¦ **Step 2.** With $u=\frac{\pi x}a$ the coefficient is
+= c_n=\frac{\sqrt2}\pi\int_0^\pi\sin u\,\sin\frac{nu}2\,du=\frac{4\sqrt2}\pi\cdot\frac{\sin(n\pi/2)}{4-n^2}\qquad(n\ne2)
+. Untuk $n=1$: $c_1=\frac{4\sqrt2}{3\pi}$, jadi $P_1=\frac{32}{9\pi^2}=0.360$. ¦ For $n=1$: $c_1=\frac{4\sqrt2}{3\pi}$, so $P_1=\frac{32}{9\pi^2}=0.360$.
+. **Langkah 3.** Untuk $n=2$ kedua sinusnya sama, dan $c_2=\frac{\sqrt2}\pi\cdot\frac\pi2=\frac1{\sqrt2}$, jadi $P_2=\frac12$. Itulah hasil yang paling mungkin. Energinya sama dengan energi semula, karena panjang gelombangnya sama. Rata-rata energinya juga tidak berubah: dinding yang menjauh secara mendadak tidak menerima kerja dari partikel. ¦ **Step 3.** For $n=2$ the two sines are the same, and $c_2=\frac{\sqrt2}\pi\cdot\frac\pi2=\frac1{\sqrt2}$, so $P_2=\frac12$. That is the most likely result. Its energy equals the old energy, because the wavelength is the same. The mean energy does not change either: a wall that jumps away receives no work from the particle.
 }
-? $\psi=\frac{1}{\sqrt{10}}(3\psi_1-i\psi_2)$. Peluang hasil $q_2$? ¦ $\psi=\frac{1}{\sqrt{10}}(3\psi_1-i\psi_2)$. The chance of $q_2$?
+? Sebuah partikel ada dalam keadaan $\psi=\frac1{\sqrt{10}}(3\psi_1-i\psi_2)$. Berapa peluang mendapat hasil $q_2$? ¦ A particle is in the state $\psi=\frac1{\sqrt{10}}(3\psi_1-i\psi_2)$. What is the probability of the result $q_2$?
 + 0.1
 - $-0.1$
 - 0.32
 - 0.9
-^ $|{-i}|^2/10$.
-? Hasil yang mungkin dari satu pengukuran $\hat Q$? ¦ The possible results of one measurement of $\hat Q$?
-+ Hanya nilai eigennya ¦ Only its eigenvalues
-- $\langle Q\rangle$
+^ $\left|\frac{-i}{\sqrt{10}}\right|^2=\frac1{10}$.
+? Hasil apa saja yang mungkin dari **satu** pengukuran $\hat Q$? ¦ Which results are possible in **one** measurement of $\hat Q$?
++ Hanya nilai-nilai eigennya ¦ Only its eigenvalues
+- Hanya $\langle Q\rangle$ ¦ Only $\langle Q\rangle$
 - Bilangan real apa pun ¦ Any real number
-- Nilai antara eigen terkecil dan terbesar ¦ Anything between the smallest and largest eigenvalue
-^ $\langle Q\rangle$ hanya rata-rata. ¦ $\langle Q\rangle$ is only the average.
-? Pengukuran diulang segera. Hasilnya? ¦ The measurement is repeated at once. The result?
-+ Sama lagi, pasti ¦ The same again, for certain
-- Acak lagi ¦ Random again
+- Semua nilai di antara nilai eigen terkecil dan terbesar ¦ Any value between the smallest and the largest eigenvalue
+^ $\langle Q\rangle$ adalah rata-rata banyak pengukuran, dan biasanya bukan nilai eigen. ¦ $\langle Q\rangle$ is the mean of many measurements, and is usually not an eigenvalue.
+? Pengukuran yang sama langsung diulang pada partikel yang sama. Apa hasilnya? ¦ The same measurement is repeated at once on the same particle. What is the result?
++ Pasti sama seperti sebelumnya ¦ Certainly the same as before
+- Acak lagi dengan peluang yang sama ¦ Random again with the same probabilities
 - $\langle Q\rangle$
 - Nol ¦ Zero
-^ Keadaannya sudah jadi $\psi_n$. ¦ The state has become $\psi_n$.
-? $[\hat x,\hat p]$?
+^ Sesudah hasil $q_n$, keadaannya $\psi_n$. ¦ After the result $q_n$ the state is $\psi_n$.
+? Berapa $[\hat x,\hat p]$? ¦ What is $[\hat x,\hat p]$?
 + $i\hbar$
 - 0
 - $-i\hbar$
 - $\hbar$
-^ Tanda ini menentukan seluruh teorinya. ¦ This one relation shapes the whole theory.
+^ Suku tambahannya datang dari turunan $x$ di dalam $(xf)'$. ¦ The extra term comes from the derivative of $x$ in $(xf)'$.
 ? Operator mana yang Hermitian? ¦ Which operator is Hermitian?
 + $\frac{d^2}{dx^2}$
-- $\frac{d}{dx}$
+- $\frac d{dx}$
 - $i\hat x$
 - $\hat x\hat p$
-^ Dua kali integral parsial: dua tanda minus. ¦ Integrate by parts twice: two minus signs.
-? $\Delta E=0$. Keadaannya? ¦ $\Delta E=0$. The state?
-+ Keadaan eigen $\hat H$ ¦ An eigenstate of $\hat H$
+^ Dua kali integral parsial memberi dua tanda minus, yang saling menghapus. ¦ Integrating by parts twice gives two minus signs, which cancel.
+? Sebuah partikel punya $\Delta E=0$. Apa yang bisa dikatakan tentang keadaannya? ¦ A particle has $\Delta E=0$. What can be said about its state?
++ Ia keadaan eigen $\hat H$ ¦ It is an eigenstate of $\hat H$
 - Energinya nol ¦ Its energy is zero
-- Superposisi dua energi ¦ A superposition of two energies
-- Partikel diam ¦ A particle at rest
-^ Teorema di atas. ¦ The theorem above.
+- Ia superposisi dua energi yang berbeda ¦ It is a superposition of two different energies
+- Partikelnya diam ¦ The particle is at rest
+^ Ketidakpastian nol tepat untuk keadaan eigen. ¦ The uncertainty is zero exactly for eigenstates.
 `),
 ];
