@@ -216,255 +216,313 @@ lesson('vk-residu', 'vk-residu', 'Teorema residu ¦ The residue theorem', 'Bab i
 ^ Derajat penyebutnya hanya satu lebih besar daripada pembilangnya. ¦ The degree of the denominator is only one higher than that of the numerator.
 `),
 
-lesson('vk-jordan', 'vk-residu', 'Integral Fourier dan lemma Jordan ¦ Fourier integrals and Jordan\'s lemma', 'Kapan busur besar boleh dibuang, ke arah mana menutupnya, dan apa hubungannya dengan kausal. ¦ When the large arc may be dropped, which way to close it, and what that has to do with causality.', String.raw`
-. Transformasi Fourier penuh dengan $\int f(x)e^{i\omega x}dx$. Fungsi $f$ sering cuma turun seperti $\frac1x$, jadi taksiran ML gagal: $\pi R\cdot\frac1R$ nggak menuju nol. Eksponensialnya yang menolong. ¦ Fourier transforms are full of $\int f(x)e^{i\omega x}dx$. Often $f$ falls only like $\frac1x$, so the ML estimate fails: $\pi R\cdot\frac1R$ does not go to zero. The exponential comes to the rescue.
+lesson('vk-jordan', 'vk-residu', 'Integral Fourier dan lemma Jordan ¦ Fourier integrals and Jordan\'s lemma', 'Bab ini menjelaskan kapan busur besar boleh dibuang untuk integral Fourier, ke arah mana konturnya harus ditutup, dan apa hubungannya dengan sistem yang kausal. ¦ This chapter explains when the large arc may be dropped for Fourier integrals, which way the contour must be closed, and what this has to do with causal systems.', String.raw`
+. [Transformasi Fourier](#/signals/lessons/transformasi-fourier) penuh dengan integral berbentuk $\int f(x)e^{i\omega x}\,dx$. Sering $f$ hanya turun seperti $\frac1x$. Maka resep dari [bab tentang residu](#/math/lessons/vk-residu) gagal: taksiran ML untuk busurnya $\pi R\cdot\frac1R=\pi$, dan itu tidak menuju nol. Untungnya eksponensial di dalam integral itu mengecilkan busurnya untuk kita. ¦ The [Fourier transform](#/signals/lessons/transformasi-fourier) is full of integrals of the form $\int f(x)e^{i\omega x}\,dx$. Often $f$ falls only like $\frac1x$. Then the recipe from the [chapter on residues](#/math/lessons/vk-residu) fails: the ML estimate for the arc is $\pi R\cdot\frac1R=\pi$, and that does not go to zero. Fortunately the exponential in the integral shrinks the arc for us.
 # Lemma Jordan ¦ Jordan's lemma
-{! Misalkan $M_R$ nilai $|f|$ terbesar di setengah lingkaran atas $|z|=R$, dan $M_R\to0$. Untuk $\omega>0$: $\int_{\text{busur}}f(z)e^{i\omega z}dz\to0$. ¦ Let $M_R$ be the largest $|f|$ on the upper half circle $|z|=R$, and let $M_R\to0$. For $\omega>0$: $\int_{\text{arc}}f(z)e^{i\omega z}dz\to0$.
-. **Asumsi:** $\omega>0$. Untuk $\omega<0$ eksponensialnya meledak di atas, jadi tutup di bawah. ¦ **Assumption:** $\omega>0$. For $\omega<0$ the exponential blows up above, so close below.
-. Di busur $|e^{i\omega z}|=e^{-\omega R\sin\theta}$. Pada $\left[0,\frac\pi2\right]$ sinus cekung ke bawah, jadi berada di atas talinya: $\sin\theta\ge\frac{2\theta}\pi$ ✓. ¦ On the arc $|e^{i\omega z}|=e^{-\omega R\sin\theta}$. On $\left[0,\frac\pi2\right]$ the sine is concave, so it lies above its chord: $\sin\theta\ge\frac{2\theta}\pi$ ✓.
-= \left|\int\right|\le2M_RR\int_0^{\pi/2}e^{-2\omega R\theta/\pi}d\theta\le2M_RR\cdot\frac\pi{2\omega R}=\frac{\pi M_R}\omega\to0
-. Panjang busurnya $\pi R$, tapi yang benar-benar terasa cuma bagian sepanjang $\sim\frac1\omega$ di dekat sumbu real ✓. $\blacksquare$ ¦ The arc is $\pi R$ long, but only a stretch of about $\frac1\omega$ near the real axis really counts ✓. $\blacksquare$
+. Tulis $z=x+iy$. Maka $|e^{i\omega z}|=e^{-\omega y}$. Untuk $\omega>0$ besarnya mengecil dengan cepat ke atas, dan membesar ke bawah. ¦ Write $z=x+iy$. Then $|e^{i\omega z}|=e^{-\omega y}$. For $\omega>0$ its size falls quickly upwards, and grows downwards.
+{! Sebut $M_R$ nilai terbesar $|f|$ di setengah lingkaran atas $|z|=R$. Kalau $M_R\to0$ dan $\omega>0$, maka integral $f(z)e^{i\omega z}$ di setengah lingkaran itu menuju 0 untuk $R\to\infty$. ¦ Call $M_R$ the largest value of $|f|$ on the upper half circle $|z|=R$. If $M_R\to0$ and $\omega>0$, then the integral of $f(z)e^{i\omega z}$ on that half circle tends to 0 as $R\to\infty$.
+. **Asumsi:** $\omega>0$. Tidak perlu tahu seberapa cepat $M_R$ menuju 0. ¦ **Assumption:** $\omega>0$. How fast $M_R$ tends to 0 does not matter.
+. **Langkah 1: besar eksponensialnya.** Di busur $y=R\sin\theta$, jadi $|e^{i\omega z}|=e^{-\omega R\sin\theta}$. ¦ **Step 1: the size of the exponential.** On the arc $y=R\sin\theta$, so $|e^{i\omega z}|=e^{-\omega R\sin\theta}$.
+. **Langkah 2: sebuah batas untuk sinusnya.** Antara 0 dan $\frac\pi2$ grafik sinus cekung ke bawah, jadi ia terletak di atas tali busurnya: $\sin\theta\ge\frac{2\theta}\pi$. ¦ **Step 2: a bound for the sine.** Between 0 and $\frac\pi2$ the graph of the sine is concave, so it lies above its chord: $\sin\theta\ge\frac{2\theta}\pi$.
+. **Langkah 3: integralkan.** Kedua perempat lingkaran memberi hal yang sama, jadi besar integralnya paling banyak ¦ **Step 3: integrate.** Both quarter circles give the same, so the size of the integral is at most
+= 2M_RR\int_0^{\pi/2}e^{-2\omega R\theta/\pi}\,d\theta\le2M_RR\cdot\frac\pi{2\omega R}=\frac{\pi M_R}\omega\to0\quad\blacksquare
+. **Artinya.** Panjang busurnya $\pi R$, tetapi hanya bagian sepanjang kira-kira $\frac1\omega$ di dekat sumbu real yang berpengaruh. Sisanya dipadamkan oleh eksponensialnya. ¦ **What it means.** The arc has length $\pi R$, but only a stretch of about $\frac1\omega$ near the real axis counts. The rest is quenched by the exponential.
+. **Batas berlakunya:** untuk $\omega<0$ eksponensialnya meledak di atas. Tutup konturnya di bawah. Untuk $\omega=0$ lemma ini tidak berlaku sama sekali. ¦ **Where it stops:** for $\omega<0$ the exponential blows up above. Close the contour below. For $\omega=0$ the lemma does not apply at all.
 }
-{= Untuk $b,\omega>0$, hitung $\int_{-\infty}^\infty\frac{\cos\omega x}{x^2+b^2}dx$. ¦ For $b,\omega>0$, compute $\int_{-\infty}^\infty\frac{\cos\omega x}{x^2+b^2}dx$.
-. Ini bagian real $\int\frac{e^{i\omega x}}{x^2+b^2}dx$. Kutub di atas $z=ib$, residu $\frac{e^{-\omega b}}{2ib}$. Jadi $\frac{\pi e^{-\omega b}}b$. ¦ It is the real part of $\int\frac{e^{i\omega x}}{x^2+b^2}dx$. The pole above is $z=ib$, with residue $\frac{e^{-\omega b}}{2ib}$. So $\frac{\pi e^{-\omega b}}b$.
-. **Jebakan:** $\cos\omega z$ sendiri nggak boleh dipakai di kontur, karena tumbuh ke atas dan juga ke bawah. ¦ **A trap:** $\cos\omega z$ itself cannot go on the contour, because it grows upward as well as downward.
+{= Hitung $\int_{-\infty}^\infty\frac{\cos\omega x}{x^2+b^2}\,dx$ untuk $b,\omega>0$. ¦ Compute $\int_{-\infty}^\infty\frac{\cos\omega x}{x^2+b^2}\,dx$ for $b,\omega>0$.
+. **Pakai eksponensial.** Integral itu bagian real dari $\int\frac{e^{i\omega x}}{x^2+b^2}\,dx$. $\cos\omega z$ sendiri tidak boleh dipakai di konturnya, karena ia meledak ke atas dan juga ke bawah. ¦ **Use an exponential.** The integral is the real part of $\int\frac{e^{i\omega x}}{x^2+b^2}\,dx$. $\cos\omega z$ itself may not be used on the contour, because it blows up both upwards and downwards.
+. **Tutup di atas.** Di sana hanya ada kutub $z=ib$, dengan residu $\frac{e^{-\omega b}}{2ib}$. ¦ **Close above.** There the only pole is $z=ib$, with the residue $\frac{e^{-\omega b}}{2ib}$.
+. **Hasilnya** $2\pi i\cdot\frac{e^{-\omega b}}{2ib}=\frac{\pi e^{-\omega b}}b$. ¦ **The result** is $2\pi i\cdot\frac{e^{-\omega b}}{2ib}=\frac{\pi e^{-\omega b}}b$.
+. **Artinya.** Jarak $b$ dari kutub ke sumbu real menjadi laju peluruhan transformasinya. Letak titik singular di satu domain menentukan ekor di domain yang lain. ¦ **What it means.** The distance $b$ from the pole to the real axis becomes the decay rate of the transform. The place of the singular points in one domain sets the tail in the other.
 }
-. Bacalah artinya: jarak kutub dari sumbu real, $b$, adalah laju peluruhan transformasinya. Letak titik rusak di satu domain menentukan ekor di domain lain. ¦ Read the meaning: the distance $b$ of the pole from the real axis is the decay rate of the transform. Where a function is bad in one domain decides its tail in the other.
 # Kutub tepat di garis ¦ A pole right on the line
-{! Kutub **sederhana** $a$ di sumbu real, dilewati dengan setengah lingkaran kecil di atas (searah jarum jam). Sumbangannya menuju $-\pi i\operatorname{Res}_af$. ¦ A **simple** pole $a$ on the real axis, passed by a small half circle above it (clockwise). Its contribution tends to $-\pi i\operatorname{Res}_af$.
-. **Asumsi:** kutubnya sederhana. Untuk orde lebih tinggi sumbangannya meledak seperti $\frac1\epsilon$. ¦ **Assumption:** the pole is simple. For higher orders the contribution blows up like $\frac1\epsilon$.
-. $f=\frac{c}{z-a}+g(z)$ dengan $g$ terbatas. Bagian $g$ paling banyak $\pi\epsilon\max|g|\to0$. Bagian pertama: $\int_\pi^0\frac{c}{\epsilon e^{i\theta}}i\epsilon e^{i\theta}d\theta=-\pi ic$ ✓. $\blacksquare$ ¦ $f=\frac{c}{z-a}+g(z)$ with bounded $g$. The part with $g$ is at most $\pi\epsilon\max|g|\to0$. The first part: $\int_\pi^0\frac{c}{\epsilon e^{i\theta}}i\epsilon e^{i\theta}d\theta=-\pi ic$ ✓. $\blacksquare$
+. Kadang ada kutub di garis integrasinya sendiri. Untuk $\frac{\sin x}x$ tidak ada masalah di 0, tetapi begitu kita ganti sinus itu dengan $e^{iz}$, muncul sebuah kutub di sana. Kita melewatinya lewat sebuah lingkaran kecil. ¦ Sometimes there is a pole on the line of integration itself. For $\frac{\sin x}x$ there is no trouble at 0, but as soon as we replace the sine by $e^{iz}$, a pole appears there. We pass it along a small circle.
+: Nilai utama ¦ Principal value :: $\text{PV}\int$, integral dengan selang $(a-\epsilon,a+\epsilon)$ di sekitar kutub $a$ dibuang, lalu $\epsilon\to0$. Selang yang dibuang harus simetris. ¦ $\text{PV}\int$, the integral with the interval $(a-\epsilon,a+\epsilon)$ around the pole $a$ left out, and then $\epsilon\to0$. The interval left out must be symmetric.
+{! Lewati sebuah kutub **sederhana** $a$ di sumbu real dengan setengah lingkaran kecil di atasnya, searah jarum jam. Sumbangannya menuju $-\pi i\operatorname{Res}_af$ kalau jari-jarinya menuju 0. ¦ Pass a **simple** pole $a$ on the real axis by a small half circle above it, clockwise. Its contribution tends to $-\pi i\operatorname{Res}_af$ as its radius tends to 0.
+. **Asumsi:** kutubnya sederhana. ¦ **Assumption:** the pole is simple.
+. **Langkah 1: pisahkan bagian utamanya.** $f=\frac c{z-a}+g(z)$ dengan $c=\operatorname{Res}_af$ dan $g$ yang terbatas. Dengan jari-jari $\epsilon$ sumbangan $g$ paling besar $\pi\epsilon\max|g|\to0$. ¦ **Step 1: separate the principal part.** $f=\frac c{z-a}+g(z)$ with $c=\operatorname{Res}_af$ and a bounded $g$. With radius $\epsilon$ the contribution of $g$ is at most $\pi\epsilon\max|g|\to0$.
+. **Langkah 2: setengah putaran.** $\int_\pi^0\frac c{\epsilon e^{i\theta}}\,i\epsilon e^{i\theta}\,d\theta=-\pi ic$. $\blacksquare$ ¦ **Step 2: half a turn.** $\int_\pi^0\frac c{\epsilon e^{i\theta}}\,i\epsilon e^{i\theta}\,d\theta=-\pi ic$. $\blacksquare$
+. **Artinya.** Setengah lingkaran memberi setengah dari $2\pi ic$. Jadi nilai utamanya mendapat $\pi i$ kali residu setiap kutub di garis, di samping $2\pi i$ kali residu setiap kutub di atasnya. ¦ **What it means.** Half a circle gives half of $2\pi ic$. So the principal value receives $\pi i$ times the residue of every pole on the line, besides $2\pi i$ times the residue of every pole above it.
+. **Batas berlakunya:** untuk kutub berorde lebih tinggi sumbangannya tumbuh seperti $\frac1\epsilon$, dan aturan ini tidak berlaku. ¦ **Where it stops:** for poles of higher order the contribution grows like $\frac1\epsilon$, and this rule does not apply.
 }
 {= Hitung $\int_{-\infty}^\infty\frac{\sin x}x\,dx$. ¦ Compute $\int_{-\infty}^\infty\frac{\sin x}x\,dx$.
-. Pakai $\frac{e^{iz}}z$, lewati 0 dari atas. Di dalam nggak ada kutub, busur besar hilang (Jordan, $M_R=\frac1R$): $\text{PV}\int\frac{e^{ix}}xdx-\pi i=0$. ¦ Use $\frac{e^{iz}}z$ and pass 0 from above. There is no pole inside, and the large arc vanishes (Jordan, $M_R=\frac1R$): $\text{PV}\int\frac{e^{ix}}xdx-\pi i=0$.
-. Bagian imajinernya: $\pi$ ✓. ¦ The imaginary part: $\pi$ ✓.
+. **Konturnya.** Pakai $\frac{e^{iz}}z$, dan lewati 0 di atasnya. Di dalam kontur tidak ada kutub. Busur besarnya hilang menurut Jordan, dengan $M_R=\frac1R$. ¦ **The contour.** Use $\frac{e^{iz}}z$, and pass above 0. There is no pole inside the contour. The large arc vanishes by Jordan, with $M_R=\frac1R$.
+. **Jumlahnya nol.** Residu di 0 adalah 1, jadi $\text{PV}\int\frac{e^{ix}}x\,dx-\pi i=0$. ¦ **The sum is zero.** The residue at 0 is 1, so $\text{PV}\int\frac{e^{ix}}x\,dx-\pi i=0$.
+. **Ambil bagian imajinernya.** $\int_{-\infty}^\infty\frac{\sin x}x\,dx=\pi$. ¦ **Take the imaginary part.** $\int_{-\infty}^\infty\frac{\sin x}x\,dx=\pi$.
 }
 & vk-sinc $\int_0^R\frac{\sin x}xe^{-\epsilon x}dx$ terhadap $R$. Tanpa redaman ia bergoyang lama di sekitar $\frac\pi2$; dengan redaman ia tenang di $\arctan\frac1\epsilon$. ¦ $\int_0^R\frac{\sin x}xe^{-\epsilon x}dx$ against $R$. Without damping it swings around $\frac\pi2$ for a long time; with damping it settles at $\arctan\frac1\epsilon$.
 # Kausal berarti kutub di satu sisi ¦ Causal means poles on one side
-{! $H(\omega)$ rasional, menuju 0 di tak hingga, tanpa kutub di sumbu real. $h(t)=\frac1{2\pi}\int H(\omega)e^{i\omega t}d\omega$ nol untuk semua $t<0$ persis kalau semua kutub $H$ ada di setengah bidang **atas** $\omega$. ¦ $H(\omega)$ is rational, tends to 0 at infinity, and has no poles on the real axis. $h(t)=\frac1{2\pi}\int H(\omega)e^{i\omega t}d\omega$ is zero for all $t<0$ exactly when all poles of $H$ lie in the **upper** half of the $\omega$ plane.
-. **Asumsi:** konvensi $e^{+i\omega t}$ untuk transformasi balik. Dengan $s=i\omega$, setengah bidang atas $\omega$ adalah setengah bidang **kiri** $s$. ¦ **Assumption:** the convention $e^{+i\omega t}$ for the inverse transform. With $s=i\omega$, the upper half of the $\omega$ plane is the **left** half of the $s$ plane.
-. Untuk $t<0$ Jordan menyuruh menutup di bawah: $h(t)=-i\sum_{\text{bawah}}\operatorname{Res}\left(He^{i\omega t}\right)$. Kalau nggak ada kutub di bawah, hasilnya nol ✓. ¦ For $t<0$ Jordan tells us to close below: $h(t)=-i\sum_{\text{lower}}\operatorname{Res}\left(He^{i\omega t}\right)$. With no poles below, this is zero ✓.
-. Sebaliknya, kutub $a$ di bawah menyumbang polinom kali $e^{iat}$. Eksponensial dengan $a$ berbeda bebas linear, jadi jumlahnya nggak mungkin nol untuk semua $t<0$ ✓. $\blacksquare$ ¦ Conversely, a pole $a$ below contributes a polynomial times $e^{iat}$. Exponentials with different $a$ are linearly independent, so their sum cannot be zero for all $t<0$ ✓. $\blacksquare$
+. Aturan "tutup di atas atau di bawah" punya arti fisis. Sebuah sistem disebut kausal kalau keluarannya tidak mendahului masukannya, jadi kalau [respons impulsnya](#/math/lessons/pd-impuls) $h(t)$ nol untuk $t<0$. ¦ The rule "close above or below" has a physical meaning. A system is called causal if its output does not come before its input, that is if its [impulse response](#/math/lessons/pd-impuls) $h(t)$ is zero for $t<0$.
+{! $H(\omega)$ rasional, menuju 0 di kejauhan, dan tidak punya kutub di sumbu real. Maka $h(t)=\frac1{2\pi}\int H(\omega)e^{i\omega t}\,d\omega$ nol untuk semua $t<0$ tepat kalau semua kutub $H$ terletak di setengah bidang **atas** $\omega$. ¦ $H(\omega)$ is rational, tends to 0 far away, and has no poles on the real axis. Then $h(t)=\frac1{2\pi}\int H(\omega)e^{i\omega t}\,d\omega$ is zero for all $t<0$ exactly when all poles of $H$ lie in the **upper** half of the $\omega$ plane.
+. **Asumsi:** transformasi baliknya memakai $e^{+i\omega t}$. Dengan $s=i\omega$ setengah bidang atas $\omega$ adalah setengah bidang **kiri** $s$. ¦ **Assumption:** the inverse transform uses $e^{+i\omega t}$. With $s=i\omega$ the upper half of the $\omega$ plane is the **left** half of the $s$ plane.
+. **Langkah 1: tutup di bawah.** Untuk $t<0$ busur bawah hilang menurut Jordan. Arahnya searah jarum jam, jadi $h(t)=-i$ kali jumlah residu $He^{i\omega t}$ di bawah. Kalau di sana tidak ada kutub, $h(t)=0$. ¦ **Step 1: close below.** For $t<0$ the lower arc vanishes by Jordan. The direction is clockwise, so $h(t)=-i$ times the sum of the residues of $He^{i\omega t}$ below. If there are no poles there, $h(t)=0$.
+. **Langkah 2: kebalikannya.** Setiap kutub $a$ di bawah menyumbang sebuah polinom dalam $t$ kali $e^{iat}$. Eksponensial dengan $a$ yang berbeda bebas linear, jadi jumlahnya tidak mungkin nol untuk semua $t<0$. $\blacksquare$ ¦ **Step 2: the converse.** Every pole $a$ below contributes a polynomial in $t$ times $e^{iat}$. Exponentials with different $a$ are linearly independent, so their sum cannot be zero for all $t<0$. $\blacksquare$
+. **Batas berlakunya:** kalau $H$ tidak menuju 0, misalnya $H=1$, di $h$ muncul sebuah [impuls](#/math/lessons/pd-impuls) di $t=0$, dan integral biasa ini tidak konvergen. ¦ **Where it stops:** if $H$ does not tend to 0, for example $H=1$, an [impulse](#/math/lessons/pd-impuls) appears in $h$ at $t=0$, and this ordinary integral does not converge.
 }
-. Contoh: $H=\frac1{\alpha+i\omega}$ punya kutub di $\omega=i\alpha$. Untuk $t>0$ tutup di atas: $h=e^{-\alpha t}$. Untuk $t<0$ tutup di bawah: 0 ✓. ¦ For instance $H=\frac1{\alpha+i\omega}$ has its pole at $\omega=i\alpha$. For $t>0$ close above: $h=e^{-\alpha t}$. For $t<0$ close below: 0 ✓.
+. Contohnya $H=\frac1{\alpha+i\omega}$ dengan $\alpha>0$, yaitu sebuah tapis RC. Kutubnya di $\omega=i\alpha$. Untuk $t>0$ kita tutup di atas dan mendapat $h=e^{-\alpha t}$. Untuk $t<0$ kita tutup di bawah dan mendapat 0. ¦ An example is $H=\frac1{\alpha+i\omega}$ with $\alpha>0$, which is an RC filter. Its pole is at $\omega=i\alpha$. For $t>0$ we close above and get $h=e^{-\alpha t}$. For $t<0$ we close below and get 0.
+# Ringkasan ¦ Summary
+| Aturan ¦ Rule | Isinya ¦ What it says |
+| Lemma Jordan ¦ Jordan’s lemma | $\lvert\text{busur}\rvert\le\frac{\pi M_R}\omega$ untuk $\omega>0$, ditutup di atas ¦ $\lvert\text{arc}\rvert\le\frac{\pi M_R}\omega$ for $\omega>0$, closed above |
+| $\omega<0$ | Tutup di bawah, dengan tanda minus ¦ Close below, with a minus sign |
+| Kutub di garis ¦ Pole on the line | Menyumbang $\pi i\operatorname{Res}$ ke nilai utama ¦ Contributes $\pi i\operatorname{Res}$ to the principal value |
+| Kausal ¦ Causal | Semua kutub di atas dalam $\omega$, atau di kiri dalam $s$ ¦ All poles above in $\omega$, or on the left in $s$ |
 # Tantangan ¦ Challenges
-{ (Lubang kunci) Untuk $0<a<1$, buktikan $\int_0^\infty\frac{x^{a-1}}{1+x}dx=\frac\pi{\sin\pi a}$. ¦ (The keyhole) For $0<a<1$, prove $\int_0^\infty\frac{x^{a-1}}{1+x}dx=\frac\pi{\sin\pi a}$.
-. Potong $z^{a-1}$ di sumbu real positif dengan $0<\arg z<2\pi$. Kontur: pergi di tepi atas potongan, lingkaran besar, pulang di tepi bawah, lingkaran kecil. Kedua lingkaran hilang karena $R^{a-1}\to0$ dan $\epsilon^a\to0$ ✓. ¦ Cut $z^{a-1}$ along the positive real axis with $0<\arg z<2\pi$. The contour: out along the top of the cut, a large circle, back along the bottom, a small circle. Both circles vanish because $R^{a-1}\to0$ and $\epsilon^a\to0$ ✓.
-. Di tepi bawah nilainya dikali $e^{2\pi i(a-1)}=e^{2\pi ia}$: $\left(1-e^{2\pi ia}\right)I=2\pi i\operatorname{Res}_{-1}=2\pi ie^{i\pi(a-1)}=-2\pi ie^{i\pi a}$. Bagi dengan $-e^{i\pi a}$: $2i\sin\pi a\,I=2\pi i$. $\blacksquare$ ¦ On the bottom the value is multiplied by $e^{2\pi i(a-1)}=e^{2\pi ia}$: $\left(1-e^{2\pi ia}\right)I=2\pi i\operatorname{Res}_{-1}=2\pi ie^{i\pi(a-1)}=-2\pi ie^{i\pi a}$. Divide by $-e^{i\pi a}$: $2i\sin\pi a\,I=2\pi i$. $\blacksquare$
+{ **Kontur lubang kunci.** Buktikan $\int_0^\infty\frac{x^{a-1}}{1+x}\,dx=\frac\pi{\sin\pi a}$ untuk $0<a<1$. ¦ **The keyhole contour.** Prove $\int_0^\infty\frac{x^{a-1}}{1+x}\,dx=\frac\pi{\sin\pi a}$ for $0<a<1$.
+. **Konturnya.** Beri $z^{a-1}$ sebuah [potongan](#/math/lessons/vk-bidang) di sumbu real positif, dengan $0<\arg z<2\pi$. Pergilah menyusuri tepi atas potongan itu, ikuti sebuah lingkaran besar, pulang menyusuri tepi bawah, dan tutup dengan sebuah lingkaran kecil. Kedua lingkaran hilang, karena sumbangannya sebanding dengan $R^{a-1}\to0$ dan $\epsilon^a\to0$. ¦ **The contour.** Give $z^{a-1}$ a [cut](#/math/lessons/vk-bidang) along the positive real axis, with $0<\arg z<2\pi$. Go out along the upper edge of the cut, follow a large circle, return along the lower edge, and close with a small circle. Both circles vanish, because their contributions go as $R^{a-1}\to0$ and $\epsilon^a\to0$.
+. **Kedua tepi.** Di tepi bawah nilainya dikalikan $e^{2\pi i(a-1)}=e^{2\pi ia}$. Jadi $\left(1-e^{2\pi ia}\right)I=2\pi i\operatorname{Res}_{-1}=2\pi ie^{i\pi(a-1)}=-2\pi ie^{i\pi a}$. ¦ **The two edges.** On the lower edge the value is multiplied by $e^{2\pi i(a-1)}=e^{2\pi ia}$. So $\left(1-e^{2\pi ia}\right)I=2\pi i\operatorname{Res}_{-1}=2\pi ie^{i\pi(a-1)}=-2\pi ie^{i\pi a}$.
+. **Selesaikan.** Bagi dengan $-e^{i\pi a}$: $2i\sin\pi a\cdot I=2\pi i$. $\blacksquare$ ¦ **Finish.** Divide by $-e^{i\pi a}$: $2i\sin\pi a\cdot I=2\pi i$. $\blacksquare$
 }
-{ (Kuadrat sinc) Hitung $\int_{-\infty}^\infty\frac{\sin^2x}{x^2}dx$ lewat kontur. ¦ (Sinc squared) Compute $\int_{-\infty}^\infty\frac{\sin^2x}{x^2}dx$ with a contour.
-. $\sin^2x=\frac12\operatorname{Re}\left(1-e^{2ix}\right)$. $f=\frac{1-e^{2iz}}{2z^2}=\frac{-2iz+2z^2+\dots}{2z^2}=-\frac iz+1+\dots$: kutub sederhana dengan residu $-i$ ✓. ¦ $\sin^2x=\frac12\operatorname{Re}\left(1-e^{2ix}\right)$. $f=\frac{1-e^{2iz}}{2z^2}=\frac{-2iz+2z^2+\dots}{2z^2}=-\frac iz+1+\dots$: a simple pole with residue $-i$ ✓.
-. Di setengah bidang atas $|1-e^{2iz}|\le2$, jadi busur besar $O\left(\frac1R\right)$ ✓. $\text{PV}\int f=\pi i\cdot(-i)=\pi$. Sama dengan Parseval untuk pulsa kotak. $\blacksquare$ ¦ In the upper half plane $|1-e^{2iz}|\le2$, so the large arc is $O\left(\frac1R\right)$ ✓. $\text{PV}\int f=\pi i\cdot(-i)=\pi$. The same as Parseval for a square pulse. $\blacksquare$
+{ **Kuadrat dari sinc.** Hitung $\int_{-\infty}^\infty\frac{\sin^2x}{x^2}\,dx$ dengan sebuah kontur. ¦ **The square of the sinc.** Compute $\int_{-\infty}^\infty\frac{\sin^2x}{x^2}\,dx$ with a contour.
+. **Fungsinya.** $\sin^2x=\frac12\operatorname{Re}\left(1-e^{2ix}\right)$, jadi ambil $f=\frac{1-e^{2iz}}{2z^2}=-\frac iz+1+\dots$. Di 0 ada kutub sederhana dengan residu $-i$. ¦ **The function.** $\sin^2x=\frac12\operatorname{Re}\left(1-e^{2ix}\right)$, so take $f=\frac{1-e^{2iz}}{2z^2}=-\frac iz+1+\dots$. At 0 there is a simple pole with residue $-i$.
+. **Busurnya.** Di setengah bidang atas $|1-e^{2iz}|\le2$, jadi sumbangan busur besar paling banyak $\frac\pi R$. ¦ **The arc.** In the upper half plane $|1-e^{2iz}|\le2$, so the large arc contributes at most $\frac\pi R$.
+. **Hasilnya.** $\text{PV}\int f\,dx=\pi i\cdot(-i)=\pi$. Itu sama dengan yang diberikan teorema Parseval untuk sebuah pulsa kotak. $\blacksquare$ ¦ **The result.** $\text{PV}\int f\,dx=\pi i\cdot(-i)=\pi$. This is the same as Parseval’s theorem gives for a square pulse. $\blacksquare$
 }
-{ (Kramers-Kronig) $H$ analitik di setengah bidang bawah $\omega$ dan di sumbu real, dan $H\to0$. Buktikan $H(\omega_0)=\frac i\pi\text{PV}\int\frac{H(\omega)}{\omega-\omega_0}d\omega$. Apa akibatnya untuk bagian real dan imajiner? ¦ (Kramers-Kronig) $H$ is analytic in the lower half of the $\omega$ plane and on the real axis, and $H\to0$. Prove $H(\omega_0)=\frac i\pi\text{PV}\int\frac{H(\omega)}{\omega-\omega_0}d\omega$. What does it mean for the real and imaginary parts?
-. Tutup di bawah, lewati $\omega_0$ dengan setengah lingkaran kecil di bawah. Arahnya berlawanan jarum jam, jadi menyumbang $+\pi iH(\omega_0)$. Di dalam bersih: $\text{PV}\int\frac{H}{\omega-\omega_0}d\omega+\pi iH(\omega_0)=0$ ✓. ¦ Close below, and pass $\omega_0$ by a small half circle below it. It runs anticlockwise, so it contributes $+\pi iH(\omega_0)$. The inside is clean: $\text{PV}\int\frac{H}{\omega-\omega_0}d\omega+\pi iH(\omega_0)=0$ ✓.
-. Kalikan dengan $\frac i\pi$. Karena ada $i$, bagian real $H$ ditentukan bagian imajinernya, dan sebaliknya. Bahan yang kausal nggak bisa menyerap cahaya tanpa juga membelokkannya. $\blacksquare$ ¦ Multiply by $\frac i\pi$. Because of the $i$, the real part of $H$ is determined by its imaginary part, and the other way round. A causal material cannot absorb light without also bending it. $\blacksquare$
+{ **Kramers dan Kronig.** $H$ analitik di setengah bidang bawah $\omega$ dan di sumbu real, dan $H\to0$ di kejauhan. Buktikan $H(\omega_0)=\frac i\pi\text{PV}\int\frac{H(\omega)}{\omega-\omega_0}\,d\omega$. Apa akibatnya untuk bagian real dan bagian imajiner $H$? ¦ **Kramers and Kronig.** $H$ is analytic in the lower half of the $\omega$ plane and on the real axis, and $H\to0$ far away. Prove $H(\omega_0)=\frac i\pi\text{PV}\int\frac{H(\omega)}{\omega-\omega_0}\,d\omega$. What does this mean for the real part and the imaginary part of $H$?
+. **Konturnya.** Tutup di bawah, dan lewati $\omega_0$ dengan setengah lingkaran kecil di bawahnya. Setengah lingkaran itu berlawanan arah jarum jam, jadi ia menyumbang $+\pi iH(\omega_0)$. ¦ **The contour.** Close below, and pass $\omega_0$ by a small half circle below it. That half circle runs anticlockwise, so it contributes $+\pi iH(\omega_0)$.
+. **Jumlahnya nol.** Di dalam kontur $H$ analitik, jadi $\text{PV}\int\frac H{\omega-\omega_0}\,d\omega+\pi iH(\omega_0)=0$. Kalikan dengan $\frac i\pi$. ¦ **The sum is zero.** Inside the contour $H$ is analytic, so $\text{PV}\int\frac H{\omega-\omega_0}\,d\omega+\pi iH(\omega_0)=0$. Multiply by $\frac i\pi$.
+. **Akibatnya.** Karena faktor $i$, bagian real $H$ ditentukan oleh bagian imajinernya, dan sebaliknya. Sebuah bahan yang kausal tidak bisa menyerap cahaya tanpa juga membelokkannya. $\blacksquare$ ¦ **The consequence.** Because of the factor $i$, the real part of $H$ is fixed by its imaginary part, and the other way round. A causal material cannot absorb light without also bending it. $\blacksquare$
 }
-? $\int_{-\infty}^\infty\frac{\cos3x}{x^2+4}dx$?
+? Berapa $\int_{-\infty}^\infty\frac{\cos3x}{x^2+4}\,dx$? ¦ What is $\int_{-\infty}^\infty\frac{\cos3x}{x^2+4}\,dx$?
 + $\frac{\pi}{2e^6}$
 - $\frac\pi{e^6}$
 - $\frac{\pi}{2e^3}$
 - $\frac\pi{3e^2}$
-^ $\frac{\pi e^{-\omega b}}b$ dengan $b=2$. ¦ $\frac{\pi e^{-\omega b}}b$ with $b=2$.
-? $\int\frac{e^{-2ix}}{x-3i}dx$ di seluruh garis real? Kutubnya di atas. ¦ $\int\frac{e^{-2ix}}{x-3i}dx$ over the real line? Its pole lies above.
+^ Pakai $\frac{\pi e^{-\omega b}}b$ dengan $\omega=3$ dan $b=2$. ¦ Use $\frac{\pi e^{-\omega b}}b$ with $\omega=3$ and $b=2$.
+? Berapa $\int_{-\infty}^\infty\frac{e^{-2ix}}{x-3i}\,dx$? ¦ What is $\int_{-\infty}^\infty\frac{e^{-2ix}}{x-3i}\,dx$?
 + 0
 - $2\pi ie^6$
 - $2\pi ie^{-6}$
 - $-2\pi ie^{-6}$
-^ Tutup di bawah, dan di sana bersih. ¦ Close below, where it is clean.
-? Kenapa ML saja nggak cukup untuk $\frac{e^{iz}}z$? ¦ Why is ML alone not enough for $\frac{e^{iz}}z$?
-+ $M\cdot L=\frac1R\cdot\pi R$ nggak menuju nol ¦ $M\cdot L=\frac1R\cdot\pi R$ does not go to zero
-- $e^{iz}$ meledak di atas ¦ $e^{iz}$ blows up above
-- Busurnya nggak punya panjang ¦ The arc has no length
-- Ada kutub di busur ¦ There is a pole on the arc
-^ Jordan memakai $e^{-R\sin\theta}$. ¦ Jordan uses $e^{-R\sin\theta}$.
-? Kutub sederhana di sumbu real menyumbang apa ke nilai utama (PV) kalau konturnya ditutup di atas? ¦ What does a simple pole on the real axis add to the principal value when the contour is closed above?
+^ $\omega=-2<0$, jadi tutup di bawah. Kutubnya $3i$ di atas, dan di bawah tidak ada kutub. ¦ $\omega=-2<0$, so close below. The pole $3i$ is above, and there are no poles below.
+? Mengapa taksiran ML saja tidak cukup untuk busur dari $\frac{e^{iz}}z$? ¦ Why is the ML estimate alone not enough for the arc of $\frac{e^{iz}}z$?
++ $M\cdot L=\frac1R\cdot\pi R$ tidak menuju nol ¦ $M\cdot L=\frac1R\cdot\pi R$ does not go to zero
+- $e^{iz}$ meledak di setengah bidang atas ¦ $e^{iz}$ blows up in the upper half plane
+- Busurnya tidak punya panjang ¦ The arc has no length
+- Ada sebuah kutub di busurnya ¦ There is a pole on the arc
+^ Lemma Jordan memakai juga peluruhan $e^{-R\sin\theta}$ di sepanjang busur itu. ¦ Jordan’s lemma also uses the decay $e^{-R\sin\theta}$ along that arc.
+? Konturnya ditutup di atas. Apa yang disumbangkan sebuah kutub sederhana di sumbu real kepada nilai utamanya? ¦ The contour is closed above. What does a simple pole on the real axis contribute to the principal value?
 + $\pi i$ kali residunya ¦ $\pi i$ times its residue
 - $2\pi i$ kali residunya ¦ $2\pi i$ times its residue
-- Nol ¦ Zero
+- Tidak ada ¦ Nothing
 - Tak hingga ¦ Infinity
-^ Setengah lingkaran, setengah sumbangan. ¦ Half a circle, half the contribution.
-? $H=\frac1{(2+i\omega)(3-i\omega)}$. Sinyalnya? ¦ $H=\frac1{(2+i\omega)(3-i\omega)}$. The signal is?
+^ Setengah lingkaran memberi setengah dari sumbangan yang biasa. ¦ Half a circle gives half of the usual contribution.
+? Sinyal seperti apa yang dimiliki $H=\frac1{(2+i\omega)(3-i\omega)}$? ¦ What kind of signal belongs to $H=\frac1{(2+i\omega)(3-i\omega)}$?
 + Dua sisi ¦ Two-sided
 - Kausal ¦ Causal
 - Antikausal ¦ Anticausal
-- Nggak stabil ke kanan ¦ Growing to the right
-^ Kutub di $2i$ dan $-3i$. ¦ Poles at $2i$ and $-3i$.
-? $\int_0^\infty\frac{dx}{\sqrt x(1+x)}$?
+- Tumbuh tanpa batas ke kanan ¦ Growing without bound to the right
+^ Kutubnya $\omega=2i$ di atas dan $\omega=-3i$ di bawah. ¦ Its poles are $\omega=2i$ above and $\omega=-3i$ below.
+? Berapa $\int_0^\infty\frac{dx}{\sqrt x(1+x)}$? ¦ What is $\int_0^\infty\frac{dx}{\sqrt x(1+x)}$?
 + $\pi$
 - $\frac\pi2$
 - $2\pi$
-- Divergen ¦ It diverges
-^ $a=\frac12$: $\frac\pi{\sin(\pi/2)}$.
+- Integralnya divergen ¦ The integral diverges
+^ Itu $\frac\pi{\sin\pi a}$ dengan $a=\frac12$. ¦ It is $\frac\pi{\sin\pi a}$ with $a=\frac12$.
 `),
-lesson('vk-konformal', 'vk-residu', 'Pemetaan konformal ¦ Conformal maps', 'Ubah bentuk yang sulit jadi bentuk yang mudah tanpa merusak persamaan Laplace. ¦ Turn a hard shape into an easy one without breaking Laplace\'s equation.', String.raw`
-. Potensial di antara dua silinder sepusat gampang. Kawat di atas bidang tanah susah. Pemetaan analitik mengubah yang kedua jadi yang pertama, dan jawabannya ikut terbawa. ¦ The potential between two concentric cylinders is easy. A wire above a ground plane is hard. An analytic map turns the second into the first, and carries the answer with it.
+lesson('vk-konformal', 'vk-residu', 'Pemetaan konformal ¦ Conformal maps', 'Bab ini menjelaskan bagaimana fungsi analitik mengubah bentuk yang sulit menjadi bentuk yang mudah tanpa merusak persamaan Laplace, sehingga potensial dan kapasitansi bisa dihitung. ¦ This chapter explains how analytic functions turn a hard shape into an easy one without breaking Laplace’s equation, so that potentials and capacitances can be computed.', String.raw`
+. Potensial di antara dua silinder yang sepusat mudah dihitung, karena bentuknya simetris. Kawat di atas bidang tanah tidak punya simetri itu, dan jauh lebih sulit. Di bab ini kita mencari sebuah fungsi analitik yang mengubah gambar yang kedua menjadi gambar yang pertama. Jawaban di gambar yang mudah lalu dibawa kembali ke gambar yang sulit. ¦ The potential between two concentric cylinders is easy to compute, because the shape is symmetric. A wire above a ground plane does not have that symmetry, and is much harder. In this chapter we look for an analytic function that turns the second picture into the first. The answer in the easy picture is then carried back to the hard one.
+. Untuk itu pandang $w=f(z)$ sebagai sebuah peta: setiap titik $z$ di satu bidang mendapat gambarnya $w$ di bidang yang lain. ¦ For this, look at $w=f(z)$ as a map: every point $z$ in one plane gets its image $w$ in another plane.
 # Sudut terjaga ¦ Angles are kept
-{! Kalau $f$ analitik dan $f'(z_0)\ne0$, dua kurva yang berpotongan di $z_0$ dengan sudut $\alpha$ dipetakan ke dua kurva yang berpotongan dengan sudut $\alpha$ juga, searah. ¦ If $f$ is analytic and $f'(z_0)\ne0$, two curves that cross at $z_0$ at an angle $\alpha$ are mapped to two curves that also cross at $\alpha$, in the same sense.
-. **Asumsi:** $f'(z_0)\ne0$ dan kurvanya mulus. ¦ **Assumption:** $f'(z_0)\ne0$ and the curves are smooth.
-. Kurva $z(t)$ punya arah $z'(0)$. Gambarnya punya arah $f'(z_0)z'(0)$. Tiap arah diputar $\arg f'(z_0)$ yang sama, jadi selisihnya tetap ✓. $\blacksquare$ ¦ A curve $z(t)$ has the direction $z'(0)$. Its image has the direction $f'(z_0)z'(0)$. Every direction is turned by the same $\arg f'(z_0)$, so differences stay ✓. $\blacksquare$
-. **Batas berlakunya:** di mana $f'=0$, sudut berubah. $z^2$ menggandakan sudut di 0. Justru itu yang dipakai untuk meluruskan pojok. ¦ **Where it stops:** where $f'=0$, angles change. $z^2$ doubles angles at 0. That is just what we use to straighten corners.
+{! Kalau $f$ analitik dan $f'(z_0)\ne0$, maka dua kurva yang berpotongan di $z_0$ dengan sudut $\alpha$ dipetakan ke dua kurva yang juga berpotongan dengan sudut $\alpha$, ke arah putar yang sama. ¦ If $f$ is analytic and $f'(z_0)\ne0$, then two curves that cross at $z_0$ at an angle $\alpha$ are mapped to two curves that also cross at the angle $\alpha$, in the same sense of rotation.
+. **Asumsi:** kurvanya mulus, jadi punya arah di $z_0$. ¦ **Assumption:** the curves are smooth, so they have a direction at $z_0$.
+. **Langkah 1: arah gambarnya.** Kurva $z(t)$ dengan $z(0)=z_0$ punya arah $z'(0)$. Menurut aturan rantai gambarnya punya arah $f'(z_0)\,z'(0)$. ¦ **Step 1: the direction of the image.** A curve $z(t)$ with $z(0)=z_0$ has the direction $z'(0)$. By the chain rule its image has the direction $f'(z_0)\,z'(0)$.
+. **Langkah 2: putaran yang sama.** Jadi setiap arah diputar sejauh sudut yang sama, $\arg f'(z_0)$. Selisih dua arah tidak berubah. $\blacksquare$ ¦ **Step 2: the same turn.** So every direction is turned by the same angle, $\arg f'(z_0)$. The difference of two directions does not change. $\blacksquare$
+. **Batas berlakunya:** di titik dengan $f'=0$ sudutnya berubah. $z^2$ menggandakan sudut di 0. Justru itulah yang kita pakai nanti untuk meluruskan sebuah pojok. ¦ **Where it stops:** at a point with $f'=0$ angles change. $z^2$ doubles the angles at 0. That is exactly what we use later to straighten a corner.
 }
-{! Kalau $\phi(w)$ harmonik dan $w=f(z)$ analitik, maka $\phi(f(z))$ harmonik. Kapasitansi per panjang juga nggak berubah. ¦ If $\phi(w)$ is harmonic and $w=f(z)$ is analytic, then $\phi(f(z))$ is harmonic. The capacitance per length does not change either.
-. **Asumsi:** untuk bagian kedua, $f$ satu-satu dari daerah asal ke daerah tujuan, dan pinggirnya juga cocok. ¦ **Assumption:** for the second part $f$ is one-to-one from the first region to the second, and the edges match too.
-. Di sekitar tiap titik $\phi=\operatorname{Re}F$ dengan $F$ analitik. $F(f(z))$ analitik, jadi bagian realnya harmonik ✓. ¦ Near every point $\phi=\operatorname{Re}F$ with $F$ analytic. $F(f(z))$ is analytic, so its real part is harmonic ✓.
-. Energi $\frac\varepsilon2\iint|\nabla\phi|^2dA$: gradiennya dikali $|f'|$, jadi kuadratnya dikali $|f'|^2$. Luas petak di $w$ adalah $|f'|^2$ kali yang di $z$. Keduanya saling hapus ✓. Energi sama pada tegangan sama berarti $C$ sama. $\blacksquare$ ¦ The energy $\frac\varepsilon2\iint|\nabla\phi|^2dA$: the gradient is multiplied by $|f'|$, its square by $|f'|^2$. A patch of area in $w$ is $|f'|^2$ times the one in $z$. The two cancel ✓. Equal energy at equal voltage means equal $C$. $\blacksquare$
+: Pemetaan konformal ¦ Conformal map :: peta yang menjaga sudut di setiap titik. Setiap fungsi analitik dengan $f'\ne0$ di mana-mana adalah pemetaan konformal. ¦ a map that keeps the angles at every point. Every analytic function with $f'\ne0$ everywhere is a conformal map.
+{! Kalau $\phi(w)$ [harmonik](#/math/lessons/vk-harmonik) dan $w=f(z)$ analitik, maka $\phi(f(z))$ harmonik. Kalau $f$ juga satu-satu, kapasitansi per satuan panjang tidak berubah. ¦ If $\phi(w)$ is [harmonic](#/math/lessons/vk-harmonik) and $w=f(z)$ is analytic, then $\phi(f(z))$ is harmonic. If $f$ is also one-to-one, the capacitance per unit length does not change.
+. **Asumsi:** untuk bagian kedua $f$ memetakan daerah pertama ke daerah kedua satu-satu, dan pinggir yang satu ke pinggir yang lain. ¦ **Assumption:** for the second part $f$ maps the first region one-to-one onto the second, and the edge of one onto the edge of the other.
+. **Langkah 1: harmonik.** Di sekitar setiap titik $\phi=\operatorname{Re}F$ dengan $F$ analitik. Maka $F(f(z))$ juga analitik, dan bagian realnya harmonik. ¦ **Step 1: harmonic.** Around every point $\phi=\operatorname{Re}F$ with $F$ analytic. Then $F(f(z))$ is analytic too, and its real part is harmonic.
+. **Langkah 2: energinya.** Energi medan per satuan panjang adalah $\frac\varepsilon2\iint|\nabla\phi|^2\,dA$, dengan $\varepsilon$ permitivitasnya. Dari $w$ ke $z$ gradiennya dikalikan $|f'|$, jadi kuadratnya dengan $|f'|^2$. Luas sebuah petak kecil di $w$ adalah $|f'|^2$ kali luasnya di $z$. Kedua faktor saling menghapus, jadi energinya sama. ¦ **Step 2: the energy.** The field energy per unit length is $\frac\varepsilon2\iint|\nabla\phi|^2\,dA$, with $\varepsilon$ the permittivity. Going from $w$ to $z$ the gradient is multiplied by $|f'|$, so its square by $|f'|^2$. The area of a small patch in $w$ is $|f'|^2$ times its area in $z$. The two factors cancel, so the energy is the same.
+. **Langkah 3: kapasitansinya.** Energi itu $\frac12CV^2$. Energi yang sama pada tegangan $V$ yang sama berarti $C$ yang sama. $\blacksquare$ ¦ **Step 3: the capacitance.** That energy is $\frac12CV^2$. Equal energy at equal voltage $V$ means equal $C$. $\blacksquare$
+. **Batas berlakunya:** semua ini untuk medan yang tidak berubah sepanjang arah ketiga, seperti medan kawat yang panjang. Untuk sebuah bola cara ini tidak bisa dipakai. ¦ **Where it stops:** all this is for fields that do not change along the third direction, such as the field of a long wire. For a sphere the method cannot be used.
 }
-{= Medan di dekat pojok logam bersudut $\alpha$ (diukur di ruang kosongnya)? ¦ The field near a metal corner of angle $\alpha$ (measured in the empty space)?
-. $w=z^{\pi/\alpha}$ meluruskan pojoknya jadi bidang datar, dan di atas bidang $\phi=A\operatorname{Im}w$. Jadi $|E|=\frac{A\pi}\alpha r^{\pi/\alpha-1}$. ¦ $w=z^{\pi/\alpha}$ straightens the corner into a flat plane, above which $\phi=A\operatorname{Im}w$. So $|E|=\frac{A\pi}\alpha r^{\pi/\alpha-1}$.
-. Pojok dalam ruangan, $\alpha=\frac\pi2$: $|E|\propto r$, nol di pojok. Pojok luar kotak, $\alpha=\frac{3\pi}2$: $|E|\propto r^{-1/3}$, meledak. Tepi pelat tipis, $\alpha=2\pi$: $r^{-1/2}$. Itu sebabnya ujung tajam memercik. ¦ An inside corner, $\alpha=\frac\pi2$: $|E|\propto r$, zero in the corner. The outside corner of a box, $\alpha=\frac{3\pi}2$: $|E|\propto r^{-1/3}$, infinite. The edge of a thin plate, $\alpha=2\pi$: $r^{-1/2}$. That is why sharp edges spark.
+{= Bagaimana kuat medan di dekat sebuah pojok logam bergantung pada jarak $r$ ke pojok itu? Sudut $\alpha$ diukur di ruang kosongnya. ¦ How does the field strength near a metal corner depend on the distance $r$ to that corner? The angle $\alpha$ is measured in the empty space.
+. **Luruskan pojoknya.** $w=z^{\pi/\alpha}$ mengubah sudut $\alpha$ menjadi $\pi$, yaitu sebuah bidang datar. Di atas bidang datar $\phi=A\operatorname{Im}w$, dengan $A$ sebuah konstanta. ¦ **Straighten the corner.** $w=z^{\pi/\alpha}$ turns the angle $\alpha$ into $\pi$, that is a flat plane. Above a flat plane $\phi=A\operatorname{Im}w$, with $A$ a constant.
+. **Medannya.** $|E|=A\left|\frac{dw}{dz}\right|=\frac{A\pi}\alpha r^{\pi/\alpha-1}$. ¦ **The field.** $|E|=A\left|\frac{dw}{dz}\right|=\frac{A\pi}\alpha r^{\pi/\alpha-1}$.
+. **Tiga contoh.** Di pojok dalam sebuah kotak $\alpha=\frac\pi2$ dan $|E|\propto r$, jadi nol di pojoknya. Di pojok luar $\alpha=\frac{3\pi}2$ dan $|E|\propto r^{-1/3}$, yang membesar tanpa batas. Di tepi sebuah pelat tipis $\alpha=2\pi$ dan $|E|\propto r^{-1/2}$. ¦ **Three examples.** In the inner corner of a box $\alpha=\frac\pi2$ and $|E|\propto r$, so zero in the corner. At an outer corner $\alpha=\frac{3\pi}2$ and $|E|\propto r^{-1/3}$, which grows without bound. At the edge of a thin plate $\alpha=2\pi$ and $|E|\propto r^{-1/2}$.
+. **Artinya.** Semakin tajam ujungnya, semakin kuat medannya. Karena itu bunga api melompat dari ujung yang tajam. ¦ **What it means.** The sharper the tip, the stronger the field. That is why sparks jump from sharp tips.
 }
 # Pemetaan Möbius ¦ Möbius maps
-. $w=\frac{az+b}{cz+d}$ dengan $ad-bc\ne0$. Satu-satu di bidang yang ditambah titik $\infty$, dan inversnya juga Möbius. ¦ $w=\frac{az+b}{cz+d}$ with $ad-bc\ne0$. One-to-one on the plane with the point $\infty$ added, and its inverse is a Möbius map too.
+: Pemetaan Möbius ¦ Möbius map :: $w=\frac{az+b}{cz+d}$ dengan $a,b,c,d$ kompleks dan $ad-bc\ne0$. Ia satu-satu di bidang yang ditambah sebuah titik $\infty$, dan kebalikannya juga pemetaan Möbius. ¦ $w=\frac{az+b}{cz+d}$ with complex $a,b,c,d$ and $ad-bc\ne0$. It is one-to-one on the plane with one point $\infty$ added, and its inverse is a Möbius map as well.
 {! Pemetaan Möbius membawa lingkaran dan garis ke lingkaran dan garis. ¦ A Möbius map takes circles and lines to circles and lines.
-. **Asumsi:** garis dihitung sebagai lingkaran yang lewat $\infty$. ¦ **Assumption:** a line counts as a circle through $\infty$.
-. Kalau $c\ne0$: $\frac{az+b}{cz+d}=\frac ac+\frac{bc-ad}{c^2}\cdot\frac1{z+d/c}$. Jadi tiap Möbius tersusun dari geseran, putar-regang, dan inversi. Dua yang pertama jelas aman ✓. ¦ If $c\ne0$: $\frac{az+b}{cz+d}=\frac ac+\frac{bc-ad}{c^2}\cdot\frac1{z+d/c}$. So every Möbius map is made of shifts, turn-stretches and an inversion. The first two are clearly safe ✓.
-. Semua lingkaran dan garis ditulis $A|z|^2+2\operatorname{Re}(\bar Bz)+D=0$ dengan $A,D$ real dan $|B|^2>AD$. Masukkan $z=\frac1w$ dan kalikan $|w|^2$: $A+2\operatorname{Re}(Bw)+D|w|^2=0$. Bentuknya sama, dan syaratnya sama ✓. $\blacksquare$ ¦ All circles and lines are $A|z|^2+2\operatorname{Re}(\bar Bz)+D=0$ with real $A,D$ and $|B|^2>AD$. Put in $z=\frac1w$ and multiply by $|w|^2$: $A+2\operatorname{Re}(Bw)+D|w|^2=0$. The same form with the same condition ✓. $\blacksquare$
-. [Smith chart](#/physics/lessons/eg-tl-frekuensi) adalah pemetaan ini: $\Gamma=\frac{z-1}{z+1}$ membawa garis hambatan tetap ke lingkaran. ¦ The [Smith chart](#/physics/lessons/eg-tl-frekuensi) is such a map: $\Gamma=\frac{z-1}{z+1}$ takes lines of constant resistance to circles.
+. **Asumsi:** sebuah garis dihitung sebagai lingkaran yang lewat $\infty$. ¦ **Assumption:** a line counts as a circle through $\infty$.
+. **Langkah 1: pecah menjadi bagian yang sederhana.** Untuk $c\ne0$ berlaku $\frac{az+b}{cz+d}=\frac ac+\frac{bc-ad}{c^2}\cdot\frac1{z+d/c}$. Jadi peta itu terdiri dari pergeseran, putaran dengan regangan, dan inversi $\frac1z$. Dua yang pertama jelas membawa lingkaran ke lingkaran. ¦ **Step 1: split it into simple parts.** For $c\ne0$ we have $\frac{az+b}{cz+d}=\frac ac+\frac{bc-ad}{c^2}\cdot\frac1{z+d/c}$. So the map consists of shifts, a turn with a stretch, and the inversion $\frac1z$. The first two clearly take circles to circles.
+. **Langkah 2: inversinya.** Setiap lingkaran dan garis bisa ditulis $A|z|^2+2\operatorname{Re}(\bar Bz)+D=0$ dengan $A,D$ real dan $|B|^2>AD$. Masukkan $z=\frac1w$ dan kalikan dengan $|w|^2$: $A+2\operatorname{Re}(Bw)+D|w|^2=0$. Bentuknya sama, dan syaratnya juga. $\blacksquare$ ¦ **Step 2: the inversion.** Every circle and every line can be written $A|z|^2+2\operatorname{Re}(\bar Bz)+D=0$ with real $A,D$ and $|B|^2>AD$. Insert $z=\frac1w$ and multiply by $|w|^2$: $A+2\operatorname{Re}(Bw)+D|w|^2=0$. The form is the same, and so is the condition. $\blacksquare$
+. **Artinya.** [Diagram Smith](#/physics/lessons/eg-tl-frekuensi) adalah peta seperti ini: $\Gamma=\frac{z-1}{z+1}$ membawa garis-garis dengan hambatan tetap ke lingkaran. ¦ **What it means.** The [Smith chart](#/physics/lessons/eg-tl-frekuensi) is such a map: $\Gamma=\frac{z-1}{z+1}$ takes the lines of constant resistance to circles.
+. **Batas berlakunya:** pusat lingkaran umumnya **tidak** dipetakan ke pusat gambarnya. ¦ **Where it stops:** the centre of a circle is in general **not** mapped to the centre of its image.
 }
-{= Kapasitansi per meter kawat berjari-jari $a$ yang pusatnya setinggi $h$ di atas bidang tanah? ¦ The capacitance per metre of a wire of radius $a$ whose centre is $h$ above a ground plane?
-. $w=\frac{z-ic}{z+ic}$ dengan $c=\sqrt{h^2-a^2}$. Di sumbu real $|w|=1$. Permukaan kawat jadi $|w|=\rho$: titik atas $z=i(h+a)$ memberi $\rho=\frac{h+a-c}{h+a+c}$. ¦ $w=\frac{z-ic}{z+ic}$ with $c=\sqrt{h^2-a^2}$. On the real axis $|w|=1$. The surface of the wire becomes $|w|=\rho$: the top point $z=i(h+a)$ gives $\rho=\frac{h+a-c}{h+a+c}$.
-. Sekarang silinder sepusat: $C=\frac{2\pi\varepsilon}{\ln(1/\rho)}$. Dengan $h=a\cosh\mu$: $\frac1\rho=\frac{e^\mu+1}{e^{-\mu}+1}=e^\mu$. Jadi $C=\frac{2\pi\varepsilon}{\operatorname{arccosh}(h/a)}$, **persis**, bukan aproksimasi. ¦ Now the cylinders are concentric: $C=\frac{2\pi\varepsilon}{\ln(1/\rho)}$. With $h=a\cosh\mu$: $\frac1\rho=\frac{e^\mu+1}{e^{-\mu}+1}=e^\mu$. So $C=\frac{2\pi\varepsilon}{\operatorname{arccosh}(h/a)}$, **exactly**, not as an approximation.
-. Kawat $a=1$ mm setinggi $h=10$ mm: $\frac{55.63}{2.993}=18.6$ pF/m. ¦ A wire of $a=1$ mm at $h=10$ mm: $\frac{55.63}{2.993}=18.6$ pF/m.
+{= Sebuah kawat panjang berjari-jari $a=1$ mm tergantung sejajar dengan bidang tanah. Pusatnya setinggi $h=10$ mm. Berapa kapasitansinya per meter, dengan $2\pi\varepsilon_0=55.63$ pF/m? ¦ A long wire of radius $a=1$ mm hangs parallel to a ground plane. Its centre is at height $h=10$ mm. What is its capacitance per metre, with $2\pi\varepsilon_0=55.63$ pF/m?
+. **Petanya.** Ambil $w=\frac{z-ic}{z+ic}$ dengan $c=\sqrt{h^2-a^2}$. Di sumbu real $|w|=1$, jadi bidang tanah menjadi lingkaran satuan. Permukaan kawat menjadi lingkaran $|w|=\rho$ yang sepusat. Titik atasnya $z=i(h+a)$ memberi $\rho=\frac{h+a-c}{h+a+c}$. ¦ **The map.** Take $w=\frac{z-ic}{z+ic}$ with $c=\sqrt{h^2-a^2}$. On the real axis $|w|=1$, so the ground plane becomes the unit circle. The surface of the wire becomes a concentric circle $|w|=\rho$. Its top point $z=i(h+a)$ gives $\rho=\frac{h+a-c}{h+a+c}$.
+. **Silinder sepusat.** Untuk itu $C=\frac{2\pi\varepsilon_0}{\ln(1/\rho)}$. Tulis $h=a\cosh\mu$, jadi $c=a\sinh\mu$ dan $\frac1\rho=\frac{e^\mu+1}{e^{-\mu}+1}=e^\mu$. Jadi $C=\frac{2\pi\varepsilon_0}{\operatorname{arccosh}(h/a)}$. ¦ **Concentric cylinders.** For these $C=\frac{2\pi\varepsilon_0}{\ln(1/\rho)}$. Write $h=a\cosh\mu$, so $c=a\sinh\mu$ and $\frac1\rho=\frac{e^\mu+1}{e^{-\mu}+1}=e^\mu$. So $C=\frac{2\pi\varepsilon_0}{\operatorname{arccosh}(h/a)}$.
+. **Angkanya.** $\operatorname{arccosh}10=2.993$, jadi $C=\frac{55.63}{2.993}=18.6$ pF/m. Rumus ini **tepat**, bukan sebuah aproksimasi. ¦ **The numbers.** $\operatorname{arccosh}10=2.993$, so $C=\frac{55.63}{2.993}=18.6$ pF/m. The formula is **exact**, not an approximation.
 }
 # Pemetaan Joukowski ¦ The Joukowski map
-. $w=z+\frac1z$ membawa lingkaran $|z|=r$ ke elips dengan setengah sumbu $r+\frac1r$ dan $r-\frac1r$. Untuk $r=1$ elipsnya gepeng jadi ruas $[-2,2]$: pelat tipis. ¦ $w=z+\frac1z$ takes the circle $|z|=r$ to an ellipse with half axes $r+\frac1r$ and $r-\frac1r$. For $r=1$ the ellipse is squashed into the segment $[-2,2]$: a thin plate.
+. Peta $w=z+\frac1z$ mengubah lingkaran menjadi elips. Dengan $z=re^{i\theta}$ didapat $w=\left(r+\frac1r\right)\cos\theta+i\left(r-\frac1r\right)\sin\theta$. Jadi lingkaran $|z|=r$ menjadi elips dengan setengah sumbu $r+\frac1r$ dan $\left|r-\frac1r\right|$. ¦ The map $w=z+\frac1z$ turns circles into ellipses. With $z=re^{i\theta}$ we get $w=\left(r+\frac1r\right)\cos\theta+i\left(r-\frac1r\right)\sin\theta$. So the circle $|z|=r$ becomes an ellipse with half axes $r+\frac1r$ and $\left|r-\frac1r\right|$.
+. Untuk $r=1$ elips itu menjadi gepeng, dan yang tersisa hanya ruas garis dari $-2$ ke $2$. Itu penampang sebuah pelat tipis. ¦ For $r=1$ the ellipse becomes flat, and only the line segment from $-2$ to $2$ is left. That is the cross-section of a thin plate.
 & vk-joukowski Lingkaran yang pusatnya digeser sedikit ke kiri tapi tetap lewat $z=1$, dan gambarnya di bawah $w=z+\frac1z$: penampang sayap pesawat. ¦ A circle whose centre is moved a little to the left but still passes through $z=1$, and its image under $w=z+\frac1z$: the cross-section of a wing.
+# Ringkasan ¦ Summary
+| Peta ¦ Map | Gunanya ¦ Use |
+| $f$ analitik, $f'\ne0$ ¦ $f$ analytic, $f'\ne0$ | Menjaga sudut, persamaan Laplace dan kapasitansi ¦ Keeps angles, Laplace’s equation and capacitance |
+| $z^{\pi/\alpha}$ | Meluruskan pojok dengan sudut $\alpha$ ¦ Straightens a corner of angle $\alpha$ |
+| $\frac{az+b}{cz+d}$ | Möbius: lingkaran dan garis ke lingkaran dan garis ¦ Möbius: circles and lines to circles and lines |
+| $e^z$ | Pita $0<y<\pi$ ke setengah bidang atas ¦ The strip $0<y<\pi$ to the upper half plane |
+| $z+\frac1z$ | Joukowski: lingkaran ke elips, pelat dan sayap ¦ Joukowski: circles to ellipses, plates and wings |
 # Tantangan ¦ Challenges
-{ (Muatan di pelat tipis) Sebuah pita konduktor menempati $-2<x<2$ dan bermuatan. Bagaimana medannya di permukaan bergantung pada $x$? ¦ (Charge on a thin strip) A charged conducting strip fills $-2<x<2$. How does the field at its surface depend on $x$?
-. Di bidang $z$ pitanya lingkaran $|z|=1$, dengan $F=A\operatorname{Log}z$. $\frac{dF}{dw}=\frac{A/z}{1-1/z^2}=\frac A{z-1/z}$ ✓. ¦ In the $z$ plane the strip is the circle $|z|=1$, with $F=A\operatorname{Log}z$. $\frac{dF}{dw}=\frac{A/z}{1-1/z^2}=\frac A{z-1/z}$ ✓.
-. Di $z=e^{i\theta}$: $x=2\cos\theta$, $|E|=\frac A{2|\sin\theta|}=\frac A{\sqrt{4-x^2}}$. Muatannya menumpuk di tepi, dan di sana $\propto d^{-1/2}$, cocok dengan pojok $\alpha=2\pi$. $\blacksquare$ ¦ At $z=e^{i\theta}$: $x=2\cos\theta$, $|E|=\frac A{2|\sin\theta|}=\frac A{\sqrt{4-x^2}}$. The charge piles up at the edges, where it goes as $d^{-1/2}$, matching the corner $\alpha=2\pi$. $\blacksquare$
+{ **Muatan di sebuah pita tipis.** Sebuah pita konduktor yang bermuatan menempati $-2<x<2$ di sumbu real. Bagaimana kuat medan di permukaannya bergantung pada $x$? ¦ **Charge on a thin strip.** A charged conducting strip fills $-2<x<2$ on the real axis. How does the field strength at its surface depend on $x$?
+. **Pindah ke lingkaran.** Dengan $w=z+\frac1z$ pita itu berasal dari lingkaran $|z|=1$. Potensial kompleks di luar sebuah silinder adalah $F=A\operatorname{Log}z$, jadi $\frac{dF}{dw}=\frac{A/z}{1-1/z^2}=\frac A{z-1/z}$. ¦ **Move to a circle.** With $w=z+\frac1z$ the strip comes from the circle $|z|=1$. The complex potential outside a cylinder is $F=A\operatorname{Log}z$, so $\frac{dF}{dw}=\frac{A/z}{1-1/z^2}=\frac A{z-1/z}$.
+. **Di permukaannya** $z=e^{i\theta}$ dan $x=2\cos\theta$, jadi $|E|=\frac A{2|\sin\theta|}=\frac A{\sqrt{4-x^2}}$. ¦ **At its surface** $z=e^{i\theta}$ and $x=2\cos\theta$, so $|E|=\frac A{2|\sin\theta|}=\frac A{\sqrt{4-x^2}}$.
+. **Artinya.** Muatannya menumpuk di kedua tepi. Pada jarak $d$ yang kecil dari tepi medannya sebanding dengan $d^{-1/2}$, sama seperti untuk pojok dengan $\alpha=2\pi$. $\blacksquare$ ¦ **What it means.** The charge piles up at the two edges. At a small distance $d$ from an edge the field goes as $d^{-1/2}$, just as for a corner with $\alpha=2\pi$. $\blacksquare$
 }
-{ (Bilinear) Tunjukkan $z=\frac{1+s}{1-s}$ memetakan setengah bidang kiri ke dalam lingkaran satuan. Kenapa ini membuat filter analog yang stabil jadi filter digital yang stabil? ¦ (Bilinear) Show that $z=\frac{1+s}{1-s}$ maps the left half plane into the unit circle. Why does this turn a stable analogue filter into a stable digital one?
-. $|z|<1$ persis kalau $|1+s|<|1-s|$: $s$ lebih dekat ke $-1$ daripada ke $1$, yaitu $\operatorname{Re}s<0$ ✓. ¦ $|z|<1$ exactly when $|1+s|<|1-s|$: $s$ is nearer to $-1$ than to $1$, that is $\operatorname{Re}s<0$ ✓.
-. Kutub ikut dipetakan. Kutub analog di kiri jadi kutub digital di dalam lingkaran. Sumbu $s=i\Omega$ jadi lingkaran dengan $\Omega=\tan\frac\omega2$. $\blacksquare$ ¦ Poles are mapped along. Analogue poles on the left become digital poles inside the circle. The axis $s=i\Omega$ becomes the circle, with $\Omega=\tan\frac\omega2$. $\blacksquare$
+{ **Transformasi bilinear.** Tunjukkan bahwa $z=\frac{1+s}{1-s}$ memetakan setengah bidang kiri ke bagian dalam lingkaran satuan. Mengapa peta ini mengubah filter analog yang stabil menjadi filter digital yang stabil? ¦ **The bilinear transform.** Show that $z=\frac{1+s}{1-s}$ maps the left half plane to the inside of the unit circle. Why does this map turn a stable analogue filter into a stable digital one?
+. **Jarak.** $|z|<1$ tepat kalau $|1+s|<|1-s|$. Itu berarti $s$ lebih dekat ke $-1$ daripada ke $1$, yaitu $\operatorname{Re}s<0$. ¦ **Distances.** $|z|<1$ exactly when $|1+s|<|1-s|$. That means $s$ is nearer to $-1$ than to $1$, that is $\operatorname{Re}s<0$.
+. **Kutubnya ikut.** Kutub analog di kiri menjadi kutub digital di dalam lingkaran, dan di situlah tempat kutub filter digital yang stabil. Sumbu $s=i\Omega$ menjadi lingkarannya, dengan $\Omega=\tan\frac\omega2$. $\blacksquare$ ¦ **The poles come along.** Analogue poles on the left become digital poles inside the circle, and that is where the poles of a stable digital filter lie. The axis $s=i\Omega$ becomes the circle, with $\Omega=\tan\frac\omega2$. $\blacksquare$
 }
-{ (Elektrode pita) Sumbu real 0 V, kecuali $-1<x<1$ yang 1 V. Cari potensial di atasnya, dan bentuk garis ekuipotensialnya. ¦ (A strip electrode) The real axis is at 0 V, except $-1<x<1$, which is at 1 V. Find the potential above it, and the shape of the equipotentials.
-. $\phi=\frac1\pi\left[\arg(z-1)-\arg(z+1)\right]$: di $x>1$ keduanya 0, di pita $\pi-0$, di $x<-1$ $\pi-\pi$ ✓. Harmonik karena bagian imajiner $\operatorname{Log}\frac{z-1}{z+1}$ ✓. ¦ $\phi=\frac1\pi\left[\arg(z-1)-\arg(z+1)\right]$: for $x>1$ both are 0, on the strip $\pi-0$, for $x<-1$ $\pi-\pi$ ✓. It is harmonic as the imaginary part of $\operatorname{Log}\frac{z-1}{z+1}$ ✓.
-. Selisih sudutnya adalah sudut pandang pita dari $z$. Titik dengan sudut pandang sama membentuk busur lingkaran lewat $\pm1$. Di $z=i$ sudutnya $90°$, jadi 0.5 V. $\blacksquare$ ¦ The difference of the angles is the angle under which $z$ sees the strip. Points with equal viewing angle form circular arcs through $\pm1$. At $z=i$ the angle is $90°$, so 0.5 V. $\blacksquare$
+{ **Elektrode berbentuk pita.** Sumbu real ada pada 0 V, kecuali bagian $-1<x<1$, yang ada pada 1 V. Cari potensial di atasnya, dan bentuk garis ekuipotensialnya. ¦ **A strip electrode.** The real axis is at 0 V, except the part $-1<x<1$, which is at 1 V. Find the potential above it, and the shape of the equipotentials.
+. **Susun dari dua sudut.** $\phi=\frac1\pi\left[\arg(z-1)-\arg(z+1)\right]$. Untuk $x>1$ kedua sudutnya 0. Di pita selisihnya $\pi-0$. Untuk $x<-1$ selisihnya $\pi-\pi=0$. Fungsi ini harmonik, karena ia bagian imajiner dari $\frac1\pi\operatorname{Log}\frac{z-1}{z+1}$. ¦ **Build it from two angles.** $\phi=\frac1\pi\left[\arg(z-1)-\arg(z+1)\right]$. For $x>1$ both angles are 0. On the strip the difference is $\pi-0$. For $x<-1$ the difference is $\pi-\pi=0$. This function is harmonic, because it is the imaginary part of $\frac1\pi\operatorname{Log}\frac{z-1}{z+1}$.
+. **Bentuknya.** Selisih sudut itu adalah sudut pandang ke pita, dilihat dari $z$. Titik-titik dengan sudut pandang yang sama terletak di sebuah busur lingkaran lewat $\pm1$. Di $z=i$ sudutnya $90°$, jadi potensialnya 0.5 V. $\blacksquare$ ¦ **The shape.** That difference is the angle under which the strip is seen from $z$. Points with the same viewing angle lie on a circular arc through $\pm1$. At $z=i$ the angle is $90°$, so the potential is 0.5 V. $\blacksquare$
 }
-? $f=z^3$ di $z=0$: dua kurva bersudut $20°$ jadi bersudut? ¦ $f=z^3$ at $z=0$: two curves at an angle of $20°$ become curves at?
+? Dua kurva berpotongan di $z=0$ dengan sudut $20°$. Berapa sudut di antara gambarnya di bawah $f=z^3$? ¦ Two curves cross at $z=0$ at an angle of $20°$. What is the angle between their images under $f=z^3$?
 + $60°$
 - $20°$
 - $8000°$
 - $0°$
-^ Di sana $f'=0$. ¦ There $f'=0$.
-? $\frac{z-1}{z+1}$ memetakan setengah bidang kanan ke? ¦ $\frac{z-1}{z+1}$ maps the right half plane to?
-+ Bagian dalam lingkaran satuan ¦ The inside of the unit circle
-- Setengah bidang atas ¦ The upper half plane
-- Bagian luar lingkaran satuan ¦ The outside of the unit circle
-- Setengah bidang kiri ¦ The left half plane
-^ $|z-1|<|z+1|$.
-? $e^z$ memetakan pita $0<y<\pi$ ke? ¦ $e^z$ maps the strip $0<y<\pi$ to?
-+ Setengah bidang atas ¦ The upper half plane
-- Seluruh bidang ¦ The whole plane
-- Cakram satuan ¦ The unit disc
-- Setengah bidang kanan ¦ The right half plane
-^ $y$ jadi sudutnya. ¦ $y$ becomes the angle.
-? Medan di pojok luar bersudut $270°$ pada jarak 8 kali lebih dekat naik berapa kali? ¦ At an outside corner of $270°$, how much stronger is the field 8 times closer in?
+^ Di 0 berlaku $f'=0$, dan $z^3$ mengalikan sudut di sana dengan 3. ¦ At 0 we have $f'=0$, and $z^3$ multiplies the angles there by 3.
+? Ke mana $\frac{z-1}{z+1}$ memetakan setengah bidang kanan? ¦ Where does $\frac{z-1}{z+1}$ map the right half plane?
++ Ke bagian dalam lingkaran satuan ¦ To the inside of the unit circle
+- Ke setengah bidang atas ¦ To the upper half plane
+- Ke bagian luar lingkaran satuan ¦ To the outside of the unit circle
+- Ke setengah bidang kiri ¦ To the left half plane
+^ Titik di kanan lebih dekat ke 1 daripada ke $-1$, jadi $|z-1|<|z+1|$. ¦ A point on the right is nearer to 1 than to $-1$, so $|z-1|<|z+1|$.
+? Ke mana $e^z$ memetakan pita $0<y<\pi$? ¦ Where does $e^z$ map the strip $0<y<\pi$?
++ Ke setengah bidang atas ¦ To the upper half plane
+- Ke seluruh bidang ¦ To the whole plane
+- Ke cakram satuan ¦ To the unit disc
+- Ke setengah bidang kanan ¦ To the right half plane
+^ $e^z=e^xe^{iy}$, jadi $y$ menjadi sudut gambarnya. ¦ $e^z=e^xe^{iy}$, so $y$ becomes the angle of the image.
+? Di sebuah pojok luar dengan $\alpha=270°$, berapa kali medannya lebih kuat pada jarak yang 8 kali lebih dekat? ¦ At an outer corner with $\alpha=270°$, how many times stronger is the field at a distance 8 times smaller?
 + 2
 - 8
 - $2\sqrt2$
 - 4
-^ $8^{1/3}$.
-? Kawat di atas tanah dengan $\frac ha=\cosh2$. $\frac C{2\pi\varepsilon}$? ¦ A wire above ground with $\frac ha=\cosh2$. $\frac C{2\pi\varepsilon}$?
+^ $|E|\propto r^{-1/3}$, dan $8^{1/3}=2$. ¦ $|E|\propto r^{-1/3}$, and $8^{1/3}=2$.
+? Sebuah kawat di atas bidang tanah punya $\frac ha=\cosh2$. Berapa $\frac C{2\pi\varepsilon}$? ¦ A wire above a ground plane has $\frac ha=\cosh2$. What is $\frac C{2\pi\varepsilon}$?
 + $\frac12$
 - 2
 - $\cosh2$
 - $\frac1{\ln2}$
-^ $\frac1{\operatorname{arccosh}(h/a)}$.
-? Setengah sumbu elips dari $|z|=2$ di bawah $z+\frac1z$? ¦ The half axes of the ellipse from $|z|=2$ under $z+\frac1z$?
+^ $\frac C{2\pi\varepsilon}=\frac1{\operatorname{arccosh}(h/a)}$.
+? Berapa setengah sumbu elips yang didapat dari $|z|=2$ di bawah $z+\frac1z$? ¦ What are the half axes of the ellipse obtained from $|z|=2$ under $z+\frac1z$?
 + 2.5 dan 1.5 ¦ 2.5 and 1.5
 - 2 dan 1 ¦ 2 and 1
 - 4 dan 2 ¦ 4 and 2
 - 2.5 dan 2 ¦ 2.5 and 2
-^ $r\pm\frac1r$.
+^ Setengah sumbunya $r\pm\frac1r$. ¦ The half axes are $r\pm\frac1r$.
 `),
-lesson('vk-argumen', 'vk-residu', 'Prinsip argumen dan Laplace balik ¦ The argument principle and the inverse Laplace transform', 'Menghitung akar tanpa mencarinya, dan rumus yang selama ini disembunyikan tabel Laplace. ¦ Counting roots without finding them, and the formula that Laplace tables have been hiding.', String.raw`
-. Pertanyaan kestabilan bukan "di mana akarnya", tapi "ada berapa di kanan". Pertanyaan kedua jauh lebih mudah. ¦ The question of stability is not "where are the roots" but "how many lie on the right". The second question is far easier.
+lesson('vk-argumen', 'vk-residu', 'Prinsip argumen dan Laplace balik ¦ The argument principle and the inverse Laplace transform', 'Bab ini menjelaskan cara menghitung banyaknya akar di sebuah daerah tanpa mencarinya, dan rumus integral di balik tabel transformasi Laplace. ¦ This chapter explains how to count the roots in a region without finding them, and the integral formula behind the tables of Laplace transforms.', String.raw`
+. Untuk mengetahui apakah sebuah sistem stabil, kita tidak perlu tahu **di mana** kutub-kutubnya. Cukup tahu **berapa** yang terletak di setengah bidang kanan. Pertanyaan kedua jauh lebih mudah: jawabannya sebuah bilangan bulat, dan sebuah bilangan bulat bisa dibaca dari sebuah integral. ¦ To know whether a system is stable, we do not need to know **where** its poles are. It is enough to know **how many** lie in the right half plane. The second question is far easier: its answer is a whole number, and a whole number can be read from an integral.
 # Prinsip argumen ¦ The argument principle
-{! $f$ analitik di $C$ dan di dalamnya kecuali kutub, tanpa nol atau kutub di $C$. Maka $\frac1{2\pi i}\oint_C\frac{f'}fdz=Z-P$, dan itu banyaknya kurva $f(C)$ mengelilingi 0. ¦ $f$ is analytic on $C$ and inside it except for poles, with no zeros or poles on $C$. Then $\frac1{2\pi i}\oint_C\frac{f'}fdz=Z-P$, and that is how often the curve $f(C)$ goes round 0.
-. **Asumsi:** $Z$ dan $P$ dihitung dengan kelipatannya, dan $C$ berlawanan jarum jam. ¦ **Assumption:** $Z$ and $P$ count multiplicity, and $C$ runs anticlockwise.
-. Di dekat nol orde $m$: $f=(z-a)^mg$ dengan $g(a)\ne0$, jadi $\frac{f'}f=\frac m{z-a}+\frac{g'}g$, residunya $m$. Untuk kutub orde $m$ residunya $-m$ ✓. ¦ Near a zero of order $m$: $f=(z-a)^mg$ with $g(a)\ne0$, so $\frac{f'}f=\frac m{z-a}+\frac{g'}g$ with residue $m$. For a pole of order $m$ the residue is $-m$ ✓.
-. Ganti variabel $w=f(z)$: $\oint_C\frac{f'}fdz=\oint_{f(C)}\frac{dw}w$, yaitu $2\pi i$ kali bilangan lilitan ✓. $\blacksquare$ ¦ Change variables to $w=f(z)$: $\oint_C\frac{f'}fdz=\oint_{f(C)}\frac{dw}w$, which is $2\pi i$ times the winding number ✓. $\blacksquare$
-. Di [kriteria Nyquist](#/signals/lessons/ko-nyquist), $f=1+L$ dan $C$ mengelilingi setengah bidang kanan. ¦ In the [Nyquist criterion](#/signals/lessons/ko-nyquist), $f=1+L$ and $C$ surrounds the right half plane.
+: Kelipatan ¦ Multiplicity :: sebuah nol $a$ dari $f$ punya kelipatan $m$ kalau $f=(z-a)^mg$ dengan $g$ analitik dan $g(a)\ne0$. Akar kembar punya kelipatan 2, dan dihitung dua kali. ¦ a zero $a$ of $f$ has multiplicity $m$ if $f=(z-a)^mg$ with $g$ analytic and $g(a)\ne0$. A double root has multiplicity 2, and is counted twice.
+{! $f$ analitik di $C$ dan di dalamnya, kecuali kutub-kutub di dalam, dan tidak punya nol atau kutub di $C$. Maka $\frac1{2\pi i}\oint_C\frac{f'}f\,dz=Z-P$, dan itu juga berapa kali kurva $f(C)$ mengelilingi 0. ¦ $f$ is analytic on $C$ and inside it, except for poles inside, and has no zeros or poles on $C$. Then $\frac1{2\pi i}\oint_C\frac{f'}f\,dz=Z-P$, and that is also how many times the curve $f(C)$ goes around 0.
+. **Asumsi:** $Z$ dan $P$ adalah banyaknya nol dan kutub di dalam $C$, dihitung dengan kelipatannya. $C$ berlawanan arah jarum jam. ¦ **Assumption:** $Z$ and $P$ are the numbers of zeros and poles inside $C$, counted with multiplicity. $C$ runs anticlockwise.
+. **Langkah 1: residu dari $\frac{f'}f$.** Di dekat nol dengan kelipatan $m$ berlaku $f=(z-a)^mg$, jadi $\frac{f'}f=\frac m{z-a}+\frac{g'}g$, dan residunya $m$. Untuk kutub orde $m$ residunya $-m$. Teorema residu memberi $Z-P$. ¦ **Step 1: the residues of $\frac{f'}f$.** Near a zero of multiplicity $m$ we have $f=(z-a)^mg$, so $\frac{f'}f=\frac m{z-a}+\frac{g'}g$, and the residue is $m$. For a pole of order $m$ the residue is $-m$. The residue theorem gives $Z-P$.
+. **Langkah 2: artinya sebagai putaran.** Dengan $w=f(z)$ integralnya menjadi $\oint_{f(C)}\frac{dw}w$. Itu $2\pi i$ kali [bilangan lilitan](#/math/lessons/vk-cauchy) kurva $f(C)$ terhadap 0. $\blacksquare$ ¦ **Step 2: its meaning as turns.** With $w=f(z)$ the integral becomes $\oint_{f(C)}\frac{dw}w$. That is $2\pi i$ times the [winding number](#/math/lessons/vk-cauchy) of the curve $f(C)$ around 0. $\blacksquare$
+. **Artinya.** Inilah [kriteria Nyquist](#/signals/lessons/ko-nyquist). Di sana $f=1+L$, dan $C$ mengelilingi seluruh setengah bidang kanan. ¦ **What it means.** This is the [Nyquist criterion](#/signals/lessons/ko-nyquist). There $f=1+L$, and $C$ surrounds the whole right half plane.
+. **Batas berlakunya:** kita hanya mendapat selisih $Z-P$. Untuk mendapat $Z$ sendiri $P$ harus diketahui dari tempat lain. ¦ **Where it stops:** we get only the difference $Z-P$. To obtain $Z$ itself, $P$ must be known from elsewhere.
 }
 & vk-lilit Gambar lingkaran $|z|=r$ di bawah $f=(z-0.5)(z+1)(z-1.5i)$, dikecilkan jadi $\frac f{1+|f|}$ supaya muat. Tiap kali $r$ melewati satu akar, kurvanya mengelilingi 0 sekali lagi. ¦ The image of the circle $|z|=r$ under $f=(z-0.5)(z+1)(z-1.5i)$, shrunk to $\frac f{1+|f|}$ so that it fits. Each time $r$ passes a root, the curve goes round 0 once more.
-{! (Garis imajiner) $p$ polinom real berderajat $n$ tanpa akar di sumbu imajiner, dengan $Z$ akar di kanan. Saat $\omega$ naik dari 0 ke $\infty$, sudut $p(i\omega)$ berubah $(n-2Z)\frac\pi2$. ¦ (The imaginary axis) $p$ is a real polynomial of degree $n$ with no roots on the imaginary axis and $Z$ roots on the right. As $\omega$ rises from 0 to $\infty$, the angle of $p(i\omega)$ changes by $(n-2Z)\frac\pi2$.
-. **Asumsi:** koefisien real, jadi akar kompleks datang berpasangan. ¦ **Assumption:** real coefficients, so complex roots come in pairs.
-. Sudut $p$ adalah jumlah sudut $i\omega-a_j$. Akar real di kiri: dari 0 ke $\frac\pi2$. Akar real di kanan: dari $\pi$ turun ke $\frac\pi2$ ✓. ¦ The angle of $p$ is the sum of the angles of $i\omega-a_j$. A real root on the left: from 0 to $\frac\pi2$. A real root on the right: from $\pi$ down to $\frac\pi2$ ✓.
-. Pasangan di kiri: sudut awalnya saling hapus dan berakhir di $\pi$. Pasangan di kanan: berubah $-\pi$. Jadi tiap akar kiri menyumbang $\frac\pi2$, tiap akar kanan $-\frac\pi2$: $\left((n-Z)-Z\right)\frac\pi2$ ✓. $\blacksquare$ ¦ A pair on the left: the starting angles cancel and they end at $\pi$. A pair on the right changes by $-\pi$. So each left root contributes $\frac\pi2$ and each right root $-\frac\pi2$: $\left((n-Z)-Z\right)\frac\pi2$ ✓. $\blacksquare$
+. Untuk polinom real ada bentuk yang lebih praktis. Kita hanya menggerakkan $\omega$ di sumbu imajiner positif dan mencatat berapa jauh sudut $p(i\omega)$ berubah. ¦ For real polynomials there is a more practical form. We only move $\omega$ along the positive imaginary axis and note how far the angle of $p(i\omega)$ changes.
+{! $p$ sebuah polinom real berderajat $n$ tanpa akar di sumbu imajiner, dengan $Z$ akar di setengah bidang kanan. Saat $\omega$ naik dari 0 ke $\infty$, sudut $p(i\omega)$ berubah sebesar $(n-2Z)\frac\pi2$. ¦ $p$ is a real polynomial of degree $n$ with no roots on the imaginary axis, and with $Z$ roots in the right half plane. As $\omega$ rises from 0 to $\infty$, the angle of $p(i\omega)$ changes by $(n-2Z)\frac\pi2$.
+. **Asumsi:** koefisiennya real, jadi akar yang kompleks datang berpasangan dengan konjugatnya. ¦ **Assumption:** the coefficients are real, so complex roots come in pairs with their conjugates.
+. **Langkah 1: jumlahkan sudutnya.** $p(i\omega)$ sebanding dengan hasil kali $i\omega-a_j$, jadi sudutnya adalah jumlah sudut dari panah-panah itu. Untuk akar real di kiri sudutnya naik dari 0 ke $\frac\pi2$. Untuk akar real di kanan ia turun dari $\pi$ ke $\frac\pi2$. ¦ **Step 1: add the angles.** $p(i\omega)$ is proportional to the product of the $i\omega-a_j$, so its angle is the sum of the angles of those arrows. For a real root on the left the angle rises from 0 to $\frac\pi2$. For a real root on the right it falls from $\pi$ to $\frac\pi2$.
+. **Langkah 2: pasangan kompleks.** Untuk pasangan di kiri kedua sudut awal saling menghapus, dan jumlah akhirnya $\pi$. Jadi bersama-sama $+\pi$. Untuk pasangan di kanan $-\pi$. ¦ **Step 2: complex pairs.** For a pair on the left the two starting angles cancel, and the final sum is $\pi$. So together $+\pi$. For a pair on the right it is $-\pi$.
+. **Langkah 3: hitung semuanya.** Setiap akar di kiri menyumbang $\frac\pi2$, dan setiap akar di kanan $-\frac\pi2$. Jumlahnya $\left((n-Z)-Z\right)\frac\pi2$. $\blacksquare$ ¦ **Step 3: count them all.** Every root on the left contributes $\frac\pi2$, and every root on the right $-\frac\pi2$. The sum is $\left((n-Z)-Z\right)\frac\pi2$. $\blacksquare$
+. **Batas berlakunya:** akar tepat di sumbu imajiner membuat $p(i\omega)=0$ di suatu $\omega$, dan di sana sudutnya tidak ada. ¦ **Where it stops:** a root right on the imaginary axis makes $p(i\omega)=0$ at some $\omega$, and there the angle does not exist.
 }
-{= Berapa akar $s^3+s^2+2s+8$ di setengah bidang kanan? ¦ How many roots does $s^3+s^2+2s+8$ have in the right half plane?
-. $p(i\omega)=(8-\omega^2)+i\omega(2-\omega^2)$. Mulai di 8. Untuk $\omega<\sqrt2$ di atas sumbu real. Di $\omega=\sqrt2$ memotong sumbu real di $+6$, lalu turun, dan berakhir menuju $-90°$. ¦ $p(i\omega)=(8-\omega^2)+i\omega(2-\omega^2)$. It starts at 8. For $\omega<\sqrt2$ it lies above the real axis. At $\omega=\sqrt2$ it crosses the real axis at $+6$, then goes down and ends towards $-90°$.
-. $(3-2Z)\frac\pi2=-\frac\pi2$ memberi $Z=2$. Cek: $(s+2)(s^2-s+4)$ ✓. ¦ $(3-2Z)\frac\pi2=-\frac\pi2$ gives $Z=2$. Check: $(s+2)(s^2-s+4)$ ✓.
+{= Berapa akar $s^3+s^2+2s+8$ yang terletak di setengah bidang kanan? ¦ How many roots of $s^3+s^2+2s+8$ lie in the right half plane?
+. **Ikuti kurvanya.** $p(i\omega)=(8-\omega^2)+i\omega(2-\omega^2)$. Ia mulai di 8. Untuk $\omega<\sqrt2$ ia di atas sumbu real. Di $\omega=\sqrt2$ ia memotong sumbu itu di $+6$ dan turun ke bawahnya. Untuk $\omega$ yang besar suku $-i\omega^3$ menang, dan sudutnya menuju $-90°$. ¦ **Follow the curve.** $p(i\omega)=(8-\omega^2)+i\omega(2-\omega^2)$. It starts at 8. For $\omega<\sqrt2$ it lies above the real axis. At $\omega=\sqrt2$ it crosses that axis at $+6$ and goes below it. For large $\omega$ the term $-i\omega^3$ wins, and the angle tends to $-90°$.
+. **Hitung.** $(3-2Z)\frac\pi2=-\frac\pi2$ memberi $Z=2$. ¦ **Count.** $(3-2Z)\frac\pi2=-\frac\pi2$ gives $Z=2$.
+. **Periksa.** Polinom itu $(s+2)(s^2-s+4)$, dan akar faktor kedua punya bagian real $\frac12$. ¦ **Check.** The polynomial is $(s+2)(s^2-s+4)$, and the roots of the second factor have real part $\frac12$.
 }
 # Teorema Rouché ¦ Rouché's theorem
-{! Kalau $f,g$ analitik di $C$ dan di dalamnya, dan $|g|<|f|$ di $C$, maka $f$ dan $f+g$ punya jumlah nol yang sama di dalam $C$. ¦ If $f,g$ are analytic on $C$ and inside it, and $|g|<|f|$ on $C$, then $f$ and $f+g$ have the same number of zeros inside $C$.
-. **Asumsi:** ketaksamaannya tegas di **seluruh** $C$. Di dalam $C$ nggak perlu. ¦ **Assumption:** the inequality is strict on **all** of $C$. Inside $C$ it is not needed.
-. Untuk $0\le t\le1$, $|f+tg|\ge|f|-|g|>0$ di $C$. Jadi $N(t)=\frac1{2\pi i}\oint\frac{f'+tg'}{f+tg}dz$ kontinu terhadap $t$ ✓. ¦ For $0\le t\le1$, $|f+tg|\ge|f|-|g|>0$ on $C$. So $N(t)=\frac1{2\pi i}\oint\frac{f'+tg'}{f+tg}dz$ is continuous in $t$ ✓.
-. $N(t)$ bilangan bulat, jadi konstan: $N(0)=N(1)$ ✓. $\blacksquare$ ¦ $N(t)$ is a whole number, so it is constant: $N(0)=N(1)$ ✓. $\blacksquare$
-. Bayangkan orang dan anjingnya mengelilingi tiang: kalau talinya selalu lebih pendek dari jarak orang ke tiang, keduanya berputar sama banyak. ¦ Think of a person and a dog walking round a pole: if the leash is always shorter than the person's distance to the pole, both go round equally often.
+. Seringkali satu suku dari sebuah fungsi jauh lebih besar daripada yang lain di seluruh kontur. Rasanya suku itu saja sudah menentukan banyaknya nol di dalam. Itu memang benar. ¦ Often one term of a function is much larger than the others on the whole contour. It seems that this term alone should fix the number of zeros inside. That is indeed true.
+{! Kalau $f$ dan $g$ analitik di $C$ dan di dalamnya, dan $|g|<|f|$ di $C$, maka $f$ dan $f+g$ punya nol yang sama banyaknya di dalam $C$. ¦ If $f$ and $g$ are analytic on $C$ and inside it, and $|g|<|f|$ on $C$, then $f$ and $f+g$ have the same number of zeros inside $C$.
+. **Asumsi:** ketaksamaannya berlaku di **seluruh** $C$. Di dalam $C$ ia tidak diperlukan. ¦ **Assumption:** the inequality holds on **all** of $C$. Inside $C$ it is not needed.
+. **Langkah 1: hidupkan $g$ perlahan-lahan.** Untuk $0\le t\le1$ berlaku $|f+tg|\ge|f|-|g|>0$ di $C$. Jadi banyaknya nol, $N(t)=\frac1{2\pi i}\oint\frac{f'+tg'}{f+tg}\,dz$, berubah secara kontinu dengan $t$. ¦ **Step 1: switch $g$ on slowly.** For $0\le t\le1$ we have $|f+tg|\ge|f|-|g|>0$ on $C$. So the number of zeros, $N(t)=\frac1{2\pi i}\oint\frac{f'+tg'}{f+tg}\,dz$, changes continuously with $t$.
+. **Langkah 2: bilangan bulat tidak bisa berubah perlahan.** $N(t)$ selalu bulat dan kontinu, jadi konstan. $N(0)=N(1)$. $\blacksquare$ ¦ **Step 2: whole numbers cannot change slowly.** $N(t)$ is always whole and continuous, so it is constant. $N(0)=N(1)$. $\blacksquare$
+. **Artinya.** Bayangkan seseorang berjalan mengelilingi sebuah tiang dengan seekor anjing di tali. Kalau talinya selalu lebih pendek daripada jarak orang itu ke tiang, si anjing mengelilingi tiang sebanyak orangnya. ¦ **What it means.** Imagine a person walking round a pole with a dog on a leash. If the leash is always shorter than the person’s distance to the pole, the dog goes round the pole as often as the person.
+. **Batas berlakunya:** satu titik di $C$ dengan $|g|=|f|$ sudah cukup untuk merusaknya, karena $f+g$ bisa nol tepat di sana. ¦ **Where it stops:** one point on $C$ with $|g|=|f|$ is enough to spoil it, because $f+g$ may be zero right there.
 }
-{= Berapa akar $z^5+6z+2$ di $|z|<1$, dan di $1<|z|<2$? ¦ How many roots does $z^5+6z+2$ have in $|z|<1$, and in $1<|z|<2$?
-. $|z|=1$: $|6z|=6>3\ge|z^5+2|$: satu akar. $|z|=2$: $|z^5|=32>14\ge|6z+2|$: lima akar. Jadi empat di cincinnya. ¦ On $|z|=1$: $|6z|=6>3\ge|z^5+2|$: one root. On $|z|=2$: $|z^5|=32>14\ge|6z+2|$: five roots. So four in the ring.
+{= Berapa akar $z^5+6z+2$ di $|z|<1$, dan berapa di $1<|z|<2$? ¦ How many roots does $z^5+6z+2$ have in $|z|<1$, and how many in $1<|z|<2$?
+. **Di $|z|=1$** suku $6z$ yang terbesar: $6>3\ge|z^5+2|$. Suku itu punya satu nol, jadi ada satu akar di dalam. ¦ **On $|z|=1$** the term $6z$ is the largest: $6>3\ge|z^5+2|$. That term has one zero, so there is one root inside.
+. **Di $|z|=2$** suku $z^5$ yang terbesar: $32>14\ge|6z+2|$. Suku itu punya lima nol, jadi kelima akarnya di dalam. ¦ **On $|z|=2$** the term $z^5$ is the largest: $32>14\ge|6z+2|$. That term has five zeros, so all five roots are inside.
+. **Jadi** empat akar terletak di cincin itu. ¦ **So** four roots lie in that ring.
 }
 # Laplace balik ¦ The inverse Laplace transform
-{! (Bromwich) $F$ rasional dengan derajat penyebut lebih besar. Untuk $c$ di kanan semua kutub, $\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}F(s)e^{st}ds$ adalah jumlah semua residu $F(s)e^{st}$ untuk $t>0$, dan 0 untuk $t<0$. ¦ (Bromwich) $F$ is rational with a denominator of higher degree. For $c$ to the right of all poles, $\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}F(s)e^{st}ds$ is the sum of all residues of $F(s)e^{st}$ for $t>0$, and 0 for $t<0$.
-. **Asumsi:** $F\to0$ di tak hingga, dan $t\ne0$. ¦ **Assumption:** $F\to0$ at infinity, and $t\ne0$.
-. $t>0$: tutup dengan busur besar ke **kiri**. Dengan $s=c+iz$, $e^{st}=e^{ct}e^{izt}$: ini lemma Jordan, dan busurnya hilang. Di dalam ada semua kutub ✓. ¦ $t>0$: close with a large arc to the **left**. With $s=c+iz$, $e^{st}=e^{ct}e^{izt}$: this is Jordan's lemma, and the arc vanishes. Inside are all the poles ✓.
-. $t<0$: tutup ke **kanan**. Di sana nggak ada kutub ✓. $\blacksquare$ ¦ $t<0$: close to the **right**. There are no poles there ✓. $\blacksquare$
-. Cek dengan definisinya: residu $\frac{e^{st}}{s-a}$ di $a$ adalah $e^{at}$, dan $\int_0^\infty e^{at}e^{-st}dt=\frac1{s-a}$ ✓. ¦ Check with the definition: the residue of $\frac{e^{st}}{s-a}$ at $a$ is $e^{at}$, and $\int_0^\infty e^{at}e^{-st}dt=\frac1{s-a}$ ✓.
+. Di [bab tentang transformasi Laplace](#/math/lessons/pd-laplace) kita kembali ke waktu lewat sebuah tabel. Sebenarnya ada sebuah rumus langsung. Untuk itu kita berintegral sepanjang garis tegak $\operatorname{Re}s=c$ di bidang $s$. ¦ In the [chapter on the Laplace transform](#/math/lessons/pd-laplace) we returned to time through a table. In fact there is a direct formula. For it we integrate along an upright line $\operatorname{Re}s=c$ in the $s$ plane.
+{! (Bromwich) $F$ rasional dan derajat penyebutnya lebih besar daripada pembilangnya. $c$ terletak di kanan semua kutub. Maka $\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}F(s)e^{st}\,ds$ adalah jumlah semua residu $F(s)e^{st}$ untuk $t>0$, dan 0 untuk $t<0$. ¦ (Bromwich) $F$ is rational and the degree of its denominator is higher than that of its numerator. $c$ lies to the right of all poles. Then $\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}F(s)e^{st}\,ds$ is the sum of all residues of $F(s)e^{st}$ for $t>0$, and 0 for $t<0$.
+. **Asumsi:** $F\to0$ di kejauhan, dan $t\ne0$. ¦ **Assumption:** $F\to0$ far away, and $t\ne0$.
+. **Langkah 1: $t>0$.** Tutup garis itu dengan busur besar ke **kiri**. Dengan $s=c+iz$ didapat $e^{st}=e^{ct}e^{izt}$, dan ini tepat keadaan di [lemma Jordan](#/math/lessons/vk-jordan). Jadi busurnya hilang, dan di dalam terletak semua kutub. ¦ **Step 1: $t>0$.** Close the line with a large arc to the **left**. With $s=c+iz$ we get $e^{st}=e^{ct}e^{izt}$, and this is exactly the situation of [Jordan’s lemma](#/math/lessons/vk-jordan). So the arc vanishes, and all the poles lie inside.
+. **Langkah 2: $t<0$.** Tutup ke **kanan**. Di sana tidak ada kutub, jadi hasilnya 0. $\blacksquare$ ¦ **Step 2: $t<0$.** Close to the **right**. There are no poles there, so the result is 0. $\blacksquare$
+. **Artinya.** Cobalah dengan $F=\frac1{s-a}$. Residu $\frac{e^{st}}{s-a}$ adalah $e^{at}$, dan memang $\int_0^\infty e^{at}e^{-st}\,dt=\frac1{s-a}$. Sebuah kutub ganda memberi $te^{at}$, langsung dari rumus residu orde dua. ¦ **What it means.** Try it with $F=\frac1{s-a}$. The residue of $\frac{e^{st}}{s-a}$ is $e^{at}$, and indeed $\int_0^\infty e^{at}e^{-st}\,dt=\frac1{s-a}$. A double pole gives $te^{at}$, straight from the residue formula of order two.
+. **Batas berlakunya:** kalau $F$ punya sebuah potongan, misalnya $\frac1{\sqrt s}$, konturnya harus mengitari potongan itu. Lihat tantangan pertama. ¦ **Where it stops:** if $F$ has a cut, such as $\frac1{\sqrt s}$, the contour must go around that cut. See the first challenge.
 }
-. Kutub ganda memberi $te^{at}$ langsung dari rumus residu orde dua, tanpa tabel. ¦ A double pole gives $te^{at}$ straight from the formula for a residue of order two, without a table.
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Isinya ¦ What it says |
+| $\frac1{2\pi i}\oint_C\frac{f'}f\,dz=Z-P$ | Banyaknya nol dikurangi banyaknya kutub di dalam $C$ ¦ Number of zeros minus number of poles inside $C$ |
+| $(n-2Z)\frac\pi2$ | Perubahan sudut $p(i\omega)$ untuk $\omega$ dari 0 ke $\infty$ ¦ Change of the angle of $p(i\omega)$ for $\omega$ from 0 to $\infty$ |
+| Rouché | $\lvert g\rvert<\lvert f\rvert$ di $C$: $f$ dan $f+g$ punya nol yang sama banyaknya ¦ $\lvert g\rvert<\lvert f\rvert$ on $C$: $f$ and $f+g$ have equally many zeros |
+| Bromwich | $f(t)=\sum\operatorname{Res}F(s)e^{st}$ untuk $t>0$ ¦ $f(t)=\sum\operatorname{Res}F(s)e^{st}$ for $t>0$ |
 # Tantangan ¦ Challenges
-{ (Potongan, bukan kutub) Buktikan transformasi balik $\frac1{\sqrt s}$ adalah $\frac1{\sqrt{\pi t}}$. ¦ (A cut instead of a pole) Prove that the inverse transform of $\frac1{\sqrt s}$ is $\frac1{\sqrt{\pi t}}$.
-. Potong di sumbu real negatif. Tutup ke kiri tapi menyusuri kedua tepi potongan. Di $s=-x$, $\sqrt s=\pm i\sqrt x$ di tepi atas dan bawah. Lingkaran kecil di 0 menyumbang $O(\sqrt\epsilon)$ ✓. ¦ Cut along the negative real axis. Close to the left, but follow both edges of the cut. At $s=-x$, $\sqrt s=\pm i\sqrt x$ on the upper and lower edge. The small circle at 0 contributes $O(\sqrt\epsilon)$ ✓.
-. Kedua tepi memberi $\frac1\pi\int_0^\infty\frac{e^{-xt}}{\sqrt x}dx$. Dengan $x=\frac{u^2}t$: $\frac2{\pi\sqrt t}\int_0^\infty e^{-u^2}du=\frac1{\sqrt{\pi t}}$. Kutub memberi eksponensial, potongan memberi ekor berpangkat: difusi dan efek kulit. $\blacksquare$ ¦ The two edges give $\frac1\pi\int_0^\infty\frac{e^{-xt}}{\sqrt x}dx$. With $x=\frac{u^2}t$: $\frac2{\pi\sqrt t}\int_0^\infty e^{-u^2}du=\frac1{\sqrt{\pi t}}$. Poles give exponentials, cuts give power-law tails: diffusion and the skin effect. $\blacksquare$
+{ **Potongan, bukan kutub.** Buktikan bahwa transformasi Laplace balik dari $\frac1{\sqrt s}$ adalah $\frac1{\sqrt{\pi t}}$. ¦ **A cut instead of a pole.** Prove that the inverse Laplace transform of $\frac1{\sqrt s}$ is $\frac1{\sqrt{\pi t}}$.
+. **Konturnya.** Letakkan potongannya di sumbu real negatif. Tutup garis Bromwich ke kiri, tetapi susuri kedua tepi potongan itu. Di $s=-x$ berlaku $\sqrt s=\pm i\sqrt x$, di tepi atas dan di tepi bawah. Lingkaran kecil di 0 dengan jari-jari $\epsilon$ hilang, karena sumbangannya sebanding dengan $\sqrt\epsilon$. ¦ **The contour.** Put the cut along the negative real axis. Close the Bromwich line to the left, but follow both edges of the cut. At $s=-x$ we have $\sqrt s=\pm i\sqrt x$, on the upper and on the lower edge. The small circle of radius $\epsilon$ at 0 vanishes, because its contribution goes as $\sqrt\epsilon$.
+. **Kedua tepi** bersama memberi $\frac1\pi\int_0^\infty\frac{e^{-xt}}{\sqrt x}\,dx$. Dengan $x=\frac{u^2}t$ itu menjadi $\frac2{\pi\sqrt t}\int_0^\infty e^{-u^2}\,du=\frac1{\sqrt{\pi t}}$. $\blacksquare$ ¦ **The two edges** together give $\frac1\pi\int_0^\infty\frac{e^{-xt}}{\sqrt x}\,dx$. With $x=\frac{u^2}t$ this becomes $\frac2{\pi\sqrt t}\int_0^\infty e^{-u^2}\,du=\frac1{\sqrt{\pi t}}$. $\blacksquare$
+. **Artinya.** Kutub memberi eksponensial, sedangkan potongan memberi ekor berbentuk pangkat. Ekor seperti itu muncul di difusi dan di efek kulit. ¦ **What it means.** Poles give exponentials, whereas cuts give tails with a power law. Such tails appear in diffusion and in the skin effect.
 }
-{ (Teorema dasar, lagi) Buktikan dengan Rouché bahwa $z^n+a_{n-1}z^{n-1}+\dots+a_0$ punya tepat $n$ akar, dan semuanya di $|z|<1+\max|a_k|$. ¦ (The fundamental theorem again) Prove with Rouché that $z^n+a_{n-1}z^{n-1}+\dots+a_0$ has exactly $n$ roots, all with $|z|<1+\max|a_k|$.
-. Misalkan $A=\max|a_k|$ dan $|z|=R\ge1+A$. $|a_{n-1}z^{n-1}+\dots+a_0|\le A\frac{R^n-1}{R-1}\le R^n-1<R^n=|z^n|$ ✓. ¦ Let $A=\max|a_k|$ and $|z|=R\ge1+A$. $|a_{n-1}z^{n-1}+\dots+a_0|\le A\frac{R^n-1}{R-1}\le R^n-1<R^n=|z^n|$ ✓.
-. $z^n$ punya $n$ nol di dalam, jadi polinomnya juga. Di lingkaran itu sendiri dan di luarnya nggak ada nol. $\blacksquare$ ¦ $z^n$ has $n$ zeros inside, so the polynomial has too. There are none on the circle itself or outside. $\blacksquare$
+{ **Teorema dasar aljabar, sekali lagi.** Buktikan dengan Rouché bahwa $z^n+a_{n-1}z^{n-1}+\dots+a_0$ punya tepat $n$ akar, dan semuanya memenuhi $|z|<1+\max|a_k|$. ¦ **The fundamental theorem of algebra, once more.** Prove with Rouché that $z^n+a_{n-1}z^{n-1}+\dots+a_0$ has exactly $n$ roots, and that all of them satisfy $|z|<1+\max|a_k|$.
+. **Suku mana yang menang?** Ambil $A=\max|a_k|$ dan $|z|=R\ge1+A$. Suku-suku yang lebih rendah bersama paling besar $A\frac{R^n-1}{R-1}\le R^n-1$, dan itu kurang dari $|z^n|=R^n$. ¦ **Which term wins?** Take $A=\max|a_k|$ and $|z|=R\ge1+A$. The lower terms together are at most $A\frac{R^n-1}{R-1}\le R^n-1$, and that is less than $|z^n|=R^n$.
+. **Hitung.** $z^n$ punya $n$ nol di dalam lingkaran itu, jadi polinomnya juga. Ketaksamaan yang sama menunjukkan bahwa di lingkaran itu dan di luarnya tidak ada nol. $\blacksquare$ ¦ **Count.** $z^n$ has $n$ zeros inside that circle, so the polynomial has too. The same inequality shows that there are no zeros on the circle or outside it. $\blacksquare$
 }
-{ (Akar bergerak mulus) Kenapa akar polinom bergerak kontinu kalau koefisiennya diubah sedikit? ¦ (Roots move smoothly) Why do the roots of a polynomial move continuously when its coefficients change a little?
-. Ambil lingkaran kecil $C$ di sekitar akar $a$ berkelipatan $m$ tanpa akar lain. Di $C$, $|p|\ge\delta>0$. Kalau perubahan koefisiennya cukup kecil, perubahan $p$ di $C$ lebih kecil dari $\delta$ ✓. ¦ Take a small circle $C$ around a root $a$ of multiplicity $m$ with no other roots. On $C$, $|p|\ge\delta>0$. If the change of the coefficients is small enough, $p$ changes on $C$ by less than $\delta$ ✓.
-. Rouché: tetap ada $m$ akar di dalam $C$, sekecil apa pun $C$. Jadi kestabilan cuma bisa hilang lewat sumbu imajiner, dasar root locus. $\blacksquare$ ¦ Rouché: there are still $m$ roots inside $C$, however small $C$ is. So stability can only be lost through the imaginary axis, the basis of the root locus. $\blacksquare$
+{ **Akar bergerak tanpa melompat.** Mengapa akar sebuah polinom bergerak secara kontinu kalau koefisiennya diubah sedikit? ¦ **Roots move without jumping.** Why do the roots of a polynomial move continuously when its coefficients are changed a little?
+. **Sebuah lingkaran kecil.** Ambil $C$ di sekitar sebuah akar $a$ dengan kelipatan $m$, sekecil itu sehingga tidak ada akar lain di dalamnya atau di atasnya. Di $C$ berlaku $|p|\ge\delta$ untuk sebuah $\delta>0$. Kalau perubahan koefisiennya cukup kecil, $p$ di $C$ berubah kurang dari $\delta$. ¦ **A small circle.** Take $C$ around a root $a$ of multiplicity $m$, so small that no other root lies inside or on it. On $C$ we have $|p|\ge\delta$ for some $\delta>0$. If the change of the coefficients is small enough, $p$ changes on $C$ by less than $\delta$.
+. **Pakai Rouché.** Jadi di dalam $C$ tetap ada $m$ akar, sekecil apa pun $C$ dipilih. $\blacksquare$ ¦ **Use Rouché.** So there are still $m$ roots inside $C$, however small $C$ is chosen. $\blacksquare$
+. **Artinya.** Kalau sebuah parameter diubah, kestabilan hanya bisa hilang saat sebuah kutub melewati sumbu imajiner. Itulah dasar diagram tempat kedudukan akar. ¦ **What it means.** If a parameter is changed, stability can only be lost when a pole crosses the imaginary axis. That is the basis of the root locus diagram.
 }
-? $f=\frac{z^2(z-3)}{(z-1)^4}$, $C:|z|=2$. $f(C)$ mengelilingi 0 berapa kali? ¦ $f=\frac{z^2(z-3)}{(z-1)^4}$, $C:|z|=2$. How often does $f(C)$ go round 0?
+? $f=\frac{z^2(z-3)}{(z-1)^4}$ dan $C$ lingkaran $|z|=2$. Berapa kali $f(C)$ mengelilingi 0? ¦ $f=\frac{z^2(z-3)}{(z-1)^4}$ and $C$ is the circle $|z|=2$. How many times does $f(C)$ go around 0?
 + $-2$
 - 2
 - $-1$
 - 3
-^ $Z=2$, $P=4$.
-? Akar $z^4-5z+1$ di $|z|<1$? ¦ Roots of $z^4-5z+1$ in $|z|<1$?
+^ Di dalam ada nol ganda di 0 dan kutub orde 4 di 1, jadi $Z-P=2-4$. ¦ Inside there are a double zero at 0 and a pole of order 4 at 1, so $Z-P=2-4$.
+? Berapa akar $z^4-5z+1$ yang terletak di $|z|<1$? ¦ How many roots of $z^4-5z+1$ lie in $|z|<1$?
 + 1
 - 4
 - 0
 - 3
-^ $5>1+1$.
-? $p$ berderajat 5 dan sudut $p(i\omega)$ naik total $\frac\pi2$. Akar di kanan? ¦ $p$ has degree 5 and the angle of $p(i\omega)$ rises by $\frac\pi2$ in all. Roots on the right?
+^ Di $|z|=1$ suku $5z$ menang, karena $5>1+1$, dan ia punya satu nol. ¦ On $|z|=1$ the term $5z$ wins, because $5>1+1$, and it has one zero.
+? $p$ berderajat 5, dan sudut $p(i\omega)$ naik $\frac\pi2$ untuk $\omega$ dari 0 ke $\infty$. Berapa akar di setengah bidang kanan? ¦ $p$ has degree 5, and the angle of $p(i\omega)$ rises by $\frac\pi2$ for $\omega$ from 0 to $\infty$. How many roots lie in the right half plane?
 + 2
 - 1
 - 3
 - 0
-^ $5-2Z=1$.
-? Untuk $t<0$ garis Bromwich ditutup ke? ¦ For $t<0$ the Bromwich line is closed to the?
-+ Kanan ¦ Right
-- Kiri ¦ Left
-- Atas ¦ Top
-- Mana saja ¦ Either side
-^ $e^{st}$ mengecil di kanan. ¦ $e^{st}$ shrinks on the right.
-? Transformasi balik $\frac1{(s+2)^3}$ di $t>0$? ¦ The inverse transform of $\frac1{(s+2)^3}$ for $t>0$?
+^ $5-2Z=1$, jadi $Z=2$. ¦ $5-2Z=1$, so $Z=2$.
+? Ke arah mana garis Bromwich ditutup untuk $t<0$? ¦ Which way is the Bromwich line closed for $t<0$?
++ Ke kanan ¦ To the right
+- Ke kiri ¦ To the left
+- Ke atas ¦ Upwards
+- Ke arah mana saja ¦ Either way
+^ Untuk $t<0$ $|e^{st}|$ mengecil ke kanan. ¦ For $t<0$, $|e^{st}|$ shrinks to the right.
+? Apa transformasi Laplace balik dari $\frac1{(s+2)^3}$ untuk $t>0$? ¦ What is the inverse Laplace transform of $\frac1{(s+2)^3}$ for $t>0$?
 + $\frac{t^2}2e^{-2t}$
 - $t^2e^{-2t}$
 - $\frac{t^3}6e^{-2t}$
 - $\frac12e^{-2t}$
-^ $\frac1{2!}\frac{d^2}{ds^2}e^{st}$.
-? Garis $c$ digeser ke kiri melewati satu kutub sederhana. Hasil integralnya? ¦ The line $c$ is moved left past one simple pole. The integral?
-+ Berkurang sebesar residu kutub itu ¦ Loses the residue of that pole
-- Nggak berubah ¦ Does not change
-- Jadi nol ¦ Becomes zero
-- Jadi tak hingga ¦ Becomes infinite
-^ Memilih garis = memilih daerah konvergensi. ¦ Choosing the line means choosing the region of convergence.
+^ Residu orde tiga adalah $\frac1{2!}\frac{d^2}{ds^2}e^{st}$ di $s=-2$. ¦ The residue of order three is $\frac1{2!}\frac{d^2}{ds^2}e^{st}$ at $s=-2$.
+? Garis Bromwich digeser ke kiri melewati satu kutub sederhana. Apa yang terjadi dengan nilai integralnya? ¦ The Bromwich line is moved left past one simple pole. What happens to the value of the integral?
++ Berkurang sebesar residu kutub itu ¦ It drops by the residue of that pole
+- Tidak berubah ¦ It does not change
+- Menjadi nol ¦ It becomes zero
+- Menjadi tak hingga ¦ It becomes infinite
+^ Memilih garis berarti memilih daerah konvergensinya, dan dengan itu sinyalnya. ¦ Choosing the line means choosing the region of convergence, and with it the signal.
 `),
 ];
