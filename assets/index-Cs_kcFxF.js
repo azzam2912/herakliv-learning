@@ -43848,255 +43848,317 @@ $ pivot.py
 - 72
 - 65
 ^ $m\left(1+\frac1k\right)-1=60\cdot1.2-1$.
-`)],Cta=[f("ag-larik","ag-data","Larik yang tumbuh ¦ Arrays that grow","Biaya rata-rata yang dijamin, bukan diharapkan: metode potensial, faktor tumbuh yang baik, dan kapan memori boleh dikembalikan. ¦ An average cost that is guaranteed, not hoped for: the potential method, a good growth factor, and when memory may be given back.",String.raw`
-. Kamu dari ilmu komputer, jadi sepuluh materi ini ringkas: tiap alat dengan **buktinya**, lalu satu tempat di perancangan chip di mana alat itu dipakai. Kita mulai dari yang paling sering kamu pakai tanpa sadar. ¦ You come from computer science, so these ten lessons are brief: each tool with its **proof**, then one place in chip design where it is used. We start with the one you use most often without noticing.
-| Butuhnya ¦ What you need | Pakai ¦ Use | Biaya ¦ Cost
-| ambil yang ke-$i$, tambah di ujung ¦ take the $i$-th, add at the end | larik yang tumbuh ¦ a growing array | $O(1)$, rata-rata terjamin untuk menambah ¦ $O(1)$, a guaranteed average for adding
-| ada atau nggak? ¦ is it there? | [hash](#/math/lessons/ag-hash) | $O(1)$, harapan ¦ $O(1)$, expected
-| yang terdekat, urutan, rentang ¦ nearest, order, ranges | [pohon seimbang](#/math/lessons/ag-avl) ¦ [balanced tree](#/math/lessons/ag-avl) | $O(\log n)$
-| yang terkecil saja, berulang kali ¦ only the smallest, again and again | [heap](#/math/lessons/ag-tumpuk) | $O(\log n)$
+`)],Cta=[f("ag-larik","ag-data","Larik yang tumbuh ¦ Arrays that grow","Bab ini menjelaskan biaya rata-rata yang dijamin untuk deretan operasi mana pun, dengan metode potensial, dan memakainya untuk larik yang tumbuh dan mengecil. ¦ This chapter explains average costs that are guaranteed for any sequence of operations, with the potential method, and uses it for arrays that grow and shrink.",String.raw`
+. Sepuluh bab di tingkat algoritma ini menganggap bahwa kamu sudah pernah memrogram, dan bahwa kamu mengenal [notasi O](#/math/lessons/py-cari). Setiap bab membahas satu alat. Kita mendefinisikannya, membuktikan bahwa ia benar dan cepat, dan menunjukkan di mana ia dipakai, sering di perancangan chip. ¦ The ten chapters of this algorithms level assume that you have programmed before, and that you know [O notation](#/math/lessons/py-cari). Every chapter covers one tool. We define it, prove that it is right and fast, and show where it is used, often in chip design.
+: Struktur data ¦ Data structure :: Cara menyimpan data, bersama dengan operasi yang bisa dilakukan padanya. ¦ A way of storing data, together with the operations that can be done on it.
+. Struktur yang baik bergantung pada pertanyaan yang ingin kita jawab. Tabel ini memberi peta untuk lima bab yang pertama. $n$ adalah banyaknya data. ¦ The right structure depends on the question we want to answer. This table is a map of the first five chapters. $n$ is the number of items.
+| Yang dibutuhkan ¦ What is needed | Struktur ¦ Structure | Biaya satu operasi ¦ Cost of one operation |
+| Mengambil data ke-$i$, menambah di ujung ¦ Take item $i$, add at the end | Larik yang tumbuh ¦ A growing array | $O(1)$, untuk menambah sebagai rata-rata yang dijamin ¦ $O(1)$, for adding as a guaranteed average |
+| Apakah sebuah kunci ada? ¦ Is a key present? | [Tabel hash](#/math/lessons/ag-hash) ¦ [Hash table](#/math/lessons/ag-hash) | $O(1)$ sebagai harapan ¦ $O(1)$ in expectation |
+| Tetangga terdekat, urutan, rentang ¦ Nearest neighbour, order, ranges | [Pohon seimbang](#/math/lessons/ag-avl) ¦ [Balanced tree](#/math/lessons/ag-avl) | $O(\log n)$ |
+| Hanya yang terkecil, berulang kali ¦ Only the smallest, again and again | [Heap](#/math/lessons/ag-tumpuk) ¦ [A heap](#/math/lessons/ag-tumpuk) | $O(\log n)$ |
+# Larik dan kapasitasnya ¦ An array and its capacity
+: Larik ¦ Array :: Data yang disimpan berdampingan di satu blok memori. Karena itu alamat data ke-$i$ bisa langsung dihitung. ¦ Items stored side by side in one block of memory. That is why the address of item $i$ can be computed directly.
+: Kapasitas ¦ Capacity :: Banyaknya tempat di blok itu. Isinya bisa lebih sedikit daripada kapasitasnya. ¦ The number of places in that block. It may hold fewer items than its capacity.
+. Apa yang terjadi kalau bloknya penuh dan kita ingin menambah satu data lagi? Tempat di sebelahnya mungkin sudah dipakai. Jadi kita meminta blok baru yang $g$ kali lebih besar, dan menyalin semua data ke sana. Langkah seperti itu bisa menyalin sejuta data. Kita tetap boleh menyebut penambahan itu murah, karena sebuah langkah yang mahal hanya datang sesudah banyak langkah yang murah. ¦ What happens if the block is full and we want to add one more item? The place next to it may be in use already. So we ask for a new block that is $g$ times as large, and copy all items there. A step like that may copy a million items. We may still call adding cheap, because an expensive step only comes after many cheap ones.
 # Potensial ¦ Potential
-. Larik yang penuh pindah ke blok yang $g$ kali lebih besar. Satu langkah bisa menyalin sejuta data. Tapi kenapa itu nggak apa-apa? Karena langkah mahal cuma datang sesudah banyak langkah murah. **Metode potensial** membuatnya jadi hitungan: simpan "tabungan" $\Phi\ge0$, dan hitung biaya + perubahan tabungan. ¦ A full array moves to a block $g$ times as large. One step may copy a million items. Why is that all right? Because an expensive step only comes after many cheap ones. The **potential method** turns this into arithmetic: keep "savings" $\Phi\ge0$, and count cost + change of savings.
-{! (Tumbuh dengan faktor $g$) Mulai dari kosong, $n$ kali menambah di ujung menyalin kurang dari $\frac g{g-1}n$ data (dengan kapasitas yang dibulatkan ke atas ke bilangan bulat). ¦ (Growing by a factor $g$) Starting empty, adding $n$ items at the end copies fewer than $\frac g{g-1}n$ items (with capacities rounded up to integers).
-. **Asumsi:** $g>1$ tetap, kapasitas baru paling sedikit $g$ kali yang lama, dan satu salinan berharga 1. ¦ **Assumptions:** $g>1$ is fixed, a new capacity is at least $g$ times the old, and one copy costs 1.
-. Sesudah pindah dari kapasitas $m$, larik berisi $m$ data di blok $\ge gm$. Sampai pindah berikutnya ada paling sedikit $(g-1)m$ penambahan. ¦ After moving out of capacity $m$, the array holds $m$ items in a block of $\ge gm$. Until the next move there are at least $(g-1)m$ additions.
-. Pilih $\Phi=\frac{g}{g-1}\left(\text{isi}-\frac{\text{kapasitas}}g\right)$, atau 0 kalau itu negatif. Tepat sebelum pindah isinya $=$ kapasitas $=M$: $\Phi=\frac g{g-1}\cdot\frac{g-1}gM=M$, cukup untuk membayar $M$ salinan. Sesudahnya $\Phi=0$. ¦ Choose $\Phi=\frac{g}{g-1}\left(\text{size}-\frac{\text{capacity}}g\right)$, or 0 if that is negative. Just before a move size $=$ capacity $=M$: $\Phi=\frac g{g-1}\cdot\frac{g-1}gM=M$, enough to pay for $M$ copies. Afterwards $\Phi=0$.
-. Tiap penambahan menaikkan $\Phi$ paling banyak $\frac g{g-1}$. Jadi salinan seluruhnya $\le\frac g{g-1}n-\Phi_{akhir}$. $\blacksquare$ ¦ Each addition raises $\Phi$ by at most $\frac g{g-1}$. So all copies together are $\le\frac g{g-1}n-\Phi_{end}$. $\blacksquare$
-. **Batas berlakunya:** ini jaminan untuk **jumlahnya**. Satu langkah tetap bisa lama, jadi di [sistem dengan tenggat](#/chips/lessons/st-jadwal) orang memakai buffer berukuran tetap. ¦ **Where it stops:** this guarantees the **total**. A single step can still be slow, so [systems with deadlines](#/chips/lessons/st-jadwal) use buffers of fixed size.
+: Biaya teramortisasi ¦ Amortised cost :: Biaya rata-rata per operasi yang dijamin untuk **setiap** deretan operasi. Tidak ada peluang di dalamnya. ¦ The average cost per operation that is guaranteed for **every** sequence of operations. No probability is involved.
+: Potensial $\Phi$ ¦ Potential $\Phi$ :: Sebuah "tabungan" yang kita hitung dari keadaan struktur datanya (phi), dengan $\Phi\ge0$, dan $\Phi=0$ di awal. Setiap operasi membayar biayanya sendiri ditambah perubahan $\Phi$. ¦ A "savings account" that we compute from the state of the data structure (phi), with $\Phi\ge0$, and $\Phi=0$ at the start. Every operation pays its own cost plus the change of $\Phi$.
+. Kalau kita menjumlahkan biaya yang dibayar itu untuk semua operasi, perubahan $\Phi$ saling menghapus, dan yang tersisa hanya $\Phi_{akhir}\ge0$. Jadi biaya yang sebenarnya paling besar sama dengan yang dibayar. Operasi yang murah menabung, dan operasi yang mahal memakai tabungannya. ¦ If we add up what all operations pay, the changes of $\Phi$ cancel, and only $\Phi_{end}\ge0$ remains. So the true cost is at most what was paid. Cheap operations save, and an expensive operation spends the savings.
+{! (Tumbuh dengan faktor $g$) Mulai dari kosong, $n$ kali menambah di ujung menyalin kurang dari $\frac g{g-1}n$ data, kalau kapasitas baru selalu paling sedikit $g$ kali yang lama. ¦ (Growing by a factor $g$) Starting empty, adding $n$ items at the end copies fewer than $\frac g{g-1}n$ items, if a new capacity is always at least $g$ times the old.
+. **Asumsi:** $g>1$ tetap, kapasitasnya dibulatkan ke atas ke bilangan bulat, dan menyalin satu data berharga 1. ¦ **Assumption:** $g>1$ is fixed, capacities are rounded up to whole numbers, and copying one item costs 1.
+. **Langkah 1: pilih potensialnya.** Ambil $\Phi=\frac{g}{g-1}\left(\text{isi}-\frac{\text{kapasitas}}g\right)$, atau 0 kalau itu negatif. Tepat sesudah pindah isinya paling banyak $\frac1g$ dari kapasitas, jadi $\Phi=0$. ¦ **Step 1: choose the potential.** Take $\Phi=\frac{g}{g-1}\left(\text{size}-\frac{\text{capacity}}g\right)$, or 0 if that is negative. Right after a move the size is at most $\frac1g$ of the capacity, so $\Phi=0$.
+. **Langkah 2: tepat sebelum pindah** isinya sama dengan kapasitasnya, sebut $M$. Maka $\Phi=\frac g{g-1}\cdot\frac{g-1}gM=M$. Itu tepat cukup untuk membayar $M$ salinan. ¦ **Step 2: right before a move** the size equals the capacity, call it $M$. Then $\Phi=\frac g{g-1}\cdot\frac{g-1}gM=M$. That is exactly enough to pay for $M$ copies.
+. **Langkah 3: jumlahkan.** Setiap penambahan menaikkan $\Phi$ paling banyak $\frac g{g-1}$. Jadi semua salinan bersama-sama paling banyak $\frac g{g-1}n-\Phi_{akhir}$. $\blacksquare$ ¦ **Step 3: add up.** Every addition raises $\Phi$ by at most $\frac g{g-1}$. So all copies together are at most $\frac g{g-1}n-\Phi_{end}$. $\blacksquare$
+. **Batas berlakunya:** yang dijamin adalah **jumlahnya**. Satu langkah masih bisa lama. Karena itu [sistem dengan tenggat](#/chips/lessons/st-jadwal) memakai buffer dengan ukuran yang tetap. ¦ **Where it stops:** what is guaranteed is the **total**. A single step can still take long. That is why [systems with deadlines](#/chips/lessons/st-jadwal) use buffers of fixed size.
 }
+. Program berikut menambahkan sejuta data dengan beberapa faktor, dan menghitung salinannya. Dua baris terakhir termasuk bagian tentang mengecilkan larik di bawah ini. ¦ The following program adds a million items with several factors, and counts the copies. The last two lines belong to the section on shrinking below.
 $ larik.py
 > larik
-. Faktor kecil hemat memori dan boros salinan. Menambah seribu tempat **tetap** tiap kali memberi 500 salinan per data untuk sejuta data, dan terus naik. ¦ A small factor saves memory and wastes copies. Adding a **fixed** thousand places each time gives 500 copies per item for a million items, and it keeps rising.
-{= Untuk $g=1.5$ dan $g=2$: berapa batas salinan per data, dan berapa memori kosong terburuk sesudah pindah? ¦ For $g=1.5$ and $g=2$: what is the bound on copies per item, and the worst share of empty memory after a move?
-. $\frac{1.5}{0.5}=3$ dan $\frac21=2$ salinan. Yang kosong $1-\frac1g$: 33% dan 50%. ¦ $\frac{1.5}{0.5}=3$ and $\frac21=2$ copies. Empty is $1-\frac1g$: 33% and 50%.
-. Program mengukur 2.10 dan 1.05, di bawah batasnya, karena sejuta berhenti di antara dua perpindahan. ¦ The program measures 2.10 and 1.05, below the bounds, since a million stops between two moves.
+. Faktor yang kecil menghemat memori, tetapi menyalin lebih banyak. Kalau kita setiap kali menambah seribu tempat yang **tetap**, ada 500 salinan per data untuk sejuta data, dan itu terus naik dengan $n$. ¦ A small factor saves memory, but copies more. If we add a **fixed** thousand places each time, there are 500 copies per item for a million items, and that keeps rising with $n$.
+{= Bandingkan $g=1.5$ dan $g=2$. Berapa batas salinan per data, dan paling banyak berapa bagian dari memori yang kosong sesudah pindah? ¦ Compare $g=1.5$ and $g=2$. What is the bound on the copies per item, and at most what share of the memory is empty after a move?
+. **Salinan.** $\frac g{g-1}$ memberi $\frac{1.5}{0.5}=3$ dan $\frac21=2$ salinan per data. ¦ **Copies.** $\frac g{g-1}$ gives $\frac{1.5}{0.5}=3$ and $\frac21=2$ copies per item.
+. **Memori yang kosong.** Bagiannya $1-\frac1g$, jadi 33% dan 50%. ¦ **Empty memory.** Its share is $1-\frac1g$, so 33% and 50%.
+. **Bandingkan dengan program.** Ia mengukur 2.10 dan 1.05, di bawah batasnya. Batasnya hanya dicapai kalau larik baru saja pindah, dan sejuta kebetulan jatuh di antara dua perpindahan. ¦ **Compare with the program.** It measures 2.10 and 1.05, below the bounds. The bound is reached only if the array has just moved, and a million happens to fall between two moves.
 }
 & ag-salin Salinan per data terhadap $\log_2n$. Penggeser: faktor $g$. Garis putus-putus: batasnya. ¦ Copies per item against $\log_2n$. Slider: the factor $g$. Dashed: the bound.
 # Mengembalikan memori ¦ Giving memory back
-{! (Kecilkan di seperempat) Gandakan waktu penuh, dan belah dua waktu isinya **seperempat**. Maka deretan $n$ penambahan dan penghapusan mana pun menyalin $O(n)$ data. ¦ (Shrink at a quarter) Double when full, and halve when a **quarter** is used. Then any sequence of $n$ additions and removals copies $O(n)$ items.
-. **Asumsi:** mulai dari kosong. ¦ **Assumption:** starting empty.
-. Tepat sesudah pindah ke kapasitas $c$, ke arah mana pun, isinya $\frac c2$. Pindah berikutnya terjadi di isi $c$ atau $\frac c4$. Jadi di antaranya ada paling sedikit $\frac c4$ langkah. ¦ Right after moving to capacity $c$, in either direction, the size is $\frac c2$. The next move happens at size $c$ or $\frac c4$. So at least $\frac c4$ steps lie in between.
-. Pindah berikutnya menyalin paling banyak $c$ data: paling banyak 4 per langkah di antaranya. $\blacksquare$ ¦ The next move copies at most $c$ items: at most 4 per step in between. $\blacksquare$
-. **Batas berlakunya:** kalau dikecilkan sudah di **setengah**, sesudah pindah nggak ada jarak sama sekali. Di programnya seribu langkah menyalin empat juta data. ¦ **Where it stops:** shrinking already at a **half** leaves no distance at all after a move. In the program a thousand steps copy four million items.
+. Kalau banyak data dihapus, blok yang besar itu sia-sia. Kapan kita boleh pindah ke blok yang lebih kecil? Jawaban yang tampak wajar, "waktu isinya separuh", ternyata buruk. ¦ If many items are removed, the large block is wasted. When may we move to a smaller block? The answer that seems natural, "when it is half full", turns out to be bad.
+{! (Kecilkan di seperempat) Gandakan kapasitasnya waktu penuh, dan belah dua waktu isinya tinggal **seperempat**. Maka deretan $n$ penambahan dan penghapusan mana pun menyalin $O(n)$ data. ¦ (Shrink at a quarter) Double the capacity when full, and halve it when only a **quarter** is used. Then any sequence of $n$ additions and removals copies $O(n)$ items.
+. **Asumsi:** kita mulai dari larik yang kosong, dan setiap operasi menambah atau menghapus satu data di ujung. ¦ **Assumption:** we start with an empty array, and every operation adds or removes one item at the end.
+. **Langkah 1: jarak ke perpindahan berikutnya.** Tepat sesudah pindah ke kapasitas $c$, ke atas atau ke bawah, isinya $\frac c2$. Perpindahan berikutnya terjadi di isi $c$ atau $\frac c4$. Jadi paling sedikit $\frac c4$ operasi ada di antaranya. ¦ **Step 1: the distance to the next move.** Right after moving to capacity $c$, upwards or downwards, the size is $\frac c2$. The next move happens at size $c$ or $\frac c4$. So at least $\frac c4$ operations lie in between.
+. **Langkah 2: bagi biayanya.** Perpindahan berikutnya menyalin paling banyak $c$ data. Itu paling banyak 4 salinan untuk setiap operasi di antaranya. $\blacksquare$ ¦ **Step 2: share the cost.** The next move copies at most $c$ items. That is at most 4 copies for each operation in between. $\blacksquare$
+. **Batas berlakunya:** kalau larik sudah dikecilkan di **setengah**, isinya sesudah pindah sama dengan kapasitasnya, jadi tidak ada jarak sama sekali. Kalau menambah dan menghapus lalu bergantian, setiap beberapa operasi memicu salinan penuh. Di program di atas seribu langkah menyalin empat juta data. ¦ **Where it stops:** if the array shrinks already at a **half**, its size after the move equals its capacity, so there is no distance at all. If additions and removals then alternate, a full copy happens every few operations. In the program above a thousand steps copy four million items.
 }
-{= Larik dengan kapasitas 4096 berisi 1500, dengan aturan seperempat. Berapa langkah paling sedikit sampai pindah berikutnya? ¦ An array of capacity 4096 holds 1500 items, with the quarter rule. At least how many steps until the next move?
-. Ke bawah: sampai 1024, itu 476 penghapusan. Ke atas: 2596 penambahan. Jadi 476. ¦ Down: to 1024, which is 476 removals. Up: 2596 additions. So 476.
+{= Sebuah larik dengan kapasitas 4096 berisi 1500 data, dan memakai aturan seperempat. Paling sedikit berapa operasi sampai perpindahan berikutnya? ¦ An array of capacity 4096 holds 1500 items, and uses the quarter rule. At least how many operations until the next move?
+. **Ke bawah.** Ia dikecilkan di isi $\frac{4096}4=1024$, jadi sesudah 476 penghapusan. ¦ **Downwards.** It shrinks at size $\frac{4096}4=1024$, so after 476 removals.
+. **Ke atas.** Ia penuh di 4096, jadi sesudah 2596 penambahan. Jawabannya 476. ¦ **Upwards.** It is full at 4096, so after 2596 additions. The answer is 476.
 }
+# Ringkasan ¦ Summary
+| Lambang atau istilah ¦ Symbol or term | Artinya ¦ Meaning |
+| Biaya teramortisasi ¦ Amortised cost | Rata-rata yang dijamin untuk setiap deretan operasi ¦ An average guaranteed for every sequence of operations |
+| $\Phi$ | Potensial: tabungan yang tidak pernah negatif ¦ Potential: savings that are never negative |
+| $\frac g{g-1}$ | Batas salinan per data untuk faktor $g$ ¦ Bound on copies per item for factor $g$ |
+| $1-\frac1g$ | Bagian memori yang kosong sesudah pindah ¦ Share of memory empty after a move |
+| Penuh dan seperempat ¦ Full and a quarter | Batas untuk membesar dan mengecil ¦ The limits for growing and shrinking |
 # Tantangan ¦ Challenges
-{ (Penghitung biner) Sebuah penghitung biner naik dari 0 sampai $n$. Buktikan bahwa jumlah bit yang berganti kurang dari $2n$, dengan potensial. Apa artinya untuk [daya](#/electronics/lessons/ic-daya)? ¦ (A binary counter) A binary counter runs from 0 to $n$. Prove that fewer than $2n$ bits change in all, with a potential. What does it mean for [power](#/electronics/lessons/ic-daya)?
-. $\Phi$ = banyaknya angka 1. Satu langkah mengubah $k$ angka 1 di ujung jadi 0 dan satu 0 jadi 1: biaya $k+1$, perubahan $\Phi$ sebesar $1-k$. Jumlahnya selalu 2. ¦ $\Phi$ = the number of ones. One step turns $k$ trailing ones into 0 and one 0 into 1: cost $k+1$, change of $\Phi$ is $1-k$. The sum is always 2.
-. Jadi totalnya $2n-\Phi_{akhir}<2n$. Penghitung 32 bit cuma berganti rata-rata dua bit per clock, bukan 16. Kode Gray menurunkannya jadi tepat satu. $\blacksquare$ ¦ So the total is $2n-\Phi_{end}<2n$. A 32-bit counter changes only two bits per clock on average, not 16. A Gray code lowers this to exactly one. $\blacksquare$
+{ **Sebuah penghitung biner.** Sebuah penghitung biner naik dari 0 sampai $n$, satu per satu. Buktikan dengan sebuah potensial bahwa seluruhnya kurang dari $2n$ bit berganti. Apa artinya untuk [daya](#/electronics/lessons/ic-daya) yang dipakainya? ¦ **A binary counter.** A binary counter runs from 0 to $n$, one by one. Prove with a potential that fewer than $2n$ bits change in all. What does this mean for the [power](#/electronics/lessons/ic-daya) it uses?
+. **Potensialnya** adalah banyaknya angka 1. Satu langkah mengubah $k$ angka 1 di ujung kanan menjadi 0, dan satu angka 0 menjadi 1. Biayanya $k+1$, dan $\Phi$ berubah sebesar $1-k$. Jumlahnya selalu 2. ¦ **The potential** is the number of ones. One step turns the $k$ ones at the right end into 0, and one 0 into 1. Its cost is $k+1$, and $\Phi$ changes by $1-k$. The sum is always 2.
+. **Jumlahkan.** Biaya seluruhnya $2n-\Phi_{akhir}<2n$. $\blacksquare$ ¦ **Add up.** The total cost is $2n-\Phi_{end}<2n$. $\blacksquare$
+. **Artinya.** Daya sebuah rangkaian digital terutama datang dari bit yang berganti. Sebuah penghitung 32 bit rata-rata mengganti hanya dua bit per clock, bukan 16. Kode Gray, di mana dua bilangan yang berurutan berbeda di satu bit, menurunkannya menjadi tepat satu. ¦ **What it means.** The power of a digital circuit comes mainly from bits that change. A 32-bit counter changes only two bits per clock on average, not 16. A Gray code, in which two successive numbers differ in one bit, lowers this to exactly one.
 }
-{ (Antrean dari dua tumpukan) Kamu cuma punya tumpukan (masuk dan keluar di ujung yang sama). Buat antrean dengan biaya rata-rata tetap per operasi, dan buktikan. ¦ (A queue from two stacks) You only have stacks (in and out at the same end). Build a queue with a constant average cost per operation, and prove it.
-. Masuk: taruh di tumpukan $A$. Keluar: ambil dari $B$. Kalau $B$ kosong, tuangkan seluruh $A$ ke $B$ dulu, yang membalik urutannya. ¦ In: push on stack $A$. Out: pop from $B$. If $B$ is empty, first pour all of $A$ into $B$, which reverses the order.
-. $\Phi=2|A|$. Masuk: $1+2=3$. Menuang $k$ data: $2k$ langkah dan $\Phi$ turun $2k$, jadi 0. Keluar: 1. Paling banyak 3 per operasi. $\blacksquare$ ¦ $\Phi=2|A|$. In: $1+2=3$. Pouring $k$ items: $2k$ steps while $\Phi$ falls by $2k$, so 0. Out: 1. At most 3 per operation. $\blacksquare$
+{ **Antrean dari dua tumpukan.** Di sebuah **tumpukan** data masuk dan keluar di ujung yang sama, jadi yang terakhir masuk keluar dulu. Di sebuah **antrean** yang pertama masuk keluar dulu. Kamu hanya punya tumpukan. Buat sebuah antrean dengan biaya teramortisasi yang tetap per operasi, dan buktikan. ¦ **A queue from two stacks.** In a **stack** items go in and out at the same end, so the last one in comes out first. In a **queue** the first one in comes out first. You only have stacks. Build a queue with a constant amortised cost per operation, and prove it.
+. **Caranya.** Data baru masuk ke tumpukan $A$. Data keluar dari tumpukan $B$. Kalau $B$ kosong, pindahkan dulu semua data dari $A$ ke $B$, satu per satu. Itu membalik urutannya, jadi yang tertua sekarang ada di puncak $B$. ¦ **The method.** New items go onto stack $A$. Items leave from stack $B$. If $B$ is empty, first move all items from $A$ to $B$, one by one. That reverses their order, so the oldest is now on top of $B$.
+. **Biayanya.** Ambil $\Phi=2|A|$, dua kali banyaknya data di $A$. Masuk berharga $1+2=3$. Memindahkan $k$ data berharga $2k$ langkah, dan $\Phi$ turun sebesar $2k$, jadi bersama-sama 0. Keluar berharga 1. Jadi setiap operasi berharga paling banyak 3. $\blacksquare$ ¦ **The cost.** Take $\Phi=2|A|$, twice the number of items in $A$. Going in costs $1+2=3$. Moving $k$ items costs $2k$ steps, and $\Phi$ falls by $2k$, so together 0. Going out costs 1. So every operation costs at most 3. $\blacksquare$
 }
-{ (Memakai lagi bekasnya) Blok berukuran $1,g,g^2,\dots$ diminta berurutan dari memori yang kosong, dan blok lama baru dilepas sesudah isinya pindah. Untuk $g$ berapa blok baru suatu saat muat di bekas blok-blok lama yang sudah dilepas? ¦ (Reusing the traces) Blocks of size $1,g,g^2,\dots$ are requested one after another from empty memory, and an old block is only released after its contents have moved. For which $g$ does a new block at some point fit into the space of the old released ones?
-. Waktu meminta $g^{k+1}$, blok $g^k$ masih dipakai. Yang sudah bebas $1+g+\dots+g^{k-1}=\frac{g^k-1}{g-1}$. ¦ When asking for $g^{k+1}$, the block $g^k$ is still in use. Already free is $1+g+\dots+g^{k-1}=\frac{g^k-1}{g-1}$.
-. Muat untuk $k$ besar kalau $\frac1{g-1}>g$, jadi $g^2-g-1<0$: $g<\frac{1+\sqrt5}2=1.618$. Dengan $g=2$ nggak pernah: jumlah semua yang lama selalu kurang satu. Karena itu beberapa pustaka memilih 1.5. $\blacksquare$ ¦ It fits for large $k$ if $\frac1{g-1}>g$, so $g^2-g-1<0$: $g<\frac{1+\sqrt5}2=1.618$. With $g=2$ never: all old ones together are always one short. This is why some libraries choose 1.5. $\blacksquare$
+{ **Memakai lagi tempat yang lama.** Sebuah larik tumbuh dengan blok berukuran $1,g,g^2,\dots$, yang diminta berurutan dari memori yang kosong. Sebuah blok lama baru dilepas sesudah isinya disalin. Untuk $g$ yang mana sebuah blok baru suatu saat muat di tempat blok-blok lama yang sudah dilepas? ¦ **Reusing the old space.** An array grows with blocks of size $1,g,g^2,\dots$, requested one after another from empty memory. An old block is released only after its contents have been copied. For which $g$ does a new block at some point fit into the space of the old blocks that were released?
+. **Apa yang sudah bebas?** Saat kita meminta $g^{k+1}$, blok $g^k$ masih dipakai. Yang sudah bebas $1+g+\dots+g^{k-1}=\frac{g^k-1}{g-1}$. ¦ **What is already free?** When we ask for $g^{k+1}$, the block $g^k$ is still in use. Already free is $1+g+\dots+g^{k-1}=\frac{g^k-1}{g-1}$.
+. **Kapan itu cukup?** Untuk $k$ yang besar syaratnya $\frac1{g-1}>g$, jadi $g^2-g-1<0$, dan $g<\frac{1+\sqrt5}2=1.618$. $\blacksquare$ ¦ **When is that enough?** For large $k$ the condition is $\frac1{g-1}>g$, so $g^2-g-1<0$, and $g<\frac{1+\sqrt5}2=1.618$. $\blacksquare$
+. **Artinya.** Dengan $g=2$ hal itu tidak pernah terjadi, karena $1+2+\dots+2^{k-1}=2^k-1$ selalu lebih kecil daripada $2^{k+1}$. Karena itu beberapa pustaka memilih $g=1.5$. ¦ **What it means.** With $g=2$ this never happens, because $1+2+\dots+2^{k-1}=2^k-1$ is always less than $2^{k+1}$. That is why some libraries choose $g=1.5$.
 }
-? Apa bedanya biaya rata-rata teramortisasi dengan biaya harapan? ¦ How does amortised cost differ from expected cost?
-+ Yang teramortisasi dijamin untuk deretan mana pun, tanpa peluang ¦ Amortised is guaranteed for any sequence, without probability
-- Yang teramortisasi selalu lebih kecil ¦ Amortised is always smaller
-- Keduanya sama ¦ They are the same
-- Yang harapan berlaku untuk tiap langkah ¦ Expected holds for each single step
-^ Metode potensial nggak memakai keacakan sama sekali. ¦ The potential method uses no randomness at all.
-? Batas salinan per data untuk $g=1.25$? ¦ The bound on copies per item for $g=1.25$?
+? Apa bedanya biaya teramortisasi dengan biaya harapan? ¦ How does an amortised cost differ from an expected cost?
++ Biaya teramortisasi dijamin untuk deretan operasi mana pun, tanpa peluang ¦ An amortised cost is guaranteed for any sequence of operations, without probability
+- Biaya teramortisasi selalu lebih kecil ¦ An amortised cost is always smaller
+- Keduanya adalah hal yang sama ¦ The two are the same thing
+- Biaya harapan berlaku untuk setiap langkah sendiri-sendiri ¦ An expected cost holds for each single step
+^ Metode potensial tidak memakai keacakan sama sekali. ¦ The potential method uses no randomness at all.
+? Berapa batas salinan per data untuk faktor tumbuh $g=1.25$? ¦ What is the bound on copies per item for the growth factor $g=1.25$?
 + 5
 - 1.25
 - 4
 - 2.5
-^ $\frac{1.25}{0.25}$. ¦ $\frac{1.25}{0.25}$.
-? Larik ditambah 100 tempat tiap kali penuh. Salinan seluruhnya untuk $n$ data tumbuh seperti? ¦ An array gets 100 more places whenever it is full. All copies for $n$ items grow like?
-+ $n^2$
-- $n$
-- $n\log n$
-- $100n$
-^ $100+200+\dots+n\approx\frac{n^2}{200}$. ¦ $100+200+\dots+n\approx\frac{n^2}{200}$.
-? Kenapa larik nggak dikecilkan begitu isinya separuh? ¦ Why not shrink an array as soon as it is half full?
-+ Tambah dan hapus bergantian bisa memicu salinan penuh tiap kali ¦ Alternating additions and removals could trigger a full copy each time
-- Memorinya nggak bisa dikembalikan ¦ Memory cannot be given back
-- Isinya akan hilang ¦ The contents would be lost
-- Setengah bukan pangkat dua ¦ A half is not a power of two
-^ Sesudah pindah harus ada jarak ke kedua batas. ¦ After a move there must be some distance to both limits.
-? Rata-rata berapa bit yang berganti per langkah di penghitung biner yang panjang? ¦ On average how many bits change per step in a long binary counter?
+^ $\frac g{g-1}=\frac{1.25}{0.25}$.
+? Sebuah larik mendapat 100 tempat tambahan setiap kali penuh. Bagaimana banyaknya salinan seluruhnya tumbuh dengan $n$? ¦ An array gets 100 more places whenever it is full. How does the total number of copies grow with $n$?
++ Seperti $n^2$ ¦ Like $n^2$
+- Seperti $n$ ¦ Like $n$
+- Seperti $n\log n$ ¦ Like $n\log n$
+- Seperti $\log n$ ¦ Like $\log n$
+^ $100+200+\dots+n\approx\frac{n^2}{200}$. Sebuah konstanta tidak menolong, hanya sebuah faktor. ¦ $100+200+\dots+n\approx\frac{n^2}{200}$. A constant does not help, only a factor does.
+? Mengapa sebuah larik tidak dikecilkan begitu isinya tinggal separuh? ¦ Why is an array not shrunk as soon as it is only half full?
++ Penambahan dan penghapusan yang bergantian bisa memicu salinan penuh terus-menerus ¦ Alternating additions and removals could trigger full copies again and again
+- Memorinya tidak bisa dikembalikan ¦ The memory cannot be given back
+- Isi lariknya akan hilang ¦ The contents of the array would be lost
+- Setengah bukan sebuah pangkat dari dua ¦ A half is not a power of two
+^ Sesudah setiap perpindahan harus ada jarak ke kedua batas. ¦ After every move there must be some distance to both limits.
+? Rata-rata berapa bit yang berganti per langkah di sebuah penghitung biner yang panjang? ¦ On average how many bits change per step in a long binary counter?
 + 2
 - 1
 - 16
 - $\log_2n$
-^ Bit ke-$i$ berganti tiap $2^i$ langkah: $1+\frac12+\frac14+\dots$ ¦ Bit $i$ changes every $2^i$ steps: $1+\frac12+\frac14+\dots$
-? Syarat apa yang harus dipenuhi potensial? ¦ Which condition must a potential meet?
-+ Nggak pernah di bawah nilai awalnya ¦ It never falls below its starting value
-- Selalu naik ¦ It always rises
-- Sama dengan biaya langkah terakhir ¦ It equals the cost of the last step
-- Selalu bilangan bulat ¦ It is always an integer
-^ Kalau nggak, biaya sebenarnya bisa lebih besar dari yang dihitung. ¦ Otherwise the true cost could exceed what was counted.
-`),f("ag-urut","ag-data","Mengurutkan dan memilih ¦ Sorting and selecting","Radix sort yang nggak membandingkan apa pun, dan median tanpa mengurutkan. ¦ Radix sort, which compares nothing, and the median without sorting.",String.raw`
-. Kamu sudah melihat [batas $\log_2n!$ untuk pengurutan dengan perbandingan](#/math/lessons/py-cari). Dua jalan keluarnya: berhenti membandingkan, atau berhenti mengurutkan. ¦ You have seen [the limit $\log_2n!$ for sorting by comparison](#/math/lessons/py-cari). There are two ways out: stop comparing, or stop sorting.
+^ Bit ke-$i$ berganti setiap $2^i$ langkah, dan $1+\frac12+\frac14+\dots=2$. ¦ Bit $i$ changes every $2^i$ steps, and $1+\frac12+\frac14+\dots=2$.
+? Syarat apa yang harus dipenuhi oleh sebuah potensial? ¦ Which condition must a potential satisfy?
++ Ia tidak pernah di bawah nilai awalnya ¦ It never falls below its starting value
+- Ia selalu naik ¦ It always rises
+- Ia sama dengan biaya langkah terakhir ¦ It equals the cost of the last step
+- Ia selalu sebuah bilangan bulat ¦ It is always a whole number
+^ Kalau tidak, biaya yang sebenarnya bisa lebih besar daripada yang dibayar. ¦ Otherwise the true cost could exceed what was paid.
+`),f("ag-urut","ag-data","Mengurutkan dan memilih ¦ Sorting and selecting","Bab ini menjelaskan cara mengurutkan bilangan tanpa membandingkannya, dan cara menemukan median tanpa mengurutkan semua data. ¦ This chapter explains how to sort numbers without comparing them, and how to find the median without sorting all items.",String.raw`
+. Pengurutan yang hanya membandingkan dua data selalu butuh paling sedikit [$\log_2n!$ perbandingan](#/math/lessons/py-cari), kira-kira $n\log_2n$. Batas itu terbukti, jadi kita tidak bisa mengalahkannya dengan cara yang lebih pintar. Yang bisa kita lakukan adalah mengubah masalahnya. Bagian pertama bab ini berhenti membandingkan. Bagian kedua berhenti mengurutkan, kalau kita hanya membutuhkan satu data. ¦ Sorting that only compares two items always needs at least [$\log_2n!$ comparisons](#/math/lessons/py-cari), about $n\log_2n$. That limit is proved, so we cannot beat it by being cleverer. What we can do is change the problem. The first part of this chapter stops comparing. The second part stops sorting, if we only need one item.
 # Digit demi digit ¦ Digit by digit
-. **Radix sort** mengurutkan menurut digit **terendah** dulu, lalu digit berikutnya, dan seterusnya. Kelihatannya terbalik. Yang membuatnya benar satu sifat: tiap putaran **stabil**, data dengan digit yang sama tetap dalam urutan semula. ¦ **Radix sort** sorts by the **lowest** digit first, then the next, and so on. It looks backwards. One property makes it right: each pass is **stable**, items with equal digits keep their order.
+. Misalkan kita punya setumpuk kartu dengan bilangan tiga angka. Kita membuat sepuluh kotak, 0 sampai 9, dan menaruh setiap kartu di kotak menurut satu digitnya. Untuk itu tidak ada perbandingan yang dibutuhkan: digitnya langsung menunjukkan kotaknya. ¦ Suppose we have a pile of cards with three-digit numbers. We make ten boxes, 0 to 9, and put every card into the box given by one of its digits. No comparison is needed for that: the digit points directly to the box.
+: Radix sort ¦ Radix sort :: Urutkan semua data menurut digit yang **terendah**, sesudah itu menurut digit berikutnya, dan seterusnya sampai digit yang tertinggi. ¦ Sort all items by their **lowest** digit, then by the next digit, and so on up to the highest.
+: Stabil ¦ Stable :: Sebuah pengurutan disebut stabil kalau data dengan digit yang sama tetap ada di urutan semula. ¦ A sorting pass is called stable if items with the same digit stay in their earlier order.
+. Mulai dari digit terendah terlihat terbalik. Tetapi karena setiap putaran stabil, pekerjaan dari putaran-putaran sebelumnya tidak hilang. Itulah isi buktinya. ¦ Starting from the lowest digit looks backwards. But because every pass is stable, the work of the earlier passes is not lost. That is what the proof is about.
 {! (Radix sort benar) Sesudah putaran ke-$k$, data terurut menurut $k$ digit terendahnya. ¦ (Radix sort is right) After pass $k$, the items are sorted by their $k$ lowest digits.
-. **Asumsi:** tiap putaran stabil dan mengurutkan menurut satu digit. ¦ **Assumption:** each pass is stable and sorts by one digit.
-. Induksi. Ambil $x$ sebelum $y$ sesudah putaran $k+1$. Kalau digit ke-$(k+1)$ berbeda, digit $x$ lebih kecil, dan itu menentukan ✓. ¦ Induction. Take $x$ before $y$ after pass $k+1$. If digit $k+1$ differs, that of $x$ is smaller, and that decides ✓.
-. Kalau sama, kestabilan berarti $x$ sudah sebelum $y$ sebelum putaran itu, jadi $k$ digit terendahnya terurut menurut dugaan ✓. $\blacksquare$ ¦ If it is equal, stability means $x$ was before $y$ already, so their $k$ lowest digits are in order by assumption ✓. $\blacksquare$
-. **Batas berlakunya:** dengan $n$ data $w$ bit dan $d$ bit per digit, kerjanya $\left\lceil\frac wd\right\rceil(n+2^d)$. Kalau datanya panjang dan sedikit, membandingkan lebih murah. ¦ **Where it stops:** with $n$ items of $w$ bits and $d$ bits per digit the work is $\left\lceil\frac wd\right\rceil(n+2^d)$. If the items are long and few, comparing is cheaper.
+. **Asumsi:** setiap putaran stabil, dan mengurutkan menurut satu digit. ¦ **Assumption:** every pass is stable, and sorts by one digit.
+. **Langkah 1: awal induksi.** Sesudah putaran pertama data terurut menurut satu digit terendah. ¦ **Step 1: start of the induction.** After the first pass the items are sorted by their lowest digit.
+. **Langkah 2: digit ke-$(k+1)$ berbeda.** Ambil dua data $x$ dan $y$, dengan $x$ sebelum $y$ sesudah putaran $k+1$. Kalau digit ke-$(k+1)$ mereka berbeda, digit dari $x$ lebih kecil. Digit yang tertinggi itu yang menentukan, jadi urutannya benar. ¦ **Step 2: digit $k+1$ differs.** Take two items $x$ and $y$, with $x$ before $y$ after pass $k+1$. If their digits $k+1$ differ, the digit of $x$ is smaller. That highest digit decides, so the order is right.
+. **Langkah 3: digit itu sama.** Karena putarannya stabil, $x$ sudah ada sebelum $y$ sebelum putaran ini. Menurut anggapan induksi $k$ digit terendahnya sudah terurut. $\blacksquare$ ¦ **Step 3: that digit is equal.** As the pass is stable, $x$ was already before $y$ before this pass. By the induction assumption their $k$ lowest digits are in order. $\blacksquare$
+. **Artinya.** Untuk $n$ data dengan $w$ bit, dan $d$ bit per digit, ada $\left\lceil\frac wd\right\rceil$ putaran. ($\lceil\cdot\rceil$ berarti dibulatkan ke atas.) Setiap putaran memindahkan $n$ data dan melewati $2^d$ kotak. Jadi kerjanya $\left\lceil\frac wd\right\rceil(n+2^d)$. ¦ **What it means.** For $n$ items of $w$ bits, and $d$ bits per digit, there are $\left\lceil\frac wd\right\rceil$ passes. ($\lceil\cdot\rceil$ means rounded up.) Every pass moves $n$ items and goes through $2^d$ boxes. So the work is $\left\lceil\frac wd\right\rceil(n+2^d)$.
+. **Batas berlakunya:** kalau datanya panjang dan sedikit, ada banyak putaran untuk sedikit data, dan membandingkan lebih murah. ¦ **Where it stops:** if the items are long and few, there are many passes for few items, and comparing is cheaper.
 }
+. Program ini membandingkan merge sort dengan batasnya, dan menghitung kerja radix sort untuk 10 000 bilangan 32 bit dengan beberapa ukuran digit. ¦ This program compares merge sort with the limit, and counts the work of radix sort for 10,000 numbers of 32 bits with several digit sizes.
 $ urut.py
 > urut
-{= $n=10^6$ bilangan 32 bit. Digit berapa bit yang paling murah menurut $\left\lceil\frac{32}d\right\rceil(n+2^d)$? ¦ $n=10^6$ numbers of 32 bits. Which digit size is cheapest by $\left\lceil\frac{32}d\right\rceil(n+2^d)$?
-. $d=8$: $4\cdot1\,000\,256=4.00$ juta. $d=11$: $3\cdot1\,002\,048=3.01$ juta. $d=16$: $2\cdot1\,065\,536=2.13$ juta. $d=32$: 4.3 miliar. ¦ $d=8$: $4\cdot1\,000\,256=4.00$ million. $d=11$: $3\cdot1\,002\,048=3.01$ million. $d=16$: $2\cdot1\,065\,536=2.13$ million. $d=32$: 4.3 billion.
-. Merge sort butuh sekitar 19 juta perbandingan. Tapi 65 536 penghitung nggak muat di [L1](#/chips/lessons/al-cache), jadi di mesin nyata 8 atau 11 bit sering menang. ¦ Merge sort needs about 19 million comparisons. But 65,536 counters do not fit in [L1](#/chips/lessons/al-cache), so on a real machine 8 or 11 bits often win.
+{= Kita mengurutkan $n=10^6$ bilangan 32 bit. Ukuran digit berapa yang paling murah menurut $\left\lceil\frac{32}d\right\rceil(n+2^d)$? ¦ We sort $n=10^6$ numbers of 32 bits. Which digit size is cheapest according to $\left\lceil\frac{32}d\right\rceil(n+2^d)$?
+. **Hitung.** $d=8$: $4\cdot1\,000\,256=4.00$ juta. $d=11$: $3\cdot1\,002\,048=3.01$ juta. $d=16$: $2\cdot1\,065\,536=2.13$ juta. $d=32$: 4.3 miliar. Yang termurah di antaranya $d=16$. ¦ **Compute.** $d=8$: $4\cdot1\,000\,256=4.00$ million. $d=11$: $3\cdot1\,002\,048=3.01$ million. $d=16$: $2\cdot1\,065\,536=2.13$ million. $d=32$: 4.3 billion. The cheapest of these is $d=16$.
+. **Bandingkan.** Merge sort butuh sekitar 19 juta perbandingan. ¦ **Compare.** Merge sort needs about 19 million comparisons.
+. **Di mesin yang nyata** 65 536 kotak tidak muat di [cache L1](#/chips/lessons/al-cache), memori kecil yang paling cepat. Karena itu 8 atau 11 bit sering lebih cepat, walaupun hitungan ini memilih 16. ¦ **On a real machine** 65,536 boxes do not fit into the [L1 cache](#/chips/lessons/al-cache), the small memory that is fastest. That is why 8 or 11 bits are often faster, although this count favours 16.
 }
 & ag-radix Kerja per data terhadap $d$, bit per digit, untuk 32 bit. Penggeser: $\log_2n$. Garis putus-putus: $\log_2n$ perbandingan. ¦ Work per item against $d$, the bits per digit, for 32 bits. Slider: $\log_2n$. Dashed: $\log_2n$ comparisons.
 # Median tanpa mengurutkan ¦ The median without sorting
-. Yang ke-$k$ terkecil bisa dicari dengan satu pembagi: pisahkan yang lebih kecil dan lebih besar, lalu lanjutkan di satu sisi. Kalau pembaginya jelek, cuma satu data yang terbuang tiap kali. Pembagi yang **dijamin** baik ditemukan tahun 1973. ¦ The $k$-th smallest can be found with a pivot: split into smaller and larger, then continue on one side. With a bad pivot only one item is dropped each time. A pivot **guaranteed** to be good was found in 1973.
-{! (Median dari median) Bagi $n$ data dalam kelompok berisi 5, ambil median tiap kelompok, lalu cari median dari median itu dengan cara yang sama. Dengan pembagi itu mencari yang ke-$k$ butuh $O(n)$ langkah, selalu. ¦ (Median of medians) Split $n$ items into groups of 5, take the median of each group, then find the median of these medians the same way. With that pivot, finding the $k$-th takes $O(n)$ steps, always.
-. **Asumsi:** semua data berbeda. Kita abaikan pembulatan, yang cuma menambah tetapan. ¦ **Assumption:** all items differ. We ignore rounding, which only adds constants.
-. Pembagi $p$ lebih besar dari separuh $\frac n5$ median. Tiap median itu lebih besar dari dua data lagi di kelompoknya. Jadi paling sedikit $3\cdot\frac n{10}$ data $\le p$, dan begitu juga di atasnya. ¦ The pivot $p$ exceeds half of the $\frac n5$ medians. Each of those exceeds two more items of its group. So at least $3\cdot\frac n{10}$ items are $\le p$, and likewise above.
-. Sisi yang dilanjutkan berisi paling banyak $\frac{7n}{10}$: ¦ The side we continue with holds at most $\frac{7n}{10}$:
+: Median ¦ Median :: Data yang ada di tengah kalau semua data diurutkan. Lebih umum kita bisa menanyakan data yang ke-$k$ terkecil. ¦ The item that is in the middle when all items are sorted. More generally we can ask for the $k$-th smallest item.
+: Pembagi $p$ ¦ Pivot $p$ :: Sebuah data yang kita pilih. Semua data lain dibandingkan dengannya, dan dibagi menjadi yang lebih kecil dan yang lebih besar. ¦ An item that we choose. All other items are compared with it, and split into the smaller and the larger ones.
+. Sesudah pembagian itu kita tahu berapa data yang lebih kecil dari $p$. Jadi kita tahu di sisi mana yang ke-$k$ berada, dan cukup melanjutkan di sisi itu. Kalau $p$ kebetulan yang terkecil, hanya satu data yang terbuang, dan kerjanya menjadi kuadratik. Pada tahun 1973 ditemukan sebuah cara untuk memilih pembagi yang **dijamin** baik. ¦ After that split we know how many items are smaller than $p$. So we know on which side the $k$-th lies, and only need to continue on that side. If $p$ happens to be the smallest, only one item is dropped, and the work becomes quadratic. In 1973 a way was found to choose a pivot that is **guaranteed** to be good.
+{! (Median dari median) Bagi $n$ data dalam kelompok berisi 5, ambil median tiap kelompok, lalu cari median dari median itu dengan cara yang sama. Dengan pembagi itu, mencari yang ke-$k$ butuh $O(n)$ langkah, selalu. ¦ (Median of medians) Split $n$ items into groups of 5, take the median of each group, then find the median of these medians the same way. With that pivot, finding the $k$-th takes $O(n)$ steps, always.
+. **Asumsi:** semua data berbeda. Pembulatan kita abaikan, karena ia hanya menambah sebuah konstanta. $T(n)$ adalah kerja paling banyak untuk $n$ data. ¦ **Assumption:** all items differ. We ignore rounding, because it only adds a constant. $T(n)$ is the largest work for $n$ items.
+. **Langkah 1: berapa yang pasti terbuang?** Pembagi $p$ paling sedikit sebesar separuh dari $\frac n5$ median itu. Setiap median itu lebih besar daripada dua data lagi di kelompoknya. Jadi paling sedikit $3\cdot\frac n{10}$ data tidak lebih besar dari $p$. Menurut simetri sama banyak yang tidak lebih kecil. ¦ **Step 1: how many are sure to go?** The pivot $p$ is at least as large as half of the $\frac n5$ medians. Each of those medians exceeds two more items of its group. So at least $3\cdot\frac n{10}$ items are no larger than $p$. By symmetry equally many are no smaller.
+. **Langkah 2: rekurensinya.** Sisi yang dilanjutkan berisi paling banyak $\frac{7n}{10}$ data. Selain itu kita mencari median dari $\frac n5$ median, dan membagi datanya dengan $cn$ langkah: ¦ **Step 2: the recurrence.** The side we continue with holds at most $\frac{7n}{10}$ items. Besides, we find the median of $\frac n5$ medians, and split the items in $cn$ steps:
 = T(n)\le T\!\left(\tfrac n5\right)+T\!\left(\tfrac{7n}{10}\right)+cn
-. Coba $T(n)\le an$: $\frac a5+\frac{7a}{10}+c\le a$ kalau $a\ge10c$ ✓. Yang menentukan: $\frac15+\frac7{10}<1$. $\blacksquare$ ¦ Try $T(n)\le an$: $\frac a5+\frac{7a}{10}+c\le a$ if $a\ge10c$ ✓. What decides is $\frac15+\frac7{10}<1$. $\blacksquare$
-. **Batas berlakunya:** tetapannya besar. Pembagi acak rata-rata lebih cepat, dan cuma gagal dengan peluang yang sangat kecil. ¦ **Where it stops:** the constant is large. A random pivot is faster on average, and fails only with tiny probability.
+. **Langkah 3: selesaikan.** Coba $T(n)\le an$. Itu berlaku kalau $\frac a5+\frac{7a}{10}+c\le a$, jadi kalau $a\ge10c$. $\blacksquare$ ¦ **Step 3: solve.** Try $T(n)\le an$. That holds if $\frac a5+\frac{7a}{10}+c\le a$, so if $a\ge10c$. $\blacksquare$
+. **Artinya.** Yang menentukan adalah $\frac15+\frac7{10}<1$. Kedua masalah yang lebih kecil bersama-sama lebih kecil daripada masalah yang semula, jadi kerjanya mengecil seperti deret geometri. ¦ **What it means.** What decides is $\frac15+\frac7{10}<1$. The two smaller problems together are smaller than the original, so the work shrinks like a geometric series.
+. **Batas berlakunya:** konstantanya besar. Pembagi yang dipilih acak rata-rata lebih cepat, dan hanya dengan peluang yang sangat kecil ia sering buruk. ¦ **Where it stops:** the constant is large. A pivot chosen at random is faster on average, and only with tiny probability is it often bad.
 }
-{= Apakah kelompok berisi 3 juga jalan? Dan 7? ¦ Do groups of 3 also work? And 7?
-. 3: $\frac n3$ median, dan yang pasti terbuang $2\cdot\frac n6=\frac n3$. $\frac13+\frac23=1$: jumlah pecahannya nggak di bawah 1, dan kerjanya jadi $n\log n$. ¦ 3: $\frac n3$ medians, and $2\cdot\frac n6=\frac n3$ are sure to go. $\frac13+\frac23=1$: the fractions do not add to less than 1, and the work becomes $n\log n$.
-. 7: terbuang $4\cdot\frac n{14}=\frac{2n}7$. $\frac17+\frac57=\frac67<1$ ✓. ¦ 7: $4\cdot\frac n{14}=\frac{2n}7$ go. $\frac17+\frac57=\frac67<1$ ✓.
+{= Apakah cara ini juga berhasil dengan kelompok berisi 3? Dan dengan 7? ¦ Does this method also work with groups of 3? And with 7?
+. **Kelompok berisi 3.** Ada $\frac n3$ median, dan yang pasti terbuang $2\cdot\frac n6=\frac n3$. Jadi pecahannya $\frac13+\frac23=1$. Itu tidak di bawah 1, dan kerjanya menjadi $n\log n$. ¦ **Groups of 3.** There are $\frac n3$ medians, and $2\cdot\frac n6=\frac n3$ are sure to go. So the fractions are $\frac13+\frac23=1$. That is not below 1, and the work becomes $n\log n$.
+. **Kelompok berisi 7.** Yang pasti terbuang $4\cdot\frac n{14}=\frac{2n}7$. Pecahannya $\frac17+\frac57=\frac67<1$, jadi cara ini berhasil. ¦ **Groups of 7.** $4\cdot\frac n{14}=\frac{2n}7$ are sure to go. The fractions are $\frac17+\frac57=\frac67<1$, so the method works.
 }
+# Ringkasan ¦ Summary
+| Istilah atau rumus ¦ Term or formula | Artinya ¦ Meaning |
+| Stabil ¦ Stable | Data dengan digit yang sama tetap di urutan semula ¦ Items with equal digits keep their order |
+| $\lceil\frac wd\rceil(n+2^d)$ | Kerja radix sort: $w$ bit, $d$ bit per digit ¦ Work of radix sort: $w$ bits, $d$ bits per digit |
+| Pembagi ¦ Pivot | Data yang membagi yang lain menjadi dua sisi ¦ The item that splits the others into two sides |
+| $T(\alpha n)+T(\beta n)+cn$ | Linear kalau $\alpha+\beta<1$ ¦ Linear if $\alpha+\beta<1$ |
 # Tantangan ¦ Challenges
-{ (Dua ujung sekaligus) Cari yang terkecil **dan** yang terbesar dari $n$ data ($n$ genap) dengan $\frac{3n}2-2$ perbandingan, dan buktikan nggak bisa kurang. ¦ (Both ends at once) Find the smallest **and** the largest of $n$ items ($n$ even) with $\frac{3n}2-2$ comparisons, and prove that fewer cannot do.
-. Caranya: bandingkan berpasangan ($\frac n2$). Yang kecil-kecil diadu untuk yang terkecil, yang besar-besar untuk yang terbesar: masing-masing $\frac n2-1$. ¦ How: compare in pairs ($\frac n2$). The smaller ones compete for the smallest, the larger ones for the largest: $\frac n2-1$ each.
-. Batasnya: tiap data harus kalah minimal sekali kecuali yang terbesar, dan menang minimal sekali kecuali yang terkecil: $2n-2$ "tanda" yang harus terkumpul. ¦ The bound: every item must lose at least once except the largest, and win at least once except the smallest: $2n-2$ "marks" to be collected.
-. Lawan menjawab begini: dua data yang belum pernah diadu memberi dua tanda baru, itu paling banyak $\frac n2$ kali. Selain itu ia bisa selalu menjawab sehingga paling banyak satu tanda baru: yang pernah menang dibuat menang lagi, yang pernah kalah dibuat kalah lagi. ¦ An opponent answers like this: two items never compared yet give two new marks, at most $\frac n2$ times. Otherwise it can always answer so that at most one mark is new: who has won wins again, who has lost loses again.
-. Jadi paling sedikit $\frac n2+(2n-2-n)=\frac{3n}2-2$. $\blacksquare$ ¦ So at least $\frac n2+(2n-2-n)=\frac{3n}2-2$. $\blacksquare$
+{ **Yang terkecil dan yang terbesar sekaligus.** Cari yang terkecil **dan** yang terbesar dari $n$ data, dengan $n$ genap, dengan $\frac{3n}2-2$ perbandingan. Buktikan bahwa kurang dari itu tidak cukup. ¦ **The smallest and the largest at once.** Find the smallest **and** the largest of $n$ items, with $n$ even, using $\frac{3n}2-2$ comparisons. Prove that fewer are not enough.
+. **Caranya.** Bandingkan data berpasangan: $\frac n2$ perbandingan. Cari yang terkecil di antara yang kalah, dan yang terbesar di antara yang menang: masing-masing $\frac n2-1$. ¦ **The method.** Compare the items in pairs: $\frac n2$ comparisons. Find the smallest among the losers, and the largest among the winners: $\frac n2-1$ each.
+. **Apa yang harus diketahui?** Setiap data kecuali yang terbesar harus pernah kalah, dan setiap data kecuali yang terkecil harus pernah menang. Jadi $2n-2$ "tanda" harus terkumpul. ¦ **What must be known?** Every item except the largest must have lost once, and every item except the smallest must have won once. So $2n-2$ "marks" must be collected.
+. **Seorang lawan yang menjawab dengan cerdik.** Dua data yang belum pernah dibandingkan memberi dua tanda baru, dan itu terjadi paling banyak $\frac n2$ kali. Di semua perbandingan lain lawan bisa memilih jawaban yang memberi paling banyak satu tanda baru: yang pernah menang dibiarkan menang lagi, dan yang pernah kalah dibiarkan kalah lagi. ¦ **An opponent who answers cleverly.** Two items never compared before give two new marks, and that happens at most $\frac n2$ times. In all other comparisons the opponent can choose an answer that gives at most one new mark: an earlier winner wins again, and an earlier loser loses again.
+. **Hitung.** Dibutuhkan paling sedikit $\frac n2+(2n-2-n)=\frac{3n}2-2$ perbandingan. $\blacksquare$ ¦ **Count.** At least $\frac n2+(2n-2-n)=\frac{3n}2-2$ comparisons are needed. $\blacksquare$
 }
-{ (Juara kedua) Dengan turnamen, cari yang terbesar kedua dari $n=2^k$ data dengan $n+k-2$ perbandingan. ¦ (The runner-up) With a tournament, find the second largest of $n=2^k$ items with $n+k-2$ comparisons.
-. Turnamen butuh $n-1$. Yang kedua pasti pernah kalah, dan cuma bisa kalah dari sang juara. Juara mengalahkan $k$ lawan. ¦ The tournament takes $n-1$. The second must have lost, and can only have lost to the champion. The champion beat $k$ opponents.
-. Yang terbesar dari $k$ itu butuh $k-1$ perbandingan lagi: $n+k-2$. Untuk 1024 data: 1032, bukan 2045. $\blacksquare$ ¦ The largest of those $k$ takes $k-1$ more: $n+k-2$. For 1024 items: 1032, not 2045. $\blacksquare$
+{ **Juara kedua.** Cari yang terbesar kedua dari $n=2^k$ data dengan $n+k-2$ perbandingan. Pakai sebuah turnamen dengan sistem gugur. ¦ **The runner-up.** Find the second largest of $n=2^k$ items with $n+k-2$ comparisons. Use a knockout tournament.
+. **Siapa yang bisa menjadi yang kedua?** Turnamen itu butuh $n-1$ perbandingan. Yang terbesar kedua pasti pernah kalah, dan ia hanya bisa kalah dari sang juara. Sang juara mengalahkan $k$ lawan, satu di setiap babak. ¦ **Who can be second?** The tournament takes $n-1$ comparisons. The second largest must have lost, and can only have lost to the champion. The champion beat $k$ opponents, one in every round.
+. **Selesaikan.** Yang terbesar dari $k$ lawan itu butuh $k-1$ perbandingan lagi, jadi seluruhnya $n+k-2$. Untuk 1024 data itu 1032, sedangkan mencari dua kali butuh 2045. $\blacksquare$ ¦ **Finish.** The largest of those $k$ opponents takes $k-1$ more comparisons, so $n+k-2$ in all. For 1024 items that is 1032, while searching twice takes 2045. $\blacksquare$
 }
-{ (Seberapa kacau?) Hitung banyaknya **pasangan terbalik** ($i<j$ tapi $x_i>x_j$) dalam $O(n\log n)$. ¦ (How messy is it?) Count the **inversions** ($i<j$ but $x_i>x_j$) in $O(n\log n)$.
-. Di dalam merge sort: waktu data dari kanan diambil lebih dulu, ia terbalik dengan **semua** yang masih tersisa di kiri. Tambahkan sisanya. ¦ Inside merge sort: when an item from the right goes first, it is inverted with **all** that remain on the left. Add that number.
-. Tiap pasangan terbalik terpisah ke kiri dan kanan di tepat satu tingkat, jadi terhitung sekali. $\blacksquare$ ¦ Each inverted pair is separated into left and right at exactly one level, so it is counted once. $\blacksquare$
+{ **Seberapa jauh dari terurut?** Sebuah **pasangan terbalik** adalah dua tempat $i<j$ dengan $x_i>x_j$. Hitung banyaknya pasangan terbalik dari $n$ data dalam $O(n\log n)$. ¦ **How far from sorted?** An **inversion** is a pair of places $i<j$ with $x_i>x_j$. Count the inversions among $n$ items in $O(n\log n)$.
+. **Hitung di dalam merge sort.** Kalau saat menggabungkan sebuah data dari bagian kanan diambil lebih dulu, ia terbalik dengan **semua** data yang masih tersisa di bagian kiri. Tambahkan banyaknya data itu. ¦ **Count inside merge sort.** If during merging an item from the right part is taken first, it is inverted with **all** items still left in the left part. Add their number.
+. **Mengapa itu tepat?** Setiap pasangan terbalik dipisahkan ke kiri dan kanan di tepat satu tingkat dari rekursinya. Jadi ia dihitung tepat satu kali. $\blacksquare$ ¦ **Why is this exact?** Every inversion is separated into left and right at exactly one level of the recursion. So it is counted exactly once. $\blacksquare$
 }
-? Kenapa tiap putaran radix sort harus stabil? ¦ Why must each pass of radix sort be stable?
-+ Supaya urutan dari digit yang lebih rendah nggak rusak ¦ So that the order by lower digits is not destroyed
-- Supaya lebih cepat ¦ To be faster
-- Supaya memakai memori lebih sedikit ¦ To use less memory
-- Supaya bisa untuk bilangan negatif ¦ To handle negative numbers
-^ Buktinya memakai itu untuk digit yang sama. ¦ The proof uses it for equal digits.
-? Berapa putaran untuk bilangan 64 bit dengan 11 bit per digit? ¦ How many passes for 64-bit numbers with 11 bits per digit?
+? Mengapa setiap putaran radix sort harus stabil? ¦ Why must every pass of radix sort be stable?
++ Supaya urutan menurut digit yang lebih rendah tidak rusak ¦ So that the order by the lower digits is not destroyed
+- Supaya setiap putaran lebih cepat ¦ So that every pass is faster
+- Supaya dibutuhkan lebih sedikit memori ¦ So that less memory is needed
+- Supaya bilangan negatif juga bisa diurutkan ¦ So that negative numbers can be sorted too
+^ Buktinya memakai kestabilan untuk data dengan digit yang sama. ¦ The proof uses stability for items with equal digits.
+? Berapa putaran yang dibutuhkan radix sort untuk bilangan 64 bit dengan 11 bit per digit? ¦ How many passes does radix sort need for 64-bit numbers with 11 bits per digit?
 + 6
 - 5
 - 11
 - 64
-^ $\lceil64/11\rceil$. ¦ $\lceil64/11\rceil$.
-? Apakah radix sort melanggar batas $\log_2n!$? ¦ Does radix sort break the limit $\log_2n!$?
-+ Nggak, batas itu cuma untuk pengurutan dengan perbandingan ¦ No, that limit is only for sorting by comparison
-- Ya, batasnya salah ¦ Yes, the limit is wrong
-- Ya, tapi cuma untuk $n$ kecil ¦ Yes, but only for small $n$
-- Nggak, karena ia juga membandingkan ¦ No, since it compares too
-^ Ia melihat digitnya langsung sebagai alamat. ¦ It uses digits directly as addresses.
-? Dengan kelompok berisi 9, berapa bagian data yang paling banyak tersisa? ¦ With groups of 9, at most what share of the items remains?
+^ $\lceil64/11\rceil=\lceil5.8\rceil$.
+? Apakah radix sort melanggar batas $\log_2n!$ untuk pengurutan? ¦ Does radix sort break the limit $\log_2n!$ for sorting?
++ Tidak, karena batas itu hanya berlaku untuk pengurutan dengan perbandingan ¦ No, because that limit only holds for sorting by comparison
+- Ya, jadi batas itu salah ¦ Yes, so that limit is wrong
+- Ya, tetapi hanya untuk $n$ yang kecil ¦ Yes, but only for small $n$
+- Tidak, karena radix sort juga membandingkan ¦ No, because radix sort compares too
+^ Radix sort memakai digit langsung sebagai alamat sebuah kotak. ¦ Radix sort uses a digit directly as the address of a box.
+? Median dari median dipakai dengan kelompok berisi 9. Paling banyak berapa bagian dari data yang tersisa sesudah satu pembagian? ¦ Median of medians is used with groups of 9. At most what share of the items remains after one split?
 + $\frac{13}{18}$
 - $\frac79$
 - $\frac7{10}$
 - $\frac12$
-^ Terbuang $5\cdot\frac1{18}$. ¦ $5\cdot\frac1{18}$ go.
-? $T(n)=T(\frac n4)+T(\frac n2)+n$. Tumbuhnya? ¦ $T(n)=T(\frac n4)+T(\frac n2)+n$. Its growth?
-+ $n$
-- $n\log n$
-- $n^{3/4}$
-- $n^2$
-^ $\frac14+\frac12<1$, jadi $T\le4n$. ¦ $\frac14+\frac12<1$, so $T\le4n$.
-? Berapa perbandingan paling sedikit untuk yang terkecil dan terbesar dari 100 data? ¦ The fewest comparisons for the smallest and largest of 100 items?
+^ Separuh dari $\frac n9$ kelompok membuang 5 data, jadi $5\cdot\frac1{18}$ pasti terbuang. ¦ Half of the $\frac n9$ groups drop 5 items each, so $5\cdot\frac1{18}$ is sure to go.
+? $T(n)=T(\frac n4)+T(\frac n2)+n$. Bagaimana $T(n)$ tumbuh? ¦ $T(n)=T(\frac n4)+T(\frac n2)+n$. How does $T(n)$ grow?
++ Seperti $n$ ¦ Like $n$
+- Seperti $n\log n$ ¦ Like $n\log n$
+- Seperti $n^{3/4}$ ¦ Like $n^{3/4}$
+- Seperti $n^2$ ¦ Like $n^2$
+^ $\frac14+\frac12<1$, jadi $T(n)\le4n$. ¦ $\frac14+\frac12<1$, so $T(n)\le4n$.
+? Paling sedikit berapa perbandingan dibutuhkan untuk menemukan yang terkecil dan yang terbesar dari 100 data? ¦ What is the smallest number of comparisons needed to find both the smallest and the largest of 100 items?
 + 148
 - 198
 - 150
 - 99
-^ $150-2$. ¦ $150-2$.
-`),f("ag-hash","ag-data","Hash yang boleh dipercaya ¦ Hashing you can trust","Kenapa fungsi hash tetap selalu bisa dirusak, kenapa fungsi acak nggak, dan filter Bloom dengan ukuran terbaiknya. ¦ Why a fixed hash function can always be broken, why a random one cannot, and the Bloom filter at its best size.",String.raw`
-. "Rata-rata $O(1)$" di buku biasanya berarti rata-rata atas **data** yang acak. Data nyata nggak acak, dan kadang dipilih lawan. Obatnya: buat **fungsinya** yang acak. ¦ "$O(1)$ on average" in textbooks usually means averaged over random **data**. Real data is not random, and sometimes an opponent picks it. The cure: make the **function** random.
+^ $\frac{3n}2-2=150-2$.
+`),f("ag-hash","ag-data","Hash yang boleh dipercaya ¦ Hashing you can trust","Bab ini menjelaskan tabel hash, membuktikan mengapa fungsinya harus dipilih secara acak, dan membahas filter Bloom yang memakai sangat sedikit memori. ¦ This chapter explains hash tables, proves why their function must be chosen at random, and discusses the Bloom filter, which uses very little memory.",String.raw`
+. Sebuah kamus dengan sejuta kata: apakah kata ini ada di dalamnya? Pencarian biner menjawabnya dengan 20 perbandingan. Bisakah kita langsung menghitung di mana kata itu harus berada? ¦ A dictionary with a million words: is this word in it? Binary search answers with 20 comparisons. Can we directly compute where the word must be?
+: Fungsi hash ¦ Hash function :: Fungsi $h$ yang memberi setiap kunci yang mungkin sebuah tempat dari 0 sampai $m-1$. ¦ A function $h$ that gives every possible key a place from 0 to $m-1$.
+: Tabel hash ¦ Hash table :: Sebuah larik dengan $m$ tempat. Kunci $x$ disimpan di tempat $h(x)$. Kalau beberapa kunci jatuh di tempat yang sama, mereka disimpan di sebuah daftar di sana. ¦ An array of $m$ places. The key $x$ is stored at place $h(x)$. If several keys fall on the same place, they are kept in a list there.
+: Tabrakan ¦ Collision :: Dua kunci yang berbeda dengan $h(x)=h(y)$. ¦ Two different keys with $h(x)=h(y)$.
+. Pencarian membutuhkan satu perhitungan $h(x)$, dan sesudah itu melihat daftar di tempat itu. Jadi semuanya bergantung pada panjang daftar itu. Kalau kuncinya tersebar merata, rata-rata ada $\frac nm$ kunci di setiap tempat, dengan $n$ banyaknya kunci. ¦ A search takes one computation of $h(x)$, and after that a look through the list at that place. So everything depends on the length of that list. If the keys are spread evenly, there are $\frac nm$ keys at every place on average, with $n$ the number of keys.
 # Mengocok fungsinya ¦ Shuffling the function
-. Untuk fungsi tetap apa pun dari alam $U$ ke $m$ tempat, ada tempat yang menerima paling sedikit $\frac{|U|}m$ kunci. Kalau $|U|>nm$, lawan bisa memilih $n$ kunci yang semuanya jatuh ke sana. ¦ For any fixed function from a universe $U$ to $m$ places, some place receives at least $\frac{|U|}m$ keys. If $|U|>nm$, an opponent can pick $n$ keys that all land there.
+. "Rata-rata $O(1)$" di banyak buku berarti rata-rata untuk **data** yang acak. Tetapi data yang nyata tidak acak, dan kadang dipilih oleh seorang penyerang yang ingin membuat sebuah server lambat. ¦ "$O(1)$ on average" in many books means averaged over random **data**. But real data is not random, and sometimes it is picked by an attacker who wants to slow a server down.
+. Untuk fungsi yang tetap, penyerang selalu bisa menang. Sebut $U$ himpunan semua kunci yang mungkin. Kunci-kunci itu dibagikan ke $m$ tempat, jadi ada tempat yang menerima paling sedikit $\frac{|U|}m$ kunci. Kalau $|U|>nm$, penyerang bisa memilih $n$ kunci yang semuanya jatuh di sana. Obatnya adalah membuat **fungsinya** yang acak. ¦ Against a fixed function the attacker can always win. Call $U$ the set of all possible keys. Those keys are shared among $m$ places, so some place receives at least $\frac{|U|}m$ keys. If $|U|>nm$, the attacker can pick $n$ keys that all fall there. The cure is to make the **function** random.
 {! (Carter dan Wegman, 1977) Ambil prima $p>|U|$, lalu $a\in\{1..p-1\}$ dan $b\in\{0..p-1\}$ secara acak. Untuk $h(x)=((ax+b)\bmod p)\bmod m$ dan dua kunci berbeda, $P(h(x)=h(y))\le\frac1m$. ¦ (Carter and Wegman, 1977) Take a prime $p>|U|$, then $a\in\{1..p-1\}$ and $b\in\{0..p-1\}$ at random. For $h(x)=((ax+b)\bmod p)\bmod m$ and two different keys, $P(h(x)=h(y))\le\frac1m$.
-. **Asumsi:** $a,b$ dipilih **sesudah** kuncinya tetap, atau disembunyikan dari pemilih kunci. ¦ **Assumption:** $a,b$ are chosen **after** the keys are fixed, or hidden from whoever picks them.
-. Misal $r=ax+b$ dan $s=ay+b$ modulo $p$. Karena $r-s=a(x-y)\ne0$, selalu $r\ne s$. Dan dari $(r,s)$ kamu bisa menghitung $(a,b)$ kembali, jadi $(r,s)$ merata di semua $p(p-1)$ pasangan yang berbeda. ¦ Let $r=ax+b$ and $s=ay+b$ modulo $p$. As $r-s=a(x-y)\ne0$, always $r\ne s$. And from $(r,s)$ you can compute $(a,b)$ back, so $(r,s)$ is uniform over all $p(p-1)$ different pairs.
-. Untuk $r$ tertentu, $s\ne r$ yang sisanya sama modulo $m$ paling banyak $\left\lceil\frac pm\right\rceil-1\le\frac{p-1}m$. Bagi dengan $p-1$ ✓. $\blacksquare$ ¦ For a given $r$, the number of $s\ne r$ with the same remainder modulo $m$ is at most $\left\lceil\frac pm\right\rceil-1\le\frac{p-1}m$. Divide by $p-1$ ✓. $\blacksquare$
-. **Akibatnya:** di tabel dengan $n$ kunci lain, sebuah kunci rata-rata berbagi tempat dengan paling banyak $\frac nm$ kunci. Mencari butuh $1+\frac nm$ langkah, untuk **data apa pun**. ¦ **Consequence:** in a table with $n$ other keys, a key shares its place with at most $\frac nm$ of them on average. A search takes $1+\frac nm$ steps, for **any data**.
+. **Asumsi:** kuncinya bilangan dari 0 sampai $|U|-1$. $a$ dan $b$ dipilih **sesudah** kuncinya tetap, atau disembunyikan dari orang yang memilih kuncinya. $\bmod$ berarti sisa pembagian. ¦ **Assumption:** the keys are numbers from 0 to $|U|-1$. $a$ and $b$ are chosen **after** the keys are fixed, or hidden from whoever picks the keys. $\bmod$ means the remainder of a division.
+. **Langkah 1: sebelum $\bmod m$ tidak ada tabrakan.** Tulis $r=ax+b$ dan $s=ay+b$, modulo $p$. Karena $p$ prima, $r-s=a(x-y)$ tidak nol modulo $p$, jadi $r\ne s$. ¦ **Step 1: before the $\bmod m$ there is no collision.** Write $r=ax+b$ and $s=ay+b$, modulo $p$. As $p$ is prime, $r-s=a(x-y)$ is not zero modulo $p$, so $r\ne s$.
+. **Langkah 2: semua pasangan sama mungkin.** Dari $(r,s)$ kita bisa menghitung kembali $(a,b)$ dengan tepat satu cara. Jadi $(r,s)$ merata di semua $p(p-1)$ pasangan yang berbeda. ¦ **Step 2: all pairs are equally likely.** From $(r,s)$ we can compute $(a,b)$ back in exactly one way. So $(r,s)$ is uniform over all $p(p-1)$ pairs of different values.
+. **Langkah 3: hitung pasangan yang bertabrakan.** Untuk $r$ yang tetap ada paling banyak $\left\lceil\frac pm\right\rceil-1\le\frac{p-1}m$ nilai $s\ne r$ dengan sisa yang sama modulo $m$. Bagi dengan $p-1$ nilai $s$ yang mungkin. $\blacksquare$ ¦ **Step 3: count the colliding pairs.** For a fixed $r$ there are at most $\left\lceil\frac pm\right\rceil-1\le\frac{p-1}m$ values $s\ne r$ with the same remainder modulo $m$. Divide by the $p-1$ possible values of $s$. $\blacksquare$
+. **Artinya.** Sebuah kunci rata-rata berbagi tempatnya dengan paling banyak $\frac nm$ dari $n$ kunci yang lain. Sebuah pencarian butuh rata-rata paling banyak $1+\frac nm$ langkah, untuk **data apa pun**. Keluarga fungsi seperti ini disebut **universal**. ¦ **What it means.** A key shares its place with at most $\frac nm$ of $n$ other keys on average. A search takes at most $1+\frac nm$ steps on average, for **any data**. A family of functions like this is called **universal**.
+. **Batas berlakunya:** ini sebuah harapan. Kalau seorang penyerang bisa mengetahui $a$ dan $b$, misalnya dengan mengukur waktu jawaban, ia bisa memilih kunci yang bertabrakan lagi. ¦ **Where it stops:** this is an expectation. If an attacker can learn $a$ and $b$, for instance by timing the answers, colliding keys can be picked again.
 }
+. Program berikut membandingkan fungsi yang tetap $x\bmod m$ dengan fungsi acak seperti di atas. Bagian keduanya tentang filter Bloom, yang kita bahas nanti di bab ini. ¦ The following program compares the fixed function $x\bmod m$ with a random function as above. Its second part is about the Bloom filter, which we discuss later in this chapter.
 $ hash.py
 > hash
-. Kelipatan 1024 menghancurkan ‹x mod m›: semua di satu tempat, setengah juta pasangan. Fungsi acak nggak peduli. Untuk data yang acak, keduanya sama saja. ¦ Multiples of 1024 ruin ‹x mod m›: all in one place, half a million pairs. The random function does not care. For random data both are alike.
+. Kelipatan dari 1024 merusak ‹x mod m›: semuanya jatuh di satu tempat, dengan setengah juta pasangan yang bertabrakan. Untuk fungsi yang acak data itu sama baiknya dengan data yang lain. ¦ Multiples of 1024 ruin ‹x mod m›: all of them fall on one place, with half a million colliding pairs. For the random function that data is as good as any other.
+. Kalau semua kunci diketahui sebelumnya, misalnya kata kunci sebuah bahasa pemrograman, kita bahkan bisa menghilangkan semua tabrakan. ¦ If all keys are known beforehand, such as the keywords of a programming language, we can even remove all collisions.
 {! (Tanpa tabrakan sama sekali) Untuk $n$ kunci yang tetap dan $m=n^2$ tempat, fungsi acak seperti itu bebas tabrakan dengan peluang lebih dari $\frac12$. ¦ (No collisions at all) For $n$ fixed keys and $m=n^2$ places, such a random function has no collisions with probability more than $\frac12$.
-. **Asumsi:** semua kunci diketahui di muka. ¦ **Assumption:** all keys are known in advance.
-. Rata-rata banyaknya pasangan yang bertabrakan $\le\binom n2\frac1{n^2}<\frac12$. Menurut [Markov](#/math/lessons/pr-besar) peluang ada satu atau lebih juga $<\frac12$. $\blacksquare$ ¦ The mean number of colliding pairs is $\le\binom n2\frac1{n^2}<\frac12$. By [Markov](#/math/lessons/pr-besar) the probability of one or more is also $<\frac12$. $\blacksquare$
-. **Jadi:** coba rata-rata kurang dari dua fungsi, dan kamu punya tabel dengan waktu cari yang **pasti** satu langkah. Dengan dua lapis, memorinya cukup $O(n)$. Tabel seperti itu cocok untuk perangkat keras, yang daftar kuncinya tetap. ¦ **So:** try fewer than two functions on average, and you have a table whose lookup **surely** takes one step. With two levels $O(n)$ memory is enough. Such tables suit hardware with a fixed list of keys.
+. **Asumsi:** semua kunci diketahui di muka, dan fungsinya dari keluarga yang universal. ¦ **Assumption:** all keys are known in advance, and the function comes from a universal family.
+. **Langkah 1: rata-ratanya.** Ada $\binom n2$ pasangan, dan setiap pasangan bertabrakan dengan peluang paling besar $\frac1{n^2}$. Jadi rata-rata banyaknya pasangan yang bertabrakan kurang dari $\frac12$. ¦ **Step 1: the mean.** There are $\binom n2$ pairs, and every pair collides with probability at most $\frac1{n^2}$. So the mean number of colliding pairs is less than $\frac12$.
+. **Langkah 2: dari rata-rata ke peluang.** Menurut [pertidaksamaan Markov](#/math/lessons/pr-besar) peluang bahwa ada satu atau lebih juga kurang dari $\frac12$. $\blacksquare$ ¦ **Step 2: from the mean to a probability.** By [Markov’s inequality](#/math/lessons/pr-besar) the probability of one or more is also less than $\frac12$. $\blacksquare$
+. **Artinya.** Kita mencoba fungsi yang acak sampai satu di antaranya bebas tabrakan. Itu butuh rata-rata kurang dari dua percobaan. Sesudah itu setiap pencarian **pasti** butuh satu langkah. ¦ **What it means.** We try random functions until one of them has no collisions. That takes fewer than two tries on average. After that every search **surely** takes one step.
+. **Batas berlakunya:** $n^2$ tempat itu banyak. Dengan dua lapis, yaitu sebuah tabel kecil tanpa tabrakan di setiap tempat dari tabel yang pertama, $O(n)$ memori cukup. Tabel seperti itu cocok untuk perangkat keras dengan daftar kunci yang tetap. ¦ **Where it stops:** $n^2$ places are many. With two levels, that is a small collision-free table at every place of the first table, $O(n)$ memory is enough. Such tables suit hardware with a fixed list of keys.
 }
-{= 40 kata kunci dalam tabel tanpa tabrakan satu lapis. Berapa tempat, dan apa bedanya dengan 1600 kalau kamu cuma mau 200 tempat? ¦ 40 keywords in a one-level table without collisions. How many places, and what changes if you only want 200?
-. $40^2=1600$ tempat: berhasil dengan peluang lebih dari $1-\frac{780}{1600}=51\%$ per percobaan. ¦ $40^2=1600$ places: each try succeeds with probability more than $1-\frac{780}{1600}=51\%$.
-. 200 tempat: rata-rata pasangan $\frac{780}{200}=3.9$. Untuk fungsi yang benar-benar acak peluang bebas tabrakan kira-kira $e^{-3.9}\approx2\%$, bahkan 1.5% kalau dihitung tepat. Butuh puluhan percobaan: masih murah, karena cuma sekali. ¦ 200 places: the mean number of pairs is $\frac{780}{200}=3.9$. For a truly random function the chance of no collision is about $e^{-3.9}\approx2\%$, or 1.5% if computed exactly. It takes dozens of tries: still cheap, since it is done once.
+{= Kita menyimpan 40 kata kunci di sebuah tabel satu lapis tanpa tabrakan. Berapa tempat yang menurut teorema itu cukup? Bagaimana kalau kita hanya mau 200 tempat? ¦ We store 40 keywords in a one-level table without collisions. How many places are enough by that theorem? What if we want only 200 places?
+. **Menurut teorema.** $40^2=1600$ tempat. Ada $\binom{40}2=780$ pasangan, jadi setiap percobaan berhasil dengan peluang lebih dari $1-\frac{780}{1600}=51\%$. ¦ **By the theorem.** $40^2=1600$ places. There are $\binom{40}2=780$ pairs, so every try succeeds with probability more than $1-\frac{780}{1600}=51\%$.
+. **Dengan 200 tempat.** Rata-rata ada $\frac{780}{200}=3.9$ pasangan yang bertabrakan. Untuk fungsi yang benar-benar acak peluang bahwa tidak ada satu pun kira-kira $e^{-3.9}\approx2\%$. Dihitung dengan tepat hasilnya 1.5%. ¦ **With 200 places.** On average $\frac{780}{200}=3.9$ pairs collide. For a truly random function the probability of none is about $e^{-3.9}\approx2\%$. Computed exactly it is 1.5%.
+. **Artinya.** Dibutuhkan puluhan percobaan. Itu masih murah, karena kita mencarinya hanya sekali. ¦ **What it means.** Dozens of tries are needed. That is still cheap, because we search for the function only once.
 }
 # Filter Bloom ¦ The Bloom filter
-. Kadang jawaban "mungkin ada" cukup, asal "nggak ada" selalu benar. Ambil $m$ bit dan $k$ fungsi hash. Menambah kunci menyalakan $k$ bit. Kunci "mungkin ada" kalau semua $k$ bitnya menyala. ¦ Sometimes "perhaps present" is enough, as long as "absent" is always right. Take $m$ bits and $k$ hash functions. Adding a key sets $k$ bits. A key is "perhaps present" if all its $k$ bits are set.
+. Kadang jawaban "mungkin ada" sudah cukup, asalkan jawaban "tidak ada" selalu benar. Contohnya sebelum mencari di sebuah disk yang lambat: kalau kita tahu bahwa kuncinya pasti tidak ada, pencarian itu bisa dilewati. ¦ Sometimes the answer "perhaps present" is enough, as long as the answer "absent" is always right. An example is before searching on a slow disk: if we know that the key is surely absent, that search can be skipped.
+: Filter Bloom ¦ Bloom filter :: Sebuah larik dari $m$ bit yang mulai dengan 0, dan $k$ fungsi hash. Untuk menambah sebuah kunci, $k$ bit yang ditunjuk oleh fungsi-fungsi itu dibuat 1. Sebuah kunci "mungkin ada" kalau semua $k$ bitnya 1, dan selain itu "tidak ada". ¦ An array of $m$ bits that start at 0, and $k$ hash functions. To add a key, the $k$ bits that the functions point to are set to 1. A key is "perhaps present" if all its $k$ bits are 1, and otherwise "absent".
+. Sebuah jawaban salah hanya bisa berupa "mungkin ada" untuk kunci yang tidak ada, karena bitnya sudah dinyalakan oleh kunci yang lain. Berapa sering itu terjadi, dan berapa $k$ yang terbaik? ¦ A wrong answer can only be a "perhaps present" for a key that is absent, because its bits were already set by other keys. How often does that happen, and what is the best $k$?
 {! (Ukuran terbaik) Dengan $c=\frac mn$ bit per kunci, peluang jawaban salah kira-kira $\left(1-e^{-k/c}\right)^k$. Itu paling kecil di $k=c\ln2$, dan nilainya $2^{-k}=0.6185^c$. ¦ (The best size) With $c=\frac mn$ bits per key, the probability of a wrong answer is about $\left(1-e^{-k/c}\right)^k$. It is least at $k=c\ln2$, where it is $2^{-k}=0.6185^c$.
-. **Asumsi:** fungsinya acak dan bebas, dan $m$ besar. ¦ **Assumptions:** the functions are random and independent, and $m$ is large.
-. Sebuah bit tetap mati dengan peluang $q=\left(1-\frac1m\right)^{kn}\approx e^{-k/c}$, dan kunci asing lolos dengan peluang $(1-q)^k$. ¦ A bit stays off with probability $q=\left(1-\frac1m\right)^{kn}\approx e^{-k/c}$, and a foreign key passes with probability $(1-q)^k$.
-. Karena $k=-c\ln q$, logaritmanya $-c\,\ln q\,\ln(1-q)$. Hasil kali $\ln q\ln(1-q)$ setangkup di sekitar $q=\frac12$ dan paling besar di sana. Jadi $q=\frac12$: separuh bitnya menyala ✓. $\blacksquare$ ¦ As $k=-c\ln q$, the logarithm is $-c\,\ln q\,\ln(1-q)$. The product $\ln q\ln(1-q)$ is symmetric around $q=\frac12$ and largest there. So $q=\frac12$: half the bits are set ✓. $\blacksquare$
-. **Batas berlakunya:** kunci nggak bisa dihapus, karena bitnya mungkin milik kunci lain juga. ¦ **Where it stops:** keys cannot be removed, since a bit may belong to another key too.
+. **Asumsi:** fungsi-fungsinya acak dan saling bebas, dan $m$ besar. $k$ kita perlakukan sebagai bilangan real. ¦ **Assumption:** the functions are random and independent, and $m$ is large. We treat $k$ as a real number.
+. **Langkah 1: sebuah bit masih 0** dengan peluang $q=\left(1-\frac1m\right)^{kn}\approx e^{-k/c}$, karena $kn$ kali sebuah bit yang acak dibuat 1. Kunci yang tidak ada lolos kalau semua $k$ bitnya 1, dengan peluang $(1-q)^k$. ¦ **Step 1: a bit is still 0** with probability $q=\left(1-\frac1m\right)^{kn}\approx e^{-k/c}$, because a random bit is set to 1 $kn$ times. An absent key passes if all its $k$ bits are 1, with probability $(1-q)^k$.
+. **Langkah 2: minimumkan logaritmanya.** Karena $k=-c\ln q$, logaritmanya $-c\,\ln q\,\ln(1-q)$. Hasil kali $\ln q\,\ln(1-q)$ tidak berubah kalau $q$ dan $1-q$ ditukar, dan ia paling besar di $q=\frac12$. Jadi $e^{-k/c}=\frac12$, dan $k=c\ln2$. $\blacksquare$ ¦ **Step 2: minimise the logarithm.** As $k=-c\ln q$, the logarithm is $-c\,\ln q\,\ln(1-q)$. The product $\ln q\,\ln(1-q)$ does not change if $q$ and $1-q$ are swapped, and it is largest at $q=\frac12$. So $e^{-k/c}=\frac12$, and $k=c\ln2$. $\blacksquare$
+. **Artinya.** Di ukuran yang terbaik separuh dari bitnya 1. Setiap bit tambahan per kunci mengalikan peluang salahnya dengan 0.62. ¦ **What it means.** At the best size half of the bits are 1. Every extra bit per key multiplies the error probability by 0.62.
+. **Batas berlakunya:** sebuah kunci tidak bisa dihapus, karena bitnya mungkin juga milik kunci yang lain. ¦ **Where it stops:** a key cannot be removed, because its bits may also belong to other keys.
 }
-{= Berapa bit per kunci dan berapa fungsi untuk 1% jawaban salah? ¦ How many bits per key and how many functions for 1% wrong answers?
-. $k=\log_2100=6.64$, $c=\frac k{\ln2}=9.59$ bit. Menyimpan kunci 64 bit sendiri butuh hampir tujuh kali lebih banyak. ¦ $k=\log_2100=6.64$, $c=\frac k{\ln2}=9.59$ bits. Storing a 64-bit key itself takes almost seven times as much.
-. Prosesor memakai filter seperti ini untuk melewatkan pencarian di cache yang pasti kosong. ¦ Processors use such filters to skip searching a cache that surely lacks the data.
+{= Kita menerima 1% jawaban yang salah. Berapa bit per kunci dan berapa fungsi yang dibutuhkan? ¦ We accept 1% wrong answers. How many bits per key and how many functions are needed?
+. **Fungsinya.** $2^{-k}=0.01$ memberi $k=\log_2100=6.64$, jadi 7 fungsi. ¦ **The functions.** $2^{-k}=0.01$ gives $k=\log_2100=6.64$, so 7 functions.
+. **Memorinya.** $c=\frac k{\ln2}=9.59$ bit per kunci. Menyimpan sebuah kunci 64 bit sendiri butuh hampir tujuh kali lebih banyak. ¦ **The memory.** $c=\frac k{\ln2}=9.59$ bits per key. Storing a 64-bit key itself takes almost seven times as much.
+. **Pemakaiannya.** Prosesor memakai filter seperti ini untuk melewati pencarian di sebuah cache yang pasti tidak punya datanya. ¦ **Its use.** Processors use filters like this to skip a search in a cache that surely does not have the data.
 }
 & ag-bloom $\log_{10}$ peluang jawaban salah terhadap banyaknya fungsi. Penggeser: bit per kunci. ¦ $\log_{10}$ of the probability of a wrong answer against the number of functions. Slider: bits per key.
+# Ringkasan ¦ Summary
+| Lambang atau istilah ¦ Symbol or term | Artinya ¦ Meaning |
+| $h(x)$ | Tempat untuk kunci $x$, dari 0 sampai $m-1$ ¦ The place of the key $x$, from 0 to $m-1$ |
+| Universal ¦ Universal family | Dua kunci bertabrakan dengan peluang paling besar $\frac1m$ ¦ Two keys collide with probability at most $\frac1m$ |
+| $1+\frac nm$ | Langkah rata-rata untuk satu pencarian ¦ Mean number of steps for one search |
+| $m=n^2$ | Cukup untuk tabel tanpa tabrakan ¦ Enough for a table without collisions |
+| $k=c\ln2$ | Banyaknya fungsi terbaik untuk $c$ bit per kunci ¦ Best number of functions for $c$ bits per key |
 # Tantangan ¦ Challenges
-{ (Hitung pasangan) Hitung berapa pasangan $(i,j)$ dalam $n$ bilangan yang jumlahnya tepat $s$, $i<j$, dalam $O(n)$ harapan. ¦ (Count the pairs) Count the pairs $(i,j)$ among $n$ numbers that add up to exactly $s$, $i<j$, in expected $O(n)$.
-. Jalan dari kiri, dan simpan di tabel berapa kali tiap nilai sudah muncul. Untuk $x_j$ tambahkan hitungan $s-x_j$, **baru** masukkan $x_j$. ¦ Walk from the left and keep in a table how often each value has occurred. For $x_j$ add the count of $s-x_j$, and only **then** insert $x_j$.
-. Tiap pasangan dihitung tepat sekali, waktu anggota kanannya dilewati. $\blacksquare$ ¦ Each pair is counted exactly once, when its right member is passed. $\blacksquare$
+{ **Menghitung pasangan.** Diberikan $n$ bilangan $x_1,\dots,x_n$ dan sebuah bilangan $s$. Hitung banyaknya pasangan $i<j$ dengan $x_i+x_j=s$, dalam $O(n)$ langkah sebagai harapan. ¦ **Counting pairs.** Given are $n$ numbers $x_1,\dots,x_n$ and a number $s$. Count the pairs $i<j$ with $x_i+x_j=s$, in $O(n)$ expected steps.
+. **Caranya.** Jalan dari kiri ke kanan, dan simpan di sebuah tabel hash berapa kali setiap nilai sudah muncul. Untuk $x_j$ tambahkan dulu hitungan dari nilai $s-x_j$. Baru sesudah itu masukkan $x_j$ ke tabel. ¦ **The method.** Walk from left to right, and keep in a hash table how often every value has occurred so far. For $x_j$ first add the count of the value $s-x_j$. Only after that insert $x_j$ into the table.
+. **Mengapa itu benar?** Setiap pasangan dihitung tepat sekali, yaitu saat anggota kanannya dilewati. $\blacksquare$ ¦ **Why is it right?** Every pair is counted exactly once, namely when its right member is passed. $\blacksquare$
 }
-{ (Potongan yang berulang) Temukan apakah suatu potongan sepanjang $L$ muncul dua kali dalam teks sepanjang $n$, dalam $O(n)$ harapan, tanpa menyimpan potongannya. ¦ (Repeated pieces) Find whether some piece of length $L$ occurs twice in a text of length $n$, in expected $O(n)$, without storing the pieces.
-. Lihat potongan sebagai bilangan basis $B$ modulo prima $p$: $H_{i+1}=(H_i-x_iB^{L-1})B+x_{i+L}$. Tiap geseran $O(1)$. ¦ See a piece as a number in base $B$ modulo a prime $p$: $H_{i+1}=(H_i-x_iB^{L-1})B+x_{i+L}$. Each shift is $O(1)$.
-. Simpan $H$ di tabel hash dengan posisinya. Kalau sama, bandingkan hurufnya. Dua potongan berbeda punya $H$ sama untuk paling banyak $L-1$ nilai $B$, karena selisihnya polinom berderajat $<L$: dengan $B$ acak peluangnya $<\frac Lp$. $\blacksquare$ ¦ Store $H$ in a hash table with its position. If equal, compare the letters. Two different pieces share $H$ for at most $L-1$ values of $B$, since their difference is a polynomial of degree $<L$: with random $B$ the probability is $<\frac Lp$. $\blacksquare$
+{ **Potongan yang berulang.** Diberikan sebuah teks dengan $n$ huruf dan sebuah panjang $L$. Tentukan apakah ada potongan sepanjang $L$ yang muncul dua kali, dalam $O(n)$ langkah sebagai harapan, tanpa menyimpan potongan-potongannya. ¦ **A repeated piece.** Given are a text of $n$ letters and a length $L$. Decide whether some piece of length $L$ occurs twice, in $O(n)$ expected steps, without storing the pieces.
+. **Hash yang bergeser.** Baca sebuah potongan sebagai bilangan dalam basis $B$, modulo sebuah prima $p$, dengan setiap huruf sebagai satu digit. Kalau potongannya digeser satu huruf, hashnya menjadi $H_{i+1}=(H_i-x_iB^{L-1})B+x_{i+L}$. Itu $O(1)$ langkah. ¦ **A rolling hash.** Read a piece as a number in base $B$, modulo a prime $p$, with every letter as one digit. If the piece shifts by one letter, its hash becomes $H_{i+1}=(H_i-x_iB^{L-1})B+x_{i+L}$. That takes $O(1)$ steps.
+. **Cari yang sama.** Simpan setiap $H$ bersama tempatnya di sebuah tabel hash. Kalau sebuah $H$ sudah ada, bandingkan huruf-hurufnya. ¦ **Look for equal ones.** Store every $H$ with its place in a hash table. If an $H$ is already there, compare the letters.
+. **Seberapa sering itu sia-sia?** Untuk dua potongan yang berbeda, selisih hashnya adalah polinom dalam $B$ dengan derajat paling besar $L-1$. Polinom itu punya paling banyak $L-1$ akar. Dengan $B$ yang acak peluang hash yang sama kurang dari $\frac Lp$. $\blacksquare$ ¦ **How often is that in vain?** For two different pieces, the difference of the hashes is a polynomial in $B$ of degree at most $L-1$. That polynomial has at most $L-1$ roots. With a random $B$ the probability of equal hashes is less than $\frac Lp$. $\blacksquare$
 }
-{ (Dua pilihan) Lempar $n$ bola ke $n$ kotak. Dengan kotak acak, kotak terpenuh berisi sekitar $\frac{\ln n}{\ln\ln n}$. Kalau tiap bola melihat **dua** kotak acak dan memilih yang lebih kosong, isinya jadi sekitar $\log_2\ln n$. Beri alasannya. ¦ (Two choices) Throw $n$ balls into $n$ bins. With random bins the fullest holds about $\frac{\ln n}{\ln\ln n}$. If each ball looks at **two** random bins and takes the emptier, this becomes about $\log_2\ln n$. Give the reason.
-. Misal $\beta_i$ bagian kotak yang berisi $\ge i$. Bola membuat kotak setinggi $i+1$ cuma kalau **keduanya** sudah $\ge i$: peluang $\beta_i^2$. Jadi kira-kira $\beta_{i+1}\le\beta_i^2$. ¦ Let $\beta_i$ be the share of bins holding $\ge i$. A ball makes a bin of height $i+1$ only if **both** are $\ge i$ already: probability $\beta_i^2$. So roughly $\beta_{i+1}\le\beta_i^2$.
-. Dikuadratkan terus: $\beta_{i+j}\approx\beta_i^{2^j}$, yang di bawah $\frac1n$ sesudah $j\approx\log_2\ln n$. Dengan satu pilihan cuma ada faktor $\frac1i$ per tingkat. Untuk sejuta: sekitar 9 lawan 4. (Ini alasan, bukan bukti lengkap.) $\blacksquare$ ¦ Squaring again and again: $\beta_{i+j}\approx\beta_i^{2^j}$, which is below $\frac1n$ after $j\approx\log_2\ln n$. With one choice there is only a factor $\frac1i$ per level. For a million: about 9 against 4. (This is a reason, not a full proof.) $\blacksquare$
+{ **Dua pilihan.** $n$ bola dilempar ke $n$ kotak. Kalau setiap bola memilih sebuah kotak secara acak, kotak yang terpenuh berisi sekitar $\frac{\ln n}{\ln\ln n}$ bola. Kalau setiap bola melihat **dua** kotak yang acak dan memilih yang lebih kosong, isinya hanya sekitar $\log_2\ln n$. Beri alasan mengapa. ¦ **Two choices.** $n$ balls are thrown into $n$ bins. If every ball picks a bin at random, the fullest bin holds about $\frac{\ln n}{\ln\ln n}$ balls. If every ball looks at **two** random bins and takes the emptier one, the fullest holds only about $\log_2\ln n$. Give a reason why.
+. **Satu tingkat ke atas.** Sebut $\beta_i$ bagian dari kotak yang berisi paling sedikit $i$ bola. Sebuah bola membuat kotak dengan $i+1$ bola hanya kalau **kedua** kotak yang dilihatnya sudah berisi paling sedikit $i$, dengan peluang $\beta_i^2$. Jadi kira-kira $\beta_{i+1}\le\beta_i^2$. ¦ **One level up.** Call $\beta_i$ the share of bins that hold at least $i$ balls. A ball makes a bin with $i+1$ balls only if **both** bins it looks at already hold at least $i$, with probability $\beta_i^2$. So roughly $\beta_{i+1}\le\beta_i^2$.
+. **Dikuadratkan berulang kali.** $\beta_{i+j}\approx\beta_i^{2^j}$, dan itu di bawah $\frac1n$ sesudah $j\approx\log_2\ln n$ tingkat. Dengan satu pilihan setiap tingkat hanya memberi sebuah faktor sekitar $\frac1i$. ¦ **Squared again and again.** $\beta_{i+j}\approx\beta_i^{2^j}$, and that is below $\frac1n$ after $j\approx\log_2\ln n$ levels. With one choice every level only gives a factor of about $\frac1i$.
+. **Artinya.** Untuk sejuta bola kotak yang terpenuh berisi sekitar 9 bola dengan satu pilihan, dan sekitar 4 dengan dua pilihan. Ini sebuah alasan, bukan bukti yang lengkap. $\blacksquare$ ¦ **What it means.** For a million balls the fullest bin holds about 9 balls with one choice, and about 4 with two. This is a reason, not a complete proof. $\blacksquare$
 }
-? Kenapa fungsi hash harus dipilih acak? ¦ Why must the hash function be chosen at random?
-+ Untuk tiap fungsi tetap ada data yang membuat semuanya bertabrakan ¦ For any fixed function some data makes everything collide
-- Fungsi tetap lebih lambat ¦ A fixed function is slower
-- Fungsi tetap butuh lebih banyak memori ¦ A fixed function needs more memory
-- Supaya hasilnya berurutan ¦ So that the results are in order
-^ Prinsip kandang merpati, asal alamnya cukup besar. ¦ The pigeonhole principle, as long as the universe is large enough.
-? 1000 kunci, 2000 tempat, fungsi universal. Rata-rata banyaknya pasangan bertabrakan paling banyak kira-kira? ¦ 1000 keys, 2000 places, a universal function. The mean number of colliding pairs is at most about?
+? Mengapa sebuah fungsi hash sebaiknya dipilih secara acak? ¦ Why should a hash function be chosen at random?
++ Untuk setiap fungsi yang tetap ada data yang membuat semua kunci bertabrakan ¦ For every fixed function some data makes all keys collide
+- Fungsi yang tetap dihitung lebih lambat ¦ A fixed function is slower to compute
+- Fungsi yang tetap membutuhkan lebih banyak memori ¦ A fixed function needs more memory
+- Supaya kuncinya disimpan dalam urutan ¦ So that the keys are stored in order
+^ Kalau himpunan kunci yang mungkin cukup besar, ada tempat yang menerima sangat banyak kunci. ¦ If the set of possible keys is large enough, some place receives very many keys.
+? 1000 kunci disimpan di 2000 tempat dengan fungsi dari keluarga universal. Kira-kira paling banyak berapa pasangan yang bertabrakan, rata-rata? ¦ 1000 keys are stored in 2000 places with a function from a universal family. Roughly at most how many pairs collide, on average?
 + 250
 - 500
 - 0.5
 - 1000
-^ $\frac{1000\cdot999}{2\cdot2000}$. ¦ $\frac{1000\cdot999}{2\cdot2000}$.
-? Filter Bloom menjawab "nggak ada". Artinya? ¦ A Bloom filter answers "absent". That means?
-+ Pasti nggak ada ¦ Surely absent
-- Mungkin ada ¦ Perhaps present
-- Ada dengan peluang 1% ¦ Present with probability 1%
-- Filternya penuh ¦ The filter is full
-^ Menambah kunci selalu menyalakan semua bitnya. ¦ Adding a key always sets all its bits.
-? Di ukuran terbaik, berapa bagian bit filter Bloom yang menyala? ¦ At the best size, what share of a Bloom filter's bits is set?
+^ $\binom{1000}2\cdot\frac1{2000}=\frac{1000\cdot999}{2\cdot2000}$.
+? Sebuah filter Bloom menjawab "tidak ada" untuk sebuah kunci. Apa artinya? ¦ A Bloom filter answers "absent" for a key. What does that mean?
++ Kuncinya pasti tidak ada ¦ The key is surely absent
+- Kuncinya mungkin ada ¦ The key is perhaps present
+- Kuncinya ada dengan peluang 1% ¦ The key is present with probability 1%
+- Filternya sudah penuh ¦ The filter is full
+^ Menambah sebuah kunci selalu menyalakan semua bitnya. Jadi kalau satu bit masih 0, kunci itu tidak pernah ditambahkan. ¦ Adding a key always sets all its bits. So if one bit is still 0, that key was never added.
+? Berapa bagian dari bit sebuah filter Bloom yang bernilai 1 di ukuran yang terbaik? ¦ What share of the bits of a Bloom filter is 1 at the best size?
 + $\frac12$
 - $\ln2$
 - $\frac1k$
 - $\frac1e$
-^ Bit yang isinya paling "acak" membawa informasi paling banyak. ¦ Bits that are most "random" carry the most information.
-? Kenapa $m=n^2$ cukup untuk nol tabrakan? ¦ Why is $m=n^2$ enough for no collisions?
-+ Rata-rata pasangan yang bertabrakan kurang dari $\frac12$ ¦ The mean number of colliding pairs is below $\frac12$
-- Tiap kunci mendapat $n$ tempat ¦ Every key gets $n$ places
-- Prima selalu lebih kecil dari $n^2$ ¦ Primes are always below $n^2$
-- Fungsinya satu-satu ¦ The function is one-to-one
-^ Itu paradoks ulang tahun, dibaca dari arah sebaliknya. ¦ It is the birthday paradox read backwards.
-? Kunci dihapus dari filter Bloom dengan mematikan $k$ bitnya. Apa yang salah? ¦ A key is removed from a Bloom filter by clearing its $k$ bits. What goes wrong?
-+ Kunci lain bisa ikut "hilang" ¦ Other keys may "vanish" too
-- Filternya jadi lebih lambat ¦ The filter gets slower
-- Nggak ada ¦ Nothing
-- Peluang salahnya jadi 1 ¦ The error probability becomes 1
-^ Bitnya dipakai bersama. ¦ Bits are shared.
+^ Peluang salahnya paling kecil di $q=\frac12$. ¦ The error probability is least at $q=\frac12$.
+? Mengapa $m=n^2$ tempat cukup untuk menemukan sebuah tabel tanpa tabrakan? ¦ Why are $m=n^2$ places enough to find a table without collisions?
++ Rata-rata kurang dari $\frac12$ pasangan yang bertabrakan ¦ Fewer than $\frac12$ pairs collide on average
+- Setiap kunci mendapat $n$ tempat sendiri ¦ Every key gets $n$ places of its own
+- Sebuah prima selalu lebih kecil dari $n^2$ ¦ A prime is always smaller than $n^2$
+- Fungsinya selalu satu-satu ¦ The function is always one-to-one
+^ $\binom n2\cdot\frac1{n^2}<\frac12$. Ini paradoks ulang tahun yang dibaca dari arah lain. ¦ $\binom n2\cdot\frac1{n^2}<\frac12$. This is the birthday paradox read the other way.
+? Seseorang menghapus sebuah kunci dari filter Bloom dengan membuat $k$ bitnya 0. Apa yang salah? ¦ Someone removes a key from a Bloom filter by setting its $k$ bits to 0. What goes wrong?
++ Kunci lain bisa ikut dilaporkan "tidak ada" ¦ Other keys may be reported "absent" too
+- Filternya menjadi lebih lambat ¦ The filter gets slower
+- Tidak ada yang salah ¦ Nothing goes wrong
+- Peluang salahnya menjadi 1 ¦ The error probability becomes 1
+^ Satu bit bisa dipakai bersama oleh beberapa kunci. ¦ One bit may be shared by several keys.
 `),f("ag-avl","ag-data","Pohon yang tetap seimbang ¦ Trees that stay balanced","Rotasi, tinggi yang terbukti logaritmik, dan pohon yang tahu lebih banyak dari kuncinya. ¦ Rotations, a height proved to be logarithmic, and trees that know more than their keys.",String.raw`
 . Hash nggak tahu urutan. "Kabel mana yang paling dekat di sebelah kiri ini?" butuh **pohon pencarian**: semua di kiri lebih kecil, semua di kanan lebih besar. Mencari menghabiskan waktu setinggi pohonnya, dan masukan yang terurut membuat pohon biasa jadi daftar. ¦ Hashing does not know order. "Which wire is nearest on the left of this one?" needs a **search tree**: all on the left smaller, all on the right larger. A search takes as long as the tree is high, and sorted input turns a plain tree into a list.
 # Tinggi dan rotasi ¦ Height and rotations
