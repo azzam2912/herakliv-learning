@@ -286,94 +286,104 @@ _ simm = $signed({i[31:25], i[11:7]});
 ^ Ini tepat kesalahan di model kita. Simpan dulu hasil pergeserannya di sebuah variabel yang signed. ¦ This is exactly the mistake in our model. First store the result of the shift in a signed variable.
 `),
 
-lesson('karier', 'project', 'Karier: lowongan, gelar, dan CV ¦ Career: postings, degrees and the CV', 'Apa yang benar-benar tertulis di lowongan Singapura dan Penang, dan cara menjawabnya. ¦ What postings in Singapore and Penang really say, and how to answer them.', String.raw`
-. Bagian ini berisi kenyataan, bukan motivasi. Sampelnya kecil dan bertanggal, jadi anggap sebagai cara **membaca** lowongan, bukan daftar tempat melamar. ¦ This part is facts, not motivation. The sample is small and dated, so take it as a way to **read** postings, not as a list of places to apply.
-# Gelar: yang tertulis ¦ Degrees: what is written
-. Lowongan verifikasi yang kami baca pada Desember 2026. Sebagian besar dipasang 2025 sampai 2026 dan banyak yang **sudah ditutup**: ¦ Verification postings we read in December 2026. Most were posted in 2025 and 2026 and many are **already closed**:
-| Perusahaan, kota ¦ Company, city | Bidang studi yang ditulis ¦ Fields of study named | Lainnya ¦ Also
-| Black Sesame, Singapura ¦ Black Sesame, Singapore | EE, CE, **CS** (S2/S3) ¦ EE, CE, **CS** (Master's/PhD) | Terbuka untuk lulusan baru. SV, UVM, Python/Perl/Shell ¦ Open to fresh graduates. SV, UVM, Python/Perl/Shell
-| Bitdeer, Singapura ¦ Bitdeer, Singapore | EE, CE, **CS** (S1/S2) ¦ EE, CE, **CS** (BS/MS) | Junior. SV, UVM, Verilog, Python, C++
-| AMD, Bayan Lepas (magang) ¦ AMD, Bayan Lepas (intern) | **CS** dan bidang elektro ¦ **CS** and electrical fields | Verilog, SV, UVM
-| Altera, Penang | EE, CE, **CS** | 5+ tahun. SV, UVM, SVA ¦ 5+ years. SV, UVM, SVA
-| Intel, Penang (lulusan baru) ¦ Intel, Penang (graduate) | Daftar bidangnya memuat **CS**, teksnya menulis EE/CE atau terkait ¦ The field list includes **CS**, the text says EE/CE or related | SV, UVM, Perl, Python
-| Silicon Labs, Singapura ¦ Silicon Labs, Singapore | EE atau CE ¦ EE or CE | 5 sampai 10+ tahun ¦ 5 to 10+ years
-| Lattice, Penang/KL | EE, CE, atau terkait ¦ EE, CE or related | 8+ tahun ¦ 8+ years
-| T-Footprint, Bayan Lepas | EE, CE, atau terkait ¦ EE, CE or related |
-. Polanya: **sebagian menerima CS secara tertulis, sebagian meminta teknik elektro atau komputer.** "Atau bidang terkait" adalah pintu yang harus kamu dorong dengan bukti. Yang hampir selalu ada di semua: SystemVerilog dan UVM. ¦ The pattern: **some accept CS in writing, others ask for electrical or computer engineering.** "Or a related field" is a door you must push with evidence. What appears nearly everywhere: SystemVerilog and UVM.
-! Aturan izin kerja dan gaji minimum di Singapura dan Malaysia berubah, dan bisa memengaruhi siapa yang diterima perusahaan. Cek langsung di Kementerian Tenaga Kerja Singapura (MOM) dan Expatriate Services Division Malaysia, bukan dari sini. ¦ Work pass and minimum salary rules in Singapore and Malaysia change and can affect whom a company hires. Check with Singapore's Ministry of Manpower (MOM) and Malaysia's Expatriate Services Division, not here.
-# Menerjemahkan lowongan ¦ Decoding a posting
-| Tertulis ¦ It says | Biasanya berarti ¦ It usually means
-| "Develop UVM testbench from scratch" | Kamu akan ditanya semua phase dan jalannya item ¦ You will be asked about every phase and an item's trip
-| "Coverage closure" | Ceritakan lubang coverage yang pernah kamu tutup ¦ Tell us about a coverage hole you closed
-| "Protocol knowledge: AXI, PCIe, DDR" | Nilai tambah untuk pemula. Kuasai handshake AXI dulu ¦ A plus for beginners. Know the AXI handshake first
-| "Scripting" | Python untuk regresi dan membaca log. Kekuatanmu ¦ Python for regressions and logs. Your strength
-| "Gate-level simulation" | Tahu bedanya dengan simulasi RTL dan kenapa ada ‹x› ¦ Know how it differs from RTL simulation and where ‹x› comes from
-| "5+ years" | Jarang dilonggarkan untuk pemula. Cari kata graduate, junior, intern ¦ Rarely relaxed for beginners. Look for graduate, junior, intern
-# CV dari CS ¦ A CV from CS
-. Tulis proyek dengan bentuk **apa yang diverifikasi, bagaimana, dan apa yang ditemukan**: ¦ Write projects as **what was verified, how, and what was found**:
-| Lemah ¦ Weak | Kuat ¦ Strong
-| Membuat FIFO dengan Verilog ¦ Built a FIFO in Verilog | Memverifikasi FIFO parameterik dengan UVM, SVA, dan bukti formal. Menemukan bug lebar pada ‹full› yang lolos dari tes terarah ¦ Verified a parameterised FIFO with UVM, SVA and a formal proof. Found a width bug in ‹full› that directed tests missed
-| Menguasai SystemVerilog ¦ Proficient in SystemVerilog | Testbench constrained-random RV32I, 200 ribu instruksi dalam lockstep, 31 jenis instruksi tercakup ¦ Constrained-random RV32I testbench, 200k instructions in lockstep, all 31 instruction kinds covered
-| Bisa Python ¦ Knows Python | Skrip yang mengelompokkan kegagalan regresi menurut error pertama ¦ A script that groups regression failures by first error
-. Tulis hanya yang **kamu sendiri** kerjakan. Kalau memulai dari kode kursus ini, sebutkan, lalu tonjolkan tambahanmu. Pewawancara akan bertanya "kenapa begitu?" tiga kali berturut-turut, dan jawaban ketiga nggak bisa dipinjam. ¦ Only claim what **you** did. If you started from this course's code, say so and highlight what you added. The interviewer will ask "why?" three times in a row, and the third answer cannot be borrowed.
-# Menutup celah gelar ¦ Closing the degree gap
-* **Tunjukkan dasar elektronya**: timing, CDC, metastabilitas. Itu yang diragukan dari lulusan CS. [Jalur rangkaian](https://azzam2912.github.io/herakliv-learning/#/circuits) di situs ini membantu untuk bagian di bawah gerbang. ¦ **Show the electrical basics**: timing, CDC, metastability. That is what people doubt in CS graduates. The [circuits track](https://azzam2912.github.io/herakliv-learning/#/circuits) on this site helps with what lies below the gates.
-* **Tonjolkan kekuatan CS**: struktur data, OOP, model acuan, otomasi, formal. ¦ **Lead with CS strengths**: data structures, OOP, reference models, automation, formal.
-* **Kontribusi open source** di Verilator, cocotb, atau inti RISC-V. Bisa dilihat siapa pun dan ditinjau orang lain. ¦ **Open source contributions** to Verilator, cocotb or RISC-V cores. Anyone can see them, and others have reviewed them.
-* **S2 konversi** (IC design, teknik komputer) kalau berkali-kali tersaring karena gelar. Mahal, jadi coba dulu jalur di atas. ¦ **A conversion Master's** (IC design, computer engineering) if you keep being filtered out by degree. It is expensive, so try the above first.
-* **Pintu samping**: software EDA, validasi, firmware, atau tim CAD internal. Dari sana pindah ke verifikasi jauh lebih mudah. ¦ **Side doors**: EDA software, validation, firmware or in-house CAD teams. Moving to verification from there is much easier.
-# Daftar cek sebelum melamar ¦ Checklist before applying
-* Repositori dengan README: apa, cara menjalankan, hasil, dan yang **belum** diverifikasi. ¦ A repository with a README: what it is, how to run it, results, and what is **not** verified.
-* Satu env UVM yang bisa kamu tulis ulang dari ingatan. ¦ One UVM env you can rewrite from memory.
-* Satu cerita bug: gejala, dugaan, bukti, perbaikan, dalam dua menit. ¦ One bug story: symptom, hypothesis, evidence, fix, in two minutes.
-* Semua soal di materi berikutnya bisa dijawab tanpa melihat. ¦ Every problem in the next lesson answered without looking.
-{ Lowongan: "BS in EE/CE **or related field**, SystemVerilog, UVM, 0–2 years." Kamu lulusan CS. Tulis tiga kalimat pembuka surat lamaran yang menjawab keraguan mereka. ¦ A posting: "BS in EE/CE **or related field**, SystemVerilog, UVM, 0–2 years." You have a CS degree. Write three opening sentences that answer their doubt.
-. Satu contoh, untuk ditulis ulang dengan isi milikmu: ¦ One example, to rewrite with your own content:
+lesson('karier', 'project', 'Karier: lowongan, gelar, dan CV ¦ Career: postings, degrees and the CV', 'Bab ini menjelaskan apa yang benar-benar tertulis di lowongan verifikasi di Singapura dan Penang, dan cara menjawabnya dengan latar belakang ilmu komputer. ¦ This chapter explains what verification postings in Singapore and Penang really say, and how to answer them with a background in computer science.', String.raw`
+. Bab ini bukan tentang semangat, tetapi tentang apa yang tertulis. Kami membaca beberapa lowongan dan mencatat isinya. Contohnya sedikit, dan punya tanggal. Jadi pakailah sebagai latihan **membaca** sebuah lowongan, dan bukan sebagai daftar tempat untuk melamar. ¦ This chapter is not about enthusiasm, but about what is written. We read a number of postings and noted what they say. The sample is small, and it is dated. So use it as practice in **reading** a posting, and not as a list of places to apply.
+# Gelar apa yang diminta? ¦ Which degree is asked for?
+. Tabel berikut berisi lowongan verifikasi yang kami baca pada Desember 2026. Sebagian besar dipasang pada 2025 dan 2026, dan banyak yang **sudah ditutup**. Singkatannya: **EE** adalah teknik elektro, **CE** teknik komputer, dan **CS** ilmu komputer. **SV** adalah SystemVerilog, dan **SVA** adalah bagiannya untuk assertion. ¦ The next table contains verification postings that we read in December 2026. Most of them were placed in 2025 and 2026, and many are **already closed**. The abbreviations: **EE** is electrical engineering, **CE** computer engineering, and **CS** computer science. **SV** is SystemVerilog, and **SVA** is its part for assertions.
+| Perusahaan, kota ¦ Company, city | Bidang studi yang ditulis ¦ Fields of study named | Lainnya ¦ Also |
+| Black Sesame, Singapura ¦ Black Sesame, Singapore | EE, CE, **CS** (S2/S3) ¦ EE, CE, **CS** (Master's/PhD) | Terbuka untuk lulusan baru. SV, UVM, Python/Perl/Shell ¦ Open to fresh graduates. SV, UVM, Python/Perl/Shell |
+| Bitdeer, Singapura ¦ Bitdeer, Singapore | EE, CE, **CS** (S1/S2) ¦ EE, CE, **CS** (BS/MS) | Junior. SV, UVM, Verilog, Python, C++ |
+| AMD, Bayan Lepas (magang) ¦ AMD, Bayan Lepas (intern) | **CS** dan bidang elektro ¦ **CS** and electrical fields | Verilog, SV, UVM |
+| Altera, Penang | EE, CE, **CS** | 5+ tahun. SV, UVM, SVA ¦ 5+ years. SV, UVM, SVA |
+| Intel, Penang (lulusan baru) ¦ Intel, Penang (graduate) | Daftar bidangnya memuat **CS**, dan teksnya menulis EE/CE atau terkait ¦ The field list includes **CS**, and the text says EE/CE or related | SV, UVM, Perl, Python |
+| Silicon Labs, Singapura ¦ Silicon Labs, Singapore | EE atau CE ¦ EE or CE | 5 sampai 10+ tahun ¦ 5 to 10+ years |
+| Lattice, Penang/KL | EE, CE, atau terkait ¦ EE, CE or related | 8+ tahun ¦ 8+ years |
+| T-Footprint, Bayan Lepas | EE, CE, atau terkait ¦ EE, CE or related | Tidak kami catat ¦ Not noted by us |
+. Polanya kelihatan. **Sebagian menyebut CS secara tertulis, dan sebagian meminta teknik elektro atau komputer.** Tulisan “atau bidang terkait” tidak menutup pintu untukmu, tetapi kamu harus membukanya dengan bukti. Dua hal muncul hampir di semuanya: SystemVerilog dan UVM. ¦ The pattern shows. **Some name CS in writing, and others ask for electrical or computer engineering.** The words “or a related field” do not shut the door on you, but you must open it with evidence. Two things appear in nearly all of them: SystemVerilog and UVM.
+! Aturan izin kerja dan gaji minimum untuk orang asing di Singapura dan Malaysia sering berubah, dan bisa menentukan siapa yang diterima. Periksalah langsung di Kementerian Tenaga Kerja Singapura (MOM) dan di Expatriate Services Division Malaysia, dan bukan di halaman ini. ¦ The rules for work passes and minimum salaries of foreigners in Singapore and Malaysia change often, and can decide who is hired. Check directly with Singapore's Ministry of Manpower (MOM) and with Malaysia's Expatriate Services Division, and not on this page.
+# Membaca sebuah lowongan ¦ Reading a posting
+. Lowongan ditulis dalam bahasanya sendiri. Tabel berikut berisi kalimat yang sering muncul, dan apa yang biasanya dimaksud. Kolom yang kanan adalah tafsiran kami. ¦ Postings are written in a language of their own. The next table contains phrases that appear often, and what is usually meant. The right-hand column is our interpretation.
+| Tertulis ¦ It says | Biasanya berarti ¦ It usually means |
+| “Develop UVM testbench from scratch” | Kamu akan ditanya tentang setiap phase, dan tentang perjalanan sebuah item ¦ You will be asked about every phase, and about the journey of an item |
+| “Coverage closure” | Ceritakan sebuah lubang coverage yang pernah kamu tutup ¦ Tell about a coverage hole that you closed |
+| “Protocol knowledge: AXI, PCIe, DDR” | Nilai tambah untuk pemula. Kuasai dulu handshake dari AXI ¦ An advantage for a beginner. First master the handshake of AXI |
+| “Scripting” | Python untuk regresi dan untuk membaca catatan. Ini kekuatanmu ¦ Python for regressions and for reading logs. This is your strength |
+| “Gate-level simulation” | Kamu tahu bedanya dari simulasi RTL, dan dari mana ‹x› berasal ¦ You know how it differs from RTL simulation, and where ‹x› comes from |
+| “5+ years” | Jarang dilonggarkan untuk pemula. Carilah kata graduate, junior, atau intern ¦ Rarely relaxed for a beginner. Look for the words graduate, junior or intern |
+# Menulis CV ¦ Writing the CV
+. Sebuah baris di CV yang mengatakan “bisa SystemVerilog” tidak bisa diperiksa. Tulislah setiap proyek dalam bentuk ini: **apa yang diverifikasi, dengan cara apa, dan apa yang ditemukan**. ¦ A line in a CV that says “knows SystemVerilog” cannot be checked. Write every project in this form: **what was verified, by what method, and what was found**.
+| Lemah ¦ Weak | Kuat ¦ Strong |
+| Membuat FIFO dengan Verilog ¦ Built a FIFO in Verilog | Memverifikasi FIFO berparameter dengan UVM, SVA, dan bukti formal. Menemukan kesalahan lebar di ‹full› yang lolos dari tes tulisan tangan ¦ Verified a parameterised FIFO with UVM, SVA and a formal proof. Found a width mistake in ‹full› that hand-written tests missed |
+| Menguasai SystemVerilog ¦ Proficient in SystemVerilog | Testbench acak untuk RV32I, 200 ribu instruksi dalam lockstep, 31 jenis instruksi tercakup ¦ Random testbench for RV32I, 200k instructions in lockstep, 31 kinds of instruction covered |
+| Bisa Python ¦ Knows Python | Skrip yang mengelompokkan kegagalan regresi menurut kesalahan pertamanya ¦ A script that groups regression failures by their first error |
+. Tulislah hanya apa yang **kamu sendiri** kerjakan. Kalau kamu mulai dari kode di jalur ini, katakan itu, dan tunjukkan apa yang kamu tambahkan. Seorang pewawancara akan bertanya “kenapa begitu?” beberapa kali berturut-turut. Jawaban yang ketiga tidak bisa dipinjam dari orang lain. ¦ Write only what **you yourself** did. If you started from the code of this track, say so, and show what you added. An interviewer will ask “why?” several times in a row. The third answer cannot be borrowed from someone else.
+# Kalau gelarmu bukan teknik elektro ¦ If your degree is not in electrical engineering
+. Seorang pewawancara mungkin ragu apakah lulusan ilmu komputer mengerti perangkat keras yang sebenarnya. Berikut beberapa cara untuk menjawab keraguan itu. ¦ An interviewer may doubt whether a computer science graduate understands real hardware. Here are some ways to answer that doubt.
+* **Tunjukkan dasar elektronikanya.** Siapkan waktu setup dan hold, metastabilitas, dan penyeberangan clock. [Jalur rangkaian](#/circuits) dan [jalur elektronika](#/electronics) di situs ini membahas apa yang ada di bawah gerbang. ¦ **Show the electrical basics.** Prepare setup and hold times, metastability, and clock crossings. The [circuits track](#/circuits) and the [electronics track](#/electronics) on this site cover what lies below the gates.
+* **Tonjolkan kekuatan dari ilmu komputer.** Itu struktur data, OOP, model acuan, otomatisasi, dan verifikasi formal. ¦ **Bring out the strengths of computer science.** Those are data structures, OOP, reference models, automation, and formal verification.
+* **Ikut menulis proyek terbuka**, misalnya Verilator, cocotb, atau sebuah inti RISC-V. Hasilnya bisa dilihat siapa saja, dan sudah diperiksa oleh orang lain. ¦ **Contribute to open projects**, such as Verilator, cocotb, or a RISC-V core. The result can be seen by anyone, and has been reviewed by others.
+* **Ambil S2 di bidang itu**, kalau lamaranmu berkali-kali ditolak karena gelarnya. Itu mahal, jadi coba dulu cara-cara di atas. ¦ **Take a Master's in the field**, if your applications are repeatedly rejected because of the degree. That is expensive, so try the ways above first.
+* **Masuk lewat pintu samping**, misalnya membuat perangkat lunak EDA, validasi, atau firmware. Dari sana pindah ke verifikasi biasanya lebih mudah. ¦ **Enter by a side door**, such as making EDA software, validation, or firmware. Moving to verification from there is usually easier.
+# Sebelum melamar ¦ Before you apply
+* Sebuah repositori dengan README yang menjelaskan apa isinya, cara menjalankannya, hasilnya, dan apa yang **belum** diverifikasi. ¦ A repository with a README that explains what it contains, how to run it, its results, and what has **not** been verified.
+* Sebuah env UVM yang bisa kamu tulis ulang dari ingatan. ¦ A UVM env that you can write again from memory.
+* Satu cerita tentang sebuah kesalahan: gejalanya, dugaanmu, buktinya, dan perbaikannya, dalam dua menit. ¦ One story about a mistake: its symptom, your guess, the evidence, and the repair, in two minutes.
+* Semua soal di [bab berikutnya](#/chips/lessons/wawancara) bisa kamu jawab tanpa melihat. ¦ You can answer all problems in the [next chapter](#/chips/lessons/wawancara) without looking.
+# Ringkasan ¦ Summary
+| Pertanyaan ¦ Question | Jawaban singkat ¦ Short answer |
+| Apakah CS diterima? ¦ Is CS accepted? | Di sebagian lowongan tertulis jelas, dan di sebagian lain tidak ¦ In some postings it says so clearly, in others it does not |
+| Apa yang paling sering diminta? ¦ What is asked for most often? | SystemVerilog dan UVM ¦ SystemVerilog and UVM |
+| Bagaimana menulis sebuah proyek? ¦ How to describe a project? | Objeknya, caranya, dan yang ditemukan ¦ The object, the method, and what was found |
+# Tantangan ¦ Challenges
+{ **Tiga kalimat pembuka.** Sebuah lowongan mengatakan: “BS in EE/CE **or related field**, SystemVerilog, UVM, 0–2 years.” Kamu lulusan ilmu komputer. Tulis tiga kalimat pembuka dari sebuah surat lamaran, yang menjawab keraguan mereka. ¦ **Three opening sentences.** A posting says: “BS in EE/CE **or related field**, SystemVerilog, UVM, 0–2 years.” You have a degree in computer science. Write the three opening sentences of an application letter that answer their doubt.
+. Ini satu contoh. Tulislah ulang dengan isi milikmu sendiri. ¦ This is one example. Rewrite it with your own content.
 _ "My degree is in Computer Science, and over the past year I have worked
 _ through digital design, SystemVerilog and UVM on my own projects. Most
 _ recently I verified a RISC-V core against a reference model with constrained-
 _ random instructions; the repository runs with one command, and its README
 _ lists what is not yet covered. I would like to bring that habit, along with
 _ solid Python automation, to your verification team."
-. Yang dilakukannya: menyebut gelar duluan tanpa minta maaf, memberi bukti yang bisa dicek, dan mengakui batasnya. Ganti setiap klaim dengan yang benar-benar kamu lakukan. ¦ What it does: names the degree first without apology, offers evidence that can be checked, and admits limits. Replace every claim with what you really did.
+. **Kenapa ini bekerja.** Gelarnya disebut lebih dulu, tanpa meminta maaf. Setelah itu datang bukti yang bisa diperiksa. Batasnya juga diakui. Gantilah setiap pernyataan dengan apa yang benar-benar kamu lakukan. ¦ **Why this works.** The degree is named first, without an apology. Then comes evidence that can be checked. The limits are admitted as well. Replace every statement by what you really did.
 }
-? Lowongan menulis "EE, CE, or related field". Sebagai lulusan CS, langkah terbaik? ¦ A posting says "EE, CE, or related field". As a CS graduate, the best move?
-+ Melamar, dan tunjukkan bukti dasar digital dan UVM ¦ Apply, and show evidence of digital basics and UVM
-- Jangan melamar ¦ Do not apply
-- Tulis gelarmu sebagai CE ¦ List your degree as CE
-- Tunggu sampai kata CS muncul ¦ Wait until it says CS
-^ "Related" ditafsirkan orang yang membaca buktimu. Mengubah gelar adalah kebohongan yang gampang dicek. ¦ "Related" is interpreted by whoever reads your evidence. Changing your degree is a lie that is easily checked.
-? Dua hal yang muncul di hampir semua lowongan verifikasi di sampel ini? ¦ Which two things appear in nearly all verification postings of this sample?
+? Sebuah lowongan menulis “EE, CE, or related field”. Apa langkah terbaik untuk lulusan ilmu komputer? ¦ A posting says “EE, CE, or related field”. What is the best step for a computer science graduate?
++ Melamar, dan menunjukkan bukti tentang dasar digital dan UVM ¦ Apply, and show evidence of digital basics and UVM
+- Tidak melamar ke perusahaan itu ¦ Do not apply to that company
+- Menulis gelarnya sebagai teknik komputer ¦ State the degree as computer engineering
+- Menunggu sampai ada lowongan yang menyebut CS ¦ Wait until a posting names CS
+^ Arti dari “related” ditentukan oleh orang yang membaca buktimu. Mengubah nama gelar adalah kebohongan yang mudah diperiksa. ¦ The meaning of “related” is decided by the person who reads your evidence. Changing the name of a degree is a lie that is easy to check.
+? Dua hal apa yang muncul di hampir semua lowongan dalam contoh ini? ¦ Which two things appear in nearly all postings of this sample?
 + SystemVerilog dan UVM ¦ SystemVerilog and UVM
 - VHDL dan MATLAB ¦ VHDL and MATLAB
 - Java dan SQL ¦ Java and SQL
 - Litografi dan etsa ¦ Lithography and etching
-^ Python atau Perl sering menyusul sebagai bahasa skrip. ¦ Python or Perl often follow as scripting languages.
-? Kalimat CV mana yang paling kuat untuk peran verifikasi? ¦ Which CV line is strongest for a verification role?
-+ Menemukan bug wrap pada FIFO dengan stimulus acak dan SVA, lalu membuktikan perbaikannya ¦ Found a wrap bug in a FIFO with random stimulus and SVA, then proved the fix
-- Sangat tertarik pada semikonduktor ¦ Passionate about semiconductors
-- Mengikuti 12 kursus daring ¦ Completed 12 online courses
+^ Python atau Perl sering disebut setelah itu, sebagai bahasa untuk skrip. ¦ Python or Perl is often named after that, as a language for scripts.
+? Kalimat CV mana yang paling kuat untuk pekerjaan verifikasi? ¦ Which CV sentence is strongest for a job in verification?
++ Menemukan kesalahan di sebuah FIFO dengan masukan acak dan SVA, lalu membuktikan perbaikannya ¦ Found a mistake in a FIFO with random inputs and SVA, then proved the repair
+- Sangat tertarik pada dunia semikonduktor ¦ Passionate about the world of semiconductors
+- Menyelesaikan 12 kursus daring ¦ Completed 12 online courses
 - Menulis 5000 baris Verilog ¦ Wrote 5000 lines of Verilog
-^ Ada objek, metode, dan hasil, dan ketiganya mengundang pertanyaan yang bisa kamu jawab. ¦ It has an object, a method and a result, and all three invite questions you can answer.
-? Kenapa menulis bagian "belum diverifikasi" di README? ¦ Why include a "not yet verified" section in a README?
-+ Menunjukkan kamu tahu batas buktimu, dan itu inti pekerjaan ini ¦ It shows you know the limits of your evidence, which is the heart of the job
-- Supaya orang lain yang mengerjakan ¦ So that others do the work
-- Karena diwajibkan GitHub ¦ Because GitHub requires it
-- Untuk menurunkan ekspektasi ¦ To lower expectations
-^ Verification engineer dibayar untuk tahu apa yang belum diketahui. ¦ Verification engineers are paid to know what is not known yet.
-? Keraguan khas pewawancara terhadap lulusan CS? ¦ A typical interviewer's doubt about CS graduates?
-+ Timing, clock, dan perilaku perangkat keras sungguhan ¦ Timing, clocks and how real hardware behaves
-- Kemampuan OOP ¦ OOP skills
-- Menulis skrip ¦ Scripting
-- Struktur data ¦ Data structures
-^ Siapkan setup, hold, metastabilitas, dan CDC sampai lancar. ¦ Prepare setup, hold, metastability and CDC until they are fluent.
+^ Di sana ada objek, cara, dan hasil. Ketiganya mengundang pertanyaan yang bisa kamu jawab. ¦ It contains an object, a method and a result. All three invite questions that you can answer.
+? Kenapa sebuah README sebaiknya punya bagian “belum diverifikasi”? ¦ Why should a README have a section “not yet verified”?
++ Karena itu menunjukkan bahwa kamu tahu batas dari buktimu ¦ Because it shows that you know the limits of your evidence
+- Supaya orang lain yang mengerjakan sisanya ¦ So that others will do the rest
+- Karena GitHub mewajibkannya ¦ Because GitHub requires it
+- Supaya orang tidak berharap terlalu banyak ¦ So that people do not expect too much
+^ Pekerjaan seorang insinyur verifikasi adalah mengetahui apa yang belum diketahui. ¦ The job of a verification engineer is to know what is not known yet.
+? Tentang apa seorang pewawancara biasanya ragu pada lulusan ilmu komputer? ¦ What does an interviewer usually doubt about computer science graduates?
++ Waktu, clock, dan perilaku perangkat keras yang sebenarnya ¦ Timing, clocks, and the behaviour of real hardware
+- Kemampuan mereka dalam OOP ¦ Their skill in OOP
+- Kemampuan mereka menulis skrip ¦ Their skill in writing scripts
+- Pengetahuan mereka tentang struktur data ¦ Their knowledge of data structures
+^ Siapkan setup, hold, metastabilitas, dan CDC sampai kamu bisa menjelaskannya dengan lancar. ¦ Prepare setup, hold, metastability and CDC until you can explain them fluently.
 `),
 
-lesson('wawancara', 'project', 'Soal wawancara dengan pembahasan ¦ Interview problems with solutions', 'Dua belas soal dari digital sampai UVM. Kerjakan di kertas dulu. ¦ Twelve problems from digital logic to UVM. Work on paper first.', String.raw`
-. Pewawancara jarang mencari jawaban hafalan. Mereka melihat caramu berpikir keras-keras: pertanyaan yang kamu ajukan, asumsi yang kamu sebut, dan kasus tepi yang kamu cari sendiri. Tutup jawabannya, beri dirimu 10 menit per soal, dan bicara. ¦ Interviewers rarely want memorised answers. They watch you think aloud: the questions you ask, the assumptions you state, the corner cases you look for unprompted. Keep the answers folded, give yourself 10 minutes per problem, and talk.
-# Digital
-{ 1. Bagi clock dengan 3, duty cycle 50%. ¦ 1. Divide a clock by 3 with a 50% duty cycle.
-. Tiga periode berisi enam setengah periode, jadi keluarannya harus berubah tiap **tiga** setengah periode. Satu flip-flop di tepi naik nggak cukup. ¦ Three periods contain six half periods, so the output must change every **three** half periods. Rising-edge flip-flops alone cannot do it.
+lesson('wawancara', 'project', 'Soal wawancara dengan pembahasan ¦ Interview problems with solutions', 'Bab ini berisi dua belas soal wawancara, dari logika digital sampai UVM, dengan pembahasan lengkap. Kerjakan dulu di kertas. ¦ This chapter contains twelve interview problems, from digital logic to UVM, with full solutions. Work on paper first.', String.raw`
+. Seorang pewawancara jarang mencari jawaban yang dihafal. Ia ingin melihat caramu berpikir: pertanyaan apa yang kamu ajukan, anggapan apa yang kamu sebutkan, dan kasus khusus apa yang kamu cari sendiri. ¦ An interviewer rarely looks for memorised answers. They want to see how you think: which questions you ask, which assumptions you state, and which special cases you look for by yourself.
+. Biarkan jawabannya tertutup. Beri dirimu 10 menit untuk setiap soal, dan jelaskan pikiranmu dengan suara keras, seperti dalam wawancara. Setiap soal memakai bahan dari bab-bab sebelumnya, dan bab yang diperlukan disebutkan di pembahasannya. ¦ Leave the answers folded. Give yourself 10 minutes for each problem, and explain your thoughts aloud, as in an interview. Every problem uses material from earlier chapters, and the chapter you need is named in the solution.
+# Logika digital ¦ Digital logic
+{ **1. Membagi clock dengan tiga.** Diketahui sebuah clock ‹clk›. Buat sinyal ‹out› dengan frekuensi sepertiganya, yang tinggi selama tepat separuh dari periodenya. ¦ **1. Dividing a clock by three.** Given is a clock ‹clk›. Make a signal ‹out› with a third of its frequency, that is high for exactly half of its period.
+. **Langkah 1: lihat masalahnya.** Satu periode dari ‹out› adalah tiga periode ‹clk›, jadi enam setengah periode. Supaya tinggi tepat separuhnya, ‹out› harus berubah setelah setiap **tiga** setengah periode. Itu berarti sekali di tepi naik, dan sekali di tepi turun. Dengan register di tepi naik saja itu tidak mungkin. ¦ **Step 1: see the problem.** One period of ‹out› is three periods of ‹clk›, so six half periods. To be high for exactly half, ‹out› must change after every **three** half periods. That means once at a rising edge, and once at a falling edge. With registers at the rising edge alone that is impossible.
+. **Langkah 2: rancangannya.** Buat sebuah pulsa ‹p› yang tinggi selama satu dari tiga periode. Buat salinannya ‹n›, yang terlambat setengah periode. OR dari keduanya tinggi selama satu setengah periode. ¦ **Step 2: the design.** Make a pulse ‹p› that is high during one of three periods. Make a copy ‹n› that is late by half a period. The OR of the two is high during one and a half periods.
 _ logic [1:0] c;  logic p, n;
 _ always_ff @(posedge clk) c <= rst ? 0 : (c == 2 ? 0 : c + 1);
 _ always_ff @(posedge clk) p <= !rst && (c == 0);    // high for 1 of 3 cycles
@@ -384,23 +394,29 @@ _ assign out = p | n;                                // high for 1.5 of 3 cycles
 ~ n 0..1.0...1.0..
 ~ out 0.1..0..1..0..
 % Tiap kotak setengah periode. ‹out› tinggi 3 kotak dan rendah 3 kotak. ¦ Each cell is half a period. ‹out› is high for 3 cells and low for 3.
-. Lanjutan yang wajib kamu sebut sendiri: ‹out› berasal dari gerbang OR, jadi harus dipastikan bebas glitch (di sini ‹p› dan ‹n› tumpang tindih, jadi aman), dan di chip sungguhan orang memakai sel clock khusus. ¦ Mention without being asked: ‹out› comes from an OR gate, so you must argue that it is glitch-free (here ‹p› and ‹n› overlap, so it is), and real chips use dedicated clock cells.
+. **Yang harus kamu sebutkan sendiri.** ‹out› keluar dari sebuah gerbang, dan sebuah clock tidak boleh berkedip. Di sini aman, karena ‹n› sudah naik sebelum ‹p› turun. Di chip yang sebenarnya orang memakai sel khusus untuk clock. ¦ **What you should mention unasked.** ‹out› comes out of a gate, and a clock must not flicker. Here it is safe, because ‹n› has risen before ‹p› falls. On a real chip people use special cells for clocks.
 }
-{ 2. Deteksi tepi naik sinyal asinkron, keluarkan pulsa satu siklus. ¦ 2. Detect the rising edge of an asynchronous signal and output a one-cycle pulse.
+{ **2. Tepi dari sinyal asing.** Sinyal ‹async_in› datang dari domain clock lain. Buat sebuah pulsa selama satu periode ‹clk› setiap kali ia naik. ¦ **2. The edge of a foreign signal.** The signal ‹async_in› comes from another clock domain. Make a pulse of one period of ‹clk› every time it rises.
 _ logic [2:0] s;
 _ always_ff @(posedge clk) s <= rst ? '0 : {s[1:0], async_in};
 _ assign pulse = s[1] & ~s[2];
-. Dua flip-flop untuk metastabilitas, yang ketiga untuk mengingat. Kesalahan klasik: ‹s[0] & ~s[1]›, memakai keluaran yang mungkin metastabil. ¦ Two flip-flops against metastability, a third to remember. The classic mistake is ‹s[0] & ~s[1]›, which uses a possibly metastable output.
+. **Penjelasan.** Dua flip-flop yang pertama adalah [sinkronisatornya](#/chips/lessons/cdc). Yang ketiga mengingat nilai dari satu periode sebelumnya. Kalau nilai yang sekarang 1 dan yang sebelumnya 0, sinyalnya baru saja naik. ¦ **Explanation.** The first two flip-flops are the [synchroniser](#/chips/lessons/cdc). The third remembers the value of one period earlier. If the present value is 1 and the one before is 0, the signal has just risen.
+. **Kesalahan yang umum.** Banyak orang menulis ‹s[0] & ~s[1]›. Itu memakai keluaran dari flip-flop yang pertama, yang mungkin masih metastabil. ¦ **The common mistake.** Many people write ‹s[0] & ~s[1]›. That uses the output of the first flip-flop, which may still be metastable.
 }
-{ 3. Kedalaman FIFO: tulis 100 MHz dengan burst 60 kata, baca 100 MHz tapi hanya 3 dari tiap 5 siklus. ¦ 3. FIFO depth: writes at 100 MHz in bursts of 60 words, reads at 100 MHz but only 3 of every 5 cycles.
-. Selama 60 siklus terbaca $60\cdot\frac35=36$, jadi rata-rata perlu $60-36=24$. Tapi pola bacanya nggak dijamin rata: dalam kasus terburuk, burst **mulai** tepat saat dua siklus kosong dan **berakhir** dengan dua siklus kosong. ¦ During 60 cycles $60\cdot\frac35=36$ are read, so on average $60-36=24$. But reads are not evenly spread: in the worst case the burst **starts** on two idle cycles.
-. 60 siklus adalah tepat 12 pola lima siklus, jadi jumlah bacanya tetap 36 kapan pun mulainya. Isi maksimum terjadi di titik mana pun setelah siklus kosong: kalau pola mulai dengan dua siklus kosong, isinya setelah siklus ke-57 adalah $57-33=24$. Jadi 24 cukup kalau polanya periodik. Kalau "3 dari 5" cuma rata-rata dan jarak antar siklus kosong bebas dalam tiap jendela, dua jendela bisa menaruh empat siklus kosong berdampingan, dan kamu tambah cadangan 2. Yang dinilai adalah pertanyaan "polanya tetap atau rata-rata?". ¦ 60 cycles are exactly 12 five-cycle patterns, so 36 reads happen wherever it starts. The fill level peaks right after idle cycles: if the pattern begins with two idle cycles, the level after cycle 57 is $57-33=24$. So 24 is enough for a periodic pattern. If "3 of 5" holds per window but the idle cycles may move inside each window, idle cycles can cluster and you add a margin of 2. What earns points is asking "is the pattern fixed or an average?".
+{ **3. Kedalaman sebuah FIFO.** Penulis dan pembaca memakai clock 100 MHz yang sama. Penulis mengirim 60 kata berturut-turut tanpa jeda. Pembaca hanya bisa mengambil kata di 3 dari setiap 5 periode. Sesudah itu ada jeda yang panjang. Berapa kedalaman yang diperlukan? ¦ **3. The depth of a FIFO.** The writer and the reader use the same 100 MHz clock. The writer sends 60 words in a row without a pause. The reader can take a word only in 3 out of every 5 periods. After that there is a long pause. What depth is needed?
+. **Langkah 1: tanyakan dulu.** Apakah pola “3 dari 5” itu selalu sama, atau hanya berlaku di setiap jendela dari 5 periode, dengan jeda yang boleh berpindah-pindah? Pertanyaan ini yang dinilai. ¦ **Step 1: ask first.** Is the pattern “3 out of 5” always the same, or does it only hold in every window of 5 periods, with pauses that may move about? It is this question that earns points.
+. **Langkah 2: pola yang tetap.** 60 periode adalah tepat 12 jendela. Jadi selama pengirimannya terbaca $12\cdot3=36$ kata, dan $60-36=24$ kata tertinggal. Kasus terburuk di dalam sebuah jendela adalah kalau jedanya datang dulu. Setelah 57 periode lalu sudah ditulis 57 kata, dan terbaca $11\cdot3=33$. Selisihnya juga 24. Jadi **24** sudah cukup. ¦ **Step 2: a fixed pattern.** 60 periods are exactly 12 windows. So during the transmission $12\cdot3=36$ words are read, and $60-36=24$ words are left. The worst case inside a window is when the pauses come first. After 57 periods, 57 words have then been written, and $11\cdot3=33$ read. The difference is 24 as well. So **24** is enough.
+. **Langkah 3: pola yang bebas.** Misalkan pengirimannya mulai di tengah sebuah jendela, dan pembaca berhenti di akhir jendela itu dan di awal jendela yang terakhir. Dalam 60 periode lalu ada $2+11\cdot2+2=26$ periode jeda, dan 26 kata yang tertinggal. Jadi tambahkan 2, dan pakailah **26**. ¦ **Step 3: a free pattern.** Suppose the transmission starts in the middle of a window, and the reader pauses at the end of that window and at the start of the last one. In 60 periods there are then $2+11\cdot2+2=26$ periods of pause, and 26 words are left. So add 2, and use **26**.
 }
 # Verilog dan SystemVerilog ¦ Verilog and SystemVerilog
-{ 4. Apa yang dicetak? ‹initial begin a = 0; a <= 1; $display(a); $strobe(a); #0 $display(a); end› ¦ 4. What is printed? ‹initial begin a = 0; a <= 1; $display(a); $strobe(a); #0 $display(a); end›
-. ‹$display› pertama: 0. ‹#0› menunggu di region Inactive, yang berjalan **sebelum** NBA, jadi ‹$display› kedua juga 0. ‹$strobe› jalan di akhir time step: 1. Urutan di layar: 0, 0, 1. ¦ First ‹$display›: 0. ‹#0› waits in the Inactive region, which runs **before** NBA, so the second ‹$display› is 0 as well. ‹$strobe› runs at the end of the time step: 1. On screen: 0, 0, 1.
+{ **4. Tiga kali mencetak.** Sebelumnya ‹a› tidak punya nilai. Apa yang dicetak oleh ‹initial begin a = 0; a <= 1; $display(a); $strobe(a); #0 $display(a); end›, dan dalam urutan apa? ¦ **4. Printing three times.** ‹a› has no value beforehand. What is printed by ‹initial begin a = 0; a <= 1; $display(a); $strobe(a); #0 $display(a); end›, and in which order?
+. Kita memakai [region-region simulator](#/chips/lessons/blocking). ¦ We use the [regions of the simulator](#/chips/lessons/blocking).
+* ‹$display› yang pertama berjalan seketika. ‹a <= 1› belum ditulis, jadi yang tercetak **0**. ¦ The first ‹$display› runs at once. ‹a <= 1› has not been written yet, so it prints **0**.
+* ‹#0› menunda sisa bloknya ke region Inactive. Region itu datang setelah Active, tetapi **sebelum** NBA. Jadi ‹$display› yang kedua juga mencetak **0**. ¦ ‹#0› postpones the rest of the block to the Inactive region. That region comes after Active, but **before** NBA. So the second ‹$display› prints **0** as well.
+* ‹$strobe› berjalan di akhir dari saat simulasi itu, dan mencetak **1**. ¦ ‹$strobe› runs at the end of that moment of simulation, and prints **1**.
+. Di layar jadi muncul 0, 0, 1. ¦ So on the screen appears 0, 0, 1.
 }
-{ 5. Tulis arbiter round-robin 4 masukan. ¦ 5. Write a 4-input round-robin arbiter.
+{ **5. Arbiter yang adil.** Empat pemohon mengangkat bit mereka di ‹req›. Buat sebuah arbiter yang memberi giliran kepada satu di antaranya di ‹gnt›. Setelah seseorang menang, yang di atasnya mendapat kesempatan lebih dulu (round-robin). ¦ **5. A fair arbiter.** Four requesters raise their bits in ‹req›. Make an arbiter that gives a turn to one of them in ‹gnt›. After someone has won, those above it get the next chance first (round-robin).
 _ logic [3:0] mask, m_req, m_gnt, u_gnt;
 _ assign m_req = req & mask;                       // requests above the last winner
 _ assign m_gnt = m_req & (~m_req + 4'd1);          // lowest set bit
@@ -409,85 +425,94 @@ _ assign gnt   = |m_req ? m_gnt : u_gnt;
 _ always_ff @(posedge clk)
 _   if (rst)       mask <= '1;
 _   else if (|gnt) mask <= ~(gnt | (gnt - 4'd1));  // everything above gnt
-. Contoh: ‹gnt = 0010›, ‹gnt - 1 = 0001›, OR-nya ‹0011›, jadi ‹mask = 1100›. Setelah ‹1000› menang, ‹mask = 0000› dan semuanya terbuka lagi. ¦ Example: ‹gnt = 0010›, ‹gnt - 1 = 0001›, their OR is ‹0011›, so ‹mask = 1100›. After ‹1000› wins, ‹mask = 0000› and everybody may compete again.
-. Properti untuk mengeceknya: ‹$onehot0(gnt)›, ‹(gnt & ~req) == 0›, ‹|req |-> |gnt›, dan keadilan: permintaan yang bertahan dilayani dalam 4 siklus, ‹req[i] throughout ... ›, atau paling gampang dengan counter bantu. ¦ Properties to check it: ‹$onehot0(gnt)›, ‹(gnt & ~req) == 0›, ‹|req |-> |gnt›, and fairness: a request that stays up is served within 4 cycles, most easily shown with a helper counter.
+. **Langkah 1: bit terendah.** ‹v & (~v + 1)› adalah ‹v & -v›, dan menyisakan hanya angka 1 yang paling kanan dari ‹v›. ¦ **Step 1: the lowest bit.** ‹v & (~v + 1)› is ‹v & -v›, and it leaves only the rightmost 1 of ‹v›.
+. **Langkah 2: topengnya.** ‹mask› berisi angka 1 untuk semua pemohon di atas pemenang yang terakhir. Kalau salah satu dari mereka meminta, yang terendah di antaranya menang. Kalau tidak ada, kita mulai lagi dari bawah dengan ‹u_gnt›. ¦ **Step 2: the mask.** ‹mask› contains a 1 for all requesters above the last winner. If one of them asks, the lowest among them wins. If none does, we start again from the bottom with ‹u_gnt›.
+. **Langkah 3: contoh.** Untuk ‹gnt = 0010› didapat ‹gnt - 1 = 0001›. OR-nya ‹0011›, jadi ‹mask = 1100›. Setelah ‹1000› menang ‹mask› menjadi ‹0000›, dan semuanya boleh ikut lagi. ¦ **Step 3: an example.** For ‹gnt = 0010› we get ‹gnt - 1 = 0001›. Their OR is ‹0011›, so ‹mask = 1100›. After ‹1000› has won, ‹mask› becomes ‹0000›, and all may compete again.
+. **Langkah 4: aturan untuk memeriksanya.** Paling banyak satu pemenang: ‹$onehot0(gnt)›. Tidak ada pemenang yang tidak meminta: ‹(gnt & ~req) == 0›. Kalau ada yang meminta, ada yang menang: ‹|req |-> |gnt›. Dan keadilannya: permintaan yang bertahan dilayani dalam 4 periode. Yang terakhir paling mudah diperiksa dengan sebuah penghitung tambahan. ¦ **Step 4: rules to check it.** At most one winner: ‹$onehot0(gnt)›. No winner that did not ask: ‹(gnt & ~req) == 0›. If anyone asks, someone wins: ‹|req |-> |gnt›. And fairness: a request that stays up is served within 4 periods. The last is easiest to check with an extra counter.
 }
-{ 6. Tulis constraint untuk alamat 32 bit: 70% di ‹[0:FFF]›, 30% di tempat lain, kelipatan 4, dan nggak sama dengan alamat sebelumnya. ¦ 6. Constrain a 32-bit address: 70% in ‹[0:FFF]›, 30% elsewhere, a multiple of 4, and different from the previous one.
+{ **6. Alamat dengan bobot.** Tulis constraint untuk sebuah alamat 32 bit. 70% harus ada di antara 0 dan ‹FFF› heksadesimal, dan 30% di tempat lain. Alamatnya kelipatan 4, dan tidak sama dengan yang sebelumnya. ¦ **6. An address with weights.** Write constraints for a 32-bit address. 70% must lie between 0 and hexadecimal ‹FFF›, and 30% elsewhere. The address is a multiple of 4, and not equal to the previous one.
 _ rand bit low;  rand bit [31:0] addr;  bit [31:0] last;
 _ constraint pick  { low dist {1 := 7, 0 := 3}; }
 _ constraint range { low -> addr <= 32'hFFF;  !low -> addr > 32'hFFF; }
 _ constraint order { solve low before addr; }
 _ constraint align { addr[1:0] == 0;  addr != last; }
 _ function void post_randomize(); last = addr; endfunction
-. Kenapa ‹low› terpisah? ‹addr dist {[0:'hFFF] :/ 70, ['h1000:$] :/ 30}› juga bisa dan lebih pendek. Versi ini lebih mudah di-‹cover› dan diarahkan (‹with {low == 0;}›). Sebutkan dua-duanya. ¦ Why a separate ‹low›? ‹addr dist {[0:'hFFF] :/ 70, ['h1000:$] :/ 30}› works too and is shorter. This version is easier to cover and to steer (‹with {low == 0;}›). Mention both.
+. **Penjelasan.** Sebuah bit tambahan ‹low› memilih daerahnya, dengan bobot 7 dan 3. ‹solve low before addr› memastikan bahwa bobot itu yang berlaku, dan bukan banyaknya alamat di masing-masing daerah. ‹post_randomize› dipanggil otomatis setelah setiap ‹randomize()›, dan menyimpan alamatnya. ¦ **Explanation.** An extra bit ‹low› chooses the region, with weights 7 and 3. ‹solve low before addr› makes sure that these weights count, and not the number of addresses in each region. ‹post_randomize› is called automatically after every ‹randomize()›, and stores the address.
+. **Cara lain.** ‹addr dist {[0:'hFFF] :/ 70, ['h1000:$] :/ 30}› juga benar, dan lebih pendek. Dengan ‹low› lebih mudah untuk mengukur coverage-nya dan untuk mengarahkannya (‹with {low == 0;}›). Sebutkan keduanya. ¦ **Another way.** ‹addr dist {[0:'hFFF] :/ 70, ['h1000:$] :/ 30}› is right too, and shorter. With ‹low› it is easier to measure coverage and to steer (‹with {low == 0;}›). Mention both.
 }
-{ 7. SVA: setelah ‹start›, ‹busy› harus naik di siklus berikutnya dan bertahan sampai ‹done›, dan ‹done› datang dalam 20 siklus. ¦ 7. SVA: after ‹start›, ‹busy› must rise in the next cycle and stay up until ‹done›, and ‹done› comes within 20 cycles.
+{ **7. Aturan tentang waktu.** Tulis sebuah assertion: setelah ‹start›, ‹busy› harus naik di periode berikutnya dan tetap naik sampai ‹done›, dan ‹done› datang dalam 20 periode. ¦ **7. A rule about time.** Write an assertion: after ‹start›, ‹busy› must rise in the next period and stay up until ‹done›, and ‹done› comes within 20 periods.
 _ assert property (@(posedge clk) disable iff (rst)
 _   start |=> busy throughout (##[0:19] done));
-. ‹throughout› menuntut ‹busy› benar di **setiap** siklus sampai dan termasuk siklus ‹done›. Tanyakan: apakah ‹busy› masih 1 saat ‹done›? Kalau turun bersamaan, pakai ‹busy until done› (tanpa siklus terakhir), ditambah properti terpisah untuk batas 20 siklus. ¦ ‹throughout› requires ‹busy› in **every** cycle up to and including the one with ‹done›. Ask: is ‹busy› still 1 when ‹done› comes? If it falls together with it, use ‹busy until done› (excluding the last cycle) plus a separate property for the 20-cycle limit.
+. **Penjelasan.** ‹|=>› pindah ke periode berikutnya. ‹##[0:19] done› berarti bahwa ‹done› datang di sana atau paling lama 19 periode sesudahnya, jadi dalam 20 periode setelah ‹start›. ‹busy throughout (…)› menuntut ‹busy› di **setiap** periode dari urutan itu. ¦ **Explanation.** ‹|=>› moves to the next period. ‹##[0:19] done› means that ‹done› comes there or at most 19 periods later, so within 20 periods after ‹start›. ‹busy throughout (…)› demands ‹busy› in **every** period of that sequence.
+. **Yang harus kamu tanyakan.** Apakah ‹busy› masih naik di periode saat ‹done› datang? Aturan di atas menuntut itu. Kalau keduanya bertukar pada saat yang sama, pakailah ‹busy until done›, dan tulis batas 20 periodenya sebagai aturan tersendiri. ¦ **What you should ask.** Is ‹busy› still up in the period in which ‹done› comes? The rule above demands it. If the two change places at the same moment, use ‹busy until done›, and write the limit of 20 periods as a rule of its own.
 }
 # Verifikasi ¦ Verification
-{ 8. Bagaimana kamu memverifikasi memori dual-port 1K × 32 dengan byte enable? ¦ 8. How would you verify a 1K × 32 dual-port memory with byte enables?
-. Mulai dari pertanyaan: baca dan tulis alamat sama di siklus yang sama, hasilnya lama, baru, atau tak tentu? Dua port menulis alamat yang sama? Latensi baca? Isi setelah reset? ¦ Start with questions: read and write of one address in the same cycle, old, new or undefined? Both ports writing one address? Read latency? Contents after reset?
-* Model: associative array per **byte**, bukan per kata. ¦ Model: an associative array per **byte**, not per word.
-* Stimulus: alamat dari kumpulan kecil supaya tabrakan sering, ditambah alamat 0 dan 1023. ¦ Stimulus: addresses from a small set so that collisions are frequent, plus addresses 0 and 1023.
-* Bug alamat yang tertukar: tulis nilai unik di **semua** alamat, baru baca semuanya. ¦ Swapped address lines: write a unique value to **all** addresses, then read them all.
-* Coverage: 16 pola byte enable × baca atau tulis × (alamat sama, beda) antar port. ¦ Coverage: 16 byte-enable patterns × read or write × (same, different) address between ports.
+{ **8. Memori dengan dua pintu.** Sebuah memori punya 1024 kata dari 32 bit, dan dua pintu yang bisa membaca dan menulis bersamaan. Empat sinyal byte enable di setiap pintu menentukan byte mana yang ditulis. Bagaimana kamu memverifikasinya? ¦ **8. A memory with two ports.** A memory has 1024 words of 32 bits, and two ports that can read and write at the same time. Four byte-enable signals on each port decide which bytes are written. How would you verify it?
+. **Mulai dengan pertanyaan.** Apa hasilnya kalau satu pintu membaca alamat yang sedang ditulis oleh pintu yang lain: nilai lama, baru, atau tidak ditentukan? Bagaimana kalau keduanya menulis alamat yang sama? Berapa periode sampai datanya keluar? Apa isinya setelah reset? ¦ **Start with questions.** What is the result if one port reads an address that the other is writing: the old value, the new one, or undefined? What if both write the same address? How many periods until the data come out? What does it contain after reset?
+* **Model.** Sebuah associative array untuk setiap **byte**, dan bukan untuk setiap kata. ¦ **The model.** An associative array for every **byte**, and not for every word.
+* **Masukan.** Alamat dari sebuah kumpulan kecil, supaya kedua pintu sering bertemu, ditambah alamat 0 dan 1023. ¦ **The inputs.** Addresses from a small set, so that the ports often meet, plus addresses 0 and 1023.
+* **Kabel alamat yang tertukar.** Tulis dulu nilai yang berbeda ke **semua** alamat, dan baru setelah itu baca semuanya. ¦ **Swapped address wires.** First write a different value to **all** addresses, and only then read them all.
+* **Coverage.** 16 pola byte enable, baca atau tulis, dan apakah kedua pintu memakai alamat yang sama. ¦ **Coverage.** The 16 patterns of byte enables, read or write, and whether the two ports use the same address.
 }
-{ 9. Tes lulus di RTL, gagal di gate-level simulation. Sebutkan kemungkinan penyebabnya. ¦ 9. A test passes on RTL and fails in gate-level simulation. Name possible causes.
-* Register tanpa reset: di RTL disembunyikan X-optimism, di gerbang ‹x› menyebar. ¦ A register without reset: hidden by X-optimism in RTL, while ‹x› spreads through gates.
-* Race di RTL (blocking antar blok), jadi simulasi RTL-nya yang keliru. ¦ A race in the RTL (blocking across blocks), so the RTL simulation was the wrong one.
-* Sensitivity list kurang, atau ‹full_case› yang dilanggar. ¦ An incomplete sensitivity list, or a violated ‹full_case›.
-* Dengan jeda (SDF): pelanggaran setup atau hold sungguhan, atau penyeberangan clock yang harus dikecualikan. ¦ With delays (SDF): a real setup or hold violation, or a clock crossing that needs an exception.
-* Testbench menggerakkan masukan tepat di tepi clock. ¦ The testbench drives inputs right at the clock edge.
+{ **9. Lulus di RTL, gagal di gerbang.** Sebuah tes lulus dalam simulasi RTL, tetapi gagal kalau dijalankan pada netlist gerbangnya. Sebutkan penyebab yang mungkin. ¦ **9. Passes on RTL, fails on gates.** A test passes in RTL simulation, but fails when it is run on the gate netlist. Name possible causes.
+* Sebuah register yang tidak di-reset. Di RTL masalahnya tersembunyi karena [‹if (x)› dianggap salah](#/chips/lessons/verilog-dasar), sedangkan di gerbang ‹x› menyebar. ¦ A register that is not reset. In RTL the problem is hidden because [‹if (x)› counts as false](#/chips/lessons/verilog-dasar), while in gates the ‹x› spreads.
+* Sebuah [race condition](#/chips/lessons/blocking) di RTL. Lalu simulasi RTL-nya yang keliru. ¦ A [race condition](#/chips/lessons/blocking) in the RTL. Then it was the RTL simulation that was wrong.
+* Daftar sinyal yang tidak lengkap di sebuah ‹always›, atau [janji ‹full_case›](#/chips/lessons/sintesis) yang tidak ditepati. ¦ An incomplete list of signals in an ‹always›, or a [‹full_case› promise](#/chips/lessons/sintesis) that was not kept.
+* Kalau simulasinya memakai keterlambatan gerbang: syarat setup atau hold yang benar-benar dilanggar, atau penyeberangan clock yang harus dikecualikan. ¦ If the simulation uses gate delays: a setup or hold condition that is really violated, or a clock crossing that must be excepted.
+* Testbench yang mengubah masukan tepat di tepi clock. ¦ A testbench that changes inputs exactly at the clock edge.
 }
-{ 10. Jelaskan perjalanan satu item UVM, dari ‹start_item› sampai scoreboard, dalam satu menit. ¦ 10. Describe the trip of one UVM item, from ‹start_item› to the scoreboard, in one minute.
-. Sequence memanggil ‹start_item› dan menunggu arbitrasi sequencer. Saat driver memanggil ‹get_next_item›, sequence mendapat giliran, mengacak item, dan ‹finish_item› menyerahkannya. Driver menggerakkan pin lewat virtual interface, lalu ‹item_done› membebaskan sequence. Monitor, yang nggak tahu semua itu, melihat pin, membuat item **baru**, dan menyiarkannya lewat analysis port. Scoreboard menerima di ‹write› dan membandingkannya dengan model. ¦ The sequence calls ‹start_item› and waits for the sequencer's arbitration. When the driver calls ‹get_next_item›, the sequence gets its turn, randomises the item, and ‹finish_item› hands it over. The driver moves the pins through the virtual interface, then ‹item_done› releases the sequence. The monitor, unaware of all this, sees the pins, builds a **new** item and broadcasts it on its analysis port. The scoreboard receives it in ‹write› and compares it with the model.
+{ **10. Perjalanan sebuah item.** Jelaskan dalam satu menit perjalanan satu item UVM, dari ‹start_item› sampai scoreboard. ¦ **10. The journey of an item.** Describe in one minute the journey of a UVM item, from ‹start_item› to the scoreboard.
+. Sequence memanggil ‹start_item›, dan menunggu gilirannya di sequencer. Saat driver memanggil ‹get_next_item›, sequence mendapat giliran. Ia mengacak item-nya, dan ‹finish_item› menyerahkannya. Driver menggerakkan kaki DUT lewat virtual interface, dan ‹item_done› melepaskan sequence. ¦ The sequence calls ‹start_item›, and waits for its turn at the sequencer. When the driver calls ‹get_next_item›, the sequence gets its turn. It randomises the item, and ‹finish_item› hands it over. The driver moves the pins of the DUT through the virtual interface, and ‹item_done› releases the sequence.
+. Monitor tidak tahu apa pun tentang semua itu. Ia melihat kaki-kakinya, membuat item yang **baru**, dan menyiarkannya lewat analysis port. Scoreboard menerimanya di ‹write›, dan membandingkannya dengan model. Penjelasan lengkapnya ada di [bab ini](#/chips/lessons/uvm-sequence). ¦ The monitor knows nothing of all this. It watches the pins, builds a **new** item, and broadcasts it through its analysis port. The scoreboard receives it in ‹write›, and compares it with the model. The full explanation is in [this chapter](#/chips/lessons/uvm-sequence).
 }
-{ 11. DUT boleh menjawab nggak berurutan, dengan tag 4 bit. Rancang scoreboard-nya. ¦ 11. The DUT may answer out of order, with a 4-bit tag. Design the scoreboard.
+{ **11. Jawaban yang tidak berurutan.** Sebuah DUT boleh menjawab permintaan dalam urutan apa pun. Setiap permintaan dan jawabannya membawa nomor yang sama, dengan 4 bit, yang disebut **tag**. Rancang scoreboard-nya. ¦ **11. Answers out of order.** A DUT may answer requests in any order. Every request and its answer carry the same number, of 4 bits, called the **tag**. Design the scoreboard.
 _ txn pending [bit [3:0]];                  // expected answers by tag
 _ // request:  error if pending.exists(tag); pending[tag] = predict(req);
 _ // response: error if !pending.exists(tag); compare; pending.delete(tag);
 _ // check_phase: error if pending.num() != 0
-. Tiga pengecekan yang sering dilupakan: tag dipakai ulang sebelum dijawab, jawaban tanpa permintaan, dan permintaan yang **nggak pernah** dijawab (hanya kelihatan di akhir). Lanjutannya: kalau aturan urutan berlaku per tag, tiap entri jadi queue. ¦ Three checks people forget: a tag reused before its answer, an answer without a request, and a request **never** answered (visible only at the end). Follow-up: if ordering holds per tag, each entry becomes a queue.
+. **Gagasannya.** Simpan jawaban yang diharapkan di sebuah associative array, dengan tag sebagai kuncinya. Saat sebuah jawaban datang, cari pasangannya, bandingkan, dan hapus. ¦ **The idea.** Keep the expected answers in an associative array, with the tag as the key. When an answer arrives, look up its partner, compare, and delete it.
+. **Tiga pemeriksaan yang sering terlupa.** Sebuah tag yang dipakai lagi sebelum dijawab. Sebuah jawaban tanpa permintaan. Dan sebuah permintaan yang **tidak pernah** dijawab, yang baru kelihatan di akhir. ¦ **Three checks that are often forgotten.** A tag that is used again before it was answered. An answer without a request. And a request that is **never** answered, which shows only at the end.
+. **Pertanyaan lanjutannya.** Bagaimana kalau beberapa permintaan boleh memakai tag yang sama, dan harus dijawab berurutan? Lalu setiap isi dari array itu menjadi sebuah queue. ¦ **The follow-up question.** What if several requests may use the same tag, and must be answered in order? Then every entry of the array becomes a queue.
 }
-{ 12. "Bagaimana kamu tahu verifikasinya selesai?" ¦ 12. "How do you know verification is done?"
-. Jawaban jujurnya: nggak pernah tahu pasti, jadi yang dikelola adalah risiko. Lalu sebutkan buktinya: semua butir rencana tertutup, coverage penuh dengan pengecualian yang ditinjau, laju bug mendekati nol **selagi stimulus masih berubah**, regresi bersih di RTL yang beku, dan properti kritis terbukti secara formal. Tutup dengan contoh dari proyekmu tentang sesuatu yang kamu **tahu belum** diverifikasi. ¦ The honest answer: you never know for sure, so you manage risk. Then name the evidence: every plan item closed, full coverage with reviewed exclusions, a bug rate near zero **while stimulus keeps changing**, clean regressions on frozen RTL, and critical properties proven formally. Finish with an example from your own project of something you **know is not** verified.
+{ **12. Kapan selesai?** “Bagaimana kamu tahu bahwa verifikasinya sudah selesai?” ¦ **12. When is it done?** “How do you know that verification is done?”
+. **Jawaban yang jujur:** kita tidak pernah tahu dengan pasti. Yang bisa kita lakukan adalah mengurangi risikonya, dan mengumpulkan bukti. ¦ **The honest answer:** we never know for certain. What we can do is reduce the risk, and collect evidence.
+. **Buktinya:** semua butir di rencana sudah ditutup. Coverage-nya penuh, dan pengecualiannya sudah ditinjau. Kesalahan baru hampir tidak ada lagi, **selagi tesnya masih berubah**. Regresinya bersih pada RTL yang tidak berubah lagi. Aturan-aturan yang paling penting terbukti secara formal. ¦ **The evidence:** all items of the plan are closed. Coverage is full, and the exceptions have been reviewed. There are hardly any new mistakes, **while the tests are still changing**. The regressions are clean on RTL that no longer changes. The most important rules are proven formally.
+. **Tutup dengan sebuah contoh** dari proyekmu sendiri: sesuatu yang kamu **tahu belum** diverifikasi. ¦ **End with an example** from your own project: something that you **know has not** been verified.
 }
-# Pertanyaan balik untuk mereka ¦ Questions to ask them
-* Seberapa awal tim verifikasi ikut membahas spesifikasi? ¦ How early does the verification team join specification discussions?
-* Berapa banyak env yang ditulis baru, berapa yang warisan? ¦ How much of the env is new, how much inherited?
-* Siapa yang memutuskan coverage exclusion, dan bagaimana? ¦ Who decides on coverage exclusions, and how?
-. Jawabannya juga memberi tahu kamu apakah tempat itu bagus untuk belajar. ¦ The answers also tell you whether it is a good place to learn.
-? Hal pertama yang sebaiknya dilakukan saat diberi soal "verifikasi blok X"? ¦ What should you do first when asked to "verify block X"?
-+ Tanyakan spesifikasi dan kasus yang ambigu ¦ Ask about the specification and ambiguous cases
-- Langsung menulis kelas UVM ¦ Start writing UVM classes
-- Menyebut semua simulator yang kamu tahu ¦ List every simulator you know
-- Menggambar waveform ¦ Draw a waveform
-^ Tanpa tahu yang benar, nggak ada yang bisa diperiksa. ¦ Without knowing what is right, there is nothing to check against.
-? ‹a <= 1; #0 $display(a);› dengan a semula 0 mencetak? ¦ ‹a <= 1; #0 $display(a);› with a previously 0 prints?
+# Pertanyaan darimu untuk mereka ¦ Questions from you to them
+. Di akhir wawancara biasanya giliranmu untuk bertanya. Jawaban mereka juga memberitahumu apakah itu tempat yang baik untuk belajar. ¦ At the end of an interview it is usually your turn to ask. Their answers also tell you whether it is a good place to learn.
+* Seberapa awal tim verifikasi ikut membicarakan spesifikasinya? ¦ How early does the verification team join the discussion of the specification?
+* Berapa bagian dari env-nya yang ditulis baru, dan berapa yang diwarisi? ¦ How much of the env is written new, and how much is inherited?
+* Siapa yang memutuskan pengecualian dari coverage, dan bagaimana caranya? ¦ Who decides on exceptions from coverage, and how?
+? Kamu diminta: “Verifikasi blok X.” Apa yang sebaiknya kamu lakukan lebih dulu? ¦ You are asked: “Verify block X.” What should you do first?
++ Bertanya tentang spesifikasinya dan kasus-kasus yang tidak jelas ¦ Ask about the specification and the cases that are unclear
+- Langsung menulis kelas-kelas UVM ¦ Start writing UVM classes at once
+- Menyebutkan semua simulator yang kamu kenal ¦ List all simulators that you know
+- Menggambar sebuah waveform ¦ Draw a waveform
+^ Tanpa mengetahui apa yang benar, tidak ada yang bisa diperiksa. ¦ Without knowing what is right, there is nothing that can be checked.
+? ‹a› bernilai 0. Apa yang dicetak oleh ‹a <= 1; #0 $display(a);›? ¦ ‹a› is 0. What is printed by ‹a <= 1; #0 $display(a);›?
 + 0
 - 1
 - x
-- Tergantung simulator ¦ Depends on the simulator
-^ Region Inactive (tempat ‹#0›) berjalan sebelum NBA. ¦ The Inactive region (where ‹#0› goes) runs before NBA.
-? Pada arbiter round-robin, ‹gnt = 0100›. Nilai ‹mask› berikutnya? ¦ In the round-robin arbiter, ‹gnt = 0100›. The next ‹mask›?
+- Itu tergantung simulatornya ¦ That depends on the simulator
+^ ‹#0› menunggu di region Inactive, dan region itu datang sebelum NBA. ¦ ‹#0› waits in the Inactive region, and that region comes before NBA.
+? Di arbiter dari soal 5, ‹gnt› bernilai ‹0100›. Berapa nilai ‹mask› yang berikutnya? ¦ In the arbiter of problem 5, ‹gnt› is ‹0100›. What is the next value of ‹mask›?
 + ‹1000›
 - ‹1100›
 - ‹0011›
 - ‹0111›
-^ ‹0100 | 0011 = 0111›, dibalik jadi ‹1000›: hanya masukan di atas pemenang. ¦ ‹0100 | 0011 = 0111›, inverted to ‹1000›: only inputs above the winner.
-? Permintaan yang nggak pernah dijawab ketahuan di mana? ¦ Where does a request that is never answered get caught?
-+ Di ‹check_phase›, saat ‹pending› nggak kosong ¦ In ‹check_phase›, when ‹pending› is not empty
-- Di ‹write› saat jawaban datang ¦ In ‹write› when the answer arrives
-- Di ‹build_phase› ¦ In ‹build_phase›
-- Nggak bisa ketahuan ¦ It cannot be caught
-^ Nggak ada kejadian yang memicunya, jadi harus dicek di akhir atau dengan batas waktu. ¦ No event triggers it, so check at the end or with a timeout.
-? Untuk mendeteksi tepi sinyal asinkron, kenapa ‹s[0]› nggak boleh dipakai di logika? ¦ When detecting an edge of an asynchronous signal, why must ‹s[0]› not feed logic?
-+ Bisa metastabil, dan gerbang berbeda bisa membacanya berbeda ¦ It may be metastable, and different gates may read it differently
-- Nilainya selalu terbalik ¦ Its value is always inverted
-- Karena ia keluaran kombinasional ¦ Because it is a combinational output
-- Karena ia satu siklus terlalu cepat ¦ Because it is one cycle too early
-^ Itulah kenapa ada tahap kedua sebelum dipakai. ¦ That is why there is a second stage before use.
+^ ‹0100 | 0011 = 0111›, dan kebalikannya ‹1000›: hanya pemohon di atas pemenangnya. ¦ ‹0100 | 0011 = 0111›, and its inverse is ‹1000›: only the requesters above the winner.
+? Di mana sebuah permintaan yang tidak pernah dijawab ketahuan? ¦ Where is a request that is never answered noticed?
++ Di ‹check_phase›, kalau ‹pending› tidak kosong ¦ In ‹check_phase›, if ‹pending› is not empty
+- Di ‹write›, saat jawabannya datang ¦ In ‹write›, when the answer arrives
+- Di ‹build_phase›, saat scoreboard dibuat ¦ In ‹build_phase›, when the scoreboard is created
+- Itu tidak pernah bisa ketahuan ¦ It can never be noticed
+^ Tidak ada kejadian yang memicunya. Karena itu ia harus diperiksa di akhir, atau dengan sebuah batas waktu. ¦ There is no event that triggers it. So it must be checked at the end, or with a time limit.
+? Di soal 2, kenapa ‹s[0]› tidak boleh dipakai langsung oleh logika? ¦ In problem 2, why must ‹s[0]› not be used directly by logic?
++ Karena ia mungkin metastabil, dan gerbang yang berbeda bisa membacanya berbeda ¦ Because it may be metastable, and different gates may read it differently
+- Karena nilainya selalu terbalik ¦ Because its value is always inverted
+- Karena ia keluaran dari logika kombinasional ¦ Because it is the output of combinational logic
+- Karena ia datang satu periode terlalu awal ¦ Because it arrives one period too early
+^ Itulah alasan dari flip-flop yang kedua. ¦ That is the reason for the second flip-flop.
 `),
 ];
