@@ -151,6 +151,7 @@ export const exams = {
       () => { let top = 0; swing(F, 2000, (x, v) => { top = max(top, v); }); return top * 1e6; }, () => { let far = 0; swing(F, 2000, (x) => { far = max(far, x); }); return far; },
       () => { let [turn, last] = [0, 1]; swing(F, 1000, (x, v, k, t) => { if (!turn && last < 0 && v >= 0) turn = t; last = v; }); return 1e15 / turn; },
       () => drift(F) * 1e6, () => peak(drift, 2e-4, 1.4e-3)[0] * 1e4,
+      () => { const E = (k) => 0.03 * (1 - cos(10 * k)); const [h, p] = [1e-4, PI / 10]; return (2 * A) / ((E(p + h) - 2 * E(p) + E(p - h)) / (h * h)); },
     ];
   })(),
   'na-o-film': (() => {

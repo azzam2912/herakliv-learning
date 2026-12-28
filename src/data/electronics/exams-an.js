@@ -120,13 +120,102 @@ export const SYSTEM_EXAMS = [
 ];
 
 export const ANALOG_OLYMPIAD = [
-  exam('an-o-opamp', 'an-opamp', 40, ['Kotak yang membandingkan', 'A box that compares'],
-    [r`Sebuah kotak memberi keluaran $E=G(V_a-V_b)$ terhadap ground, dengan $G$ besar, dan nggak menarik arus di masukannya. Tentukan perilakunya di rangkaian berikut.`, r`A box gives an output $E=G(V_a-V_b)$ relative to ground, with $G$ large, and draws no input current. Work out what it does in these circuits.`],
-    { source: { name: 'USAPhO 2016, A2', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2016-Solutions.pdf' } },
-    [r`Umpan balik ke $b$ menahan $V_b\approx V_a$, sejauh $G$ mengizinkan.`, r`Feedback to $b$ holds $V_b\approx V_a$, as far as $G$ allows.`],
-    part([r`Sinyal masuk ke $a$. Dari keluaran ada 9 kΩ ke $b$, lalu 1 kΩ ke ground. Penguatannya dengan $G=1000$?`, r`The signal enters at $a$. From the output, 9 kΩ goes to $b$, then 1 kΩ to ground. The gain with $G=1000$?`], '', 10 / 1.01, [r`$\frac{1}{\frac1G+\frac1{10}}$.`, r`$\frac{1}{\frac1G+\frac1{10}}$.`], 0.002),
-    part([r`$G$ terkecil supaya penguatan itu meleset paling banyak 0.1% dari 10?`, r`The smallest $G$ that keeps that gain within 0.1% of 10?`], '', 9990, [r`$\frac{10/G}{1+10/G}=0.001$.`, r`$\frac{10/G}{1+10/G}=0.001$.`], 0.002),
-    part([r`Empat resistor yang sama: $V_1$ lewat satu ke $b$, keluaran lewat satu ke $b$, $V_2$ lewat satu ke $a$, dan $a$ lewat satu ke ground. $V_1=2.3$ V, $V_2=5.1$ V, $G\to\infty$. Keluarannya?`, r`Four equal resistors: $V_1$ through one to $b$, the output through one to $b$, $V_2$ through one to $a$, and $a$ through one to ground. $V_1=2.3$ V, $V_2=5.1$ V, $G\to\infty$. The output?`], 'V', 2.8, [r`$V_a=\frac{V_2}2=V_b=\frac{V_1+V_o}2$: $V_o=V_2-V_1$.`, r`$V_a=\frac{V_2}2=V_b=\frac{V_1+V_o}2$: $V_o=V_2-V_1$.`]),
-    part([r`Sekarang $a$ di ground, 50 nF dari masukan ke $b$, dan 20 kΩ dari keluaran ke $b$. Masukannya naik 3 V tiap milidetik. Besar keluarannya?`, r`Now $a$ is grounded, 50 nF goes from the input to $b$ and 20 kΩ from the output to $b$. The input rises 3 V every millisecond. The size of the output?`], 'V', 3, [r`$-RC\frac{dV}{dt}$ dengan $RC=1$ ms.`, r`$-RC\frac{dV}{dt}$ with $RC=1$ ms.`]),
-    part([r`Rangkaian itu dengan sinus. Di frekuensi berapa penguatannya tepat 1?`, r`The same circuit with a sine. At which frequency is its gain exactly 1?`], 'Hz', 159.15, [r`$\omega RC=1$. Di atasnya ia memperkuat derau.`, r`$\omega RC=1$. Above that it amplifies noise.`])),
+  exam('an-o-opamp', 'an-opamp', 50, ['Kotak yang membandingkan', 'A box that compares'],
+    [r`Sebuah kotak punya dua masukan, $a$ dan $b$, dan dua keluaran, $o$ dan $g$. Di antara kedua masukannya hanya ada hambatan yang luar biasa besar, jadi **tidak ada arus** yang masuk ke $a$ atau $b$. Di antara keluarannya ada sumber tegangan sempurna dengan nilai
+
+$$E=G\,(V_a-V_b)$$
+
+$V_a$ dan $V_b$ adalah tegangan di kedua masukan terhadap ground. $G$ adalah **penguatan** kotak itu, sebuah bilangan positif yang sangat besar. Terminal $g$ selalu dihubungkan ke ground, jadi tegangan di $o$ terhadap ground sama dengan $E$. Kotak ini adalah model sebuah **op-amp**.
+
+Kotak itu dipakai di tiga rangkaian.
+
+Rangkaian 1 (bagian a, b, dan f): sinyal $V_{in}$ masuk ke $a$. Sebuah resistor $R_1$ menghubungkan $o$ ke $b$, dan sebuah resistor $R_2$ menghubungkan $b$ ke ground.
+
+Rangkaian 2 (bagian c): ada empat resistor yang sama besar. Satu menghubungkan sumber $V_1$ ke $b$, satu menghubungkan $o$ ke $b$, satu menghubungkan sumber $V_2$ ke $a$, dan satu menghubungkan $a$ ke ground.
+
+Rangkaian 3 (bagian d dan e): $a$ dihubungkan langsung ke ground. Sebuah kapasitor $C=50$ nF menghubungkan masukan $V_{in}$ ke $b$, dan sebuah resistor $R=20$ kΩ menghubungkan $o$ ke $b$.
+
+Di setiap rangkaian, tentukan tegangan keluarannya.`, r`A box has two inputs, $a$ and $b$, and two outputs, $o$ and $g$. Between its two inputs there is only an enormously large resistance, so **no current** flows into $a$ or $b$. Between its outputs there is a perfect voltage source of the value
+
+$$E=G\,(V_a-V_b)$$
+
+$V_a$ and $V_b$ are the voltages at the two inputs relative to ground. $G$ is the **gain** of the box, a very large positive number. Terminal $g$ is always connected to ground, so the voltage at $o$ relative to ground equals $E$. This box is a model of an **op-amp**.
+
+The box is used in three circuits.
+
+Circuit 1 (parts a, b and f): the signal $V_{in}$ enters at $a$. A resistor $R_1$ connects $o$ to $b$, and a resistor $R_2$ connects $b$ to ground.
+
+Circuit 2 (part c): there are four equal resistors. One connects the source $V_1$ to $b$, one connects $o$ to $b$, one connects the source $V_2$ to $a$, and one connects $a$ to ground.
+
+Circuit 3 (parts d and e): $a$ is connected directly to ground. A capacitor $C=50$ nF connects the input $V_{in}$ to $b$, and a resistor $R=20$ kΩ connects $o$ to $b$.
+
+In each circuit, find the output voltage.`],
+    { source: { name: 'USAPhO 2016, soal A2 (ditulis ulang, dengan angka lain; (b) dan (e) ditambahkan)', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2016-Solutions.pdf' } },
+    [r`Sebagian keluaran kembali ke $b$. Kalau $V_b$ terlalu kecil, keluarannya naik dan ikut menaikkan $V_b$. Jadi umpan balik ini menahan $V_b\approx V_a$, sejauh $G$ mengizinkan. Setelah itu yang diperlukan hanya hukum arus di $b$.`, r`Part of the output returns to $b$. If $V_b$ is too small, the output rises and raises $V_b$ with it. So this feedback holds $V_b\approx V_a$, as far as $G$ allows. After that you only need the current law at $b$.`],
+    part([r`Rangkaian 1 dengan $R_1=9$ kΩ, $R_2=1$ kΩ, dan $G=1000$ yang belum tak hingga. Berapa penguatannya, $\frac{V_o}{V_{in}}$?`, r`Circuit 1 with $R_1=9$ kΩ, $R_2=1$ kΩ and $G=1000$, which is not yet infinite. What is its gain, $\frac{V_o}{V_{in}}$?`], '', 10 / 1.01, [r`Tidak ada arus yang masuk ke $b$, jadi $R_1$ dan $R_2$ membentuk pembagi tegangan: $V_b=\beta V_o$ dengan
+
+$$\beta=\frac{R_2}{R_1+R_2}=\frac1{10}$$
+
+Masukkan ke aturan kotaknya, $V_o=G(V_{in}-\beta V_o)$, dan selesaikan untuk $V_o$:
+
+$$\frac{V_o}{V_{in}}=\frac G{1+\beta G}=\frac1{\frac1G+\beta}=\frac1{0.001+0.1}=9.90$$
+
+Untuk $G\to\infty$ hasilnya $\frac1\beta=1+\frac{R_1}{R_2}=10$. Hanya perbandingan resistornya yang masih berperan.`, r`No current flows into $b$, so $R_1$ and $R_2$ form a voltage divider: $V_b=\beta V_o$ with
+
+$$\beta=\frac{R_2}{R_1+R_2}=\frac1{10}$$
+
+Insert this into the rule of the box, $V_o=G(V_{in}-\beta V_o)$, and solve for $V_o$:
+
+$$\frac{V_o}{V_{in}}=\frac G{1+\beta G}=\frac1{\frac1G+\beta}=\frac1{0.001+0.1}=9.90$$
+
+For $G\to\infty$ the result is $\frac1\beta=1+\frac{R_1}{R_2}=10$. Only the ratio of the resistors still matters.`], 0.002),
+    part([r`Berapa $G$ terkecil supaya penguatan rangkaian itu meleset paling banyak 0.1% dari 10?`, r`What is the smallest $G$ for which the gain of this circuit is within 0.1% of 10?`], '', 9990, [r`Dibandingkan dengan nilai idealnya $\frac1\beta$, penguatan itu lebih kecil sebesar bagian
+
+$$1-\frac{\beta G}{1+\beta G}=\frac1{1+\beta G}$$
+
+Ini harus paling besar 0.001. Jadi $1+\frac G{10}=1000$, dan $G=9990$. Op-amp yang nyata mencapai $G=10^5$ atau lebih pada frekuensi rendah.`, r`Compared with its ideal value $\frac1\beta$, the gain is smaller by the fraction
+
+$$1-\frac{\beta G}{1+\beta G}=\frac1{1+\beta G}$$
+
+This must be at most 0.001. So $1+\frac G{10}=1000$, and $G=9990$. Real op-amps reach $G=10^5$ or more at low frequency.`], 0.002),
+    part([r`Rangkaian 2 dengan $V_1=2.3$ V, $V_2=5.1$ V, dan $G\to\infty$. Berapa keluarannya?`, r`Circuit 2 with $V_1=2.3$ V, $V_2=5.1$ V and $G\to\infty$. What is its output?`], 'V', 2.8, [r`**Di $a$.** Dua resistor yang sama membagi $V_2$ menjadi separuh: $V_a=\frac{V_2}2$.
+
+**Di $b$.** Arus dari $V_1$ harus sama dengan arus yang terus ke $o$: $\frac{V_1-V_b}R=\frac{V_b-V_o}R$. Jadi $V_b=\frac{V_1+V_o}2$.
+
+**Umpan balik.** Untuk $G\to\infty$ berlaku $V_a=V_b$. Maka
+
+$$V_o=V_2-V_1=5.1-2.3=2.8\text{ V}$$
+
+Rangkaian ini mengurangkan dua tegangan. Nilai $R$ tidak muncul di hasilnya.`, r`**At $a$.** Two equal resistors divide $V_2$ in half: $V_a=\frac{V_2}2$.
+
+**At $b$.** The current from $V_1$ must equal the current that goes on to $o$: $\frac{V_1-V_b}R=\frac{V_b-V_o}R$. So $V_b=\frac{V_1+V_o}2$.
+
+**The feedback.** For $G\to\infty$ we have $V_a=V_b$. Hence
+
+$$V_o=V_2-V_1=5.1-2.3=2.8\text{ V}$$
+
+This circuit subtracts two voltages. The value of $R$ does not appear in the result.`]),
+    part([r`Rangkaian 3, dengan $G\to\infty$. Masukannya naik 3 V setiap milidetik. Berapa besar tegangan keluarannya, tanpa tanda?`, r`Circuit 3, with $G\to\infty$. The input rises 3 V every millisecond. What is the size of the output voltage, without its sign?`], 'V', 3, [r`Terminal $a$ ada di ground, jadi $V_b=V_a=0$. Tegangan di kapasitor karena itu sama dengan $V_{in}$, dan arusnya $C\frac{dV_{in}}{dt}$. Arus ini tidak bisa masuk ke kotak, jadi semuanya lewat $R$ menuju $o$:
+
+$$V_o=-RC\,\frac{dV_{in}}{dt}$$
+
+Dengan $RC=20\text{ kΩ}\cdot50\text{ nF}=1$ ms hasilnya $V_o=-3$ V, dan besarnya 3 V. Rangkaian ini menghitung turunan masukannya.`, r`Terminal $a$ is at ground, so $V_b=V_a=0$. The voltage across the capacitor is therefore $V_{in}$, and its current is $C\frac{dV_{in}}{dt}$. This current cannot enter the box, so all of it flows through $R$ towards $o$:
+
+$$V_o=-RC\,\frac{dV_{in}}{dt}$$
+
+With $RC=20\text{ kΩ}\cdot50\text{ nF}=1$ ms the result is $V_o=-3$ V, and its size is 3 V. This circuit computes the derivative of its input.`]),
+    part([r`Rangkaian 3 sekarang mendapat masukan sinus. Pada frekuensi berapa amplitudo keluarannya sama dengan amplitudo masukannya?`, r`Circuit 3 now receives a sine as its input. At which frequency is the amplitude of the output equal to that of the input?`], 'Hz', 159.15, [r`Turunan dari $A\sin\omega t$ punya amplitudo $\omega A$. Jadi penguatannya $\omega RC$, dan itu 1 kalau
+
+$$f=\frac1{2\pi RC}=\frac1{2\pi\cdot10^{-3}}=159\text{ Hz}$$
+
+Di atas frekuensi ini penguatannya terus naik. Itu sebabnya pengambil turunan memperkuat derau yang berfrekuensi tinggi, dan di praktik ditambahkan sebuah resistor kecil seri dengan kapasitornya.`, r`The derivative of $A\sin\omega t$ has the amplitude $\omega A$. So the gain is $\omega RC$, and this is 1 if
+
+$$f=\frac1{2\pi RC}=\frac1{2\pi\cdot10^{-3}}=159\text{ Hz}$$
+
+Above this frequency the gain keeps rising. That is why a differentiator amplifies high-frequency noise, and why in practice a small resistor is added in series with the capacitor.`]),
+    part([r`Soal aslinya memakai rangkaian 1 dengan 8.2 kΩ dari $o$ ke $b$ dan 560 Ω dari $b$ ke ground, dan $G\to\infty$. Berapa $\frac{V_o}{V_{in}}$?`, r`The original problem uses circuit 1 with 8.2 kΩ from $o$ to $b$ and 560 Ω from $b$ to ground, and $G\to\infty$. What is $\frac{V_o}{V_{in}}$?`], '', 1 + 8200 / 560, [r`Menurut (a) untuk $G\to\infty$ penguatannya
+
+$$1+\frac{R_1}{R_2}=1+\frac{8200}{560}=15.6$$`, r`By (a), for $G\to\infty$ the gain is
+
+$$1+\frac{R_1}{R_2}=1+\frac{8200}{560}=15.6$$`])),
 ];

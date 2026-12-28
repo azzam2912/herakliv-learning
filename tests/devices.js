@@ -142,6 +142,7 @@ export const exams = {
     () => peak(rect, 0, 0.01)[1], () => { let n = 0; for (let i = 0; i < 1e5; i++) if (rect((i + 0.5) * 1e-7) > 0) n += 1; return n / 1e3; }, () => area(rect, 0, 0.01) / 0.01,
     () => { let [v, lo, hi] = [10, 99, 0]; const h = 1e-6; for (let i = 0; i < 1e5; i++) { v = max(rect(i * h), v - (h * v) / (20 * 47e-3)); if (i > 8e4) { lo = min(lo, v); hi = max(hi, v); } } return hi - lo; },
     () => peak((t) => 12 * sin(2 * PI * 50 * t) - 0.8, 0, 0.01)[1], () => { const i = rect(0.005) / 20; return (100 * 2 * 0.8 * i) / (12 * i); },
+    () => { const I = (v) => exp(-0.8 / 0.02585) * (exp(v / 0.02585) - 1); return 1e3 * root((x) => I(0.8 + x) / I(0.8) - 1000, 0, 1); },
   ],
 };
 

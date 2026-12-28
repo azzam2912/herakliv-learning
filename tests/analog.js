@@ -103,6 +103,7 @@ export const exams = {
   ],
   'an-o-opamp': [
     () => box(1000), () => root((G) => box(G) - 9.99, 10, 1e6), () => { const va = 5.1 / 2; return root((o) => (2.3 - va) + (o - va), -10, 10); }, () => 50e-9 * slope((t) => 3e3 * t, 0, 1e-6) * 20e3, () => root((f) => 20e3 * 2 * PI * f * 50e-9 - 1, 1, 1e5),
+    () => root((o) => (o - 1) / 8200 - 1 / 560, 1, 100),
   ],
 };
 /** Fourier sine coefficient of the dead-zone wave from the closed integral over one quarter. */

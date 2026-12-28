@@ -1,7 +1,7 @@
 // Exam problems on C and assembly; format in ../circuits/exam.js, second calculations in tests/clang.js.
 import { exam, part, r } from '../circuits/exam.js';
 
-const src = (name, url) => ({ name, url });
+const src = (name, url) => ({ source: { name, url } });
 const H = (n) => { let s = 0; for (let i = 1; i <= n; i++) s += 1 / i; return s; };
 
 export const C_LANGUAGE_EXAMS = [

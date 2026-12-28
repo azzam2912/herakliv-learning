@@ -1,7 +1,7 @@
 // Exam problems on computation structures; format in ../circuits/exam.js, second calculations in tests/struct.js.
 import { exam, part, r } from '../circuits/exam.js';
 
-const src = (name, url) => ({ name, url });
+const src = (name, url) => ({ source: { name, url } });
 
 export const STRUCT_LOGIC_EXAMS = [
   exam('st-x-lengkap', 'st-lengkap', 45, ['Menghitung fungsi', 'Counting functions'],

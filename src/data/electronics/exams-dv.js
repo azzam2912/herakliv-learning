@@ -142,24 +142,161 @@ export const CIRCUIT_EXAMS = [
 
 const conduct = Math.PI - 2 * Math.asin(1.6 / 12);
 export const OLYMPIAD_EXAMS = [
-  exam('dv-o-muatan-ruang', 'dv-lima', 50, ['Arus yang membuat medannya sendiri', 'A current that makes its own field'],
-    [r`Muatan positif mengalir antara dua pelat berjarak $d$ di dalam bahan tanpa pembawa bawaan. Medannya datang dari muatan itu sendiri, dan $V(x)$ mengikuti $x^b$. Bahan OLED: $\epsilon=2.656\cdot10^{-13}$ F/cm, $\mu=10^{-3}$ cm²/Vs, $d=100$ nm, $V=5$ V.`, r`Positive charge flows between two plates a distance $d$ apart in a material with no carriers of its own. The field comes from that charge, and $V(x)$ follows $x^b$. An OLED material: $\epsilon=2.656\cdot10^{-13}$ F/cm, $\mu=10^{-3}$ cm²/Vs, $d=100$ nm, $V=5$ V.`],
-    { source: { name: 'USAPhO 2019, A3', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2019-Solutions.pdf' } },
-    [r`Drift: $\rho\mu E$ tetap dan $\epsilon E'=\rho$. Difusi: $D\rho'$ tetap dengan $D=\mu\frac{kT}q$.`, r`Drift: $\rho\mu E$ is constant and $\epsilon E'=\rho$. Diffusion: $D\rho'$ is constant with $D=\mu\frac{kT}q$.`],
-    part([r`Kalau arusnya drift, berapa $b$?`, r`If the current is drift, what is $b$?`], '', 1.5, [r`$\rho v\propto x^{b-2}x^{b-1}$ tetap: $2b=3$.`, r`$\rho v\propto x^{b-2}x^{b-1}$ is constant: $2b=3$.`], 0.001),
-    part([r`Rapat arusnya, dalam A/cm²?`, r`The current density, in A/cm²?`], '', 7.4706, [r`$\frac98\frac{\epsilon\mu V^2}{d^3}$.`, r`$\frac98\frac{\epsilon\mu V^2}{d^3}$.`]),
-    part([r`Waktu sebuah muatan menyeberang?`, r`The time a charge takes to cross?`], 's', 2.6667e-8, [r`$v\propto\sqrt x$, jadi $t=\frac{2d}{v(d)}=\frac{4d^2}{3\mu V}$.`, r`$v\propto\sqrt x$, so $t=\frac{2d}{v(d)}=\frac{4d^2}{3\mu V}$.`]),
-    part([r`Muatan total di celah itu berapa kali muatan kapasitor pelat $\frac{\epsilon V}d$?`, r`The total charge in the gap is how many times the plate-capacitor charge $\frac{\epsilon V}d$?`], '', 1.5, [r`$\epsilon E(d)=\frac32\frac{\epsilon V}d$ menurut Gauss.`, r`$\epsilon E(d)=\frac32\frac{\epsilon V}d$ by Gauss.`], 0.005),
-    part([r`Kalau arusnya difusi, berapa $b$?`, r`If the current is diffusion, what is $b$?`], '', 3, [r`$\rho'\propto x^{b-3}$ tetap.`, r`$\rho'\propto x^{b-3}$ is constant.`], 0),
-    part([r`Pada tegangan berapa besar kedua rumus arus itu sama, di 300 K?`, r`At which voltage are the two current formulas equal in size, at 300 K?`], 'V', 0.13787, [r`$\frac{9\epsilon\mu V^2}{8d^3}=\frac{6\epsilon\mu V}{d^3}\frac{kT}q$: $V=\frac{16}3\frac{kT}q$. Jarak, mobilitas, dan bahannya hilang.`, r`$\frac{9\epsilon\mu V^2}{8d^3}=\frac{6\epsilon\mu V}{d^3}\frac{kT}q$: $V=\frac{16}3\frac{kT}q$. Distance, mobility and material all cancel.`])),
-  exam('dv-o-penyearah', 'dv-dioda', 45, ['Dari kurva dioda ke catu daya', 'From a diode curve to a power supply'],
-    [r`Empat dioda yang menyala tajam di 0.8 V disusun jadi jembatan penyearah untuk $12\sin(2\pi\cdot50t)$ volt. Bebannya 20 Ω.`, r`Four diodes that turn on sharply at 0.8 V form a bridge rectifier for $12\sin(2\pi\cdot50t)$ volts. The load is 20 Ω.`],
-    { source: { name: 'USAPhO 2018, A2', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2018-Solutions.pdf' } },
-    [r`Arus selalu lewat **dua** dioda.`, r`Current always passes through **two** diodes.`],
-    part([r`Tegangan puncak di beban?`, r`The peak voltage at the load?`], 'V', 10.4, [r`$12-1.6$.`, r`$12-1.6$.`]),
-    part([r`Berapa persen waktu arusnya mengalir?`, r`For what percentage of the time does current flow?`], '%', (conduct / Math.PI) * 100, [r`$|12\sin\theta|>1.6$: $1-\frac2\pi\arcsin\frac{1.6}{12}$.`, r`$|12\sin\theta|>1.6$: $1-\frac2\pi\arcsin\frac{1.6}{12}$.`], 0.005),
-    part([r`Tegangan rata-rata di beban?`, r`The average voltage at the load?`], 'V', 6.1074, [r`$\frac1\pi\int(12\sin\theta-1.6)\,d\theta$ selama menghantar.`, r`$\frac1\pi\int(12\sin\theta-1.6)\,d\theta$ while conducting.`], 0.01),
-    part([r`Kapasitor 47 mF dipasang sejajar beban. Riaknya (puncak ke puncak)? Toleransi 10%.`, r`A 47 mF capacitor goes across the load. The ripple (peak to peak)? Tolerance 10%.`], 'V', 0.1054, [r`Kapasitornya mengosong hampir lurus selama kira-kira setengah periode: $\frac{10.4}{100\cdot0.94}=0.111$ V. Simulasinya memberi 0.105 V, karena pengisiannya mulai sebelum puncak.`, r`The capacitor drains almost linearly for about half a period: $\frac{10.4}{100\cdot0.94}=0.111$ V. A simulation gives 0.105 V, because recharging starts before the peak.`], 0.1),
-    part([r`Tegangan mundur terbesar yang harus ditahan satu dioda?`, r`The largest reverse voltage one diode must stand?`], 'V', 11.2, [r`Saat puncak, dioda yang mati melihat $12-0.8$.`, r`At the peak an idle diode sees $12-0.8$.`]),
-    part([r`Tanpa kapasitor, berapa persen dari daya sumber jadi panas di dioda **pada saat puncak**?`, r`Without the capacitor, what percentage of the source's power heats the diodes **at the peak**?`], '%', 13.33, [r`$\frac{1.6}{12}$.`, r`$\frac{1.6}{12}$.`])),
+  exam('dv-o-muatan-ruang', 'dv-lima', 60, ['Arus yang membuat medannya sendiri', 'A current that makes its own field'],
+    [r`Dua pelat besar yang sejajar dan luasnya sama berdiri di $x=0$ dan $x=d$. Di antaranya ada bahan yang tidak punya pembawa muatan sendiri. Pelat di $x=0$ di-ground dan bisa melepas muatan positif sebanyak yang diperlukan. Pelat di $x=d$ ada di potensial $-V_0$, jadi muatan positif itu tertarik ke sana dan mengalir terus-menerus.
+
+Muatan yang sedang menyeberang juga membuat medan listrik. Medan ini menentukan gerak muatan itu, jadi keduanya harus dihitung bersama. Di setiap titik ada tiga besaran: rapat muatan $\rho(x)$, medan listrik $E(x)$, dan besar potensial $V(x)$ yang diukur dari pelat pertama, dengan $V(0)=0$ dan $V(d)=V_0$. Aliran itu **tunak**: tidak ada yang berubah terhadap waktu.
+
+Dua hukum berlaku di mana-mana. Hukum Gauss: $\epsilon\frac{dE}{dx}=\rho$, dengan $E=\frac{dV}{dx}$ dihitung searah gerak muatan. Kekekalan muatan: rapat arus $J$ sama di setiap $x$.
+
+Muatan bisa bergerak dengan dua cara. Pada tegangan besar yang berperan **drift**: medan mendorong muatan melawan gesekan bahan, dengan kecepatan $v=\mu E$. Bilangan $\mu$ disebut **mobilitas**. Pada tegangan kecil yang berperan **difusi**: muatan menyebar dari tempat yang padat ke tempat yang renggang, dengan $\lvert J\rvert=D\left\lvert\frac{d\rho}{dx}\right\rvert$. Menurut hubungan Einstein $D=\mu\frac{kT}q$.
+
+Carilah untuk kedua cara itu solusi yang berbentuk pangkat, $V(x)=V_0\left(\frac xd\right)^b$, dan arusnya.
+
+Data untuk bahan OLED (bahan di layar ponsel): $\epsilon=2.656\cdot10^{-13}$ F/cm, $\mu=10^{-3}$ cm²/Vs, $d=100$ nm, dan $V_0=5$ V. Pada 300 K $\frac{kT}q=25.85$ mV.`, r`Two large parallel plates of equal area stand at $x=0$ and $x=d$. Between them is a material with no charge carriers of its own. The plate at $x=0$ is grounded and can release as much positive charge as is needed. The plate at $x=d$ is at the potential $-V_0$, so this positive charge is attracted to it and flows steadily.
+
+The charge on its way across also makes an electric field. This field determines the motion of the charge, so the two must be computed together. At every point there are three quantities: the charge density $\rho(x)$, the electric field $E(x)$, and the size $V(x)$ of the potential measured from the first plate, with $V(0)=0$ and $V(d)=V_0$. The flow is **steady**: nothing changes with time.
+
+Two laws hold everywhere. Gauss's law: $\epsilon\frac{dE}{dx}=\rho$, with $E=\frac{dV}{dx}$ counted along the motion of the charge. Conservation of charge: the current density $J$ is the same at every $x$.
+
+The charge can move in two ways. At large voltages **drift** matters: the field pushes the charge against the friction of the material, with the velocity $v=\mu E$. The number $\mu$ is called the **mobility**. At small voltages **diffusion** matters: the charge spreads from dense places to thin ones, with $\lvert J\rvert=D\left\lvert\frac{d\rho}{dx}\right\rvert$. By the Einstein relation $D=\mu\frac{kT}q$.
+
+For each of the two, look for a solution in the form of a power, $V(x)=V_0\left(\frac xd\right)^b$, and find the current.
+
+Data for an OLED material (the material in a phone screen): $\epsilon=2.656\cdot10^{-13}$ F/cm, $\mu=10^{-3}$ cm²/Vs, $d=100$ nm and $V_0=5$ V. At 300 K $\frac{kT}q=25.85$ mV.`],
+    { source: { name: 'USAPhO 2019, soal A3 (ditulis ulang, dengan angka; (c) dan (d) ditambahkan)', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2019-Solutions.pdf' } },
+    [r`Tulis $E$ dan $\rho$ sebagai pangkat dari $x$. Untuk drift $\rho\mu E$ harus tetap, dan untuk difusi $\frac{d\rho}{dx}$ harus tetap. Jadi pangkat $x$ di sana harus 0.`, r`Write $E$ and $\rho$ as powers of $x$. For drift $\rho\mu E$ must be constant, and for diffusion $\frac{d\rho}{dx}$ must be constant. So the power of $x$ there must be 0.`],
+    part([r`Kalau arusnya drift, berapa pangkat $b$?`, r`If the current is drift, what is the power $b$?`], '', 1.5, [r`Dari $V\propto x^b$ didapat $E=\frac{dV}{dx}\propto x^{b-1}$, dan dari hukum Gauss $\rho\propto\frac{dE}{dx}\propto x^{b-2}$. Rapat arusnya
+
+$$J=\rho v=\rho\mu E\propto x^{b-2}\cdot x^{b-1}=x^{2b-3}$$
+
+Ini harus sama di setiap $x$, jadi $2b-3=0$ dan $b=\frac32$. Nilai $b=0$ dan $b=1$ juga membuat $J$ tetap, tetapi dengan $J=0$: di sana tidak ada muatan.`, r`From $V\propto x^b$ we get $E=\frac{dV}{dx}\propto x^{b-1}$, and from Gauss's law $\rho\propto\frac{dE}{dx}\propto x^{b-2}$. The current density is
+
+$$J=\rho v=\rho\mu E\propto x^{b-2}\cdot x^{b-1}=x^{2b-3}$$
+
+This must be the same at every $x$, so $2b-3=0$ and $b=\frac32$. The values $b=0$ and $b=1$ also make $J$ constant, but with $J=0$: there is no charge then.`], 0.001),
+    part([r`Berapa rapat arus drift itu, dalam A/cm²?`, r`What is this drift current density, in A/cm²?`], '', 7.4706, [r`Dengan $V=V_0\left(\frac xd\right)^{3/2}$:
+
+$$E=\frac{3V_0}{2d}\left(\frac xd\right)^{1/2},\qquad\rho=\epsilon\frac{dE}{dx}=\frac{3\epsilon V_0}{4d^2}\left(\frac xd\right)^{-1/2}$$
+
+Kalikan keduanya dengan $\mu$. Pangkat $x$ saling menghapus:
+
+$$J=\rho\mu E=\frac98\,\frac{\epsilon\mu V_0^2}{d^3}$$
+
+Dengan $d=10^{-5}$ cm: $J=\frac98\cdot\frac{2.656\cdot10^{-13}\cdot10^{-3}\cdot25}{10^{-15}}=7.47$ A/cm². Arus ini sebanding dengan $V_0^2$, bukan dengan $V_0$ seperti di hukum Ohm.`, r`With $V=V_0\left(\frac xd\right)^{3/2}$:
+
+$$E=\frac{3V_0}{2d}\left(\frac xd\right)^{1/2},\qquad\rho=\epsilon\frac{dE}{dx}=\frac{3\epsilon V_0}{4d^2}\left(\frac xd\right)^{-1/2}$$
+
+Multiply the two by $\mu$. The powers of $x$ cancel:
+
+$$J=\rho\mu E=\frac98\,\frac{\epsilon\mu V_0^2}{d^3}$$
+
+With $d=10^{-5}$ cm: $J=\frac98\cdot\frac{2.656\cdot10^{-13}\cdot10^{-3}\cdot25}{10^{-15}}=7.47$ A/cm². This current is proportional to $V_0^2$, not to $V_0$ as in Ohm's law.`]),
+    part([r`Berapa lama sebuah muatan menyeberang dari $x=0$ ke $x=d$ pada 5 V?`, r`How long does a charge take to cross from $x=0$ to $x=d$ at 5 V?`], 's', 2.6667e-8, [r`Kecepatannya $v=\mu E=v_d\sqrt{\frac xd}$, dengan $v_d=\frac{3\mu V_0}{2d}$ di ujungnya. Jadi
+
+$$t=\int_0^d\frac{dx}v=\frac1{v_d}\int_0^d\sqrt{\frac dx}\,dx=\frac{2d}{v_d}=\frac{4d^2}{3\mu V_0}$$
+
+$$t=\frac{4\cdot10^{-10}}{3\cdot10^{-3}\cdot5}=2.67\cdot10^{-8}\text{ s}$$
+
+yaitu 27 ns. Kecepatannya nol di awal, tetapi integralnya tetap berhingga.`, r`The velocity is $v=\mu E=v_d\sqrt{\frac xd}$, with $v_d=\frac{3\mu V_0}{2d}$ at the end. So
+
+$$t=\int_0^d\frac{dx}v=\frac1{v_d}\int_0^d\sqrt{\frac dx}\,dx=\frac{2d}{v_d}=\frac{4d^2}{3\mu V_0}$$
+
+$$t=\frac{4\cdot10^{-10}}{3\cdot10^{-3}\cdot5}=2.67\cdot10^{-8}\text{ s}$$
+
+which is 27 ns. The velocity is zero at the start, but the integral is still finite.`]),
+    part([r`Muatan yang ada di celah itu, per satuan luas, berapa kali muatan $\frac{\epsilon V_0}d$ dari kapasitor pelat biasa pada tegangan yang sama?`, r`The charge in the gap, per unit area, is how many times the charge $\frac{\epsilon V_0}d$ of an ordinary plate capacitor at the same voltage?`], '', 1.5, [r`Jumlahkan hukum Gauss dari 0 sampai $d$: $\int_0^d\rho\,dx=\epsilon\left(E(d)-E(0)\right)$. Di pelat pertama $E(0)=0$, dan di pelat kedua $E(d)=\frac{3V_0}{2d}$. Jadi muatannya $\frac32\cdot\frac{\epsilon V_0}d$.
+
+Periksa: muatan dibagi waktu seberang harus memberi arusnya. $\frac{3\epsilon V_0}{2d}\cdot\frac{3\mu V_0}{4d^2}=\frac98\frac{\epsilon\mu V_0^2}{d^3}$, sama dengan (b).`, r`Add up Gauss's law from 0 to $d$: $\int_0^d\rho\,dx=\epsilon\left(E(d)-E(0)\right)$. At the first plate $E(0)=0$, and at the second $E(d)=\frac{3V_0}{2d}$. So the charge is $\frac32\cdot\frac{\epsilon V_0}d$.
+
+Check: the charge divided by the crossing time must give the current. $\frac{3\epsilon V_0}{2d}\cdot\frac{3\mu V_0}{4d^2}=\frac98\frac{\epsilon\mu V_0^2}{d^3}$, the same as (b).`], 0.005),
+    part([r`Kalau arusnya difusi, berapa pangkat $b$?`, r`If the current is diffusion, what is the power $b$?`], '', 3, [r`Sekarang $J\propto\frac{d\rho}{dx}$ yang harus tetap. Karena $\rho\propto x^{b-2}$, turunannya sebanding dengan $x^{b-3}$. Jadi $b=3$. Rapat muatannya naik lurus, $\rho=\frac{6\epsilon V_0x}{d^3}$, dan
+
+$$\lvert J\rvert=D\frac{d\rho}{dx}=\frac{6\epsilon\mu V_0}{d^3}\cdot\frac{kT}q$$
+
+Muatannya mengalir dari tempat yang padat ke tempat yang renggang, jadi ke arah $x=0$, berlawanan dengan arus drift.`, r`Now $J\propto\frac{d\rho}{dx}$ must be constant. Since $\rho\propto x^{b-2}$, its derivative is proportional to $x^{b-3}$. So $b=3$. The charge density rises along a straight line, $\rho=\frac{6\epsilon V_0x}{d^3}$, and
+
+$$\lvert J\rvert=D\frac{d\rho}{dx}=\frac{6\epsilon\mu V_0}{d^3}\cdot\frac{kT}q$$
+
+The charge flows from the dense place to the thin one, so towards $x=0$, opposite to the drift current.`], 0),
+    part([r`Pada tegangan berapa kedua rumus arus itu sama besar, pada 300 K?`, r`At which voltage are the two current formulas equal in size, at 300 K?`], 'V', 0.13787, [r`Samakan keduanya:
+
+$$\frac{9\,\epsilon\mu V_0^2}{8d^3}=\frac{6\,\epsilon\mu V_0}{d^3}\cdot\frac{kT}q\quad\Rightarrow\quad V_0=\frac{16}3\cdot\frac{kT}q=0.138\text{ V}$$
+
+Jarak, mobilitas, dan $\epsilon$ semuanya hilang. Di sekitar tegangan ini peralihan dari difusi ke drift terjadi, untuk bahan apa pun. Pada 5 V drift jauh lebih kuat, jadi (b) boleh dipakai.`, r`Set the two equal:
+
+$$\frac{9\,\epsilon\mu V_0^2}{8d^3}=\frac{6\,\epsilon\mu V_0}{d^3}\cdot\frac{kT}q\quad\Rightarrow\quad V_0=\frac{16}3\cdot\frac{kT}q=0.138\text{ V}$$
+
+The distance, the mobility and $\epsilon$ all cancel. Around this voltage the change from diffusion to drift takes place, for any material. At 5 V drift is far stronger, so (b) may be used.`])),
+  exam('dv-o-penyearah', 'dv-dioda', 55, ['Dari kurva dioda ke catu daya', 'From a diode curve to a power supply'],
+    [r`Sebuah komponen dengan dua kaki punya arus
+
+$$I=I_0\,e^{-qV_0/kT}\left(e^{qV/kT}-1\right)$$
+
+$V$ adalah tegangan di antara kedua kakinya, dihitung positif kalau kaki kiri lebih tinggi. $q$ adalah muatan elementer, $k$ konstanta Boltzmann, $T$ suhunya, dan $I_0$ serta $V_0$ dua tetapan milik komponen itu. Di sini $V_0=0.8$ V.
+
+Karena $kT\ll qV_0$, kurva ini sangat tajam. Di bawah $V_0$ arusnya hampir nol, dan di $V_0$ arusnya naik hampir tegak. Jadi kita pakai model berikut: komponen itu memutus arus selama tegangannya di bawah 0.8 V, dan kalau menghantar tegangannya tepat 0.8 V. Komponen seperti ini disebut **dioda**.
+
+Empat dioda disusun menjadi **jembatan penyearah** di antara titik A, B, C, dan D. Sumber $V_{AB}=12\sin(2\pi\cdot50t)$ volt dipasang di antara A dan B. Dioda pertama menghantar dari A ke C, yang kedua dari B ke C, yang ketiga dari D ke A, dan yang keempat dari D ke B. Beban $R=20$ Ω dipasang di antara C dan D. Yang dicari adalah tegangan beban $V_{CD}$, mula-mula tanpa kapasitor. Di bagian (d) sebuah kapasitor 47 mF dipasang sejajar dengan beban, dan rangkaiannya sudah lama menyala.`, r`A component with two legs carries the current
+
+$$I=I_0\,e^{-qV_0/kT}\left(e^{qV/kT}-1\right)$$
+
+$V$ is the voltage between its two legs, counted positive if the left leg is higher. $q$ is the elementary charge, $k$ Boltzmann's constant, $T$ the temperature, and $I_0$ and $V_0$ are two constants of the component. Here $V_0=0.8$ V.
+
+Since $kT\ll qV_0$, this curve is very sharp. Below $V_0$ the current is almost zero, and at $V_0$ it rises almost vertically. So we use the following model: the component blocks as long as its voltage is below 0.8 V, and when it conducts its voltage is exactly 0.8 V. Such a component is called a **diode**.
+
+Four diodes form a **bridge rectifier** between the points A, B, C and D. The source $V_{AB}=12\sin(2\pi\cdot50t)$ volts is connected between A and B. The first diode conducts from A to C, the second from B to C, the third from D to A, and the fourth from D to B. The load $R=20$ Ω is connected between C and D. We look for the load voltage $V_{CD}$, first without a capacitor. In part (d) a 47 mF capacitor is connected across the load, and the circuit has been on for a long time.`],
+    { source: { name: 'USAPhO 2018, soal A2 (ditulis ulang, dengan angka lain; (c), (e), (f), dan (g) ditambahkan)', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2018-Solutions.pdf' } },
+    [r`Ikuti arus dari A ke B lewat beban. Arus itu selalu lewat **dua** dioda, jadi beban mendapat $\lvert V_{AB}\rvert-1.6$ V, atau nol kalau itu negatif.`, r`Follow the current from A to B through the load. It always passes through **two** diodes, so the load receives $\lvert V_{AB}\rvert-1.6$ V, or zero if that is negative.`],
+    part([r`Berapa tegangan puncak di beban?`, r`What is the peak voltage across the load?`], 'V', 10.4, [r`Kalau A lebih tinggi daripada B, arusnya berjalan A, C, beban, D, B. Kalau B lebih tinggi, jalannya B, C, beban, D, A. Di kedua keadaan arus masuk ke beban di C, jadi $V_{CD}$ tidak pernah negatif. Itu yang dimaksud dengan menyearahkan.
+
+Di jalan itu ada dua dioda yang masing-masing mengambil 0.8 V:
+
+$$V_{CD}=\lvert V_{AB}\rvert-1.6\text{ V}$$
+
+Puncaknya $12-1.6=10.4$ V.`, r`If A is higher than B, the current runs A, C, load, D, B. If B is higher, it runs B, C, load, D, A. In both cases the current enters the load at C, so $V_{CD}$ is never negative. This is what rectifying means.
+
+On this path there are two diodes that take 0.8 V each:
+
+$$V_{CD}=\lvert V_{AB}\rvert-1.6\text{ V}$$
+
+Its peak is $12-1.6=10.4$ V.`]),
+    part([r`Berapa persen dari seluruh waktu ada arus yang mengalir?`, r`For what percentage of the whole time does a current flow?`], '%', (conduct / Math.PI) * 100, [r`Arus mengalir selama $\lvert12\sin\theta\rvert>1.6$, dengan $\theta=2\pi\cdot50t$. Di setiap setengah periode arus mulai di $\alpha=\arcsin\frac{1.6}{12}=0.1337$ dan berhenti di $\pi-\alpha$. Jadi bagiannya
+
+$$\frac{\pi-2\alpha}\pi=1-\frac{2\cdot0.1337}\pi=0.915$$
+
+atau 91.5%.`, r`Current flows as long as $\lvert12\sin\theta\rvert>1.6$, with $\theta=2\pi\cdot50t$. In each half period the current starts at $\alpha=\arcsin\frac{1.6}{12}=0.1337$ and stops at $\pi-\alpha$. So the fraction is
+
+$$\frac{\pi-2\alpha}\pi=1-\frac{2\cdot0.1337}\pi=0.915$$
+
+or 91.5%.`], 0.005),
+    part([r`Berapa tegangan rata-rata di beban?`, r`What is the average voltage across the load?`], 'V', 6.1074, [r`Rata-ratakan $12\sin\theta-1.6$ selama arus mengalir, dan bagi dengan seluruh setengah periode $\pi$:
+
+$$\frac1\pi\int_\alpha^{\pi-\alpha}(12\sin\theta-1.6)\,d\theta=\frac{24\cos\alpha-1.6(\pi-2\alpha)}\pi=\frac{23.79-4.60}\pi=6.11\text{ V}$$`, r`Average $12\sin\theta-1.6$ while the current flows, and divide by the whole half period $\pi$:
+
+$$\frac1\pi\int_\alpha^{\pi-\alpha}(12\sin\theta-1.6)\,d\theta=\frac{24\cos\alpha-1.6(\pi-2\alpha)}\pi=\frac{23.79-4.60}\pi=6.11\text{ V}$$`], 0.01),
+    part([r`Sekarang kapasitor 47 mF dipasang sejajar dengan beban. **Riak** adalah selisih tegangan tertinggi dan terendah di beban. Berapa riaknya? Taksiran yang meleset sampai 10% diterima.`, r`Now the 47 mF capacitor is connected across the load. The **ripple** is the difference between the highest and the lowest voltage at the load. How large is it? An estimate within 10% is accepted.`], 'V', 0.1054, [r`Di setiap puncak kapasitor terisi sampai 10.4 V. Setelah itu tegangan sumber turun lebih cepat daripada tegangan kapasitor, jadi semua dioda memutus. Kapasitor lalu mengosong lewat beban dengan tetapan waktu $RC=20\cdot0.047=0.94$ s.
+
+Pengosongan itu berlangsung kira-kira setengah periode, 10 ms. Itu jauh lebih singkat daripada $RC$, jadi penurunannya hampir lurus:
+
+$$\Delta V\approx10.4\cdot\frac{0.010}{0.94}=0.111\text{ V}$$
+
+Pengisian berikutnya sebenarnya mulai sedikit sebelum puncak. Simulasi yang menghitung ini memberi 0.105 V.`, r`At every peak the capacitor charges to 10.4 V. After that the source voltage falls faster than the capacitor voltage, so all diodes block. The capacitor then discharges through the load with the time constant $RC=20\cdot0.047=0.94$ s.
+
+This discharge lasts about half a period, 10 ms. That is much shorter than $RC$, so the fall is almost a straight line:
+
+$$\Delta V\approx10.4\cdot\frac{0.010}{0.94}=0.111\text{ V}$$
+
+The next charging actually starts slightly before the peak. A simulation that takes this into account gives 0.105 V.`], 0.1),
+    part([r`Dioda yang sedang memutus mendapat tegangan ke arah yang salah, yang disebut **tegangan mundur**. Berapa tegangan mundur terbesar yang harus ditahan satu dioda?`, r`A diode that is blocking receives a voltage in the wrong direction, called the **reverse voltage**. What is the largest reverse voltage that one diode must withstand?`], 'V', 11.2, [r`Ambil saat A ada 12 V di atas B. Dioda dari A ke C menghantar, jadi C ada 0.8 V di bawah A. Dioda dari B ke C sekarang memutus, dan tegangan mundurnya $V_{CB}=12-0.8=11.2$ V. Dioda dari D ke A mendapat nilai yang sama menurut simetri.`, r`Take the moment when A is 12 V above B. The diode from A to C conducts, so C is 0.8 V below A. The diode from B to C now blocks, and its reverse voltage is $V_{CB}=12-0.8=11.2$ V. The diode from D to A gets the same value by symmetry.`]),
+    part([r`Tanpa kapasitor, berapa persen dari daya sumber menjadi panas di dioda pada saat puncak?`, r`Without the capacitor, what percentage of the source's power becomes heat in the diodes at the moment of the peak?`], '%', 13.33, [r`Arus yang sama lewat sumber, kedua dioda, dan beban. Jadi dayanya terbagi seperti tegangannya: dioda mendapat $\frac{1.6}{12}=13.3\%$. Untuk tegangan sumber yang rendah kerugian ini besar, dan di sana dioda sering diganti dengan transistor.`, r`The same current passes through the source, the two diodes and the load. So the power divides as the voltage does: the diodes receive $\frac{1.6}{12}=13.3\%$. For low source voltages this loss is large, and there the diodes are often replaced by transistors.`]),
+    part([r`Seberapa tajam kurva di awal soal itu? Berapa **milivolt** yang harus ditambahkan pada tegangannya supaya arusnya naik dari $I_0$ menjadi $1000I_0$, pada 300 K dengan $\frac{kT}q=25.85$ mV?`, r`How sharp is the curve at the beginning of the problem? By how many **millivolts** must the voltage rise for the current to grow from $I_0$ to $1000I_0$, at 300 K with $\frac{kT}q=25.85$ mV?`], '', 25.85 * Math.log(1000), [r`Untuk $V\gg\frac{kT}q$ angka 1 di dalam kurung bisa diabaikan, jadi $I=I_0e^{q(V-V_0)/kT}$. Arusnya $I_0$ di $V=V_0$, dan $1000I_0$ kalau
+
+$$V-V_0=\frac{kT}q\ln1000=25.85\cdot6.908=179\text{ mV}$$
+
+Dibandingkan dengan 12 V dari sumber itu kecil. Itu sebabnya model dengan tegangan yang tetap cukup baik di sini.`, r`For $V\gg\frac{kT}q$ the 1 inside the brackets can be neglected, so $I=I_0e^{q(V-V_0)/kT}$. The current is $I_0$ at $V=V_0$, and $1000I_0$ if
+
+$$V-V_0=\frac{kT}q\ln1000=25.85\cdot6.908=179\text{ mV}$$
+
+Compared with the 12 V of the source this is small. That is why the model with a constant voltage is good enough here.`])),
 ];

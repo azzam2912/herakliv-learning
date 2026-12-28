@@ -127,24 +127,165 @@ export const NANO_LIMIT_EXAMS = [
 ];
 
 export const NANO_OLYMPIAD = [
-  exam('na-o-bloch', 'na-pita', 55, ['Elektron yang nggak mau maju', 'An electron that refuses to move on'],
-    [r`Di sebuah kisi super, energi elektron bergantung pada momentum kristalnya sebagai $E=V(1-\cos pb)$ dengan $V=30$ meV dan $b=\frac a\hbar$, $a=10$ nm. Medan listrik mendorongnya dengan gaya $eF$, $F=5\cdot10^5$ V/m. Ia mulai diam di $p=0$.`, r`In a superlattice the energy of an electron depends on its crystal momentum as $E=V(1-\cos pb)$ with $V=30$ meV and $b=\frac a\hbar$, $a=10$ nm. An electric field pushes it with the force $eF$, $F=5\cdot10^5$ V/m. It starts at rest at $p=0$.`],
-    { source: { name: 'USAPhO 2022, B3', url: 'https://www.aapt.org/physicsteam/upload/2022-USAPhO-solutions.pdf' } },
-    [r`$v=\frac{dE}{dp}$ dan $\frac{dp}{dt}=eF$. $\hbar=0.6582$ eV·fs, $\frac{\hbar^2}{2m_0}=0.0381$ eV·nm².`, r`$v=\frac{dE}{dp}$ and $\frac{dp}{dt}=eF$. $\hbar=0.6582$ eV·fs, $\frac{\hbar^2}{2m_0}=0.0381$ eV·nm².`],
-    part([r`Berapa $m_0$ massa efektifnya di dekat $p=0$?`, r`How many $m_0$ is its effective mass near $p=0$?`], '', 0.0254, [r`$\frac{1}{Vb^2}=\frac{\hbar^2}{Va^2}$.`, r`$\frac{1}{Vb^2}=\frac{\hbar^2}{Va^2}$.`]),
-    part([r`Kecepatan tertinggi yang ia capai?`, r`The highest velocity it reaches?`], 'm/s', 455789, [r`$Vb$, saat $pb=\frac\pi2$.`, r`$Vb$, when $pb=\frac\pi2$.`]),
-    part([r`Seberapa jauh dari titik awal ia paling jauh, dalam **nm**?`, r`How far from its start does it ever get, in **nm**?`], '', 120, [r`Energinya paling banyak $2V$: $eFx=60$ meV. Lalu ia **kembali**.`, r`Its energy is at most $2V$: $eFx=60$ meV. Then it comes **back**.`]),
-    part([r`Frekuensi ayunannya?`, r`The frequency of its swing?`], 'Hz', 1.20899e12, [r`$\frac{eFa}{h}$. Tanpa tumbukan arus rata-ratanya nol.`, r`$\frac{eFa}{h}$. Without collisions the mean current is zero.`]),
-    part([r`Sekarang tumbukan mengembalikannya ke $p=0$ tepat setiap 0.2 ps. Kecepatan rata-ratanya?`, r`Now a collision returns it to $p=0$ exactly every 0.2 ps. Its mean velocity?`], 'm/s', 284556, [r`$\frac{V}{eF\tau}\left(1-\cos\frac{eFa\tau}\hbar\right)$ dengan $\frac{eFa\tau}\hbar=1.52$.`, r`$\frac{V}{eF\tau}\left(1-\cos\frac{eFa\tau}\hbar\right)$ with $\frac{eFa\tau}\hbar=1.52$.`]),
-    part([r`Pada medan berapa **kV/cm** kecepatan rata-rata itu paling besar? Di atasnya arusnya **turun** kalau medannya naik.`, r`At which field in **kV/cm** is that mean velocity largest? Beyond it the current **falls** as the field rises.`], '', 7.67172, [r`Maksimum $\frac{1-\cos u}u$ di $u\sin u=1-\cos u$: $u=2.331$, $F=\frac{u\hbar}{ea\tau}$.`, r`The maximum of $\frac{1-\cos u}u$ is at $u\sin u=1-\cos u$: $u=2.331$, $F=\frac{u\hbar}{ea\tau}$.`])),
-  exam('na-o-film', 'na-ohm', 55, ['Film yang tersumbat muatannya sendiri', 'A film clogged by its own charge'],
-    [r`Film isolator setebal $d=100$ nm ($\epsilon_r=3$) terjepit di antara dua pelat. Pelat di $x=0$ melepas elektron sebanyak yang bisa dibawa film, jadi medan di sana nol. Di dalam film muatan bergerak dengan $v=\mu E$, $\mu=10^{-8}$ m²/Vs. Tegangannya 5 V.`, r`An insulating film of thickness $d=100$ nm ($\epsilon_r=3$) sits between two plates. The plate at $x=0$ releases as many electrons as the film can carry, so the field there is zero. Inside the film charge moves with $v=\mu E$, $\mu=10^{-8}$ m²/Vs. The voltage is 5 V.`],
-    { source: { name: 'USAPhO 2019, A3', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2019-Solutions.pdf' } },
-    [r`Hukum Gauss $\epsilon\frac{dE}{dx}=\rho$ dan arus tetap $J=\rho\mu E$. $\epsilon_0=8.854\cdot10^{-12}$ F/m, $V_t=25.85$ mV.`, r`Gauss's law $\epsilon\frac{dE}{dx}=\rho$ and a constant current $J=\rho\mu E$. $\epsilon_0=8.854\cdot10^{-12}$ F/m, $V_t=25.85$ mV.`],
-    part([r`Potensial di seperempat tebalnya (dari $x=0$)?`, r`The potential a quarter of the way in (from $x=0$)?`], 'V', 0.625, [r`$E^2\propto x$, jadi $V\propto x^{3/2}$: $\frac58$.`, r`$E^2\propto x$, so $V\propto x^{3/2}$: $\frac58$.`]),
-    part([r`Medan di pelat seberang, dalam **MV/m**?`, r`The field at the far plate, in **MV/m**?`], '', 75, [r`$\frac{3V_0}{2d}$.`, r`$\frac{3V_0}{2d}$.`]),
-    part([r`Rapat arusnya, dalam **A/m²**?`, r`The current density, in **A/m²**?`], '', 7470.72, [r`$J=\frac{9\epsilon\mu V_0^2}{8d^3}$. Bukan hukum Ohm: dua kali tegangan, empat kali arus.`, r`$J=\frac{9\epsilon\mu V_0^2}{8d^3}$. Not Ohm's law: twice the voltage, four times the current.`]),
-    part([r`Berapa lama satu elektron menyeberang?`, r`How long does one electron take to cross?`], 's', 2.66667e-7, [r`$\int\frac{dx}{\mu E}=\frac{4d^2}{3\mu V_0}$.`, r`$\int\frac{dx}{\mu E}=\frac{4d^2}{3\mu V_0}$.`]),
-    part([r`Di tegangan sangat kecil, 10 mV, arusnya lewat difusi: rapat muatan naik lurus dari nol dan $V\propto x^3$. Dengan $D=\mu V_t$, berapa **A/m²** besarnya?`, r`At a very small voltage, 10 mV, current flows by diffusion: the charge density rises linearly from zero and $V\propto x^3$. With $D=\mu V_t$, what is its size in **A/m²**?`], '', 0.411985, [r`$\rho=\frac{6\epsilon V_0x}{d^3}$, jadi $J=D\frac{d\rho}{dx}=\frac{6\epsilon\mu V_tV_0}{d^3}$.`, r`$\rho=\frac{6\epsilon V_0x}{d^3}$, so $J=D\frac{d\rho}{dx}=\frac{6\epsilon\mu V_tV_0}{d^3}$.`]),
-    part([r`Pada tegangan berapa kedua rumus arus itu sama besar?`, r`At which voltage do the two formulas give the same current?`], 'V', (16 / 3) * VT, [r`$\frac98V_0=6V_t$.`, r`$\frac98V_0=6V_t$.`])),
+  exam('na-o-bloch', 'na-pita', 65, ['Elektron yang tidak mau maju', 'An electron that refuses to move on'],
+    [r`Di ruang kosong energi elektron adalah $\frac{p^2}{2m_0}$, dengan $p$ momentumnya dan $m_0$ massanya. Di dalam kristal hubungan ini berubah, karena elektron juga merasakan deretan atom. Di soal ini hubungannya
+
+$$E(p)=V\left(1-\cos pb\right)$$
+
+$V$ dan $b$ dua tetapan milik bahan itu, dan $p$ disebut **momentum kristal**. Dua hukum tetap berlaku seperti biasa: gaya $F_e$ mengubah momentum menurut $\frac{dp}{dt}=F_e$, dan kecepatan elektron adalah $v=\frac{dE}{dp}$.
+
+Bahannya sebuah **kisi super**: lapisan-lapisan tipis yang berulang dengan jarak $a=10$ nm. Untuk bahan ini $V=30$ meV dan $b=\frac a\hbar$. Batangnya sangat panjang ke arah $x$. Elektron-elektronnya tidak saling mempengaruhi.
+
+Pada $t=0$ sebuah elektron diam di $x=0$ dengan $p=0$. Lalu medan listrik dinyalakan. Arah $x$ kita pilih searah dengan gaya pada elektron, jadi gayanya $+eF$ dengan $F=5\cdot10^5$ V/m. Bagian (a) sampai (d) mengabaikan semua tumbukan. Di bagian (e) dan (f) setiap elektron menabrak sesuatu secara teratur, dan sesudah itu momentumnya kembali nol.`, r`In empty space the energy of an electron is $\frac{p^2}{2m_0}$, with $p$ its momentum and $m_0$ its mass. Inside a crystal this relation changes, because the electron also feels the rows of atoms. In this problem it is
+
+$$E(p)=V\left(1-\cos pb\right)$$
+
+$V$ and $b$ are two constants of the material, and $p$ is called the **crystal momentum**. Two laws hold as usual: a force $F_e$ changes the momentum according to $\frac{dp}{dt}=F_e$, and the velocity of the electron is $v=\frac{dE}{dp}$.
+
+The material is a **superlattice**: thin layers that repeat with the distance $a=10$ nm. For this material $V=30$ meV and $b=\frac a\hbar$. The bar is very long in the $x$ direction. The electrons do not influence each other.
+
+At $t=0$ an electron is at rest at $x=0$ with $p=0$. Then an electric field is switched on. We choose the $x$ direction along the force on the electron, so the force is $+eF$ with $F=5\cdot10^5$ V/m. Parts (a) to (d) neglect all collisions. In parts (e) and (f) every electron hits something at regular times, and its momentum is zero again afterwards.`],
+    { source: { name: 'USAPhO 2022, soal B3 (ditulis ulang, dengan angka)', url: 'https://www.aapt.org/physicsteam/upload/2022-USAPhO-solutions.pdf' } },
+    [r`Cari dahulu $v(p)$, lalu $p(t)$, dan gabungkan. Pakai $\hbar=0.6582$ eV·fs, $h=4.1357$ eV·fs, dan $\frac{\hbar^2}{2m_0}=0.0381$ eV·nm². Medan $5\cdot10^5$ V/m sama dengan $5\cdot10^{-4}$ V/nm.`, r`First find $v(p)$, then $p(t)$, and combine them. Use $\hbar=0.6582$ eV·fs, $h=4.1357$ eV·fs and $\frac{\hbar^2}{2m_0}=0.0381$ eV·nm². A field of $5\cdot10^5$ V/m equals $5\cdot10^{-4}$ V/nm.`],
+    part([r`**Massa efektif** $m^*$ adalah bilangan yang memenuhi $F_e=m^*\frac{dv}{dt}$. Cari $m^*$ sebagai fungsi dari $p$. Berapa kali $m_0$ nilainya di dekat $p=0$?`, r`The **effective mass** $m^*$ is the number that satisfies $F_e=m^*\frac{dv}{dt}$. Find $m^*$ as a function of $p$. How many times $m_0$ is it near $p=0$?`], '', 0.0254, [r`Kecepatannya $v=\frac{dE}{dp}=Vb\sin pb$. Menurut aturan rantai $\frac{dv}{dt}=\frac{dv}{dp}\cdot\frac{dp}{dt}=Vb^2\cos(pb)\,F_e$. Jadi
+
+$$m^*(p)=\frac1{Vb^2\cos pb}$$
+
+Di $p=0$ nilainya $\frac1{Vb^2}=\frac{\hbar^2}{Va^2}$. Dibagi $m_0$:
+
+$$\frac{m^*}{m_0}=\frac{2\cdot0.0381}{0.030\cdot10^2}=0.0254$$
+
+Elektron ini mulai bergerak seolah-olah 40 kali lebih ringan daripada di ruang kosong.`, r`The velocity is $v=\frac{dE}{dp}=Vb\sin pb$. By the chain rule $\frac{dv}{dt}=\frac{dv}{dp}\cdot\frac{dp}{dt}=Vb^2\cos(pb)\,F_e$. So
+
+$$m^*(p)=\frac1{Vb^2\cos pb}$$
+
+At $p=0$ it is $\frac1{Vb^2}=\frac{\hbar^2}{Va^2}$. Divided by $m_0$:
+
+$$\frac{m^*}{m_0}=\frac{2\cdot0.0381}{0.030\cdot10^2}=0.0254$$
+
+This electron starts to move as if it were 40 times lighter than in empty space.`]),
+    part([r`Berapa kecepatan tertinggi yang dicapai elektron itu?`, r`What is the highest velocity that the electron reaches?`], 'm/s', 455789, [r`$v=Vb\sin pb$ paling besar $Vb$, yaitu saat $pb=\frac\pi2$:
+
+$$Vb=\frac{Va}\hbar=\frac{0.030\cdot10}{0.6582}=0.456\ \frac{\text{nm}}{\text{fs}}=4.56\cdot10^5\text{ m/s}$$
+
+Sesudah itu gaya yang sama justru memperlambat elektron.`, r`$v=Vb\sin pb$ is at most $Vb$, when $pb=\frac\pi2$:
+
+$$Vb=\frac{Va}\hbar=\frac{0.030\cdot10}{0.6582}=0.456\ \frac{\text{nm}}{\text{fs}}=4.56\cdot10^5\text{ m/s}$$
+
+After that the same force slows the electron down.`]),
+    part([r`Cari $x(t)$. Berapa jarak terjauh elektron itu dari titik awalnya, dalam nanometer?`, r`Find $x(t)$. What is the greatest distance of the electron from its starting point, in nanometres?`], '', 120, [r`Gayanya tetap, jadi $p=eFt$ dan $v=Vb\sin(eFbt)$. Integralnya, dengan $x(0)=0$:
+
+$$x(t)=\frac V{eF}\left(1-\cos eFbt\right)$$
+
+Yang terbesar $\frac{2V}{eF}=\frac{0.060}{5\cdot10^{-4}}=120$ nm. Setelah itu elektron **kembali** ke $x=0$ dan mulai lagi. Gerak ini disebut osilasi Bloch. Energinya cocok: gaya melakukan usaha $eFx$, dan energi elektron di bahan ini tidak bisa lebih dari $2V$.`, r`The force is constant, so $p=eFt$ and $v=Vb\sin(eFbt)$. The integral, with $x(0)=0$, is
+
+$$x(t)=\frac V{eF}\left(1-\cos eFbt\right)$$
+
+Its largest value is $\frac{2V}{eF}=\frac{0.060}{5\cdot10^{-4}}=120$ nm. After that the electron **returns** to $x=0$ and starts again. This motion is called a Bloch oscillation. The energy agrees: the force does the work $eFx$, and the energy of an electron in this material cannot exceed $2V$.`]),
+    part([r`Berapa frekuensi osilasi itu? Berapa arus rata-ratanya kalau tidak ada tumbukan?`, r`What is the frequency of this oscillation? What is the average current if there are no collisions?`], 'Hz', 1.20899e12, [r`Satu periode selesai kalau $eFbt=2\pi$. Jadi
+
+$$f=\frac{eFb}{2\pi}=\frac{eFa}h=\frac{5\cdot10^{-4}\cdot10}{4.1357\cdot10^{-15}}=1.21\cdot10^{12}\text{ Hz}$$
+
+Setiap elektron kembali ke tempatnya sesudah satu periode. Jadi kecepatan rata-ratanya nol, dan arus rata-ratanya juga **nol**, walaupun ada medan. Tanpa tumbukan kristal yang sempurna tidak menghantar arus searah.`, r`One period is complete when $eFbt=2\pi$. So
+
+$$f=\frac{eFb}{2\pi}=\frac{eFa}h=\frac{5\cdot10^{-4}\cdot10}{4.1357\cdot10^{-15}}=1.21\cdot10^{12}\text{ Hz}$$
+
+Every electron returns to its place after one period. So its average velocity is zero, and the average current is **zero** too, even though there is a field. Without collisions a perfect crystal does not carry a direct current.`]),
+    part([r`Sekarang tumbukan mengembalikan momentum setiap elektron ke nol tepat setiap $\tau=0.2$ ps. Berapa kecepatan rata-ratanya?`, r`Now a collision returns the momentum of every electron to zero exactly every $\tau=0.2$ ps. What is its average velocity?`], 'm/s', 284556, [r`Di antara dua tumbukan elektron menempuh $x(\tau)$ dari (c). Jadi
+
+$$\bar v=\frac{x(\tau)}\tau=\frac V{eF\tau}\left(1-\cos\frac{eFa\tau}\hbar\right)$$
+
+Sudutnya $\frac{5\cdot10^{-4}\cdot10\cdot200}{0.6582}=1.519$ radian, dan $\frac V{eF\tau}=\frac{0.030}{0.1}=0.30$ nm/fs. Hasilnya $0.30\cdot0.9485=0.2846$ nm/fs, atau $2.85\cdot10^5$ m/s.
+
+Untuk $\tau$ yang sangat pendek $1-\cos u\approx\frac{u^2}2$, dan $\bar v=\frac12eFVb^2\tau$. Itu sebanding dengan medannya: hukum Ohm. Dengan $n$ elektron per volume dan luas penampang $A$ arusnya $neA\bar v$.`, r`Between two collisions the electron travels $x(\tau)$ of (c). So
+
+$$\bar v=\frac{x(\tau)}\tau=\frac V{eF\tau}\left(1-\cos\frac{eFa\tau}\hbar\right)$$
+
+The angle is $\frac{5\cdot10^{-4}\cdot10\cdot200}{0.6582}=1.519$ radians, and $\frac V{eF\tau}=\frac{0.030}{0.1}=0.30$ nm/fs. The result is $0.30\cdot0.9485=0.2846$ nm/fs, or $2.85\cdot10^5$ m/s.
+
+For very short $\tau$ we have $1-\cos u\approx\frac{u^2}2$, and $\bar v=\frac12eFVb^2\tau$. This is proportional to the field: Ohm's law. With $n$ electrons per volume and the cross-section $A$, the current is $neA\bar v$.`]),
+    part([r`Dengan $\tau$ yang sama, pada medan berapa kV/cm kecepatan rata-rata itu paling besar?`, r`With the same $\tau$, at which field in kV/cm is this average velocity largest?`], '', 7.67172, [r`Tulis $u=\frac{eFa\tau}\hbar$. Maka $\bar v=Vb\cdot\frac{1-\cos u}u$. Turunannya nol kalau $u\sin u=1-\cos u$. Persamaan ini diselesaikan dengan angka: $u=2.331$. Jadi
+
+$$F=\frac{u\hbar}{ea\tau}=\frac{2.331\cdot0.6582}{10\cdot200}=7.67\cdot10^{-4}\ \frac{\text V}{\text{nm}}=7.67\ \frac{\text{kV}}{\text{cm}}$$
+
+Pada medan yang lebih tinggi arusnya **turun**, karena elektron sempat berbalik sebelum tumbukan berikutnya. Kecepatan rata-rata terbesarnya $0.725\,Vb$. Soal aslinya hanya meminta taksiran bahwa puncaknya di $eFb\tau\approx1$ dan arus terbesarnya kira-kira $neAVb$.`, r`Write $u=\frac{eFa\tau}\hbar$. Then $\bar v=Vb\cdot\frac{1-\cos u}u$. Its derivative is zero if $u\sin u=1-\cos u$. This equation is solved numerically: $u=2.331$. So
+
+$$F=\frac{u\hbar}{ea\tau}=\frac{2.331\cdot0.6582}{10\cdot200}=7.67\cdot10^{-4}\ \frac{\text V}{\text{nm}}=7.67\ \frac{\text{kV}}{\text{cm}}$$
+
+At higher fields the current **falls**, because the electron has time to turn back before the next collision. The largest average velocity is $0.725\,Vb$. The original problem asks only for the estimate that the peak is at $eFb\tau\approx1$ and that the largest current is about $neAVb$.`]),
+    part([r`Berapa kali $m_0$ massa efektifnya di $pb=\pi$? Perhatikan tandanya. Apakah ini melanggar kekekalan momentum?`, r`How many times $m_0$ is the effective mass at $pb=\pi$? Mind the sign. Does this violate the conservation of momentum?`], '', -0.0254, [r`Menurut (a) $m^*=\frac1{Vb^2\cos\pi}$, jadi $-0.0254\,m_0$. Massa yang negatif berarti bahwa elektron dipercepat **berlawanan** dengan gayanya. Itu yang membuatnya berbalik di (c).
+
+Momentum tetap kekal. Gaya medan memberi momentum kepada elektron dan kisi bersama-sama, dan kisi mengambil bagian yang tidak terlihat di gerak elektron.`, r`By (a) $m^*=\frac1{Vb^2\cos\pi}$, so $-0.0254\,m_0$. A negative mass means that the electron accelerates **against** its force. This is what makes it turn back in (c).
+
+Momentum is still conserved. The force of the field gives momentum to the electron and the lattice together, and the lattice takes the part that does not show in the motion of the electron.`])),
+  exam('na-o-film', 'na-ohm', 60, ['Film yang tersumbat muatannya sendiri', 'A film clogged by its own charge'],
+    [r`Sebuah film isolator setebal $d=100$ nm dijepit di antara dua pelat logam yang besar, di $x=0$ dan $x=d$. Film itu tidak punya muatan bebas sendiri. Pelat di $x=0$ bisa melepas elektron ke dalam film sebanyak yang bisa dibawa film. Pelat di $x=d$ ada di potensial $V_0=5$ V lebih tinggi, jadi elektron-elektron itu mengalir ke sana.
+
+Elektron yang ada di dalam film saling menolak, dan juga menolak elektron yang akan masuk. Pelat pertama terus melepas elektron sampai medan yang mendorong elektron keluar darinya habis. Jadi dalam keadaan tunak medan di $x=0$ adalah **nol**. Arus yang dibatasi oleh muatannya sendiri seperti ini disebut arus **terbatas muatan ruang**.
+
+Tulis $E(x)$ untuk besar medan, $\rho(x)$ untuk besar rapat muatan, dan $V(x)$ untuk potensial terhadap pelat pertama. Yang berlaku: hukum Gauss $\epsilon\frac{dE}{dx}=\rho$, hubungan $\frac{dV}{dx}=E$, gerak dengan gesekan $v=\mu E$, dan rapat arus $J=\rho v$ yang sama di setiap $x$.
+
+Data: permitivitas relatif film $\epsilon_r=3$, jadi $\epsilon=3\cdot8.854\cdot10^{-12}$ F/m. Mobilitasnya $\mu=10^{-8}$ m²/Vs. Pada 300 K $V_t=\frac{kT}q=25.85$ mV.`, r`An insulating film of thickness $d=100$ nm is held between two large metal plates, at $x=0$ and $x=d$. The film has no free charge of its own. The plate at $x=0$ can release as many electrons into the film as the film can carry. The plate at $x=d$ is at a potential $V_0=5$ V higher, so these electrons flow to it.
+
+The electrons inside the film repel each other, and they also repel the electrons that are about to enter. The first plate keeps releasing electrons until the field that pulls electrons out of it is used up. So in the steady state the field at $x=0$ is **zero**. A current limited by its own charge in this way is called **space-charge limited**.
+
+Write $E(x)$ for the size of the field, $\rho(x)$ for the size of the charge density and $V(x)$ for the potential relative to the first plate. What holds: Gauss's law $\epsilon\frac{dE}{dx}=\rho$, the relation $\frac{dV}{dx}=E$, motion with friction $v=\mu E$, and a current density $J=\rho v$ that is the same at every $x$.
+
+Data: the relative permittivity of the film is $\epsilon_r=3$, so $\epsilon=3\cdot8.854\cdot10^{-12}$ F/m. Its mobility is $\mu=10^{-8}$ m²/Vs. At 300 K $V_t=\frac{kT}q=25.85$ mV.`],
+    { source: { name: 'USAPhO 2019, soal A3 (ditulis ulang, dengan angka; (a), (b), dan (d) ditambahkan)', url: 'https://www.aapt.org/physicsteam/upload/USAPhO-2019-Solutions.pdf' } },
+    [r`Gabungkan kedua hukumnya: $J=\epsilon\mu E\frac{dE}{dx}$. Ruas kanannya adalah turunan dari $\frac{\epsilon\mu E^2}2$.`, r`Combine the two laws: $J=\epsilon\mu E\frac{dE}{dx}$. The right side is the derivative of $\frac{\epsilon\mu E^2}2$.`],
+    part([r`Berapa potensial di seperempat tebal film, di $x=\frac d4$?`, r`What is the potential a quarter of the way through the film, at $x=\frac d4$?`], 'V', 0.625, [r`Masukkan $\rho=\epsilon\frac{dE}{dx}$ ke $J=\rho\mu E$:
+
+$$J=\epsilon\mu E\frac{dE}{dx}=\frac{d}{dx}\left(\frac{\epsilon\mu E^2}2\right)$$
+
+$J$ tetap dan $E(0)=0$, jadi $E^2=\frac{2Jx}{\epsilon\mu}$. Medannya sebanding dengan $\sqrt x$, dan potensialnya sebanding dengan $x^{3/2}$:
+
+$$V(x)=V_0\left(\frac xd\right)^{3/2}\quad\Rightarrow\quad V\left(\tfrac d4\right)=\frac58=0.625\text{ V}$$
+
+Tanpa muatan di dalam film nilainya 1.25 V. Muatan itu menahan potensial di dekat pelat pertama tetap rendah.`, r`Insert $\rho=\epsilon\frac{dE}{dx}$ into $J=\rho\mu E$:
+
+$$J=\epsilon\mu E\frac{dE}{dx}=\frac{d}{dx}\left(\frac{\epsilon\mu E^2}2\right)$$
+
+$J$ is constant and $E(0)=0$, so $E^2=\frac{2Jx}{\epsilon\mu}$. The field is proportional to $\sqrt x$, and the potential to $x^{3/2}$:
+
+$$V(x)=V_0\left(\frac xd\right)^{3/2}\quad\Rightarrow\quad V\left(\tfrac d4\right)=\frac58=0.625\text{ V}$$
+
+Without charge in the film the value would be 1.25 V. The charge keeps the potential near the first plate low.`]),
+    part([r`Berapa besar medan di pelat seberang, dalam MV/m?`, r`How large is the field at the far plate, in MV/m?`], '', 75, [r`Turunkan $V(x)$ dari (a):
+
+$$E(x)=\frac{3V_0}{2d}\sqrt{\frac xd}\quad\Rightarrow\quad E(d)=\frac{3\cdot5}{2\cdot10^{-7}}=7.5\cdot10^7\text{ V/m}$$
+
+Itu 75 MV/m, satu setengah kali medan rata-ratanya, $\frac{V_0}d=50$ MV/m.`, r`Differentiate $V(x)$ of (a):
+
+$$E(x)=\frac{3V_0}{2d}\sqrt{\frac xd}\quad\Rightarrow\quad E(d)=\frac{3\cdot5}{2\cdot10^{-7}}=7.5\cdot10^7\text{ V/m}$$
+
+This is 75 MV/m, one and a half times the average field, $\frac{V_0}d=50$ MV/m.`]),
+    part([r`Berapa rapat arusnya, dalam A/m²?`, r`What is the current density, in A/m²?`], '', 7470.72, [r`Dari (a) $J=\frac{\epsilon\mu E(d)^2}{2d}$. Masukkan $E(d)=\frac{3V_0}{2d}$:
+
+$$J=\frac98\,\frac{\epsilon\mu V_0^2}{d^3}=\frac{9\cdot2.656\cdot10^{-11}\cdot10^{-8}\cdot25}{8\cdot10^{-21}}=7.47\cdot10^3\text{ A/m²}$$
+
+Ini bukan hukum Ohm. Tegangan dua kali memberi arus empat kali, dan film yang dua kali lebih tebal memberi arus delapan kali lebih kecil. Rumus ini disebut hukum Mott–Gurney.`, r`From (a) $J=\frac{\epsilon\mu E(d)^2}{2d}$. Insert $E(d)=\frac{3V_0}{2d}$:
+
+$$J=\frac98\,\frac{\epsilon\mu V_0^2}{d^3}=\frac{9\cdot2.656\cdot10^{-11}\cdot10^{-8}\cdot25}{8\cdot10^{-21}}=7.47\cdot10^3\text{ A/m²}$$
+
+This is not Ohm's law. Twice the voltage gives four times the current, and a film twice as thick gives one eighth of the current. This formula is called the Mott–Gurney law.`]),
+    part([r`Berapa lama satu elektron menyeberangi film?`, r`How long does one electron take to cross the film?`], 's', 2.66667e-7, [r`$$t=\int_0^d\frac{dx}{\mu E}=\frac{2d}{3\mu V_0}\int_0^d\sqrt{\frac dx}\,dx=\frac{4d^2}{3\mu V_0}$$
+
+Dengan angka: $\frac{4\cdot10^{-14}}{3\cdot10^{-8}\cdot5}=2.67\cdot10^{-7}$ s, atau 0.27 µs. Waktu seperti ini menentukan seberapa cepat transistor organik bisa bekerja.`, r`$$t=\int_0^d\frac{dx}{\mu E}=\frac{2d}{3\mu V_0}\int_0^d\sqrt{\frac dx}\,dx=\frac{4d^2}{3\mu V_0}$$
+
+With numbers: $\frac{4\cdot10^{-14}}{3\cdot10^{-8}\cdot5}=2.67\cdot10^{-7}$ s, or 0.27 µs. Times like this decide how fast an organic transistor can work.`]),
+    part([r`Pada tegangan yang sangat kecil, $V_0=10$ mV, muatan bergerak karena **difusi**: ia menyebar dari tempat yang padat ke yang renggang, dengan $J=D\frac{d\rho}{dx}$ dan $D=\mu V_t$. Rapat muatannya naik lurus dari nol. Berapa besar arusnya, dalam A/m²?`, r`At a very small voltage, $V_0=10$ mV, the charge moves by **diffusion**: it spreads from dense places to thin ones, with $J=D\frac{d\rho}{dx}$ and $D=\mu V_t$. The charge density rises along a straight line from zero. How large is the current, in A/m²?`], '', 0.411985, [r`Supaya $J$ sama di setiap $x$, $\frac{d\rho}{dx}$ harus tetap: $\rho=cx$. Dua kali integral hukum Gauss memberi $V=\frac{cx^3}{6\epsilon}$. Dari $V(d)=V_0$ didapat $c=\frac{6\epsilon V_0}{d^3}$. Jadi
+
+$$J=\mu V_tc=\frac{6\epsilon\mu V_tV_0}{d^3}=\frac{6\cdot2.656\cdot10^{-11}\cdot10^{-8}\cdot0.02585\cdot0.01}{10^{-21}}=0.412\text{ A/m²}$$
+
+Di sini arusnya sebanding dengan tegangan.`, r`For $J$ to be the same at every $x$, $\frac{d\rho}{dx}$ must be constant: $\rho=cx$. Integrating Gauss's law twice gives $V=\frac{cx^3}{6\epsilon}$. From $V(d)=V_0$ we get $c=\frac{6\epsilon V_0}{d^3}$. So
+
+$$J=\mu V_tc=\frac{6\epsilon\mu V_tV_0}{d^3}=\frac{6\cdot2.656\cdot10^{-11}\cdot10^{-8}\cdot0.02585\cdot0.01}{10^{-21}}=0.412\text{ A/m²}$$
+
+Here the current is proportional to the voltage.`]),
+    part([r`Pada tegangan berapa rumus di (c) dan rumus di (e) memberi arus yang sama besar?`, r`At which voltage do the formulas of (c) and (e) give the same current?`], 'V', (16 / 3) * VT, [r`$$\frac98V_0^2=6V_tV_0\quad\Rightarrow\quad V_0=\frac{16}3V_t=0.138\text{ V}$$
+
+Semua sifat film saling menghapus, dan hanya suhu yang tersisa. Di bawah tegangan ini difusi yang menentukan arusnya, dan di atasnya drift.`, r`$$\frac98V_0^2=6V_tV_0\quad\Rightarrow\quad V_0=\frac{16}3V_t=0.138\text{ V}$$
+
+All properties of the film cancel, and only the temperature is left. Below this voltage diffusion decides the current, and above it drift does.`])),
 ];
