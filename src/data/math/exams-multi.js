@@ -142,43 +142,253 @@ const FIELDS = [
 
 const OLYMPIAD = [
   exam('mv-o-torus', 'mv-lipat', 40, ['Benda yang tersembunyi', 'The hidden solid'],
-    [r`Persamaan $(x^2+y^2+z^2+8)^2\le36(x^2+y^2)$ menggambarkan sebuah benda. Kenali dulu bentuknya.`, r`The inequality $(x^2+y^2+z^2+8)^2\le36(x^2+y^2)$ describes a solid. Recognise its shape first.`],
-    src('Putnam 2006 A1', 2006),
-    [r`Tulis $r^2=x^2+y^2$, tarik akar kedua sisi, lengkapkan kuadrat di $r$.`, r`Write $r^2=x^2+y^2$, take the square root, complete the square in $r$.`],
-    part([r`Jarak titik benda yang paling jauh dari sumbu $z$?`, r`How far from the $z$ axis is the farthest point of the solid?`], '', 4, [r`$r^2+z^2+8\le6r$, yaitu $(r-3)^2+z^2\le1$: torus dengan $R=3$, $a=1$.`, r`$r^2+z^2+8\le6r$, that is $(r-3)^2+z^2\le1$: a torus with $R=3$, $a=1$.`], 0),
-    part([r`Volumenya?`, r`Its volume?`], '', 6 * PI * PI, [r`Pappus: $2\pi\cdot3\cdot\pi=6\pi^2=59.2$.`, r`Pappus: $2\pi\cdot3\cdot\pi=6\pi^2=59.2$.`]),
-    part([r`Luas permukaannya?`, r`Its surface area?`], '', 12 * PI * PI, [r`Pappus untuk kurva: $2\pi\cdot3\cdot2\pi=12\pi^2=118$.`, r`Pappus for curves: $2\pi\cdot3\cdot2\pi=12\pi^2=118$.`]),
-    part([r`$\iiint(x^2+y^2)\,dV$ di benda itu?`, r`$\iiint(x^2+y^2)\,dV$ over it?`], '', 58.5 * PI * PI, [r`$2\pi\iint r^3dA$ dengan $r=3+s$: $2\pi\left(27\pi+9\cdot\frac\pi4\right)=58.5\pi^2=577$.`, r`$2\pi\iint r^3dA$ with $r=3+s$: $2\pi\left(27\pi+9\cdot\frac\pi4\right)=58.5\pi^2=577$.`]),
-    part([r`Volume bagian yang di dalam silinder $x^2+y^2\le9$?`, r`The volume of the part inside the cylinder $x^2+y^2\le9$?`], '', 3 * PI * PI - (4 * PI) / 3, [r`$2\pi\iint(3+s)dA$ di setengah cakram $s\le0$: $2\pi\left(\frac{3\pi}2-\frac23\right)=25.4$. Kurang dari separuh.`, r`$2\pi\iint(3+s)dA$ over the half disc $s\le0$: $2\pi\left(\frac{3\pi}2-\frac23\right)=25.4$. Less than half.`])),
+    [r`Semua titik $(x,y,z)$ di ruang yang memenuhi
+
+$$(x^2+y^2+z^2+8)^2\le36(x^2+y^2)$$
+
+membentuk sebuah benda pejal. Soal aslinya meminta volume benda itu, yang di sini menjadi bagian (b). Bagian (a) menuntunmu mengenali bentuknya. Bagian (c) sampai (e) kami tambahkan.
+
+Yang membantu di sini adalah jarak ke sumbu $z$, yaitu $r=\sqrt{x^2+y^2}$. Pertidaksamaan di atas hanya memuat $r$ dan $z$. Jadi bendanya tidak berubah kalau diputar mengelilingi sumbu $z$, dan cukup kita pelajari penampangnya di bidang $(r,z)$.`, r`All points $(x,y,z)$ of space that satisfy
+
+$$(x^2+y^2+z^2+8)^2\le36(x^2+y^2)$$
+
+form a solid body. The original problem asks for the volume of this body, which is part (b) here. Part (a) leads you to recognise its shape. Parts (c) to (e) were added by us.
+
+What helps here is the distance to the $z$ axis, $r=\sqrt{x^2+y^2}$. The inequality above contains only $r$ and $z$. So the body does not change when it is turned about the $z$ axis, and it is enough to study its cross-section in the $(r,z)$ plane.`],
+    src('Putnam 2006 A1 (ditulis ulang; (a), (c), (d), dan (e) ditambahkan)', 2006),
+    [r`Tarik akar dari kedua ruas, lalu lengkapkan kuadrat di $r$. Untuk volume dan luas permukaan, pakai teorema Pappus: luas penampang (atau keliling penampang) dikali jarak yang ditempuh titik beratnya.`, r`Take the square root of both sides, then complete the square in $r$. For the volume and the surface area use the theorem of Pappus: the area (or the perimeter) of the cross-section times the distance travelled by its centroid.`],
+    part([r`Bentuk apakah benda itu? Berapa jarak titiknya yang paling jauh dari sumbu $z$?`, r`What shape is this body? How far from the $z$ axis is its farthest point?`], '', 4, [r`Kedua ruas adalah kuadrat bilangan yang tidak negatif, jadi akarnya boleh diambil:
+
+$$r^2+z^2+8\le6r$$
+
+Pindahkan $6r$ ke kiri dan lengkapkan kuadratnya, dengan $r^2-6r=(r-3)^2-9$:
+
+$$(r-3)^2+z^2\le1$$
+
+Di bidang $(r,z)$ ini cakram berjari-jari 1 dengan pusat di $r=3$. Kalau cakram itu diputar mengelilingi sumbu $z$, hasilnya **torus**, bentuk sebuah donat. Titik yang paling jauh dari sumbu ada di $r=3+1=4$.`, r`Both sides are squares of numbers that are not negative, so the square root may be taken:
+
+$$r^2+z^2+8\le6r$$
+
+Move $6r$ to the left and complete the square, with $r^2-6r=(r-3)^2-9$:
+
+$$(r-3)^2+z^2\le1$$
+
+In the $(r,z)$ plane this is a disc of radius 1 with its centre at $r=3$. If this disc is turned about the $z$ axis, the result is a **torus**, the shape of a doughnut. The point farthest from the axis is at $r=3+1=4$.`], 0),
+    part([r`Berapa volumenya?`, r`What is its volume?`], '', 6 * PI * PI, [r`Menurut teorema Pappus, volume benda putar adalah luas penampangnya dikali panjang lintasan titik beratnya. Luas cakram itu $\pi$, dan titik beratnya menempuh lingkaran berkeliling $2\pi\cdot3$:
+
+$$V=2\pi\cdot3\cdot\pi=6\pi^2=59.2\qquad\blacksquare$$
+
+Teorema itu berasal dari koordinat silinder: $V=\iint2\pi r\,dr\,dz$, dan $\iint r\,dr\,dz$ adalah jarak titik berat dikali luasnya.`, r`By the theorem of Pappus, the volume of a solid of revolution is the area of the cross-section times the length of the path of its centroid. The area of the disc is $\pi$, and its centroid travels a circle of circumference $2\pi\cdot3$:
+
+$$V=2\pi\cdot3\cdot\pi=6\pi^2=59.2\qquad\blacksquare$$
+
+The theorem comes from cylindrical coordinates: $V=\iint2\pi r\,dr\,dz$, and $\iint r\,dr\,dz$ is the distance of the centroid times the area.`]),
+    part([r`Berapa luas permukaannya?`, r`What is its surface area?`], '', 12 * PI * PI, [r`Pappus juga berlaku untuk kurva yang diputar: panjang kurvanya dikali panjang lintasan titik beratnya. Keliling cakram $2\pi$, jadi luasnya
+
+$$2\pi\cdot3\cdot2\pi=12\pi^2=118$$`, r`Pappus also holds for a curve that is turned: the length of the curve times the length of the path of its centroid. The perimeter of the disc is $2\pi$, so the area is
+
+$$2\pi\cdot3\cdot2\pi=12\pi^2=118$$`]),
+    part([r`Hitung $\iiint(x^2+y^2)\,dV$ di benda itu. Untuk benda dengan kerapatan 1, ini momen inersianya terhadap sumbu $z$.`, r`Compute $\iiint(x^2+y^2)\,dV$ over this body. For a body of density 1 this is its moment of inertia about the $z$ axis.`], '', 58.5 * PI * PI, [r`Di koordinat silinder $dV=2\pi r\,dA$, dengan $dA=dr\,dz$ di penampangnya. Tulis $r=3+s$, jadi $s$ diukur dari pusat cakram:
+
+$$2\pi\iint r^3\,dA=2\pi\iint\left(27+27s+9s^2+s^3\right)dA$$
+
+Suku $27s$ dan $s^3$ habis karena cakramnya simetris. Untuk cakram berjari-jari 1, $\iint dA=\pi$ dan $\iint s^2\,dA=\frac\pi4$. Jadi hasilnya
+
+$$2\pi\left(27\pi+\frac{9\pi}4\right)=58.5\,\pi^2=577$$`, r`In cylindrical coordinates $dV=2\pi r\,dA$, with $dA=dr\,dz$ in the cross-section. Write $r=3+s$, so $s$ is measured from the centre of the disc:
+
+$$2\pi\iint r^3\,dA=2\pi\iint\left(27+27s+9s^2+s^3\right)dA$$
+
+The terms $27s$ and $s^3$ vanish because the disc is symmetric. For a disc of radius 1, $\iint dA=\pi$ and $\iint s^2\,dA=\frac\pi4$. So the result is
+
+$$2\pi\left(27\pi+\frac{9\pi}4\right)=58.5\,\pi^2=577$$`]),
+    part([r`Berapa volume bagian benda itu yang ada di dalam silinder $x^2+y^2\le9$?`, r`What is the volume of the part of this body that lies inside the cylinder $x^2+y^2\le9$?`], '', 3 * PI * PI - (4 * PI) / 3, [r`Syaratnya $r\le3$, jadi yang diputar hanya setengah cakram dengan $s\le0$. Luasnya $\frac\pi2$. Integral $s$ di setengah cakram itu $-\frac23$, sebab
+
+$$\iint_{s\le0}s\,dA=\int_{-1}^0s\cdot2\sqrt{1-s^2}\,ds=-\frac23$$
+
+Jadi volumenya
+
+$$2\pi\iint_{s\le0}(3+s)\,dA=2\pi\left(\frac{3\pi}2-\frac23\right)=25.4$$
+
+Ini kurang dari separuh volume seluruhnya, karena bagian dalam donat berputar di lingkaran yang lebih kecil.`, r`The condition is $r\le3$, so only the half disc with $s\le0$ is turned. Its area is $\frac\pi2$. The integral of $s$ over this half disc is $-\frac23$, since
+
+$$\iint_{s\le0}s\,dA=\int_{-1}^0s\cdot2\sqrt{1-s^2}\,ds=-\frac23$$
+
+So the volume is
+
+$$2\pi\iint_{s\le0}(3+s)\,dA=2\pi\left(\frac{3\pi}2-\frac23\right)=25.4$$
+
+This is less than half of the whole volume, because the inner part of the doughnut turns on a smaller circle.`])),
 
   exam('mv-o-campuran', 'mv-parsial', 45, ['Dua persamaan, satu turunan campuran', 'Two equations, one mixed derivative'],
-    [r`$f(x,y)$ mulus di $x,y\ge1$ dan memenuhi $xf_x+yf_y=xy\ln(xy)$ dan $x^2f_{xx}+y^2f_{yy}=xy$. Kamu nggak diberi tahu $f$, dan memang nggak perlu.`, r`$f(x,y)$ is smooth for $x,y\ge1$ and satisfies $xf_x+yf_y=xy\ln(xy)$ and $x^2f_{xx}+y^2f_{yy}=xy$. You are not told $f$, and you do not need it.`],
-    src('Putnam 2019 B4', 2019),
-    [r`Terapkan operator $x\partial_x+y\partial_y$ sekali lagi ke persamaan pertama.`, r`Apply the operator $x\partial_x+y\partial_y$ once more to the first equation.`],
-    part([r`$f_{xy}(1,1)$?`, r`$f_{xy}(1,1)$?`], '', 0.5, [r`Kiri: $x^2f_{xx}+2xyf_{xy}+y^2f_{yy}+(xf_x+yf_y)$. Kanan: $2xy\ln(xy)+2xy$. Kurangi: $2xyf_{xy}=xy\ln(xy)+xy$, jadi $f_{xy}=\frac{1+\ln(xy)}2$.`, r`Left: $x^2f_{xx}+2xyf_{xy}+y^2f_{yy}+(xf_x+yf_y)$. Right: $2xy\ln(xy)+2xy$. Subtract: $2xyf_{xy}=xy\ln(xy)+xy$, so $f_{xy}=\frac{1+\ln(xy)}2$.`]),
-    part([r`$f_{xy}(2,3)$?`, r`$f_{xy}(2,3)$?`], '', (1 + log(6)) / 2, [r`$\frac{1+\ln6}2=1.40$.`, r`$\frac{1+\ln6}2=1.40$.`]),
-    part([r`$f(2,2)-f(2,1)-f(1,2)+f(1,1)$?`, r`$f(2,2)-f(2,1)-f(1,2)+f(1,1)$?`], '', 2 * log(2) - 0.5, [r`$\int_1^2\int_1^2f_{xy}\,dy\,dx=\frac12+\int_1^2\ln x\,dx=2\ln2-\frac12=0.886$.`, r`$\int_1^2\int_1^2f_{xy}\,dy\,dx=\frac12+\int_1^2\ln x\,dx=2\ln2-\frac12=0.886$.`]),
-    part([r`$f(s+1,s+1)-f(s+1,s)-f(s,s+1)+f(s,s)$ untuk $s=4$?`, r`$f(s+1,s+1)-f(s+1,s)-f(s,s+1)+f(s,s)$ for $s=4$?`], '', 5 * log(5) - 4 * log(4) - 0.5, [r`$\frac12+[x\ln x-x]_4^5=2.00$. Naik dengan $s$, jadi nilai terkecilnya di $s=1$: itu jawaban soal aslinya.`, r`$\frac12+[x\ln x-x]_4^5=2.00$. It grows with $s$, so the least value is at $s=1$: the answer to the original problem.`])),
+    [r`Fungsi $f(x,y)$ punya turunan parsial kedua yang kontinu untuk semua $x\ge1$ dan $y\ge1$. Di daerah itu berlaku dua persamaan:
+
+$$x\,f_x+y\,f_y=xy\ln(xy)$$
+
+$$x^2f_{xx}+y^2f_{yy}=xy$$
+
+Indeks menyatakan turunan parsial: $f_x=\frac{\partial f}{\partial x}$, $f_{xx}=\frac{\partial^2f}{\partial x^2}$, dan $f_{xy}=\frac{\partial^2f}{\partial y\,\partial x}$.
+
+Untuk setiap $s\ge1$ didefinisikan
+
+$$m(s)=f(s+1,s+1)-f(s+1,s)-f(s,s+1)+f(s,s)$$
+
+Soal aslinya meminta nilai terkecil $m(s)$ untuk semua $f$ yang memenuhi syarat dan semua $s\ge1$. Kita sampai di sana lewat empat bagian. Fungsi $f$ sendiri tidak perlu dicari.`, r`The function $f(x,y)$ has continuous second partial derivatives for all $x\ge1$ and $y\ge1$. In this region two equations hold:
+
+$$x\,f_x+y\,f_y=xy\ln(xy)$$
+
+$$x^2f_{xx}+y^2f_{yy}=xy$$
+
+The indices denote partial derivatives: $f_x=\frac{\partial f}{\partial x}$, $f_{xx}=\frac{\partial^2f}{\partial x^2}$ and $f_{xy}=\frac{\partial^2f}{\partial y\,\partial x}$.
+
+For every $s\ge1$ we define
+
+$$m(s)=f(s+1,s+1)-f(s+1,s)-f(s,s+1)+f(s,s)$$
+
+The original problem asks for the smallest value of $m(s)$ over all $f$ that satisfy the conditions and all $s\ge1$. We get there in four parts. The function $f$ itself need not be found.`],
+    src('Putnam 2019 B4 (ditulis ulang, dibagi menjadi empat langkah)', 2019),
+    [r`Terapkan operator $x\frac{\partial}{\partial x}+y\frac{\partial}{\partial y}$ sekali lagi pada persamaan pertama. Turunan campurannya lalu bisa dihitung.`, r`Apply the operator $x\frac{\partial}{\partial x}+y\frac{\partial}{\partial y}$ once more to the first equation. The mixed derivative can then be calculated.`],
+    part([r`Cari $f_{xy}$ sebagai fungsi $x$ dan $y$. Berapa $f_{xy}(1,1)$?`, r`Find $f_{xy}$ as a function of $x$ and $y$. What is $f_{xy}(1,1)$?`], '', 0.5, [r`**Langkah 1: ruas kiri.** Terapkan operator itu pada $xf_x+yf_y$. Karena $f_{xy}=f_{yx}$, hasilnya
+
+$$x^2f_{xx}+2xy\,f_{xy}+y^2f_{yy}+\left(xf_x+yf_y\right)$$
+
+**Langkah 2: ruas kanan.** Tulis $u=xy$. Turunan $u\ln u$ terhadap $u$ adalah $\ln u+1$, dan operator itu mengubah $u$ menjadi $2u$. Hasilnya $2xy\ln(xy)+2xy$.
+
+**Langkah 3: kurangi.** Kurangkan kedua persamaan yang diketahui, $xf_x+yf_y=xy\ln(xy)$ dan $x^2f_{xx}+y^2f_{yy}=xy$:
+
+$$2xy\,f_{xy}=xy\ln(xy)+xy\quad\Rightarrow\quad f_{xy}=\frac{1+\ln(xy)}2$$
+
+Di $(1,1)$ nilainya $\frac12$.`, r`**Step 1: the left side.** Apply the operator to $xf_x+yf_y$. Since $f_{xy}=f_{yx}$, the result is
+
+$$x^2f_{xx}+2xy\,f_{xy}+y^2f_{yy}+\left(xf_x+yf_y\right)$$
+
+**Step 2: the right side.** Write $u=xy$. The derivative of $u\ln u$ with respect to $u$ is $\ln u+1$, and the operator turns $u$ into $2u$. The result is $2xy\ln(xy)+2xy$.
+
+**Step 3: subtract.** Subtract the two given equations, $xf_x+yf_y=xy\ln(xy)$ and $x^2f_{xx}+y^2f_{yy}=xy$:
+
+$$2xy\,f_{xy}=xy\ln(xy)+xy\quad\Rightarrow\quad f_{xy}=\frac{1+\ln(xy)}2$$
+
+At $(1,1)$ this is $\frac12$.`]),
+    part([r`Berapa $f_{xy}(2,3)$?`, r`What is $f_{xy}(2,3)$?`], '', (1 + log(6)) / 2, [r`Masukkan $xy=6$ ke rumus di (a): $\frac{1+\ln6}2=1.40$.`, r`Insert $xy=6$ into the formula of (a): $\frac{1+\ln6}2=1.40$.`]),
+    part([r`Berapa $m(1)=f(2,2)-f(2,1)-f(1,2)+f(1,1)$?`, r`What is $m(1)=f(2,2)-f(2,1)-f(1,2)+f(1,1)$?`], '', 2 * log(2) - 0.5, [r`Pakai teorema dasar kalkulus dua kali, sekali untuk $x$ dan sekali untuk $y$. Gabungan nilai di keempat sudut itu adalah integral turunan campurannya di dalam persegi:
+
+$$m(1)=\int_1^2\int_1^2f_{xy}\,dy\,dx=\int_1^2\int_1^2\frac{1+\ln x+\ln y}2\,dy\,dx$$
+
+Persegi itu luasnya 1, dan $\ln x$ serta $\ln y$ memberi integral yang sama. Jadi
+
+$$m(1)=\frac12+\int_1^2\ln x\,dx=\frac12+\Big[x\ln x-x\Big]_1^2=2\ln2-\frac12=0.886$$`, r`Use the fundamental theorem of calculus twice, once for $x$ and once for $y$. This combination of the values at the four corners is the integral of the mixed derivative over the square:
+
+$$m(1)=\int_1^2\int_1^2f_{xy}\,dy\,dx=\int_1^2\int_1^2\frac{1+\ln x+\ln y}2\,dy\,dx$$
+
+The square has area 1, and $\ln x$ and $\ln y$ give the same integral. So
+
+$$m(1)=\frac12+\int_1^2\ln x\,dx=\frac12+\Big[x\ln x-x\Big]_1^2=2\ln2-\frac12=0.886$$`]),
+    part([r`Berapa $m(4)$? Lalu jawab soal aslinya: berapa nilai terkecil $m(s)$ untuk $s\ge1$?`, r`What is $m(4)$? Then answer the original problem: what is the smallest value of $m(s)$ for $s\ge1$?`], '', 5 * log(5) - 4 * log(4) - 0.5, [r`Cara yang sama untuk $s$ sembarang memberi
+
+$$m(s)=\frac12+\int_s^{s+1}\ln x\,dx=(s+1)\ln(s+1)-s\ln s-\frac12$$
+
+Untuk $s=4$ nilainya $5\ln5-4\ln4-\frac12=2.00$.
+
+Fungsi $\ln x$ selalu naik, jadi integralnya di selang sepanjang 1 juga naik dengan $s$. Nilai terkecilnya di $s=1$, yaitu $2\ln2-\frac12$ dari (c). Nilai itu sama untuk setiap $f$ yang memenuhi syarat, karena $f_{xy}$ sudah ditentukan. $\blacksquare$`, r`The same method for any $s$ gives
+
+$$m(s)=\frac12+\int_s^{s+1}\ln x\,dx=(s+1)\ln(s+1)-s\ln s-\frac12$$
+
+For $s=4$ this is $5\ln5-4\ln4-\frac12=2.00$.
+
+The function $\ln x$ always grows, so its integral over an interval of length 1 also grows with $s$. The smallest value is at $s=1$: the $2\ln2-\frac12$ of (c). It is the same for every $f$ that satisfies the conditions, because $f_{xy}$ is fixed. $\blacksquare$`])),
 
   exam('mv-o-cakram', 'mv-lipat', 55, ['Dua integral yang hampir sama', 'Two integrals that almost agree'],
-    [r`Pada cakram $x^2+y^2\le R^2$, dengan $R\to\infty$, masing-masing integral ini tumbuh tanpa batas, tapi selisihnya menuju bilangan berhingga:
-$\iint\left(\frac{1+2x^2}{1+x^4+6x^2y^2+y^4}-\frac{1+y^2}{2+x^4+y^4}\right)dA$.`, r`Over the disc $x^2+y^2\le R^2$, as $R\to\infty$, each of these integrals grows without bound, but their difference tends to a finite number:
-$\iint\left(\frac{1+2x^2}{1+x^4+6x^2y^2+y^4}-\frac{1+y^2}{2+x^4+y^4}\right)dA$.`],
-    src('Putnam 2021 A4', 2021),
-    [r`Simetri mengubah $2x^2$ jadi $r^2$. Putar yang kedua $45°$ dan skalakan $r$ dengan $\sqrt2$: jadinya integral pertama di cakram yang lebih kecil.`, r`Symmetry turns $2x^2$ into $r^2$. Rotate the second by $45°$ and scale $r$ by $\sqrt2$: it becomes the first integral on a smaller disc.`],
-    part([r`$x^4+6x^2y^2+y^4$ di $r=1$, $\theta=45°$?`, r`$x^4+6x^2y^2+y^4$ at $r=1$, $\theta=45°$?`], '', 2, [r`Umumnya $r^4(1+\sin^22\theta)$.`, r`In general $r^4(1+\sin^22\theta)$.`], 0),
-    part([r`$\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}$?`, r`$\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}$?`], '', sqrt(2) * PI, [r`Dengan $\tan$: $\int_0^{2\pi}\frac{d\phi}{1+\sin^2\phi}=\frac{2\pi}{\sqrt2}=4.44$.`, r`With $\tan$: $\int_0^{2\pi}\frac{d\phi}{1+\sin^2\phi}=\frac{2\pi}{\sqrt2}=4.44$.`]),
-    part([r`Untuk $R$ besar, berapa integral **pertama** bertambah kalau $R$ digandakan?`, r`For large $R$, by how much does the **first** integral grow when $R$ doubles?`], '', sqrt(2) * PI * log(2), [r`Integrannya menuju $\frac{r^2}{r^4(1+\sin^22\theta)}$, jadi $\sqrt2\pi\int_R^{2R}\frac{dr}r=3.08$.`, r`The integrand tends to $\frac{r^2}{r^4(1+\sin^22\theta)}$, so $\sqrt2\pi\int_R^{2R}\frac{dr}r=3.08$.`]),
-    part([r`Limit selisihnya?`, r`The limit of the difference?`], '', (PI * log(2)) / sqrt(2), [r`Integral kedua sama dengan yang pertama di cakram $\frac R{\sqrt2}$. Sisanya cincin: $\sqrt2\pi\ln\sqrt2=\frac{\sqrt2}2\pi\ln2=1.54$.`, r`The second integral equals the first over the disc $\frac R{\sqrt2}$. What is left is a ring: $\sqrt2\pi\ln\sqrt2=\frac{\sqrt2}2\pi\ln2=1.54$.`])),
+    [r`Untuk setiap $R>0$ didefinisikan integral di cakram $x^2+y^2\le R^2$:
+
+$$I(R)=\iint_{x^2+y^2\le R^2}\left(\frac{1+2x^2}{1+x^4+6x^2y^2+y^4}-\frac{1+y^2}{2+x^4+y^4}\right)dx\,dy$$
+
+Soal aslinya: cari $\lim_{R\to\infty}I(R)$, atau buktikan bahwa limit itu tidak ada.
+
+Integral setiap pecahan tumbuh tanpa batas kalau $R\to\infty$, jadi keduanya tidak boleh dihitung terpisah lalu dikurangkan. Yang berhingga hanya selisihnya. Kita pakai koordinat kutub, $x=r\cos\theta$, $y=r\sin\theta$, dan $dx\,dy=r\,dr\,d\theta$.`, r`For every $R>0$ an integral over the disc $x^2+y^2\le R^2$ is defined:
+
+$$I(R)=\iint_{x^2+y^2\le R^2}\left(\frac{1+2x^2}{1+x^4+6x^2y^2+y^4}-\frac{1+y^2}{2+x^4+y^4}\right)dx\,dy$$
+
+The original problem: find $\lim_{R\to\infty}I(R)$, or show that this limit does not exist.
+
+The integral of each fraction grows without bound as $R\to\infty$, so the two may not be computed separately and then subtracted. Only their difference is finite. We use polar coordinates, $x=r\cos\theta$, $y=r\sin\theta$ and $dx\,dy=r\,dr\,d\theta$.`],
+    src('Putnam 2021 A4 (ditulis ulang, dibagi menjadi empat langkah)', 2021),
+    [r`Menukar $x$ dan $y$ tidak mengubah cakramnya, jadi $2x^2$ boleh diganti $x^2+y^2$. Putar pecahan kedua sejauh $45°$ dan ganti $r=\sqrt2\,\rho$. Hasilnya pecahan pertama, di cakram yang lebih kecil.`, r`Exchanging $x$ and $y$ does not change the disc, so $2x^2$ may be replaced by $x^2+y^2$. Turn the second fraction by $45°$ and substitute $r=\sqrt2\,\rho$. The result is the first fraction, on a smaller disc.`],
+    part([r`Tulis $x^4+6x^2y^2+y^4$ dalam koordinat kutub. Berapa nilainya di $r=1$, $\theta=45°$?`, r`Write $x^4+6x^2y^2+y^4$ in polar coordinates. What is its value at $r=1$, $\theta=45°$?`], '', 2, [r`Karena $(x^2+y^2)^2=x^4+2x^2y^2+y^4$, ungkapan itu sama dengan $r^4+4x^2y^2$. Lalu $2xy=r^2\sin2\theta$, jadi
+
+$$x^4+6x^2y^2+y^4=r^4\left(1+\sin^22\theta\right)$$
+
+Di $r=1$ dan $\theta=45°$ nilainya $1+1=2$.`, r`Since $(x^2+y^2)^2=x^4+2x^2y^2+y^4$, the expression equals $r^4+4x^2y^2$. Then $2xy=r^2\sin2\theta$, so
+
+$$x^4+6x^2y^2+y^4=r^4\left(1+\sin^22\theta\right)$$
+
+At $r=1$ and $\theta=45°$ this is $1+1=2$.`], 0),
+    part([r`Hitung $\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}$.`, r`Compute $\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}$.`], '', sqrt(2) * PI, [r`Mengganti $2\theta$ dengan $\phi$ tidak mengubah rata-ratanya selama satu putaran penuh, jadi integralnya sama dengan $\int_0^{2\pi}\frac{d\phi}{1+\sin^2\phi}$. Itu empat kali integral dari 0 sampai $\frac\pi2$. Dengan $t=\tan\phi$ berlaku $\sin^2\phi=\frac{t^2}{1+t^2}$ dan $d\phi=\frac{dt}{1+t^2}$:
+
+$$4\int_0^\infty\frac{dt}{1+2t^2}=4\cdot\frac1{\sqrt2}\cdot\frac\pi2=\sqrt2\,\pi=4.44$$`, r`Replacing $2\theta$ by $\phi$ does not change the average over a full turn, so the integral equals $\int_0^{2\pi}\frac{d\phi}{1+\sin^2\phi}$. That is four times the integral from 0 to $\frac\pi2$. With $t=\tan\phi$ we have $\sin^2\phi=\frac{t^2}{1+t^2}$ and $d\phi=\frac{dt}{1+t^2}$:
+
+$$4\int_0^\infty\frac{dt}{1+2t^2}=4\cdot\frac1{\sqrt2}\cdot\frac\pi2=\sqrt2\,\pi=4.44$$`]),
+    part([r`Untuk $R$ yang sangat besar, berapa pertambahan integral pecahan **pertama** kalau $R$ digandakan?`, r`For very large $R$, by how much does the integral of the **first** fraction grow when $R$ is doubled?`], '', sqrt(2) * PI * log(2), [r`Menurut simetri, $1+2x^2$ boleh diganti dengan $1+r^2$. Untuk $r$ besar, angka 1 di pembilang dan penyebut tidak berarti lagi, dan pecahannya menuju $\frac{r^2}{r^4(1+\sin^22\theta)}$. Bersama $r\,dr\,d\theta$:
+
+$$\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}\int_R^{2R}\frac{dr}r=\sqrt2\,\pi\ln2=3.08$$
+
+Pertambahannya tetap di setiap penggandaan, jadi integral ini tumbuh seperti $\ln R$ dan tidak konvergen.`, r`By symmetry $1+2x^2$ may be replaced by $1+r^2$. For large $r$ the number 1 in numerator and denominator no longer matters, and the fraction tends to $\frac{r^2}{r^4(1+\sin^22\theta)}$. Together with $r\,dr\,d\theta$:
+
+$$\int_0^{2\pi}\frac{d\theta}{1+\sin^22\theta}\int_R^{2R}\frac{dr}r=\sqrt2\,\pi\ln2=3.08$$
+
+The growth is the same at every doubling, so this integral grows like $\ln R$ and does not converge.`]),
+    part([r`Berapa $\lim_{R\to\infty}I(R)$?`, r`What is $\lim_{R\to\infty}I(R)$?`], '', (PI * log(2)) / sqrt(2), [r`**Langkah 1: pecahan kedua.** Menurut simetri, pembilangnya boleh diganti $1+\frac{r^2}2$. Penyebutnya $2+x^4+y^4=2+r^4\left(1-\frac12\sin^22\theta\right)$. Memutar bidang sejauh $45°$ mengubah $\sin^22\theta$ menjadi $\cos^22\theta=1-\sin^22\theta$, jadi penyebutnya menjadi $2+\frac{r^4}2\left(1+\sin^22\theta\right)$.
+
+**Langkah 2: ubah skalanya.** Ganti $r=\sqrt2\,\rho$. Pembilangnya menjadi $1+\rho^2$, penyebutnya $2\left(1+\rho^4(1+\sin^22\theta)\right)$, dan $r\,dr=2\rho\,d\rho$. Faktor 2 habis, dan yang tersisa persis pecahan pertama, di cakram berjari-jari $\frac R{\sqrt2}$.
+
+**Langkah 3: kurangi.** Selisihnya integral pecahan pertama di cincin antara $\frac R{\sqrt2}$ dan $R$. Dengan cara di (c):
+
+$$\lim_{R\to\infty}I(R)=\sqrt2\,\pi\ln\sqrt2=\frac{\sqrt2}2\,\pi\ln2=1.54\qquad\blacksquare$$`, r`**Step 1: the second fraction.** By symmetry its numerator may be replaced by $1+\frac{r^2}2$. Its denominator is $2+x^4+y^4=2+r^4\left(1-\frac12\sin^22\theta\right)$. Turning the plane by $45°$ changes $\sin^22\theta$ into $\cos^22\theta=1-\sin^22\theta$, so the denominator becomes $2+\frac{r^4}2\left(1+\sin^22\theta\right)$.
+
+**Step 2: change the scale.** Substitute $r=\sqrt2\,\rho$. The numerator becomes $1+\rho^2$, the denominator $2\left(1+\rho^4(1+\sin^22\theta)\right)$, and $r\,dr=2\rho\,d\rho$. The factor 2 cancels, and what is left is exactly the first fraction, on the disc of radius $\frac R{\sqrt2}$.
+
+**Step 3: subtract.** The difference is the integral of the first fraction over the ring between $\frac R{\sqrt2}$ and $R$. As in (c):
+
+$$\lim_{R\to\infty}I(R)=\sqrt2\,\pi\ln\sqrt2=\frac{\sqrt2}2\,\pi\ln2=1.54\qquad\blacksquare$$`])),
 
   exam('mv-o-bola', 'mv-divergensi', 40, ['Nol di setiap bola', 'Zero over every sphere'],
-    [r`Fungsi kontinu di ruang yang integralnya di **setiap** permukaan bola berjari-jari 1 bernilai nol: apakah harus nol di mana-mana? Bagian-bagian ini menuntunmu ke jawabannya.`, r`A continuous function on space whose integral over **every** sphere of radius 1 is zero: must it vanish everywhere? These parts lead you to the answer.`],
-    src('Putnam 2019 A4', 2019),
-    [r`Luas potongan bola setebal $dx$ adalah $2\pi R\,dx$, di mana pun letaknya.`, r`A slice of a sphere of thickness $dx$ has area $2\pi R\,dx$, wherever it is.`],
-    part([r`$\iint x^2dS$ di bola satuan?`, r`$\iint x^2dS$ over the unit sphere?`], '', (4 * PI) / 3, [r`Sepertiga dari $\iint1\,dS=4\pi$: 4.19.`, r`A third of $\iint1\,dS=4\pi$: 4.19.`]),
-    part([r`$\iint x^4dS$?`, r`$\iint x^4dS$?`], '', 0.8 * PI, [r`$2\pi\int_{-1}^1x^4dx=\frac{4\pi}5=2.51$.`, r`$2\pi\int_{-1}^1x^4dx=\frac{4\pi}5=2.51$.`]),
-    part([r`$\iint\cos2x\,dS$?`, r`$\iint\cos2x\,dS$?`], '', 2 * PI * sin(2), [r`$2\pi\int_{-1}^1\cos2x\,dx=2\pi\sin2=5.71$.`, r`$2\pi\int_{-1}^1\cos2x\,dx=2\pi\sin2=5.71$.`]),
-    part([r`$k>0$ terkecil yang membuat integral $\cos kx$ nol di setiap bola berjari-jari 1, di mana pun pusatnya?`, r`The smallest $k>0$ for which $\cos kx$ integrates to zero over every sphere of radius 1, wherever its centre?`], '', PI, [r`Di pusat $x_0$: $2\pi\int_{-1}^1\cos k(x_0+s)ds=4\pi\cos(kx_0)\frac{\sin k}k$. Nol untuk semua $x_0$ kalau $\sin k=0$. Jadi jawabannya **nggak harus nol**.`, r`Centred at $x_0$: $2\pi\int_{-1}^1\cos k(x_0+s)ds=4\pi\cos(kx_0)\frac{\sin k}k$. Zero for all $x_0$ when $\sin k=0$. So the answer is **no, it need not vanish**.`])),
+    [r`Fungsi $f(x,y,z)$ bernilai real dan kontinu di seluruh ruang. Untuk **setiap** permukaan bola $S$ berjari-jari 1, di mana pun pusatnya, berlaku
+
+$$\iint_Sf(x,y,z)\,dS=0$$
+
+Soal aslinya: apakah $f$ harus nol di semua titik?
+
+Pertanyaan ini wajar. Untuk ruas garis atau kotak kecil yang ukurannya bebas, jawabannya ya. Di sini ukuran bolanya tetap, yaitu 1, dan itu mengubah keadaannya. Bagian (a) sampai (c) melatih integral di bola, dan bagian (d) menjawab soal aslinya. "Bola satuan" di bawah ini adalah permukaan bola berjari-jari 1 dengan pusat di titik asal.`, r`The function $f(x,y,z)$ is real and continuous on all of space. For **every** spherical surface $S$ of radius 1, wherever its centre is, we have
+
+$$\iint_Sf(x,y,z)\,dS=0$$
+
+The original problem: must $f$ be zero at every point?
+
+The question is natural. For small intervals or boxes of any size the answer is yes. Here the size of the sphere is fixed at 1, and this changes the situation. Parts (a) to (c) practise integrals over a sphere, and part (d) answers the original problem. The "unit sphere" below is the spherical surface of radius 1 with its centre at the origin.`],
+    src('Putnam 2019 A4 (ditulis ulang; (a) sampai (c) ditambahkan)', 2019),
+    [r`Potong bola berjari-jari $R$ dengan dua bidang sejajar yang berjarak $dx$. Luas pita di antaranya $2\pi R\,dx$, di mana pun bidang itu memotongnya. Ini hasil Archimedes.`, r`Cut a sphere of radius $R$ by two parallel planes at the distance $dx$. The area of the band between them is $2\pi R\,dx$, wherever the planes cut. This is a result of Archimedes.`],
+    part([r`Berapa $\iint x^2\,dS$ di bola satuan?`, r`What is $\iint x^2\,dS$ over the unit sphere?`], '', (4 * PI) / 3, [r`Bola itu simetris, jadi integral $x^2$, $y^2$, dan $z^2$ sama besar. Jumlahnya $\iint(x^2+y^2+z^2)\,dS=\iint1\,dS=4\pi$. Jadi masing-masing $\frac{4\pi}3=4.19$.`, r`The sphere is symmetric, so the integrals of $x^2$, $y^2$ and $z^2$ are equal. Their sum is $\iint(x^2+y^2+z^2)\,dS=\iint1\,dS=4\pi$. So each of them is $\frac{4\pi}3=4.19$.`]),
+    part([r`Berapa $\iint x^4\,dS$ di bola satuan?`, r`What is $\iint x^4\,dS$ over the unit sphere?`], '', 0.8 * PI, [r`Fungsi ini hanya bergantung pada $x$, jadi potong bolanya menjadi pita-pita dengan $x$ tetap. Luas setiap pita $2\pi\,dx$:
+
+$$\iint x^4\,dS=2\pi\int_{-1}^1x^4\,dx=\frac{4\pi}5=2.51$$`, r`This function depends only on $x$, so cut the sphere into bands of constant $x$. The area of each band is $2\pi\,dx$:
+
+$$\iint x^4\,dS=2\pi\int_{-1}^1x^4\,dx=\frac{4\pi}5=2.51$$`]),
+    part([r`Berapa $\iint\cos(2x)\,dS$ di bola satuan?`, r`What is $\iint\cos(2x)\,dS$ over the unit sphere?`], '', 2 * PI * sin(2), [r`Dengan pita yang sama
+
+$$\iint\cos(2x)\,dS=2\pi\int_{-1}^1\cos(2x)\,dx=2\pi\sin2=5.71$$`, r`With the same bands
+
+$$\iint\cos(2x)\,dS=2\pi\int_{-1}^1\cos(2x)\,dx=2\pi\sin2=5.71$$`]),
+    part([r`Coba $f(x,y,z)=\cos(kx)$. Berapa $k>0$ yang terkecil supaya integralnya nol di setiap bola berjari-jari 1, di mana pun pusatnya? Apa jawaban soal aslinya?`, r`Try $f(x,y,z)=\cos(kx)$. What is the smallest $k>0$ for which its integral is zero over every sphere of radius 1, wherever its centre is? What is the answer to the original problem?`], '', PI, [r`Misalkan pusat bola ada di $x=x_0$. Tulis $x=x_0+s$ dengan $-1\le s\le1$, dan pakai $\cos(kx_0+ks)=\cos kx_0\cos ks-\sin kx_0\sin ks$. Suku kedua ganjil di $s$, jadi integralnya nol:
+
+$$\iint_S\cos(kx)\,dS=2\pi\cos(kx_0)\int_{-1}^1\cos(ks)\,ds=4\pi\cos(kx_0)\,\frac{\sin k}k$$
+
+Supaya ini nol untuk setiap $x_0$, harus berlaku $\sin k=0$. Yang terkecil $k=\pi$.
+
+Jadi $f(x,y,z)=\cos(\pi x)$ memenuhi semua syarat, tetapi tidak nol di titik asal. Jawaban soal aslinya: **tidak**, $f$ tidak harus nol di semua titik. $\blacksquare$`, r`Let the centre of the sphere be at $x=x_0$. Write $x=x_0+s$ with $-1\le s\le1$, and use $\cos(kx_0+ks)=\cos kx_0\cos ks-\sin kx_0\sin ks$. The second term is odd in $s$, so its integral is zero:
+
+$$\iint_S\cos(kx)\,dS=2\pi\cos(kx_0)\int_{-1}^1\cos(ks)\,ds=4\pi\cos(kx_0)\,\frac{\sin k}k$$
+
+For this to be zero for every $x_0$, we need $\sin k=0$. The smallest is $k=\pi$.
+
+So $f(x,y,z)=\cos(\pi x)$ satisfies all conditions, but it is not zero at the origin. The answer to the original problem: **no**, $f$ need not be zero at every point. $\blacksquare$`])),
 ];
 
 export const MULTI_EXAM_TOPICS = [

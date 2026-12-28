@@ -143,43 +143,247 @@ const LONG = [
 
 const OLYMPIAD = [
   exam('pr-x-lingkaran', 'pr-bebas', 60, ['Titik acak di lingkaran', 'Random points on a circle'],
-    [r`$n$ titik acak yang bebas di sebuah lingkaran membentuk segi-$n$ cembung. Soal aslinya: buktikan peluang ada sudut lancip untuk $n\ge4$. Di sini kamu menghitungnya untuk $n=6$, lewat garis tengah yang ujungnya dipilih acak.`, r`$n$ independent random points on a circle form a convex $n$-gon. The original asks for the probability of an acute angle for $n\ge4$. Here you work it out for $n=6$, through diameters whose ends are chosen at random.`],
-    src('Putnam 2005 A6', 'https://kskedlaya.org/putnam-archive/2005.pdf'),
-    [r`Dari $2^6$ pilihan ujung: berapa yang enam titiknya berurutan? Sudut di $P$ lancip persis kalau yang lain ada di busur kurang dari setengah lingkaran yang nggak memuat $P$.`, r`Of the $2^6$ choices of ends: in how many are the six points consecutive? The angle at $P$ is acute exactly if the others lie in an arc of less than half the circle that does not contain $P$.`],
-    part([r`Peluang keenam titik ada di satu setengah lingkaran?`, r`The probability that all six points lie in one half circle?`], '', 0.1875, same(r`$\frac{12}{64}$.`)),
-    part([r`Peluang sudut di **satu titik tertentu** lancip?`, r`The probability that the angle at **one given point** is acute?`], '', 0.1875, [r`Kelima yang lain berurutan: 10 dari 32. Dari 20 pilihan itu (dengan dua ujung $P$), 8 punya $P$ di dalam busurnya. $\frac{12}{64}$.`, r`The other five are consecutive: 10 of 32. Of those 20 choices (with both ends of $P$), 8 have $P$ inside the arc. $\frac{12}{64}$.`]),
-    part([r`Rata-rata banyaknya sudut lancip?`, r`The mean number of acute angles?`], '', 1.125, same(r`$6\cdot\frac{12}{64}$.`)),
-    part([r`Peluang paling sedikit satu sudut lancip?`, r`The probability of at least one acute angle?`], '', 0.75, same(r`$\frac{n(n-2)}{2^{n-1}}=\frac{24}{32}$.`)),
-    part([r`Peluang tepat dua sudut lancip?`, r`The probability of exactly two acute angles?`], '', 0.375, [r`Nggak mungkin lebih dari dua, jadi rata-ratanya $P_1+2P_2$ dan $P_1+P_2=0.75$.`, r`More than two is impossible, so the mean is $P_1+2P_2$, and $P_1+P_2=0.75$.`]),
-    part([r`Untuk $n=3$: peluang pusat lingkaran ada di dalam segitiganya?`, r`For $n=3$: the probability that the centre lies inside the triangle?`], '', 0.25, [r`Pusat di luar kalau ketiganya di setengah lingkaran: $1-\frac34$.`, r`The centre is outside if all three lie in a half circle: $1-\frac34$.`])),
+    [r`Sebanyak $n$ titik dipilih secara acak, merata, dan saling bebas di sebuah lingkaran. Kalau titik yang bertetangga dihubungkan dengan tali busur, terbentuk segi-$n$ yang cembung. Soal aslinya: untuk $n\ge4$, berapa peluang segi-$n$ itu punya paling sedikit satu sudut lancip, yaitu sudut di bawah $90°$?
+
+Di sini kamu mengerjakannya untuk $n=6$. Bagian (f) kembali ke segitiga.
+
+**Gagasan utamanya.** Pilih titik-titik itu dalam dua langkah. Pertama pilih 6 **garis tengah** secara acak. Garis-garis itu punya 12 ujung di lingkaran. Lalu untuk setiap garis tengah, lempar koin adil untuk memilih salah satu dari kedua ujungnya. Hasilnya tetap 6 titik yang acak dan bebas. Keuntungannya: sekarang cukup kita hitung hasil $2^6=64$ lemparan koin itu, dan setiap hasil sama peluangnya.
+
+Kita juga perlu teorema sudut keliling: sudut dengan titik sudut di lingkaran besarnya setengah dari busur di hadapannya.`, r`A number $n$ of points are chosen at random on a circle, uniformly and independently. If neighbouring points are joined by chords, a convex $n$-gon appears. The original problem: for $n\ge4$, what is the probability that this $n$-gon has at least one acute angle, that is, an angle below $90°$?
+
+Here you work it out for $n=6$. Part (f) returns to the triangle.
+
+**The main idea.** Choose the points in two steps. First choose 6 **diameters** at random. They have 12 ends on the circle. Then for every diameter flip a fair coin to choose one of its two ends. The result is still 6 random independent points. The advantage: it is now enough to count the $2^6=64$ outcomes of the coins, and every outcome has the same probability.
+
+We also need the inscribed angle theorem: an angle with its vertex on the circle is half of the arc opposite to it.`],
+    src('Putnam 2005 A6 (ditulis ulang untuk n = 6, dibagi menjadi langkah-langkah; (f) ditambahkan)', 'https://kskedlaya.org/putnam-archive/2005.pdf'),
+    [r`Keenam titik ada di satu setengah lingkaran persis kalau keenam ujung yang terpilih berurutan di antara ke-12 ujung itu. Sudut di $P$ lancip persis kalau kelima titik yang lain ada di sebuah busur yang lebih pendek dari setengah lingkaran dan tidak memuat $P$.`, r`All six points lie in one half circle exactly if the six chosen ends are consecutive among the 12 ends. The angle at $P$ is acute exactly if the other five points lie in an arc that is shorter than half the circle and does not contain $P$.`],
+    part([r`Berapa peluang keenam titik ada di dalam satu setengah lingkaran?`, r`What is the probability that all six points lie in one half circle?`], '', 0.1875, [r`Setiap setengah lingkaran memuat tepat satu ujung dari setiap garis tengah, yaitu 6 ujung yang berurutan. Jadi keenam titik ada di satu setengah lingkaran persis kalau yang terpilih adalah 6 ujung yang berurutan. Urutan seperti itu bisa dimulai di salah satu dari 12 ujung. Peluangnya $\frac{12}{64}=0.1875$. Untuk $n$ titik rumusnya $\frac{2n}{2^n}$.`, r`Every half circle contains exactly one end of every diameter, which are 6 consecutive ends. So all six points lie in one half circle exactly if the chosen ones are 6 consecutive ends. Such a run can start at any of the 12 ends. The probability is $\frac{12}{64}=0.1875$. For $n$ points the formula is $\frac{2n}{2^n}$.`]),
+    part([r`Ambil satu titik tertentu, $P$. Berapa peluang sudut segi enam di $P$ lancip?`, r`Take one given point, $P$. What is the probability that the angle of the hexagon at $P$ is acute?`], '', 0.1875, [r`**Kapan lancip.** Sudut di $P$ menghadap busur antara kedua tetangganya yang tidak memuat $P$. Semua titik lain ada di busur itu. Sudutnya lancip persis kalau busur itu kurang dari $180°$.
+
+**Lima titik yang lain.** Mereka harus berurutan di antara 10 ujung dari kelima garis tengahnya. Ada 10 cara dari $2^5=32$.
+
+**Letak $P$.** Ke-10 ujung itu membagi lingkaran menjadi 10 celah, dan $P$ ada di salah satunya dengan peluang yang sama. Blok 5 ujung yang berurutan punya 4 celah di dalamnya dan 6 celah di luarnya. Titik $P$ harus ada di luar. Jadi peluangnya
+
+$$\frac{10}{32}\cdot\frac6{10}=\frac{12}{64}=0.1875$$`, r`**When it is acute.** The angle at $P$ is opposite to the arc between its two neighbours that does not contain $P$. All the other points lie on this arc. The angle is acute exactly if the arc is less than $180°$.
+
+**The other five points.** They must be consecutive among the 10 ends of their five diameters. There are 10 ways out of $2^5=32$.
+
+**The place of $P$.** The 10 ends divide the circle into 10 gaps, and $P$ is in each of them with the same probability. A block of 5 consecutive ends has 4 gaps inside it and 6 gaps outside it. The point $P$ must be outside. So the probability is
+
+$$\frac{10}{32}\cdot\frac6{10}=\frac{12}{64}=0.1875$$`]),
+    part([r`Berapa rata-rata banyaknya sudut lancip di segi enam itu?`, r`What is the mean number of acute angles of this hexagon?`], '', 1.125, [r`Nilai harapan sebuah jumlah adalah jumlah nilai harapannya, juga kalau kejadiannya tidak saling bebas. Ada 6 titik, masing-masing dengan peluang dari (b): $6\cdot\frac{12}{64}=1.125$.`, r`The expectation of a sum is the sum of the expectations, even if the events are not independent. There are 6 points, each with the probability of (b): $6\cdot\frac{12}{64}=1.125$.`]),
+    part([r`Berapa peluang segi enam itu punya paling sedikit satu sudut lancip?`, r`What is the probability that this hexagon has at least one acute angle?`], '', 0.75, [r`Misalkan sudut di $P$ lancip, dan kelima titik lain, searah jarum jam dari $P$, adalah $e_1,\dots,e_5$. Titik $P$ ada di salah satu dari 6 celah di luar blok itu, dengan peluang yang sama.
+
+**Titik mana lagi yang bisa lancip.** Untuk $e_2$, $e_3$, dan $e_4$, titik-titik lainnya tersebar di busur yang lebih dari setengah lingkaran, jadi sudutnya tumpul. Tinggal kedua tetangga $P$.
+
+**Tetangga $e_1$.** Sudutnya lancip kalau busur dari $e_2$ sampai $P$ kurang dari setengah lingkaran, jadi kalau $P$ ada sebelum ujung yang berhadapan dengan $e_2$. Itu terjadi untuk 2 dari 6 celah. Untuk $e_5$ berlaku hal yang sama di sisi lain, dengan 2 celah yang berbeda. Jadi tidak pernah ada tiga sudut lancip.
+
+**Hitung.** Rata-rata banyaknya pasangan bertetangga yang keduanya lancip adalah $1.125\cdot\frac26=0.375$. Sudut lancip yang ada paling banyak dua, jadi peluang paling sedikit satu adalah rata-ratanya dikurangi peluang ada dua:
+
+$$1.125-0.375=0.75$$
+
+Untuk $n$ umum cara yang sama memberi $\frac{n(n-2)}{2^{n-1}}$, jawaban soal aslinya. $\blacksquare$`, r`Suppose the angle at $P$ is acute, and the other five points, clockwise from $P$, are $e_1,\dots,e_5$. The point $P$ is in one of the 6 gaps outside this block, with equal probabilities.
+
+**Which other points can be acute.** For $e_2$, $e_3$ and $e_4$ the other points are spread over an arc of more than half the circle, so their angles are obtuse. Only the two neighbours of $P$ are left.
+
+**The neighbour $e_1$.** Its angle is acute if the arc from $e_2$ to $P$ is less than half the circle, so if $P$ comes before the end opposite to $e_2$. This happens for 2 of the 6 gaps. For $e_5$ the same holds on the other side, with 2 different gaps. So there are never three acute angles.
+
+**Count.** The mean number of neighbouring pairs that are both acute is $1.125\cdot\frac26=0.375$. There are at most two acute angles, so the probability of at least one is the mean minus the probability of two:
+
+$$1.125-0.375=0.75$$
+
+For general $n$ the same method gives $\frac{n(n-2)}{2^{n-1}}$, the answer to the original problem. $\blacksquare$`]),
+    part([r`Berapa peluang ada tepat dua sudut lancip?`, r`What is the probability of exactly two acute angles?`], '', 0.375, [r`Tulis $P_1$ dan $P_2$ untuk peluang tepat satu dan tepat dua sudut lancip. Lebih dari dua tidak mungkin. Jadi rata-ratanya $P_1+2P_2=1.125$, dan dari (d) $P_1+P_2=0.75$. Selisihnya $P_2=0.375$, sama dengan peluang pasangan bertetangga di pembahasan (d).`, r`Write $P_1$ and $P_2$ for the probabilities of exactly one and exactly two acute angles. More than two is impossible. So the mean is $P_1+2P_2=1.125$, and by (d) $P_1+P_2=0.75$. The difference is $P_2=0.375$, the same as the probability of a neighbouring pair in the solution of (d).`]),
+    part([r`Sekarang tiga titik acak membentuk sebuah segitiga. Berapa peluang pusat lingkaran ada di dalam segitiga itu?`, r`Now three random points form a triangle. What is the probability that the centre of the circle lies inside this triangle?`], '', 0.25, [r`Pusat lingkaran ada di luar segitiga persis kalau ketiga titik ada di satu setengah lingkaran. Dengan rumus di (a) peluangnya $\frac{2\cdot3}{2^3}=\frac34$. Jadi peluang pusatnya di dalam $1-\frac34=\frac14$. Itu juga peluang segitiganya lancip.`, r`The centre is outside the triangle exactly if all three points lie in one half circle. By the formula in (a) this has the probability $\frac{2\cdot3}{2^3}=\frac34$. So the centre is inside with probability $1-\frac34=\frac14$. That is also the probability that the triangle is acute.`])),
   exam('pr-x-turun', 'pr-konvolusi', 60, ['Berhenti begitu naik', 'Stop as soon as it rises'],
-    [r`$X_1,X_2,\dots$ merata di $[0,1]$ dan bebas. $k$ adalah indeks pertama dengan $X_k<X_{k+1}$. Soal aslinya menanyakan harapan $S=\sum_{i=1}^k\frac{X_i}{2^i}$.`, r`$X_1,X_2,\dots$ are uniform on $[0,1]$ and independent. $k$ is the first index with $X_k<X_{k+1}$. The original asks for the expectation of $S=\sum_{i=1}^k\frac{X_i}{2^i}$.`],
-    src('Putnam 2022 A4', 'https://kskedlaya.org/putnam-archive/2022.pdf'),
-    [r`$k\ge i$ persis kalau $X_1\ge\dots\ge X_i$. Yang terkecil dari $i$ bilangan merata punya $E[m]=\frac1{i+1}$ dan $E[m^2]=\frac2{(i+1)(i+2)}$.`, r`$k\ge i$ exactly if $X_1\ge\dots\ge X_i$. The smallest of $i$ uniform numbers has $E[m]=\frac1{i+1}$ and $E[m^2]=\frac2{(i+1)(i+2)}$.`],
-    part(same(r`$P(k\ge4)$?`), '', 1 / 24, same(r`$\frac1{4!}$.`)),
-    part(same(r`$E[k]$?`), '', E - 1, same(r`$\sum_{i\ge1}\frac1{i!}$.`)),
-    part(same(r`$E[S]$?`), '', 2 * sqrt(E) - 3, same(r`$\sum\frac1{2^i(i+1)!}=2\left(\sqrt e-\frac32\right)$.`)),
-    part([r`Dan kalau $2^i$ diganti $3^i$?`, r`And if $2^i$ is replaced by $3^i$?`], '', 3 * exp(1 / 3) - 4, same(r`$3\left(e^{1/3}-\frac43\right)$.`)),
-    part([r`$E[X_k]$, nilai terakhir sebelum naik?`, r`$E[X_k]$, the last value before the rise?`], '', 3 - E, [r`$\sum_iE[m_i(1-m_i)]\frac1{i!}=\sum\left(\frac1{(i+1)!}-\frac2{(i+2)!}\right)=(e-2)-2\left(e-\frac52\right)$.`, r`$\sum_iE[m_i(1-m_i)]\frac1{i!}=\sum\left(\frac1{(i+1)!}-\frac2{(i+2)!}\right)=(e-2)-2\left(e-\frac52\right)$.`])),
+    [r`Bilangan $X_1,X_2,X_3,\dots$ dipilih secara acak, merata di antara 0 dan 1, dan saling bebas. Kita membacanya satu per satu. Selama setiap bilangan tidak lebih besar dari yang sebelumnya, kita terus. Tulis $k$ untuk indeks pertama dengan $X_k<X_{k+1}$. Jadi $X_1\ge X_2\ge\dots\ge X_k$, lalu nilainya naik. Kalau tidak pernah naik, $k=\infty$, tetapi peluangnya nol.
+
+Soal aslinya: cari nilai harapan dari
+
+$$S=\sum_{i=1}^k\frac{X_i}{2^i}$$
+
+**Contoh.** Kalau bilangannya $0.8,\ 0.5,\ 0.3,\ 0.6,\dots$, maka $k=3$ dan $S=\frac{0.8}2+\frac{0.5}4+\frac{0.3}8=0.5625$.
+
+Tulis $E[Y]$ untuk nilai harapan sebuah besaran acak $Y$, yaitu rata-ratanya kalau percobaannya diulang sangat sering.`, r`The numbers $X_1,X_2,X_3,\dots$ are chosen at random, uniformly between 0 and 1, and independently. We read them one by one. As long as each number is not larger than the one before, we go on. Write $k$ for the first index with $X_k<X_{k+1}$. So $X_1\ge X_2\ge\dots\ge X_k$, and then the value rises. If it never rises, $k=\infty$, but this has probability zero.
+
+The original problem: find the expected value of
+
+$$S=\sum_{i=1}^k\frac{X_i}{2^i}$$
+
+**Example.** If the numbers are $0.8,\ 0.5,\ 0.3,\ 0.6,\dots$, then $k=3$ and $S=\frac{0.8}2+\frac{0.5}4+\frac{0.3}8=0.5625$.
+
+Write $E[Y]$ for the expected value of a random quantity $Y$, which is its mean if the experiment is repeated very often.`],
+    src('Putnam 2022 A4 (ditulis ulang; semua bagian selain (c) ditambahkan)', 'https://kskedlaya.org/putnam-archive/2022.pdf'),
+    [r`Kejadian $k\ge i$ sama dengan $X_1\ge X_2\ge\dots\ge X_i$. Kalau itu terjadi, $X_i$ adalah yang terkecil dari $i$ bilangan. Yang terkecil dari $i$ bilangan merata, $m$, punya $E[m]=\frac1{i+1}$ dan $E[m^2]=\frac2{(i+1)(i+2)}$.`, r`The event $k\ge i$ is the same as $X_1\ge X_2\ge\dots\ge X_i$. If it happens, $X_i$ is the smallest of $i$ numbers. The smallest of $i$ uniform numbers, $m$, has $E[m]=\frac1{i+1}$ and $E[m^2]=\frac2{(i+1)(i+2)}$.`],
+    part([r`Berapa peluang $k\ge4$?`, r`What is the probability of $k\ge4$?`], '', 1 / 24, [r`Syaratnya $X_1\ge X_2\ge X_3\ge X_4$. Empat bilangan yang bebas bisa tersusun dalam $4!=24$ urutan, dan semua urutan sama peluangnya. Hanya satu yang menurun, jadi peluangnya $\frac1{24}$. Umumnya $P(k\ge i)=\frac1{i!}$.`, r`The condition is $X_1\ge X_2\ge X_3\ge X_4$. Four independent numbers can come in $4!=24$ orders, and all orders are equally probable. Only one of them is decreasing, so the probability is $\frac1{24}$. In general $P(k\ge i)=\frac1{i!}$.`]),
+    part([r`Berapa $E[k]$?`, r`What is $E[k]$?`], '', E - 1, [r`Untuk besaran yang bernilai bilangan bulat positif berlaku $E[k]=\sum_{i\ge1}P(k\ge i)$. Sebabnya: nilai $k=3$, misalnya, dihitung sekali di $i=1$, $i=2$, dan $i=3$. Jadi
+
+$$E[k]=\sum_{i=1}^\infty\frac1{i!}=e-1=1.718$$`, r`For a quantity whose values are positive whole numbers, $E[k]=\sum_{i\ge1}P(k\ge i)$. The reason: the value $k=3$, for example, is counted once at $i=1$, $i=2$ and $i=3$. So
+
+$$E[k]=\sum_{i=1}^\infty\frac1{i!}=e-1=1.718$$`]),
+    part([r`Berapa $E[S]$?`, r`What is $E[S]$?`], '', 2 * sqrt(E) - 3, [r`**Langkah 1.** Suku ke-$i$ ikut dijumlahkan hanya kalau $k\ge i$. Peluangnya $\frac1{i!}$.
+
+**Langkah 2.** Kalau $k\ge i$, maka $X_i$ yang terkecil dari $i$ bilangan. Urutan dan nilai terkecilnya tidak saling mempengaruhi, jadi rata-ratanya tetap $\frac1{i+1}$. Sumbangan suku itu
+
+$$\frac1{2^i}\cdot\frac1{i!}\cdot\frac1{i+1}=\frac1{2^i(i+1)!}$$
+
+**Langkah 3.** Jumlahkan dengan deret $e^x=1+x+\frac{x^2}{2!}+\dots$ di $x=\frac12$:
+
+$$E[S]=\sum_{i=1}^\infty\frac1{2^i(i+1)!}=2\sum_{j=2}^\infty\frac{(1/2)^j}{j!}=2\left(\sqrt e-1-\frac12\right)=2\sqrt e-3=0.297\qquad\blacksquare$$`, r`**Step 1.** The $i$-th term is included only if $k\ge i$. This has the probability $\frac1{i!}$.
+
+**Step 2.** If $k\ge i$, then $X_i$ is the smallest of $i$ numbers. The order and the smallest value do not influence each other, so its mean is still $\frac1{i+1}$. The contribution of this term is
+
+$$\frac1{2^i}\cdot\frac1{i!}\cdot\frac1{i+1}=\frac1{2^i(i+1)!}$$
+
+**Step 3.** Add up with the series $e^x=1+x+\frac{x^2}{2!}+\dots$ at $x=\frac12$:
+
+$$E[S]=\sum_{i=1}^\infty\frac1{2^i(i+1)!}=2\sum_{j=2}^\infty\frac{(1/2)^j}{j!}=2\left(\sqrt e-1-\frac12\right)=2\sqrt e-3=0.297\qquad\blacksquare$$`]),
+    part([r`Berapa nilai harapannya kalau $2^i$ diganti dengan $3^i$, jadi untuk $\sum_{i=1}^k\frac{X_i}{3^i}$?`, r`What is the expected value if $2^i$ is replaced by $3^i$, so for $\sum_{i=1}^k\frac{X_i}{3^i}$?`], '', 3 * exp(1 / 3) - 4, [r`Perhitungannya sama dengan $x=\frac13$:
+
+$$3\left(e^{1/3}-1-\frac13\right)=3e^{1/3}-4=0.187$$`, r`The calculation is the same with $x=\frac13$:
+
+$$3\left(e^{1/3}-1-\frac13\right)=3e^{1/3}-4=0.187$$`]),
+    part([r`Berapa $E[X_k]$, yaitu rata-rata nilai terakhir sebelum bilangannya naik?`, r`What is $E[X_k]$, the mean of the last value before the numbers rise?`], '', 3 - E, [r`Kita berhenti di $i$ kalau $i$ bilangan pertama menurun, dengan peluang $\frac1{i!}$, dan bilangan berikutnya lebih besar dari yang terkecil, $m$. Yang terakhir itu punya peluang $1-m$. Jadi
+
+$$E[X_k]=\sum_{i=1}^\infty\frac1{i!}\,E[m(1-m)]=\sum_{i=1}^\infty\frac1{i!}\left(\frac1{i+1}-\frac2{(i+1)(i+2)}\right)=\sum_{i=1}^\infty\left(\frac1{(i+1)!}-\frac2{(i+2)!}\right)$$
+
+Jumlah pertama $e-2$, dan jumlah $\frac1{(i+2)!}$ adalah $e-\frac52$:
+
+$$E[X_k]=(e-2)-2\left(e-\frac52\right)=3-e=0.282$$`, r`We stop at $i$ if the first $i$ numbers decrease, with probability $\frac1{i!}$, and the next number is larger than the smallest one, $m$. The latter has probability $1-m$. So
+
+$$E[X_k]=\sum_{i=1}^\infty\frac1{i!}\,E[m(1-m)]=\sum_{i=1}^\infty\frac1{i!}\left(\frac1{i+1}-\frac2{(i+1)(i+2)}\right)=\sum_{i=1}^\infty\left(\frac1{(i+1)!}-\frac2{(i+2)!}\right)$$
+
+The first sum is $e-2$, and the sum of $\frac1{(i+2)!}$ is $e-\frac52$:
+
+$$E[X_k]=(e-2)-2\left(e-\frac52\right)=3-e=0.282$$`])),
   exam('pr-x-momen', 'pr-diskrit', 60, ['Apa yang dipaksa oleh momen?', 'What do moments force?'],
-    [r`$X$ bernilai bulat $\ge0$. Soal aslinya: $E[X]=1$, $E[X^2]=2$, $E[X^3]=5$, cari nilai terkecil $P(X=0)$. Setelah itu dua soal lain dari kompetisi yang sama.`, r`$X$ takes whole values $\ge0$. The original: $E[X]=1$, $E[X^2]=2$, $E[X^3]=5$, find the smallest $P(X=0)$. Two other problems from the same competition follow.`],
-    src('Putnam 2014 A4', 'https://kskedlaya.org/putnam-archive/2014.pdf'),
-    [r`$-\frac{(x-1)(x-2)(x-3)}6$ bernilai 1 di 0 dan nggak pernah positif di bilangan bulat positif. Untuk determinan: cuma permutasi yang seluruhnya pertukaran pasangan yang tersisa.`, r`$-\frac{(x-1)(x-2)(x-3)}6$ is 1 at 0 and never positive at positive whole numbers. For the determinant only permutations made entirely of swaps survive.`],
-    part([r`$P(X=0)$ terkecil di soal aslinya?`, r`The smallest $P(X=0)$ in the original?`], '', 1 / 3, same(r`$1-1+\frac12-\frac16$.`)),
-    part([r`Dan kalau $E[X^3]=4.5$?`, r`And if $E[X^3]=4.5$?`], '', 5 / 12, [r`$E[X(X-1)(X-2)]=\frac12$: $\frac12-\frac1{12}$. Tercapai di $\{0,1,2,3\}$.`, r`$E[X(X-1)(X-2)]=\frac12$: $\frac12-\frac1{12}$. Reached on $\{0,1,2,3\}$.`]),
-    part([r`Urutan acak dari 20 angka. Rata-rata berapa puncak (Putnam 2006 A4)?`, r`A random order of 20 numbers. How many peaks on average (Putnam 2006 A4)?`], '', 7, same(r`$\frac{n+1}3$.`)),
-    part([r`Dan rata-rata panjang subderet berselang-seling terpanjang (Putnam 2023 B3)?`, r`And the mean length of the longest zigzag subsequence (Putnam 2023 B3)?`], '', 14, same(r`$\frac{2n+2}3$.`)),
-    part([r`$A$ matriks $4\times4$ yang isinya 0 atau 1 dari koin adil. $E[\det(A-A^T)]$ (Putnam 2016 B4)?`, r`$A$ is a $4\times4$ matrix of fair coin flips 0 or 1. $E[\det(A-A^T)]$ (Putnam 2016 B4)?`], '', 0.75, same(r`$\frac{4!}{4^2\,2!}$.`))),
+    [r`Besaran acak $X$ hanya bisa bernilai bilangan bulat $0,1,2,3,\dots$. Nilai harapan $E[X]$, $E[X^2]$, dan $E[X^3]$ disebut **momen** pertama, kedua, dan ketiga dari $X$. Soal aslinya memberi
+
+$$E[X]=1,\qquad E[X^2]=2,\qquad E[X^3]=5$$
+
+dan menanyakan nilai terkecil yang mungkin untuk $P(X=0)$. Banyak distribusi yang memenuhi ketiga syarat itu, jadi peluang ini tidak ditentukan, tetapi punya batas bawah.
+
+Bagian (b) mengubah satu momennya. Bagian (c), (d), dan (e) adalah tiga soal lain dari kompetisi yang sama. Ketiganya memakai satu gagasan: nilai harapan sebuah jumlah adalah jumlah nilai harapannya, juga kalau suku-sukunya saling bergantung.`, r`A random quantity $X$ can only take the whole values $0,1,2,3,\dots$. The expected values $E[X]$, $E[X^2]$ and $E[X^3]$ are called the first, second and third **moment** of $X$. The original problem gives
+
+$$E[X]=1,\qquad E[X^2]=2,\qquad E[X^3]=5$$
+
+and asks for the smallest possible value of $P(X=0)$. Many distributions satisfy these three conditions, so this probability is not determined, but it has a lower bound.
+
+Part (b) changes one of the moments. Parts (c), (d) and (e) are three other problems from the same competition. All three use one idea: the expected value of a sum is the sum of the expected values, even if the terms depend on each other.`],
+    src('Putnam 2014 A4 (ditulis ulang; (c) sampai (e) dari Putnam 2006 A4, 2023 B3, dan 2016 B4)', 'https://kskedlaya.org/putnam-archive/2014.pdf'),
+    [r`Untuk (a): cari polinom derajat 3 yang bernilai 1 di 0, dan tidak pernah positif di bilangan bulat positif. Coba $q(x)=-\frac{(x-1)(x-2)(x-3)}6$. Untuk (e): hanya permutasi yang seluruhnya terdiri dari pertukaran pasangan yang memberi sumbangan.`, r`For (a): find a polynomial of degree 3 that is 1 at 0, and never positive at positive whole numbers. Try $q(x)=-\frac{(x-1)(x-2)(x-3)}6$. For (e): only permutations that consist entirely of swaps of pairs contribute.`],
+    part([r`Berapa nilai terkecil $P(X=0)$ di soal aslinya?`, r`What is the smallest $P(X=0)$ in the original problem?`], '', 1 / 3, [r`**Batas bawah.** Ambil $q(x)=-\frac{(x-1)(x-2)(x-3)}6$. Nilainya 1 di $x=0$, nol di 1, 2, dan 3, dan negatif untuk $x\ge4$. Jadi untuk setiap nilai $X$ yang mungkin, $q(X)$ tidak lebih besar dari 1 kalau $X=0$, dan tidak lebih besar dari 0 kalau tidak. Maka $P(X=0)\ge E[q(X)]$. Uraikan:
+
+$$q(x)=1-\frac{11}6x+x^2-\frac{x^3}6\quad\Rightarrow\quad E[q(X)]=1-\frac{11}6+2-\frac56=\frac13$$
+
+**Batas itu tercapai.** Kesamaan berlaku kalau $X$ hanya bernilai 0, 1, 2, atau 3. Coba $P(0)=\frac13$, $P(1)=\frac12$, $P(3)=\frac16$. Momennya $\frac12+\frac36=1$, $\frac12+\frac96=2$, dan $\frac12+\frac{27}6=5$. ✓
+
+Jadi nilai terkecilnya $\frac13$. $\blacksquare$`, r`**A lower bound.** Take $q(x)=-\frac{(x-1)(x-2)(x-3)}6$. It is 1 at $x=0$, zero at 1, 2 and 3, and negative for $x\ge4$. So for every possible value of $X$, $q(X)$ is at most 1 if $X=0$, and at most 0 otherwise. Hence $P(X=0)\ge E[q(X)]$. Expand:
+
+$$q(x)=1-\frac{11}6x+x^2-\frac{x^3}6\quad\Rightarrow\quad E[q(X)]=1-\frac{11}6+2-\frac56=\frac13$$
+
+**The bound is reached.** Equality holds if $X$ only takes the values 0, 1, 2 or 3. Try $P(0)=\frac13$, $P(1)=\frac12$, $P(3)=\frac16$. The moments are $\frac12+\frac36=1$, $\frac12+\frac96=2$ and $\frac12+\frac{27}6=5$. ✓
+
+So the smallest value is $\frac13$. $\blacksquare$`]),
+    part([r`Berapa nilai terkecil $P(X=0)$ kalau $E[X^3]=4.5$, dengan $E[X]=1$ dan $E[X^2]=2$ seperti tadi?`, r`What is the smallest $P(X=0)$ if $E[X^3]=4.5$, with $E[X]=1$ and $E[X^2]=2$ as before?`], '', 5 / 12, [r`Batas bawahnya
+
+$$E[q(X)]=1-\frac{11}6+2-\frac{4.5}6=\frac5{12}$$
+
+Batas itu tercapai oleh distribusi di 0, 1, 2, 3 dengan peluang $\frac5{12},\frac14,\frac14,\frac1{12}$. Momennya $\frac14+\frac24+\frac3{12}=1$, $\frac14+\frac44+\frac9{12}=2$, dan $\frac14+\frac84+\frac{27}{12}=4.5$. ✓`, r`The lower bound is
+
+$$E[q(X)]=1-\frac{11}6+2-\frac{4.5}6=\frac5{12}$$
+
+It is reached by the distribution on 0, 1, 2, 3 with the probabilities $\frac5{12},\frac14,\frac14,\frac1{12}$. The moments are $\frac14+\frac24+\frac3{12}=1$, $\frac14+\frac44+\frac9{12}=2$ and $\frac14+\frac84+\frac{27}{12}=4.5$. ✓`]),
+    part([r`Bilangan 1 sampai 20 ditulis dalam urutan acak. Sebuah **puncak** adalah bilangan yang lebih besar dari semua tetangganya. Bilangan di ujung hanya punya satu tetangga, dan juga boleh menjadi puncak. Berapa rata-rata banyaknya puncak?`, r`The numbers 1 to 20 are written in random order. A **peak** is a number that is larger than all its neighbours. A number at an end has only one neighbour, and may also be a peak. What is the mean number of peaks?`], '', 7, [r`Sebuah bilangan di tengah adalah puncak kalau ia yang terbesar dari tiga bilangan berurutan, dengan peluang $\frac13$. Di ujung peluangnya $\frac12$. Jumlahkan untuk semua tempat:
+
+$$\frac{n-2}3+2\cdot\frac12=\frac{n+1}3=7\text{,}\qquad n=20$$`, r`A number in the middle is a peak if it is the largest of three consecutive numbers, with probability $\frac13$. At an end the probability is $\frac12$. Add over all places:
+
+$$\frac{n-2}3+2\cdot\frac12=\frac{n+1}3=7\text{,}\qquad n=20$$`]),
+    part([r`Sebuah deret disebut **berselang-seling** kalau nilainya bergantian naik dan turun. Dari 20 bilangan acak yang merata di $[0,1]$, kamu boleh mencoret sebagian, tanpa mengubah urutan sisanya. Berapa rata-rata panjang terbesar deret berselang-seling yang bisa tersisa?`, r`A sequence is called **zigzag** if its values go up and down in turn. From 20 random numbers, uniform on $[0,1]$, you may cross out some, without changing the order of the rest. What is the mean of the greatest length of a zigzag sequence that can be left?`], '', 14, [r`Deret terpanjang didapat dengan menyimpan kedua ujungnya dan semua titik balik, yaitu bilangan yang lebih besar dari kedua tetangganya atau lebih kecil dari keduanya. Di antara dua titik balik nilainya hanya naik atau hanya turun, jadi dari bagian itu tidak bisa diambil lebih banyak.
+
+Sebuah bilangan di tengah adalah titik balik kalau ia yang terbesar atau yang terkecil dari tiga bilangan, dengan peluang $\frac23$. Jadi rata-ratanya
+
+$$2+\frac23(n-2)=\frac{2n+2}3=14$$`, r`The longest one is obtained by keeping both ends and all turning points, which are numbers larger than both neighbours or smaller than both. Between two turning points the values only rise or only fall, so no more can be taken from that part.
+
+A number in the middle is a turning point if it is the largest or the smallest of three numbers, with probability $\frac23$. So the mean is
+
+$$2+\frac23(n-2)=\frac{2n+2}3=14$$`]),
+    part([r`Setiap isi matriks $A$ yang berukuran $4\times4$ ditentukan dengan koin adil: 0 atau 1. Matriks $A^T$ adalah transpos dari $A$. Berapa $E[\det(A-A^T)]$?`, r`Every entry of a $4\times4$ matrix $A$ is decided by a fair coin: 0 or 1. The matrix $A^T$ is the transpose of $A$. What is $E[\det(A-A^T)]$?`], '', 0.75, [r`Tulis $B=A-A^T$, jadi $B_{ij}=A_{ij}-A_{ji}$ dan $B_{ji}=-B_{ij}$. Diagonalnya nol. Untuk $i\ne j$ nilainya $-1$, 0, atau 1 dengan peluang $\frac14,\frac12,\frac14$. Rata-ratanya nol, dan $E[B_{ij}^2]=\frac12$.
+
+Determinan adalah jumlah untuk semua permutasi $\sigma$ dari hasil kali $B_{1\sigma(1)}B_{2\sigma(2)}B_{3\sigma(3)}B_{4\sigma(4)}$ dengan tandanya. Isi untuk pasangan yang berbeda saling bebas dan rata-ratanya nol. Jadi yang tersisa hanya permutasi yang memakai setiap pasangan dua kali: dua pertukaran, seperti $1\leftrightarrow2$ dan $3\leftrightarrow4$. Ada 3 permutasi seperti itu, dan tandanya positif. Masing-masing memberi
+
+$$E\left[(-B_{12}^2)(-B_{34}^2)\right]=\frac12\cdot\frac12=\frac14$$
+
+Jumlahnya $3\cdot\frac14=0.75$. Untuk ukuran genap $n$ rumusnya $\frac{n!}{4^{n/2}(n/2)!}$.`, r`Write $B=A-A^T$, so $B_{ij}=A_{ij}-A_{ji}$ and $B_{ji}=-B_{ij}$. The diagonal is zero. For $i\ne j$ the values are $-1$, 0 or 1 with probabilities $\frac14,\frac12,\frac14$. The mean is zero, and $E[B_{ij}^2]=\frac12$.
+
+A determinant is the sum over all permutations $\sigma$ of the products $B_{1\sigma(1)}B_{2\sigma(2)}B_{3\sigma(3)}B_{4\sigma(4)}$ with their signs. Entries of different pairs are independent and have mean zero. So only the permutations that use every pair twice are left: two swaps, such as $1\leftrightarrow2$ and $3\leftrightarrow4$. There are 3 of these, and their sign is positive. Each gives
+
+$$E\left[(-B_{12}^2)(-B_{34}^2)\right]=\frac12\cdot\frac12=\frac14$$
+
+The sum is $3\cdot\frac14=0.75$. For even size $n$ the formula is $\frac{n!}{4^{n/2}(n/2)!}$.`])),
   exam('pr-x-cakram', 'pr-buffon', 60, ['Segitiga di dalam cakram', 'Triangles in a disc'],
-    [r`Titik-titik acak yang merata dan bebas di cakram berjari-jari 1. Soal aslinya: peluang empat titik membentuk segiempat cembung.`, r`Uniform independent random points in a disc of radius 1. The original: the probability that four points form a convex quadrilateral.`],
-    src('Putnam 2006 A6', 'https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf'),
-    [r`Ikuti jalan di materinya: kuadrat jarak ke pusat itu merata, titik terjauh didorong ke tepi, lalu koordinat kutub dari titik tepi itu.`, r`Follow the route in the lesson: the squared distance to the centre is uniform, the farthest point is pushed to the rim, then polar coordinates from that rim point.`],
-    part([r`Rata-rata kuadrat jarak titik **terjauh** dari tiga titik ke pusat?`, r`The mean squared distance to the centre of the **farthest** of three points?`], '', 0.75, same(r`$\frac3{3+1}$.`)),
-    part(same(r`$\int_0^\pi\sin^8\theta\,d\theta$?`), '', (35 * PI) / 128, same(r`$\pi\cdot\frac{7\cdot5\cdot3\cdot1}{8\cdot6\cdot4\cdot2}$.`)),
-    part([r`Rata-rata luas segitiga dengan satu sudut di tepi dan dua titik acak?`, r`The mean area of a triangle with one corner on the rim and two random points?`], '', 35 / (36 * PI), same(r`$\frac{32}{9\pi^2}\cdot\frac{35\pi}{128}$.`)),
-    part([r`Rata-rata luas segitiga dari tiga titik acak?`, r`The mean area of a triangle of three random points?`], '', 35 / (48 * PI), same(r`$\frac34\cdot\frac{35}{36\pi}$.`)),
-    part([r`Peluang empat titik membentuk segiempat cembung?`, r`The probability that four points form a convex quadrilateral?`], '', 1 - 35 / (12 * PI * PI), same(r`$1-\frac4\pi\cdot\frac{35}{48\pi}$.`)),
-    part([r`Lima titik. Rata-rata berapa di antaranya jadi sudut selubung cembungnya?`, r`Five points. How many of them are corners of the convex hull on average?`], '', 5 * (1 - 70 / (48 * PI * PI)), [r`Untuk empat titik, luas keempat segitiganya selalu berjumlah **dua kali** luas selubungnya, cembung atau nggak. Jadi $E[\text{selubung}_4]=2E[\text{luas}]$, dan titik kelima ada di dalamnya dengan peluang $\frac{70}{48\pi^2}$. Untuk 2019 titik, lihat [IMC 2019, soal 10](https://www.imc-math.org.uk/imc2019/imc2019-day2-questions.pdf).`, r`For four points the areas of the four triangles always add up to **twice** the area of the hull, convex or not. So $E[\text{hull}_4]=2E[\text{area}]$, and the fifth point lies inside with probability $\frac{70}{48\pi^2}$. For 2019 points see [IMC 2019, problem 10](https://www.imc-math.org.uk/imc2019/imc2019-day2-questions.pdf).`])),
+    [r`Empat titik dipilih secara acak, merata, dan saling bebas di dalam sebuah cakram berjari-jari 1. "Merata" berarti peluang sebuah titik jatuh di suatu daerah sebanding dengan luas daerah itu. Soal aslinya: berapa peluang keempat titik itu menjadi titik sudut sebuah segiempat cembung?
+
+**Selubung cembung** dari sekumpulan titik adalah daerah cembung terkecil yang memuat semuanya, seperti karet gelang yang direntangkan mengelilingi paku-paku. Empat titik tidak membentuk segiempat cembung persis kalau salah satunya ada di dalam segitiga yang dibentuk ketiga lainnya. Jadi soal ini bergantung pada satu bilangan: rata-rata luas sebuah segitiga acak di dalam cakram.
+
+Bagian (a) sampai (d) menghitung rata-rata itu. Bagian (e) menjawab soal aslinya, dan bagian (f) kami tambahkan.`, r`Four points are chosen at random inside a disc of radius 1, uniformly and independently. "Uniformly" means that the probability of a point falling into a region is proportional to the area of that region. The original problem: what is the probability that the four points are the corners of a convex quadrilateral?
+
+The **convex hull** of a set of points is the smallest convex region that contains all of them, like a rubber band stretched around nails. Four points do not form a convex quadrilateral exactly if one of them lies inside the triangle of the other three. So the problem depends on a single number: the mean area of a random triangle in a disc.
+
+Parts (a) to (d) compute this mean. Part (e) answers the original problem, and part (f) was added by us.`],
+    src('Putnam 2006 A6 (ditulis ulang, dibagi menjadi langkah-langkah; (f) ditambahkan)', 'https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf'),
+    [r`Kuadrat jarak sebuah titik acak ke pusat tersebar merata di $[0,1]$. Ambil titik yang paling jauh dari pusat, dan anggap cakram yang tepinya lewat titik itu. Dari titik tepi itu pakai koordinat kutub: cakramnya $0<r<2\sin\theta$ dengan $0<\theta<\pi$.`, r`The squared distance of a random point to the centre is uniform on $[0,1]$. Take the point farthest from the centre, and consider the disc whose rim passes through that point. From this rim point use polar coordinates: the disc is $0<r<2\sin\theta$ with $0<\theta<\pi$.`],
+    part([r`Tiga titik acak dipilih di cakram itu. Berapa rata-rata **kuadrat** jarak ke pusat untuk titik yang paling jauh dari pusat?`, r`Three random points are chosen in this disc. For the point farthest from the centre, what is the mean of its **squared** distance to the centre?`], '', 0.75, [r`Peluang sebuah titik berjarak kurang dari $\rho$ adalah $\frac{\pi\rho^2}\pi=\rho^2$. Jadi kuadrat jaraknya, $u=\rho^2$, memenuhi $P(\rho^2<u)=u$, artinya merata di $[0,1]$. Yang terbesar dari tiga bilangan merata lebih kecil dari $u$ dengan peluang $u^3$, jadi kerapatannya $3u^2$ dan rata-ratanya $\int_0^13u^3\,du=\frac34$.`, r`The probability that a point is closer than $\rho$ is $\frac{\pi\rho^2}\pi=\rho^2$. So its squared distance $u=\rho^2$ satisfies $P(\rho^2<u)=u$, which means that it is uniform on $[0,1]$. The largest of three uniform numbers is below $u$ with probability $u^3$, so its density is $3u^2$ and its mean is $\int_0^13u^3\,du=\frac34$.`]),
+    part([r`Hitung $\int_0^\pi\sin^8\theta\,d\theta$. Integral ini diperlukan di (c).`, r`Compute $\int_0^\pi\sin^8\theta\,d\theta$. This integral is needed in (c).`], '', (35 * PI) / 128, [r`Integral parsial memberi $\int_0^\pi\sin^n\theta\,d\theta=\frac{n-1}n\int_0^\pi\sin^{n-2}\theta\,d\theta$. Mulai dari $\int_0^\pi1\,d\theta=\pi$ dan pakai empat kali:
+
+$$\pi\cdot\frac12\cdot\frac34\cdot\frac56\cdot\frac78=\frac{35\pi}{128}=0.859$$`, r`Integration by parts gives $\int_0^\pi\sin^n\theta\,d\theta=\frac{n-1}n\int_0^\pi\sin^{n-2}\theta\,d\theta$. Start from $\int_0^\pi1\,d\theta=\pi$ and use it four times:
+
+$$\pi\cdot\frac12\cdot\frac34\cdot\frac56\cdot\frac78=\frac{35\pi}{128}=0.859$$`]),
+    part([r`Satu sudut segitiga ada di sebuah titik tetap di tepi cakram. Dua sudut lainnya titik acak di dalam cakram. Berapa rata-rata luas segitiganya?`, r`One corner of a triangle is a fixed point on the rim of the disc. The other two corners are random points inside the disc. What is the mean area of the triangle?`], '', 35 / (36 * PI), [r`**Langkah 1: koordinat kutub.** Dari titik tepi itu, dua titik acaknya $(r_1,\theta_1)$ dan $(r_2,\theta_2)$. Luas segitiganya $\frac12r_1r_2\lvert\sin(\theta_1-\theta_2)\rvert$. Setiap titik punya kerapatan $\frac1\pi$ dan unsur luas $r\,dr\,d\theta$:
+
+$$T_1=\frac1{2\pi^2}\iint\left(\int_0^{2\sin\theta_1}r_1^2\,dr_1\right)\left(\int_0^{2\sin\theta_2}r_2^2\,dr_2\right)\lvert\sin(\theta_1-\theta_2)\rvert\,d\theta_1d\theta_2$$
+
+**Langkah 2: integral jaraknya.** Setiap kurung bernilai $\frac83\sin^3\theta$. Jadi
+
+$$T_1=\frac{32}{9\pi^2}\iint\sin^3\theta_1\sin^3\theta_2\,\lvert\sin(\theta_1-\theta_2)\rvert\,d\theta_1d\theta_2$$
+
+**Langkah 3: integral sudutnya.** Karena simetri, ambil dua kali daerah $\theta_2<\theta_1$. Uraikan $\sin(\theta_1-\theta_2)$, dan tulis $S(\theta)=\int_0^\theta\sin^4t\,dt$. Integral terhadap $\theta_2$ memberi $\sin\theta_1\cdot\frac{\sin^4\theta_1}4-\cos\theta_1\,S(\theta_1)$. Setelah dikali $\sin^3\theta_1$ dan diintegralkan, suku pertama memberi $\frac14\int\sin^8$. Suku kedua, lewat integral parsial dengan $\frac d{d\theta}\frac{\sin^4\theta}4=\sin^3\theta\cos\theta$, juga memberi $\frac14\int\sin^8$. Dua kali jumlahnya adalah $\int_0^\pi\sin^8\theta\,d\theta$, yaitu hasil (b).
+
+$$T_1=\frac{32}{9\pi^2}\cdot\frac{35\pi}{128}=\frac{35}{36\pi}=0.309$$`, r`**Step 1: polar coordinates.** Seen from the rim point, the two random points are $(r_1,\theta_1)$ and $(r_2,\theta_2)$. The area of the triangle is $\frac12r_1r_2\lvert\sin(\theta_1-\theta_2)\rvert$. Each point has the density $\frac1\pi$ and the area element $r\,dr\,d\theta$:
+
+$$T_1=\frac1{2\pi^2}\iint\left(\int_0^{2\sin\theta_1}r_1^2\,dr_1\right)\left(\int_0^{2\sin\theta_2}r_2^2\,dr_2\right)\lvert\sin(\theta_1-\theta_2)\rvert\,d\theta_1d\theta_2$$
+
+**Step 2: the integrals over the distances.** Each bracket is $\frac83\sin^3\theta$. So
+
+$$T_1=\frac{32}{9\pi^2}\iint\sin^3\theta_1\sin^3\theta_2\,\lvert\sin(\theta_1-\theta_2)\rvert\,d\theta_1d\theta_2$$
+
+**Step 3: the integral over the angles.** By symmetry take twice the region $\theta_2<\theta_1$. Expand $\sin(\theta_1-\theta_2)$, and write $S(\theta)=\int_0^\theta\sin^4t\,dt$. The integral over $\theta_2$ gives $\sin\theta_1\cdot\frac{\sin^4\theta_1}4-\cos\theta_1\,S(\theta_1)$. After multiplying by $\sin^3\theta_1$ and integrating, the first term gives $\frac14\int\sin^8$. The second one, by parts with $\frac d{d\theta}\frac{\sin^4\theta}4=\sin^3\theta\cos\theta$, also gives $\frac14\int\sin^8$. Twice their sum is $\int_0^\pi\sin^8\theta\,d\theta$, the result of (b).
+
+$$T_1=\frac{32}{9\pi^2}\cdot\frac{35\pi}{128}=\frac{35}{36\pi}=0.309$$`]),
+    part([r`Sekarang ketiga sudutnya titik acak di dalam cakram. Berapa rata-rata luas segitiganya?`, r`Now all three corners are random points inside the disc. What is the mean area of the triangle?`], '', 35 / (48 * PI), [r`Misalkan titik yang paling jauh dari pusat berjarak $\rho$. Kedua titik lainnya lalu tersebar merata di cakram berjari-jari $\rho$, dan titik pertama ada di tepi cakram itu. Ini keadaan di (c), diperkecil dengan faktor $\rho$, jadi luasnya diperkecil dengan $\rho^2$. Rata-rata $\rho^2$ sudah dihitung di (a):
+
+$$T=\frac34\cdot\frac{35}{36\pi}=\frac{35}{48\pi}=0.232$$`, r`Let the point farthest from the centre be at the distance $\rho$. The other two points are then uniform on the disc of radius $\rho$, and the first point is on the rim of that disc. This is the situation of (c), scaled down by the factor $\rho$, so the area is scaled by $\rho^2$. The mean of $\rho^2$ was found in (a):
+
+$$T=\frac34\cdot\frac{35}{36\pi}=\frac{35}{48\pi}=0.232$$`]),
+    part([r`Berapa peluang empat titik acak membentuk segiempat cembung?`, r`What is the probability that four random points form a convex quadrilateral?`], '', 1 - 35 / (12 * PI * PI), [r`Titik keempat jatuh di dalam segitiga ketiga lainnya dengan peluang yang sama dengan luas segitiga itu dibagi luas cakram, rata-rata $\frac T\pi$. Keempat titik bisa menjadi titik yang di dalam itu, dan paling banyak satu yang bisa sekaligus. Jadi peluangnya boleh dijumlahkan:
+
+$$1-4\cdot\frac T\pi=1-\frac{35}{12\pi^2}=0.704\qquad\blacksquare$$`, r`The fourth point falls inside the triangle of the other three with a probability equal to the area of that triangle divided by the area of the disc, on average $\frac T\pi$. Any of the four points can be the one inside, and at most one can be at the same time. So the probabilities may be added:
+
+$$1-4\cdot\frac T\pi=1-\frac{35}{12\pi^2}=0.704\qquad\blacksquare$$`]),
+    part([r`Lima titik dipilih secara acak di cakram itu. Rata-rata berapa di antaranya yang menjadi titik sudut selubung cembungnya?`, r`Five points are chosen at random in this disc. On average, how many of them are corners of their convex hull?`], '', 5 * (1 - 70 / (48 * PI * PI)), [r`**Langkah 1.** Sebuah titik bukan titik sudut kalau ia ada di dalam selubung keempat lainnya. Jadi yang dicari $5\left(1-\frac H\pi\right)$, dengan $H$ rata-rata luas selubung empat titik.
+
+**Langkah 2.** Dari empat titik bisa dibuat 4 segitiga. Kalau titiknya membentuk segiempat cembung, setiap diagonal membaginya menjadi 2 segitiga, jadi jumlah luas keempat segitiga itu dua kali luas selubungnya. Kalau satu titik ada di dalam segitiga ketiga lainnya, tiga segitiga kecil mengisi segitiga besarnya, jadi jumlahnya juga dua kali. Maka $2H=4T$, dan $H=2T=\frac{70}{48\pi}$.
+
+**Langkah 3.** Hasilnya $5\left(1-\frac{70}{48\pi^2}\right)=4.26$.
+
+Untuk soal serupa dengan 2019 titik, lihat [IMC 2019, soal 10](https://www.imc-math.org.uk/imc2019/imc2019-day2-questions.pdf).`, r`**Step 1.** A point is not a corner if it lies inside the hull of the other four. So we look for $5\left(1-\frac H\pi\right)$, with $H$ the mean area of the hull of four points.
+
+**Step 2.** Four points give 4 triangles. If the points form a convex quadrilateral, each diagonal divides it into 2 triangles, so the areas of the four triangles add up to twice the area of the hull. If one point lies inside the triangle of the other three, three small triangles fill the large one, so the sum is also twice the hull. Hence $2H=4T$, and $H=2T=\frac{70}{48\pi}$.
+
+**Step 3.** The result is $5\left(1-\frac{70}{48\pi^2}\right)=4.26$.
+
+For a similar problem with 2019 points see [IMC 2019, problem 10](https://www.imc-math.org.uk/imc2019/imc2019-day2-questions.pdf).`])),
 ];
 
 export const PROB_EXAM_TOPICS = [
