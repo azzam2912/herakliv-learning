@@ -61,4 +61,34 @@ export const SYMBOL_DRAWINGS = {
     alt: { id: 'Resistor dengan panah arus i masuk dari kiri dan tanda tegangan + di kiri, − di kanan', en: 'A resistor with a current arrow i entering from the left and voltage marks + on the left, − on the right' },
     els: [{ k: 'R', a: [0, 0], b: [3, 0], t: 'R' }, { k: 'i', at: [0.45, 0], dir: 'r', t: 'i' }, { k: 'v', a: [0.6, 0.7], b: [2.4, 0.7], t: 'v' }, ...ends([0, 0], [3, 0])],
   },
+  // The worked examples of the basic chapters that drawings.js does not have yet.
+  supernode: {
+    alt: { id: 'Sumber arus 3 A ke simpul A, R1 2 Ω dari A ke ground, sumber 3 V dari A ke B, R2 4 Ω dari B ke ground', en: 'A 3 A current source into node A, R1 2 Ω from A to ground, a 3 V source from A to B, R2 4 Ω from B to ground' },
+    els: [
+      { k: 'I', a: [0, 2], b: [0, 0], t: 'I_1', v: '3 A' }, ...w([0, 0], [2, 0]), { k: 'R', a: [2, 0], b: [2, 2], t: 'R_1', v: '2 Ω' }, { k: 'V', a: [2, 0], b: [4.6, 0], t: 'V_1', v: '3 V' },
+      { k: 'R', a: [4.6, 0], b: [4.6, 2], t: 'R_2', v: '4 Ω' }, ...w([0, 2], [4.6, 2]), { k: 'dot', at: [2, 0], t: 'A' }, { k: 'dot', at: [4.6, 0], t: 'B' }, ...dots([2, 2]), { k: 'gnd', at: [3.3, 2] },
+    ],
+    netlist: 'I1 0 A 3\nR1 A 0 2\nV1 A B 3\nR2 B 0 4',
+    expect: { A: 5, B: 2, R2: 0.5 },
+  },
+  supermesh: {
+    alt: { id: 'Dua mesh dengan sumber arus 2 A di perbatasannya: V1 14 V, R1 2 Ω, R2 3 Ω, R3 1 Ω', en: 'Two meshes with a 2 A current source on their border: V1 14 V, R1 2 Ω, R2 3 Ω, R3 1 Ω' },
+    els: [
+      { k: 'V', a: [0, 0], b: [0, 2.4], t: 'V_1', v: '14 V' }, { k: 'R', a: [0, 0], b: [2.8, 0], t: 'R_1', v: '2 Ω' }, { k: 'I', a: [2.8, 2.4], b: [2.8, 0], t: 'I_S', v: '2 A' },
+      { k: 'R', a: [2.8, 0], b: [6, 0], t: 'R_2', v: '3 Ω' }, { k: 'R', a: [6, 0], b: [6, 2.4], t: 'R_3', v: '1 Ω' }, ...w([0, 2.4], [6, 2.4]),
+      { k: 'loop', at: [1.5, 1.2], t: 'I_1' }, { k: 'loop', at: [4.9, 1.2], t: 'I_2' }, ...dots([2.8, 0], [2.8, 2.4]), { k: 'gnd', at: [1.4, 2.4] },
+    ],
+    netlist: 'V1 a 0 14\nR1 a b 2\nIS 0 b 2\nR2 b c 3\nR3 c 0 1',
+    expect: { b: 12, R1: 1, R2: 3 },
+  },
+  nonInverting: {
+    alt: { id: 'Penguat tak membalik: V1 0,5 V di masukan +, Rf 9 kΩ dari keluaran ke masukan −, Rg 1 kΩ dari masukan − ke ground', en: 'Non-inverting amplifier: V1 0.5 V at the + input, Rf 9 kΩ from the output to the − input, Rg 1 kΩ from the − input to ground' },
+    els: [
+      { k: 'V', a: [0, 0], b: [0, 2], t: 'V_1', v: '0.5 V' }, { k: 'gnd', at: [0, 2] }, ...w([0, 0], [2.2, 0]), { k: 'O', at: [2.2, 0], flip: true },
+      ...w([2.2, 1], [1.7, 1], [1.7, 2.3]), { k: 'R', a: [1.7, 2.3], b: [4.8, 2.3], t: 'R_f', v: '9 kΩ', side: -1 }, ...w([4.8, 2.3], [4.8, 0.5]), ...w([4.2, 0.5], [5.6, 0.5]),
+      { k: 'R', a: [1.7, 2.3], b: [1.7, 4], t: 'R_g', v: '1 kΩ' }, { k: 'gnd', at: [1.7, 4] }, ...dots([1.7, 2.3], [4.8, 0.5]), { k: 'term', at: [5.6, 0.5], t: 'V_{out}' },
+    ],
+    netlist: 'V1 in 0 0.5\nRg n 0 1k\nRf n out 9k\nO1 out in n',
+    expect: { n: 0.5, out: 5 },
+  },
 };
