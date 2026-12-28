@@ -15,70 +15,264 @@ const FLICKER = log(1e-8) / log(0.8) - 1;
 
 export const INFER_GUESS_EXAMS = [
   exam('in-x-gema', 'in-korelasi', 40, ['Pulsa dan gemanya', 'A pulse and its echo'],
-    [r`Pulsa $p = [1, 1, 1, -1, 1]$ dipancarkan. Yang diterima $y[n] = p[n] + 0.5\,p[n-3]$.`, r`The pulse $p = [1, 1, 1, -1, 1]$ is sent. What arrives is $y[n] = p[n] + 0.5\,p[n-3]$.`], {},
-    [r`$r_y[m] = (1+\alpha^2)r_p[m] + \alpha(r_p[m-3] + r_p[m+3])$. Untuk bagian autokorelasi kembar, balik nol-nol polinomnya satu per satu.`, r`$r_y[m] = (1+\alpha^2)r_p[m] + \alpha(r_p[m-3] + r_p[m+3])$. For the twins with equal autocorrelation, flip the zeros of the polynomial one at a time.`],
-    part([r`$r_p[2]$?`, r`$r_p[2]$?`], '', 1, [r`$1\cdot1 + 1\cdot(-1) + 1\cdot1$. Ini kode Barker: semua $|r_p[m]|\le1$ di luar puncak.`, r`$1\cdot1 + 1\cdot(-1) + 1\cdot1$. This is a Barker code: every $|r_p[m]|\le1$ away from the peak.`], 0),
-    part([r`Energi $y$?`, r`The energy of $y$?`], '', 6.25, [r`$1.25\cdot5 + 2\cdot0.5\cdot r_p[3]$, dan $r_p[3] = -1+1 = 0$.`, r`$1.25\cdot5 + 2\cdot0.5\cdot r_p[3]$, and $r_p[3] = -1+1 = 0$.`]),
-    part([r`$r_y[3]$?`, r`$r_y[3]$?`], '', 2.5, [r`$1.25\cdot0 + 0.5(r_p[0] + r_p[6]) = 0.5\cdot5$. Gemanya terbaca sebagai puncak di $m=3$.`, r`$1.25\cdot0 + 0.5(r_p[0] + r_p[6]) = 0.5\cdot5$. The echo shows up as a peak at $m=3$.`]),
-    part([r`Sinyal lain, $x = [6, 5, 1]$. Berapa sinyal real sepanjang 3 yang autokorelasinya sama dengan $x$? Beda tanda dihitung sama, urutan terbalik dihitung beda.`, r`Another signal, $x = [6, 5, 1]$. How many real signals of length 3 share its autocorrelation? A change of sign counts as the same, a reversed order as different.`], '', 4, [r`$6z^2+5z+1 = (2z+1)(3z+1)$: dua nol real yang berbeda, masing-masing boleh dibalik.`, r`$6z^2+5z+1 = (2z+1)(3z+1)$: two different real zeros, and each may be flipped.`], 0),
-    part([r`Dua di antaranya bukan $x$ maupun $x$ yang dibalik urutannya. Berapa koefisien tengahnya (positif)?`, r`Two of them are neither $x$ nor $x$ reversed. What is their middle coefficient (positive)?`], '', 7, [r`$(z+2)(3z+1) = 3z^2+7z+2$. Cek: $3^2+7^2+2^2 = 62 = 6^2+5^2+1^2$.`, r`$(z+2)(3z+1) = 3z^2+7z+2$. Check: $3^2+7^2+2^2 = 62 = 6^2+5^2+1^2$.`], 0),
-    part([r`$x[n] = 0.6^n$ untuk $n\ge0$. Berapa persen energinya di $|\omega| < \frac\pi2$?`, r`$x[n] = 0.6^n$ for $n\ge0$. What percentage of its energy lies in $|\omega| < \frac\pi2$?`], '%', (200 / PI) * atan(4), [r`$\frac2\pi\arctan\left(\frac{1+a}{1-a}\tan\frac{\omega_0}2\right) = \frac2\pi\arctan4$.`, r`$\frac2\pi\arctan\left(\frac{1+a}{1-a}\tan\frac{\omega_0}2\right) = \frac2\pi\arctan4$.`])),
+    [r`**Autokorelasi** sebuah sinyal real $x[n]$ adalah $r_x[m]=\sum_nx[n]\,x[n+m]$. Bilangan ini mengukur seberapa mirip sinyal itu dengan salinannya yang digeser $m$ langkah. Untuk $m=0$ nilainya sama dengan energi sinyal.
+
+Sebuah radar memancarkan pulsa $p = [1, 1, 1, -1, 1]$, mulai di $n=0$. Pulsa itu kembali bersama sebuah gema yang tiga langkah lebih lambat dan setengah kali lebih kecil:
+
+$$y[n] = p[n] + 0.5\,p[n-3]$$
+
+Tiga pertanyaan pertama tentang pulsa ini. Dua pertanyaan berikutnya memakai sinyal lain, $x = [6, 5, 1]$, dan menanyakan apakah sebuah sinyal bisa dikenali dari autokorelasinya saja. Setiap sinyal sepanjang 3 kita tulis sebagai polinom, misalnya $6z^2+5z+1$. Autokorelasinya tidak berubah kalau sebuah nol polinom itu dibalik, dari $z_0$ menjadi $\frac1{z_0}$, asalkan penguatannya disesuaikan.
+
+Pertanyaan terakhir memakai sinyal $x[n]=0.6^n$ untuk $n\ge0$. Spektrumnya $X(\omega)=\frac1{1-0.6e^{-j\omega}}$, dan menurut Parseval energinya $\frac1{2\pi}\int_{-\pi}^{\pi}|X(\omega)|^2d\omega$.`, r`The **autocorrelation** of a real signal $x[n]$ is $r_x[m]=\sum_nx[n]\,x[n+m]$. This number measures how much the signal resembles its own copy shifted by $m$ steps. For $m=0$ it equals the energy of the signal.
+
+A radar sends the pulse $p = [1, 1, 1, -1, 1]$, starting at $n=0$. The pulse returns together with an echo that is three steps later and half as large:
+
+$$y[n] = p[n] + 0.5\,p[n-3]$$
+
+The first three questions are about this pulse. The next two use another signal, $x = [6, 5, 1]$, and ask whether a signal can be recognised from its autocorrelation alone. We write every signal of length 3 as a polynomial, for example $6z^2+5z+1$. Its autocorrelation does not change if a zero of that polynomial is flipped, from $z_0$ to $\frac1{z_0}$, provided the gain is adjusted.
+
+The last question uses the signal $x[n]=0.6^n$ for $n\ge0$. Its spectrum is $X(\omega)=\frac1{1-0.6e^{-j\omega}}$, and by Parseval its energy is $\frac1{2\pi}\int_{-\pi}^{\pi}|X(\omega)|^2d\omega$.`], {},
+    [r`Dengan gema sebesar $\alpha$ berlaku $r_y[m] = (1+\alpha^2)\,r_p[m] + \alpha\left(r_p[m-3] + r_p[m+3]\right)$. Untuk sinyal-sinyal dengan autokorelasi yang sama, balik nol-nol polinomnya satu per satu.`, r`With an echo of size $\alpha$ we have $r_y[m] = (1+\alpha^2)\,r_p[m] + \alpha\left(r_p[m-3] + r_p[m+3]\right)$. For signals with the same autocorrelation, flip the zeros of the polynomial one at a time.`],
+    part([r`Berapa $r_p[2]$, autokorelasi pulsa pada geseran 2?`, r`What is $r_p[2]$, the autocorrelation of the pulse at a shift of 2?`], '', 1, [r`$p_0p_2+p_1p_3+p_2p_4=1\cdot1 + 1\cdot(-1) + 1\cdot1=1$.
+
+Pulsa ini sebuah **kode Barker**: di luar puncaknya semua $|r_p[m]|\le1$, sedangkan puncaknya 5.`, r`$p_0p_2+p_1p_3+p_2p_4=1\cdot1 + 1\cdot(-1) + 1\cdot1=1$.
+
+This pulse is a **Barker code**: away from the peak every $|r_p[m]|\le1$, while the peak is 5.`], 0),
+    part([r`Berapa energi sinyal yang diterima, $r_y[0]$?`, r`What is the energy of the received signal, $r_y[0]$?`], '', 6.25, [r`$r_y[0]=1.25\,r_p[0] + 2\cdot0.5\cdot r_p[3]$. Di sini $r_p[0]=5$ dan $r_p[3] =p_0p_3+p_1p_4= -1+1 = 0$, jadi 6.25.`, r`$r_y[0]=1.25\,r_p[0] + 2\cdot0.5\cdot r_p[3]$. Here $r_p[0]=5$ and $r_p[3] =p_0p_3+p_1p_4= -1+1 = 0$, so 6.25.`]),
+    part([r`Berapa $r_y[3]$?`, r`What is $r_y[3]$?`], '', 2.5, [r`$1.25\,r_p[3] + 0.5\left(r_p[0] + r_p[6]\right) = 0+0.5\cdot5=2.5$. Gemanya terbaca sebagai puncak kedua di $m=3$, dan tinggi puncak itu memberi tahu besar gemanya.`, r`$1.25\,r_p[3] + 0.5\left(r_p[0] + r_p[6]\right) = 0+0.5\cdot5=2.5$. The echo shows up as a second peak at $m=3$, and the height of that peak tells the size of the echo.`]),
+    part([r`Sekarang $x = [6, 5, 1]$. Berapa banyak sinyal real sepanjang 3 yang autokorelasinya sama dengan $x$, termasuk $x$ sendiri? Sinyal yang hanya berbeda tanda dihitung satu, dan urutan yang terbalik dihitung berbeda.`, r`Now $x = [6, 5, 1]$. How many real signals of length 3 have the same autocorrelation as $x$, including $x$ itself? Signals that differ only in sign count as one, and a reversed order counts as different.`], '', 4, [r`$6z^2+5z+1 = (2z+1)(3z+1)$. Ada dua nol real yang berbeda, $-\frac12$ dan $-\frac13$, dan masing-masing boleh dibalik atau tidak: $2\cdot2=4$ sinyal.`, r`$6z^2+5z+1 = (2z+1)(3z+1)$. There are two different real zeros, $-\frac12$ and $-\frac13$, and each may be flipped or not: $2\cdot2=4$ signals.`], 0),
+    part([r`Dua dari sinyal itu bukan $x$, dan bukan pula $x$ yang dibalik urutannya. Berapa koefisien tengahnya, yang diambil positif?`, r`Two of those signals are neither $x$ nor $x$ in reversed order. What is their middle coefficient, taken as positive?`], '', 7, [r`Balik hanya satu nol: $(z+2)(3z+1) = 3z^2+7z+2$. Koefisien tengahnya 7.
+
+Periksa energinya: $3^2+7^2+2^2 = 62$, sama dengan $6^2+5^2+1^2$ ✓.`, r`Flip only one zero: $(z+2)(3z+1) = 3z^2+7z+2$. The middle coefficient is 7.
+
+Check the energy: $3^2+7^2+2^2 = 62$, the same as $6^2+5^2+1^2$ ✓.`], 0),
+    part([r`Untuk $x[n] = 0.6^n$ dengan $n\ge0$, berapa persen energinya terletak di frekuensi $|\omega| < \frac\pi2$?`, r`For $x[n] = 0.6^n$ with $n\ge0$, what percentage of the energy lies at the frequencies $|\omega| < \frac\pi2$?`], '%', (200 / PI) * atan(4), [r`$|X|^2=\frac1{1+a^2-2a\cos\omega}$ dengan $a=0.6$, dan energi totalnya $\frac1{1-a^2}$. Dengan substitusi $t=\tan\frac\omega2$ bagian di bawah $\omega_0$ menjadi
+
+$$\frac2\pi\arctan\left(\frac{1+a}{1-a}\tan\frac{\omega_0}2\right)$$
+
+Untuk $\omega_0=\frac\pi2$ hasilnya $\frac2\pi\arctan4=84.4\%$.`, r`$|X|^2=\frac1{1+a^2-2a\cos\omega}$ with $a=0.6$, and the total energy is $\frac1{1-a^2}$. With the substitution $t=\tan\frac\omega2$ the share below $\omega_0$ becomes
+
+$$\frac2\pi\arctan\left(\frac{1+a}{1-a}\tan\frac{\omega_0}2\right)$$
+
+For $\omega_0=\frac\pi2$ the result is $\frac2\pi\arctan4=84.4\%$.`])),
+
   exam('in-x-bom', 'in-mode', 45, ['Tenang di luar', 'Calm on the outside'],
-    [r`$\mathbf x[n+1] = \begin{bmatrix}1&0.3\\0.3&1\end{bmatrix}\mathbf x[n] + \mathbf b\,u[n]$ dan $y = x_1$. Awalnya $\mathbf b = \begin{bmatrix}1\\-1\end{bmatrix}$.`, r`$\mathbf x[n+1] = \begin{bmatrix}1&0.3\\0.3&1\end{bmatrix}\mathbf x[n] + \mathbf b\,u[n]$ and $y = x_1$. At first $\mathbf b = \begin{bmatrix}1\\-1\end{bmatrix}$.`], {},
-    [r`Vektor eigennya jumlah dan selisih kedua keadaan. Tulis $\mathbf b$ dan $\mathbf c$ di basis itu.`, r`The eigenvectors are the sum and the difference of the two states. Write $\mathbf b$ and $\mathbf c$ in that basis.`],
-    part([r`Nilai eigen terbesar $A$?`, r`The largest eigenvalue of $A$?`], '', 1.3, [r`$1\pm0.3$, untuk $[1,1]$ dan $[1,-1]$.`, r`$1\pm0.3$, for $[1,1]$ and $[1,-1]$.`], 0.004),
-    part([r`$H(1)$, penguatan DC dari $u$ ke $y$?`, r`$H(1)$, the DC gain from $u$ to $y$?`], '', 1 / 0.3, [r`$\mathbf b$ tepat vektor eigen untuk 0.7, jadi $H = \frac1{z-0.7}$. Mode 1.3 nggak kelihatan di $H$.`, r`$\mathbf b$ is exactly the eigenvector for 0.7, so $H = \frac1{z-0.7}$. The mode 1.3 does not show in $H$.`]),
-    part([r`Gangguan kecil membuat $\mathbf x[0] = [0.001, 0.001]$, dengan $u=0$. Pada $n$ terkecil berapa $y[n] > 1$?`, r`A small disturbance makes $\mathbf x[0] = [0.001, 0.001]$, with $u=0$. What is the smallest $n$ with $y[n] > 1$?`], '', 27, [r`$0.001\cdot1.3^n > 1$: $n > \frac{\ln1000}{\ln1.3} = 26.3$.`, r`$0.001\cdot1.3^n > 1$: $n > \frac{\ln1000}{\ln1.3} = 26.3$.`], 0),
-    part([r`Sekarang $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$ dan $u = -g\,y$ dengan $g = 0.5$. Nilai eigen terbesarnya?`, r`Now $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$ and $u = -g\,y$ with $g = 0.5$. The largest eigenvalue?`], '', (1.5 + sqrt(0.61)) / 2, [r`$\lambda^2 - (2-g)\lambda + (1-g) - 0.09$. Di $\lambda=1$ nilainya $-0.09$ untuk **semua** $g$, jadi selalu ada akar di atas 1. Mengukur satu keadaan saja nggak cukup tanpa pengamat.`, r`$\lambda^2 - (2-g)\lambda + (1-g) - 0.09$. At $\lambda=1$ it equals $-0.09$ for **every** $g$, so there is always a root above 1. Feeding back one state alone is not enough without an observer.`]),
-    part([r`Kalau $u = -g_1x_1 - g_2x_2$, berapa $g_2$ supaya keadaan mana pun jadi nol dalam dua langkah?`, r`With $u = -g_1x_1 - g_2x_2$, what $g_2$ brings any state to zero in two steps?`], '', 0.3 + 1 / 0.3, [r`Jumlah nilai eigen 0: $g_1 = 2$. Hasil kalinya 0: $-1 - 0.3(0.3-g_2) = 0$.`, r`Eigenvalues with sum 0: $g_1 = 2$. With product 0: $-1 - 0.3(0.3-g_2) = 0$.`]),
-    part([r`Osilator 50 Hz tanpa redaman diukur posisinya tiap $T$. $T$ terkecil yang membuat keadaannya nggak bisa disimpulkan?`, r`The position of an undamped 50 Hz oscillator is measured every $T$. The smallest $T$ for which its state cannot be deduced?`], 's', 0.01, [r`$\omega_0T = \pi$: kamu selalu melihat $\pm$ nilai yang sama.`, r`$\omega_0T = \pi$: you always see $\pm$ the same value.`])),
+    [r`Sebuah sistem punya dua keadaan, $\mathbf x=(x_1,x_2)$. Masukannya $u$ dan keluarannya $y$:
+
+$$\mathbf x[n+1] = \begin{bmatrix}1&0.3\\0.3&1\end{bmatrix}\mathbf x[n] + \mathbf b\,u[n],\qquad y[n] = x_1[n]$$
+
+Matriksnya disebut $A$. Di pertanyaan 1 sampai 3 $\mathbf b = \begin{bmatrix}1\\-1\end{bmatrix}$, dan di pertanyaan 4 dan 5 $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$.
+
+Setiap vektor eigen dari $A$ adalah sebuah **mode**: kalau keadaannya mulai di arah itu, ia hanya dikalikan dengan nilai eigennya setiap langkah. Sistemnya stabil kalau semua nilai eigen punya besar di bawah 1.
+
+Fungsi alih $H(z)=\mathbf c^T(zI-A)^{-1}\mathbf b$, dengan $\mathbf c=(1,0)$, menggambarkan hubungan $u$ dan $y$ kalau sistemnya mulai dari diam. Fungsi ini tidak selalu menunjukkan semua mode.`, r`A system has two states, $\mathbf x=(x_1,x_2)$. Its input is $u$ and its output $y$:
+
+$$\mathbf x[n+1] = \begin{bmatrix}1&0.3\\0.3&1\end{bmatrix}\mathbf x[n] + \mathbf b\,u[n],\qquad y[n] = x_1[n]$$
+
+The matrix is called $A$. In questions 1 to 3 $\mathbf b = \begin{bmatrix}1\\-1\end{bmatrix}$, and in questions 4 and 5 $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$.
+
+Every eigenvector of $A$ is a **mode**: if the state starts in that direction, it is simply multiplied by its eigenvalue at every step. The system is stable if all eigenvalues have a size below 1.
+
+The transfer function $H(z)=\mathbf c^T(zI-A)^{-1}\mathbf b$, with $\mathbf c=(1,0)$, describes the relation between $u$ and $y$ if the system starts at rest. It does not always show all of the modes.`], {},
+    [r`Kedua vektor eigen $A$ adalah jumlah dan selisih kedua keadaan, $[1,1]$ dan $[1,-1]$. Tulis $\mathbf b$ dalam basis itu.`, r`The two eigenvectors of $A$ are the sum and the difference of the states, $[1,1]$ and $[1,-1]$. Write $\mathbf b$ in that basis.`],
+    part([r`Berapa nilai eigen terbesar $A$?`, r`What is the largest eigenvalue of $A$?`], '', 1.3, [r`$A[1,1]^T=1.3\,[1,1]^T$ dan $A[1,-1]^T=0.7\,[1,-1]^T$. Yang terbesar 1.3, jadi sistem ini tidak stabil.`, r`$A[1,1]^T=1.3\,[1,1]^T$ and $A[1,-1]^T=0.7\,[1,-1]^T$. The largest is 1.3, so this system is unstable.`], 0.004),
+    part([r`Berapa $H(1)$, penguatan DC dari $u$ ke $y$?`, r`What is $H(1)$, the DC gain from $u$ to $y$?`], '', 1 / 0.3, [r`$\mathbf b=[1,-1]$ tepat vektor eigen untuk 0.7. Masukan jadi hanya menggerakkan mode itu, dan $H(z) = \frac1{z-0.7}$.
+
+$H(1)=\frac1{0.3}=3.33$. Mode 1.3 sama sekali tidak kelihatan di fungsi alihnya.`, r`$\mathbf b=[1,-1]$ is exactly the eigenvector for 0.7. So the input moves only that mode, and $H(z) = \frac1{z-0.7}$.
+
+$H(1)=\frac1{0.3}=3.33$. The mode 1.3 does not show in the transfer function at all.`]),
+    part([r`Gangguan yang kecil membuat keadaan awalnya $\mathbf x[0] = [0.001, 0.001]$, dan $u=0$. Berapa $n$ terkecil dengan $y[n] > 1$?`, r`A small disturbance makes the initial state $\mathbf x[0] = [0.001, 0.001]$, and $u=0$. What is the smallest $n$ with $y[n] > 1$?`], '', 27, [r`Keadaan ini tepat di arah mode 1.3, jadi $y[n]=0.001\cdot1.3^n$. Syaratnya $n > \frac{\ln1000}{\ln1.3} = 26.3$, jadi $n=27$.
+
+Sistem yang kelihatan stabil dari luar ini meledak dari dalam.`, r`This state lies exactly along the mode 1.3, so $y[n]=0.001\cdot1.3^n$. The condition is $n > \frac{\ln1000}{\ln1.3} = 26.3$, so $n=27$.
+
+A system that looks stable from the outside blows up from the inside.`], 0),
+    part([r`Sekarang $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$, dan dipasang umpan balik dari keluarannya, $u = -g\,y$ dengan $g = 0.5$. Berapa nilai eigen terbesar loop tertutupnya?`, r`Now $\mathbf b = \begin{bmatrix}1\\0\end{bmatrix}$, and feedback from the output is added, $u = -g\,y$ with $g = 0.5$. What is the largest eigenvalue of the closed loop?`], '', (1.5 + sqrt(0.61)) / 2, [r`Matriksnya menjadi $\begin{bmatrix}1-g&0.3\\0.3&1\end{bmatrix}$, dengan persamaan $\lambda^2 - (2-g)\lambda + (1-g) - 0.09=0$. Untuk $g=0.5$ akar terbesarnya $\frac{1.5+\sqrt{0.61}}2=1.14$.
+
+Di $\lambda=1$ ruas kirinya selalu $-0.09$, berapa pun $g$-nya. Jadi selalu ada akar di atas 1. Umpan balik dari satu keadaan saja tidak cukup di sini.`, r`The matrix becomes $\begin{bmatrix}1-g&0.3\\0.3&1\end{bmatrix}$, with the equation $\lambda^2 - (2-g)\lambda + (1-g) - 0.09=0$. For $g=0.5$ the largest root is $\frac{1.5+\sqrt{0.61}}2=1.14$.
+
+At $\lambda=1$ the left side always equals $-0.09$, whatever $g$ is. So there is always a root above 1. Feedback from one state alone is not enough here.`]),
+    part([r`Kedua keadaan diukur, dan $u = -g_1x_1 - g_2x_2$. Berapa $g_2$ yang membawa keadaan awal apa pun ke nol dalam dua langkah?`, r`Both states are measured, and $u = -g_1x_1 - g_2x_2$. Which $g_2$ brings any initial state to zero in two steps?`], '', 0.3 + 1 / 0.3, [r`Itu terjadi kalau kedua nilai eigennya nol, sebab matriks $2\times2$ seperti itu punya kuadrat nol. Matriksnya $\begin{bmatrix}1-g_1&0.3-g_2\\0.3&1\end{bmatrix}$.
+
+Jumlah nilai eigen nol: $g_1 = 2$. Hasil kalinya nol: $-1 - 0.3(0.3-g_2) = 0$, jadi $g_2=0.3+\frac1{0.3}=3.63$.`, r`That happens if both eigenvalues are zero, because such a $2\times2$ matrix has a square of zero. The matrix is $\begin{bmatrix}1-g_1&0.3-g_2\\0.3&1\end{bmatrix}$.
+
+Sum of the eigenvalues zero: $g_1 = 2$. Product zero: $-1 - 0.3(0.3-g_2) = 0$, so $g_2=0.3+\frac1{0.3}=3.63$.`]),
+    part([r`Sistem yang lain: sebuah osilator 50 Hz tanpa redaman. Hanya posisinya yang diukur, sekali setiap $T$ detik. Berapa $T$ terkecil yang membuat keadaannya (posisi dan kecepatan) tidak bisa disimpulkan dari ukuran-ukuran itu?`, r`Another system: an undamped 50 Hz oscillator. Only its position is measured, once every $T$ seconds. What is the smallest $T$ for which its state (position and velocity) cannot be deduced from those measurements?`], 's', 0.01, [r`Kalau $\omega_0T = \pi$, setiap ukuran berikutnya hanya minus ukuran sebelumnya. Kecepatannya tidak pernah mempengaruhi apa yang terlihat. Untuk 50 Hz itu terjadi di setengah periode: $T=0.01$ s.`, r`If $\omega_0T = \pi$, every measurement is just minus the one before. The velocity never affects what is seen. For 50 Hz that happens at half a period: $T=0.01$ s.`])),
+
   exam('in-x-potong', 'in-mmse', 40, ['Tongkat yang dipotong', 'A cut stick'],
-    [r`Panjang tongkat $Y$ seragam di $[0,1]$. Tongkat itu dipotong di titik yang seragam, dan kamu melihat satu potongannya, sepanjang $X$ (seragam di $[0,Y]$). Tebak $Y$.`, r`A stick has length $Y$, uniform on $[0,1]$. It is cut at a uniform point and you see one piece, of length $X$ (uniform on $[0,Y]$). Guess $Y$.`], {},
-    [r`$f(x,y) = \frac1y$ untuk $0<x<y<1$. Pakai $\int_0^1\frac{x^a-x^b}{\ln x}dx = \ln\frac{a+1}{b+1}$ untuk bagian keempat.`, r`$f(x,y) = \frac1y$ for $0<x<y<1$. Use $\int_0^1\frac{x^a-x^b}{\ln x}dx = \ln\frac{a+1}{b+1}$ in the fourth part.`],
-    part([r`$E[Y|X=0.2]$?`, r`$E[Y|X=0.2]$?`], '', 0.8 / log(5), [r`$\frac{\int_x^1dy}{\int_x^1\frac{dy}y} = \frac{1-x}{-\ln x}$.`, r`$\frac{\int_x^1dy}{\int_x^1\frac{dy}y} = \frac{1-x}{-\ln x}$.`]),
-    part([r`Kemiringan $a$ pada tebakan linear terbaik $aX+b$?`, r`The slope $a$ of the best linear guess $aX+b$?`], '', 6 / 7, [r`$\operatorname{cov} = \frac16 - \frac14\cdot\frac12 = \frac1{24}$, $\operatorname{var}(X) = \frac19 - \frac1{16} = \frac7{144}$.`, r`$\operatorname{cov} = \frac16 - \frac14\cdot\frac12 = \frac1{24}$, $\operatorname{var}(X) = \frac19 - \frac1{16} = \frac7{144}$.`]),
-    part([r`MSE tebakan linear itu?`, r`The MSE of that linear guess?`], '', 1 / 21, [r`$\frac1{12} - \frac{(1/24)^2}{7/144} = \frac1{12} - \frac1{28}$.`, r`$\frac1{12} - \frac{(1/24)^2}{7/144} = \frac1{12} - \frac1{28}$.`], 0.005),
-    part([r`MSE tebakan terbaik (semua fungsi)?`, r`The MSE of the best guess (any function)?`], '', 1 / 3 - log(4 / 3), [r`$E[Y^2] - E\left[E[Y|X]^2\right] = \frac13 - \int_0^1\frac{(1-x)^2}{-\ln x}dx = \frac13 - \ln\frac43$. Cuma 4% lebih baik dari garis lurus.`, r`$E[Y^2] - E\left[E[Y|X]^2\right] = \frac13 - \int_0^1\frac{(1-x)^2}{-\ln x}dx = \frac13 - \ln\frac43$. Only 4% better than the straight line.`], 0.005),
-    part([r`$X = 0.2$. Tebakan yang meminimalkan rata-rata $|Y-\hat Y|$?`, r`$X = 0.2$. The guess with the least average $|Y-\hat Y|$?`], '', sqrt(0.2), [r`Median. $\int_x^m\frac{dy}y = \frac12\int_x^1\frac{dy}y$ memberi $m = \sqrt x$.`, r`The median. $\int_x^m\frac{dy}y = \frac12\int_x^1\frac{dy}y$ gives $m = \sqrt x$.`])),
+    [r`Panjang sebuah tongkat adalah $Y$ meter, dan $Y$ acak dengan sebaran seragam di $[0,1]$. Tongkat itu dipotong di sebuah titik yang dipilih seragam di sepanjang tongkatnya. Kamu hanya melihat potongan yang sebelah kiri, sepanjang $X$ meter. Jadi, kalau $Y$ diketahui, $X$ seragam di $[0,Y]$.
+
+Dari $X$ kamu harus menebak $Y$. Tebakannya $\hat Y$ dinilai dengan **galat kuadrat rata-rata** (MSE), $E\left[(Y-\hat Y)^2\right]$, kecuali di pertanyaan terakhir. Tebakan yang terbaik di antara semua fungsi dari $X$ adalah rata-rata bersyarat $E[Y|X]$. Tebakan yang terbaik di antara garis lurus $aX+b$ memakai $a=\frac{\text{cov}(X,Y)}{\text{var}(X)}$, dan MSE-nya $\text{var}(Y)-\frac{\text{cov}(X,Y)^2}{\text{var}(X)}$.`, r`The length of a stick is $Y$ metres, and $Y$ is random with a uniform distribution on $[0,1]$. The stick is cut at a point chosen uniformly along its length. You see only the left piece, of length $X$ metres. So, given $Y$, $X$ is uniform on $[0,Y]$.
+
+From $X$ you must guess $Y$. The guess $\hat Y$ is judged by the **mean squared error** (MSE), $E\left[(Y-\hat Y)^2\right]$, except in the last question. The best guess among all functions of $X$ is the conditional mean $E[Y|X]$. The best guess among the straight lines $aX+b$ uses $a=\frac{\text{cov}(X,Y)}{\text{var}(X)}$, and its MSE is $\text{var}(Y)-\frac{\text{cov}(X,Y)^2}{\text{var}(X)}$.`], {},
+    [r`Kerapatan gabungannya $f(x,y) = \frac1y$ untuk $0<x<y<1$. Untuk pertanyaan keempat pakai $\int_0^1\frac{x^a-x^b}{\ln x}dx = \ln\frac{a+1}{b+1}$.`, r`The joint density is $f(x,y) = \frac1y$ for $0<x<y<1$. For the fourth question use $\int_0^1\frac{x^a-x^b}{\ln x}dx = \ln\frac{a+1}{b+1}$.`],
+    part([r`Potongannya 0.2 m. Berapa $E[Y|X=0.2]$?`, r`The piece is 0.2 m long. What is $E[Y|X=0.2]$?`], '', 0.8 / log(5), [r`Untuk $X=x$ kerapatan $Y$ sebanding dengan $\frac1y$ di $[x,1]$. Jadi $E[Y|x]=\frac{\int_x^1y\cdot\frac1y\,dy}{\int_x^1\frac{dy}y} = \frac{1-x}{-\ln x}$.
+
+Untuk $x=0.2$: $\frac{0.8}{\ln5}=0.497$ m.`, r`Given $X=x$ the density of $Y$ is proportional to $\frac1y$ on $[x,1]$. So $E[Y|x]=\frac{\int_x^1y\cdot\frac1y\,dy}{\int_x^1\frac{dy}y} = \frac{1-x}{-\ln x}$.
+
+For $x=0.2$: $\frac{0.8}{\ln5}=0.497$ m.`]),
+    part([r`Berapa kemiringan $a$ dari tebakan linear terbaik $aX+b$?`, r`What is the slope $a$ of the best linear guess $aX+b$?`], '', 6 / 7, [r`$E[X]=\frac12E[Y]=\frac14$, $E[XY]=\frac12E[Y^2]=\frac16$ dan $E[X^2]=\frac13E[Y^2]=\frac19$.
+
+$\text{cov} = \frac16 - \frac14\cdot\frac12 = \frac1{24}$ dan $\text{var}(X) = \frac19 - \frac1{16} = \frac7{144}$, jadi $a=\frac{144}{7\cdot24}=\frac67$.`, r`$E[X]=\frac12E[Y]=\frac14$, $E[XY]=\frac12E[Y^2]=\frac16$ and $E[X^2]=\frac13E[Y^2]=\frac19$.
+
+$\text{cov} = \frac16 - \frac14\cdot\frac12 = \frac1{24}$ and $\text{var}(X) = \frac19 - \frac1{16} = \frac7{144}$, so $a=\frac{144}{7\cdot24}=\frac67$.`]),
+    part([r`Berapa MSE tebakan linear itu, dalam m²?`, r`What is the MSE of that linear guess, in m²?`], '', 1 / 21, [r`$\frac1{12} - \frac{(1/24)^2}{7/144} = \frac1{12} - \frac1{28}=\frac1{21}=0.0476$.`, r`$\frac1{12} - \frac{(1/24)^2}{7/144} = \frac1{12} - \frac1{28}=\frac1{21}=0.0476$.`], 0.005),
+    part([r`Berapa MSE tebakan yang terbaik, kalau semua fungsi dari $X$ diperbolehkan, dalam m²?`, r`What is the MSE of the best guess if every function of $X$ is allowed, in m²?`], '', 1 / 3 - log(4 / 3), [r`MSE-nya $E[Y^2] - E\left[E[Y|X]^2\right]$. Kerapatan $X$ sendiri $-\ln x$, jadi suku kedua adalah $\int_0^1\frac{(1-x)^2}{(\ln x)^2}(-\ln x)\,dx=\int_0^1\frac{(1-x)^2}{-\ln x}dx = \ln\frac43$.
+
+Hasilnya $\frac13-\ln\frac43=0.0457$, hanya 4% lebih baik dari garis lurus.`, r`The MSE is $E[Y^2] - E\left[E[Y|X]^2\right]$. The density of $X$ itself is $-\ln x$, so the second term is $\int_0^1\frac{(1-x)^2}{(\ln x)^2}(-\ln x)\,dx=\int_0^1\frac{(1-x)^2}{-\ln x}dx = \ln\frac43$.
+
+The result is $\frac13-\ln\frac43=0.0457$, only 4% better than the straight line.`], 0.005),
+    part([r`Sekarang yang dinilai adalah rata-rata galat mutlak, $E|Y-\hat Y|$, bukan kuadratnya. Potongannya lagi 0.2 m. Berapa tebakan yang terbaik, dalam meter?`, r`Now the mean absolute error $E|Y-\hat Y|$ is judged, not the square. The piece is again 0.2 m long. What is the best guess, in metres?`], '', sqrt(0.2), [r`Tebakan yang terbaik sekarang adalah **median** bersyarat $m$, titik yang membagi peluang menjadi dua bagian yang sama. $\int_x^m\frac{dy}y = \frac12\int_x^1\frac{dy}y$ memberi $\ln\frac mx=\frac12\ln\frac1x$, jadi $m = \sqrt x=0.447$ m.`, r`The best guess is now the conditional **median** $m$, the point that splits the probability into two equal halves. $\int_x^m\frac{dy}y = \frac12\int_x^1\frac{dy}y$ gives $\ln\frac mx=\frac12\ln\frac1x$, so $m = \sqrt x=0.447$ m.`])),
+
   exam('in-x-sensor', 'in-normal', 45, ['Tiga sensor, satu rusak', 'Three sensors, one broken'],
-    [r`$Y$ berrata-rata nol dan bervarians 4. Tiga sensor membaca $X_i = Y + W_i$ dengan derau berrata-rata nol bervarians 1, 2, 4, semuanya saling bebas.`, r`$Y$ has mean zero and variance 4. Three sensors read $X_i = Y + W_i$ with zero-mean noise of variance 1, 2, 4, all independent.`], {},
-    [r`Presisi ($1/$varians) saling menjumlah. Kalau deraunya berkorelasi, pakai $\mathbf1^TC^{-1}\mathbf1$.`, r`Precisions ($1/$variance) add up. With correlated noise use $\mathbf1^TC^{-1}\mathbf1$.`],
-    part([r`MSE tebakan linear terbaik dari ketiganya?`, r`The MSE of the best linear guess from all three?`], '', 0.5, [r`$\frac1{\text{MSE}} = \frac14+1+\frac12+\frac14 = 2$.`, r`$\frac1{\text{MSE}} = \frac14+1+\frac12+\frac14 = 2$.`]),
-    part([r`Bobot untuk sensor ketiga?`, r`The weight of the third sensor?`], '', 0.125, [r`$\frac{\text{MSE}}{\sigma_3^2}$. Jumlah bobotnya 0.875, bukan 1: sisanya untuk rata-rata awal, nol.`, r`$\frac{\text{MSE}}{\sigma_3^2}$. The weights add up to 0.875, not 1: the rest goes to the prior mean, zero.`]),
-    part([r`Sensor pertama rusak. MSE dari dua yang tersisa?`, r`The first sensor breaks. The MSE from the other two?`], '', 1, [r`$\frac14+\frac12+\frac14 = 1$.`, r`$\frac14+\frac12+\frac14 = 1$.`]),
-    part([r`Kembali ke sensor 1 dan 2 saja, tapi derau keduanya berkorelasi $\rho = 0.5$. MSE-nya?`, r`Back to sensors 1 and 2 only, but their noises have correlation $\rho = 0.5$. The MSE?`], '', 1 / (0.25 + (3 - sqrt(2)) / 1.5), [r`$\mathbf1^TC^{-1}\mathbf1 = \frac{1+2-2\cdot0.707}{2-0.5} = 1.057$, ditambah $\frac14$. Tanpa korelasi: 0.571.`, r`$\mathbf1^TC^{-1}\mathbf1 = \frac{1+2-2\cdot0.707}{2-0.5} = 1.057$, plus $\frac14$. Without correlation: 0.571.`]),
-    part([r`Pada $\rho$ berapa sensor kedua sama sekali nggak berguna?`, r`At what $\rho$ is the second sensor of no use at all?`], '', sqrt(0.5), [r`Bobotnya $\propto\sigma_1^2-\rho\sigma_1\sigma_2 = 0$: $\rho = \frac{\sigma_1}{\sigma_2}$. Di atas itu ia berguna lagi, dengan bobot negatif.`, r`Its weight $\propto\sigma_1^2-\rho\sigma_1\sigma_2 = 0$: $\rho = \frac{\sigma_1}{\sigma_2}$. Above that it helps again, with a negative weight.`]),
-    part([r`Semua saling bebas lagi. Sensor 1 membaca 3, lalu sensor 3 membaca 5. Tebakannya setelah keduanya?`, r`All independent again. Sensor 1 reads 3, then sensor 3 reads 5. The guess after both?`], '', 17 / 6, [r`Setelah yang pertama: $\hat Y = 2.4$, varians 0.8. Inovasinya $5-2.4 = 2.6$, bobotnya $\frac{0.8}{4.8}$: $2.4+0.433$.`, r`After the first: $\hat Y = 2.4$, variance 0.8. The innovation is $5-2.4 = 2.6$, its weight $\frac{0.8}{4.8}$: $2.4+0.433$.`])),
+    [r`Sebuah besaran $Y$ acak, dengan rata-rata nol dan variansi 4. Tiga sensor mengukurnya, dan masing-masing menambahkan derau sendiri:
+
+$$X_i = Y + W_i,\qquad i=1,2,3$$
+
+Derau $W_1$, $W_2$ dan $W_3$ punya rata-rata nol dan variansi 1, 2 dan 4. Kecuali disebut lain semuanya saling bebas, dan juga bebas dari $Y$.
+
+Tebakannya linear, $\hat Y=\sum b_iX_i$, dengan bobot $b_i$ yang membuat galat kuadrat rata-rata (MSE) sekecil mungkin. **Presisi** adalah satu dibagi variansi. Untuk derau yang saling bebas berlaku aturan yang mudah: presisi semua sumber informasi, termasuk pengetahuan awal tentang $Y$, saling menjumlah menjadi $\frac1{\text{MSE}}$, dan bobotnya $b_i=\frac{\text{MSE}}{\sigma_i^2}$.`, r`A quantity $Y$ is random, with mean zero and variance 4. Three sensors measure it, and each adds its own noise:
+
+$$X_i = Y + W_i,\qquad i=1,2,3$$
+
+The noises $W_1$, $W_2$ and $W_3$ have mean zero and variances 1, 2 and 4. Unless stated otherwise they are all independent, and also independent of $Y$.
+
+The guess is linear, $\hat Y=\sum b_iX_i$, with weights $b_i$ that make the mean squared error (MSE) as small as possible. The **precision** is one over the variance. For independent noises there is an easy rule: the precisions of all sources of information, including the prior knowledge about $Y$, add up to $\frac1{\text{MSE}}$, and the weights are $b_i=\frac{\text{MSE}}{\sigma_i^2}$.`], {},
+    [r`Kalau derau-deraunya berkorelasi dengan matriks kovariansi $C$, ganti jumlah presisi sensornya dengan $\mathbf1^TC^{-1}\mathbf1$, dengan $\mathbf1$ vektor yang semua isinya 1.`, r`If the noises are correlated with covariance matrix $C$, replace the sum of the sensor precisions by $\mathbf1^TC^{-1}\mathbf1$, with $\mathbf1$ the vector of all ones.`],
+    part([r`Berapa MSE tebakan linear terbaik dari ketiga sensor?`, r`What is the MSE of the best linear guess from all three sensors?`], '', 0.5, [r`$\frac1{\text{MSE}} = \frac14+1+\frac12+\frac14 = 2$, jadi MSE $=0.5$. Suku yang pertama berasal dari variansi awal $Y$.`, r`$\frac1{\text{MSE}} = \frac14+1+\frac12+\frac14 = 2$, so MSE $=0.5$. The first term comes from the prior variance of $Y$.`]),
+    part([r`Berapa bobot untuk sensor ketiga?`, r`What is the weight of the third sensor?`], '', 0.125, [r`$b_3=\frac{\text{MSE}}{\sigma_3^2}=\frac{0.5}4=0.125$. Jumlah semua bobotnya 0.875, bukan 1. Sisanya jatuh ke rata-rata awal, yang nilainya nol.`, r`$b_3=\frac{\text{MSE}}{\sigma_3^2}=\frac{0.5}4=0.125$. All the weights add up to 0.875, not 1. The rest goes to the prior mean, which is zero.`]),
+    part([r`Sensor pertama rusak. Berapa MSE dari dua sensor yang tersisa?`, r`The first sensor breaks. What is the MSE from the two remaining sensors?`], '', 1, [r`$\frac1{\text{MSE}}=\frac14+\frac12+\frac14 = 1$, jadi MSE $=1$. Sensor yang terbaik menyumbang separuh dari semua presisi.`, r`$\frac1{\text{MSE}}=\frac14+\frac12+\frac14 = 1$, so MSE $=1$. The best sensor contributed half of all the precision.`]),
+    part([r`Hanya sensor 1 dan 2 yang dipakai, tetapi derau keduanya sekarang berkorelasi, dengan koefisien $\rho = 0.5$. Berapa MSE-nya?`, r`Only sensors 1 and 2 are used, but their noises are now correlated, with coefficient $\rho = 0.5$. What is the MSE?`], '', 1 / (0.25 + (3 - sqrt(2)) / 1.5), [r`Kovariansi deraunya $\rho\sigma_1\sigma_2=0.5\sqrt2=0.707$, jadi
+
+$$\mathbf1^TC^{-1}\mathbf1 = \frac{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}{\sigma_1^2\sigma_2^2(1-\rho^2)}=\frac{1+2-1.414}{1.5} = 1.057$$
+
+MSE $=\frac1{0.25+1.057}=0.765$. Tanpa korelasi nilainya 0.571.`, r`The covariance of the noises is $\rho\sigma_1\sigma_2=0.5\sqrt2=0.707$, so
+
+$$\mathbf1^TC^{-1}\mathbf1 = \frac{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}{\sigma_1^2\sigma_2^2(1-\rho^2)}=\frac{1+2-1.414}{1.5} = 1.057$$
+
+MSE $=\frac1{0.25+1.057}=0.765$. Without correlation it is 0.571.`]),
+    part([r`Untuk korelasi $\rho$ berapa sensor kedua sama sekali tidak berguna di samping sensor pertama?`, r`For which correlation $\rho$ is the second sensor of no use at all beside the first?`], '', sqrt(0.5), [r`Bobot sensor kedua sebanding dengan $\sigma_1^2-\rho\sigma_1\sigma_2$. Itu nol kalau $\rho = \frac{\sigma_1}{\sigma_2}=\frac1{\sqrt2}=0.707$.
+
+Di atas nilai itu sensor kedua berguna lagi, dengan bobot yang negatif: ia dipakai untuk memperkirakan derau sensor pertama dan menguranginya.`, r`The weight of the second sensor is proportional to $\sigma_1^2-\rho\sigma_1\sigma_2$. That is zero if $\rho = \frac{\sigma_1}{\sigma_2}=\frac1{\sqrt2}=0.707$.
+
+Above that value the second sensor helps again, with a negative weight: it is used to estimate the noise of the first and subtract it.`]),
+    part([r`Semua derau saling bebas lagi. Sensor 1 membaca 3, dan sesudah itu sensor 3 membaca 5. Sensor 2 tidak dipakai. Berapa tebakannya setelah kedua bacaan itu?`, r`All noises are independent again. Sensor 1 reads 3, and after that sensor 3 reads 5. Sensor 2 is not used. What is the guess after both readings?`], '', 17 / 6, [r`Setelah bacaan pertama presisinya $\frac14+1=1.25$, jadi variansinya 0.8 dan tebakannya $\hat Y = 0.8\cdot3=2.4$.
+
+Bacaan kedua berbeda $5-2.4 = 2.6$ dari yang diharapkan; ini disebut **inovasi**. Bobotnya $\frac{0.8}{0.8+4}=\frac16$, jadi tebakannya menjadi $2.4+0.433=2.83$.`, r`After the first reading the precision is $\frac14+1=1.25$, so the variance is 0.8 and the guess $\hat Y = 0.8\cdot3=2.4$.
+
+The second reading differs by $5-2.4 = 2.6$ from what was expected; this is called the **innovation**. Its weight is $\frac{0.8}{0.8+4}=\frac16$, so the guess becomes $2.4+0.433=2.83$.`])),
 ];
 
 export const INFER_NOISE_EXAMS = [
   exam('in-x-suhu', 'in-wss', 40, ['Suhu ruang server', 'The server room'],
-    [r`Suhu tiap jam adalah proses WSS berrata-rata 20 °C dengan kovarians $C[m] = 4\cdot0.95^{|m|}$ (dalam °C²).`, r`The hourly temperature is a WSS process with mean 20 °C and covariance $C[m] = 4\cdot0.95^{|m|}$ (in °C²).`], {},
-    [r`$\operatorname{var}(\hat\mu) = \frac1N\sum_{|m|<N}\left(1-\frac{|m|}N\right)C[m]$. Untuk $N$ besar jumlahnya $C[0]\frac{1+\rho}{1-\rho}$.`, r`$\operatorname{var}(\hat\mu) = \frac1N\sum_{|m|<N}\left(1-\frac{|m|}N\right)C[m]$. For large $N$ the sum is $C[0]\frac{1+\rho}{1-\rho}$.`],
-    part([r`Sekarang 24 °C. Ramalan linear terbaik untuk 10 jam lagi, dalam °C?`, r`It is 24 °C now. The best linear forecast 10 hours ahead, in °C?`], '', 20 + 4 * 0.95 ** 10, [r`$20 + \rho^{10}\cdot4$.`, r`$20 + \rho^{10}\cdot4$.`], 0.004),
-    part([r`Varians rata-rata 24 pengukuran berturutan (°C²)?`, r`The variance of the average of 24 consecutive readings (°C²)?`], '', MEAN24, [r`Hampir sebesar varians satu pengukuran, 4.`, r`Nearly as large as the variance of a single reading, 4.`]),
-    part([r`Setara berapa pengukuran yang saling bebas?`, r`How many independent readings is that worth?`], '', 4 / MEAN24, [r`$\frac4{\operatorname{var}}$: sehari penuh data hampir nggak lebih dari satu pengukuran.`, r`$\frac4{\operatorname{var}}$: a whole day of data is worth little more than one reading.`]),
-    part([r`Berapa hari yang perlu supaya simpangan rata-ratanya 0.1 °C?`, r`How many days are needed for the average to have a standard deviation of 0.1 °C?`], '', 650, [r`$\frac{4\cdot39}N = 0.01$: $N = 15600$ jam.`, r`$\frac{4\cdot39}N = 0.01$: $N = 15600$ hours.`]),
-    part([r`Proses lain punya $R[0] = 1$ dan $R[1] = 0.9$. Nilai $R[2]$ terkecil yang mungkin?`, r`Another process has $R[0] = 1$ and $R[1] = 0.9$. The smallest possible $R[2]$?`], '', 0.62, [r`Determinan matriks $3\times3$-nya nggak boleh negatif: $R[2]\ge2\cdot0.81-1$. Tercapai oleh sebuah kosinus murni.`, r`The $3\times3$ determinant may not be negative: $R[2]\ge2\cdot0.81-1$. A pure cosine reaches it.`]),
-    part([r`Saklar acak $x(t) = \pm1$ membalik rata-rata 3 kali per detik (Poisson). $R(0.1\text{ s})$?`, r`A random switch $x(t) = \pm1$ flips 3 times per second on average (Poisson). $R(0.1\text{ s})$?`], '', exp(-0.6), [r`$e^{-2\lambda|\tau|}$.`, r`$e^{-2\lambda|\tau|}$.`])),
+    [r`Suhu di sebuah ruang server dicatat setiap jam. Catatan itu diperlakukan sebagai proses acak yang **stasioner dalam arti luas** (WSS): rata-ratanya tetap, dan kovariansi antara dua saat hanya bergantung pada jaraknya. Rata-ratanya 20 °C, dan untuk jarak $m$ jam kovariansinya
+
+$$C[m] = 4\cdot0.95^{|m|}\ \text{(°C)}^2$$
+
+Variansi satu pengukuran jadi $C[0]=4$, dan korelasi antara dua jam yang berurutan $\rho=0.95$.
+
+Rata-rata dari $N$ pengukuran yang berurutan disebut $\hat\mu$. Karena pengukuran-pengukuran itu saling berhubungan, variansinya bukan $\frac{C[0]}N$, melainkan
+
+$$\text{var}(\hat\mu) = \frac1N\sum_{|m|<N}\left(1-\frac{|m|}N\right)C[m]$$
+
+Dua pertanyaan terakhir memakai proses yang lain. $R[m]$ adalah **autokorelasi**, $E\left[x[n]\,x[n+m]\right]$.`, r`The temperature in a server room is recorded every hour. The record is treated as a random process that is **wide-sense stationary** (WSS): its mean is constant, and the covariance between two moments depends only on the distance between them. The mean is 20 °C, and for a distance of $m$ hours the covariance is
+
+$$C[m] = 4\cdot0.95^{|m|}\ \text{(°C)}^2$$
+
+The variance of one reading is therefore $C[0]=4$, and the correlation between two successive hours $\rho=0.95$.
+
+The mean of $N$ successive readings is called $\hat\mu$. Because the readings are related, its variance is not $\frac{C[0]}N$, but
+
+$$\text{var}(\hat\mu) = \frac1N\sum_{|m|<N}\left(1-\frac{|m|}N\right)C[m]$$
+
+The last two questions use other processes. $R[m]$ is the **autocorrelation**, $E\left[x[n]\,x[n+m]\right]$.`], {},
+    [r`Untuk $N$ yang besar jumlah itu mendekati $\sum_mC[m]=C[0]\frac{1+\rho}{1-\rho}$.`, r`For large $N$ that sum tends to $\sum_mC[m]=C[0]\frac{1+\rho}{1-\rho}$.`],
+    part([r`Sekarang suhunya 24 °C. Berapa ramalan linear terbaik untuk suhu 10 jam lagi, dalam °C?`, r`The temperature is 24 °C now. What is the best linear forecast for the temperature 10 hours from now, in °C?`], '', 20 + 4 * 0.95 ** 10, [r`Simpangan dari rata-rata diperkirakan meluruh dengan korelasinya: $20 + \frac{C[10]}{C[0]}\,(24-20)=20+0.95^{10}\cdot4=22.4$ °C.`, r`The deviation from the mean is expected to decay with the correlation: $20 + \frac{C[10]}{C[0]}\,(24-20)=20+0.95^{10}\cdot4=22.4$ °C.`], 0.004),
+    part([r`Berapa variansi rata-rata dari 24 pengukuran yang berurutan, dalam (°C)²?`, r`What is the variance of the mean of 24 successive readings, in (°C)²?`], '', MEAN24, [r`Hitung $\frac4{24}\sum_{|m|<24}\left(1-\frac{|m|}{24}\right)0.95^{|m|}$ dengan komputer. Hasilnya sekitar 2.8, tidak jauh di bawah variansi satu pengukuran, 4.`, r`Compute $\frac4{24}\sum_{|m|<24}\left(1-\frac{|m|}{24}\right)0.95^{|m|}$ with a computer. The result is about 2.8, not far below the variance of a single reading, 4.`]),
+    part([r`Kalau pengukurannya saling bebas, variansi rata-ratanya $\frac4{N}$. Dengan berapa pengukuran yang saling bebas sehari penuh data tadi setara?`, r`If the readings were independent, the variance of their mean would be $\frac4{N}$. To how many independent readings is the full day of data above equivalent?`], '', 4 / MEAN24, [r`$N=\frac4{\text{var}(\hat\mu)}$, dengan variansi dari pertanyaan sebelumnya. Sehari penuh data ternyata hampir tidak lebih berharga daripada satu atau dua pengukuran.`, r`$N=\frac4{\text{var}(\hat\mu)}$, with the variance of the previous question. A whole day of data turns out to be worth little more than one or two readings.`]),
+    part([r`Berapa hari pengukuran yang dibutuhkan supaya simpangan baku rata-ratanya 0.1 °C?`, r`How many days of readings are needed for a standard deviation of the mean of 0.1 °C?`], '', 650, [r`Untuk $N$ yang besar $\text{var}(\hat\mu)\approx\frac{C[0]}N\cdot\frac{1+\rho}{1-\rho}=\frac{4\cdot39}N$. Itu harus 0.01, jadi $N = 15\,600$ jam, yaitu 650 hari.`, r`For large $N$ $\text{var}(\hat\mu)\approx\frac{C[0]}N\cdot\frac{1+\rho}{1-\rho}=\frac{4\cdot39}N$. That must be 0.01, so $N = 15\,600$ hours, which is 650 days.`]),
+    part([r`Sebuah proses lain, dengan rata-rata nol, punya $R[0] = 1$ dan $R[1] = 0.9$. Berapa nilai $R[2]$ terkecil yang mungkin?`, r`Another process, with mean zero, has $R[0] = 1$ and $R[1] = 0.9$. What is the smallest possible value of $R[2]$?`], '', 0.62, [r`Variansi dari kombinasi linear apa pun tidak boleh negatif, jadi matriks $\begin{bmatrix}R_0&R_1&R_2\\R_1&R_0&R_1\\R_2&R_1&R_0\end{bmatrix}$ tidak boleh punya determinan negatif. Itu memberi $R[2]\ge2R[1]^2-1=2\cdot0.81-1=0.62$.
+
+Batas ini dicapai oleh kosinus murni dengan fase acak.`, r`The variance of any linear combination may not be negative, so the matrix $\begin{bmatrix}R_0&R_1&R_2\\R_1&R_0&R_1\\R_2&R_1&R_0\end{bmatrix}$ may not have a negative determinant. That gives $R[2]\ge2R[1]^2-1=2\cdot0.81-1=0.62$.
+
+This limit is reached by a pure cosine with a random phase.`]),
+    part([r`Sebuah saklar bernilai $x(t) = \pm1$ dan membalik di saat-saat yang acak menurut proses Poisson, rata-rata 3 kali per detik. Berapa autokorelasinya pada jarak 0.1 s?`, r`A switch has the value $x(t) = \pm1$ and flips at random moments following a Poisson process, 3 times per second on average. What is its autocorrelation at a distance of 0.1 s?`], '', exp(-0.6), [r`Hasil kali $x(t)x(t+\tau)$ bernilai $+1$ kalau banyaknya pembalikan genap, dan $-1$ kalau ganjil. Untuk sebaran Poisson dengan rata-rata $\lambda\tau$ selisih kedua peluang itu $e^{-2\lambda\tau}$.
+
+$R(0.1)=e^{-2\cdot3\cdot0.1}=0.549$.`, r`The product $x(t)x(t+\tau)$ is $+1$ if the number of flips is even, and $-1$ if it is odd. For a Poisson distribution with mean $\lambda\tau$ the difference of those probabilities is $e^{-2\lambda\tau}$.
+
+$R(0.1)=e^{-2\cdot3\cdot0.1}=0.549$.`])),
+
   exam('in-x-lewat', 'in-lewat', 45, ['Mengintip isi filter', 'Peeking inside a filter'],
-    [r`$y[n] = 0.5\,y[n-1] + x[n] + x[n-1]$. Masukan $x$ putih.`, r`$y[n] = 0.5\,y[n-1] + x[n] + x[n-1]$. The input $x$ is white.`], {},
-    [r`$h = 1,\ 1.5,\ 0.75,\dots$ Hitung $\sum h[n]h[n+m]$ sebagai deret geometri.`, r`$h = 1,\ 1.5,\ 0.75,\dots$ Sum $\sum h[n]h[n+m]$ as a geometric series.`],
-    part([r`$\operatorname{var}(x) = 3$, rata-rata nol. $\operatorname{var}(y)$?`, r`$\operatorname{var}(x) = 3$, mean zero. $\operatorname{var}(y)$?`], '', 12, [r`$3\left(1+\frac{2.25}{1-0.25}\right)$.`, r`$3\left(1+\frac{2.25}{1-0.25}\right)$.`]),
-    part([r`$R_y[1]$?`, r`$R_y[1]$?`], '', 9, [r`$3\left(1\cdot1.5+0.5\cdot3\right)$.`, r`$3\left(1\cdot1.5+0.5\cdot3\right)$.`]),
-    part([r`$x$ diberi rata-rata 2. Rata-rata $y$?`, r`$x$ is given a mean of 2. The mean of $y$?`], '', 8, [r`$2H(1) = 2\cdot\frac2{0.5}$.`, r`$2H(1) = 2\cdot\frac2{0.5}$.`]),
-    part([r`Filternya dianggap nggak dikenal. Masukannya $\pm1$ acak, keluarannya terukur dengan derau tambahan bervarians 1, dan $h[0]$ ditaksir dari 10 000 sampel dengan korelasi. Simpangan taksirannya?`, r`Treat the filter as unknown. The input is random $\pm1$, the output is measured with extra noise of variance 1, and $h[0]$ is estimated by correlation over 10 000 samples. The standard deviation of the estimate?`], '', 0.02, [r`$\sum_{k\ne0}h[k]^2 = 3$, ditambah derau 1: $\sqrt{\frac4{10^4}}$. Bagian respons yang lain ikut jadi derau.`, r`$\sum_{k\ne0}h[k]^2 = 3$, plus noise 1: $\sqrt{\frac4{10^4}}$. The rest of the response acts as noise too.`]),
-    part([r`Proses lain, $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$, punya $R = 2,\ 1,\ -0.5$. $a_2$?`, r`Another process, $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$, has $R = 2,\ 1,\ -0.5$. $a_2$?`], '', -2 / 3, [r`$2a_1+a_2 = 1$, $a_1+2a_2 = -0.5$: $a_1 = \frac56$.`, r`$2a_1+a_2 = 1$, $a_1+2a_2 = -0.5$: $a_1 = \frac56$.`]),
-    part([r`Varians $w$-nya?`, r`The variance of its $w$?`], '', 5 / 6, [r`$R[0]-a_1R[1]-a_2R[2] = 2-\frac56-\frac13$.`, r`$R[0]-a_1R[1]-a_2R[2] = 2-\frac56-\frac13$.`])),
+    [r`Sebuah filter bekerja menurut $y[n] = 0.5\,y[n-1] + x[n] + x[n-1]$. Masukannya $x$ **putih**: sampel-sampelnya tidak saling berhubungan dan punya variansi yang sama. Respons impuls filter itu ditulis $h[n]$, dan respons frekuensinya $H$.
+
+Kalau masukannya putih dengan rata-rata nol dan variansi $\sigma^2$, autokorelasi keluarannya
+
+$$R_y[m]=\sigma^2\sum_nh[n]\,h[n+m]$$
+
+Hubungan ini juga bisa dibalik. Kalau filternya tidak dikenal, kita memasukkan sinyal acak yang kita kenal dan **mengorelasikan** keluarannya dengan masukan itu: rata-rata dari $y[n]\,x[n-k]$ mendekati $h[k]$. Pertanyaan keempat memakai cara ini.
+
+Dua pertanyaan terakhir tentang proses yang lain, $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$, dengan $w$ putih. Kalau dikalikan dengan $x[n-m]$ dan dirata-ratakan, persamaannya menjadi $R[m]=a_1R[m-1]+a_2R[m-2]$ untuk $m\ge1$.`, r`A filter works by $y[n] = 0.5\,y[n-1] + x[n] + x[n-1]$. Its input $x$ is **white**: its samples are uncorrelated and have the same variance. The impulse response of the filter is written $h[n]$, and its frequency response $H$.
+
+If the input is white with mean zero and variance $\sigma^2$, the autocorrelation of the output is
+
+$$R_y[m]=\sigma^2\sum_nh[n]\,h[n+m]$$
+
+This relation can also be turned around. If the filter is unknown, we feed it a random signal that we know and **correlate** its output with that input: the mean of $y[n]\,x[n-k]$ tends to $h[k]$. The fourth question uses this method.
+
+The last two questions are about another process, $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$, with $w$ white. Multiplied by $x[n-m]$ and averaged, this equation becomes $R[m]=a_1R[m-1]+a_2R[m-2]$ for $m\ge1$.`], {},
+    [r`Hitung dulu beberapa nilai $h$: $1,\ 1.5,\ 0.75,\ 0.375,\dots$ Mulai dari $n=1$ setiap nilai adalah separuh dari yang sebelumnya, jadi jumlah-jumlahnya deret geometri.`, r`First compute a few values of $h$: $1,\ 1.5,\ 0.75,\ 0.375,\dots$ From $n=1$ on every value is half of the one before, so the sums are geometric series.`],
+    part([r`Masukannya punya rata-rata nol dan variansi 3. Berapa variansi $y$?`, r`The input has mean zero and variance 3. What is the variance of $y$?`], '', 12, [r`$3\sum h^2=3\left(1+\frac{1.5^2}{1-0.25}\right)=3(1+3)=12$.`, r`$3\sum h^2=3\left(1+\frac{1.5^2}{1-0.25}\right)=3(1+3)=12$.`]),
+    part([r`Berapa $R_y[1]$ untuk masukan itu?`, r`What is $R_y[1]$ for that input?`], '', 9, [r`$\sum h[n]h[n+1]=1\cdot1.5+0.5\sum_{n\ge1}h[n]^2=1.5+0.5\cdot3=3$, jadi $R_y[1]=3\cdot3=9$.`, r`$\sum h[n]h[n+1]=1\cdot1.5+0.5\sum_{n\ge1}h[n]^2=1.5+0.5\cdot3=3$, so $R_y[1]=3\cdot3=9$.`]),
+    part([r`Masukannya sekarang punya rata-rata 2. Berapa rata-rata $y$?`, r`The input now has a mean of 2. What is the mean of $y$?`], '', 8, [r`Rata-rata dikalikan dengan penguatan DC filter: $H=\frac{1+1}{1-0.5}=4$, jadi $2\cdot4=8$.`, r`The mean is multiplied by the DC gain of the filter: $H=\frac{1+1}{1-0.5}=4$, so $2\cdot4=8$.`]),
+    part([r`Anggap filternya tidak dikenal. Masukannya barisan acak $\pm1$, dan keluarannya terukur dengan derau tambahan yang bervariansi 1. $h[0]$ ditaksir dengan korelasi atas 10 000 sampel. Berapa simpangan baku taksiran itu?`, r`Suppose the filter is unknown. The input is a random $\pm1$ sequence, and the output is measured with extra noise of variance 1. $h[0]$ is estimated by correlation over 10,000 samples. What is the standard deviation of that estimate?`], '', 0.02, [r`$y[n]\,x[n]$ terdiri dari $h[0]$ ditambah suku-suku yang tandanya acak: $\sum_{k\ne0}h[k]^2 = 3$ dari sisa respons, dan 1 dari derau ukur. Variansinya 4 per sampel.
+
+Untuk rata-rata $10^4$ sampel simpangan bakunya $\sqrt{\frac4{10^4}}=0.02$. Bagian respons yang lain jadi ikut berlaku sebagai derau.`, r`$y[n]\,x[n]$ consists of $h[0]$ plus terms of random sign: $\sum_{k\ne0}h[k]^2 = 3$ from the rest of the response, and 1 from the measurement noise. The variance is 4 per sample.
+
+For the mean of $10^4$ samples the standard deviation is $\sqrt{\frac4{10^4}}=0.02$. So the rest of the response acts as noise too.`]),
+    part([r`Proses $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$ punya autokorelasi $R[0]=2$, $R[1]=1$ dan $R[2]=-0.5$. Berapa $a_2$?`, r`The process $x[n] = a_1x[n-1]+a_2x[n-2]+w[n]$ has the autocorrelation $R[0]=2$, $R[1]=1$ and $R[2]=-0.5$. What is $a_2$?`], '', -2 / 3, [r`Untuk $m=1$: $2a_1+a_2 = 1$. Untuk $m=2$: $a_1+2a_2 = -0.5$. Penyelesaiannya $a_1 = \frac56$ dan $a_2=-\frac23$.`, r`For $m=1$: $2a_1+a_2 = 1$. For $m=2$: $a_1+2a_2 = -0.5$. The solution is $a_1 = \frac56$ and $a_2=-\frac23$.`]),
+    part([r`Berapa variansi $w$ dalam proses itu?`, r`What is the variance of $w$ in that process?`], '', 5 / 6, [r`Kalikan persamaannya dengan $x[n]$ dan rata-ratakan: $R[0]=a_1R[1]+a_2R[2]+\sigma_w^2$. Jadi $\sigma_w^2=2-\frac56-\frac13=\frac56$.`, r`Multiply the equation by $x[n]$ and average: $R[0]=a_1R[1]+a_2R[2]+\sigma_w^2$. So $\sigma_w^2=2-\frac56-\frac13=\frac56$.`])),
+
   exam('in-x-warna', 'in-psd', 45, ['Warna derau', 'The colour of noise'],
-    [r`Sebuah proses punya $S(\omega) = \frac{1.25+\cos\omega}{1.25-\cos\omega}$.`, r`A process has $S(\omega) = \frac{1.25+\cos\omega}{1.25-\cos\omega}$.`], {},
-    [r`$1.25\pm\cos\omega = |1\pm0.5e^{-j\omega}|^2$. Jadi ia derau putih lewat $\frac{1+0.5z^{-1}}{1-0.5z^{-1}}$.`, r`$1.25\pm\cos\omega = |1\pm0.5e^{-j\omega}|^2$. So it is white noise through $\frac{1+0.5z^{-1}}{1-0.5z^{-1}}$.`],
-    part([r`$S(0)$?`, r`$S(0)$?`], '', 9, [r`$\frac{2.25}{0.25}$.`, r`$\frac{2.25}{0.25}$.`]),
-    part([r`Dayanya, $R[0]$?`, r`Its power, $R[0]$?`], '', 7 / 3, [r`$h = 1, 1, 0.5, 0.25,\dots$: $1+\frac1{1-0.25}$.`, r`$h = 1, 1, 0.5, 0.25,\dots$: $1+\frac1{1-0.25}$.`]),
-    part([r`Berapa persen dayanya di $|\omega|<\frac\pi2$?`, r`What percentage of its power lies in $|\omega|<\frac\pi2$?`], '%', (100 * ((20 / 3) * atan(3) / PI - 0.5)) / (7 / 3), [r`$S = -1+\frac{2.5}{1.25-\cos\omega}$, dan $\int\frac{d\omega}{1.25-\cos\omega} = \frac83\arctan\left(3\tan\frac\omega2\right)$.`, r`$S = -1+\frac{2.5}{1.25-\cos\omega}$, and $\int\frac{d\omega}{1.25-\cos\omega} = \frac83\arctan\left(3\tan\frac\omega2\right)$.`]),
-    part([r`Proses lain, $S = 2.5-2\cos\omega$. Galat terkecil meramalnya satu langkah ke depan?`, r`Another process, $S = 2.5-2\cos\omega$. The least error of predicting it one step ahead?`], '', 2, [r`$2|1-0.5e^{-j\omega}|^2$, dengan nol di dalam lingkaran: $\sigma^2 = 2$. Dari varians 2.5, cuma 20% yang bisa diramal.`, r`$2|1-0.5e^{-j\omega}|^2$, zero inside the circle: $\sigma^2 = 2$. Of the variance 2.5 only 20% can be predicted.`]),
-    part([r`Derau kuantisasi putih dibentuk $1-z^{-1}$, lalu disaring ke $|\omega|<\frac\pi{32}$. Berapa bit untungnya dibanding tanpa pembentukan?`, r`White quantisation noise is shaped by $1-z^{-1}$, then filtered to $|\omega|<\frac\pi{32}$. How many bits does the shaping win?`], '', -0.5 * log2(SHAPED), [r`Nisbahnya $\frac{32}\pi\int_0^{\pi/32}4\sin^2\frac\omega2\,d\omega\approx\frac{\pi^2}{3\cdot32^2}$, dan tiap faktor 4 adalah satu bit.`, r`The ratio is $\frac{32}\pi\int_0^{\pi/32}4\sin^2\frac\omega2\,d\omega\approx\frac{\pi^2}{3\cdot32^2}$, and each factor 4 is one bit.`])),
+    [r`**Kerapatan spektral daya** $S(\omega)$ menunjukkan bagaimana daya sebuah proses acak terbagi di antara frekuensi. Dayanya, untuk rata-rata nol, adalah $R[0]=\frac1{2\pi}\int_{-\pi}^{\pi}S(\omega)\,d\omega$. Derau putih dengan variansi 1 punya $S=1$. Kalau derau itu lewat filter $H$, hasilnya punya $S=|H|^2$.
+
+Di tiga pertanyaan pertama prosesnya punya
+
+$$S(\omega) = \frac{1.25+\cos\omega}{1.25-\cos\omega}$$
+
+Banyak spektrum bisa ditulis sebagai $\sigma^2|H|^2$, dengan $H$ yang respons impulsnya mulai dengan $h[0]=1$ dan yang semua kutub dan nolnya di dalam lingkaran satuan. Itu disebut **faktorisasi spektral**. Bilangan $\sigma^2$ di sana adalah galat kuadrat terkecil kalau sampel berikutnya diramal dari semua sampel sebelumnya. Pertanyaan keempat memakainya.
+
+Pertanyaan terakhir tentang ADC yang **membentuk derau**: derau kuantisasinya, yang semula putih, dikalikan dengan $1-z^{-1}$. Derau itu pindah ke frekuensi tinggi, dan kemudian dibuang oleh filter.`, r`The **power spectral density** $S(\omega)$ shows how the power of a random process is divided among the frequencies. Its power, for mean zero, is $R[0]=\frac1{2\pi}\int_{-\pi}^{\pi}S(\omega)\,d\omega$. White noise of variance 1 has $S=1$. If that noise passes a filter $H$, the result has $S=|H|^2$.
+
+In the first three questions the process has
+
+$$S(\omega) = \frac{1.25+\cos\omega}{1.25-\cos\omega}$$
+
+Many spectra can be written as $\sigma^2|H|^2$, with an $H$ whose impulse response starts with $h[0]=1$ and whose poles and zeros all lie inside the unit circle. That is called **spectral factorisation**. The number $\sigma^2$ in it is the smallest squared error when the next sample is predicted from all previous ones. The fourth question uses this.
+
+The last question is about an ADC with **noise shaping**: its quantisation noise, originally white, is multiplied by $1-z^{-1}$. That noise moves to high frequencies, and is then removed by a filter.`], {},
+    [r`$1.25\pm\cos\omega = |1\pm0.5e^{-j\omega}|^2$. Jadi proses yang pertama adalah derau putih yang lewat filter $\frac{1+0.5z^{-1}}{1-0.5z^{-1}}$.`, r`$1.25\pm\cos\omega = |1\pm0.5e^{-j\omega}|^2$. So the first process is white noise that passed the filter $\frac{1+0.5z^{-1}}{1-0.5z^{-1}}$.`],
+    part([r`Berapa $S(0)$, kerapatan di frekuensi nol?`, r`What is $S(0)$, the density at frequency zero?`], '', 9, [r`$\cos0=1$, jadi $S(0)=\frac{2.25}{0.25}=9$. Di $\omega=\pi$ nilainya $\frac19$: daya proses ini terkumpul di frekuensi rendah.`, r`$\cos0=1$, so $S(0)=\frac{2.25}{0.25}=9$. At $\omega=\pi$ it is $\frac19$: the power of this process is concentrated at low frequencies.`]),
+    part([r`Berapa daya proses itu, $R[0]$?`, r`What is the power of that process, $R[0]$?`], '', 7 / 3, [r`Respons impuls filternya $1, 1, 0.5, 0.25,\dots$ Jadi $R[0]=\sum h^2=1+\frac1{1-0.25}=\frac73$.`, r`The impulse response of the filter is $1, 1, 0.5, 0.25,\dots$ So $R[0]=\sum h^2=1+\frac1{1-0.25}=\frac73$.`]),
+    part([r`Berapa persen dayanya terletak di $|\omega|<\frac\pi2$?`, r`What percentage of its power lies in $|\omega|<\frac\pi2$?`], '%', (100 * ((20 / 3) * atan(3) / PI - 0.5)) / (7 / 3), [r`Tulis $S = -1+\frac{2.5}{1.25-\cos\omega}$, dan pakai $\int\frac{d\omega}{1.25-\cos\omega} = \frac83\arctan\left(3\tan\frac\omega2\right)$.
+
+Daya di antara $\pm\frac\pi2$ adalah $\frac1{2\pi}\left(-\pi+2.5\cdot\frac{16}3\arctan3\right)=2.15$. Dibagi $\frac73$ hasilnya 92%.`, r`Write $S = -1+\frac{2.5}{1.25-\cos\omega}$, and use $\int\frac{d\omega}{1.25-\cos\omega} = \frac83\arctan\left(3\tan\frac\omega2\right)$.
+
+The power between $\pm\frac\pi2$ is $\frac1{2\pi}\left(-\pi+2.5\cdot\frac{16}3\arctan3\right)=2.15$. Divided by $\frac73$ that is 92%.`]),
+    part([r`Proses yang lain punya $S = 2.5-2\cos\omega$. Berapa galat kuadrat rata-rata terkecil kalau sampel berikutnya diramal dari semua sampel sebelumnya?`, r`Another process has $S = 2.5-2\cos\omega$. What is the smallest mean squared error when the next sample is predicted from all previous ones?`], '', 2, [r`$S=2\,|1-0.5e^{-j\omega}|^2$, dengan nol di 0.5, di dalam lingkaran satuan. Jadi $\sigma^2 = 2$.
+
+Variansi prosesnya 2.5, jadi hanya 20% darinya yang bisa diramal. Penulisan $S=0.5\,|1-2e^{-j\omega}|^2$ juga benar, tetapi nolnya di luar lingkaran, dan 0.5 bukan galat ramalannya.`, r`$S=2\,|1-0.5e^{-j\omega}|^2$, with its zero at 0.5, inside the unit circle. So $\sigma^2 = 2$.
+
+The variance of the process is 2.5, so only 20% of it can be predicted. Writing $S=0.5\,|1-2e^{-j\omega}|^2$ is also correct, but its zero lies outside the circle, and 0.5 is not the prediction error.`]),
+    part([r`Derau kuantisasi yang putih dibentuk dengan $1-z^{-1}$, lalu disaring sehingga hanya $|\omega|<\frac\pi{32}$ yang tersisa. Berapa bit untungnya, dibandingkan dengan penyaringan yang sama tanpa pembentukan derau?`, r`White quantisation noise is shaped by $1-z^{-1}$, and then filtered so that only $|\omega|<\frac\pi{32}$ is left. How many bits are won, compared with the same filtering without noise shaping?`], '', -0.5 * log2(SHAPED), [r`$|1-e^{-j\omega}|^2=4\sin^2\frac\omega2\approx\omega^2$. Perbandingan daya derau yang tersisa adalah rata-rata fungsi ini di pita itu:
+
+$$\frac{32}\pi\int_0^{\pi/32}4\sin^2\frac\omega2\,d\omega\approx\frac{\pi^2}{3\cdot32^2}=0.0032$$
+
+Setiap faktor 4 dalam daya bernilai satu bit, jadi untungnya $\frac12\log_2\frac1{0.0032}=4.1$ bit.`, r`$|1-e^{-j\omega}|^2=4\sin^2\frac\omega2\approx\omega^2$. The ratio of the noise power that is left is the mean of this function over the band:
+
+$$\frac{32}\pi\int_0^{\pi/32}4\sin^2\frac\omega2\,d\omega\approx\frac{\pi^2}{3\cdot32^2}=0.0032$$
+
+Every factor 4 in power is worth one bit, so the gain is $\frac12\log_2\frac1{0.0032}=4.1$ bits.`])),
 ];
+
 
 export const INFER_FILTER_EXAMS = [
   exam('in-x-wiener', 'in-wiener', 50, ['Berapa harga masa depan?', 'What is the future worth?'],
