@@ -219,252 +219,314 @@ lesson('vk-turunan', 'vk-analitik', 'Fungsi analitik ¦ Analytic functions', 'Ba
 ^ $v=0$, jadi menurut Cauchy-Riemann $u_x=u_y=0$. ¦ $v=0$, so by Cauchy-Riemann $u_x=u_y=0$.
 `),
 
-lesson('vk-cauchy', 'vk-analitik', 'Teorema Cauchy ¦ Cauchy\'s theorem', 'Integral di lintasan tertutup hilang selama fungsinya analitik di dalam. Jadi lintasannya boleh kamu geser sesukamu. ¦ The integral round a closed path vanishes as long as the function is analytic inside. So you may move the path as you like.', String.raw`
-. Integral kontur adalah integral garis: potong lintasan $C$ jadi langkah kecil $dz$, kalikan dengan $f$, jumlahkan. Dengan $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$. ¦ A contour integral is a line integral: cut the path $C$ into small steps $dz$, multiply by $f$ and add. With $z(t)$: $\int_Cf\,dz=\int_a^bf(z(t))\,z'(t)\,dt$.
+lesson('vk-cauchy', 'vk-analitik', 'Teorema Cauchy ¦ Cauchy\'s theorem', 'Bab ini menjelaskan integral sepanjang sebuah lintasan di bidang kompleks, dan mengapa lintasan itu boleh digeser selama fungsinya analitik di daerah yang dilewatinya. ¦ This chapter explains the integral along a path in the complex plane, and why that path may be moved as long as the function is analytic in the region it sweeps over.', String.raw`
+. Kerja sebuah gaya di antara dua titik kadang bergantung pada jalan yang diambil, dan kadang tidak. Untuk gravitasi hanya kedua ujungnya yang penting, tetapi untuk gesekan jalan yang memutar lebih mahal. Integral fungsi kompleks punya pertanyaan yang sama, dan jawabannya sangat rapi: untuk [fungsi analitik](#/math/lessons/vk-turunan) jalannya tidak penting. ¦ The work of a force between two points sometimes depends on the route taken, and sometimes not. For gravity only the two ends matter, but for friction a detour costs more. The integral of a complex function raises the same question, and the answer is very neat: for an [analytic function](#/math/lessons/vk-turunan) the route does not matter.
+: Integral kontur ¦ Contour integral :: $\int_Cf\,dz$. Potong lintasan $C$ menjadi langkah-langkah kecil $dz$ (bilangan kompleks), kalikan masing-masing dengan nilai $f$ di sana, dan jumlahkan. Kalau lintasannya ditulis sebagai $z(t)$ dengan $a\le t\le b$, hasilnya $\int_a^bf(z(t))\,z'(t)\,dt$. ¦ $\int_Cf\,dz$. Cut the path $C$ into small steps $dz$ (complex numbers), multiply each by the value of $f$ there, and add. If the path is written as $z(t)$ with $a\le t\le b$, the result is $\int_a^bf(z(t))\,z'(t)\,dt$.
+: Kurva tertutup sederhana ¦ Simple closed curve :: lintasan yang kembali ke titik awalnya tanpa memotong dirinya sendiri. Kita menulis $\oint_C$ dan mengambil arah berlawanan jarum jam, kecuali kalau dikatakan lain. ¦ a path that returns to its starting point without crossing itself. We write $\oint_C$ and take the anticlockwise direction, unless something else is said.
 # Satu integral yang memegang semuanya ¦ One integral that holds everything
-{! Untuk lingkaran $|z-a|=r$ berlawanan jarum jam dan $n$ bulat: $\oint(z-a)^n\,dz=2\pi i$ kalau $n=-1$, dan $0$ kalau nggak. ¦ For the anticlockwise circle $|z-a|=r$ and whole $n$: $\oint(z-a)^n\,dz=2\pi i$ if $n=-1$, and $0$ otherwise.
-. **Asumsi:** pusat lingkarannya $a$ dan $r>0$. Jari-jarinya nggak berpengaruh. ¦ **Assumption:** the circle is centred at $a$ and $r>0$. The radius does not matter.
-. $z=a+re^{it}$, $dz=ire^{it}dt$: $\int_0^{2\pi}ir^{n+1}e^{i(n+1)t}dt$. Untuk $n\ne-1$ eksponensialnya berputar penuh $n+1$ kali, jadi nol. Untuk $n=-1$ integrannya $i$ ✓. $\blacksquare$ ¦ $z=a+re^{it}$, $dz=ire^{it}dt$: $\int_0^{2\pi}ir^{n+1}e^{i(n+1)t}dt$. For $n\ne-1$ the exponential makes $n+1$ full turns and gives zero. For $n=-1$ the integrand is $i$ ✓. $\blacksquare$
-. Itu lompatan logaritma dari materi pertama: $\frac1z$ punya antiturunan $\log z$, dan sekali keliling nilainya naik $2\pi i$. ¦ It is the jump of the logarithm from the first lesson: $\frac1z$ has the antiderivative $\log z$, which rises by $2\pi i$ in one turn.
+. Mulai dari contoh yang paling penting. Hampir semua yang akan datang bisa dibawa kembali ke integral ini. ¦ We start with the most important example. Almost everything to come can be reduced to this integral.
+{! Untuk lingkaran $|z-a|=r$ dan $n$ bulat berlaku $\oint(z-a)^n\,dz=2\pi i$ kalau $n=-1$, dan $0$ untuk semua $n$ yang lain. ¦ For the circle $|z-a|=r$ and whole $n$, $\oint(z-a)^n\,dz=2\pi i$ if $n=-1$, and $0$ for all other $n$.
+. **Asumsi:** lingkarannya berpusat di $a$, berjari-jari $r>0$, dan dilalui sekali berlawanan arah jarum jam. ¦ **Assumption:** the circle has its centre at $a$ and radius $r>0$, and is traversed once anticlockwise.
+. **Langkah 1: tulis lintasannya.** $z=a+re^{it}$ dan $dz=ire^{it}\,dt$ untuk $0\le t\le2\pi$. Integralnya menjadi $\int_0^{2\pi}ir^{n+1}e^{i(n+1)t}\,dt$. ¦ **Step 1: write the path.** $z=a+re^{it}$ and $dz=ire^{it}\,dt$ for $0\le t\le2\pi$. The integral becomes $\int_0^{2\pi}ir^{n+1}e^{i(n+1)t}\,dt$.
+. **Langkah 2: $n\ne-1$.** Eksponensialnya membuat $n+1$ putaran penuh, jadi rata-ratanya nol. ¦ **Step 2: $n\ne-1$.** The exponential makes $n+1$ full turns, so its mean is zero.
+. **Langkah 3: $n=-1$.** Yang diintegralkan tinggal $i$, dan hasilnya $2\pi i$. $\blacksquare$ ¦ **Step 3: $n=-1$.** What is integrated is just $i$, and the result is $2\pi i$. $\blacksquare$
+. **Artinya.** Antiturunan $\frac1z$ adalah $\log z$, dan [sekali mengelilingi 0](#/math/lessons/vk-bidang) logaritma itu naik $2\pi i$. Jari-jarinya tidak berpengaruh. ¦ **What it means.** The antiderivative of $\frac1z$ is $\log z$, and in [one turn around 0](#/math/lessons/vk-bidang) that logarithm rises by $2\pi i$. The radius has no effect.
+. **Batas berlakunya:** $n$ harus bulat. Untuk $z^{1/2}$ nilainya tidak kembali ke nilai awal sesudah satu putaran. ¦ **Where it stops:** $n$ must be whole. For $z^{1/2}$ the value does not return to its first value after one turn.
 }
-{= Hitung $\int\bar z\,dz$ dari $1$ ke $-1$ lewat setengah lingkaran atas, dan lewat garis lurus. ¦ Compute $\int\bar z\,dz$ from $1$ to $-1$ along the upper half circle, and along the straight line.
-. Busur: $\bar z=e^{-it}$, $dz=ie^{it}dt$, jadi $\int_0^\pi i\,dt=i\pi$. Garis: $\int_1^{-1}x\,dx=0$. ¦ The arc: $\bar z=e^{-it}$, $dz=ie^{it}dt$, so $\int_0^\pi i\,dt=i\pi$. The line: $\int_1^{-1}x\,dx=0$.
-. Hasilnya bergantung pada lintasan. $\bar z$ memang nggak analitik. ¦ The result depends on the path. And $\bar z$ is indeed not analytic.
+{= Hitung $\int\bar z\,dz$ dari $1$ ke $-1$, sekali lewat setengah lingkaran atas dan sekali lewat garis lurus. ¦ Compute $\int\bar z\,dz$ from $1$ to $-1$, once along the upper half circle and once along the straight line.
+. **Busur.** $z=e^{it}$, jadi $\bar z=e^{-it}$ dan $dz=ie^{it}\,dt$. Integralnya $\int_0^\pi i\,dt=i\pi$. ¦ **The arc.** $z=e^{it}$, so $\bar z=e^{-it}$ and $dz=ie^{it}\,dt$. The integral is $\int_0^\pi i\,dt=i\pi$.
+. **Garis.** Di sana $z=x$ real, jadi $\int_1^{-1}x\,dx=0$. ¦ **The line.** There $z=x$ is real, so $\int_1^{-1}x\,dx=0$.
+. **Artinya.** Hasilnya bergantung pada lintasannya. $\bar z$ memang tidak analitik. ¦ **What it means.** The result depends on the path. And $\bar z$ is indeed not analytic.
 }
 # Teoremanya ¦ The theorem
-{! (Cauchy) Kalau $f$ analitik di kurva tertutup sederhana $C$ dan di seluruh bagian dalamnya, maka $\oint_Cf\,dz=0$. ¦ (Cauchy) If $f$ is analytic on a simple closed curve $C$ and everywhere inside it, then $\oint_Cf\,dz=0$.
-. **Asumsi:** di bukti ini $f'$ juga kontinu. (Goursat membuktikan bahwa asumsi itu bisa dibuang.) ¦ **Assumption:** in this proof $f'$ is also continuous. (Goursat proved that this assumption can be dropped.)
-. $f\,dz=(u+iv)(dx+i\,dy)=(u\,dx-v\,dy)+i(v\,dx+u\,dy)$. Pakai [teorema Green](#/math/lessons/mv-green) dua kali: ¦ $f\,dz=(u+iv)(dx+i\,dy)=(u\,dx-v\,dy)+i(v\,dx+u\,dy)$. Use [Green's theorem](#/math/lessons/mv-green) twice:
+{! (Cauchy) Kalau $f$ analitik di sebuah kurva tertutup sederhana $C$ dan di seluruh bagian dalamnya, maka $\oint_Cf\,dz=0$. ¦ (Cauchy) If $f$ is analytic on a simple closed curve $C$ and everywhere inside it, then $\oint_Cf\,dz=0$.
+. **Asumsi:** dalam bukti ini $f'$ juga kontinu. Goursat menunjukkan bahwa teoremanya benar tanpa asumsi itu. ¦ **Assumption:** in this proof $f'$ is also continuous. Goursat showed that the theorem is true without this assumption.
+. **Langkah 1: pisahkan bagian real dan imajiner.** $f\,dz=(u+iv)(dx+i\,dy)=(u\,dx-v\,dy)+i(v\,dx+u\,dy)$. ¦ **Step 1: separate the real and imaginary parts.** $f\,dz=(u+iv)(dx+i\,dy)=(u\,dx-v\,dy)+i(v\,dx+u\,dy)$.
+. **Langkah 2: pakai [teorema Green](#/math/lessons/mv-green) dua kali.** Ia mengubah integral di pinggir menjadi integral luas di dalamnya: ¦ **Step 2: use [Green’s theorem](#/math/lessons/mv-green) twice.** It turns the integral over the rim into an integral over the area inside:
 = \oint_Cf\,dz=\iint(-v_x-u_y)\,dA+i\iint(u_x-v_y)\,dA
-. Kedua integran nol karena Cauchy-Riemann ✓. $\blacksquare$ ¦ Both integrands are zero by Cauchy-Riemann ✓. $\blacksquare$
-. **Batas berlakunya:** satu titik rusak di dalam sudah cukup untuk menggagalkannya: $\oint\frac{dz}z=2\pi i$. ¦ **Where it stops:** a single bad point inside is enough to break it: $\oint\frac{dz}z=2\pi i$.
+. **Langkah 3: pakai Cauchy-Riemann.** $u_y=-v_x$ dan $u_x=v_y$, jadi kedua integral luas itu nol. $\blacksquare$ ¦ **Step 3: use Cauchy-Riemann.** $u_y=-v_x$ and $u_x=v_y$, so both area integrals are zero. $\blacksquare$
+. **Artinya.** Dua lintasan dengan ujung yang sama bersama-sama membentuk sebuah kurva tertutup. Jadi kalau $f$ analitik di antaranya, integral lewat keduanya sama. ¦ **What it means.** Two paths with the same ends together form a closed curve. So if $f$ is analytic between them, the integrals along both are equal.
+. **Batas berlakunya:** satu titik saja di dalam $C$ tempat $f$ tidak analitik sudah merusaknya: $\oint\frac{dz}z=2\pi i$. ¦ **Where it stops:** a single point inside $C$ where $f$ is not analytic already spoils it: $\oint\frac{dz}z=2\pi i$.
 }
-{! (Deformasi) Kalau $f$ analitik di antara dua kurva tertutup $C_1$ dan $C_2$ yang searah, dengan $C_2$ di dalam $C_1$, maka $\oint_{C_1}f\,dz=\oint_{C_2}f\,dz$. ¦ (Deformation) If $f$ is analytic between two closed curves $C_1$ and $C_2$ of the same direction, with $C_2$ inside $C_1$, then $\oint_{C_1}f\,dz=\oint_{C_2}f\,dz$.
-. **Asumsi:** $f$ analitik di kedua kurva dan di daerah di antaranya. Di dalam $C_2$ boleh rusak. ¦ **Assumption:** $f$ is analytic on both curves and in the region between them. Inside $C_2$ it may misbehave.
-. Hubungkan keduanya dengan satu potongan $K$. Lintasan $C_1$, lalu $K$ masuk, $C_2$ dibalik, lalu $K$ keluar mengelilingi daerah yang bersih, jadi integralnya nol. $K$ dilewati dua kali dengan arah berlawanan dan saling hapus ✓. $\blacksquare$ ¦ Join them with a cut $K$. The path $C_1$, then $K$ inward, $C_2$ backwards, then $K$ outward surrounds a clean region, so its integral is zero. $K$ is walked twice in opposite directions and cancels ✓. $\blacksquare$
-. Inilah alat utama seluruh mata kuliah: ganti kontur yang sulit dengan lingkaran kecil di sekitar titik-titik rusaknya. ¦ This is the main tool of the whole course: replace a difficult contour by small circles around its bad points.
+. Kalau ada titik yang rusak di dalam, integralnya mungkin tidak nol. Tetapi kita tetap boleh menggeser lintasannya, asalkan ia tidak melewati titik itu. ¦ If there is a bad point inside, the integral may not be zero. But we may still move the path, as long as it does not pass over that point.
+{! (Deformasi) $C_1$ dan $C_2$ dua kurva tertutup yang searah, dengan $C_2$ di dalam $C_1$. Kalau $f$ analitik di antara keduanya, maka $\oint_{C_1}f\,dz=\oint_{C_2}f\,dz$. ¦ (Deformation) $C_1$ and $C_2$ are two closed curves of the same direction, with $C_2$ inside $C_1$. If $f$ is analytic between them, then $\oint_{C_1}f\,dz=\oint_{C_2}f\,dz$.
+. **Asumsi:** $f$ analitik di kedua kurva dan di daerah di antaranya. Di dalam $C_2$ $f$ boleh rusak. ¦ **Assumption:** $f$ is analytic on both curves and in the region between them. Inside $C_2$ $f$ may misbehave.
+. **Langkah 1: buat satu kurva tertutup.** Hubungkan keduanya dengan sebuah potongan $K$. Ikuti $C_1$, lalu $K$ ke dalam, lalu $C_2$ dengan arah terbalik, lalu $K$ ke luar. Kurva ini hanya mengelilingi daerah tempat $f$ analitik, jadi integralnya nol. ¦ **Step 1: make one closed curve.** Join the two by a cut $K$. Follow $C_1$, then $K$ inwards, then $C_2$ backwards, then $K$ outwards. This curve surrounds only the region where $f$ is analytic, so its integral is zero.
+. **Langkah 2: potongannya hilang.** $K$ dilewati dua kali dengan arah yang berlawanan. Yang tersisa $\oint_{C_1}-\oint_{C_2}=0$. $\blacksquare$ ¦ **Step 2: the cut disappears.** $K$ is walked twice in opposite directions. What remains is $\oint_{C_1}-\oint_{C_2}=0$. $\blacksquare$
+. **Artinya.** Inilah alat utama mata kuliah ini: kontur yang sulit boleh diganti dengan lingkaran-lingkaran kecil di sekitar titik yang rusak. ¦ **What it means.** This is the main tool of this course: a difficult contour may be replaced by small circles around the bad points.
+. **Batas berlakunya:** kalau lintasannya digeser melewati sebuah titik yang rusak, nilainya bisa melompat. ¦ **Where it stops:** if the path is moved over a bad point, the value can jump.
 }
-{= Hitung $\oint\frac{dz}{z^2-1}$ di $|z-1|=1$ dan di $|z|=3$. ¦ Compute $\oint\frac{dz}{z^2-1}$ on $|z-1|=1$ and on $|z|=3$.
-. $\frac1{z^2-1}=\frac12\left(\frac1{z-1}-\frac1{z+1}\right)$. Lingkaran pertama cuma memuat 1: $\frac12\cdot2\pi i=\pi i$. ¦ $\frac1{z^2-1}=\frac12\left(\frac1{z-1}-\frac1{z+1}\right)$. The first circle contains only 1: $\frac12\cdot2\pi i=\pi i$.
-. Lingkaran kedua memuat dua-duanya: $\frac12(2\pi i-2\pi i)=0$. ¦ The second contains both: $\frac12(2\pi i-2\pi i)=0$.
+{= Hitung $\oint\frac{dz}{z^2-1}$ di lingkaran $|z-1|=1$ dan di lingkaran $|z|=3$. ¦ Compute $\oint\frac{dz}{z^2-1}$ on the circle $|z-1|=1$ and on the circle $|z|=3$.
+. **Pecahan parsial.** $\frac1{z^2-1}=\frac12\left(\frac1{z-1}-\frac1{z+1}\right)$. Titik yang rusak adalah $1$ dan $-1$. ¦ **Partial fractions.** $\frac1{z^2-1}=\frac12\left(\frac1{z-1}-\frac1{z+1}\right)$. The bad points are $1$ and $-1$.
+. **Lingkaran pertama** hanya memuat 1, jadi hasilnya $\frac12\cdot2\pi i=\pi i$. ¦ **The first circle** contains only 1, so the result is $\frac12\cdot2\pi i=\pi i$.
+. **Lingkaran kedua** memuat keduanya, jadi hasilnya $\frac12(2\pi i-2\pi i)=0$. ¦ **The second circle** contains both, so the result is $\frac12(2\pi i-2\pi i)=0$.
 }
-. **Taksiran ML.** $\left|\int_Cf\,dz\right|\le ML$, dengan $M$ nilai $|f|$ terbesar di $C$ dan $L$ panjangnya. Ini segitiga yang dijumlahkan, dan dipakai terus untuk membuang busur besar. ¦ **The ML estimate.** $\left|\int_Cf\,dz\right|\le ML$, with $M$ the largest $|f|$ on $C$ and $L$ its length. It is the triangle inequality added up, and it is used all the time to throw away large arcs.
+. Sering kita tidak ingin menghitung sebuah integral, tetapi hanya menunjukkan bahwa ia kecil. Untuk itu ada taksiran yang sederhana, yang disebut taksiran ML: ¦ Often we do not want to compute an integral, but only to show that it is small. For this there is a simple estimate, called the ML estimate:
+= \left|\int_Cf\,dz\right|\le ML
+. Di sini $M$ adalah nilai $|f|$ yang terbesar di $C$, dan $L$ panjang $C$. Alasannya: besar sebuah jumlah tidak pernah melebihi jumlah besarnya. ¦ Here $M$ is the largest value of $|f|$ on $C$, and $L$ the length of $C$. The reason: the size of a sum never exceeds the sum of the sizes.
 & vk-jumlah Jumlah langkah $\frac{dz}z$ mengelilingi lingkaran satuan yang pusatnya digeser. Begitu titik 0 keluar dari lingkaran, hasil akhirnya melompat dari $2\pi$ ke 0. ¦ The running sum of the steps $\frac{dz}z$ round a unit circle whose centre is moved. As soon as the point 0 leaves the circle, the final value jumps from $2\pi$ to 0.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $\int_Cf\,dz=\int_a^bf(z(t))z'(t)\,dt$ | Integral kontur sepanjang $C$ ¦ Contour integral along $C$ |
+| $\oint\frac{dz}{z-a}=2\pi i$ | Sekali mengelilingi $a$ ¦ Once around $a$ |
+| $\oint_Cf\,dz=0$ | $f$ analitik di $C$ dan di dalamnya ¦ $f$ analytic on and inside $C$ |
+| Deformasi ¦ Deformation | Lintasan boleh digeser selama tidak melewati titik yang rusak ¦ A path may be moved as long as it passes over no bad point |
+| $ML$ | Batas atas untuk besar integralnya ¦ Upper bound for the size of the integral |
 # Tantangan ¦ Challenges
-{ (Bilangan lilitan) $C$ kurva tertutup mulus yang nggak lewat $a$. Buktikan $\frac1{2\pi i}\oint_C\frac{dz}{z-a}$ selalu bilangan bulat. ¦ (Winding number) $C$ is a smooth closed curve that misses $a$. Prove that $\frac1{2\pi i}\oint_C\frac{dz}{z-a}$ is always a whole number.
-. Misalkan $g(t)=\int_0^t\frac{z'(s)}{z(s)-a}ds$. Turunan $e^{-g(t)}(z(t)-a)$ adalah $e^{-g}\left(z'-\frac{z'}{z-a}(z-a)\right)=0$, jadi nilainya konstan ✓. ¦ Let $g(t)=\int_0^t\frac{z'(s)}{z(s)-a}ds$. The derivative of $e^{-g(t)}(z(t)-a)$ is $e^{-g}\left(z'-\frac{z'}{z-a}(z-a)\right)=0$, so it is constant ✓.
-. Di awal dan akhir $z$ sama, jadi $e^{-g(1)}=1$, artinya $g(1)=2\pi ik$. $\blacksquare$ ¦ At the start and the end $z$ is the same, so $e^{-g(1)}=1$, which means $g(1)=2\pi ik$. $\blacksquare$
+{ **Bilangan lilitan.** $C$ sebuah kurva tertutup yang mulus dan tidak melewati titik $a$. Ia boleh memotong dirinya sendiri. Buktikan bahwa $\frac1{2\pi i}\oint_C\frac{dz}{z-a}$ selalu sebuah bilangan bulat. ¦ **Winding number.** $C$ is a smooth closed curve that does not pass through the point $a$. It may cross itself. Prove that $\frac1{2\pi i}\oint_C\frac{dz}{z-a}$ is always a whole number.
+. **Integral sampai waktu $t$.** Tulis lintasannya sebagai $z(t)$ untuk $0\le t\le1$, dan ambil $g(t)=\int_0^t\frac{z'(s)}{z(s)-a}\,ds$. ¦ **The integral up to time $t$.** Write the path as $z(t)$ for $0\le t\le1$, and take $g(t)=\int_0^t\frac{z'(s)}{z(s)-a}\,ds$.
+. **Sebuah besaran yang konstan.** Turunan dari $e^{-g(t)}(z(t)-a)$ adalah $e^{-g}\left(z'-\frac{z'}{z-a}(z-a)\right)=0$. ¦ **A constant quantity.** The derivative of $e^{-g(t)}(z(t)-a)$ is $e^{-g}\left(z'-\frac{z'}{z-a}(z-a)\right)=0$.
+. **Bandingkan awal dan akhir.** $z(1)=z(0)$, jadi $e^{-g(1)}=e^{-g(0)}=1$. Artinya $g(1)=2\pi ik$ dengan $k$ bulat. $\blacksquare$ ¦ **Compare start and end.** $z(1)=z(0)$, so $e^{-g(1)}=e^{-g(0)}=1$. That means $g(1)=2\pi ik$ with $k$ whole. $\blacksquare$
+. Bilangan $k$ itu menghitung berapa kali $C$ mengelilingi $a$. ¦ That number $k$ counts how many times $C$ goes around $a$.
 }
-{ (Fresnel) Hitung $\int_0^\infty\cos x^2\,dx$ dengan membandingkan sinar real dan sinar bersudut $45°$. ¦ (Fresnel) Compute $\int_0^\infty\cos x^2\,dx$ by comparing the real ray with the ray at $45°$.
-. $e^{iz^2}$ analitik di mana-mana. Ambil irisan $0\to R\to Re^{i\pi/4}\to0$. Di sinar miring $z=te^{i\pi/4}$, $e^{iz^2}=e^{-t^2}$ ✓. ¦ $e^{iz^2}$ is analytic everywhere. Take the wedge $0\to R\to Re^{i\pi/4}\to0$. On the slanted ray $z=te^{i\pi/4}$ and $e^{iz^2}=e^{-t^2}$ ✓.
-. Di busur $|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$, jadi integralnya paling banyak $R\int_0^{\pi/4}e^{-4R^2\theta/\pi}d\theta<\frac\pi{4R}\to0$ ✓. ¦ On the arc $|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$, so its integral is at most $R\int_0^{\pi/4}e^{-4R^2\theta/\pi}d\theta<\frac\pi{4R}\to0$ ✓.
-. $\int_0^\infty e^{ix^2}dx=e^{i\pi/4}\frac{\sqrt\pi}2$. Bagian realnya $\frac{\sqrt{2\pi}}4=0.6267$, dan $\int\sin x^2$ sama besar. Dipakai di difraksi cahaya. $\blacksquare$ ¦ $\int_0^\infty e^{ix^2}dx=e^{i\pi/4}\frac{\sqrt\pi}2$. Its real part is $\frac{\sqrt{2\pi}}4=0.6267$, and $\int\sin x^2$ is the same. It is used in the diffraction of light. $\blacksquare$
+{ **Integral Fresnel.** Hitung $\int_0^\infty\cos x^2\,dx$ dengan membandingkan sinar real dengan sinar yang bersudut $45°$. Pakai bahwa $\int_0^\infty e^{-t^2}\,dt=\frac{\sqrt\pi}2$. ¦ **Fresnel’s integral.** Compute $\int_0^\infty\cos x^2\,dx$ by comparing the real ray with the ray at $45°$. Use that $\int_0^\infty e^{-t^2}\,dt=\frac{\sqrt\pi}2$.
+. **Pilih kurvanya.** $e^{iz^2}$ analitik di mana-mana. Ambil irisan $0\to R\to Re^{i\pi/4}\to0$; integralnya nol. Di sinar yang miring $z=te^{i\pi/4}$, jadi $z^2=it^2$ dan $e^{iz^2}=e^{-t^2}$. ¦ **Choose the curve.** $e^{iz^2}$ is analytic everywhere. Take the wedge $0\to R\to Re^{i\pi/4}\to0$; its integral is zero. On the slanted ray $z=te^{i\pi/4}$, so $z^2=it^2$ and $e^{iz^2}=e^{-t^2}$.
+. **Busurnya hilang.** Di sana $|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$. Jadi integralnya paling besar $R\int_0^{\pi/4}e^{-4R^2\theta/\pi}\,d\theta<\frac\pi{4R}\to0$. ¦ **The arc disappears.** There $|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$. So its integral is at most $R\int_0^{\pi/4}e^{-4R^2\theta/\pi}\,d\theta<\frac\pi{4R}\to0$.
+. **Hasilnya.** $\int_0^\infty e^{ix^2}\,dx=e^{i\pi/4}\frac{\sqrt\pi}2$. Bagian realnya $\frac{\sqrt{2\pi}}4=0.6267$, dan $\int_0^\infty\sin x^2\,dx$ sama besar. $\blacksquare$ ¦ **The result.** $\int_0^\infty e^{ix^2}\,dx=e^{i\pi/4}\frac{\sqrt\pi}2$. Its real part is $\frac{\sqrt{2\pi}}4=0.6267$, and $\int_0^\infty\sin x^2\,dx$ is equally large. $\blacksquare$
+. Integral ini muncul di difraksi cahaya di tepi sebuah layar. ¦ This integral appears in the diffraction of light at the edge of a screen.
 }
-{ (Gauss yang digeser) Buktikan $\int_{-\infty}^\infty e^{-\pi(x+ib)^2}dx=1$ untuk semua $b$ real, dan simpulkan transformasi Fourier dari $e^{-\pi x^2}$. ¦ (A shifted Gaussian) Prove $\int_{-\infty}^\infty e^{-\pi(x+ib)^2}dx=1$ for all real $b$, and conclude the Fourier transform of $e^{-\pi x^2}$.
-. Persegi panjang $-R,R,R+ib,-R+ib$: di sisi tegak $|e^{-\pi z^2}|\le e^{-\pi(R^2-b^2)}\to0$. Jadi integral di garis atas sama dengan yang di sumbu real, yaitu 1 ✓. ¦ The rectangle $-R,R,R+ib,-R+ib$: on the upright sides $|e^{-\pi z^2}|\le e^{-\pi(R^2-b^2)}\to0$. So the integral along the upper line equals the one on the real axis, which is 1 ✓.
-. $\int e^{-\pi x^2-2\pi ixb}dx=e^{-\pi b^2}\int e^{-\pi(x+ib)^2}dx=e^{-\pi b^2}$. Gauss adalah transformasi Fouriernya sendiri. $\blacksquare$ ¦ $\int e^{-\pi x^2-2\pi ixb}dx=e^{-\pi b^2}\int e^{-\pi(x+ib)^2}dx=e^{-\pi b^2}$. The Gaussian is its own Fourier transform. $\blacksquare$
+{ **Kurva Gauss yang digeser.** Buktikan $\int_{-\infty}^\infty e^{-\pi(x+ib)^2}\,dx=1$ untuk semua $b$ real, dengan memakai bahwa itu benar untuk $b=0$. Simpulkan transformasi Fourier dari $e^{-\pi x^2}$. ¦ **A shifted Gaussian.** Prove $\int_{-\infty}^\infty e^{-\pi(x+ib)^2}\,dx=1$ for all real $b$, using that it is true for $b=0$. Conclude the Fourier transform of $e^{-\pi x^2}$.
+. **Pakai persegi panjang** dengan titik sudut $-R$, $R$, $R+ib$ dan $-R+ib$. Di dalamnya $e^{-\pi z^2}$ analitik. Di kedua sisi tegaknya $|e^{-\pi z^2}|\le e^{-\pi(R^2-b^2)}\to0$. Jadi integral di garis atas sama dengan yang di sumbu real, yaitu 1. ¦ **Use the rectangle** with corners $-R$, $R$, $R+ib$ and $-R+ib$. Inside it $e^{-\pi z^2}$ is analytic. On the two upright sides $|e^{-\pi z^2}|\le e^{-\pi(R^2-b^2)}\to0$. So the integral along the upper line equals the one on the real axis, which is 1.
+. **Transformasi Fouriernya.** $\int e^{-\pi x^2-2\pi ixb}\,dx=e^{-\pi b^2}\int e^{-\pi(x+ib)^2}\,dx=e^{-\pi b^2}$. Kurva Gauss ini adalah transformasi Fouriernya sendiri. $\blacksquare$ ¦ **The Fourier transform.** $\int e^{-\pi x^2-2\pi ixb}\,dx=e^{-\pi b^2}\int e^{-\pi(x+ib)^2}\,dx=e^{-\pi b^2}$. This Gaussian is its own Fourier transform. $\blacksquare$
 }
-? $\oint_{|z|=2}\left(3z^2+\frac5z+\frac1{z^2}\right)dz$?
+? Berapa $\oint_{|z|=2}\left(3z^2+\frac5z+\frac1{z^2}\right)dz$? ¦ What is $\oint_{|z|=2}\left(3z^2+\frac5z+\frac1{z^2}\right)dz$?
 + $10\pi i$
 - $2\pi i$
 - 0
 - $18\pi i$
-^ Cuma suku $\frac1z$. ¦ Only the $\frac1z$ term.
-? $\oint_{|z|=1}\frac{e^z}{z-3}dz$?
+^ Hanya suku $\frac5z$ yang menyumbang, yaitu $5\cdot2\pi i$. ¦ Only the term $\frac5z$ contributes, namely $5\cdot2\pi i$.
+? Berapa $\oint_{|z|=1}\frac{e^z}{z-3}\,dz$? ¦ What is $\oint_{|z|=1}\frac{e^z}{z-3}\,dz$?
 + 0
 - $2\pi ie^3$
 - $2\pi i$
 - $-2\pi ie^3$
-^ Titik rusaknya di luar. ¦ The bad point lies outside.
-? $\int_0^{i\pi}e^zdz$?
+^ Titik yang rusak, $z=3$, terletak di luar lingkarannya. ¦ The bad point, $z=3$, lies outside the circle.
+? Berapa $\int_0^{i\pi}e^z\,dz$? ¦ What is $\int_0^{i\pi}e^z\,dz$?
 + $-2$
 - 0
 - 2
 - $i\pi$
-^ Antiturunannya $e^z$: $e^{i\pi}-1$. ¦ The antiderivative is $e^z$: $e^{i\pi}-1$.
-? $\oint\bar z\,dz$ mengelilingi daerah seluas $A$? ¦ $\oint\bar z\,dz$ round a region of area $A$?
+^ Antiturunannya $e^z$, jadi hasilnya $e^{i\pi}-e^0=-1-1$. ¦ The antiderivative is $e^z$, so the result is $e^{i\pi}-e^0=-1-1$.
+? Berapa $\oint\bar z\,dz$ mengelilingi sebuah daerah dengan luas $A$? ¦ What is $\oint\bar z\,dz$ around a region of area $A$?
 + $2iA$
 - 0
 - $A$
 - $2\pi i$
-^ Green: $i\iint2\,dA$. ¦ Green: $i\iint2\,dA$.
-? Batas ML untuk $\left|\int\frac{dz}{z^2+1}\right|$ di setengah lingkaran $|z|=R>1$? ¦ The ML bound for $\left|\int\frac{dz}{z^2+1}\right|$ on the half circle $|z|=R>1$?
+^ Dengan $u=x$ dan $v=-y$ teorema Green memberi $i\iint(1+1)\,dA$. ¦ With $u=x$ and $v=-y$ Green’s theorem gives $i\iint(1+1)\,dA$.
+? Apa batas ML untuk $\left|\int\frac{dz}{z^2+1}\right|$ di setengah lingkaran $|z|=R>1$? ¦ What is the ML bound for $\left|\int\frac{dz}{z^2+1}\right|$ on the half circle $|z|=R>1$?
 + $\frac{\pi R}{R^2-1}$
 - $\frac{\pi R}{R^2+1}$
 - $\frac{2\pi}R$
 - $\pi R$
-^ $|z^2+1|\ge R^2-1$.
-? Kapan $\int_a^bf\,dz$ nggak bergantung pada lintasan? ¦ When does $\int_a^bf\,dz$ not depend on the path?
-+ Kalau $f$ analitik di daerah tanpa lubang yang memuat semua lintasannya ¦ When $f$ is analytic on a region without holes that contains all the paths
-- Kalau $f$ kontinu ¦ When $f$ is continuous
-- Kalau $|f|$ kecil ¦ When $|f|$ is small
-- Selalu ¦ Always
-^ Dua lintasan membentuk kurva tertutup. ¦ Two paths form a closed curve.
+^ Di sana $|z^2+1|\ge R^2-1$, dan panjang busurnya $\pi R$. ¦ There $|z^2+1|\ge R^2-1$, and the length of the arc is $\pi R$.
+? Kapan $\int_a^bf\,dz$ pasti tidak bergantung pada lintasannya? ¦ When does $\int_a^bf\,dz$ certainly not depend on the path?
++ Kalau $f$ analitik di sebuah daerah tanpa lubang yang memuat semua lintasannya ¦ If $f$ is analytic on a region without holes that contains all the paths
+- Kalau $f$ kontinu di semua lintasannya ¦ If $f$ is continuous on all the paths
+- Kalau $|f|$ kecil di semua lintasannya ¦ If $|f|$ is small on all the paths
+- Selalu, untuk setiap $f$ ¦ Always, for every $f$
+^ Dua lintasan bersama membentuk sebuah kurva tertutup, dan teorema Cauchy berlaku untuknya. ¦ Two paths together form a closed curve, and Cauchy’s theorem applies to it.
 `),
-lesson('vk-rumus', 'vk-analitik', 'Rumus integral Cauchy ¦ Cauchy\'s integral formula', 'Nilai di dalam ditentukan nilai di pinggir. Akibatnya beruntun: turunan semua orde, Liouville, dan teorema dasar aljabar. ¦ The values inside are determined by the values on the rim. The consequences come one after another: derivatives of all orders, Liouville, and the fundamental theorem of algebra.', String.raw`
-. Di kalkulus real, mengetahui $f$ di ujung-ujung interval nggak bilang apa-apa tentang bagian tengahnya. Untuk fungsi analitik, pinggirnya menentukan semuanya. ¦ In real calculus, knowing $f$ at the ends of an interval says nothing about the middle. For an analytic function the rim determines everything.
+lesson('vk-rumus', 'vk-analitik', 'Rumus integral Cauchy ¦ Cauchy\'s integral formula', 'Bab ini menjelaskan bagaimana nilai sebuah fungsi analitik di pinggir sebuah daerah menentukan semua nilainya di dalam, dan tiga akibat besar dari hal itu. ¦ This chapter explains how the values of an analytic function on the rim of a region determine all its values inside, and three great consequences of this.', String.raw`
+. Kalau kita tahu suhu di kedua ujung sebuah tongkat, kita belum tahu apa-apa tentang suhu di tengahnya. Untuk fungsi real itu selalu begitu: nilai di ujung-ujung sebuah selang tidak menentukan bagian dalamnya. Untuk fungsi analitik lain ceritanya. Di sana nilai di pinggir sebuah daerah menentukan **semua** nilai di dalamnya. ¦ If we know the temperature at both ends of a rod, we still know nothing about its middle. For real functions it is always like that: the values at the ends of an interval do not determine the inside. For analytic functions it is a different story. There the values on the rim of a region determine **all** the values inside.
 # Rumusnya ¦ The formula
-{! $f$ analitik di $C$ dan di dalamnya, dan $a$ di dalam $C$. Maka $f(a)=\frac1{2\pi i}\oint_C\frac{f(z)}{z-a}dz$. ¦ $f$ is analytic on $C$ and inside it, and $a$ is inside $C$. Then $f(a)=\frac1{2\pi i}\oint_C\frac{f(z)}{z-a}dz$.
-. **Asumsi:** $C$ sederhana dan berlawanan jarum jam. ¦ **Assumption:** $C$ is simple and anticlockwise.
-. Geser $C$ ke lingkaran $|z-a|=r$ yang kecil, lalu pisahkan $f(z)=f(a)+[f(z)-f(a)]$. Bagian pertama memberi $f(a)$ ✓. ¦ Move $C$ to a small circle $|z-a|=r$ and split $f(z)=f(a)+[f(z)-f(a)]$. The first part gives $f(a)$ ✓.
-. Bagian kedua menurut ML paling banyak $\frac1{2\pi}\cdot\frac{\max|f(z)-f(a)|}r\cdot2\pi r=\max|f(z)-f(a)|\to0$ saat $r\to0$. Padahal nilainya nggak bergantung pada $r$, jadi memang nol ✓. $\blacksquare$ ¦ By ML the second part is at most $\frac1{2\pi}\cdot\frac{\max|f(z)-f(a)|}r\cdot2\pi r=\max|f(z)-f(a)|\to0$ as $r\to0$. But its value does not depend on $r$, so it is zero ✓. $\blacksquare$
+. Idenya sederhana. Bagi $f$ dengan $z-a$, sehingga muncul satu titik yang rusak di $a$. Menurut [teorema deformasi](#/math/lessons/vk-cauchy) konturnya boleh menyusut ke sebuah lingkaran kecil di sekitar $a$, dan di sana $f$ hampir sama dengan $f(a)$. ¦ The idea is simple. Divide $f$ by $z-a$, which creates one bad point at $a$. By the [deformation theorem](#/math/lessons/vk-cauchy) the contour may shrink to a small circle around $a$, and there $f$ is almost equal to $f(a)$.
+{! Kalau $f$ analitik di kurva tertutup $C$ dan di dalamnya, dan $a$ sebuah titik di dalam $C$, maka $f(a)=\frac1{2\pi i}\oint_C\frac{f(z)}{z-a}\,dz$. ¦ If $f$ is analytic on a closed curve $C$ and inside it, and $a$ is a point inside $C$, then $f(a)=\frac1{2\pi i}\oint_C\frac{f(z)}{z-a}\,dz$.
+. **Asumsi:** $C$ tidak memotong dirinya sendiri dan dilalui berlawanan arah jarum jam. ¦ **Assumption:** $C$ does not cross itself and is traversed anticlockwise.
+. **Langkah 1: susutkan konturnya.** Ganti $C$ dengan lingkaran $|z-a|=r$ yang kecil, dan tulis $f(z)=f(a)+\left[f(z)-f(a)\right]$. Bagian pertama memberi $\frac{f(a)}{2\pi i}\oint\frac{dz}{z-a}=f(a)$. ¦ **Step 1: shrink the contour.** Replace $C$ by a small circle $|z-a|=r$, and write $f(z)=f(a)+\left[f(z)-f(a)\right]$. The first part gives $\frac{f(a)}{2\pi i}\oint\frac{dz}{z-a}=f(a)$.
+. **Langkah 2: sisanya kecil.** Menurut taksiran ML bagian kedua paling besar $\frac1{2\pi}\cdot\frac{\max|f(z)-f(a)|}r\cdot2\pi r=\max|f(z)-f(a)|$. Itu menuju 0 kalau $r\to0$, karena $f$ kontinu. ¦ **Step 2: the rest is small.** By the ML estimate the second part is at most $\frac1{2\pi}\cdot\frac{\max|f(z)-f(a)|}r\cdot2\pi r=\max|f(z)-f(a)|$. That tends to 0 as $r\to0$, because $f$ is continuous.
+. **Langkah 3: ia tepat nol.** Bagian kedua tidak bergantung pada $r$, jadi ia tidak hanya kecil, tetapi nol. $\blacksquare$ ¦ **Step 3: it is exactly zero.** The second part does not depend on $r$, so it is not just small, but zero. $\blacksquare$
+. **Batas berlakunya:** kalau $a$ di luar $C$, yang diintegralkan analitik di seluruh bagian dalam, dan integralnya 0. ¦ **Where it stops:** if $a$ lies outside $C$, what is integrated is analytic everywhere inside, and the integral is 0.
 }
-. Pilih $C$ lingkaran berpusat di $a$: $f(a)=\frac1{2\pi}\int_0^{2\pi}f(a+re^{i\theta})d\theta$. Nilai di pusat adalah **rata-rata** di lingkaran. ¦ Take $C$ a circle centred at $a$: $f(a)=\frac1{2\pi}\int_0^{2\pi}f(a+re^{i\theta})d\theta$. The value at the centre is the **average** over the circle.
-{= Hitung $\oint_{|z|=2}\frac{\cos z}{z(z-3)}dz$ dan rata-rata $e^{\cos\theta}\cos(\sin\theta)$ untuk satu putaran. ¦ Compute $\oint_{|z|=2}\frac{\cos z}{z(z-3)}dz$ and the mean of $e^{\cos\theta}\cos(\sin\theta)$ over one turn.
-. Cuma $z=0$ yang di dalam. Dengan $f=\frac{\cos z}{z-3}$: $2\pi if(0)=-\frac{2\pi i}3$. ¦ Only $z=0$ is inside. With $f=\frac{\cos z}{z-3}$: $2\pi if(0)=-\frac{2\pi i}3$.
-. $e^{\cos\theta}\cos(\sin\theta)=\operatorname{Re}e^{e^{i\theta}}$, jadi rata-ratanya $\operatorname{Re}e^0=1$. ¦ $e^{\cos\theta}\cos(\sin\theta)=\operatorname{Re}e^{e^{i\theta}}$, so its mean is $\operatorname{Re}e^0=1$.
+. Ambil sebagai $C$ sebuah lingkaran berpusat di $a$. Maka $dz=i(z-a)\,d\theta$, dan rumusnya menjadi sangat sederhana: nilai di pusat adalah **rata-rata** dari nilai di lingkaran. ¦ Take for $C$ a circle centred at $a$. Then $dz=i(z-a)\,d\theta$, and the formula becomes very simple: the value at the centre is the **mean** of the values on the circle.
+= f(a)=\frac1{2\pi}\int_0^{2\pi}f\left(a+re^{i\theta}\right)d\theta
+{= Hitung $\oint_{|z|=2}\frac{\cos z}{z(z-3)}\,dz$. Hitung juga rata-rata $e^{\cos\theta}\cos(\sin\theta)$ selama satu putaran. ¦ Compute $\oint_{|z|=2}\frac{\cos z}{z(z-3)}\,dz$. Also compute the mean of $e^{\cos\theta}\cos(\sin\theta)$ over one turn.
+. **Integralnya.** Hanya $z=0$ yang terletak di dalam lingkaran. Ambil $f=\frac{\cos z}{z-3}$, yang analitik di dalam. Hasilnya $2\pi if(0)=-\frac{2\pi i}3$. ¦ **The integral.** Only $z=0$ lies inside the circle. Take $f=\frac{\cos z}{z-3}$, which is analytic inside. The result is $2\pi if(0)=-\frac{2\pi i}3$.
+. **Rata-ratanya.** $e^{e^{i\theta}}=e^{\cos\theta}\left(\cos(\sin\theta)+i\sin(\sin\theta)\right)$. Jadi fungsi itu bagian real dari $e^z$ di lingkaran satuan, dan rata-ratanya $\operatorname{Re}e^0=1$. ¦ **The mean.** $e^{e^{i\theta}}=e^{\cos\theta}\left(\cos(\sin\theta)+i\sin(\sin\theta)\right)$. So the function is the real part of $e^z$ on the unit circle, and its mean is $\operatorname{Re}e^0=1$.
 }
 # Turunan semua orde ¦ Derivatives of all orders
-{! Dengan syarat yang sama, $f$ punya turunan **semua** orde, dan $f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}dz$. ¦ Under the same conditions $f$ has derivatives of **all** orders, and $f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}dz$.
-. **Asumsi:** cuma $f'$ yang diketahui ada. Turunan yang lebih tinggi adalah hasil, bukan syarat. ¦ **Assumption:** only $f'$ is known to exist. The higher derivatives are a result, not a condition.
-. Untuk $n=1$: $\frac{f(a+h)-f(a)}h=\frac1{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)}dz$. Selisihnya dari yang diklaim adalah $\frac h{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)^2}dz$ ✓. ¦ For $n=1$: $\frac{f(a+h)-f(a)}h=\frac1{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)}dz$. It differs from the claim by $\frac h{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)^2}dz$ ✓.
-. $a$ berjarak $d>0$ dari $C$. Untuk $|h|<\frac d2$ integral itu paling banyak $\frac{2ML}{d^3}$, jadi selisihnya menuju 0 ✓. Ulangi langkah yang sama untuk $n$ berikutnya. $\blacksquare$ ¦ $a$ is at a distance $d>0$ from $C$. For $|h|<\frac d2$ the integral is at most $\frac{2ML}{d^3}$, so the difference goes to 0 ✓. Repeat the same step for the next $n$. $\blacksquare$
-. **Bandingkan:** di garis real, $x|x|$ punya turunan pertama tapi nggak punya turunan kedua di 0. ¦ **Compare:** on the real line $x|x|$ has a first derivative but no second derivative at 0.
+. Di rumus itu $a$ hanya muncul di $\frac1{z-a}$. Fungsi sesederhana itu bisa diturunkan terhadap $a$ sebanyak yang kita mau. Jadi $f$ juga bisa. ¦ In that formula $a$ appears only in $\frac1{z-a}$. Such a simple function can be differentiated with respect to $a$ as often as we like. So $f$ can be too.
+{! Dengan syarat yang sama $f$ punya turunan dari **semua** orde, dan $f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}\,dz$. ¦ Under the same conditions $f$ has derivatives of **all** orders, and $f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}\,dz$.
+. **Asumsi:** hanya $f'$ yang diketahui ada. Turunan yang lebih tinggi adalah hasil dari teorema ini, bukan syaratnya. ¦ **Assumption:** only $f'$ is known to exist. The higher derivatives are a result of this theorem, not a condition.
+. **Langkah 1: hasil baginya untuk $n=1$.** $\frac{f(a+h)-f(a)}h=\frac1{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)}\,dz$. Selisihnya dengan rumus yang diklaim adalah $\frac h{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)^2}\,dz$. ¦ **Step 1: the quotient for $n=1$.** $\frac{f(a+h)-f(a)}h=\frac1{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)}\,dz$. Its difference from the claimed formula is $\frac h{2\pi i}\oint\frac{f(z)}{(z-a-h)(z-a)^2}\,dz$.
+. **Langkah 2: selisihnya menuju 0.** Sebut $d>0$ jarak $a$ dari $C$. Untuk $|h|<\frac d2$ integral terakhir paling besar $\frac{2ML}{d^3}$, dan di depannya ada faktor $h$. ¦ **Step 2: the difference tends to 0.** Call $d>0$ the distance of $a$ from $C$. For $|h|<\frac d2$ the last integral is at most $\frac{2ML}{d^3}$, and in front of it is a factor $h$.
+. **Langkah 3: ulangi.** Langkah yang sama membawa dari $n$ ke $n+1$. $\blacksquare$ ¦ **Step 3: repeat.** The same step leads from $n$ to $n+1$. $\blacksquare$
+. **Artinya.** Bisa diturunkan satu kali di sebuah cakram berarti bisa diturunkan selamanya. Di garis real itu salah: $x|x|$ punya turunan pertama, tetapi tidak punya turunan kedua di 0. ¦ **What it means.** Being differentiable once on a disc means being differentiable for ever. On the real line that is false: $x|x|$ has a first derivative, but no second derivative at 0.
 }
-{= Hitung $\oint_{|z|=1}\frac{e^{2z}}{z^4}dz$. ¦ Compute $\oint_{|z|=1}\frac{e^{2z}}{z^4}dz$.
-. $n=3$, $f=e^{2z}$, $f'''(0)=8$: $\frac{2\pi i}{3!}\cdot8=\frac{8\pi i}3$. ¦ $n=3$, $f=e^{2z}$, $f'''(0)=8$: $\frac{2\pi i}{3!}\cdot8=\frac{8\pi i}3$.
+{= Hitung $\oint_{|z|=1}\frac{e^{2z}}{z^4}\,dz$. ¦ Compute $\oint_{|z|=1}\frac{e^{2z}}{z^4}\,dz$.
+. **Baca rumusnya.** $z^4=(z-0)^{n+1}$ dengan $n=3$, dan $f=e^{2z}$, jadi $f'''(0)=8$. ¦ **Read the formula.** $z^4=(z-0)^{n+1}$ with $n=3$, and $f=e^{2z}$, so $f'''(0)=8$.
+. **Hasilnya** $\frac{2\pi i}{3!}\cdot8=\frac{8\pi i}3$. ¦ **The result** is $\frac{2\pi i}{3!}\cdot8=\frac{8\pi i}3$.
 }
-. Taksir dengan ML di lingkaran $|z-a|=R$ dengan $|f|\le M$: $|f^{(n)}(a)|\le\frac{n!M}{R^n}$. Itu **ketaksamaan Cauchy**. ¦ Estimate with ML on the circle $|z-a|=R$ with $|f|\le M$: $|f^{(n)}(a)|\le\frac{n!M}{R^n}$. That is **Cauchy's inequality**.
+. Taksir rumus itu dengan ML di lingkaran $|z-a|=R$, tempat $|f|\le M$. Hasilnya disebut **ketaksamaan Cauchy**: ¦ Estimate that formula with ML on the circle $|z-a|=R$, where $|f|\le M$. The result is called **Cauchy’s inequality**:
+= \left|f^{(n)}(a)\right|\le\frac{n!\,M}{R^n}
 # Liouville dan teorema dasar aljabar ¦ Liouville and the fundamental theorem of algebra
-{! (Liouville) Fungsi yang analitik di seluruh bidang dan terbatas pasti konstan. Akibatnya, tiap polinom yang nggak konstan punya akar kompleks. ¦ (Liouville) A function that is analytic on the whole plane and bounded is constant. Consequently every polynomial that is not constant has a complex root.
-. **Asumsi:** $|f|\le M$ di **seluruh** bidang, bukan cuma di sumbu real. $\sin x$ terbatas di sumbu real, tapi $\sin(iy)=i\sinh y$ nggak. ¦ **Assumption:** $|f|\le M$ on the **whole** plane, not just on the real axis. $\sin x$ is bounded on the real axis, but $\sin(iy)=i\sinh y$ is not.
-. Ketaksamaan Cauchy: $|f'(a)|\le\frac MR$ untuk tiap $R$. Biarkan $R\to\infty$: $f'(a)=0$ di semua $a$ ✓. ¦ Cauchy's inequality: $|f'(a)|\le\frac MR$ for every $R$. Let $R\to\infty$: $f'(a)=0$ for all $a$ ✓.
-. Andaikan polinom $p$ nggak punya akar. Maka $\frac1p$ analitik di seluruh bidang. Untuk $|z|$ besar $|p|\to\infty$, jadi $\frac1p$ terbatas, jadi konstan. Bertentangan ✓. $\blacksquare$ ¦ Suppose a polynomial $p$ has no root. Then $\frac1p$ is analytic on the whole plane. For large $|z|$, $|p|\to\infty$, so $\frac1p$ is bounded, hence constant. A contradiction ✓. $\blacksquare$
-. Bagi akarnya keluar dan ulangi: polinom derajat $n$ punya tepat $n$ akar. Itu sebabnya sistem orde $n$ punya $n$ kutub. ¦ Divide out the root and repeat: a polynomial of degree $n$ has exactly $n$ roots. That is why a system of order $n$ has $n$ poles.
+{! (Liouville) Fungsi yang analitik di seluruh bidang dan terbatas adalah konstan. Akibatnya setiap polinom yang tidak konstan punya setidaknya satu akar kompleks. ¦ (Liouville) A function that is analytic on the whole plane and bounded is constant. Consequently every polynomial that is not constant has at least one complex root.
+. **Asumsi:** $|f|\le M$ di **seluruh** bidang, bukan hanya di sumbu real. ¦ **Assumption:** $|f|\le M$ on the **whole** plane, not only on the real axis.
+. **Langkah 1: turunannya nol.** Menurut ketaksamaan Cauchy $|f'(a)|\le\frac MR$ untuk setiap $R$. Dengan $R\to\infty$ didapat $f'(a)=0$, untuk setiap $a$. Jadi $f$ konstan. ¦ **Step 1: the derivative is zero.** By Cauchy’s inequality $|f'(a)|\le\frac MR$ for every $R$. Letting $R\to\infty$ gives $f'(a)=0$, for every $a$. So $f$ is constant.
+. **Langkah 2: polinomnya.** Andaikan sebuah polinom $p$ yang tidak konstan tidak punya akar. Maka $\frac1p$ analitik di seluruh bidang. Untuk $|z|\to\infty$ $|p|\to\infty$, jadi $\frac1p$ terbatas, dan menurut langkah 1 konstan. Itu bertentangan. $\blacksquare$ ¦ **Step 2: the polynomial.** Suppose a polynomial $p$ that is not constant has no root. Then $\frac1p$ is analytic on the whole plane. As $|z|\to\infty$, $|p|\to\infty$, so $\frac1p$ is bounded, and by step 1 constant. That is a contradiction. $\blacksquare$
+. **Artinya.** Bagi polinomnya dengan $z-$akar dan ulangi. Sebuah polinom berderajat $n$ punya tepat $n$ akar, kalau akar kembar dihitung dua kali. Karena itu sebuah sistem berorde $n$ punya $n$ kutub. ¦ **What it means.** Divide the polynomial by the factor of that root and repeat. A polynomial of degree $n$ has exactly $n$ roots, if a double root is counted twice. That is why a system of order $n$ has $n$ poles.
+. **Batas berlakunya:** $\sin x$ terbatas di sumbu real dan tidak konstan. Itu tidak bertentangan, karena $\sin(iy)=i\sinh y$ tidak terbatas. ¦ **Where it stops:** $\sin x$ is bounded on the real axis and not constant. That is no contradiction, because $\sin(iy)=i\sinh y$ is not bounded.
 }
 & vk-rata Galat rata-rata $N$ titik di lingkaran $|z|=r$ untuk $f=\frac1{1-z}$, terhadap nilai sebenarnya $f(0)=1$. Skala tegaknya logaritma, dan galatnya turun secepat $r^N$. ¦ The error of the mean of $N$ points on the circle $|z|=r$ for $f=\frac1{1-z}$, against the true value $f(0)=1$. The vertical scale is logarithmic, and the error falls as fast as $r^N$.
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Artinya ¦ Meaning |
+| $f(a)=\frac1{2\pi i}\oint_C\frac{f(z)}{z-a}\,dz$ | Pinggir menentukan bagian dalam ¦ The rim determines the inside |
+| Nilai rata-rata ¦ Mean value | $f$ di pusat sama dengan rata-ratanya di lingkaran ¦ $f$ at the centre equals its mean over the circle |
+| $f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}\,dz$ | Semua turunan ada ¦ All derivatives exist |
+| $\lvert f^{(n)}(a)\rvert\le\frac{n!\,M}{R^n}$ | Ketaksamaan Cauchy ¦ Cauchy’s inequality |
+| Liouville | Terbatas dan analitik di seluruh bidang berarti konstan ¦ Bounded and analytic on the whole plane means constant |
 # Tantangan ¦ Challenges
-{ (Rata-rata yang nyaris sempurna) $f=\sum a_kz^k$ analitik di $|z|\le1$. Buktikan rata-rata $f$ di $N$ akar kesatuan persis $a_0+a_N+a_{2N}+\dots$. Kenapa itu membuat aturan trapesium luar biasa untuk fungsi periodik? ¦ (A nearly perfect mean) $f=\sum a_kz^k$ is analytic for $|z|\le1$. Prove that the mean of $f$ over the $N$ roots of unity is exactly $a_0+a_N+a_{2N}+\dots$. Why does that make the trapezoid rule remarkable for periodic functions?
-. $\frac1N\sum_ja_k\omega^{jk}$ adalah $a_k$ kalau $N$ membagi $k$, dan 0 kalau nggak (materi pertama) ✓. ¦ $\frac1N\sum_ja_k\omega^{jk}$ is $a_k$ if $N$ divides $k$, and 0 otherwise (first lesson) ✓.
-. $f$ analitik sampai sedikit di luar lingkaran, jadi $|a_k|\le\frac M{R^k}$ dengan $R>1$. Galatnya $\approx|a_N|$, turun secara eksponensial, jauh lebih cepat dari $\frac1{N^2}$ yang biasa. Itu juga aliasing: koefisien ke-$N$ menyamar jadi yang ke-0. $\blacksquare$ ¦ $f$ is analytic a little beyond the circle, so $|a_k|\le\frac M{R^k}$ with $R>1$. The error is $\approx|a_N|$ and falls exponentially, far faster than the usual $\frac1{N^2}$. It is also aliasing: coefficient $N$ poses as coefficient 0. $\blacksquare$
+{ **Rata-rata yang hampir sempurna.** $f=\sum a_kz^k$ analitik di sebuah cakram yang sedikit lebih besar daripada $|z|\le1$. Buktikan bahwa rata-rata $f$ di $N$ [akar kesatuan](#/math/lessons/vk-bidang) tepat $a_0+a_N+a_{2N}+\dots$. Mengapa itu membuat aturan trapesium sangat teliti untuk fungsi periodik? ¦ **An almost perfect mean.** $f=\sum a_kz^k$ is analytic on a disc slightly larger than $|z|\le1$. Prove that the mean of $f$ over the $N$ [roots of unity](#/math/lessons/vk-bidang) is exactly $a_0+a_N+a_{2N}+\dots$. Why does that make the trapezoid rule very accurate for periodic functions?
+. **Satu suku.** Rata-rata $a_kz^k$ di titik-titik itu $\frac{a_k}N\sum_j\omega^{jk}$. Itu $a_k$ kalau $N$ membagi $k$, dan 0 kalau tidak. ¦ **One term.** The mean of $a_kz^k$ over those points is $\frac{a_k}N\sum_j\omega^{jk}$. That is $a_k$ if $N$ divides $k$, and 0 otherwise.
+. **Galatnya.** Rata-rata yang benar $a_0$, jadi galatnya kira-kira $|a_N|$. Menurut ketaksamaan Cauchy $|a_k|\le\frac M{R^k}$ dengan $R>1$. Jadi galatnya turun secara eksponensial, dan jauh lebih cepat daripada $\frac1{N^2}$ yang biasa. ¦ **The error.** The true mean is $a_0$, so the error is about $|a_N|$. By Cauchy’s inequality $|a_k|\le\frac M{R^k}$ with $R>1$. So the error falls exponentially, and much faster than the usual $\frac1{N^2}$.
+. **Di pengolahan sinyal** ini disebut aliasing: dengan $N$ titik koefisien ke-$N$ tidak bisa dibedakan dari yang ke-0. $\blacksquare$ ¦ **In signal processing** this is called aliasing: with $N$ points coefficient $N$ cannot be told from coefficient 0. $\blacksquare$
 }
-{ (Liouville yang lebih kuat) $f$ analitik di seluruh bidang dan $|f(z)|\le A+B|z|^n$. Buktikan $f$ polinom berderajat paling banyak $n$. ¦ (A stronger Liouville) $f$ is analytic on the whole plane and $|f(z)|\le A+B|z|^n$. Prove that $f$ is a polynomial of degree at most $n$.
-. Di lingkaran $|z-a|=R$: $|f^{(n+1)}(a)|\le\frac{(n+1)!\,(A+B(|a|+R)^n)}{R^{n+1}}\to0$. ¦ On the circle $|z-a|=R$: $|f^{(n+1)}(a)|\le\frac{(n+1)!\,(A+B(|a|+R)^n)}{R^{n+1}}\to0$.
-. Turunan ke-$(n+1)$ nol di mana-mana, jadi integralkan balik $n+1$ kali. $\blacksquare$ ¦ The $(n+1)$-th derivative is zero everywhere, so integrate back $n+1$ times. $\blacksquare$
+{ **Liouville yang lebih kuat.** $f$ analitik di seluruh bidang dan $|f(z)|\le A+B|z|^n$ untuk konstanta $A$, $B$ dan suatu $n$ bulat. Buktikan bahwa $f$ sebuah polinom berderajat paling tinggi $n$. ¦ **A stronger Liouville.** $f$ is analytic on the whole plane and $|f(z)|\le A+B|z|^n$ for constants $A$, $B$ and some whole $n$. Prove that $f$ is a polynomial of degree at most $n$.
+. **Taksir turunan ke-$(n+1)$.** Di lingkaran $|z-a|=R$ berlaku $|z|\le|a|+R$, jadi $\left|f^{(n+1)}(a)\right|\le\frac{(n+1)!\left(A+B(|a|+R)^n\right)}{R^{n+1}}\to0$ untuk $R\to\infty$. ¦ **Estimate the $(n+1)$-th derivative.** On the circle $|z-a|=R$ we have $|z|\le|a|+R$, so $\left|f^{(n+1)}(a)\right|\le\frac{(n+1)!\left(A+B(|a|+R)^n\right)}{R^{n+1}}\to0$ as $R\to\infty$.
+. **Integralkan kembali.** Turunan itu nol di mana-mana, jadi sesudah $n+1$ kali mengintegralkan yang tersisa sebuah polinom berderajat paling tinggi $n$. $\blacksquare$ ¦ **Integrate back.** That derivative is zero everywhere, so after integrating $n+1$ times a polynomial of degree at most $n$ is left. $\blacksquare$
 }
-{ (Lemma Schwarz) $f$ analitik di $|z|<1$, $f(0)=0$, dan $|f|\le1$. Buktikan $|f(z)|\le|z|$. ¦ (Schwarz's lemma) $f$ is analytic for $|z|<1$, $f(0)=0$ and $|f|\le1$. Prove $|f(z)|\le|z|$.
-. $g(z)=\frac{f(z)}z$ dengan $g(0)=f'(0)$ analitik (deretnya cuma bergeser satu suku). Di $|z|=r$: $|g|\le\frac1r$ ✓. ¦ $g(z)=\frac{f(z)}z$ with $g(0)=f'(0)$ is analytic (its series just shifts by one term). On $|z|=r$: $|g|\le\frac1r$ ✓.
-. Prinsip maksimum (materi berikutnya): $|g(z)|\le\frac1r$ untuk semua $|z|\le r$. Biarkan $r\to1$. $\blacksquare$ ¦ By the maximum principle (next lesson) $|g(z)|\le\frac1r$ for all $|z|\le r$. Let $r\to1$. $\blacksquare$
+{ **Lemma Schwarz.** $f$ analitik di $|z|<1$, dengan $f(0)=0$ dan $|f|\le1$. Buktikan $|f(z)|\le|z|$. ¦ **Schwarz’s lemma.** $f$ is analytic for $|z|<1$, with $f(0)=0$ and $|f|\le1$. Prove $|f(z)|\le|z|$.
+. **Bagi dengan $z$.** $g(z)=\frac{f(z)}z$ dengan $g(0)=f'(0)$ analitik, karena deretnya hanya bergeser satu suku. Di lingkaran $|z|=r$ berlaku $|g|\le\frac1r$. ¦ **Divide by $z$.** $g(z)=\frac{f(z)}z$ with $g(0)=f'(0)$ is analytic, because its series is only shifted by one term. On the circle $|z|=r$ we have $|g|\le\frac1r$.
+. **Pakai prinsip maksimum** dari [bab sesudah ini](#/math/lessons/vk-harmonik): di dalam lingkaran itu juga $|g|\le\frac1r$. Biarkan $r\to1$. $\blacksquare$ ¦ **Use the maximum principle** from the [chapter after this one](#/math/lessons/vk-harmonik): inside that circle also $|g|\le\frac1r$. Let $r\to1$. $\blacksquare$
 }
-? $\frac1{2\pi i}\oint_{|z|=3}\frac{z^2+1}{z-2}dz$?
+? Berapa $\frac1{2\pi i}\oint_{|z|=3}\frac{z^2+1}{z-2}\,dz$? ¦ What is $\frac1{2\pi i}\oint_{|z|=3}\frac{z^2+1}{z-2}\,dz$?
 + 5
 - $10\pi i$
 - 3
 - 0
-^ $f(2)$.
-? $\oint_{|z|=1}\frac{\sin z}{z^2}dz$?
+^ Itu nilai $z^2+1$ di $z=2$. ¦ That is the value of $z^2+1$ at $z=2$.
+? Berapa $\oint_{|z|=1}\frac{\sin z}{z^2}\,dz$? ¦ What is $\oint_{|z|=1}\frac{\sin z}{z^2}\,dz$?
 + $2\pi i$
 - 0
 - $\pi i$
 - $4\pi i$
-^ $f'(0)=\cos0$.
-? Rata-rata $f(z)=z^3+4z-7$ di $|z|=10$? ¦ The mean of $f(z)=z^3+4z-7$ on $|z|=10$?
+^ Rumus turunan dengan $n=1$ memberi $2\pi if'(0)=2\pi i\cos0$. ¦ The derivative formula with $n=1$ gives $2\pi if'(0)=2\pi i\cos0$.
+? Berapa rata-rata $f(z)=z^3+4z-7$ di lingkaran $|z|=10$? ¦ What is the mean of $f(z)=z^3+4z-7$ on the circle $|z|=10$?
 + $-7$
 - 993
 - 0
 - 1033
-^ Nilainya di pusat. ¦ The value at the centre.
-? $f$ analitik di $|z|\le2$ dengan $|f|\le12$. Batas terbaik ketaksamaan Cauchy untuk $|f''(0)|$? ¦ $f$ is analytic for $|z|\le2$ with $|f|\le12$. Cauchy's bound for $|f''(0)|$?
+^ Rata-ratanya sama dengan nilai di pusat, $f(0)$. ¦ The mean equals the value at the centre, $f(0)$.
+? $f$ analitik di $|z|\le2$ dengan $|f|\le12$. Apa batas untuk $|f''(0)|$ menurut ketaksamaan Cauchy? ¦ $f$ is analytic for $|z|\le2$ with $|f|\le12$. What bound does Cauchy’s inequality give for $|f''(0)|$?
 + 6
 - 12
 - 3
 - 24
-^ $\frac{2!\cdot12}{2^2}$.
-? $f$ analitik di seluruh bidang dan $\operatorname{Re}f\le5$. Maka $f$? ¦ $f$ is analytic on the whole plane and $\operatorname{Re}f\le5$. Then $f$?
-+ Konstan ¦ Is constant
-- Polinom ¦ Is a polynomial
-- Terbatas tapi nggak harus konstan ¦ Is bounded but need not be constant
-- Nggak bisa disimpulkan ¦ Cannot be determined
-^ $|e^f|=e^{\operatorname{Re}f}\le e^5$, lalu Liouville. ¦ $|e^f|=e^{\operatorname{Re}f}\le e^5$, then Liouville.
-? Kenapa fungsi real yang cuma bisa diturunkan sekali nggak membantah teorema ini? ¦ Why do real functions with only one derivative not contradict this theorem?
-+ Turunan kompleks menuntut limit yang sama dari semua arah ¦ The complex derivative demands the same limit from every direction
-- Karena fungsi real nggak kontinu ¦ Because real functions are not continuous
-- Karena teoremanya cuma untuk polinom ¦ Because the theorem is only for polynomials
-- Karena $n!$ terlalu besar ¦ Because $n!$ is too large
-^ $x|x|$ nggak punya perluasan analitik di sekitar 0. ¦ $x|x|$ has no analytic extension around 0.
+^ $\frac{2!\cdot12}{2^2}=6$.
+? $f$ analitik di seluruh bidang dan $\operatorname{Re}f\le5$. Apa yang bisa disimpulkan tentang $f$? ¦ $f$ is analytic on the whole plane and $\operatorname{Re}f\le5$. What can be concluded about $f$?
++ $f$ konstan ¦ $f$ is constant
+- $f$ sebuah polinom yang tidak konstan ¦ $f$ is a polynomial that is not constant
+- $f$ terbatas, tetapi tidak harus konstan ¦ $f$ is bounded, but need not be constant
+- Tidak ada yang bisa disimpulkan ¦ Nothing can be concluded
+^ $|e^f|=e^{\operatorname{Re}f}\le e^5$, jadi menurut Liouville $e^f$ konstan. ¦ $|e^f|=e^{\operatorname{Re}f}\le e^5$, so by Liouville $e^f$ is constant.
+? Mengapa fungsi real yang hanya bisa diturunkan satu kali tidak bertentangan dengan teorema ini? ¦ Why do real functions that can be differentiated only once not contradict this theorem?
++ Turunan kompleks menuntut limit yang sama dari semua arah di bidang ¦ The complex derivative demands the same limit from all directions in the plane
+- Fungsi real tidak pernah kontinu ¦ Real functions are never continuous
+- Teoremanya hanya berlaku untuk polinom ¦ The theorem holds only for polynomials
+- Faktor $n!$ di rumusnya terlalu besar ¦ The factor $n!$ in the formula is too large
+^ Fungsi seperti $x|x|$ tidak bisa diperluas menjadi fungsi analitik di sekitar 0. ¦ A function like $x|x|$ cannot be extended to an analytic function around 0.
 `),
-lesson('vk-harmonik', 'vk-analitik', 'Fungsi harmonik ¦ Harmonic functions', 'Potensial listrik di ruang kosong, suhu yang sudah tunak, dan bagian real fungsi analitik adalah hal yang sama. ¦ The electric potential in empty space, a temperature that has settled, and the real part of an analytic function are the same thing.', String.raw`
-. Fungsi real $u(x,y)$ disebut **harmonik** kalau $u_{xx}+u_{yy}=0$. Itu persamaan Laplace, hukum untuk potensial di daerah tanpa muatan. ¦ A real function $u(x,y)$ is called **harmonic** if $u_{xx}+u_{yy}=0$. That is Laplace's equation, the law for the potential in a region without charge.
+lesson('vk-harmonik', 'vk-analitik', 'Fungsi harmonik ¦ Harmonic functions', 'Bab ini menjelaskan fungsi harmonik, yang menggambarkan potensial listrik dan suhu yang tunak, hubungannya dengan fungsi analitik, dan mengapa nilai tertingginya selalu di pinggir. ¦ This chapter explains harmonic functions, which describe electric potentials and settled temperatures, their link with analytic functions, and why their highest value is always at the edge.', String.raw`
+. Panaskan pinggir sebuah pelat logam dengan cara apa pun, jaga suhu pinggir itu tetap, dan tunggu. Akhirnya suhu di dalam tidak berubah lagi. Di setiap titik panas yang masuk lalu sama dengan panas yang keluar, dan itu hanya mungkin kalau suhu setiap titik sama dengan rata-rata suhu di sekitarnya. Potensial listrik di ruang tanpa muatan punya sifat yang sama. ¦ Heat the edge of a metal plate in any way you like, keep the temperature of that edge fixed, and wait. In the end the temperature inside no longer changes. At every point the heat flowing in then equals the heat flowing out, and that is possible only if the temperature of every point equals the mean of the temperatures around it. The electric potential in a space without charge has the same property.
+: Fungsi harmonik ¦ Harmonic function :: fungsi real $u(x,y)$ dengan $u_{xx}+u_{yy}=0$, dengan turunan kedua yang kontinu. Persamaan itu disebut **persamaan Laplace**. ¦ a real function $u(x,y)$ with $u_{xx}+u_{yy}=0$, with continuous second derivatives. That equation is called **Laplace’s equation**.
 # Bagian real dan pasangannya ¦ The real part and its partner
-{! Bagian real dan imajiner fungsi analitik harmonik. Sebaliknya, tiap $u$ harmonik di sebuah cakram adalah bagian real suatu fungsi analitik. ¦ The real and imaginary parts of an analytic function are harmonic. Conversely, every harmonic $u$ on a disc is the real part of an analytic function.
-. **Asumsi:** turunan kedua kontinu. Untuk fungsi analitik itu gratis, dari materi sebelumnya. ¦ **Assumption:** continuous second derivatives. For analytic functions they are free, by the previous lesson.
-. $u_{xx}=(v_y)_x=(v_x)_y=-u_{yy}$ ✓, dan untuk $v$ sama. ¦ $u_{xx}=(v_y)_x=(v_x)_y=-u_{yy}$ ✓, and likewise for $v$.
-. Sebaliknya, $g=u_x-iu_y$ memenuhi Cauchy-Riemann: $(u_x)_x=(-u_y)_y$ karena harmonik, dan $(u_x)_y=-(-u_y)_x$ karena urutan turunan boleh dibalik ✓. ¦ Conversely, $g=u_x-iu_y$ satisfies Cauchy-Riemann: $(u_x)_x=(-u_y)_y$ because $u$ is harmonic, and $(u_x)_y=-(-u_y)_x$ because the order of derivatives may be swapped ✓.
-. Di cakram, $F(z)=u(a)+\int_a^zg\,dz$ nggak bergantung pada lintasan (Cauchy), dan $F'=g$. Jadi bagian real $F$ punya gradien yang sama dengan $u$ ✓. $\blacksquare$ ¦ On a disc, $F(z)=u(a)+\int_a^zg\,dz$ does not depend on the path (Cauchy), and $F'=g$. So the real part of $F$ has the same gradient as $u$ ✓. $\blacksquare$
-. **Batas berlakunya:** di daerah berlubang gagal. $\ln|z|$ harmonik di sekitar 0, tapi pasangannya $\arg z$ melompat. Di listrik, lompatan itu adalah muatan di dalam lubangnya. ¦ **Where it stops:** it fails on a region with a hole. $\ln|z|$ is harmonic around 0, but its partner $\arg z$ jumps. In electricity that jump is the charge inside the hole.
+. Kita sudah melihat di [bab tentang fungsi analitik](#/math/lessons/vk-turunan) bahwa bagian real sebuah fungsi analitik memenuhi $u_{xx}=-u_{yy}$. Yang mengejutkan adalah bahwa kebalikannya juga benar. ¦ We already saw in the [chapter on analytic functions](#/math/lessons/vk-turunan) that the real part of an analytic function satisfies $u_{xx}=-u_{yy}$. What is surprising is that the converse is true as well.
+{! Bagian real dan imajiner sebuah fungsi analitik adalah harmonik. Sebaliknya, setiap $u$ yang harmonik di sebuah cakram adalah bagian real sebuah fungsi analitik. ¦ The real and imaginary parts of an analytic function are harmonic. Conversely, every $u$ that is harmonic on a disc is the real part of an analytic function.
+. **Asumsi:** turunan keduanya kontinu, jadi urutan turunan boleh ditukar. Untuk fungsi analitik itu [selalu benar](#/math/lessons/vk-rumus). ¦ **Assumption:** the second derivatives are continuous, so the order of derivatives may be swapped. For analytic functions that is [always true](#/math/lessons/vk-rumus).
+. **Langkah 1: ke satu arah.** Dari Cauchy-Riemann $u_{xx}=(v_y)_x=(v_x)_y=-u_{yy}$. Untuk $v$ buktinya sama. ¦ **Step 1: one direction.** From Cauchy-Riemann $u_{xx}=(v_y)_x=(v_x)_y=-u_{yy}$. For $v$ the proof is the same.
+. **Langkah 2: ke arah lain, buat turunannya dulu.** Ambil $g=u_x-iu_y$. Ia memenuhi Cauchy-Riemann: $(u_x)_x=(-u_y)_y$ karena $u$ harmonik, dan $(u_x)_y=-(-u_y)_x$ karena urutannya boleh ditukar. ¦ **Step 2: the other direction, first build the derivative.** Take $g=u_x-iu_y$. It satisfies Cauchy-Riemann: $(u_x)_x=(-u_y)_y$ because $u$ is harmonic, and $(u_x)_y=-(-u_y)_x$ because the order may be swapped.
+. **Langkah 3: integralkan.** Di sebuah cakram $F(z)=u(a)+\int_a^zg\,dz$ tidak bergantung pada lintasannya, menurut [teorema Cauchy](#/math/lessons/vk-cauchy), dan $F'=g$. Jadi bagian real $F$ punya turunan parsial yang sama dengan $u$, dan nilai yang sama di $a$. $\blacksquare$ ¦ **Step 3: integrate.** On a disc $F(z)=u(a)+\int_a^zg\,dz$ does not depend on the path, by [Cauchy’s theorem](#/math/lessons/vk-cauchy), and $F'=g$. So the real part of $F$ has the same partial derivatives as $u$, and the same value at $a$. $\blacksquare$
+. **Batas berlakunya:** di daerah dengan lubang ini bisa gagal. $\ln|z|$ harmonik di sekitar 0, tetapi pasangannya $\arg z$ melompat. Dalam listrik lompatan itu adalah muatan di dalam lubangnya. ¦ **Where it stops:** on a region with a hole this can fail. $\ln|z|$ is harmonic around 0, but its partner $\arg z$ jumps. In electricity that jump is the charge inside the hole.
 }
-. $F=\phi+i\psi$ disebut **potensial kompleks**. Garis $\phi$ konstan adalah ekuipotensial, garis $\psi$ konstan adalah garis medan. Keduanya tegak lurus karena $\nabla\phi\cdot\nabla\psi=\phi_x\psi_x+\phi_y\psi_y=0$ menurut Cauchy-Riemann. Besar medannya $|E|=|F'|$. ¦ $F=\phi+i\psi$ is called the **complex potential**. Lines of constant $\phi$ are equipotentials, lines of constant $\psi$ are field lines. They are perpendicular because $\nabla\phi\cdot\nabla\psi=\phi_x\psi_x+\phi_y\psi_y=0$ by Cauchy-Riemann. The field strength is $|E|=|F'|$.
-{= Dua pelat setengah tak hingga membentuk sumbu $x$: yang kanan ($x>0$) 0 V, yang kiri 100 V, dengan celah tipis di 0. Potensial di atasnya, dan medan di $z=3+4i$ cm? ¦ Two half-infinite plates form the $x$ axis: the right one ($x>0$) at 0 V, the left one at 100 V, with a thin gap at 0. The potential above them, and the field at $z=3+4i$ cm?
-. $\theta=\operatorname{Im}\operatorname{Log}z$ harmonik, 0 di kanan dan $\pi$ di kiri. Jadi $\phi=\frac{100}\pi\theta$. ¦ $\theta=\operatorname{Im}\operatorname{Log}z$ is harmonic, 0 on the right and $\pi$ on the left. So $\phi=\frac{100}\pi\theta$.
-. Di $3+4i$: $\theta=0.927$, $\phi=29.5$ V. $|E|=\frac{100}\pi\left|\frac1z\right|=\frac{100}{5\pi}=6.37$ V/cm. ¦ At $3+4i$: $\theta=0.927$, $\phi=29.5$ V. $|E|=\frac{100}\pi\left|\frac1z\right|=\frac{100}{5\pi}=6.37$ V/cm.
+: Potensial kompleks ¦ Complex potential :: fungsi analitik $F=\phi+i\psi$ yang bagian realnya $\phi$ potensial listrik. ¦ an analytic function $F=\phi+i\psi$ whose real part $\phi$ is the electric potential.
+. Kedua bagiannya punya arti. Kurva dengan $\phi$ konstan adalah **ekuipotensial**, dan kurva dengan $\psi$ konstan adalah **garis medan**. Keduanya selalu tegak lurus, karena menurut Cauchy-Riemann $\nabla\phi\cdot\nabla\psi=\phi_x\psi_x+\phi_y\psi_y=0$. Kuat medannya, yaitu panjang $\nabla\phi$, adalah $|E|=|F'|$. ¦ Both parts have a meaning. Curves of constant $\phi$ are **equipotentials**, and curves of constant $\psi$ are **field lines**. The two are always perpendicular, because by Cauchy-Riemann $\nabla\phi\cdot\nabla\psi=\phi_x\psi_x+\phi_y\psi_y=0$. The field strength, the length of $\nabla\phi$, is $|E|=|F'|$.
+{= Dua pelat logam yang sangat lebar bersama menutupi sumbu $x$. Pelat kanan ($x>0$) ada pada 0 V dan pelat kiri pada 100 V, dengan celah yang sangat sempit di 0. Berapa potensial dan kuat medan di titik $z=3+4i$, dalam cm? ¦ Two very wide metal plates together cover the $x$ axis. The right plate ($x>0$) is at 0 V and the left one at 100 V, with a very narrow gap at 0. What are the potential and the field strength at the point $z=3+4i$, in cm?
+. **Tebak fungsi harmoniknya.** Sudut $\theta=\operatorname{Im}\operatorname{Log}z$ harmonik di atas sumbu, dengan nilai 0 di kanan dan $\pi$ di kiri. Jadi $\phi=\frac{100}\pi\theta$. ¦ **Guess the harmonic function.** The angle $\theta=\operatorname{Im}\operatorname{Log}z$ is harmonic above the axis, with the value 0 on the right and $\pi$ on the left. So $\phi=\frac{100}\pi\theta$.
+. **Potensialnya.** $\theta=\arctan\frac43=0.927$, jadi $\phi=29.5$ V. ¦ **The potential.** $\theta=\arctan\frac43=0.927$, so $\phi=29.5$ V.
+. **Medannya.** Turunan $\operatorname{Log}z$ adalah $\frac1z$, jadi $|E|=\frac{100}\pi\cdot\frac1{|z|}=\frac{100}{5\pi}=6.37$ V/cm. ¦ **The field.** The derivative of $\operatorname{Log}z$ is $\frac1z$, so $|E|=\frac{100}\pi\cdot\frac1{|z|}=\frac{100}{5\pi}=6.37$ V/cm.
 }
 # Prinsip maksimum ¦ The maximum principle
-{! Fungsi harmonik di daerah terhubung yang mencapai maksimum di titik dalam pasti konstan. Begitu juga $|f|$ untuk $f$ analitik. ¦ A harmonic function on a connected region that reaches its maximum at an interior point is constant. The same holds for $|f|$ with $f$ analytic.
-. **Asumsi:** daerahnya terhubung dan terbuka. ¦ **Assumption:** the region is open and connected.
-. Di pusat lingkaran mana pun, $u(a)$ adalah rata-rata $u$ di lingkaran itu (ambil bagian real dari rumus Cauchy). Kalau $u(a)=M$ maksimum, rata-ratanya bisa $M$ hanya kalau $u=M$ di seluruh lingkaran, untuk semua jari-jari kecil ✓. ¦ At the centre of any circle, $u(a)$ is the mean of $u$ over that circle (take the real part of Cauchy's formula). If $u(a)=M$ is the maximum, the mean can be $M$ only if $u=M$ on the whole circle, for every small radius ✓.
-. Jadi himpunan titik dengan $u=M$ terbuka. Himpunan itu juga tertutup karena $u$ kontinu. Di daerah terhubung, itu berarti seluruhnya ✓. Untuk $|f|$: $|f(a)|\le\text{rata-rata}\,|f|$, jadi langkah yang sama berlaku. $\blacksquare$ ¦ So the set of points with $u=M$ is open. It is also closed because $u$ is continuous. On a connected region that means all of it ✓. For $|f|$: $|f(a)|\le\text{mean of}\,|f|$, so the same step applies. $\blacksquare$
-. **Akibatnya:** suhu dan potensial paling tinggi selalu di pinggir, muatan nggak bisa diam stabil di medan statis (Earnshaw), dan solusi Laplace dengan nilai pinggir tertentu cuma satu: selisih dua solusi nol di pinggir, jadi nol di dalam. ¦ **Consequences:** the highest temperature or potential is always at the edge, a charge cannot rest stably in a static field (Earnshaw), and Laplace's equation has only one solution for given edge values: the difference of two solutions is zero on the edge, so zero inside.
+. Ambil bagian real dari [rumus rata-rata](#/math/lessons/vk-rumus). Maka nilai $u$ di pusat setiap lingkaran adalah rata-rata nilainya di lingkaran itu. Sebuah rata-rata tidak bisa lebih besar daripada semua bilangan yang dirata-ratakan. Jadi di dalam tidak bisa ada puncak. ¦ Take the real part of the [mean value formula](#/math/lessons/vk-rumus). Then the value of $u$ at the centre of any circle is the mean of its values on that circle. A mean cannot be larger than all the numbers it is the mean of. So there can be no peak inside.
+{! Fungsi harmonik di sebuah daerah terhubung yang mencapai maksimumnya di sebuah titik dalam adalah konstan. Hal yang sama berlaku untuk $|f|$ kalau $f$ analitik. ¦ A harmonic function on a connected region that reaches its maximum at an inner point is constant. The same holds for $|f|$ if $f$ is analytic.
+. **Asumsi:** daerahnya terhubung dan terbuka, yaitu tanpa pinggirnya. ¦ **Assumption:** the region is connected and open, that is without its edge.
+. **Langkah 1: sebuah lingkaran di sekitar puncak.** Kalau $u(a)=M$ adalah maksimumnya, rata-rata $u$ di setiap lingkaran kecil di sekitar $a$ juga $M$. Itu hanya mungkin kalau $u=M$ di seluruh lingkaran itu. ¦ **Step 1: a circle around the peak.** If $u(a)=M$ is the maximum, the mean of $u$ on every small circle around $a$ is $M$ too. That is possible only if $u=M$ on the whole circle.
+. **Langkah 2: sebarkan.** Jadi di sekitar setiap titik dengan $u=M$ ada sebuah cakram dengan $u=M$. Berjalanlah dari cakram ke cakram: karena $u$ kontinu dan daerahnya terhubung, setiap titik tercapai. ¦ **Step 2: spread it.** So around every point with $u=M$ there is a disc with $u=M$. Walk from disc to disc: as $u$ is continuous and the region is connected, every point is reached.
+. **Langkah 3: untuk $|f|$.** $|f(a)|$ paling besar sama dengan rata-rata $|f|$ di lingkarannya, jadi langkah-langkah yang sama berlaku. $\blacksquare$ ¦ **Step 3: for $|f|$.** $|f(a)|$ is at most the mean of $|f|$ on the circle, so the same steps apply. $\blacksquare$
+. **Artinya.** Suhu dan potensial yang tertinggi selalu ada di pinggir. Karena itu sebuah muatan tidak bisa melayang stabil di dalam medan yang statis. Selain itu persamaan Laplace dengan nilai pinggir yang diberikan hanya punya satu penyelesaian: selisih dua penyelesaian nol di pinggir, jadi nol di dalam. ¦ **What it means.** The highest temperature or potential is always at the edge. That is why a charge cannot float stably in a static field. Moreover Laplace’s equation with given edge values has only one solution: the difference of two solutions is zero at the edge, so zero inside.
+. **Batas berlakunya:** daerahnya harus terbatas untuk kesimpulan tentang pinggir itu. $u=y$ di setengah bidang atas nol di pinggirnya, tetapi tidak nol di dalam. ¦ **Where it stops:** the region must be bounded for that conclusion about the edge. $u=y$ on the upper half plane is zero on its edge, but not inside.
 }
-# Rumus Poisson ¦ Poisson's formula
-{! $u$ harmonik di $|z|\le1$. Nilainya di dalam: $u(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-t)\,u(e^{it})\,dt$ dengan $P_r(\alpha)=\frac{1-r^2}{1-2r\cos\alpha+r^2}$. ¦ $u$ is harmonic for $|z|\le1$. Its values inside are $u(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-t)\,u(e^{it})\,dt$ with $P_r(\alpha)=\frac{1-r^2}{1-2r\cos\alpha+r^2}$.
-. **Asumsi:** $u$ harmonik sampai sedikit di luar lingkaran, jadi deretnya boleh dijumlahkan suku demi suku. ¦ **Assumption:** $u$ is harmonic a little beyond the circle, so the series may be summed term by term.
-. $u=\operatorname{Re}\sum a_nz^n$ berarti $u(re^{i\theta})=\sum_{n=-\infty}^\infty c_nr^{|n|}e^{in\theta}$, dengan $c_n$ koefisien Fourier nilai di pinggir, $c_n=\frac1{2\pi}\int u(e^{it})e^{-int}dt$ ✓. ¦ $u=\operatorname{Re}\sum a_nz^n$ means $u(re^{i\theta})=\sum_{n=-\infty}^\infty c_nr^{|n|}e^{in\theta}$, with $c_n$ the Fourier coefficients of the edge values, $c_n=\frac1{2\pi}\int u(e^{it})e^{-int}dt$ ✓.
-. Masukkan dan tukar urutannya. Yang tersisa $\sum r^{|n|}e^{in\alpha}=1+2\operatorname{Re}\frac{re^{i\alpha}}{1-re^{i\alpha}}=\operatorname{Re}\frac{1+re^{i\alpha}}{1-re^{i\alpha}}=P_r(\alpha)$ ✓. $\blacksquare$ ¦ Substitute and swap the order. What remains is $\sum r^{|n|}e^{in\alpha}=1+2\operatorname{Re}\frac{re^{i\alpha}}{1-re^{i\alpha}}=\operatorname{Re}\frac{1+re^{i\alpha}}{1-re^{i\alpha}}=P_r(\alpha)$ ✓. $\blacksquare$
-. Bacalah sebagai filter: masuk satu langkah ke dalam mengalikan harmonik ke-$n$ dengan $r^{|n|}$. Detail halus di pinggir cepat hilang. ¦ Read it as a filter: moving inward multiplies harmonic $n$ by $r^{|n|}$. Fine detail at the edge fades quickly.
+# Rumus Poisson ¦ Poisson’s formula
+. Nilai di pusat adalah rata-rata nilai di pinggir. Bagaimana dengan titik lain? Rasanya bagian pinggir yang dekat harus lebih berpengaruh daripada yang jauh. Rumus berikut memberi bobot yang tepat. ¦ The value at the centre is the mean of the values on the edge. What about other points? It seems that the nearby part of the edge should count more than the distant part. The next formula gives the exact weights.
+{! Kalau $u$ harmonik di $|z|\le1$, maka $u(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-t)\,u(e^{it})\,dt$ untuk $r<1$, dengan $P_r(\alpha)=\frac{1-r^2}{1-2r\cos\alpha+r^2}$. ¦ If $u$ is harmonic for $|z|\le1$, then $u(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-t)\,u(e^{it})\,dt$ for $r<1$, with $P_r(\alpha)=\frac{1-r^2}{1-2r\cos\alpha+r^2}$.
+. **Asumsi:** $u$ harmonik sampai sedikit di luar lingkarannya, jadi deretnya boleh dijumlahkan suku demi suku. ¦ **Assumption:** $u$ is harmonic up to slightly beyond the circle, so the series may be summed term by term.
+. **Langkah 1: tulis sebagai deret.** $u$ adalah bagian real dari $\sum a_nz^n$, jadi $u(re^{i\theta})=\sum_{n=-\infty}^\infty c_nr^{|n|}e^{in\theta}$. Untuk $r=1$ itu deret Fourier dari nilai di pinggir, dengan $c_n=\frac1{2\pi}\int_0^{2\pi}u(e^{it})e^{-int}\,dt$. ¦ **Step 1: write it as a series.** $u$ is the real part of $\sum a_nz^n$, so $u(re^{i\theta})=\sum_{n=-\infty}^\infty c_nr^{|n|}e^{in\theta}$. For $r=1$ this is the Fourier series of the edge values, with $c_n=\frac1{2\pi}\int_0^{2\pi}u(e^{it})e^{-int}\,dt$.
+. **Langkah 2: masukkan $c_n$ dan tukar urutannya.** Bobotnya menjadi $P_r(\alpha)=\sum r^{|n|}e^{in\alpha}$ dengan $\alpha=\theta-t$. ¦ **Step 2: insert $c_n$ and swap the order.** The weight becomes $P_r(\alpha)=\sum r^{|n|}e^{in\alpha}$ with $\alpha=\theta-t$.
+. **Langkah 3: jumlahkan deret geometrinya.** ¦ **Step 3: sum the geometric series.** This gives
+= P_r(\alpha)=1+2\operatorname{Re}\frac{re^{i\alpha}}{1-re^{i\alpha}}=\operatorname{Re}\frac{1+re^{i\alpha}}{1-re^{i\alpha}}=\frac{1-r^2}{1-2r\cos\alpha+r^2}\quad\blacksquare
+. **Artinya.** Bergerak ke dalam mengalikan harmonik ke-$n$ dengan $r^{|n|}$. Itu sebuah filter: detail yang halus di pinggir cepat hilang. ¦ **What it means.** Moving inwards multiplies harmonic $n$ by $r^{|n|}$. That is a filter: fine detail at the edge fades quickly.
+. **Batas berlakunya:** rumus ini untuk cakram berjari-jari 1. Untuk jari-jari $R$ ganti $r$ dengan $\frac rR$. ¦ **Where it stops:** this formula is for a disc of radius 1. For radius $R$ replace $r$ by $\frac rR$.
 }
 & vk-poisson Setengah pinggir cakram 1 V, setengahnya 0 V. Potensial di lingkaran berjari-jari $r$ di dalamnya. ¦ Half of the edge of a disc is at 1 V, the other half at 0 V. The potential on a circle of radius $r$ inside.
-{= Pinggir cakram: setengah atas 1 V, setengah bawah 0 V. Potensial di $\frac i2$? ¦ The edge of a disc: the upper half at 1 V, the lower half at 0 V. The potential at $\frac i2$?
-. Di sumbu tegak $\phi=\frac12+\frac2\pi\arctan r=\frac12+\frac2\pi\arctan\frac12=0.795$. ¦ On the upright axis $\phi=\frac12+\frac2\pi\arctan r=\frac12+\frac2\pi\arctan\frac12=0.795$.
-. Asalnya deret: gelombang kotak $\frac12+\frac2\pi\sum\frac{\sin n\theta}n$ ($n$ ganjil), tiap harmonik dikali $r^n$. Di $\theta=\frac\pi2$ jadi $r-\frac{r^3}3+\dots=\arctan r$ ✓. ¦ It comes from the series: a square wave $\frac12+\frac2\pi\sum\frac{\sin n\theta}n$ ($n$ odd), each harmonic times $r^n$. At $\theta=\frac\pi2$ it is $r-\frac{r^3}3+\dots=\arctan r$ ✓.
+{= Setengah atas pinggir sebuah cakram berjari-jari 1 ada pada 1 V, dan setengah bawahnya pada 0 V. Berapa potensial di $z=\frac i2$? ¦ The upper half of the edge of a disc of radius 1 is at 1 V, and the lower half at 0 V. What is the potential at $z=\frac i2$?
+. **Deret di pinggir.** Itu sebuah gelombang kotak: $\frac12+\frac2\pi\left(\sin\theta+\frac{\sin3\theta}3+\frac{\sin5\theta}5+\dots\right)$. ¦ **The series on the edge.** It is a square wave: $\frac12+\frac2\pi\left(\sin\theta+\frac{\sin3\theta}3+\frac{\sin5\theta}5+\dots\right)$.
+. **Di dalam.** Kalikan harmonik ke-$n$ dengan $r^n$. Di sumbu tegak, $\theta=\frac\pi2$, jumlahnya $r-\frac{r^3}3+\frac{r^5}5-\dots=\arctan r$. ¦ **Inside.** Multiply harmonic $n$ by $r^n$. On the vertical axis, $\theta=\frac\pi2$, the sum is $r-\frac{r^3}3+\frac{r^5}5-\dots=\arctan r$.
+. **Hasilnya** $\phi=\frac12+\frac2\pi\arctan\frac12=0.795$ V. ¦ **The result** is $\phi=\frac12+\frac2\pi\arctan\frac12=0.795$ V.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| $u_{xx}+u_{yy}=0$ | Persamaan Laplace: $u$ harmonik ¦ Laplace’s equation: $u$ is harmonic |
+| $F=\phi+i\psi$ | Potensial kompleks: potensial dan garis medan ¦ Complex potential: potential and field lines |
+| $\lvert E\rvert=\lvert F'\rvert$ | Kuat medan ¦ Field strength |
+| Prinsip maksimum ¦ Maximum principle | Nilai tertinggi ada di pinggir ¦ The highest value is at the edge |
+| $P_r(\alpha)$ | Bobot dari titik pinggir pada sudut $\alpha$ ¦ Weight of the edge point at angle $\alpha$ |
 # Tantangan ¦ Challenges
-{ (Kisi resistor) Di kisi persegi resistor yang sama, tegangan tiap simpul dalam adalah rata-rata empat tetangganya. Buktikan prinsip maksimum untuk kisi ini dan simpulkan bahwa solusinya tunggal. ¦ (A resistor grid) In a square grid of equal resistors, the voltage of each inner node is the mean of its four neighbours. Prove the maximum principle for this grid and conclude that the solution is unique.
-. Ambil simpul dalam dengan tegangan maksimum $M$. Rata-rata empat bilangan $\le M$ sama dengan $M$ hanya kalau keempatnya $M$. Jalan terus ke tetangga sampai pinggir: ada simpul pinggir bernilai $M$ ✓. ¦ Take an inner node with the maximum voltage $M$. The mean of four numbers $\le M$ is $M$ only if all four are $M$. Walk on through neighbours to the edge: some edge node has the value $M$ ✓.
-. Selisih dua solusi nol di pinggir dan memenuhi aturan yang sama, jadi maksimum dan minimumnya nol. $\blacksquare$ ¦ The difference of two solutions is zero on the edge and obeys the same rule, so its maximum and minimum are zero. $\blacksquare$
+{ **Kisi resistor.** Di sebuah kisi persegi dari resistor yang sama, tegangan setiap simpul dalam adalah rata-rata tegangan keempat tetangganya, dan tegangan simpul-simpul pinggir diberikan. Buktikan prinsip maksimum untuk kisi itu, dan simpulkan bahwa penyelesaiannya hanya satu. ¦ **A resistor grid.** In a square grid of equal resistors, the voltage of every inner node is the mean of the voltages of its four neighbours, and the voltages of the edge nodes are given. Prove the maximum principle for this grid, and conclude that there is only one solution.
+. **Berjalan ke pinggir.** Ambil sebuah simpul dalam dengan tegangan tertinggi $M$. Rata-rata empat bilangan yang tidak lebih dari $M$ hanya bisa $M$ kalau keempatnya $M$. Teruskan ke tetangganya sampai pinggir. Jadi ada simpul pinggir dengan tegangan $M$. ¦ **Walk to the edge.** Take an inner node with the highest voltage $M$. The mean of four numbers not above $M$ can be $M$ only if all four are $M$. Go on to a neighbour until the edge is reached. So some edge node has the voltage $M$.
+. **Hanya satu penyelesaian.** Selisih dua penyelesaian nol di pinggir dan memenuhi aturan rata-rata yang sama. Jadi maksimum dan minimumnya nol. $\blacksquare$ ¦ **Only one solution.** The difference of two solutions is zero at the edge and obeys the same rule of means. So its maximum and minimum are zero. $\blacksquare$
 }
-{ (Jalan acak) Seekor semut mulai di pusat cakram dan berjalan acak sampai pinggir. Kenapa peluang ia keluar lewat busur sepanjang sudut $\beta$ persis $\frac\beta{2\pi}$, dan berapa peluangnya kalau ia mulai di $r=\frac12$ menghadap tengah busur setengah lingkaran? ¦ (A random walk) An ant starts at the centre of a disc and walks at random until the edge. Why is the chance of leaving through an arc of angle $\beta$ exactly $\frac\beta{2\pi}$, and what is it when the ant starts at $r=\frac12$ facing the middle of a half-circle arc?
-. Peluang keluar lewat busur itu, sebagai fungsi titik mulai, sama dengan rata-ratanya di lingkaran kecil mana pun, jadi harmonik. Di pinggir nilainya 1 di busur dan 0 di luarnya. Di pusat: rata-rata pinggir, $\frac\beta{2\pi}$ ✓. ¦ The chance of leaving through the arc, as a function of the starting point, equals its mean over any small circle, so it is harmonic. On the edge it is 1 on the arc and 0 off it. At the centre: the mean of the edge, $\frac\beta{2\pi}$ ✓.
-. Yang kedua persis contoh di atas: 0.795. $\blacksquare$ ¦ The second is exactly the example above: 0.795. $\blacksquare$
+{ **Jalan acak.** Seekor semut mulai di pusat sebuah cakram dan berjalan secara acak sampai ia mencapai pinggir. Mengapa peluangnya untuk keluar lewat sebuah busur dengan sudut $\beta$ tepat $\frac\beta{2\pi}$? Berapa peluang untuk keluar lewat busur setengah lingkaran, kalau ia mulai di $r=\frac12$ ke arah tengah busur itu? ¦ **A random walk.** An ant starts at the centre of a disc and walks at random until it reaches the edge. Why is its chance of leaving through an arc of angle $\beta$ exactly $\frac\beta{2\pi}$? What is the chance of leaving through a half-circle arc, if it starts at $r=\frac12$ in the direction of the middle of that arc?
+. **Peluang itu harmonik.** Dari titik awal mana pun semut itu harus melewati setiap lingkaran kecil di sekitarnya, dan setiap titiknya sama mungkin. Jadi peluangnya sama dengan rata-rata peluang di lingkaran itu. ¦ **The chance is harmonic.** From any starting point the ant must cross every small circle around it, with every point of the circle equally likely. So its chance equals the mean of the chances on that circle.
+. **Nilai pinggirnya.** Di busur itu peluangnya 1, dan di bagian pinggir yang lain 0. Di pusat didapat rata-rata pinggirnya, $\frac\beta{2\pi}$. ¦ **The edge values.** On that arc the chance is 1, and on the rest of the edge 0. At the centre we get the mean over the edge, $\frac\beta{2\pi}$.
+. **Pertanyaan kedua** tepat contoh di atas, jadi peluangnya 0.795. $\blacksquare$ ¦ **The second question** is exactly the example above, so the chance is 0.795. $\blacksquare$
 }
-{ (Harnack) $u>0$ harmonik di $|z|<1$. Buktikan $\frac{1-r}{1+r}u(0)\le u(re^{i\theta})\le\frac{1+r}{1-r}u(0)$. ¦ (Harnack) $u>0$ is harmonic for $|z|<1$. Prove $\frac{1-r}{1+r}u(0)\le u(re^{i\theta})\le\frac{1+r}{1-r}u(0)$.
-. Penyebut $P_r$ ada di antara $(1-r)^2$ dan $(1+r)^2$, jadi $\frac{1-r}{1+r}\le P_r\le\frac{1+r}{1-r}$ ✓. ¦ The denominator of $P_r$ lies between $(1-r)^2$ and $(1+r)^2$, so $\frac{1-r}{1+r}\le P_r\le\frac{1+r}{1-r}$ ✓.
-. Kalikan dengan $u>0$ di pinggir dan ambil rata-ratanya. Rata-rata $u$ di pinggir adalah $u(0)$. (Pakai lingkaran sedikit lebih kecil kalau $u$ nggak kontinu sampai pinggir.) $\blacksquare$ ¦ Multiply by $u>0$ on the edge and take the mean. The mean of $u$ on the edge is $u(0)$. (Use a slightly smaller circle if $u$ is not continuous up to the edge.) $\blacksquare$
+{ **Ketaksamaan Harnack.** $u>0$ harmonik di $|z|<1$. Buktikan $\frac{1-r}{1+r}u(0)\le u(re^{i\theta})\le\frac{1+r}{1-r}u(0)$. ¦ **Harnack’s inequality.** $u>0$ is harmonic for $|z|<1$. Prove $\frac{1-r}{1+r}u(0)\le u(re^{i\theta})\le\frac{1+r}{1-r}u(0)$.
+. **Batas untuk bobotnya.** Penyebut $P_r$ terletak di antara $(1-r)^2$ dan $(1+r)^2$, jadi $\frac{1-r}{1+r}\le P_r\le\frac{1+r}{1-r}$. ¦ **Bounds for the weight.** The denominator of $P_r$ lies between $(1-r)^2$ and $(1+r)^2$, so $\frac{1-r}{1+r}\le P_r\le\frac{1+r}{1-r}$.
+. **Ambil rata-ratanya.** Kalikan dengan nilai $u>0$ di pinggir dan rata-ratakan. Rata-rata $u$ di pinggir adalah $u(0)$. Kalau $u$ tidak kontinu sampai ke pinggir, pakai dulu lingkaran yang sedikit lebih kecil. $\blacksquare$ ¦ **Take the mean.** Multiply by the values $u>0$ on the edge and take the mean. The mean of $u$ on the edge is $u(0)$. If $u$ is not continuous up to the edge, first use a slightly smaller circle. $\blacksquare$
 }
-? Yang mana harmonik? ¦ Which one is harmonic?
+? Fungsi mana yang harmonik? ¦ Which function is harmonic?
 + $x^2-y^2+3xy$
 - $x^2+y^2$
 - $x^2y$
 - $e^{x}\cos2y$
-^ $2-2+0=0$.
-? $u$ harmonik di cakram, di pinggir $u=3+2\cos\theta$. $u$ di pusat? ¦ $u$ is harmonic on a disc and $u=3+2\cos\theta$ on the edge. $u$ at the centre?
+^ $u_{xx}+u_{yy}=2-2+0=0$.
+? $u$ harmonik di sebuah cakram, dan di pinggirnya $u=3+2\cos\theta$. Berapa $u$ di pusat? ¦ $u$ is harmonic on a disc, and on its edge $u=3+2\cos\theta$. What is $u$ at the centre?
 + 3
 - 5
 - 1
 - 0
-^ Rata-rata di pinggir. ¦ The mean over the edge.
-? Untuk pinggir yang sama (jari-jari 1), $u$ di $z=\frac12$? ¦ For the same edge (radius 1), $u$ at $z=\frac12$?
+^ Itu rata-rata nilai di pinggir, dan rata-rata $\cos\theta$ nol. ¦ It is the mean of the edge values, and the mean of $\cos\theta$ is zero.
+? Untuk pinggir yang sama, dengan jari-jari 1, berapa $u$ di $z=\frac12$? ¦ For the same edge, with radius 1, what is $u$ at $z=\frac12$?
 + 4
 - 5
 - 3.5
 - 3
-^ $3+2r\cos\theta$.
-? $|f|$ terbesar untuk $f=z^2-1$ di $|z|\le2$? ¦ The largest $|f|$ for $f=z^2-1$ on $|z|\le2$?
+^ $u=3+2r\cos\theta$ dengan $r=\frac12$ dan $\theta=0$. ¦ $u=3+2r\cos\theta$ with $r=\frac12$ and $\theta=0$.
+? Berapa nilai terbesar $|z^2-1|$ di cakram $|z|\le2$? ¦ What is the largest value of $|z^2-1|$ on the disc $|z|\le2$?
 + 5
 - 3
 - 4
 - 1
-^ Di pinggir, $z=\pm2i$. ¦ On the edge, at $z=\pm2i$.
-? Potensial kompleks $F=-2i\operatorname{Log}z$. Ekuipotensialnya? ¦ The complex potential is $F=-2i\operatorname{Log}z$. Its equipotentials?
-+ Sinar dari titik asal ¦ Rays from the origin
+^ Maksimumnya di pinggir, di $z=\pm2i$, tempat $z^2=-4$. ¦ The maximum is on the edge, at $z=\pm2i$, where $z^2=-4$.
+? Potensial kompleksnya $F=-2i\operatorname{Log}z$. Seperti apa ekuipotensialnya? ¦ The complex potential is $F=-2i\operatorname{Log}z$. What do its equipotentials look like?
++ Sinar-sinar dari titik asal ¦ Rays from the origin
 - Lingkaran di sekitar titik asal ¦ Circles around the origin
-- Garis mendatar ¦ Horizontal lines
+- Garis-garis mendatar ¦ Horizontal lines
 - Parabola ¦ Parabolas
-^ $\operatorname{Re}F=2\theta$.
-? Harmonik ke-10 di pinggir cakram berjari-jari 1. Di $r=0.8$ tinggal? ¦ The 10th harmonic on the edge of a disc of radius 1. At $r=0.8$ what is left of it?
+^ $\operatorname{Re}F=2\theta$, dan $\theta$ konstan di setiap sinar. ¦ $\operatorname{Re}F=2\theta$, and $\theta$ is constant on every ray.
+? Berapa bagian dari harmonik ke-10 di pinggir sebuah cakram berjari-jari 1 yang tersisa di $r=0.8$? ¦ How much of the 10th harmonic on the edge of a disc of radius 1 is left at $r=0.8$?
 + 11%
 - 80%
 - 8%
 - 1%
-^ $0.8^{10}$.
+^ $0.8^{10}=0.107$.
 `),
 ];
