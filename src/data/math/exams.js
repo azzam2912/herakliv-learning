@@ -161,31 +161,171 @@ const BEYOND = [
 
 const OLYMPIAD = [
   exam('la-x-hadamard', 'la-qr', 45, ['Papan plus minus', 'A board of plus and minus'],
-    [r`$H$ adalah matriks $n\times n$ berisi $\pm1$ yang baris-barisnya saling tegak lurus. (Ada untuk $n=4$ dan $n=16$.)`, r`$H$ is an $n\times n$ matrix of $\pm1$ whose rows are mutually perpendicular. (They exist for $n=4$ and $n=16$.)`],
-    src(r`Putnam 2005, A4`, BARBEAU),
-    [r`$HH^T=nI$, jadi $\frac{H}{\sqrt n}$ ortogonal. Kalikan dengan vektor yang isinya 0 dan 1, lalu pakai Cauchy-Schwarz.`, r`$HH^T=nI$, so $\frac{H}{\sqrt n}$ is orthogonal. Multiply by vectors of 0s and 1s, then use Cauchy-Schwarz.`],
-    part([r`$n=16$. Sebuah blok $a\times b$ isinya $+1$ semua. Kalau $a=4$, berapa $b$ paling besar?`, r`$n=16$. An $a\times b$ block contains only $+1$. If $a=4$, how large can $b$ be?`], '', 4, [r`Umumnya $ab\le n$. Ambil $u$ dengan 1 di $a$ baris itu dan $v$ dengan 1 di $b$ kolom itu. $u^THv=ab$. Tapi $|u^THv|\le\lVert u\rVert\lVert Hv\rVert=\sqrt a\cdot\sqrt n\sqrt b$, jadi $ab\le\sqrt{abn}$, artinya $ab\le n$. $\blacksquare$ Di sini $b\le4$, dan matriks Sylvester $16\times16$ memang punya blok $4\times4$ seperti itu.`, r`In general $ab\le n$. Take $u$ with 1 in those $a$ rows and $v$ with 1 in those $b$ columns. $u^THv=ab$. But $|u^THv|\le\lVert u\rVert\lVert Hv\rVert=\sqrt a\cdot\sqrt n\sqrt b$, so $ab\le\sqrt{abn}$, that is, $ab\le n$. $\blacksquare$ Here $b\le4$, and the $16\times16$ Sylvester matrix does have such a $4\times4$ block.`], 0),
-    part([r`$|\det H|$ untuk $n=4$?`, r`$|\det H|$ for $n=4$?`], '', 16, [r`$(\det H)^2=\det(nI)=n^n$, jadi $n^{n/2}=16$. Itu juga yang terbesar untuk semua matriks berisi $\pm1$ (ketaksamaan Hadamard: volume $\le$ hasil kali panjang rusuk).`, r`$(\det H)^2=\det(nI)=n^n$, so $n^{n/2}=16$. It is also the largest for any matrix of $\pm1$ (Hadamard's inequality: volume $\le$ product of the edge lengths).`], 0),
-    part([r`(Tambahan) Jumlah semua isi $H$ paling besar berapa untuk $n=16$?`, r`(Extra) How large can the sum of all entries of $H$ be for $n=16$?`], '', 64, [r`$\mathbf1^TH\mathbf1\le\sqrt n\cdot\sqrt n\cdot\sqrt n=n^{3/2}=64$. Tercapai kalau semua baris berjumlah 4, misalnya oleh hasil kali tensor matriks $4\times4$ $J-2I$ dengan dirinya sendiri.`, r`$\mathbf1^TH\mathbf1\le\sqrt n\cdot\sqrt n\cdot\sqrt n=n^{3/2}=64$. It is reached when every row adds up to 4, for example by the tensor product of the $4\times4$ matrix $J-2I$ with itself.`], 0),
-    part([r`(Tambahan) Pesan 16 angka dikirim lewat $\frac{H}{4}$, lalu satu angka terkena galat 1. Berapa galat terbesar di satu angka setelah dibalik?`, r`(Extra) A message of 16 numbers is sent through $\frac{H}{4}$, and one number picks up an error of 1. What is the largest error in any number after inverting?`], '', 0.25, [r`Inversnya $\frac{H^T}{4}$, jadi galatnya tersebar rata: $\pm\frac14$ di semua angka. Wahana Mariner 9 mengirim foto Mars dengan matriks Hadamard $32\times32$ karena alasan serupa.`, r`The inverse is $\frac{H^T}{4}$, so the error is spread evenly: $\pm\frac14$ in every number. Mariner 9 sent its pictures of Mars with a $32\times32$ Hadamard matrix for a similar reason.`])),
+    [r`Matriks $H$ berukuran $n\times n$. Setiap isinya $+1$ atau $-1$, dan setiap dua baris yang berbeda saling tegak lurus, artinya hasil kali titiknya nol. Matriks seperti ini disebut **matriks Hadamard**. Contoh untuk $n=2$ adalah
+
+$$\begin{pmatrix}1&1\\1&-1\end{pmatrix}$$
+
+Matriks seperti ini juga ada untuk $n=4$ dan $n=16$.
+
+Soal aslinya: misalkan $H$ punya sebuah **submatriks** $a\times b$, yaitu isi di $a$ baris dan $b$ kolom yang dipilih, yang seluruhnya $+1$. Baris dan kolomnya tidak harus bersebelahan. Buktikan bahwa $ab\le n$.
+
+Buktinya ada di pembahasan (a). Bagian (b) sampai (d) kami tambahkan.`, r`The matrix $H$ has the size $n\times n$. Each of its entries is $+1$ or $-1$, and every two different rows are perpendicular, which means that their dot product is zero. Such a matrix is called a **Hadamard matrix**. An example for $n=2$ is
+
+$$\begin{pmatrix}1&1\\1&-1\end{pmatrix}$$
+
+Matrices of this kind also exist for $n=4$ and $n=16$.
+
+The original problem: suppose that $H$ has an $a\times b$ **submatrix**, the entries in $a$ chosen rows and $b$ chosen columns, that consists entirely of $+1$. The rows and columns need not be adjacent. Prove that $ab\le n$.
+
+The proof is in the solution of (a). Parts (b) to (d) were added by us.`],
+    src(r`Putnam 2005, A4 (ditulis ulang; (b) sampai (d) ditambahkan)`, BARBEAU),
+    [r`Dari syaratnya $HH^T=nI$, jadi $\frac H{\sqrt n}$ matriks ortogonal dan tidak mengubah panjang vektor. Kalikan $H$ dari kiri dan kanan dengan vektor yang isinya hanya 0 dan 1, lalu pakai ketaksamaan Cauchy-Schwarz: $\lvert u\cdot w\rvert\le\lVert u\rVert\,\lVert w\rVert$.`, r`The condition gives $HH^T=nI$, so $\frac H{\sqrt n}$ is an orthogonal matrix and does not change the length of vectors. Multiply $H$ from the left and the right by vectors that contain only 0 and 1, then use the Cauchy-Schwarz inequality: $\lvert u\cdot w\rvert\le\lVert u\rVert\,\lVert w\rVert$.`],
+    part([r`Misalkan $n=16$, dan sebuah submatriks $a\times b$ seluruhnya $+1$ dengan $a=4$. Berapa $b$ paling besar?`, r`Let $n=16$, and let an $a\times b$ submatrix consist entirely of $+1$, with $a=4$. How large can $b$ be?`], '', 4, [r`**Bukti $ab\le n$.** Ambil vektor $u$ yang isinya 1 di $a$ baris yang dipilih dan 0 di yang lain. Ambil $v$ dengan 1 di $b$ kolom yang dipilih dan 0 di yang lain. Hasil $u^THv$ adalah jumlah semua isi submatriks itu, yaitu $ab$.
+
+Panjang vektornya $\lVert u\rVert=\sqrt a$ dan $\lVert v\rVert=\sqrt b$. Karena $\frac H{\sqrt n}$ ortogonal, $\lVert Hv\rVert=\sqrt n\,\sqrt b$. Menurut Cauchy-Schwarz
+
+$$ab=u^T(Hv)\le\lVert u\rVert\,\lVert Hv\rVert=\sqrt{a\,n\,b}$$
+
+Kuadratkan dan bagi dengan $ab$: $ab\le n$. $\blacksquare$
+
+**Di sini.** $4b\le16$, jadi $b\le4$. Nilai itu tercapai: matriks Hadamard $16\times16$ yang dibuat dengan cara Sylvester, yaitu dengan mengulang pola $\begin{pmatrix}H&H\\H&-H\end{pmatrix}$, punya blok $4\times4$ seperti itu.`, r`**Proof of $ab\le n$.** Take the vector $u$ with 1 in the $a$ chosen rows and 0 in the others. Take $v$ with 1 in the $b$ chosen columns and 0 in the others. The product $u^THv$ is the sum of all entries of the submatrix, which is $ab$.
+
+The lengths of the vectors are $\lVert u\rVert=\sqrt a$ and $\lVert v\rVert=\sqrt b$. Since $\frac H{\sqrt n}$ is orthogonal, $\lVert Hv\rVert=\sqrt n\,\sqrt b$. By Cauchy-Schwarz
+
+$$ab=u^T(Hv)\le\lVert u\rVert\,\lVert Hv\rVert=\sqrt{a\,n\,b}$$
+
+Square this and divide by $ab$: $ab\le n$. $\blacksquare$
+
+**Here.** $4b\le16$, so $b\le4$. This value is reached: the $16\times16$ Hadamard matrix made by Sylvester's method, by repeating the pattern $\begin{pmatrix}H&H\\H&-H\end{pmatrix}$, has such a $4\times4$ block.`], 0),
+    part([r`Berapa $\lvert\det H\rvert$ untuk $n=4$?`, r`What is $\lvert\det H\rvert$ for $n=4$?`], '', 16, [r`Ambil determinan dari $HH^T=nI$. Di kiri $\det H\cdot\det H^T=(\det H)^2$, dan di kanan $n^n$. Jadi $\lvert\det H\rvert=n^{n/2}=4^2=16$.
+
+Nilai ini juga yang terbesar untuk semua matriks $4\times4$ yang isinya $\pm1$. Nilai mutlak determinan adalah volume balok miring yang rusuknya baris-baris matriks itu, dan volumenya paling besar kalau semua rusuknya tegak lurus. Ini ketaksamaan Hadamard.`, r`Take the determinant of $HH^T=nI$. The left side is $\det H\cdot\det H^T=(\det H)^2$, and the right side is $n^n$. So $\lvert\det H\rvert=n^{n/2}=4^2=16$.
+
+This is also the largest value for all $4\times4$ matrices with entries $\pm1$. The absolute value of a determinant is the volume of the slanted box whose edges are the rows of the matrix, and this volume is largest if all edges are perpendicular. This is Hadamard's inequality.`], 0),
+    part([r`Berapa jumlah semua isi $H$ yang paling besar untuk $n=16$?`, r`How large can the sum of all entries of $H$ be for $n=16$?`], '', 64, [r`Tulis $\mathbf1$ untuk vektor yang semua isinya 1. Panjangnya $\sqrt n$, dan jumlah semua isi $H$ adalah $\mathbf1^TH\,\mathbf1$. Seperti di (a)
+
+$$\mathbf1^TH\,\mathbf1\le\sqrt n\cdot\sqrt n\cdot\sqrt n=n^{3/2}=64$$
+
+Kesamaan memerlukan $H\,\mathbf1$ searah dengan $\mathbf1$, jadi setiap baris harus berjumlah sama, yaitu 4. Contohnya bisa dibuat dari matriks $4\times4$ yang diagonalnya $-1$ dan isi lainnya $+1$. Ganti setiap isinya dengan matriks itu sendiri dikali isi tersebut. Hasilnya matriks Hadamard $16\times16$ dengan jumlah baris $2\cdot2=4$.`, r`Write $\mathbf1$ for the vector whose entries are all 1. Its length is $\sqrt n$, and the sum of all entries of $H$ is $\mathbf1^TH\,\mathbf1$. As in (a)
+
+$$\mathbf1^TH\,\mathbf1\le\sqrt n\cdot\sqrt n\cdot\sqrt n=n^{3/2}=64$$
+
+Equality needs $H\,\mathbf1$ to point along $\mathbf1$, so every row must have the same sum, which is 4. An example can be made from the $4\times4$ matrix with $-1$ on the diagonal and $+1$ elsewhere. Replace each of its entries by the matrix itself times that entry. The result is a $16\times16$ Hadamard matrix with row sums $2\cdot2=4$.`], 0),
+    part([r`Sebuah pesan berisi 16 bilangan, $x$, dikirim sebagai $y=\frac H4x$ dengan $H$ berukuran $16\times16$. Di jalan satu bilangan di $y$ terkena galat sebesar 1. Penerima menghitung kembali $x$ dengan inversnya. Berapa galat terbesar di satu bilangan hasilnya?`, r`A message of 16 numbers, $x$, is sent as $y=\frac H4x$ with $H$ of size $16\times16$. On the way one number in $y$ picks up an error of 1. The receiver computes $x$ again with the inverse. What is the largest error in any one number of the result?`], '', 0.25, [r`Matriks $\frac H4$ ortogonal, jadi inversnya $\frac{H^T}4$. Galatnya adalah vektor dengan satu isi 1. Kalau dikali $\frac{H^T}4$, hasilnya satu kolom matriks itu, dan semua isinya $\pm\frac14$.
+
+Jadi galat yang besar di satu tempat tersebar rata menjadi galat kecil di semua tempat. Wahana Mariner 9 mengirim foto Mars dengan sandi yang dibuat dari matriks Hadamard $32\times32$, karena alasan yang serupa.`, r`The matrix $\frac H4$ is orthogonal, so its inverse is $\frac{H^T}4$. The error is a vector with a single entry 1. Multiplied by $\frac{H^T}4$ it gives one column of that matrix, and all its entries are $\pm\frac14$.
+
+So a large error in one place is spread evenly into small errors everywhere. The spacecraft Mariner 9 sent its pictures of Mars with a code made from a $32\times32$ Hadamard matrix, for a similar reason.`])),
 
   exam('la-x-cermin', 'la-eigen', 45, ['Putaran bertemu cermin', 'A rotation meets a mirror'],
-    [r`$Q$ memutar ruang empat dimensi: bidang $(x_1,x_2)$ sebesar $30°$ dan bidang $(x_3,x_4)$ sebesar $90°$. $P=I-2uu^T$ adalah cermin dengan $u=\frac{1}{\sqrt2}(1,0,1,0)$.`, r`$Q$ rotates four-dimensional space: the $(x_1,x_2)$ plane by $30°$ and the $(x_3,x_4)$ plane by $90°$. $P=I-2uu^T$ is a mirror with $u=\frac{1}{\sqrt2}(1,0,1,0)$.`],
-    src(r`Putnam 2019, B3`, KEDLAYA),
-    [r`Soal aslinya: buktikan kalau 1 bukan nilai eigen $Q$, maka 1 nilai eigen $PQ$. Bandingkan determinan $Q$ dan $PQ$.`, r`The original asks: prove that if 1 is not an eigenvalue of $Q$, then 1 is an eigenvalue of $PQ$. Compare the determinants of $Q$ and $PQ$.`],
-    part([r`$\det(I-Q)$? (Nggak nol berarti $Q$ nggak punya nilai eigen 1.)`, r`$\det(I-Q)$? (Nonzero means that $Q$ has no eigenvalue 1.)`], '', (2 - 2 * cos(30 * deg)) * 2, [r`Tiap bidang memberi $(1-e^{i\theta})(1-e^{-i\theta})=2-2\cos\theta$. $0.268\cdot2=0.536$.`, r`Each plane gives $(1-e^{i\theta})(1-e^{-i\theta})=2-2\cos\theta$. $0.268\cdot2=0.536$.`]),
-    part([r`$\det(PQ)$?`, r`$\det(PQ)$?`], '', -1, [r`$\det P=-1$ dan $\det Q=1$. **Bukti soal aslinya:** nilai eigen matriks ortogonal real berbesar 1, dan yang kompleks berpasangan dengan hasil kali 1. Kalau $Q$ tanpa nilai eigen 1, $\det Q=(-1)^n$ (yang tersisa hanya $-1$). Jadi $\det PQ=(-1)^{n+1}$, dan $PQ$ nggak mungkin juga tanpa nilai eigen 1. $\blacksquare$`, r`$\det P=-1$ and $\det Q=1$. **Proof of the original:** eigenvalues of a real orthogonal matrix have size 1, and complex ones come in pairs with product 1. If $Q$ lacks the eigenvalue 1, then $\det Q=(-1)^n$ (only $-1$s remain). So $\det PQ=(-1)^{n+1}$, and $PQ$ cannot lack the eigenvalue 1 as well. $\blacksquare$`], 0),
-    part([r`Trace $PQ$?`, r`The trace of $PQ$?`], '', cos(30 * deg), [r`$\operatorname{trace}Q-2u^TQu=2\cos30°-(\cos30°+\cos90°)=\cos30°=0.866$.`, r`$\operatorname{trace}Q-2u^TQu=2\cos30°-(\cos30°+\cos90°)=\cos30°=0.866$.`]),
-    part([r`(Tambahan) $PQ$ memutar satu bidang. Berapa sudutnya, dalam derajat?`, r`(Extra) $PQ$ rotates one plane. By what angle, in degrees?`], '°', Math.acos(cos(30 * deg) / 2) / deg, [r`Nilai eigennya $1$, $-1$, dan $e^{\pm i\theta}$. (Determinannya $-1$ dan 1 sudah ada, jadi $-1$ juga ada.) Trace: $2\cos\theta=0.866$, $\theta=64.3°$.`, r`The eigenvalues are $1$, $-1$ and $e^{\pm i\theta}$. (The determinant is $-1$ and 1 is present, so $-1$ is too.) Trace: $2\cos\theta=0.866$, $\theta=64.3°$.`])),
+    [r`Matriks real $Q$ disebut **ortogonal** kalau $Q^TQ=I$. Matriks seperti ini tidak mengubah panjang dan sudut. Untuk vektor satuan $u$, matriks
+
+$$P=I-2uu^T$$
+
+adalah sebuah **cermin**: ia membalik arah $u$ dan tidak mengubah semua vektor yang tegak lurus $u$.
+
+Soal aslinya: misalkan $Q$ ortogonal berukuran $n\times n$, dan 1 **bukan** nilai eigen $Q$. Buktikan bahwa 1 adalah nilai eigen $PQ$. Dengan kata lain, kalau $Q$ tidak punya arah yang diam, maka $Q$ yang diikuti cermin selalu punya arah yang diam.
+
+**Contoh kita.** Di ruang empat dimensi, $Q$ memutar bidang $(x_1,x_2)$ sebesar $30°$ dan bidang $(x_3,x_4)$ sebesar $90°$. Cerminnya memakai $u=\frac1{\sqrt2}(1,0,1,0)$.`, r`A real matrix $Q$ is called **orthogonal** if $Q^TQ=I$. Such a matrix does not change lengths and angles. For a unit vector $u$, the matrix
+
+$$P=I-2uu^T$$
+
+is a **mirror**: it reverses the direction $u$ and does not change any vector perpendicular to $u$.
+
+The original problem: let $Q$ be orthogonal of size $n\times n$, and let 1 **not** be an eigenvalue of $Q$. Prove that 1 is an eigenvalue of $PQ$. In other words, if $Q$ has no direction that stays fixed, then $Q$ followed by a mirror always has one.
+
+**Our example.** In four-dimensional space, $Q$ rotates the $(x_1,x_2)$ plane by $30°$ and the $(x_3,x_4)$ plane by $90°$. The mirror uses $u=\frac1{\sqrt2}(1,0,1,0)$.`],
+    src(r`Putnam 2019, B3 (ditulis ulang; contoh dengan angka ditambahkan, buktinya di (b))`, KEDLAYA),
+    [r`Bandingkan determinan $Q$ dan $PQ$. Determinan adalah hasil kali semua nilai eigen, dan nilai eigen matriks ortogonal real yang tidak real selalu datang berpasangan.`, r`Compare the determinants of $Q$ and $PQ$. The determinant is the product of all eigenvalues, and the non-real eigenvalues of a real orthogonal matrix always come in pairs.`],
+    part([r`Periksa dahulu syaratnya: 1 bukan nilai eigen $Q$ persis kalau $\det(I-Q)\ne0$. Berapa $\det(I-Q)$ untuk contoh kita?`, r`First check the condition: 1 is not an eigenvalue of $Q$ exactly if $\det(I-Q)\ne0$. What is $\det(I-Q)$ for our example?`], '', (2 - 2 * cos(30 * deg)) * 2, [r`Putaran sebuah bidang sebesar $\theta$ punya nilai eigen $e^{i\theta}$ dan $e^{-i\theta}$. Sumbangannya ke $\det(I-Q)$ adalah
+
+$$(1-e^{i\theta})(1-e^{-i\theta})=2-2\cos\theta$$
+
+Untuk $30°$ itu 0.268, dan untuk $90°$ itu 2. Hasil kalinya 0.536. Itu tidak nol, jadi syaratnya terpenuhi.`, r`The rotation of a plane by $\theta$ has the eigenvalues $e^{i\theta}$ and $e^{-i\theta}$. Its contribution to $\det(I-Q)$ is
+
+$$(1-e^{i\theta})(1-e^{-i\theta})=2-2\cos\theta$$
+
+For $30°$ this is 0.268, and for $90°$ it is 2. The product is 0.536. It is not zero, so the condition holds.`]),
+    part([r`Berapa $\det(PQ)$ untuk contoh kita? Lalu buktikan pernyataan umumnya.`, r`What is $\det(PQ)$ for our example? Then prove the general statement.`], '', -1, [r`**Contohnya.** Cermin $P$ punya nilai eigen $-1$ sekali (arah $u$) dan 1 untuk semua arah yang lain, jadi $\det P=-1$. Sebuah putaran punya determinan 1. Maka $\det(PQ)=-1$.
+
+**Bukti umum.** Nilai eigen matriks ortogonal real punya besar 1. Yang tidak real berpasangan, $\lambda$ dengan $\bar\lambda$, dan hasil kalinya 1. Yang real hanya bisa 1 atau $-1$.
+
+Misalkan sebuah matriks ortogonal $n\times n$ tidak punya nilai eigen 1. Tulis $m$ untuk banyaknya nilai eigen $-1$. Nilai eigen lainnya berpasangan, jadi $n-m$ genap, dan determinannya $(-1)^m=(-1)^n$.
+
+Menurut syaratnya $Q$ tidak punya nilai eigen 1, jadi $\det Q=(-1)^n$. Maka $\det(PQ)=-(-1)^n$. Kalau $PQ$ juga tidak punya nilai eigen 1, determinannya harus $(-1)^n$, dan itu bertentangan. Jadi 1 adalah nilai eigen $PQ$. $\blacksquare$`, r`**The example.** The mirror $P$ has the eigenvalue $-1$ once (the direction $u$) and 1 for all other directions, so $\det P=-1$. A rotation has determinant 1. Hence $\det(PQ)=-1$.
+
+**General proof.** The eigenvalues of a real orthogonal matrix have absolute value 1. Those that are not real come in pairs, $\lambda$ with $\bar\lambda$, and their product is 1. The real ones can only be 1 or $-1$.
+
+Suppose an orthogonal $n\times n$ matrix does not have the eigenvalue 1. Write $m$ for the number of eigenvalues $-1$. The other eigenvalues are in pairs, so $n-m$ is even, and the determinant is $(-1)^m=(-1)^n$.
+
+By assumption $Q$ does not have the eigenvalue 1, so $\det Q=(-1)^n$. Hence $\det(PQ)=-(-1)^n$. If $PQ$ also did not have the eigenvalue 1, its determinant would have to be $(-1)^n$, which is a contradiction. So 1 is an eigenvalue of $PQ$. $\blacksquare$`], 0),
+    part([r`Berapa trace $PQ$ untuk contoh kita, yaitu jumlah isi diagonalnya?`, r`What is the trace of $PQ$ for our example, the sum of its diagonal entries?`], '', cos(30 * deg), [r`Uraikan $PQ=Q-2uu^TQ$. Trace dari $uu^TQ$ sama dengan bilangan $u^TQu$. Trace $Q$ adalah $2\cos30°+2\cos90°$, dan
+
+$$u^TQu=\frac12(Q_{11}+Q_{33}+Q_{13}+Q_{31})=\frac12(\cos30°+\cos90°)$$
+
+Jadi trace $PQ=2\cos30°-\cos30°=\cos30°=0.866$, karena $\cos90°=0$.`, r`Expand $PQ=Q-2uu^TQ$. The trace of $uu^TQ$ equals the number $u^TQu$. The trace of $Q$ is $2\cos30°+2\cos90°$, and
+
+$$u^TQu=\frac12(Q_{11}+Q_{33}+Q_{13}+Q_{31})=\frac12(\cos30°+\cos90°)$$
+
+So the trace of $PQ$ is $2\cos30°-\cos30°=\cos30°=0.866$, because $\cos90°=0$.`]),
+    part([r`Matriks $PQ$ punya satu arah yang diam, satu arah yang dibalik, dan satu bidang yang diputar. Berapa sudut putaran bidang itu, dalam derajat?`, r`The matrix $PQ$ has one direction that stays fixed, one that is reversed, and one plane that is rotated. By what angle is this plane rotated, in degrees?`], '°', Math.acos(cos(30 * deg) / 2) / deg, [r`Menurut (b) nilai eigen 1 ada. Determinannya $-1$, jadi $-1$ juga nilai eigen. Dua nilai eigen yang tersisa $e^{\pm i\theta}$. Trace adalah jumlah semua nilai eigen:
+
+$$1-1+2\cos\theta=0.866\quad\Rightarrow\quad\theta=64.3°$$`, r`By (b) the eigenvalue 1 is present. The determinant is $-1$, so $-1$ is also an eigenvalue. The two eigenvalues that are left are $e^{\pm i\theta}$. The trace is the sum of all eigenvalues:
+
+$$1-1+2\cos\theta=0.866\quad\Rightarrow\quad\theta=64.3°$$`])),
 
   exam('la-x-kosinus', 'la-basis', 40, ['Matriks dari kosinus', 'A matrix of cosines'],
-    [r`Isi matriks $n\times n$ baris demi baris dengan $\cos1,\cos2,\dots,\cos n^2$ (radian). $d_n$ adalah determinannya.`, r`Fill an $n\times n$ matrix row by row with $\cos1,\cos2,\dots,\cos n^2$ (radians). $d_n$ is its determinant.`],
-    src(r`Putnam 2009, A3`, BARBEAU),
-    [r`$\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$: isi matriksnya jumlah dari berapa hasil kali "baris kali kolom"?`, r`$\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$: the entry is a sum of how many "row times column" products?`],
-    part([r`$d_2$?`, r`$d_2$?`], '', (cos(3) - cos(1)) / 2, [r`$\cos1\cos4-\cos2\cos3=\frac12(\cos5+\cos3)-\frac12(\cos5+\cos1)=\frac12(\cos3-\cos1)=-0.765$.`, r`$\cos1\cos4-\cos2\cos3=\frac12(\cos5+\cos3)-\frac12(\cos5+\cos1)=\frac12(\cos3-\cos1)=-0.765$.`]),
-    part([r`Rank matriksnya untuk $n=8$?`, r`The rank of the matrix for $n=8$?`], '', 2, [r`Isinya $\cos((i-1)n+j)$, jadi $A=ab^T-cd^T$: rank $\le2$, untuk semua $n$. Soal aslinya menanyakan $\lim d_n$: karena $d_n=0$ untuk semua $n\ge3$, limitnya 0. $\blacksquare$`, r`The entry is $\cos((i-1)n+j)$, so $A=ab^T-cd^T$: rank $\le2$ for every $n$. The original asks for $\lim d_n$: since $d_n=0$ for all $n\ge3$, the limit is 0. $\blacksquare$`], 0),
-    part([r`(Tambahan) Isinya diganti $\cos^2$ dari angka yang sama, $n=8$. Rank-nya?`, r`(Extra) The entries become $\cos^2$ of the same numbers, $n=8$. The rank?`], '', 3, [r`$\cos^2\theta=\frac12+\frac12\cos2\theta$: satu suku konstan ditambah dua. Umumnya $\cos^m$ memberi rank $m+1$, sebanyak frekuensi yang muncul.`, r`$\cos^2\theta=\frac12+\frac12\cos2\theta$: one constant term plus two. In general $\cos^m$ gives rank $m+1$, as many as the frequencies it contains.`], 0),
-    part([r`(Tambahan) Sinyal $x[n]=2\cos(0.3n)+\cos(1.1n)+5$ disusun jadi matriks $a_{ij}=x[i+j]$ berukuran $20\times20$. Rank-nya?`, r`(Extra) The signal $x[n]=2\cos(0.3n)+\cos(1.1n)+5$ is arranged as the $20\times20$ matrix $a_{ij}=x[i+j]$. Its rank?`], '', 5, [r`Dua untuk tiap kosinus, satu untuk konstanta. Jadi rank menghitung nada, dan itulah dasar metode subruang (MUSIC, ESPRIT) yang mengukur frekuensi jauh lebih tajam dari FFT.`, r`Two for each cosine, one for the constant. So rank counts tones, which is the basis of the subspace methods (MUSIC, ESPRIT) that measure frequencies far more sharply than an FFT.`], 0)),
+    [r`Sebuah matriks $n\times n$ diisi baris demi baris dari kiri ke kanan dengan bilangan
+
+$$\cos1,\ \cos2,\ \cos3,\ \dots,\ \cos n^2$$
+
+Semua sudutnya dalam radian. Untuk $n=3$, misalnya, matriksnya
+
+$$\begin{pmatrix}\cos1&\cos2&\cos3\\\cos4&\cos5&\cos6\\\cos7&\cos8&\cos9\end{pmatrix}$$
+
+Tulis $d_n$ untuk determinannya. Soal aslinya: cari $\lim_{n\to\infty}d_n$. Jawabannya ada di pembahasan (b).
+
+**Rank** sebuah matriks adalah banyaknya baris yang bebas linear. Kalau rank-nya kurang dari $n$, determinannya nol.`, r`An $n\times n$ matrix is filled row by row, from left to right, with the numbers
+
+$$\cos1,\ \cos2,\ \cos3,\ \dots,\ \cos n^2$$
+
+All angles are in radians. For $n=3$, for example, the matrix is
+
+$$\begin{pmatrix}\cos1&\cos2&\cos3\\\cos4&\cos5&\cos6\\\cos7&\cos8&\cos9\end{pmatrix}$$
+
+Write $d_n$ for its determinant. The original problem: find $\lim_{n\to\infty}d_n$. The answer is in the solution of (b).
+
+The **rank** of a matrix is the number of linearly independent rows. If the rank is less than $n$, the determinant is zero.`],
+    src(r`Putnam 2009, A3 (ditulis ulang; (a), (c), dan (d) ditambahkan)`, BARBEAU),
+    [r`Pakai $\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$, dengan $\alpha$ yang hanya bergantung pada baris dan $\beta$ yang hanya bergantung pada kolom. Setiap hasil kali "vektor kolom kali vektor baris" adalah matriks dengan rank 1.`, r`Use $\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$, with $\alpha$ depending only on the row and $\beta$ only on the column. Every product "column vector times row vector" is a matrix of rank 1.`],
+    part([r`Berapa $d_2$?`, r`What is $d_2$?`], '', (cos(3) - cos(1)) / 2, [r`Matriksnya $\begin{pmatrix}\cos1&\cos2\\\cos3&\cos4\end{pmatrix}$, jadi $d_2=\cos1\cos4-\cos2\cos3$. Dengan $\cos\alpha\cos\beta=\frac12\left(\cos(\alpha+\beta)+\cos(\alpha-\beta)\right)$:
+
+$$d_2=\frac12(\cos5+\cos3)-\frac12(\cos5+\cos1)=\frac12(\cos3-\cos1)=-0.765$$`, r`The matrix is $\begin{pmatrix}\cos1&\cos2\\\cos3&\cos4\end{pmatrix}$, so $d_2=\cos1\cos4-\cos2\cos3$. With $\cos\alpha\cos\beta=\frac12\left(\cos(\alpha+\beta)+\cos(\alpha-\beta)\right)$:
+
+$$d_2=\frac12(\cos5+\cos3)-\frac12(\cos5+\cos1)=\frac12(\cos3-\cos1)=-0.765$$`]),
+    part([r`Berapa rank matriks itu untuk $n=8$? Lalu jawab soal aslinya.`, r`What is the rank of this matrix for $n=8$? Then answer the original problem.`], '', 2, [r`Isi di baris $i$ dan kolom $j$ adalah $\cos\left((i-1)n+j\right)$. Dengan rumus kosinus jumlah
+
+$$\cos\left((i-1)n+j\right)=\cos\left((i-1)n\right)\cos j-\sin\left((i-1)n\right)\sin j$$
+
+Jadi matriksnya $ab^T-cd^T$, dengan $a$ dan $c$ yang hanya bergantung pada baris dan $b$ dan $d$ yang hanya bergantung pada kolom. Setiap barisnya kombinasi dari dua vektor saja, $b^T$ dan $d^T$. Rank-nya paling besar 2, untuk setiap $n$. Untuk $n=8$ rank-nya tepat 2, karena baris pertama dan kedua tidak sebanding.
+
+**Soal aslinya.** Untuk $n\ge3$ rank-nya kurang dari $n$, jadi $d_n=0$. Maka $\lim_{n\to\infty}d_n=0$. $\blacksquare$`, r`The entry in row $i$ and column $j$ is $\cos\left((i-1)n+j\right)$. By the formula for the cosine of a sum
+
+$$\cos\left((i-1)n+j\right)=\cos\left((i-1)n\right)\cos j-\sin\left((i-1)n\right)\sin j$$
+
+So the matrix is $ab^T-cd^T$, with $a$ and $c$ depending only on the row and $b$ and $d$ only on the column. Each of its rows is a combination of just two vectors, $b^T$ and $d^T$. Its rank is at most 2, for every $n$. For $n=8$ the rank is exactly 2, because the first and the second row are not proportional.
+
+**The original problem.** For $n\ge3$ the rank is less than $n$, so $d_n=0$. Hence $\lim_{n\to\infty}d_n=0$. $\blacksquare$`], 0),
+    part([r`Setiap isi matriks untuk $n=8$ dikuadratkan, jadi isinya $\cos^21,\cos^22,\dots,\cos^264$. Berapa rank-nya sekarang?`, r`Every entry of the matrix for $n=8$ is squared, so the entries are $\cos^21,\cos^22,\dots,\cos^264$. What is the rank now?`], '', 3, [r`Pakai $\cos^2\theta=\frac12+\frac12\cos2\theta$. Suku $\frac12$ memberi matriks yang semua isinya sama, dengan rank 1. Suku $\cos2\theta$ memberi dua matriks rank 1, seperti di (b). Jumlahnya 3.
+
+Umumnya $\cos^m\theta$ memberi rank $m+1$. Itu sama dengan banyaknya fungsi $e^{ik\theta}$ yang berbeda di dalam uraiannya.`, r`Use $\cos^2\theta=\frac12+\frac12\cos2\theta$. The term $\frac12$ gives a matrix with all entries equal, of rank 1. The term $\cos2\theta$ gives two matrices of rank 1, as in (b). The total is 3.
+
+In general $\cos^m\theta$ gives the rank $m+1$. This is the number of different functions $e^{ik\theta}$ in its expansion.`], 0),
+    part([r`Sinyal $x[n]=2\cos(0.3n)+\cos(1.1n)+5$ disusun menjadi matriks $20\times20$ dengan isi $a_{ij}=x[i+j]$. Berapa rank-nya?`, r`The signal $x[n]=2\cos(0.3n)+\cos(1.1n)+5$ is arranged into a $20\times20$ matrix with the entries $a_{ij}=x[i+j]$. What is its rank?`], '', 5, [r`Setiap kosinus memberi rank 2, seperti di (b), karena $\cos(\omega i+\omega j)$ juga jumlah dua hasil kali. Konstanta 5 memberi rank 1. Frekuensinya berbeda-beda, jadi semuanya bebas linear: $2+2+1=5$.
+
+Jadi rank matriks ini menghitung nada di dalam sinyal. Metode subruang seperti MUSIC dan ESPRIT memakai hal ini untuk mengukur frekuensi jauh lebih tajam daripada FFT.`, r`Every cosine gives rank 2, as in (b), because $\cos(\omega i+\omega j)$ is also a sum of two products. The constant 5 gives rank 1. The frequencies are different, so all of these are linearly independent: $2+2+1=5$.
+
+So the rank of this matrix counts the tones in the signal. Subspace methods such as MUSIC and ESPRIT use this to measure frequencies much more sharply than an FFT.`], 0)),
 ];
 
 export const MATH_EXAM_TOPICS = [

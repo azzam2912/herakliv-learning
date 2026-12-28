@@ -101,36 +101,200 @@ const NETWORK = [
 
 const OLYMPIAD = [
   exam('ag-o-buaya', 'ag-jalur', 75, ['Penjaga yang menutup lorong', 'The guard who closes corridors'],
-    [r`Kamu lari dari kamar 0 ke salah satu pintu keluar. Tiap kali kamu ada di sebuah kamar, penjaga boleh menutup **satu** lorong yang keluar dari kamar itu, dan bisa menggantinya tiap kali. Berapa lama paling lama kalau kamu bermain sempurna? Lorong dua arah (kamar–kamar: waktu): 0–1: 3, 0–2: 5, 0–3: 4, 1–2: 2, 1–4: 6, 1–6: 4, 2–4: 1, 2–5: 7, 2–7: 9, 3–5: 3, 3–6: 8, 4–6: 5, 4–7: 2. Pintu keluar: 5, 6, 7.`, r`You run from room 0 to one of the exits. Whenever you are in a room, the guard may close **one** corridor leaving that room, and may change it each time. How long at most if you play perfectly? Two-way corridors (room–room: time): 0–1: 3, 0–2: 5, 0–3: 4, 1–2: 2, 1–4: 6, 1–6: 4, 2–4: 1, 2–5: 7, 2–7: 9, 3–5: 3, 3–6: 8, 4–6: 5, 4–7: 2. Exits: 5, 6, 7.`],
-    src('IOI 2011, Crocodile', 'https://infos.infosbg.com/files/Contests/IOI/2011/day2/statements/crocodile.pdf'),
-    [r`Penjaga menutup pilihan terbaikmu, jadi nilai sebuah kamar adalah pilihan **kedua** terbaiknya. Jalankan Dijkstra mundur dari semua pintu keluar, dan tetapkan sebuah kamar waktu ia dicapai untuk kedua kalinya.`, r`The guard closes your best choice, so a room's value is its **second** best choice. Run Dijkstra backwards from all exits, and settle a room when it is reached for the second time.`],
-    part([r`Contoh resminya: 0–1: 2, 0–2: 3, 2–3: 1, 2–4: 4, keluar di 1, 3, 4. Jawabannya?`, r`The official example: 0–1: 2, 0–2: 3, 2–3: 1, 2–4: 4, exits 1, 3, 4. The answer?`], '', 7, [r`Kamar 2 bernilai $4$, yang kedua terbaik dari $1,4$. Dari 0: $2$ dan $3+4=7$.`, r`Room 2 is worth $4$, the second best of $1,4$. From 0: $2$ and $3+4=7$.`], 0),
-    part([r`Di denah kita: waktu dari 0 **tanpa** penjaga?`, r`On our map: the time from 0 **without** a guard?`], '', 7, same(r`$0\to1\to6$: $3+4$. $0\to3\to5$: $4+3$.`), 0),
-    part([r`Dengan penjaga: nilai kamar 4?`, r`With the guard: the value of room 4?`], '', 5, [r`Ke 7: 2, ke 6: 5. Yang kedua: 5.`, r`To 7: 2, to 6: 5. The second: 5.`], 0),
-    part([r`Dengan penjaga: nilai kamar 1?`, r`With the guard: the value of room 1?`], '', 9, [r`Kamar 2: $1+5=6$ dan $7$, jadi 7. Kamar 1: ke 6: 4, ke 2: $2+7=9$, ke 4: $6+5=11$. Yang kedua: 9.`, r`Room 2: $1+5=6$ and $7$, so 7. Room 1: to 6: 4, to 2: $2+7=9$, to 4: $6+5=11$. The second: 9.`], 0),
-    part([r`Dengan penjaga: dari kamar 0?`, r`With the guard: from room 0?`], '', 12, [r`Kamar 3: 8. Lewat 1: $3+9$, lewat 2: $5+7$, lewat 3: $4+8$. Semuanya 12. **Kenapa boleh menetapkan di kunjungan kedua:** kamar ditetapkan menurut nilai yang naik, dan bobotnya positif, jadi yang datang belakangan nggak bisa memperbaiki dua yang pertama.`, r`Room 3: 8. Through 1: $3+9$, through 2: $5+7$, through 3: $4+8$. All 12. **Why settling at the second visit is right:** rooms are settled in rising order of value, and weights are positive, so later arrivals cannot improve the first two.`], 0),
-    part([r`Contoh resmi kedua: 0–2: 4, 0–3: 3, 3–2: 2, 2–1: 10, 0–1: 100, 0–4: 7, 3–4: 9, keluar di 1 dan 3. Jawabannya?`, r`The second official example: 0–2: 4, 0–3: 3, 3–2: 2, 2–1: 10, 0–1: 100, 0–4: 7, 3–4: 9, exits 1 and 3. The answer?`], '', 14, [r`Kamar 2: ke 3: 2, ke 1: 10, jadi 10. Dari 0: 3, $4+10$, 100. Yang kedua: 14.`, r`Room 2: to 3: 2, to 1: 10, so 10. From 0: 3, $4+10$, 100. The second: 14.`], 0),
-    part([r`Kembali ke denah kita, tapi penjaga boleh menutup **dua** lorong. Berapa dari kamar 0 sampai 4 yang jadi jebakan selamanya?`, r`Back on our map, but the guard may close **two** corridors. How many of rooms 0 to 4 become a trap forever?`], '', 5, [r`Kamar terakhir sebelum keluar harus punya **tiga** lorong langsung ke pintu keluar. Yang terbanyak cuma dua (kamar 2, 3, dan 4), jadi penjaga selalu bisa menahanmu.`, r`The last room before leaving must have **three** corridors straight to exits. The most is two (rooms 2, 3 and 4), so the guard can always hold you.`], 0)),
+    [r`Kamu dikejar di sebuah gua bawah tanah. Gua itu terdiri dari kamar-kamar yang dihubungkan oleh lorong dua arah. Setiap lorong butuh waktu tertentu untuk dilewati. Beberapa kamar adalah pintu keluar, dan kamu mulai di kamar 0.
+
+Seorang penjaga menghalangimu. Setiap kali kamu masuk ke sebuah kamar yang bukan pintu keluar, dia boleh menutup **satu** lorong dari kamar itu. Kamu melihat lorong mana yang ditutup, lalu memilih salah satu lorong lain. Kalau kamu nanti kembali ke kamar yang sama, dia boleh menutup lorong yang berbeda, dan lorong yang lama terbuka lagi. Lorong yang baru saja kamu lewati juga boleh ditutupnya.
+
+Penjaga selalu bermain sebaik mungkin supaya kamu terlambat. Sebuah **strategi** adalah rencana yang menyebutkan, untuk setiap kamar dan setiap lorong yang ditutup di sana, lorong mana yang kamu pilih. Yang dicari: waktu terkecil $T$ sehingga ada strategi yang membawamu keluar paling lambat setelah $T$, apa pun yang dilakukan penjaga. Tulis **nilai** sebuah kamar untuk waktu $T$ itu kalau kamu mulai dari kamar tersebut.
+
+**Denah kita.** Pintu keluarnya kamar 5, 6, dan 7. Lorongnya:
+
+| Lorong | Waktu | Lorong | Waktu | Lorong | Waktu |
+| 0–1 | 3 | 1–6 | 4 | 3–6 | 8 |
+| 0–2 | 5 | 2–4 | 1 | 4–6 | 5 |
+| 0–3 | 4 | 2–5 | 7 | 4–7 | 2 |
+| 1–2 | 2 | 2–7 | 9 | | |
+| 1–4 | 6 | 3–5 | 3 | | |`, r`You are being chased in an underground cave. The cave consists of rooms joined by two-way corridors. Each corridor takes a certain time to pass. Some rooms are exits, and you start in room 0.
+
+A guard hinders you. Whenever you enter a room that is not an exit, he may close **one** corridor of that room. You see which corridor is closed, and then choose one of the others. If you come back to the same room later, he may close a different corridor, and the old one is open again. He may also close the corridor you have just come through.
+
+The guard always plays as well as possible to delay you. A **strategy** is a plan that says, for every room and every corridor closed there, which corridor you choose. We look for the smallest time $T$ for which there is a strategy that gets you out after $T$ at the latest, whatever the guard does. Write the **value** of a room for this time $T$ if you start from that room.
+
+**Our map.** The exits are the rooms 5, 6 and 7. The corridors are:
+
+| Corridor | Time | Corridor | Time | Corridor | Time |
+| 0–1 | 3 | 1–6 | 4 | 3–6 | 8 |
+| 0–2 | 5 | 2–4 | 1 | 4–6 | 5 |
+| 0–3 | 4 | 2–5 | 7 | 4–7 | 2 |
+| 1–2 | 2 | 2–7 | 9 | | |
+| 1–4 | 6 | 3–5 | 3 | | |`],
+    src('IOI 2011, Crocodile (ditulis ulang; (a) dan (f) contoh resminya, denah dan bagian lain dari kami)', 'https://infos.infosbg.com/files/Contests/IOI/2011/day2/statements/crocodile.pdf'),
+    [r`Untuk setiap lorong, jumlahkan waktunya dengan nilai kamar di ujungnya. Penjaga menutup pilihan terbaikmu, jadi nilai sebuah kamar adalah pilihan terbaik **kedua**. Hitung mundur dari semua pintu keluar, seperti algoritma Dijkstra, dan tetapkan nilai sebuah kamar pada saat ia dicapai untuk kedua kalinya.`, r`For every corridor, add its time to the value of the room at its end. The guard closes your best choice, so the value of a room is its **second** best choice. Work backwards from all exits, as in Dijkstra's algorithm, and settle the value of a room at the moment it is reached for the second time.`],
+    part([r`Kerjakan dahulu denah kecil dari contoh resminya. Lorongnya 0–1: 2, 0–2: 3, 2–3: 1, dan 2–4: 4. Pintu keluarnya kamar 1, 3, dan 4. Berapa nilai kamar 0?`, r`First do the small map of the official example. The corridors are 0–1: 2, 0–2: 3, 2–3: 1 and 2–4: 4. The exits are the rooms 1, 3 and 4. What is the value of room 0?`], '', 7, [r`**Kamar 2.** Dari sini ada lorong ke pintu keluar 3 dengan waktu 1 dan ke pintu keluar 4 dengan waktu 4. Penjaga menutup yang pertama, jadi nilainya 4.
+
+**Kamar 0.** Lewat lorong ke kamar 1 waktunya 2. Lewat kamar 2 waktunya $3+4=7$. Penjaga menutup lorong ke kamar 1, jadi nilainya 7.`, r`**Room 2.** From here there is a corridor to exit 3 with time 1, and one to exit 4 with time 4. The guard closes the first, so the value is 4.
+
+**Room 0.** Through the corridor to room 1 the time is 2. Through room 2 it is $3+4=7$. The guard closes the corridor to room 1, so the value is 7.`], 0),
+    part([r`Sekarang denah kita. Berapa waktu tersingkat dari kamar 0 ke sebuah pintu keluar kalau **tidak ada** penjaga?`, r`Now our map. What is the shortest time from room 0 to an exit if there is **no** guard?`], '', 7, [r`Ini soal jalur terpendek biasa. Dua jalur sama cepatnya: $0\to1\to6$ dengan $3+4=7$, dan $0\to3\to5$ dengan $4+3=7$. Lewat kamar 2 paling cepat $5+1+2=8$.`, r`This is an ordinary shortest path problem. Two paths are equally fast: $0\to1\to6$ with $3+4=7$, and $0\to3\to5$ with $4+3=7$. Through room 2 the best is $5+1+2=8$.`], 0),
+    part([r`Dengan penjaga, berapa nilai kamar 4?`, r`With the guard, what is the value of room 4?`], '', 5, [r`Kamar 4 punya lorong ke pintu keluar 7 (waktu 2) dan ke pintu keluar 6 (waktu 5). Penjaga menutup lorong ke 7, jadi kamu keluar lewat 6 setelah 5. Lorong ke kamar 1 dan 2 tidak membantu, karena dari sana kamu masih harus berjalan lagi: nilai kamar 2 adalah 7 dan nilai kamar 1 adalah 9, seperti dihitung di (d).`, r`Room 4 has a corridor to exit 7 (time 2) and to exit 6 (time 5). The guard closes the corridor to 7, so you leave through 6 after 5. The corridors to the rooms 1 and 2 do not help, because from there you still have to go on: the value of room 2 is 7 and that of room 1 is 9, as calculated in (d).`], 0),
+    part([r`Dengan penjaga, berapa nilai kamar 1?`, r`With the guard, what is the value of room 1?`], '', 9, [r`**Kamar 2 dahulu.** Lewat kamar 4: $1+5=6$. Ke pintu keluar 5: 7. Ke pintu keluar 7: 9. Yang terbaik kedua 7, jadi nilai kamar 2 adalah 7.
+
+**Kamar 1.** Ke pintu keluar 6: 4. Lewat kamar 2: $2+7=9$. Lewat kamar 4: $6+5=11$. Yang terbaik kedua adalah 9.`, r`**Room 2 first.** Through room 4: $1+5=6$. To exit 5: 7. To exit 7: 9. The second best is 7, so the value of room 2 is 7.
+
+**Room 1.** To exit 6: 4. Through room 2: $2+7=9$. Through room 4: $6+5=11$. The second best is 9.`], 0),
+    part([r`Dengan penjaga, berapa nilai kamar 0? Jelaskan juga kenapa sebuah kamar boleh ditetapkan pada saat ia dicapai untuk kedua kalinya.`, r`With the guard, what is the value of room 0? Explain also why a room may be settled at the moment it is reached for the second time.`], '', 12, [r`**Kamar 3.** Ke pintu keluar 5: 3, dan ke pintu keluar 6: 8. Nilainya 8.
+
+**Kamar 0.** Lewat kamar 1: $3+9=12$. Lewat kamar 2: $5+7=12$. Lewat kamar 3: $4+8=12$. Ketiganya sama, jadi nilainya 12.
+
+**Kenapa caranya benar.** Algoritma itu menetapkan kamar menurut nilai yang makin besar, mulai dari pintu keluar yang bernilai 0. Semua waktu lorong positif. Jadi tawaran yang datang belakangan ke sebuah kamar tidak pernah lebih kecil dari yang datang lebih dahulu. Dua tawaran pertama adalah yang terbaik dan yang terbaik kedua, dan tawaran kedua itulah nilai kamarnya. Setiap lorong diperiksa paling banyak sekali di setiap arah, jadi biayanya sama dengan Dijkstra biasa. $\blacksquare$`, r`**Room 3.** To exit 5: 3, and to exit 6: 8. The value is 8.
+
+**Room 0.** Through room 1: $3+9=12$. Through room 2: $5+7=12$. Through room 3: $4+8=12$. All three are equal, so the value is 12.
+
+**Why the method is right.** The algorithm settles rooms in order of growing value, starting from the exits, whose value is 0. All corridor times are positive. So an offer that reaches a room later is never smaller than one that came earlier. The first two offers are the best and the second best, and the second offer is the value of the room. Every corridor is examined at most once in each direction, so the cost is that of the ordinary Dijkstra. $\blacksquare$`], 0),
+    part([r`Kerjakan contoh resmi yang kedua. Lorongnya 0–2: 4, 0–3: 3, 3–2: 2, 2–1: 10, 0–1: 100, 0–4: 7, dan 3–4: 9. Pintu keluarnya kamar 1 dan 3. Berapa nilai kamar 0?`, r`Do the second official example. The corridors are 0–2: 4, 0–3: 3, 3–2: 2, 2–1: 10, 0–1: 100, 0–4: 7 and 3–4: 9. The exits are the rooms 1 and 3. What is the value of room 0?`], '', 14, [r`**Kamar 2.** Ke pintu keluar 3: 2, dan ke pintu keluar 1: 10. Nilainya 10.
+
+**Kamar 0.** Ke pintu keluar 3: 3. Lewat kamar 2: $4+10=14$. Ke pintu keluar 1: 100. Kamar 4 hanya punya lorong ke 3 dan kembali ke 0, jadi lewat sana butuh lebih lama. Yang terbaik kedua 14.`, r`**Room 2.** To exit 3: 2, and to exit 1: 10. The value is 10.
+
+**Room 0.** To exit 3: 3. Through room 2: $4+10=14$. To exit 1: 100. Room 4 only has corridors to 3 and back to 0, so going through it takes longer. The second best is 14.`], 0),
+    part([r`Kembali ke denah kita, tetapi penjaga sekarang boleh menutup **dua** lorong setiap kali. Berapa banyak dari kamar 0 sampai 4 yang menjadi jebakan, artinya penjaga bisa menahanmu di dalam gua selamanya?`, r`Back to our map, but now the guard may close **two** corridors each time. How many of the rooms 0 to 4 become traps, which means that the guard can keep you in the cave forever?`], '', 5, [r`Sekarang nilai sebuah kamar adalah pilihan terbaik **ketiga**. Pada langkah terakhir kamu keluar dari sebuah kamar langsung ke pintu keluar. Supaya itu tidak bisa dicegah, kamar itu harus punya paling sedikit tiga lorong langsung ke pintu keluar.
+
+Kamar 0 punya 0 lorong seperti itu, kamar 1 punya 1, dan kamar 2, 3, serta 4 masing-masing 2. Jadi tidak ada kamar tempat kamu bisa keluar dengan pasti, dan kelima kamar itu semuanya jebakan.`, r`The value of a room is now its **third** best choice. In the last step you go from some room straight to an exit. For this to be unstoppable, the room must have at least three corridors straight to exits.
+
+Room 0 has 0 such corridors, room 1 has 1, and the rooms 2, 3 and 4 have 2 each. So there is no room from which you can surely leave, and all five rooms are traps.`], 0)),
   exam('ag-o-kota', 'ag-graf', 75, ['Kota tanpa lubang', 'A city without holes'],
-    [r`Sebuah kota terdiri dari blok di kisi. Blok yang bersebelahan (atas, bawah, kiri, kanan) terhubung. Semua blok terhubung, dan semua kotak **kosong** juga terhubung satu sama lain: nggak ada lubang. $d(a,b)$ adalah langkah paling sedikit lewat blok. Cari $\sum d$ atas semua pasangan. Contoh (baris, kolom): (2,5), (2,6), (3,3), (3,6), (4,3), (4,4), (4,5), (4,6), (5,3), (5,4), (5,6).`, r`A city consists of blocks on a grid. Adjacent blocks (up, down, left, right) are connected. All blocks are connected, and all **empty** cells are connected to each other too: there are no holes. $d(a,b)$ is the fewest steps through blocks. Find $\sum d$ over all pairs. An example (row, column): (2,5), (2,6), (3,3), (3,6), (4,3), (4,4), (4,5), (4,6), (5,3), (5,4), (5,6).`],
-    src('IOI 2012, Ideal City', 'https://infos.infosbg.com/files/Contests/IOI/2012/day2/statements/city.pdf'),
-    [r`Hitung langkah tegak dan mendatar terpisah. Gabungkan tiap ruas mendatar yang bersambung jadi satu titik: tanpa lubang, grafnya **pohon**. Sebuah sisi pohon dengan $k$ blok di satu sisinya dilewati $k(N-k)$ pasangan.`, r`Count vertical and horizontal steps apart. Merge each connected horizontal run into one node: without holes this graph is a **tree**. A tree edge with $k$ blocks on one side is crossed by $k(N-k)$ pairs.`],
-    part([r`Contohnya: jumlah langkah **tegak** saja?`, r`The example: the sum of **vertical** steps only?`], '', 80, [r`Ruas: baris 2 (2 blok), baris 3 (1 dan 1), baris 4 (4), baris 5 (2 dan 1).`, r`Runs: row 2 (2 blocks), row 3 (1 and 1), row 4 (4), row 5 (2 and 1).`], 0),
-    part([r`Jumlah langkah **mendatar**?`, r`The sum of **horizontal** steps?`], '', 94, [r`Hal yang sama dengan ruas tegak.`, r`The same with vertical runs.`], 0),
-    part([r`Jumlah seluruhnya?`, r`The total?`], '', 174, [r`Jalan terpendek melewati tiap sisi kedua pohon di antara $a$ dan $b$ tepat sekali, jadi keduanya tinggal dijumlah.`, r`A shortest path crosses each edge of both trees between $a$ and $b$ exactly once, so the two just add up.`], 0),
-    part([r`Kota persegi panjang penuh $5\times8$?`, r`A full rectangular city of $5\times8$?`], '', 3380, same(r`$5^2\cdot\frac{8^3-8}6+8^2\cdot\frac{5^3-5}6=2100+1280$.`), 0),
-    part([r`Dari semua kota dengan 7 blok, berapa $\sum d$ terbesar?`, r`Of all cities with 7 blocks, what is the largest $\sum d$?`], '', 56, [r`Garis: $\frac{N^3-N}6$. Blok baru di ujung pohon menambah paling banyak $1+2+\dots+(N-1)$, dan itu tercapai di garis (atau di jalur yang berbelok).`, r`A line: $\frac{N^3-N}6$. A new block at the edge adds at most $1+2+\dots+(N-1)$, reached by a line (or a bent path).`], 0),
-    part([r`$N=100\,000$. Berapa bit yang dibutuhkan $\sum d$ terbesar?`, r`$N=100\,000$. How many bits does the largest $\sum d$ need?`], '', 48, same(r`$\log_2\frac{N^3}6=47.2$.`), 0)),
+    [r`Sebuah kota dibangun dari $N$ blok di sebuah kisi kotak. Setiap blok mengisi satu kotak, dan ditulis sebagai (baris, kolom). Dua blok **bertetangga** kalau kotaknya punya satu sisi yang sama: atas, bawah, kiri, atau kanan. Kota itu memenuhi dua syarat:
+
+Pertama, dari setiap blok kamu bisa berjalan ke setiap blok lain lewat blok-blok yang bertetangga. Kedua, dari setiap kotak kosong kamu bisa berjalan ke setiap kotak kosong lain lewat kotak-kotak kosong yang bertetangga. Syarat kedua berarti kota itu tidak punya lubang di dalamnya.
+
+Jarak $d(a,b)$ antara dua blok adalah banyaknya langkah paling sedikit dari $a$ ke $b$ lewat blok yang bertetangga. Yang dicari adalah jumlah $\sum d(a,b)$ untuk semua pasangan blok, dan setiap pasangan dihitung sekali. Di soal aslinya $N$ bisa sampai 100 000, jadi mencoba semua pasangan terlalu lambat.
+
+**Contoh kita** punya 11 blok. Tanda # adalah blok, dan titik adalah kotak kosong:
+
+| | kol. 3 | kol. 4 | kol. 5 | kol. 6 |
+| baris 2 | . | . | # | # |
+| baris 3 | # | . | . | # |
+| baris 4 | # | # | # | # |
+| baris 5 | # | # | . | # |`, r`A city is built of $N$ blocks on a square grid. Each block fills one cell, and is written as (row, column). Two blocks are **neighbours** if their cells share a side: up, down, left or right. The city satisfies two conditions:
+
+First, from every block you can walk to every other block through neighbouring blocks. Second, from every empty cell you can walk to every other empty cell through neighbouring empty cells. The second condition means that the city has no holes inside.
+
+The distance $d(a,b)$ of two blocks is the smallest number of steps from $a$ to $b$ through neighbouring blocks. We look for the sum $\sum d(a,b)$ over all pairs of blocks, each pair counted once. In the original problem $N$ can be up to 100,000, so trying all pairs is too slow.
+
+**Our example** has 11 blocks. The sign # is a block, and a dot is an empty cell:
+
+| | col. 3 | col. 4 | col. 5 | col. 6 |
+| row 2 | . | . | # | # |
+| row 3 | # | . | . | # |
+| row 4 | # | # | # | # |
+| row 5 | # | # | . | # |`],
+    src('IOI 2012, Ideal City (ditulis ulang; pertanyaan (a) sampai (f) dibuat untuk pengerjaan dengan tangan)', 'https://infos.infosbg.com/files/Contests/IOI/2012/day2/statements/city.pdf'),
+    [r`Hitung langkah tegak dan langkah mendatar secara terpisah. Untuk langkah tegak, gabungkan setiap ruas blok yang bersambung di satu baris menjadi satu titik, dan hubungkan ruas yang bersentuhan. Karena kota itu tidak berlubang, graf ini sebuah **pohon**. Kalau sebuah sisi pohon memisahkan $k$ blok dari $N-k$ blok lainnya, sisi itu dilewati oleh $k(N-k)$ pasangan.`, r`Count the vertical steps and the horizontal steps separately. For the vertical ones, merge every connected run of blocks in a row into one node, and join runs that touch. Because the city has no holes, this graph is a **tree**. If an edge of the tree separates $k$ blocks from the other $N-k$, it is crossed by $k(N-k)$ pairs.`],
+    part([r`Untuk contoh kita: berapa jumlah langkah **tegak** saja, untuk semua pasangan blok?`, r`For our example: what is the sum of the **vertical** steps only, over all pairs of blocks?`], '', 80, [r`**Ruas mendatarnya.** Baris 2 punya satu ruas dengan 2 blok. Baris 3 punya dua ruas dengan masing-masing 1 blok. Baris 4 punya satu ruas dengan 4 blok. Baris 5 punya ruas dengan 2 blok dan ruas dengan 1 blok.
+
+**Pohonnya.** Ruas di baris 4 ada di tengah. Setiap sisi memisahkan kota menjadi dua bagian:
+
+| Sisi | Blok di satu sisi | Pasangan yang lewat |
+| baris 2 dan (3,6) | 2 | $2\cdot9=18$ |
+| (3,6) dan baris 4 | 3 | $3\cdot8=24$ |
+| (3,3) dan baris 4 | 1 | $1\cdot10=10$ |
+| (5,3)–(5,4) dan baris 4 | 2 | $2\cdot9=18$ |
+| (5,6) dan baris 4 | 1 | $1\cdot10=10$ |
+
+Jumlahnya 80.`, r`**The horizontal runs.** Row 2 has one run of 2 blocks. Row 3 has two runs of 1 block each. Row 4 has one run of 4 blocks. Row 5 has a run of 2 blocks and a run of 1 block.
+
+**The tree.** The run in row 4 is in the middle. Every edge separates the city into two parts:
+
+| Edge | Blocks on one side | Pairs crossing |
+| row 2 and (3,6) | 2 | $2\cdot9=18$ |
+| (3,6) and row 4 | 3 | $3\cdot8=24$ |
+| (3,3) and row 4 | 1 | $1\cdot10=10$ |
+| (5,3)–(5,4) and row 4 | 2 | $2\cdot9=18$ |
+| (5,6) and row 4 | 1 | $1\cdot10=10$ |
+
+The sum is 80.`], 0),
+    part([r`Berapa jumlah langkah **mendatar** untuk semua pasangan?`, r`What is the sum of the **horizontal** steps over all pairs?`], '', 94, [r`Sekarang gabungkan blok yang bersambung di satu kolom. Kolom 3 punya satu ruas dengan 3 blok, kolom 4 satu ruas dengan 2 blok, kolom 5 dua ruas dengan masing-masing 1 blok, dan kolom 6 satu ruas dengan 4 blok.
+
+| Sisi | Blok di satu sisi | Pasangan yang lewat |
+| kolom 3 dan kolom 4 | 3 | $3\cdot8=24$ |
+| kolom 4 dan (4,5) | 5 | $5\cdot6=30$ |
+| (4,5) dan kolom 6 | 6 | $6\cdot5=30$ |
+| (2,5) dan kolom 6 | 1 | $1\cdot10=10$ |
+
+Jumlahnya 94.`, r`Now merge connected blocks in a column. Column 3 has one run of 3 blocks, column 4 one run of 2 blocks, column 5 two runs of 1 block each, and column 6 one run of 4 blocks.
+
+| Edge | Blocks on one side | Pairs crossing |
+| column 3 and column 4 | 3 | $3\cdot8=24$ |
+| column 4 and (4,5) | 5 | $5\cdot6=30$ |
+| (4,5) and column 6 | 6 | $6\cdot5=30$ |
+| (2,5) and column 6 | 1 | $1\cdot10=10$ |
+
+The sum is 94.`], 0),
+    part([r`Berapa $\sum d(a,b)$ untuk contoh kita? Jelaskan kenapa kedua jumlah tadi boleh ditambahkan.`, r`What is $\sum d(a,b)$ for our example? Explain why the two sums may be added.`], '', 174, [r`Jumlahnya $80+94=174$.
+
+**Alasannya.** Setiap langkah di dalam kota tegak atau mendatar. Sebuah langkah tegak pindah ke titik tetangga di pohon pertama, dan langkah mendatar tidak mengubah titik di pohon itu. Jadi banyaknya langkah tegak paling sedikit sama dengan jarak di pohon pertama, dan banyaknya langkah mendatar paling sedikit sama dengan jarak di pohon kedua. Di kota tanpa lubang ada jalan yang mencapai kedua batas itu sekaligus: jalan terpendek tidak pernah melewati sebuah ruas, pergi, lalu kembali ke ruas yang sama, sebab jalan lurus di sepanjang ruas itu lebih pendek.`, r`The sum is $80+94=174$.
+
+**The reason.** Every step in the city is vertical or horizontal. A vertical step moves to a neighbouring node of the first tree, and a horizontal step does not change the node in that tree. So the number of vertical steps is at least the distance in the first tree, and the number of horizontal steps is at least the distance in the second tree. In a city without holes there is a path that reaches both limits at once: a shortest path never passes a run, leaves it and returns to the same run, since going straight along that run is shorter.`], 0),
+    part([r`Berapa $\sum d(a,b)$ untuk kota berbentuk persegi panjang penuh dengan 5 baris dan 8 kolom?`, r`What is $\sum d(a,b)$ for a city that is a full rectangle with 5 rows and 8 columns?`], '', 3380, [r`Di persegi panjang penuh $d$ adalah selisih baris ditambah selisih kolom. Untuk $n$ bilangan $1,\dots,n$, jumlah selisih semua pasangan adalah $\frac{n^3-n}6$. Untuk 8 kolom itu 84, dan untuk 5 baris 20.
+
+Setiap pasangan kolom yang berbeda muncul untuk $5\cdot5$ pilihan baris, dan setiap pasangan baris untuk $8\cdot8$ pilihan kolom:
+
+$$25\cdot84+64\cdot20=2100+1280=3380$$`, r`In a full rectangle $d$ is the difference of the rows plus the difference of the columns. For the $n$ numbers $1,\dots,n$ the differences of all pairs add up to $\frac{n^3-n}6$. For 8 columns this is 84, and for 5 rows 20.
+
+Every pair of different columns appears for $5\cdot5$ choices of rows, and every pair of rows for $8\cdot8$ choices of columns:
+
+$$25\cdot84+64\cdot20=2100+1280=3380$$`], 0),
+    part([r`Dari semua kota yang mungkin dengan 7 blok, berapa nilai $\sum d(a,b)$ yang terbesar?`, r`Of all possible cities with 7 blocks, what is the largest value of $\sum d(a,b)$?`], '', 56, [r`**Batas atas.** Hitung dari satu blok ke $N-1$ blok lainnya. Kota itu tersambung, jadi kalau ada blok berjarak $t$, ada juga blok berjarak $1,2,\dots,t-1$. Jumlah jaraknya paling besar kalau setiap jarak hanya muncul sekali: $1+2+\dots+(N-1)=\frac{N(N-1)}2$. Selalu ada blok yang bisa diambil tanpa memutus kota. Ambil blok seperti itu berulang-ulang, dan jumlahkan batasnya:
+
+$$\sum_{m=2}^N\frac{m(m-1)}2=\frac{N^3-N}6$$
+
+**Tercapai** oleh $N$ blok di satu garis lurus. Untuk $N=7$ hasilnya $\frac{343-7}6=56$.`, r`**An upper bound.** Count from one block to the $N-1$ others. The city is connected, so if there is a block at the distance $t$, there are also blocks at the distances $1,2,\dots,t-1$. The sum of the distances is largest if every distance appears only once: $1+2+\dots+(N-1)=\frac{N(N-1)}2$. There is always a block that can be taken away without disconnecting the city. Take such blocks away repeatedly, and add the bounds:
+
+$$\sum_{m=2}^N\frac{m(m-1)}2=\frac{N^3-N}6$$
+
+**It is reached** by $N$ blocks in a straight line. For $N=7$ the result is $\frac{343-7}6=56$.`], 0),
+    part([r`Soal aslinya mengizinkan $N$ sampai 100 000. Berapa bit yang diperlukan untuk menyimpan $\sum d(a,b)$ yang terbesar?`, r`The original problem allows $N$ up to 100,000. How many bits are needed to store the largest $\sum d(a,b)$?`], '', 48, [r`Menurut (e) nilai terbesarnya kira-kira $\frac{N^3}6=1.67\cdot10^{14}$. Logaritma basis duanya 47.2, jadi diperlukan 48 bit. Bilangan bulat 32 bit akan meluap. Itu sebabnya soal aslinya hanya meminta sisa pembagiannya dengan $10^9$.`, r`By (e) the largest value is about $\frac{N^3}6=1.67\cdot10^{14}$. Its base-two logarithm is 47.2, so 48 bits are needed. A 32-bit integer would overflow. That is why the original problem only asks for the remainder after division by $10^9$.`], 0)),
   exam('ag-o-kolam', 'ag-graf', 75, ['Menyambung pohon', 'Joining trees'],
-    [r`Dua belas kolam dan delapan jalan setapak (kolam–kolam: hari): 0–8: 4, 8–2: 2, 2–7: 4, 5–11: 3, 5–1: 7, 1–3: 1, 1–9: 5, 10–6: 3. Tambahkan jalan yang masing-masing $L$ hari sampai semuanya terhubung, dengan jalan sesedikit mungkin, sehingga perjalanan **terjauh** antara dua kolam sependek mungkin.`, r`Twelve ponds and eight trails (pond–pond: days): 0–8: 4, 8–2: 2, 2–7: 4, 5–11: 3, 5–1: 7, 1–3: 1, 1–9: 5, 10–6: 3. Add trails of $L$ days each until all are connected, using as few as possible, so that the **farthest** journey between two ponds is as short as possible.`],
-    src('IOI 2013, Dreaming', 'https://www2.ioi-jp.org/ioi/2013/tasks/dreaming.pdf'),
-    [r`Tiap potongan adalah pohon. Titik terjauh dari titik mana pun adalah ujung diameter. Sambungkan selalu di **pusat**, dan semuanya ke pusat dengan jari-jari terbesar.`, r`Each piece is a tree. The farthest node from anywhere is an end of the diameter. Always join at the **centre**, and join all to the centre with the largest radius.`],
-    part([r`Diameter potongan yang memuat kolam 1?`, r`The diameter of the piece containing pond 1?`], '', 15, same(r`$11-5-1-9$: $3+7+5$.`), 0),
-    part([r`Jari-jarinya (jarak terjauh dari pusat terbaik)?`, r`Its radius (the farthest distance from the best centre)?`], '', 10, [r`Dari 1: $\max(10,5)$. Dari 5: $\max(3,12)$.`, r`From 1: $\max(10,5)$. From 5: $\max(3,12)$.`], 0),
-    part([r`Dengan $L=2$: perjalanan terjauh yang terpendek?`, r`With $L=2$: the shortest possible farthest journey?`], '', 18, [r`Jari-jari menurun $R_1=10,\ R_2=6,\ R_3=3,\ R_4=0$: $\max(\text{diameter terbesar},\ R_1+R_2+L,\ R_2+R_3+2L)=\max(15,18,13)$.`, r`Radii in falling order $R_1=10,\ R_2=6,\ R_3=3,\ R_4=0$: $\max(\text{largest diameter},\ R_1+R_2+L,\ R_2+R_3+2L)=\max(15,18,13)$.`], 0),
-    part([r`Dengan $L=10$?`, r`With $L=10$?`], '', 29, same(r`$\max(15,\ 26,\ 6+3+20)$.`), 0),
-    part([r`Untuk $L$ di atas berapa suku $R_2+R_3+2L$ yang menentukan?`, r`Above which $L$ does the term $R_2+R_3+2L$ decide?`], '', 7, same(r`$R_1+R_2+L=R_2+R_3+2L$: $L=R_1-R_3$.`), 0),
-    part([r`50 kolam tanpa satu pun jalan, $L=3$. Perjalanan terjauhnya?`, r`50 ponds without a single trail, $L=3$. The farthest journey?`], '', 6, [r`Sebuah bintang: $2L$.`, r`A star: $2L$.`], 0)),
+    [r`Di sebuah gurun ada 12 kolam, bernomor 0 sampai 11, dan 8 jalan setapak dua arah. Setiap jalan menghubungkan dua kolam dan butuh beberapa hari untuk dilewati. Di antara dua kolam ada paling banyak satu cara berjalan tanpa melewati jalan yang sama dua kali. Beberapa kolam belum bisa saling dicapai.
+
+| Jalan | Hari | Jalan | Hari |
+| 0–8 | 4 | 5–1 | 7 |
+| 8–2 | 2 | 1–3 | 1 |
+| 2–7 | 4 | 1–9 | 5 |
+| 5–11 | 3 | 10–6 | 3 |
+
+Kamu akan membuat jalan baru. Setiap jalan baru butuh $L$ hari untuk dilewati, dan boleh menghubungkan dua kolam mana pun. Setelah itu semua kolam harus saling terhubung, dan banyaknya jalan baru harus sesedikit mungkin.
+
+Yang dicari: pilih jalan-jalan baru itu sehingga perjalanan **terjauh** antara dua kolam sependek mungkin.
+
+**Istilah.** Jalan yang ada membentuk beberapa potongan yang terpisah, dan setiap potongan adalah pohon. **Diameter** sebuah pohon adalah jarak terbesar antara dua titiknya. **Pusat** adalah titik yang jaraknya ke titik terjauh paling kecil, dan jarak itu disebut **jari-jari**.`, r`In a desert there are 12 ponds, numbered 0 to 11, and 8 two-way trails. Each trail joins two ponds and takes some days to walk. Between two ponds there is at most one way of walking without using a trail twice. Some ponds cannot reach each other yet.
+
+| Trail | Days | Trail | Days |
+| 0–8 | 4 | 5–1 | 7 |
+| 8–2 | 2 | 1–3 | 1 |
+| 2–7 | 4 | 1–9 | 5 |
+| 5–11 | 3 | 10–6 | 3 |
+
+You are going to make new trails. Each new trail takes $L$ days to walk, and may join any two ponds. Afterwards all ponds must be connected, and the number of new trails must be as small as possible.
+
+The aim: choose the new trails so that the **longest** journey between two ponds is as short as possible.
+
+**Terms.** The existing trails form several separate pieces, and each piece is a tree. The **diameter** of a tree is the largest distance between two of its nodes. The **centre** is the node whose distance to its farthest node is smallest, and that distance is called the **radius**.`],
+    src('IOI 2013, Dreaming (ditulis ulang; denah dan (c) contoh resminya, bagian lain dari kami)', 'https://www2.ioi-jp.org/ioi/2013/tasks/dreaming.pdf'),
+    [r`Di sebuah pohon, titik yang terjauh dari titik mana pun adalah salah satu ujung diameternya. Jadi pusatnya ada di diameter itu. Setiap potongan sebaiknya disambung di pusatnya. Sambungkan semua pusat ke pusat potongan yang jari-jarinya terbesar.`, r`In a tree, the node farthest from any node is one of the ends of the diameter. So the centre lies on that diameter. Every piece should be joined at its centre. Join all centres to the centre of the piece with the largest radius.`],
+    part([r`Berapa diameter potongan yang memuat kolam 1?`, r`What is the diameter of the piece that contains pond 1?`], '', 15, [r`Potongan ini terdiri dari kolam 1, 3, 5, 9, dan 11. Kolam 1 terhubung ke 5 (7 hari), 3 (1 hari), dan 9 (5 hari). Kolam 5 terhubung lagi ke 11 (3 hari). Perjalanan terpanjangnya $11\to5\to1\to9$, yaitu $3+7+5=15$ hari.`, r`This piece consists of the ponds 1, 3, 5, 9 and 11. Pond 1 is joined to 5 (7 days), 3 (1 day) and 9 (5 days). Pond 5 is also joined to 11 (3 days). The longest journey is $11\to5\to1\to9$, which is $3+7+5=15$ days.`], 0),
+    part([r`Berapa jari-jari potongan itu?`, r`What is the radius of this piece?`], '', 10, [r`Pusatnya ada di diameter $11-5-1-9$. Dari kolam 1 jarak ke kedua ujungnya 10 dan 5, jadi yang terjauh 10. Dari kolam 5 jaraknya 3 dan 12, jadi yang terjauh 12. Pusatnya kolam 1, dan jari-jarinya 10.`, r`The centre lies on the diameter $11-5-1-9$. From pond 1 the distances to its two ends are 10 and 5, so the farthest is 10. From pond 5 they are 3 and 12, so the farthest is 12. The centre is pond 1, and the radius is 10.`], 0),
+    part([r`Misalkan $L=2$. Berapa hari perjalanan terjauh yang paling pendek?`, r`Let $L=2$. How many days is the shortest possible longest journey?`], '', 18, [r`**Semua potongan.** Potongan 0–8–2–7 punya diameter 10 dan jari-jari 6. Potongan 10–6 punya diameter 3 dan jari-jari 3. Kolam 4 sendirian: 0 dan 0. Urutkan jari-jarinya: $R_1=10$, $R_2=6$, $R_3=3$, $R_4=0$.
+
+**Sambungannya.** Hubungkan semua pusat ke pusat potongan pertama. Perjalanan terjauh lalu salah satu dari tiga macam: di dalam satu potongan (paling jauh 15), dari potongan pertama ke potongan lain ($R_1+R_2+L=18$), atau antara dua potongan lain lewat pusat pertama ($R_2+R_3+2L=13$). Yang terbesar 18.
+
+**Tidak bisa lebih baik.** Di mana pun potongan 1 dan 2 disambung, dari titik sambungnya selalu ada titik yang berjarak paling sedikit $R_1$ di satu sisi dan $R_2$ di sisi lain. Jadi perjalanan terjauhnya paling sedikit $R_1+R_2+L$. $\blacksquare$`, r`**All the pieces.** The piece 0–8–2–7 has the diameter 10 and the radius 6. The piece 10–6 has the diameter 3 and the radius 3. Pond 4 is alone: 0 and 0. Order the radii: $R_1=10$, $R_2=6$, $R_3=3$, $R_4=0$.
+
+**The connections.** Join all centres to the centre of the first piece. The longest journey is then of one of three kinds: inside a piece (at most 15), from the first piece to another ($R_1+R_2+L=18$), or between two other pieces through the first centre ($R_2+R_3+2L=13$). The largest is 18.
+
+**It cannot be better.** Wherever the pieces 1 and 2 are joined, there is always a node at the distance $R_1$ or more from the joint on one side, and $R_2$ or more on the other side. So the longest journey is at least $R_1+R_2+L$. $\blacksquare$`], 0),
+    part([r`Berapa kalau $L=10$?`, r`What is it if $L=10$?`], '', 29, [r`Ketiga macam perjalanan sekarang 15, $10+6+10=26$, dan $6+3+20=29$. Yang menentukan adalah perjalanan yang memakai dua jalan baru: 29.`, r`The three kinds of journey are now 15, $10+6+10=26$ and $6+3+20=29$. The journey that uses two new trails decides: 29.`], 0),
+    part([r`Mulai di atas nilai $L$ berapa suku $R_2+R_3+2L$ menentukan hasilnya?`, r`Above which value of $L$ does the term $R_2+R_3+2L$ decide the result?`], '', 7, [r`Samakan dengan suku $R_1+R_2+L$. Yang tersisa $R_3+L=R_1$, jadi $L=R_1-R_3=10-3=7$. Di titik itu keduanya 23, di atas diameter terbesar 15.`, r`Set it equal to the term $R_1+R_2+L$. What is left is $R_3+L=R_1$, so $L=R_1-R_3=10-3=7$. At that point both are 23, above the largest diameter 15.`], 0),
+    part([r`Sekarang ada 50 kolam tanpa satu pun jalan, dan $L=3$. Berapa hari perjalanan terjauh yang paling pendek?`, r`Now there are 50 ponds without a single trail, and $L=3$. How many days is the shortest possible longest journey?`], '', 6, [r`Setiap kolam adalah potongan dengan jari-jari 0. Sambungkan 49 kolam ke satu kolam, sehingga terbentuk sebuah bintang. Dua kolam di ujung lalu berjarak $2L=6$ hari. Lebih pendek tidak mungkin: untuk perjalanan terjauh $L$, setiap pasang kolam harus terhubung langsung, dan 49 jalan tidak cukup untuk itu.`, r`Every pond is a piece of radius 0. Join 49 ponds to one pond, so that a star appears. Two outer ponds are then $2L=6$ days apart. It cannot be shorter: for a longest journey of $L$ every pair of ponds must be joined directly, and 49 trails are not enough for that.`], 0)),
 ];
 
 export const ALGO_EXAM_TOPICS = [
