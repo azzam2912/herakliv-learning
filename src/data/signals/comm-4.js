@@ -2,334 +2,423 @@
 import { lesson } from '../notation.js';
 
 export const COMM_CODES = [
-lesson('kd-linear', 'kd-kode', 'Kode blok linear ¦ Linear block codes', 'Aljabar linear dengan dua angka saja, dan sindrom yang menunjuk bit yang salah. ¦ Linear algebra with only two numbers, and a syndrome that points at the wrong bit.', String.raw`
-. Shannon menjanjikan kode yang baik ada, tapi kode acak nggak bisa diurai. Jalan keluarnya: beri kodenya **struktur**. Semua hitungan di bawah ini di $\mathbb F_2 = \{0,1\}$, dengan $1 + 1 = 0$. ¦ Shannon promises good codes, but random ones cannot be decoded. The way out is to give the code **structure**. All arithmetic below is in $\mathbb F_2 = \{0,1\}$, where $1 + 1 = 0$.
-. Kode $(n,k)$ linear adalah ruang bagian berdimensi $k$ dari $\mathbb F_2^n$. Dua cara menuliskannya: ¦ A linear $(n,k)$ code is a $k$-dimensional subspace of $\mathbb F_2^n$. There are two ways to write it down:
+lesson('kd-linear', 'kd-kode', 'Kode blok linear ¦ Linear block codes', 'Bab ini menjelaskan cara menambahkan bit cadangan yang teratur, sehingga penerima bisa menemukan dan memperbaiki bit yang salah. ¦ This chapter explains how to add redundant bits in an orderly way, so that a receiver can find and repair wrong bits.', String.raw`
+. Kalau kamu mengirim setiap bit tiga kali, penerima bisa memilih suara terbanyak dan memperbaiki satu galat. Harganya mahal, karena lajunya turun menjadi sepertiga. Bab ini mencari kode yang memperbaiki galat dengan bit tambahan yang jauh lebih sedikit. ¦ If you send every bit three times, the receiver can take a majority vote and repair one error. The price is high, because the rate falls to a third. This chapter looks for codes that repair errors with far fewer extra bits.
+. [Shannon](#/signals/lessons/kd-kapasitas) menjanjikan bahwa kode yang baik ada, tetapi kode acaknya tidak bisa diurai dalam waktu yang masuk akal. Jalan keluarnya adalah memberi kode itu **struktur**, yaitu aljabar linear. ¦ [Shannon](#/signals/lessons/kd-kapasitas) promises that good codes exist, but his random codes cannot be decoded in reasonable time. The way out is to give the code **structure**, namely linear algebra.
+: $\mathbb F_2$ ¦ The field $\mathbb F_2$ :: Himpunan $\{0,1\}$ dengan penjumlahan dan perkalian modulo 2. Jadi $1 + 1 = 0$, dan penjumlahan sama dengan XOR. ¦ The set $\{0,1\}$ with addition and multiplication modulo 2. So $1 + 1 = 0$, and addition is the same as XOR.
+: Kode linear $(n,k)$ ¦ Linear $(n,k)$ code :: Ruang bagian berdimensi $k$ dari $\mathbb F_2^n$. Setiap pesan $\mathbf u$ sepanjang $k$ bit menjadi satu **kata kode** $\mathbf c$ sepanjang $n$ bit. Lajunya $R = \frac kn$. ¦ A $k$-dimensional subspace of $\mathbb F_2^n$. Every message $\mathbf u$ of $k$ bits becomes one **codeword** $\mathbf c$ of $n$ bits. Its rate is $R = \frac kn$.
+. Ada dua cara menuliskan kode seperti itu. **Matriks generator** $G$ membuat kata kode dari pesan. **Matriks pemeriksa paritas** $H$ memeriksa apakah sebuah deretan adalah kata kode. ¦ There are two ways to write such a code down. The **generator matrix** $G$ makes codewords from messages. The **parity-check matrix** $H$ checks whether a sequence is a codeword.
 = \mathbf c = \mathbf uG \quad(G: k\times n), \qquad H\mathbf c^T = 0 \quad(H: (n-k)\times n), \qquad GH^T = 0
-. $G$ membangkitkan, $H$ memeriksa. $R = \frac kn$ adalah lajunya. **Jarak Hamming** $d(\mathbf a,\mathbf b)$ menghitung posisi yang berbeda. ¦ $G$ generates, $H$ checks. $R = \frac kn$ is the rate. The **Hamming distance** $d(\mathbf a,\mathbf b)$ counts the positions that differ.
 # Jarak minimum ¦ Minimum distance
-{! Untuk kode linear, jarak minimum = bobot terkecil kata bukan nol = banyak kolom $H$ paling sedikit yang bergantung linear. Dan kode berjarak $d$ mengoreksi semua pola sampai $t = \left\lfloor\frac{d-1}2\right\rfloor$ galat. ¦ For a linear code the minimum distance = the least weight of a nonzero word = the smallest number of linearly dependent columns of $H$. And a code of distance $d$ corrects every pattern of up to $t = \left\lfloor\frac{d-1}2\right\rfloor$ errors.
-. **Asumsi:** kode linear di $\mathbb F_2$, penerima memilih kata terdekat. ¦ **Assumption:** a linear code over $\mathbb F_2$, and a receiver that picks the nearest word.
-. $d(\mathbf a,\mathbf b) = \text{bobot}(\mathbf a + \mathbf b)$, dan $\mathbf a + \mathbf b$ juga kata kode. Kata berbobot $w$ berarti $w$ kolom $H$ yang jumlahnya nol, dan sebaliknya. ¦ $d(\mathbf a,\mathbf b) = \text{weight}(\mathbf a + \mathbf b)$, and $\mathbf a + \mathbf b$ is a codeword too. A word of weight $w$ is a set of $w$ columns of $H$ that sum to zero, and conversely.
-. Kalau $\mathbf r$ berjarak $\le t$ dari $\mathbf c$ dan $\le t$ dari $\mathbf c'$, maka $d(\mathbf c,\mathbf c') \le 2t < d$: mustahil. Jadi bola-bola berjari-jari $t$ nggak bertemu. $\blacksquare$ ¦ If $\mathbf r$ were within $t$ of both $\mathbf c$ and $\mathbf c'$, then $d(\mathbf c,\mathbf c') \le 2t < d$: impossible. So the balls of radius $t$ do not meet. $\blacksquare$
-. **Batas berlakunya:** untuk mendeteksi saja, $d - 1$ galat cukup. Kode berjarak 3 mengoreksi 1 **atau** mendeteksi 2, nggak dua-duanya. ¦ **Where it stops:** for detection alone $d - 1$ errors are fine. A code of distance 3 corrects 1 **or** detects 2, not both.
+: Jarak Hamming $d(\mathbf a,\mathbf b)$ ¦ Hamming distance $d(\mathbf a,\mathbf b)$ :: Banyaknya posisi tempat dua deretan berbeda. **Bobot** sebuah deretan adalah banyaknya angka 1 di dalamnya. ¦ The number of positions in which two sequences differ. The **weight** of a sequence is the number of ones in it.
+: Jarak minimum $d$ ¦ Minimum distance $d$ :: Jarak Hamming terkecil antara dua kata kode yang berbeda. ¦ The smallest Hamming distance between two different codewords.
+. Makin jauh kata-kata kodenya terpisah, makin banyak galat yang bisa diperbaiki. Untuk kode linear jarak itu mudah ditemukan. ¦ The further apart the codewords, the more errors can be repaired. For a linear code that distance is easy to find.
+{! Untuk kode linear, jarak minimumnya sama dengan bobot terkecil kata kode bukan nol, dan sama dengan banyaknya kolom $H$ paling sedikit yang bergantung linear. Kode berjarak $d$ mengoreksi semua pola sampai $t = \left\lfloor\frac{d-1}2\right\rfloor$ galat. ¦ For a linear code the minimum distance equals the least weight of a nonzero codeword, and equals the smallest number of linearly dependent columns of $H$. A code of distance $d$ corrects every pattern of up to $t = \left\lfloor\frac{d-1}2\right\rfloor$ errors.
+. **Asumsi:** kodenya linear di $\mathbb F_2$, dan penerimanya memilih kata kode terdekat. ¦ **Assumptions:** the code is linear over $\mathbb F_2$, and the receiver picks the nearest codeword.
+. **Langkah 1: jarak adalah bobot.** $d(\mathbf a,\mathbf b)$ sama dengan bobot $\mathbf a + \mathbf b$, dan $\mathbf a + \mathbf b$ juga kata kode karena kodenya linear. ¦ **Step 1: distance is weight.** $d(\mathbf a,\mathbf b)$ equals the weight of $\mathbf a + \mathbf b$, and $\mathbf a + \mathbf b$ is also a codeword because the code is linear.
+. **Langkah 2: bobot dan kolom.** $H\mathbf c^T = 0$ mengatakan bahwa kolom-kolom $H$ di posisi angka 1 berjumlah nol. Jadi kata berbobot $w$ adalah $w$ kolom yang berjumlah nol, dan sebaliknya. ¦ **Step 2: weight and columns.** $H\mathbf c^T = 0$ says that the columns of $H$ at the positions of the ones add up to zero. So a word of weight $w$ is a set of $w$ columns that add up to zero, and conversely.
+. **Langkah 3: bola yang tidak bertemu.** Andaikan $\mathbf r$ berjarak paling besar $t$ dari dua kata kode $\mathbf c$ dan $\mathbf c'$. Maka $d(\mathbf c,\mathbf c') \le 2t < d$, dan itu mustahil. Jadi setelah paling banyak $t$ galat kata yang benar adalah satu-satunya yang terdekat. $\blacksquare$ ¦ **Step 3: balls that do not meet.** Suppose $\mathbf r$ were within $t$ of two codewords $\mathbf c$ and $\mathbf c'$. Then $d(\mathbf c,\mathbf c') \le 2t < d$, which is impossible. So after at most $t$ errors the right word is the only nearest one. $\blacksquare$
+. **Artinya.** Untuk merancang kode, cukup pilih kolom-kolom $H$ dengan cermat. ¦ **What it means.** To design a code it is enough to choose the columns of $H$ with care.
+. **Batas berlakunya:** untuk hanya mendeteksi, sampai $d - 1$ galat masih tertangkap. Kode berjarak 3 mengoreksi 1 galat **atau** mendeteksi 2, tetapi tidak bisa melakukan keduanya sekaligus. ¦ **Where it stops:** for detection alone, up to $d - 1$ errors are caught. A code of distance 3 corrects 1 error **or** detects 2, but cannot do both at once.
 }
 # Kode Hamming ¦ The Hamming code
-. Mau mengoreksi satu galat dengan sesedikit mungkin bit tambahan? $H$ nggak boleh punya kolom nol atau kolom kembar. Pakai **semua** kolom yang boleh: $n = 2^r - 1$. ¦ Want to correct one error with as few extra bits as possible? $H$ may have no zero column and no twin columns. Use **all** the columns allowed: $n = 2^r - 1$.
+. Bagaimana mengoreksi satu galat dengan bit tambahan sesedikit mungkin? Dibutuhkan $d = 3$, jadi $H$ tidak boleh punya kolom nol atau dua kolom yang sama. Richard Hamming memakai **semua** kolom yang masih boleh pada tahun 1950. ¦ How do we correct one error with as few extra bits as possible? We need $d = 3$, so $H$ may have no zero column and no two equal columns. In 1950 Richard Hamming used **all** the columns that are still allowed.
+: Kode Hamming ¦ Hamming code :: Kode linear yang kolom-kolom $H$-nya semua vektor bukan nol sepanjang $r$ bit. Jadi $n = 2^r - 1$ dan $k = n - r$. ¦ The linear code whose columns of $H$ are all the nonzero vectors of $r$ bits. So $n = 2^r - 1$ and $k = n - r$.
 {! (Batas Hamming) Kode apa pun yang mengoreksi $t$ galat memenuhi $2^k\sum_{i=0}^t\binom ni \le 2^n$, dan kode Hamming mencapainya **dengan tanda sama dengan**. ¦ (The Hamming bound) Any code that corrects $t$ errors satisfies $2^k\sum_{i=0}^t\binom ni \le 2^n$, and Hamming codes meet it **with equality**.
-. **Asumsi:** $2^k$ kata, linear atau tidak. ¦ **Assumption:** $2^k$ words, linear or not.
-. Bola di sekitar setiap kata nggak bertemu dan masing-masing berisi $\sum\binom ni$ titik dari $2^n$. Untuk Hamming: $2^{n-r}(1 + n) = 2^{n-r}2^r = 2^n$. Bola-bolanya mengisi seluruh ruang tanpa sisa: kode **sempurna**. $\blacksquare$ ¦ The balls about the words do not meet, and each holds $\sum\binom ni$ of the $2^n$ points. For Hamming: $2^{n-r}(1 + n) = 2^{n-r}2^r = 2^n$. The balls fill all of space with nothing left over: a **perfect** code. $\blacksquare$
-. **Batas berlakunya:** sempurna bukan berarti terbaik. Dua galat **selalu** diurai jadi kata yang salah, karena nggak ada titik di antara bola. ¦ **Where it stops:** perfect does not mean best. Two errors are **always** decoded to a wrong word, since no point lies between the balls.
+. **Asumsi:** kodenya punya $2^k$ kata sepanjang $n$ bit, linear atau tidak. ¦ **Assumption:** the code has $2^k$ words of $n$ bits, linear or not.
+. **Langkah 1: hitung volumenya.** Bola berjari-jari $t$ di sekitar setiap kata kode berisi $\sum_{i=0}^t\binom ni$ titik. Bola-bola itu tidak bertemu, dan seluruh ruangnya hanya punya $2^n$ titik. ¦ **Step 1: count the volume.** The ball of radius $t$ around every codeword holds $\sum_{i=0}^t\binom ni$ points. The balls do not meet, and the whole space has only $2^n$ points.
+. **Langkah 2: kode Hamming.** Di sini $t = 1$, dan $2^{n-r}(1 + n) = 2^{n-r}2^r = 2^n$. Bola-bolanya mengisi seluruh ruang tanpa sisa. Kode seperti itu disebut **sempurna**. $\blacksquare$ ¦ **Step 2: the Hamming code.** Here $t = 1$, and $2^{n-r}(1 + n) = 2^{n-r}2^r = 2^n$. The balls fill the whole space with nothing left over. Such a code is called **perfect**. $\blacksquare$
+. **Artinya.** Tidak ada kode dengan $n$ dan $k$ yang sama yang bisa mengoreksi lebih banyak pola galat. ¦ **What it means.** No code with the same $n$ and $k$ can correct more error patterns.
+. **Batas berlakunya:** sempurna tidak berarti terbaik untuk setiap keperluan. Dua galat **selalu** diurai menjadi kata yang salah, karena tidak ada titik di antara bola-bolanya. ¦ **Where it stops:** perfect does not mean best for every purpose. Two errors are **always** decoded to a wrong word, because no point lies between the balls.
 }
-{= Hamming (7,4) dengan kolom $H$ ke-$i$ = $i$ dalam biner. Diterima 1011011. Bit mana yang salah? ¦ The (7,4) Hamming code with column $i$ of $H$ being $i$ in binary. Received: 1011011. Which bit is wrong?
-. Sindrom $\mathbf s = H\mathbf r^T$ adalah XOR nomor posisi yang berisi 1: $1\oplus3\oplus4\oplus6\oplus7 = 7$. Karena $H\mathbf r^T = H\mathbf e^T$, sindromnya **alamat** galatnya: balik bit 7. Katanya 1011010. ¦ The syndrome $\mathbf s = H\mathbf r^T$ is the XOR of the positions holding a 1: $1\oplus3\oplus4\oplus6\oplus7 = 7$. As $H\mathbf r^T = H\mathbf e^T$, the syndrome is the **address** of the error: flip bit 7. The word is 1011010.
+: Sindrom ¦ Syndrome :: Hasil pemeriksaan $\mathbf s = H\mathbf r^T$ untuk kata yang diterima $\mathbf r$. Karena $\mathbf r = \mathbf c + \mathbf e$, dengan $\mathbf e$ pola galatnya, dan $H\mathbf c^T = 0$, berlaku $\mathbf s = H\mathbf e^T$. ¦ The result of the check $\mathbf s = H\mathbf r^T$ for a received word $\mathbf r$. Because $\mathbf r = \mathbf c + \mathbf e$, with $\mathbf e$ the error pattern, and $H\mathbf c^T = 0$, we have $\mathbf s = H\mathbf e^T$.
+{= Pada kode Hamming (7,4) kolom ke-$i$ dari $H$ adalah bilangan $i$ dalam biner. Penerima mendapat 1011011. Bit mana yang salah? ¦ In the (7,4) Hamming code column $i$ of $H$ is the number $i$ in binary. The receiver gets 1011011. Which bit is wrong?
+. **Hitung sindromnya.** Angka 1 ada di posisi 1, 3, 4, 6 dan 7. Sindromnya XOR nomor-nomor itu: $1\oplus3\oplus4\oplus6\oplus7 = 7$. ¦ **Compute the syndrome.** The ones are at positions 1, 3, 4, 6 and 7. The syndrome is the XOR of those numbers: $1\oplus3\oplus4\oplus6\oplus7 = 7$.
+. **Perbaiki.** Untuk satu galat di posisi $i$ sindromnya kolom ke-$i$, yaitu bilangan $i$ sendiri. Jadi sindrom itu **alamat** galatnya. Balik bit 7, dan kata kodenya 1011010. ¦ **Repair.** For a single error at position $i$ the syndrome is column $i$, which is the number $i$ itself. So the syndrome is the **address** of the error. Flip bit 7, and the codeword is 1011010.
 }
-{= Kanal $p = 0.01$. Peluang 4 bit rusak, tanpa kode dan dengan Hamming (7,4)? ¦ A channel with $p = 0.01$. The chance that 4 bits are damaged, uncoded and with Hamming (7,4)?
-. Tanpa kode $1 - 0.99^4 = 3.9\%$. Dengan kode: dua galat atau lebih dari 7, $1 - 0.99^7 - 7(0.01)0.99^6 = 0.20\%$. Harganya 75% bit lebih banyak. ¦ Uncoded $1 - 0.99^4 = 3.9\%$. Coded: two or more errors in 7, $1 - 0.99^7 - 7(0.01)0.99^6 = 0.20\%$. The price is 75% more bits.
+{= Sebuah kanal membalik setiap bit dengan peluang $p = 0.01$. Berapa peluang bahwa 4 bit data rusak, tanpa kode dan dengan Hamming (7,4)? ¦ A channel flips every bit with probability $p = 0.01$. What is the probability that 4 data bits are damaged, without a code and with Hamming (7,4)?
+. **Tanpa kode.** $1 - 0.99^4 = 3.9\%$. ¦ **Without a code.** $1 - 0.99^4 = 3.9\%$.
+. **Dengan kode.** Bloknya rusak kalau ada dua galat atau lebih di antara 7 bit: $1 - 0.99^7 - 7(0.01)0.99^6 = 0.20\%$. ¦ **With the code.** The block is damaged when there are two or more errors among the 7 bits: $1 - 0.99^7 - 7(0.01)0.99^6 = 0.20\%$.
+. **Artinya.** Galatnya dua puluh kali lebih jarang, dan harganya 75% bit lebih banyak. ¦ **What it means.** Errors are twenty times rarer, and the price is 75% more bits.
 }
 & kd-hamming Peluang blok rusak, tanpa kode dan dengan kode Hamming. Geser $r$: bloknya makin panjang dan lajunya makin baik. ¦ The chance of a damaged block, uncoded and with a Hamming code. Move $r$: blocks grow longer and the rate improves.
-. Dengan energi per bit data yang sama, setiap bit kode hanya mendapat $RE_b$. Untuk keputusan lunak (titik terdekat di ruang sinyal) jaraknya $d^2 = 4RdE_b$, jadi **penguatan kode**-nya $10\log(Rd)$: Hamming (7,4) memberi $10\log\frac{12}7 = 2.3$ dB. ¦ At equal energy per data bit, each code bit gets only $RE_b$. With soft decisions (the nearest point in signal space) the distance is $d^2 = 4RdE_b$, so the **coding gain** is $10\log(Rd)$: Hamming (7,4) gives $10\log\frac{12}7 = 2.3$ dB.
+# Apakah kodenya benar-benar menghemat? ¦ Does the code really save anything?
+. Bit tambahan juga butuh energi. Perbandingan yang adil memakai [energi per bit data](#/signals/lessons/kd-galat) $E_b$ yang sama, sehingga setiap bit kode hanya mendapat $RE_b$. ¦ Extra bits need energy too. A fair comparison uses the same [energy per data bit](#/signals/lessons/kd-galat) $E_b$, so that each code bit gets only $RE_b$.
+: Keputusan keras dan lunak ¦ Hard and soft decisions :: Keputusan keras membulatkan setiap bit ke 0 atau 1 sebelum mengurai. Keputusan lunak memakai nilai yang diterima apa adanya dan mencari titik terdekat di ruang sinyal. ¦ Hard decisions round every bit to 0 or 1 before decoding. Soft decisions use the received values as they are and look for the nearest point in signal space.
+. Dengan $\pm\sqrt{RE_b}$ setiap posisi yang berbeda menyumbang $4RE_b$ pada kuadrat jarak. Untuk keputusan lunak kuadrat jarak terkecilnya jadi $4RdE_b$, dibanding $4E_b$ tanpa kode. **Penguatan kode**-nya $10\log_{10}(Rd)$ dB. Hamming (7,4) memberi $10\log_{10}\frac{12}7 = 2.3$ dB. ¦ With $\pm\sqrt{RE_b}$ every differing position adds $4RE_b$ to the squared distance. For soft decisions the smallest squared distance is then $4RdE_b$, against $4E_b$ without a code. The **coding gain** is $10\log_{10}(Rd)$ dB. Hamming (7,4) gives $10\log_{10}\frac{12}7 = 2.3$ dB.
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Rumus ¦ Formula |
+| Laju ¦ Rate | $R = \frac kn$ |
+| Galat yang bisa dikoreksi ¦ Correctable errors | $t = \left\lfloor\frac{d-1}2\right\rfloor$ |
+| Galat yang bisa dideteksi ¦ Detectable errors | $d - 1$ |
+| Kode Hamming ¦ Hamming code | $n = 2^r - 1$, $k = n - r$, $d = 3$ |
+| Sindrom ¦ Syndrome | $\mathbf s = H\mathbf r^T = H\mathbf e^T$ |
+| Penguatan kode ¦ Coding gain | $10\log_{10}(Rd)$ dB |
 # Tantangan ¦ Challenges
-{ (Topi) Tujuh pemain masing-masing diberi topi merah atau biru dengan lemparan koin. Mereka melihat topi yang lain, lalu serentak menebak warnanya sendiri atau diam. Mereka menang kalau setidaknya satu menebak dan nggak ada yang salah. Cari strategi dengan peluang menang $\frac78$, dan buktikan nggak ada yang lebih baik. ¦ (Hats) Seven players each get a red or blue hat by a coin toss. They see the others' hats, then all at once guess their own colour or pass. They win if at least one guesses and nobody is wrong. Find a strategy that wins with probability $\frac78$, and prove that none is better.
-. Topi = vektor di $\mathbb F_2^7$. Pemain $i$ membayangkan kedua kemungkinan. Kalau salah satunya kata Hamming, ia menebak **yang lain**, selain itu ia diam. Kalau vektornya bukan kata kode, tepat satu pemain (alamat sindromnya) menebak dan benar. Kalau kata kode (peluang $\frac18$), semua tujuh menebak dan semua salah. ¦ The hats form a vector in $\mathbb F_2^7$. Player $i$ imagines both possibilities. If one of them is a Hamming word they guess **the other**, otherwise they pass. If the vector is no codeword, exactly one player (the address in the syndrome) speaks and is right. If it is one (probability $\frac18$), all seven speak and all are wrong.
-. Batasnya: setiap tebakan benar dan salah sama sering, karena topinya sendiri bebas dari yang ia lihat. Setiap kekalahan menampung paling banyak 7 tebakan salah, setiap kemenangan butuh paling sedikit 1 yang benar: $P(\text{menang}) \le 7P(\text{kalah})$. $\blacksquare$ ¦ The bound: every guess is right and wrong equally often, as one's own hat is independent of what one sees. Each loss holds at most 7 wrong guesses, each win needs at least 1 right one: $P(\text{win}) \le 7P(\text{loss})$. $\blacksquare$
+{ **Teka-teki topi.** Tujuh pemain masing-masing diberi topi merah atau biru dengan lemparan koin. Mereka melihat topi yang lain, tetapi tidak topinya sendiri. Lalu serentak setiap pemain menebak warna topinya atau diam. Mereka menang kalau setidaknya satu orang menebak dan tidak ada yang salah. Cari strategi dengan peluang menang $\frac78$, dan buktikan bahwa tidak ada yang lebih baik. ¦ **The hat puzzle.** Seven players each get a red or blue hat by a coin toss. They see the others’ hats, but not their own. Then all at once every player guesses the colour of their hat or passes. They win if at least one player guesses and nobody is wrong. Find a strategy that wins with probability $\frac78$, and prove that none is better.
+. **Strateginya.** Topi-topi itu membentuk vektor di $\mathbb F_2^7$. Pemain $i$ membayangkan kedua kemungkinan warna topinya. Kalau salah satunya memberi kata kode Hamming, ia menebak **yang lain**. Kalau tidak, ia diam. ¦ **The strategy.** The hats form a vector in $\mathbb F_2^7$. Player $i$ imagines both possible colours of their own hat. If one of them gives a Hamming codeword, they guess **the other**. Otherwise they pass.
+. **Hasilnya.** Kalau vektornya bukan kata kode, tepat satu pemain, yaitu yang ditunjuk sindromnya, menebak, dan ia benar. Kalau vektornya kata kode (peluang $\frac{16}{128} = \frac18$), ketujuhnya menebak dan semuanya salah. ¦ **The outcome.** If the vector is not a codeword, exactly one player, the one the syndrome points at, guesses, and they are right. If it is a codeword (probability $\frac{16}{128} = \frac18$), all seven guess and all are wrong.
+. **Batasnya.** Warna topi sendiri bebas dari yang dilihat, jadi setiap tebakan sama sering benar dan salah. Setiap kekalahan memuat paling banyak 7 tebakan yang salah, dan setiap kemenangan memuat setidaknya 1 yang benar. Jadi $P(\text{menang}) \le 7P(\text{kalah})$. $\blacksquare$ ¦ **The bound.** The colour of one’s own hat is independent of what one sees, so every guess is right and wrong equally often. Each loss holds at most 7 wrong guesses, and each win holds at least 1 right one. So $P(\text{win}) \le 7P(\text{loss})$. $\blacksquare$
 }
-{ (Reed-Solomon) Pesannya koefisien polinom berderajat $< k$ di lapangan berhingga, kodenya nilai polinom itu di $n$ titik berbeda. Buktikan $d = n - k + 1$, dan bahwa nggak ada kode $(n,k)$ yang lebih baik. ¦ (Reed-Solomon) The message is the coefficients of a polynomial of degree $< k$ over a finite field, the codeword its values at $n$ different points. Prove $d = n - k + 1$, and that no $(n,k)$ code does better.
-. Dua polinom berbeda sama di paling banyak $k-1$ titik (selisihnya punya paling banyak $k-1$ akar), jadi beda di $\ge n-k+1$. Batasnya (Singleton): hapus $d-1$ simbol, katanya masih berbeda semua, jadi $q^k \le q^{n-d+1}$. $\blacksquare$ ¦ Two different polynomials agree at no more than $k-1$ points (their difference has at most $k-1$ roots), so they differ at $\ge n-k+1$. The bound (Singleton): delete $d-1$ symbols and the words still all differ, so $q^k \le q^{n-d+1}$. $\blacksquare$
-. Kode QR, CD, dan Voyager memakai ini. Satu simbolnya 8 bit, jadi goresan panjang hanya merusak beberapa simbol. ¦ QR codes, CDs and Voyager use it. A symbol is 8 bits, so a long scratch damages only a few symbols.
+{ **Reed-Solomon.** Pesannya adalah koefisien sebuah polinom berderajat kurang dari $k$ di sebuah lapangan berhingga dengan $q$ unsur. Kata kodenya nilai polinom itu di $n$ titik yang berbeda. Buktikan $d = n - k + 1$, dan bahwa tidak ada kode $(n,k)$ yang lebih baik. ¦ **Reed-Solomon.** The message is the coefficients of a polynomial of degree less than $k$ over a finite field with $q$ elements. The codeword is the values of that polynomial at $n$ different points. Prove $d = n - k + 1$, and that no $(n,k)$ code does better.
+. **Jaraknya.** Selisih dua polinom yang berbeda punya paling banyak $k-1$ akar. Jadi keduanya sama di paling banyak $k-1$ titik, dan berbeda di setidaknya $n-k+1$. ¦ **The distance.** The difference of two different polynomials has at most $k-1$ roots. So they agree at no more than $k-1$ points, and differ at no fewer than $n-k+1$.
+. **Batas Singleton.** Hapus $d-1$ simbol dari setiap kata. Kata-katanya masih berbeda semua, jadi $q^k \le q^{n-d+1}$. $\blacksquare$ ¦ **The Singleton bound.** Delete $d-1$ symbols from every word. The words still all differ, so $q^k \le q^{n-d+1}$. $\blacksquare$
+. **Pemakaiannya.** Kode QR, CD dan wahana Voyager memakai kode ini. Satu simbolnya 8 bit, jadi goresan yang panjang hanya merusak beberapa simbol. ¦ **Its use.** QR codes, CDs and the Voyager probes use this code. One symbol is 8 bits, so a long scratch damages only a few symbols.
 }
-{ (Simpleks) Pakai $H$ kode Hamming sebagai matriks **generator**. Buktikan semua kata bukan nolnya berbobot persis $2^{r-1}$. ¦ (Simplex) Use the $H$ of a Hamming code as a **generator** matrix. Prove that every nonzero word has weight exactly $2^{r-1}$.
-. Posisi ke-$i$ kata untuk $\mathbf u$ adalah $\mathbf u\cdot\mathbf h_i$, dan $\mathbf h_i$ menjelajahi semua vektor bukan nol. Pilih $j$ dengan $u_j = 1$: membalik bit ke-$j$ memasangkan vektor berhasil 0 dan 1, jadi tepat separuh dari $2^r$ berhasil 1. $\blacksquare$ Semua kata sama jauh: sinyal ortogonal yang rata-ratanya dibuang. ¦ Position $i$ of the word for $\mathbf u$ is $\mathbf u\cdot\mathbf h_i$, and $\mathbf h_i$ runs over all nonzero vectors. Pick $j$ with $u_j = 1$: flipping bit $j$ pairs vectors giving 0 with those giving 1, so exactly half of the $2^r$ give 1. $\blacksquare$ All words are equally far apart: orthogonal signals with their mean removed.
+{ **Kode simpleks.** Pakai $H$ dari kode Hamming sebagai matriks **generator**. Buktikan bahwa semua kata bukan nolnya berbobot tepat $2^{r-1}$. ¦ **The simplex code.** Use the $H$ of a Hamming code as a **generator** matrix. Prove that every nonzero word has weight exactly $2^{r-1}$.
+. **Bukti.** Posisi ke-$i$ dari kata untuk pesan $\mathbf u$ adalah $\mathbf u\cdot\mathbf h_i$, dan $\mathbf h_i$ menjelajahi semua vektor bukan nol. Pilih $j$ dengan $u_j = 1$. Membalik bit ke-$j$ memasangkan vektor yang memberi 0 dengan yang memberi 1. Jadi tepat separuh dari $2^r$ vektor memberi 1. $\blacksquare$ ¦ **Proof.** Position $i$ of the word for message $\mathbf u$ is $\mathbf u\cdot\mathbf h_i$, and $\mathbf h_i$ runs over all nonzero vectors. Pick $j$ with $u_j = 1$. Flipping bit $j$ pairs the vectors that give 0 with those that give 1. So exactly half of the $2^r$ vectors give 1. $\blacksquare$
+. **Artinya.** Semua kata sama jauh satu dari yang lain. Ini [susunan simpleks](#/signals/lessons/kd-ruang) dari bab ruang sinyal. ¦ **What it means.** All words are equally far from each other. This is the [simplex set](#/signals/lessons/kd-ruang) of the chapter on signal space.
 }
-? Kode berjarak 7 mengoreksi berapa galat? ¦ How many errors does a code of distance 7 correct?
+? Berapa galat yang bisa dikoreksi sebuah kode berjarak 7? ¦ How many errors can a code of distance 7 correct?
 + 3
 - 7
 - 6
 - 2
-^ $\lfloor\frac62\rfloor$.
-? Laju kode Hamming dengan $r = 5$? ¦ The rate of the Hamming code with $r = 5$?
+^ $\lfloor\frac{7-1}2\rfloor = 3$.
+? Berapa laju kode Hamming dengan $r = 5$? ¦ What is the rate of the Hamming code with $r = 5$?
 + $\frac{26}{31}$
 - $\frac{5}{31}$
 - $\frac{27}{32}$
 - $\frac{4}{7}$
 ^ $n = 31$, $k = 26$.
-? Sindrom hanya bergantung pada? ¦ The syndrome depends only on?
-+ Pola galatnya ¦ The error pattern
-- Pesannya ¦ The message
-- Matriks $G$ yang dipilih ¦ The chosen matrix $G$
-- Panjang kodenya ¦ The code length
-^ $H\mathbf c^T = 0$.
-? Dua kolom $H$ sama. Jarak minimumnya? ¦ Two columns of $H$ are equal. The minimum distance?
-+ Paling besar 2 ¦ At most 2
-- Paling sedikit 3 ¦ At least 3
-- 0
-- Bergantung $G$ ¦ Depends on $G$
-^ Kedua kolom itu berjumlah nol. ¦ Those two columns sum to zero.
-? Satu bit paritas ditambahkan ke Hamming (7,4). Jaraknya jadi? ¦ One parity bit is added to Hamming (7,4). The distance becomes?
+? Pada apa sindrom bergantung? ¦ What does the syndrome depend on?
++ Hanya pada pola galatnya ¦ Only on the error pattern
+- Hanya pada pesannya ¦ Only on the message
+- Pada matriks $G$ yang dipilih ¦ On the matrix $G$ that was chosen
+- Hanya pada panjang kodenya ¦ Only on the length of the code
+^ Kata kodenya sendiri menyumbang $H\mathbf c^T = 0$. ¦ The codeword itself contributes $H\mathbf c^T = 0$.
+? Dua kolom $H$ sama. Apa yang bisa dikatakan tentang jarak minimumnya? ¦ Two columns of $H$ are equal. What can be said about the minimum distance?
++ Ia paling besar 2 ¦ It is at most 2
+- Ia paling sedikit 3 ¦ It is at least 3
+- Ia selalu 0 ¦ It is always 0
+- Itu bergantung pada $G$ ¦ That depends on $G$
+^ Kedua kolom itu berjumlah nol, jadi ada kata kode berbobot 2. ¦ Those two columns add up to zero, so there is a codeword of weight 2.
+? Satu bit paritas ditambahkan pada Hamming (7,4), sehingga setiap kata punya angka 1 yang genap. Berapa jarak minimumnya sekarang? ¦ One parity bit is added to Hamming (7,4), so that every word has an even number of ones. What is the minimum distance now?
 + 4
 - 3
 - 5
 - 8
-^ Semua bobot jadi genap: mengoreksi 1 **dan** mendeteksi 2. ¦ All weights become even: it corrects 1 **and** detects 2.
-? Dua galat di blok Hamming (7,4), penerima biasa? ¦ Two errors in a Hamming (7,4) block, with the usual receiver?
-+ Menghasilkan kata kode yang salah ¦ It outputs a wrong codeword
-- Terdeteksi ¦ They are detected
-- Terkoreksi ¦ They are corrected
+^ Semua bobot menjadi genap. Kode ini mengoreksi 1 galat **dan** mendeteksi 2. ¦ All weights become even. This code corrects 1 error **and** detects 2.
+? Ada dua galat dalam satu blok Hamming (7,4), dan penerimanya bekerja seperti biasa. Apa yang terjadi? ¦ There are two errors in one Hamming (7,4) block, and the receiver works as usual. What happens?
++ Penerima menghasilkan kata kode yang salah ¦ The receiver puts out a wrong codeword
+- Penerima menemukan kedua galatnya ¦ The receiver finds both errors
+- Penerima mengoreksi keduanya ¦ The receiver corrects both
 - Sindromnya nol ¦ The syndrome is zero
-^ Penerimanya menambah galat ketiga. ¦ The receiver adds a third error.
+^ Penerima malah menambahkan galat yang ketiga. ¦ The receiver even adds a third error.
 `),
 
-lesson('kd-viterbi', 'kd-kode', 'Kode konvolusi dan Viterbi ¦ Convolutional codes and Viterbi', 'Mesin berkeadaan empat, jutaan jalan yang mungkin, dan algoritma yang membuang hampir semuanya dengan aman. ¦ A machine with four states, millions of possible paths, and an algorithm that safely throws nearly all of them away.', String.raw`
-. Kode blok menunggu satu blok penuh. **Kode konvolusi** mengalir: setiap bit masuk ke register geser, dan keluarannya beberapa paritas dari isi register itu. ¦ A block code waits for a whole block. A **convolutional code** flows: every bit enters a shift register, and the outputs are a few parities of what the register holds.
+lesson('kd-viterbi', 'kd-kode', 'Kode konvolusi dan Viterbi ¦ Convolutional codes and Viterbi', 'Bab ini menjelaskan kode yang mengalir bit demi bit, dan algoritma yang menemukan pesan paling mungkin tanpa memeriksa semua pesan. ¦ This chapter explains codes that flow bit by bit, and the algorithm that finds the most likely message without checking every message.', String.raw`
+. [Kode blok](#/signals/lessons/kd-linear) menunggu sampai satu blok penuh terkumpul. Untuk suara atau data yang datang terus-menerus, lebih praktis memakai penyandi yang bekerja pada setiap bit begitu bit itu datang. ¦ A [block code](#/signals/lessons/kd-linear) waits until a whole block has been collected. For speech or data that keeps arriving, it is more practical to use an encoder that works on every bit as it arrives.
+: Kode konvolusi ¦ Convolutional code :: Setiap bit pesan masuk ke sebuah register geser, dan untuk setiap bit penyandinya mengeluarkan beberapa paritas (XOR) dari isi register itu. ¦ Every message bit enters a shift register, and for every bit the encoder puts out several parities (XORs) of what the register holds.
 @ kd-penyandi Kode (7, 5): laju ½, dua penunda. Oktal 7 = 111 dan 5 = 101 menyebut sadapan mana yang dijumlahkan. ¦ The (7, 5) code: rate ½, two delays. Octal 7 = 111 and 5 = 101 say which taps are added.
-. Keadaannya dua bit terakhir. Keluarannya: ¦ The state is the last two bits. The outputs:
+. Kode dalam gambar mengeluarkan dua bit untuk setiap bit masuk. Keluaran pertama menjumlahkan bit yang baru dan dua bit sebelumnya. Keluaran kedua menjumlahkan bit yang baru dan bit dari dua langkah sebelumnya. Jadi keluarannya bergantung pada bit yang baru dan pada **keadaan**, yaitu dua bit terakhir. ¦ The code in the picture puts out two bits for every input bit. The first output adds the new bit and the two bits before it. The second output adds the new bit and the bit from two steps earlier. So the output depends on the new bit and on the **state**, the last two bits.
 | Keadaan ¦ State | Masuk 0: keluar, ke ¦ Input 0: out, to | Masuk 1: keluar, ke ¦ Input 1: out, to |
 | 00 | 00, 00 | 11, 10 |
 | 10 | 10, 01 | 01, 11 |
 | 01 | 11, 00 | 00, 10 |
 | 11 | 01, 01 | 10, 11 |
-. Bentangkan terhadap waktu dan kamu mendapat **trellis**. Setiap pesan adalah satu jalan dari kiri ke kanan. ¦ Unroll it in time and you get the **trellis**. Every message is one path from left to right.
+: Trellis ¦ Trellis :: Gambar semua keadaan di setiap saat, dengan sebuah cabang untuk setiap perpindahan yang mungkin. Setiap pesan adalah satu jalan dari kiri ke kanan. ¦ The picture of all states at every moment, with a branch for every possible transition. Every message is one path from left to right.
 @ kd-trellis Trellis kode (7, 5). Garis putus-putus: masuk 1. Angkanya dua bit keluaran. ¦ The trellis of the (7, 5) code. Dashed lines: input 1. The numbers are the two output bits.
 # Membuang jalan ¦ Dropping paths
-. Penerima ML mencari jalan dengan jarak total terkecil. Ada $2^L$ jalan untuk $L$ bit. ¦ The ML receiver wants the path of smallest total distance. There are $2^L$ paths for $L$ bits.
-{! (Viterbi) Cukup simpan **satu** jalan terbaik per keadaan di setiap saat. Hasilnya tetap persis ML, dengan kerja $O(2^{K-1})$ per bit. ¦ (Viterbi) It is enough to keep the **one** best path into each state at every moment. The result is still exactly ML, for $O(2^{K-1})$ work per bit.
-. **Asumsi:** biaya jalan adalah jumlah biaya cabang, dan masa depan hanya bergantung pada keadaan. Untuk kanal tanpa ingatan keduanya benar: $-\ln\prod P(r_i|c_i)$. ¦ **Assumption:** the cost of a path is the sum of its branch costs, and the future depends only on the state. For a memoryless channel both hold: $-\ln\prod P(r_i|c_i)$.
-. Misalkan jalan terbaik $\pi$ melewati keadaan $s$ saat $k$, dan bagian awalnya **bukan** yang terbaik menuju $(s,k)$. Ganti bagian awal itu dengan yang lebih murah. Sisanya tetap sah, karena mulai dari keadaan yang sama, dan biayanya sama. Jumlahnya lebih kecil dari yang terbaik: mustahil. $\blacksquare$ ¦ Suppose the best path $\pi$ passes through state $s$ at time $k$ and its first part is **not** the cheapest way to $(s,k)$. Replace that part by the cheaper one. The rest is still valid, as it starts from the same state, and costs the same. The total is below the best: impossible. $\blacksquare$
+. Penerima mencari pesan yang membuat yang diterima paling mungkin. Itu disebut **kemungkinan terbesar** (ML), dan untuk pesan yang sama mungkin ia sama dengan MAP. Pada trellis artinya: cari jalan dengan jarak total terkecil dari yang diterima. Untuk $L$ bit ada $2^L$ jalan, jadi mencoba semuanya mustahil. ¦ The receiver looks for the message that makes what was received most likely. That is called **maximum likelihood** (ML), and for equally likely messages it is the same as MAP. On the trellis it means: find the path with the smallest total distance from what was received. For $L$ bits there are $2^L$ paths, so trying them all is impossible.
+. Tulis $\gamma_k(s\to s')$ untuk biaya cabang dari keadaan $s$ ke $s'$ pada langkah $k$, misalnya banyaknya bit yang berbeda. Tulis $\Gamma_k(s)$ untuk biaya jalan termurah yang sampai di $s$ setelah $k$ langkah. ¦ Write $\gamma_k(s\to s')$ for the cost of the branch from state $s$ to $s'$ at step $k$, for example the number of bits that differ. Write $\Gamma_k(s)$ for the cost of the cheapest path that reaches $s$ after $k$ steps.
+{! (Viterbi) Cukup menyimpan **satu** jalan terbaik ke setiap keadaan di setiap saat. Hasilnya tetap persis jalan ML, dengan kerja $O(2^{K-1})$ per bit, dengan $K-1$ banyaknya penunda. ¦ (Viterbi) It is enough to keep the **one** best path into each state at every moment. The result is still exactly the ML path, for $O(2^{K-1})$ work per bit, with $K-1$ the number of delays.
+. **Asumsi:** biaya sebuah jalan adalah jumlah biaya cabangnya, dan kelanjutannya hanya bergantung pada keadaannya sekarang. Untuk kanal tanpa ingatan keduanya benar, karena $-\ln\prod P(r_i|c_i)$ adalah sebuah jumlah. ¦ **Assumptions:** the cost of a path is the sum of its branch costs, and its continuation depends only on the present state. For a memoryless channel both hold, because $-\ln\prod P(r_i|c_i)$ is a sum.
+. **Bukti dengan kontradiksi.** Misalkan jalan terbaik $\pi$ melewati keadaan $s$ pada saat $k$, dan bagian awalnya **bukan** yang termurah menuju $s$. Ganti bagian awal itu dengan yang lebih murah. Sisanya tetap sah, karena mulai dari keadaan yang sama, dan biayanya tidak berubah. Jadi biaya totalnya lebih kecil dari yang terbaik, dan itu mustahil. $\blacksquare$ ¦ **Proof by contradiction.** Suppose the best path $\pi$ passes through state $s$ at time $k$, and its first part is **not** the cheapest way to $s$. Replace that part by the cheaper one. The rest is still valid, because it starts from the same state, and its cost does not change. So the total cost is below the best, which is impossible. $\blacksquare$
 = \Gamma_{k+1}(s') = \min_{s\to s'}\left[\Gamma_k(s) + \gamma_k(s\to s')\right]
-. **Batas berlakunya:** Viterbi meminimalkan peluang **barisan** yang salah, bukan tiap bit. Dan kerjanya berlipat dua untuk tiap penunda tambahan. ¦ **Where it stops:** Viterbi minimises the chance of a wrong **sequence**, not of each bit. And the work doubles with every extra delay.
+. **Artinya.** Banyaknya kerja tumbuh sebanding dengan panjang pesan, tidak lagi secara eksponensial. ¦ **What it means.** The amount of work grows in proportion to the length of the message, no longer exponentially.
+. **Batas berlakunya:** Viterbi meminimalkan peluang bahwa **deretannya** salah, bukan peluang setiap bit. Kerjanya juga berlipat dua untuk setiap penunda tambahan. ¦ **Where it stops:** Viterbi minimises the probability that the **sequence** is wrong, not that of each bit. Its work also doubles with every extra delay.
 }
-{= Diterima 11 01 00 00 10 10 (keputusan keras, mulai dan berakhir di 00). Pesannya? ¦ Received 11 01 00 00 10 10 (hard decisions, starting and ending in 00). The message?
-. Telusuri trellisnya: yang selamat adalah 1, 1, 0, 1, 0, 0, dengan keluaran 11 01 01 00 10 11 dan jarak 2. Bandingkan 1, 0, 1, 1, 0, 0: 11 10 00 01 01 11, jarak 6. ¦ Walk the trellis: the survivor is 1, 1, 0, 1, 0, 0, whose output 11 01 01 00 10 11 lies at distance 2. Compare 1, 0, 1, 1, 0, 0: 11 10 00 01 01 11, distance 6.
-. Semua jalan lain berjarak paling sedikit 5 dari yang benar (lihat di bawah), jadi paling sedikit 3 dari yang diterima. Pesannya **1101**, lalu dua nol penutup. ¦ Every other path is at least 5 from the true one (see below), hence at least 3 from what was received. The message is **1101**, then two closing zeros.
+{= Yang diterima 11 01 00 00 10 10, dengan keputusan keras. Penyandinya mulai dan berakhir di keadaan 00. Apa pesannya? ¦ Received is 11 01 00 00 10 10, with hard decisions. The encoder starts and ends in state 00. What is the message?
+. **Telusuri trellisnya.** Jalan yang selamat adalah 1, 1, 0, 1, 0, 0. Keluarannya 11 01 01 00 10 11, yang berjarak 2 dari yang diterima. ¦ **Walk the trellis.** The survivor is 1, 1, 0, 1, 0, 0. Its output is 11 01 01 00 10 11, which lies at distance 2 from what was received.
+. **Bandingkan.** Pesan 1, 0, 1, 1, 0, 0 memberi 11 10 00 01 01 11, yang berjarak 6. Bagian berikutnya membuktikan bahwa semua jalan lain berjarak paling sedikit 5 dari yang benar, jadi paling sedikit 3 dari yang diterima. ¦ **Compare.** The message 1, 0, 1, 1, 0, 0 gives 11 10 00 01 01 11, at distance 6. The next section proves that every other path is at least 5 from the true one, and so at least 3 from what was received.
+. **Hasilnya.** Pesannya **1101**, diikuti dua nol yang mengembalikan penyandi ke 00. ¦ **The result.** The message is **1101**, followed by two zeros that bring the encoder back to 00.
 }
-# Seberapa baik ¦ How good it is
-{! Jarak bebas (bobot terkecil jalan yang meninggalkan 00 dan kembali) kode (7,5) adalah 5. Jumlah jalan berbobot $5+j$ persis $2^j$. ¦ The free distance (least weight of a path that leaves 00 and returns) of the (7,5) code is 5. The number of paths of weight $5+j$ is exactly $2^j$.
-. **Asumsi:** kodenya linear, jadi boleh membandingkan dengan jalan nol saja. ¦ **Assumption:** the code is linear, so comparing with the all-zero path is enough.
-. Beri tiap cabang $D^{\text{bobot}}$ dan jumlahkan semua jalan. Dengan $b, c, d$ untuk keadaan 10, 01, 11: ¦ Give each branch $D^{\text{weight}}$ and sum over all paths. With $b, c, d$ for the states 10, 01, 11:
+# Seberapa baik kode ini ¦ How good this code is
+: Jarak bebas ¦ Free distance :: Jarak Hamming terkecil antara dua jalan yang berpisah lalu bertemu lagi. Ia berperan seperti jarak minimum pada kode blok. ¦ The smallest Hamming distance between two paths that part and meet again. It plays the role of the minimum distance of a block code.
+{! Jarak bebas kode (7,5) adalah 5, dan jumlah jalan berbobot $5+j$ yang meninggalkan 00 lalu kembali tepat $2^j$. ¦ The free distance of the (7,5) code is 5, and the number of paths of weight $5+j$ that leave 00 and return is exactly $2^j$.
+. **Asumsi:** kodenya linear, jadi cukup membandingkan setiap jalan dengan jalan yang semuanya nol. ¦ **Assumption:** the code is linear, so it is enough to compare every path with the all-zero path.
+. **Langkah 1: beri setiap cabang $D^{\text{bobot}}$.** Pangkat $D$ menghitung angka 1 di keluarannya. Mengalikan sepanjang jalan menjumlahkan bobotnya. Tulis $b, c, d$ untuk jumlah atas semua jalan yang sampai di keadaan 10, 01 dan 11: ¦ **Step 1: give every branch $D^{\text{weight}}$.** The power of $D$ counts the ones in its output. Multiplying along a path adds the weights. Write $b, c, d$ for the sum over all paths that reach the states 10, 01 and 11:
 = b = D^2 + c, \quad c = Db + Dd, \quad d = Db + Dd, \quad T = D^2c
-. Jadi $c = d$, $d(1-D) = Db$, dan $b = D^2 + \frac{Db}{1-D}$, $b = \frac{D^2(1-D)}{1-2D}$: ¦ So $c = d$, $d(1-D) = Db$, and $b = D^2 + \frac{Db}{1-D}$, $b = \frac{D^2(1-D)}{1-2D}$:
+. **Langkah 2: selesaikan.** Jadi $c = d$ dan $d(1-D) = Db$. Masukkan ke persamaan pertama: $b = D^2 + \frac{Db}{1-D}$, sehingga $b = \frac{D^2(1-D)}{1-2D}$ dan $c = \frac{D^3}{1-2D}$: ¦ **Step 2: solve.** So $c = d$ and $d(1-D) = Db$. Insert this into the first equation: $b = D^2 + \frac{Db}{1-D}$, so that $b = \frac{D^2(1-D)}{1-2D}$ and $c = \frac{D^3}{1-2D}$:
 = T(D) = \frac{D^5}{1-2D} = D^5 + 2D^6 + 4D^7 + \dots \qquad\blacksquare
-. **Batas berlakunya:** batas gabungan darinya meledak di SNR rendah, tempat $2D \ge 1$. ¦ **Where it stops:** the union bound built from it blows up at low SNR, where $2D \ge 1$.
+. **Artinya.** Koefisien $D^w$ adalah banyaknya jalan berbobot $w$. Hanya satu jalan yang berjarak 5, dan itulah galat yang paling sering. ¦ **What it means.** The coefficient of $D^w$ is the number of paths of weight $w$. Only one path lies at distance 5, and it is the most common error.
+. **Batas berlakunya:** batas gabungan yang dibuat dari deret ini tidak konvergen pada SNR rendah, tempat $2D \ge 1$. ¦ **Where it stops:** the union bound built from this series does not converge at low SNR, where $2D \ge 1$.
 }
-{= Penguatan kode (7,5) di SNR tinggi, keputusan lunak? ¦ The coding gain of (7,5) at high SNR with soft decisions?
-. $10\log(Rd) = 10\log2.5 = 4.0$ dB. Keputusan keras membuang sekitar 2 dB karena melupakan **seberapa yakin** tiap bitnya. ¦ $10\log(Rd) = 10\log2.5 = 4.0$ dB. Hard decisions throw away about 2 dB by forgetting **how sure** each bit was.
+{= Berapa penguatan kode (7,5) pada SNR tinggi dengan keputusan lunak? ¦ What is the coding gain of the (7,5) code at high SNR with soft decisions?
+. **Hitung.** $10\log_{10}(Rd) = 10\log_{10}(\tfrac12\cdot5) = 10\log_{10}2.5 = 4.0$ dB. ¦ **Compute.** $10\log_{10}(Rd) = 10\log_{10}(\tfrac12\cdot5) = 10\log_{10}2.5 = 4.0$ dB.
+. **Catatan.** Keputusan keras membuang sekitar 2 dB, karena ia melupakan **seberapa yakin** penerimanya tentang setiap bit. ¦ **A remark.** Hard decisions throw away about 2 dB, because they forget **how sure** the receiver was about each bit.
 }
 & kd-lunak Galat bit kode laju ½ terbaik menurut suku pertama batas gabungan. Geser banyaknya keadaan. ¦ Bit error rate of the best rate-½ codes from the first term of the union bound. Move the number of states.
-. Sekarang yang sungguhan: penyandi, kanal, dan Viterbi dalam 60 baris. ¦ Now the real thing: encoder, channel and Viterbi in 60 lines.
+# Simulasi ¦ A simulation
+. Program berikut berisi penyandi, kanal berderau, dan algoritma Viterbi dalam kira-kira 60 baris. ¦ The following program holds the encoder, a noisy channel and the Viterbi algorithm in about 60 lines.
 $ viterbi.py
 > viterbi
-. Di 4 dB keputusan lunak menurunkan galat dari 1.25% ke 0.06%. Di 2 dB keputusan keras malah **lebih buruk** daripada tanpa kode: energinya terbagi, dan kodenya kewalahan. ¦ At 4 dB soft decisions bring errors from 1.25% down to 0.06%. At 2 dB hard decisions are even **worse** than no code: the energy is split and the code is overwhelmed.
+. Pada 4 dB keputusan lunak menurunkan galat dari 1.25% menjadi 0.06%. Pada 2 dB keputusan keras malah **lebih buruk** daripada tanpa kode. Energi per bit datanya dibagi dua bit kode, jadi setiap bit kode lebih sering salah, dan kode ini tidak sanggup memperbaiki semuanya. ¦ At 4 dB soft decisions bring the errors from 1.25% down to 0.06%. At 2 dB hard decisions are even **worse** than no code. The energy per data bit is split over two code bits, so each code bit is wrong more often, and this code cannot repair them all.
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Nilai untuk kode (7,5) ¦ Value for the (7,5) code |
+| Laju ¦ Rate | $\frac12$ |
+| Banyaknya keadaan ¦ Number of states | 4 |
+| Jarak bebas ¦ Free distance | 5 |
+| Jalan berbobot $5+j$ ¦ Paths of weight $5+j$ | $2^j$ |
+| Penguatan dengan keputusan lunak ¦ Gain with soft decisions | 4.0 dB |
 # Tantangan ¦ Challenges
-{ (Bencana) Kode dengan generator $1+D$ dan $1+D^2$. Buktikan ada pesan berbobot tak hingga yang kodenya berbobot berhingga, dan jelaskan bahayanya. ¦ (Catastrophe) A code with generators $1+D$ and $1+D^2$. Prove that some message of infinite weight has a codeword of finite weight, and explain the danger.
-. $1+D^2 = (1+D)^2$ di $\mathbb F_2$, jadi keduanya punya faktor $1+D$. Pesan $\frac{1}{1+D} = 1 + D + D^2 + \dots$ (semua satu) dikodekan jadi $1$ dan $1+D$: bobot 3. Tiga galat kanal cukup untuk membalik **semua** bit pesan. $\blacksquare$ ¦ $1+D^2 = (1+D)^2$ over $\mathbb F_2$, so both share the factor $1+D$. The message $\frac{1}{1+D} = 1 + D + D^2 + \dots$ (all ones) is coded as $1$ and $1+D$: weight 3. Three channel errors are enough to flip **every** message bit. $\blacksquare$
+{ **Kode bencana.** Sebuah kode punya generator $1+D$ dan $1+D^2$, dengan $D$ penunda satu langkah. Buktikan bahwa ada pesan berbobot tak hingga yang kata kodenya berbobot berhingga, dan jelaskan bahayanya. ¦ **A catastrophic code.** A code has the generators $1+D$ and $1+D^2$, with $D$ a delay of one step. Prove that some message of infinite weight has a codeword of finite weight, and explain the danger.
+. **Bukti.** Di $\mathbb F_2$ berlaku $1+D^2 = (1+D)^2$, jadi kedua generator punya faktor $1+D$. Pesan $\frac{1}{1+D} = 1 + D + D^2 + \dots$, yang semuanya satu, dikodekan menjadi $1$ dan $1+D$. Bobotnya 3. ¦ **Proof.** Over $\mathbb F_2$ we have $1+D^2 = (1+D)^2$, so both generators share the factor $1+D$. The message $\frac{1}{1+D} = 1 + D + D^2 + \dots$, which is all ones, is coded as $1$ and $1+D$. Its weight is 3.
+. **Bahayanya.** Tiga galat di kanal cukup untuk membuat penerima membalik **semua** bit pesan. $\blacksquare$ ¦ **The danger.** Three errors on the channel are enough to make the receiver flip **every** message bit. $\blacksquare$
 }
-{ (Galat bit) Tandai cabang bermasukan 1 dengan $N$. Buktikan $T(D,N) = \frac{D^5N}{1-2DN}$ dan turunkan batas $P_b \le \sum_{j\ge0}(j+1)2^jQ\left(\sqrt{(5+j)\frac{E_b}{N_0}}\right)$. ¦ (Bit errors) Mark branches with input 1 by $N$. Prove $T(D,N) = \frac{D^5N}{1-2DN}$ and derive the bound $P_b \le \sum_{j\ge0}(j+1)2^jQ\left(\sqrt{(5+j)\frac{E_b}{N_0}}\right)$.
-. $b = D^2N + Nc$, $d = DN(b+d)$, $c = D(b+d)$, jadi $d = Nc$. $c(1-DN) = Db$, $b = \frac{D^2N(1-DN)}{1-2DN}$, $T = D^2c = \frac{D^5N}{1-2DN}$. Suku $D^{5+j}N^{j+1}2^j$: $2^j$ jalan, masing-masing merusak $j+1$ bit. ¦ $b = D^2N + Nc$, $d = DN(b+d)$, $c = D(b+d)$, so $d = Nc$. $c(1-DN) = Db$, $b = \frac{D^2N(1-DN)}{1-2DN}$, $T = D^2c = \frac{D^5N}{1-2DN}$. The term $D^{5+j}N^{j+1}2^j$: $2^j$ paths, each damaging $j+1$ bits.
-. Jalan berbobot $w$ berjarak kuadrat $4w\frac{E_b}2$: $Q\left(\sqrt{\frac{wE_b}{N_0}}\right)$. $\blacksquare$ Di 4 dB jumlahnya $9.0\cdot10^{-4}$, dan programnya mengukur $6.0\cdot10^{-4}$. ¦ A path of weight $w$ lies at squared distance $4w\frac{E_b}2$: $Q\left(\sqrt{\frac{wE_b}{N_0}}\right)$. $\blacksquare$ At 4 dB the sum is $9.0\cdot10^{-4}$, and the program measured $6.0\cdot10^{-4}$.
+{ **Galat bit.** Tandai setiap cabang yang bitnya 1 dengan $N$. Buktikan $T(D,N) = \frac{D^5N}{1-2DN}$, dan turunkan batas $P_b \le \sum_{j\ge0}(j+1)2^jQ\left(\sqrt{(5+j)\frac{E_b}{N_0}}\right)$ untuk keputusan lunak. ¦ **Bit errors.** Mark every branch whose input bit is 1 by $N$. Prove $T(D,N) = \frac{D^5N}{1-2DN}$, and derive the bound $P_b \le \sum_{j\ge0}(j+1)2^jQ\left(\sqrt{(5+j)\frac{E_b}{N_0}}\right)$ for soft decisions.
+. **Langkah 1.** $b = D^2N + Nc$, $d = DN(b+d)$ dan $c = D(b+d)$, jadi $d = Nc$. Maka $c(1-DN) = Db$, $b = \frac{D^2N(1-DN)}{1-2DN}$, dan $T = D^2c = \frac{D^5N}{1-2DN}$. ¦ **Step 1.** $b = D^2N + Nc$, $d = DN(b+d)$ and $c = D(b+d)$, so $d = Nc$. Then $c(1-DN) = Db$, $b = \frac{D^2N(1-DN)}{1-2DN}$, and $T = D^2c = \frac{D^5N}{1-2DN}$.
+. **Langkah 2.** Suku ke-$j$ adalah $2^jD^{5+j}N^{j+1}$: ada $2^j$ jalan, dan masing-masing merusak $j+1$ bit. Jalan berbobot $w$ berjarak kuadrat $4w\frac{E_b}2$, jadi peluangnya $Q\left(\sqrt{\frac{wE_b}{N_0}}\right)$. $\blacksquare$ ¦ **Step 2.** Term $j$ is $2^jD^{5+j}N^{j+1}$: there are $2^j$ paths, and each damages $j+1$ bits. A path of weight $w$ lies at squared distance $4w\frac{E_b}2$, so its probability is $Q\left(\sqrt{\frac{wE_b}{N_0}}\right)$. $\blacksquare$
+. **Periksa.** Pada 4 dB jumlahnya $9.0\cdot10^{-4}$, dan program di atas mengukur $6.0\cdot10^{-4}$. ¦ **Check.** At 4 dB the sum is $9.0\cdot10^{-4}$, and the program above measured $6.0\cdot10^{-4}$.
 }
-{ (Viterbi untuk hal lain) Kanal dengan gema: $r_k = x_k + 0.5x_{k-1} + z_k$, $x = \pm1$. Gambarkan sebagai trellis, dan beri dua contoh lain di luar komunikasi tempat bukti yang sama berlaku. ¦ (Viterbi for other things) A channel with an echo: $r_k = x_k + 0.5x_{k-1} + z_k$, $x = \pm1$. Turn it into a trellis, and give two examples outside communication where the same proof applies.
-. Keadaan $= x_{k-1}$ (2 keadaan), biaya cabang $(r_k - x_k - 0.5x_{k-1})^2$. Viterbi memberi barisan ML tanpa membesarkan derau seperti filter kebalikan. ¦ State $= x_{k-1}$ (2 states), branch cost $(r_k - x_k - 0.5x_{k-1})^2$. Viterbi gives the ML sequence without boosting the noise as an inverse filter would.
-. Rantai Markov tersembunyi (ucapan, gen) dan jalan terpendek di graf berlapis. Yang dipakai hanya: biaya menjumlah, dan keadaan memisahkan masa lalu dari masa depan. Itu pemrograman dinamis. ¦ Hidden Markov chains (speech, genes) and shortest paths in a layered graph. All that is used: costs add, and the state separates past from future. That is dynamic programming.
+{ **Viterbi untuk soal lain.** Sebuah kanal punya gema: $r_k = x_k + 0.5x_{k-1} + z_k$ dengan $x_k = \pm1$ dan derau $z_k$. Gambarkan kanal ini sebagai trellis. Lalu beri dua contoh di luar komunikasi tempat bukti yang sama berlaku. ¦ **Viterbi for other problems.** A channel has an echo: $r_k = x_k + 0.5x_{k-1} + z_k$ with $x_k = \pm1$ and noise $z_k$. Turn this channel into a trellis. Then give two examples outside communication where the same proof applies.
+. **Trellisnya.** Keadaannya $x_{k-1}$, jadi ada 2 keadaan, dan biaya cabangnya $(r_k - x_k - 0.5x_{k-1})^2$. Viterbi memberi deretan ML tanpa memperkuat derau seperti yang dilakukan filter kebalikan. ¦ **The trellis.** The state is $x_{k-1}$, so there are 2 states, and the branch cost is $(r_k - x_k - 0.5x_{k-1})^2$. Viterbi gives the ML sequence without boosting the noise as an inverse filter does.
+. **Contoh lain.** Rantai Markov tersembunyi, yang dipakai untuk ucapan dan gen, dan jalan terpendek di graf yang berlapis. Buktinya hanya memakai dua hal: biayanya dijumlahkan, dan keadaan memisahkan masa lalu dari masa depan. Cara ini disebut pemrograman dinamis. ¦ **Other examples.** Hidden Markov chains, used for speech and genes, and shortest paths in a layered graph. The proof uses only two things: costs add, and the state separates the past from the future. This method is called dynamic programming.
 }
-? Kode berpenunda 6 punya berapa keadaan? ¦ How many states does a code with 6 delays have?
+? Berapa keadaan yang dimiliki kode dengan 6 penunda? ¦ How many states does a code with 6 delays have?
 + 64
 - 6
 - 12
 - 128
 ^ $2^6$.
-? Viterbi membuang jalan yang masuk ke keadaan sama dengan biaya lebih besar karena? ¦ Viterbi drops the dearer path into the same state because?
-+ Apa pun kelanjutannya, ia nggak bisa menyusul ¦ Whatever comes next, it cannot catch up
-- Ia pasti salah di setiap bit ¦ It is wrong in every bit
-- Memorinya habis ¦ Memory runs out
-- Peluangnya nol ¦ Its probability is zero
-^ Kelanjutan yang sama tersedia untuk keduanya. ¦ Both have the same continuations.
-? Dari 00 masuk 1, 0, 0. Keluaran kode (7,5)? ¦ From 00, inputs 1, 0, 0. The output of (7,5)?
+? Dua jalan masuk ke keadaan yang sama. Mengapa Viterbi boleh membuang yang biayanya lebih besar? ¦ Two paths enter the same state. Why may Viterbi drop the one with the greater cost?
++ Apa pun kelanjutannya, jalan itu tidak bisa menyusul ¦ Whatever follows, that path cannot catch up
+- Jalan itu pasti salah di setiap bit ¦ That path is wrong in every bit
+- Memorinya tidak cukup ¦ There is not enough memory
+- Peluang jalan itu nol ¦ The probability of that path is zero
+^ Kedua jalan punya kelanjutan yang sama dengan biaya yang sama. ¦ Both paths have the same continuations at the same cost.
+? Penyandi (7,5) mulai di 00 dan menerima 1, 0, 0. Apa keluarannya? ¦ The (7,5) encoder starts in 00 and receives 1, 0, 0. What does it put out?
 + 11 10 11
 - 11 01 11
 - 11 11 11
 - 11 00 11
-^ Respons impulsnya, bobot 5. ¦ Its impulse response, of weight 5.
+^ Itu respons impulsnya, dengan bobot 5. ¦ That is its impulse response, of weight 5.
 ? Mengapa dua nol ditambahkan di akhir pesan? ¦ Why are two zeros added at the end of a message?
-+ Mengembalikan penyandi ke 00, jadi akhirnya diketahui ¦ To bring the encoder back to 00, so the end is known
-- Menambah laju ¦ To raise the rate
-- Untuk paritas ¦ For parity
-- Menghemat daya ¦ To save power
-^ Tanpa itu bit-bit terakhir lemah. ¦ Without them the last bits are weak.
-? Jarak bebas naik dari 5 ke 10 dengan laju sama. Penguatannya bertambah? ¦ The free distance goes from 5 to 10 at the same rate. The gain rises by?
++ Untuk mengembalikan penyandi ke 00, sehingga keadaan akhirnya diketahui ¦ To bring the encoder back to 00, so that its final state is known
+- Untuk menaikkan lajunya ¦ To raise the rate
+- Untuk membuat paritasnya genap ¦ To make the parity even
+- Untuk menghemat daya ¦ To save power
+^ Tanpa dua nol itu bit-bit terakhir kurang terlindung. ¦ Without those zeros the last bits are poorly protected.
+? Jarak bebas naik dari 5 menjadi 10 dengan laju yang sama. Berapa tambahan penguatannya? ¦ The free distance rises from 5 to 10 at the same rate. By how much does the gain grow?
 + 3 dB
 - 5 dB
 - 6 dB
 - 1.5 dB
-^ $10\log2$, dengan 16 kali keadaan. ¦ $10\log2$, for 16 times the states.
-? Kelebihan keputusan lunak? ¦ The advantage of soft decisions?
-+ Bit yang meragukan dihitung lebih ringan ¦ Doubtful bits weigh less
-- Butuh lebih sedikit keadaan ¦ Fewer states are needed
-- Lajunya naik ¦ The rate goes up
-- Nggak perlu Viterbi ¦ No Viterbi is needed
-^ Sekitar 2 dB. ¦ About 2 dB.
+^ $10\log_{10}2$, dan harganya 16 kali lebih banyak keadaan. ¦ $10\log_{10}2$, and the price is 16 times as many states.
+? Apa kelebihan keputusan lunak? ¦ What is the advantage of soft decisions?
++ Bit yang meragukan mendapat bobot yang lebih kecil ¦ Doubtful bits get a smaller weight
+- Dibutuhkan lebih sedikit keadaan ¦ Fewer states are needed
+- Lajunya lebih tinggi ¦ The rate is higher
+- Algoritma Viterbi tidak dibutuhkan lagi ¦ The Viterbi algorithm is no longer needed
+^ Keuntungannya sekitar 2 dB. ¦ The benefit is about 2 dB.
 `),
 
-lesson('kd-crc', 'kd-kode', 'CRC dan kirim ulang ¦ CRC and retransmission', 'Sisa pembagian yang menangkap galat, dan aturan kapan mengirim lagi. ¦ A remainder that catches errors, and rules for when to send again.', String.raw`
-. Sering lebih murah **mengetahui** bahwa ada galat dan meminta lagi daripada mengoreksinya. Ethernet, USB, dan ZIP semuanya begitu. ¦ It is often cheaper to **know** that there is an error and ask again than to correct it. Ethernet, USB and ZIP all do so.
+lesson('kd-crc', 'kd-kode', 'CRC dan kirim ulang ¦ CRC and retransmission', 'Bab ini menjelaskan cara menemukan galat dengan sisa pembagian polinom, dan aturan untuk mengirim ulang data yang rusak. ¦ This chapter explains how to find errors with the remainder of a polynomial division, and the rules for resending damaged data.', String.raw`
+. Memperbaiki galat butuh banyak bit tambahan. Kalau penerima bisa menjawab pengirimnya, sering lebih murah hanya **mengetahui** bahwa ada galat, lalu meminta datanya sekali lagi. Ethernet, USB dan berkas ZIP semuanya memeriksa datanya dengan cara di bab ini. ¦ Repairing errors takes many extra bits. If the receiver can answer the sender, it is often cheaper only to **know** that there is an error, and to ask for the data once more. Ethernet, USB and ZIP files all check their data in the way of this chapter.
+: Bingkai ¦ Frame :: Satu blok data yang dikirim bersama, dengan kepala (alamat, nomor urut) dan bit pemeriksa. ¦ A block of data sent together, with a header (addresses, a sequence number) and check bits.
 # Polinom di GF(2) ¦ Polynomials over GF(2)
-. Baca bit sebagai koefisien: $1011 = x^3 + x + 1$. Pengirim dan penerima sepakat pada $g(x)$ berderajat $r$. Pengirim menambahkan sisa: ¦ Read bits as coefficients: $1011 = x^3 + x + 1$. Both sides agree on a $g(x)$ of degree $r$. The sender appends a remainder:
-= T(x) = x^rM(x) + \left[x^rM(x) \bmod g(x)\right], \qquad\text{maka } g \mid T
-. Penerima membagi $T + E$ dengan $g$. Sisanya nol tepat kalau $g \mid E$. ¦ The receiver divides $T + E$ by $g$. The remainder is zero exactly when $g \mid E$.
-{= $M = 110101$, $g = 1011$. Yang dikirim? ¦ $M = 110101$, $g = 1011$. What is sent?
-. Bagi 110101000 dengan 1011, dengan XOR sebagai pengurangan: ¦ Divide 110101000 by 1011, with XOR as subtraction:
+. Kita membaca deretan bit sebagai koefisien sebuah polinom. Contohnya $1011$ menjadi $x^3 + x + 1$. Koefisiennya dihitung modulo 2, di $\mathbb F_2$, yang juga ditulis GF(2). Penjumlahan dan pengurangan jadi sama, yaitu XOR. ¦ We read a sequence of bits as the coefficients of a polynomial. For example $1011$ becomes $x^3 + x + 1$. The coefficients are computed modulo 2, in $\mathbb F_2$, which is also written GF(2). Addition and subtraction are then the same, namely XOR.
+: CRC ¦ CRC (cyclic redundancy check) :: Pemeriksaan dengan sisa pembagian. Pengirim dan penerima menyepakati sebuah polinom $g(x)$ berderajat $r$. Pengirim menambahkan $r$ bit pada pesan $M(x)$ sehingga hasilnya habis dibagi $g$. ¦ A check by the remainder of a division. Sender and receiver agree on a polynomial $g(x)$ of degree $r$. The sender appends $r$ bits to the message $M(x)$ so that the result is divisible by $g$.
+= T(x) = x^rM(x) + \left[x^rM(x) \bmod g(x)\right]
+. Perkalian dengan $x^r$ menambahkan $r$ nol di belakang pesan, dan sisanya mengisi tempat nol-nol itu. Karena sisa ditambahkan pada bilangan yang dibagi, dan $1 + 1 = 0$, $T$ habis dibagi $g$. ¦ Multiplying by $x^r$ appends $r$ zeros to the message, and the remainder takes the place of those zeros. Because the remainder is added to the dividend, and $1 + 1 = 0$, $T$ is divisible by $g$.
+. Penerima mendapat $T + E$, dengan $E$ polinom galatnya, dan membaginya dengan $g$. Sisanya nol tepat kalau $g$ membagi $E$. ¦ The receiver gets $T + E$, with $E$ the polynomial of the errors, and divides it by $g$. The remainder is zero exactly when $g$ divides $E$.
+{= Pesannya $M = 110101$ dan $g = 1011$. Apa yang dikirim? ¦ The message is $M = 110101$ and $g = 1011$. What is sent?
+. **Bagi.** $g$ berderajat 3, jadi tambahkan tiga nol. Bagi 110101000 dengan 1011, dengan XOR sebagai pengurangan: ¦ **Divide.** $g$ has degree 3, so append three zeros. Divide 110101000 by 1011, with XOR as subtraction:
 _ 110101000
 _ 1011       → 011001000
 _  1011      → 001111000
 _   1011     → 000100000
 _    1011    → 000001100
 _      1011  → 000000111
-. Sisanya 111, jadi yang dikirim 110101**111**. ¦ The remainder is 111, so 110101**111** is sent.
+. **Hasilnya.** Sisanya 111, jadi yang dikirim 110101**111**. ¦ **The result.** The remainder is 111, so 110101**111** is sent.
 }
-{! CRC dengan $g$ berderajat $r$ dan $g(0) = 1$ menangkap (a) semua galat tunggal, (b) semua ledakan sepanjang $\le r$, (c) semua galat berjumlah ganjil kalau $(x+1)\mid g$, (d) semua galat ganda berjarak kurang dari **orde** $x$ modulo $g$. ¦ A CRC whose $g$ has degree $r$ and $g(0) = 1$ catches (a) every single error, (b) every burst of length $\le r$, (c) every odd number of errors if $(x+1)\mid g$, (d) every double error closer than the **order** of $x$ modulo $g$.
-. **Asumsi:** galatnya $E \ne 0$ sembarang dengan bentuk yang disebut, $g$ berderajat $r \ge 1$ dengan $g(0) = 1$. ¦ **Assumption:** any error $E \ne 0$ of the form stated, and $g$ of degree $r \ge 1$ with $g(0) = 1$.
-. $x$ dan $g$ saling prima, jadi $g \mid x^iB$ hanya kalau $g \mid B$. (a) $B = 1$. (b) $B$ bukan nol berderajat $< r$: nggak bisa dibagi yang berderajat $r$. (c) Kalau $g \mid E$, maka $E(1) = 0$, jadi jumlah satunya genap. (d) $B = x^j + 1$, dan $g \mid x^j + 1$ berarti $x^j \equiv 1$. $\blacksquare$ ¦ $x$ and $g$ are coprime, so $g \mid x^iB$ only if $g \mid B$. (a) $B = 1$. (b) $B$ is nonzero of degree $< r$ and cannot be divisible by something of degree $r$. (c) If $g \mid E$ then $E(1) = 0$, so the number of ones is even. (d) $B = x^j + 1$, and $g \mid x^j + 1$ means $x^j \equiv 1$. $\blacksquare$
-. Untuk ledakan panjang dan acak yang lolos $2^{-r}$: untuk CRC-32 satu dari empat miliar. ¦ Of long random bursts a share $2^{-r}$ slips through: for CRC-32 one in four billion.
-. **Batas berlakunya:** CRC linear, jadi orang jahat dengan mudah membuat galat yang lolos. Ia melindungi dari derau, bukan dari penyerang. ¦ **Where it stops:** a CRC is linear, so an attacker easily makes an error that passes. It protects against noise, not against an adversary.
+: Ledakan galat ¦ Error burst :: Kelompok galat yang berdekatan. Panjangnya dihitung dari bit salah yang pertama sampai yang terakhir. ¦ A group of errors close together. Its length is counted from the first wrong bit to the last.
+{! CRC dengan $g$ berderajat $r$ dan $g(0) = 1$ menangkap (a) semua galat tunggal, (b) semua ledakan sepanjang $\le r$, (c) semua galat berjumlah ganjil kalau $(x+1)\mid g$, (d) semua galat ganda yang jaraknya kurang dari **orde** $x$ modulo $g$. ¦ A CRC whose $g$ has degree $r$ and $g(0) = 1$ catches (a) every single error, (b) every burst of length $\le r$, (c) every odd number of errors if $(x+1)\mid g$, (d) every double error whose spacing is below the **order** of $x$ modulo $g$.
+. **Asumsi:** $E \ne 0$ sembarang galat dengan bentuk yang disebut, dan $g$ berderajat $r \ge 1$ dengan $g(0) = 1$. Orde $x$ adalah bilangan positif terkecil $m$ dengan $x^m \equiv 1$ modulo $g$. ¦ **Assumptions:** $E \ne 0$ is any error of the stated form, and $g$ has degree $r \ge 1$ with $g(0) = 1$. The order of $x$ is the smallest positive $m$ with $x^m \equiv 1$ modulo $g$.
+. **Langkah 1: letaknya tidak berperan.** Tulis $E = x^iB$, dengan $B$ polinom yang suku tetapnya 1. Karena $g(0) = 1$, $x$ dan $g$ tidak punya faktor bersama. Jadi $g$ membagi $x^iB$ hanya kalau ia membagi $B$. ¦ **Step 1: the position plays no part.** Write $E = x^iB$, with $B$ a polynomial whose constant term is 1. Because $g(0) = 1$, $x$ and $g$ have no common factor. So $g$ divides $x^iB$ only if it divides $B$.
+. **Langkah 2: (a) dan (b).** Untuk galat tunggal $B = 1$. Untuk ledakan sepanjang $\le r$, $B$ bukan nol dan berderajat kurang dari $r$, jadi ia tidak bisa habis dibagi polinom berderajat $r$. ¦ **Step 2: (a) and (b).** For a single error $B = 1$. For a burst of length $\le r$, $B$ is nonzero and has degree less than $r$, so it cannot be divisible by a polynomial of degree $r$.
+. **Langkah 3: (c).** Kalau $x+1$ membagi $g$ dan $g$ membagi $E$, maka $E(1) = 0$. Jadi banyaknya angka 1 di $E$ genap. ¦ **Step 3: (c).** If $x+1$ divides $g$ and $g$ divides $E$, then $E(1) = 0$. So the number of ones in $E$ is even.
+. **Langkah 4: (d).** Di sini $B = x^j + 1$ dengan $j$ jarak kedua galat, dan $g \mid x^j + 1$ berarti $x^j \equiv 1$. Itu tidak terjadi untuk $j$ di bawah orde $x$. $\blacksquare$ ¦ **Step 4: (d).** Here $B = x^j + 1$ with $j$ the spacing of the two errors, and $g \mid x^j + 1$ means $x^j \equiv 1$. That does not happen for $j$ below the order of $x$. $\blacksquare$
+. **Artinya.** Dari ledakan yang panjang dan acak hanya bagian $2^{-r}$ yang lolos. Untuk CRC-32 itu satu dari empat miliar. ¦ **What it means.** Of long random bursts only a share $2^{-r}$ slips through. For CRC-32 that is one in four billion.
+. **Batas berlakunya:** CRC linear, jadi orang yang berniat jahat dengan mudah membuat perubahan yang lolos. Ia melindungi dari derau, bukan dari penyerang. ¦ **Where it stops:** a CRC is linear, so somebody with bad intentions can easily make a change that passes. It protects against noise, not against an attacker.
 }
 # Tiga aturan kirim ulang ¦ Three rules for sending again
-. Bingkai butuh $T_f$ untuk dikirim, dan jawabannya kembali setelah tambahan $a T_f$. Bingkai hilang dengan peluang $P$. ¦ A frame takes $T_f$ to send, and its answer returns after another $aT_f$. A frame is lost with probability $P$.
-{! Efisiensinya, dengan jendela yang cukup besar: ¦ The efficiencies, with a large enough window:
-= \eta_{SW} = \frac{1-P}{1+a}, \qquad \eta_{GBN} = \frac{1-P}{1+aP}, \qquad \eta_{SR} = 1 - P
-. **Asumsi:** bingkai hilang saling bebas, jawabannya selalu sampai, pengirim selalu punya data. ¦ **Assumption:** independent frame losses, answers always arrive, the sender always has data.
-. *Stop-and-wait*: tiap percobaan makan $(1+a)T_f$ dan rata-rata butuh $\frac{1}{1-P}$ percobaan. ¦ *Stop-and-wait*: each attempt costs $(1+a)T_f$ and it takes $\frac{1}{1-P}$ attempts on average.
-. *Go-back-N*: tiap kegagalan membuang bingkai itu dan $a$ bingkai yang sudah menyusul. Rata-rata $\frac{P}{1-P}$ kegagalan: $1 + \frac{P}{1-P}(1+a) = \frac{1+aP}{1-P}$ bingkai per yang berhasil. ¦ *Go-back-N*: each failure wastes that frame and the $a$ that followed. On average $\frac{P}{1-P}$ failures: $1 + \frac{P}{1-P}(1+a) = \frac{1+aP}{1-P}$ frames per success.
-. *Selective repeat*: hanya yang hilang yang dikirim lagi, dan $1 - P$ juga kapasitas [kanal penghapus](#/signals/lessons/kd-kapasitas): **nggak ada yang bisa lebih baik**. $\blacksquare$ ¦ *Selective repeat*: only what is lost is resent, and $1 - P$ is also the capacity of the [erasure channel](#/signals/lessons/kd-kapasitas): **nothing can do better**. $\blacksquare$
-. **Batas berlakunya:** jendelanya harus berisi $1 + a$ bingkai. Kalau hanya $W < 1 + a$, kalikan dengan kira-kira $\frac{W}{1+a}$. ¦ **Where it stops:** the window must hold $1 + a$ frames. With only $W < 1 + a$, multiply by about $\frac{W}{1+a}$.
+. Setelah setiap bingkai penerima mengirim jawaban singkat: diterima atau tidak. Apa yang dilakukan pengirim sambil menunggu jawabannya? ¦ After every frame the receiver sends a short answer: accepted or not. What does the sender do while waiting for that answer?
+: Stop-and-wait (SW) ¦ Stop-and-wait (SW) :: Kirim satu bingkai, lalu tunggu jawabannya sebelum mengirim yang berikutnya. ¦ Send one frame, then wait for its answer before sending the next.
+: Go-back-N (GBN) ¦ Go-back-N (GBN) :: Kirim terus tanpa menunggu. Kalau satu bingkai gagal, mulai lagi dari bingkai itu dan ulangi semua yang sesudahnya. ¦ Keep sending without waiting. If a frame fails, start again from that frame and repeat everything after it.
+: Selective repeat (SR) ¦ Selective repeat (SR) :: Kirim terus tanpa menunggu, dan ulangi hanya bingkai yang gagal. Penerima harus menyimpan bingkai yang datang tidak berurutan. ¦ Keep sending without waiting, and repeat only the frames that failed. The receiver must store frames that arrive out of order.
+. Bingkai butuh waktu $T_f$ untuk dikirim, dan jawabannya datang setelah tambahan $aT_f$. Bingkai hilang dengan peluang $P$. **Efisiensi** $\eta$ adalah bagian waktu yang dipakai untuk bingkai yang berhasil. **Jendela** adalah banyaknya bingkai yang boleh belum dijawab. ¦ A frame takes a time $T_f$ to send, and its answer arrives after another $aT_f$. A frame is lost with probability $P$. The **efficiency** $\eta$ is the share of time spent on successful frames. The **window** is the number of frames that may be unanswered.
+{! Dengan jendela yang cukup besar efisiensi ketiga aturan itu $\eta_{SW} = \frac{1-P}{1+a}$, $\eta_{GBN} = \frac{1-P}{1+aP}$ dan $\eta_{SR} = 1 - P$. ¦ With a large enough window the efficiencies of the three rules are $\eta_{SW} = \frac{1-P}{1+a}$, $\eta_{GBN} = \frac{1-P}{1+aP}$ and $\eta_{SR} = 1 - P$.
+. **Asumsi:** bingkai hilang secara saling bebas, jawabannya selalu sampai, dan pengirim selalu punya data. ¦ **Assumptions:** frames are lost independently, the answers always arrive, and the sender always has data.
+. **Stop-and-wait.** Setiap percobaan memakan $(1+a)T_f$, dan rata-rata dibutuhkan $\frac{1}{1-P}$ percobaan. ¦ **For stop-and-wait** each attempt costs $(1+a)T_f$, and $\frac{1}{1-P}$ attempts are needed on average.
+. **Go-back-N.** Setiap kegagalan membuang bingkai itu dan $a$ bingkai yang sudah menyusulnya. Rata-rata ada $\frac{P}{1-P}$ kegagalan. Jadi setiap bingkai yang berhasil memakan $1 + \frac{P}{1-P}(1+a) = \frac{1+aP}{1-P}$ bingkai. ¦ **For go-back-N** each failure wastes that frame and the $a$ frames that followed it. There are $\frac{P}{1-P}$ failures on average. So each successful frame costs $1 + \frac{P}{1-P}(1+a) = \frac{1+aP}{1-P}$ frames.
+. **Selective repeat.** Hanya yang hilang yang dikirim lagi, jadi bagian $1 - P$ berhasil. $\blacksquare$ ¦ **For selective repeat** only what is lost is sent again, so a share $1 - P$ succeeds. $\blacksquare$
+. **Artinya.** $1 - P$ juga kapasitas [kanal penghapus](#/signals/lessons/kd-kapasitas). Jadi **tidak ada aturan yang bisa lebih baik** dari selective repeat. ¦ **What it means.** $1 - P$ is also the capacity of the [erasure channel](#/signals/lessons/kd-kapasitas). So **no rule can do better** than selective repeat.
+. **Batas berlakunya:** jendelanya harus berisi $1 + a$ bingkai. Kalau ia hanya $W < 1 + a$, kalikan efisiensinya dengan kira-kira $\frac{W}{1+a}$. ¦ **Where it stops:** the window must hold $1 + a$ frames. If it is only $W < 1 + a$, multiply the efficiency by about $\frac{W}{1+a}$.
 }
-{= Satelit geostasioner: 1 Mbit/s, bingkai 8000 bit, pulang-pergi 540 ms, 1% hilang. Ketiga efisiensinya? ¦ A geostationary satellite: 1 Mbit/s, frames of 8000 bits, 540 ms round trip, 1% lost. The three efficiencies?
-. $T_f = 8$ ms, $a = 67.5$. SW: $\frac{0.99}{68.5} = 1.4\%$. GBN: $\frac{0.99}{1.675} = 59\%$. SR: $99\%$, dengan jendela 69 bingkai. ¦ $T_f = 8$ ms, $a = 67.5$. SW: $\frac{0.99}{68.5} = 1.4\%$. GBN: $\frac{0.99}{1.675} = 59\%$. SR: $99\%$, with a window of 69 frames.
+{= Sebuah satelit geostasioner mengirim 1 Mbit/s dengan bingkai 8000 bit. Waktu pulang-pergi sinyalnya 540 ms, dan 1% bingkai hilang. Berapa ketiga efisiensinya? ¦ A geostationary satellite sends 1 Mbit/s in frames of 8000 bits. The round trip of the signal takes 540 ms, and 1% of the frames are lost. What are the three efficiencies?
+. **Tundaannya.** $T_f = 8$ ms, jadi $a = \frac{540}{8} = 67.5$. ¦ **The delay.** $T_f = 8$ ms, so $a = \frac{540}{8} = 67.5$.
+. **Efisiensinya.** SW memberi $\frac{0.99}{68.5} = 1.4\%$, GBN memberi $\frac{0.99}{1.675} = 59\%$, dan SR memberi $99\%$ dengan jendela 69 bingkai. ¦ **The efficiencies.** SW gives $\frac{0.99}{68.5} = 1.4\%$, GBN gives $\frac{0.99}{1.675} = 59\%$, and SR gives $99\%$ with a window of 69 frames.
 }
 & kd-arq Efisiensi ketiga aturan terhadap peluang hilang. Geser $a$, tundaan dalam satuan bingkai. ¦ Efficiency of the three rules against the loss rate. Move $a$, the delay in units of frames.
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Nilai ¦ Value |
+| Yang dikirim ¦ What is sent | $x^rM + (x^rM \bmod g)$ |
+| Ledakan yang pasti tertangkap ¦ Bursts always caught | $\le r$ bit ¦ $\le r$ bits |
+| Bagian ledakan panjang yang lolos ¦ Share of long bursts that slip through | $2^{-r}$ |
+| Stop-and-wait: efisiensi ¦ Efficiency of stop-and-wait | $\frac{1-P}{1+a}$ |
+| Go-back-N: efisiensi ¦ Efficiency of go-back-N | $\frac{1-P}{1+aP}$ |
+| Selective repeat: efisiensi ¦ Efficiency of selective repeat | $1 - P$ |
 # Tantangan ¦ Challenges
-{ (Panjang bingkai terbaik) Kepala bingkai $h$ bit, galat bit $p$ kecil. Cari panjang data $L$ yang memaksimalkan $\frac{L}{L+h}(1-p)^{L+h}$, lalu angkanya untuk $h = 160$, $p = 10^{-5}$. ¦ (The best frame length) A header of $h$ bits, a small bit error rate $p$. Find the data length $L$ that maximises $\frac{L}{L+h}(1-p)^{L+h}$, with numbers for $h = 160$, $p = 10^{-5}$.
-. Turunan logaritmanya: $\frac1L - \frac{1}{L+h} = -\ln(1-p) \approx p$, jadi $L(L+h) = \frac hp$ dan $L \approx \sqrt{\frac hp} = 4000$ bit (tepatnya 3921). Kabel yang bersih membolehkan bingkai panjang, radio nggak. ¦ The derivative of the logarithm: $\frac1L - \frac{1}{L+h} = -\ln(1-p) \approx p$, so $L(L+h) = \frac hp$ and $L \approx \sqrt{\frac hp} = 4000$ bits (3921 exactly). Clean cables allow long frames, radio does not.
+{ **Panjang bingkai terbaik.** Kepala bingkainya $h$ bit, dan peluang galat bit $p$ kecil. Cari panjang data $L$ yang memaksimalkan $\frac{L}{L+h}(1-p)^{L+h}$. Hitung untuk $h = 160$ dan $p = 10^{-5}$. ¦ **The best frame length.** The header of a frame has $h$ bits, and the bit error probability $p$ is small. Find the data length $L$ that maximises $\frac{L}{L+h}(1-p)^{L+h}$. Compute it for $h = 160$ and $p = 10^{-5}$.
+. **Turunan logaritmanya nol:** $\frac1L - \frac{1}{L+h} = -\ln(1-p) \approx p$, jadi $L(L+h) = \frac hp$ dan $L \approx \sqrt{\frac hp}$. ¦ **The derivative of the logarithm is zero:** $\frac1L - \frac{1}{L+h} = -\ln(1-p) \approx p$, so $L(L+h) = \frac hp$ and $L \approx \sqrt{\frac hp}$.
+. **Angkanya.** $\sqrt{1.6\cdot10^7} = 4000$ bit, dan persamaan kuadrat yang lengkap memberi 3921 bit. Kabel yang bersih membolehkan bingkai yang panjang, sedangkan radio tidak. ¦ **The numbers.** $\sqrt{1.6\cdot10^7} = 4000$ bits, and the full quadratic equation gives 3921 bits. Clean cables allow long frames, while radio does not.
 }
-{ (Nomor urut) *Selective repeat* dengan jendela $W$ dan nomor modulo $S$. Buktikan $S \ge 2W$ perlu, dengan skenario konkret kalau dilanggar. ¦ (Sequence numbers) Selective repeat with window $W$ and numbers modulo $S$. Prove that $S \ge 2W$ is necessary, with a concrete scenario when it is violated.
-. Pengirim mengirim $0..W-1$, semuanya sampai, tapi **semua jawabannya hilang**. Jendela penerima sudah $W..2W-1$, pengirim mengulang bingkai 0. Kalau $S \le 2W-1$, nomor $0 \equiv S$ ada di jendela baru, dan bingkai lama diterima sebagai data baru. $\blacksquare$ ¦ The sender sends $0..W-1$, all arrive, but **all the answers are lost**. The receiver's window is now $W..2W-1$ while the sender repeats frame 0. If $S \le 2W-1$, the number $0 \equiv S$ lies in the new window and an old frame is taken as new data. $\blacksquare$
+{ **Nomor urut.** Selective repeat memakai jendela $W$ dan nomor urut modulo $S$. Buktikan bahwa $S \ge 2W$ perlu, dengan memberi skenario yang gagal kalau syarat itu dilanggar. ¦ **Sequence numbers.** Selective repeat uses a window $W$ and sequence numbers modulo $S$. Prove that $S \ge 2W$ is necessary, by giving a scenario that fails when the condition is violated.
+. **Skenarionya.** Pengirim mengirim bingkai $0$ sampai $W-1$. Semuanya sampai, tetapi **semua jawabannya hilang**. Jendela penerima sekarang $W$ sampai $2W-1$, dan pengirim mengulang bingkai 0. ¦ **The scenario.** The sender sends frames $0$ to $W-1$. All of them arrive, but **all the answers are lost**. The window of the receiver is now $W$ to $2W-1$, and the sender repeats frame 0.
+. **Kegagalannya.** Kalau $S \le 2W-1$, nomor $0 \equiv S$ ada di jendela yang baru. Penerima lalu menerima bingkai lama sebagai data baru. $\blacksquare$ ¦ **The failure.** If $S \le 2W-1$, the number $0 \equiv S$ lies in the new window. The receiver then accepts an old frame as new data. $\blacksquare$
 }
-{ (Orde) $g = x^4 + x + 1$. Buktikan orde $x$ adalah 15, jadi semua galat ganda di bingkai sampai 15 bit tertangkap, dan **perbaiki** satu galat dengan CRC yang sama. ¦ (Order) $g = x^4 + x + 1$. Prove that $x$ has order 15, so that every double error in frames of up to 15 bits is caught, and then **correct** a single error with the same CRC.
-. Orde membagi 15, karena $g$ tak tereduksi dan lapangannya punya 15 elemen bukan nol. $x^3 \ne 1$, dan $x^5 = x^2 + x \ne 1$, jadi ordenya 15. $\blacksquare$ ¦ The order divides 15, as $g$ is irreducible and the field has 15 nonzero elements. $x^3 \ne 1$ and $x^5 = x^2 + x \ne 1$, so the order is 15. $\blacksquare$
-. Sisa $x^i$ untuk $i = 0..14$ semuanya berbeda: sisa itu alamat galatnya. CRC ini **adalah** kode Hamming (15,11). ¦ The remainders of $x^i$ for $i = 0..14$ are all different: the remainder is the address of the error. This CRC **is** the (15,11) Hamming code.
+{ **Orde dan koreksi.** Ambil $g = x^4 + x + 1$. Buktikan bahwa orde $x$ adalah 15, sehingga semua galat ganda di bingkai sampai 15 bit tertangkap. Lalu **perbaiki** satu galat dengan CRC yang sama. ¦ **Order and correction.** Take $g = x^4 + x + 1$. Prove that $x$ has order 15, so that every double error in frames of up to 15 bits is caught. Then **correct** a single error with the same CRC.
+. **Ordenya.** $g$ tidak bisa difaktorkan, jadi sisa-sisa modulo $g$ membentuk lapangan dengan 15 unsur bukan nol, dan orde $x$ membagi 15. Karena $x^3 \ne 1$ dan $x^5 = x^2 + x \ne 1$, ordenya 15. $\blacksquare$ ¦ **The order.** $g$ cannot be factored, so the remainders modulo $g$ form a field with 15 nonzero elements, and the order of $x$ divides 15. Because $x^3 \ne 1$ and $x^5 = x^2 + x \ne 1$, the order is 15. $\blacksquare$
+. **Koreksinya.** Sisa dari $x^i$ untuk $i = 0$ sampai 14 semuanya berbeda, jadi sisanya menunjukkan tempat galatnya. CRC ini **adalah** [kode Hamming](#/signals/lessons/kd-linear) (15,11). ¦ **The correction.** The remainders of $x^i$ for $i = 0$ to 14 are all different, so the remainder shows where the error is. This CRC **is** the (15,11) [Hamming code](#/signals/lessons/kd-linear).
 }
-? $x^3 + 1$ dibagi $x + 1$ di GF(2)? ¦ $x^3 + 1$ divided by $x + 1$ over GF(2)?
+? Berapa hasil $x^3 + 1$ dibagi $x + 1$ di GF(2)? ¦ What is $x^3 + 1$ divided by $x + 1$ over GF(2)?
 + $x^2 + x + 1$
 - $x^2 + 1$
 - $x^2 - x + 2$
-- Ada sisa 1 ¦ Leaves a remainder of 1
-^ $x^3 + 1$ bernilai 0 di $x = 1$. ¦ $x^3 + 1$ vanishes at $x = 1$.
-? CRC-16 selalu menangkap ledakan sepanjang? ¦ CRC-16 always catches bursts of length?
+- Ada sisa 1 ¦ It leaves a remainder of 1
+^ $x^3 + 1$ bernilai 0 di $x = 1$, jadi pembagiannya habis. ¦ $x^3 + 1$ is 0 at $x = 1$, so the division leaves nothing.
+? Ledakan sepanjang berapa yang selalu ditangkap CRC-16? ¦ Bursts of which length does CRC-16 always catch?
 + 16 bit atau kurang ¦ 16 bits or fewer
-- 32 bit
-- Berapa pun ¦ Any length
-- Hanya 1 bit ¦ 1 bit only
-^ Derajat $g$. ¦ The degree of $g$.
-? Dua bingkai CRC yang sah di-XOR (tanpa nilai awal). Hasilnya? ¦ Two valid CRC frames are XORed (no initial value). The result?
-+ Sah juga ¦ Is valid too
-- Pasti nggak sah ¦ Is certainly invalid
-- Sah dengan peluang ½ ¦ Is valid with probability ½
-- Selalu nol ¦ Is always zero
-^ Linear: kelipatan $g$ tertutup terhadap jumlah. ¦ Linear: multiples of $g$ are closed under addition.
-? Stop-and-wait di Wi-Fi dengan $a = 0.01$? ¦ Stop-and-wait on Wi-Fi with $a = 0.01$?
-+ Sudah cukup, ruginya 1% ¦ Good enough, it loses 1%
-- Buruk, ruginya 99% ¦ Bad, it loses 99%
-- Mustahil dipakai ¦ Impossible to use
-- Butuh jendela 100 ¦ It needs a window of 100
-^ $\frac{1}{1.01}$.
-? $P = 0.1$, $a = 10$. Go-back-N?
+- Tepat 32 bit ¦ Exactly 32 bits
+- Berapa pun panjangnya ¦ Any length
+- Hanya 1 bit ¦ Only 1 bit
+^ Batasnya derajat $g$. ¦ The limit is the degree of $g$.
+? Dua bingkai CRC yang sah di-XOR, tanpa nilai awal khusus. Bagaimana hasilnya? ¦ Two valid CRC frames are XORed, with no special initial value. What about the result?
++ Ia juga sah ¦ It is valid too
+- Ia pasti tidak sah ¦ It is certainly invalid
+- Ia sah dengan peluang ½ ¦ It is valid with probability ½
+- Ia selalu nol ¦ It is always zero
+^ Jumlah dua kelipatan $g$ juga kelipatan $g$. ¦ The sum of two multiples of $g$ is a multiple of $g$ too.
+? Bagaimana stop-and-wait di Wi-Fi, dengan $a = 0.01$? ¦ How does stop-and-wait do on Wi-Fi, with $a = 0.01$?
++ Cukup baik, karena ruginya hanya 1% ¦ Well enough, because it loses only 1%
+- Buruk, karena ruginya 99% ¦ Badly, because it loses 99%
+- Ia mustahil dipakai ¦ It is impossible to use
+- Ia butuh jendela 100 bingkai ¦ It needs a window of 100 frames
+^ Efisiensinya $\frac{1}{1.01}$ dikali $1 - P$. ¦ The efficiency is $\frac{1}{1.01}$ times $1 - P$.
+? $P = 0.1$ dan $a = 10$. Berapa efisiensi go-back-N? ¦ $P = 0.1$ and $a = 10$. What is the efficiency of go-back-N?
 + 45%
 - 90%
 - 8%
 - 9%
-^ $\frac{0.9}{2}$.
-? Nomor urut 3 bit. Jendela selective repeat paling besar? ¦ 3-bit sequence numbers. The largest selective repeat window?
+^ $\frac{0.9}{1 + 10\cdot0.1} = \frac{0.9}{2}$.
+? Nomor urutnya 3 bit. Berapa jendela terbesar untuk selective repeat? ¦ Sequence numbers have 3 bits. What is the largest window for selective repeat?
 + 4
 - 8
 - 7
 - 3
-^ $\frac82$.
+^ $W \le \frac S2 = \frac82$.
 `),
 
-lesson('kd-nirkabel', 'kd-kode', 'Kanal nirkabel ¦ The wireless channel', 'Gema yang saling menghapus, dan kenapa dua antena lebih berharga daripada sepuluh kali daya. ¦ Echoes that cancel each other, and why two antennas are worth more than ten times the power.', String.raw`
-. Di kabel sinyalnya sampai sekali. Di udara ia sampai puluhan kali, memantul dari gedung, dan salinan-salinan itu bisa saling menghapus. ¦ On a cable the signal arrives once. Through the air it arrives dozens of times, bouncing off buildings, and the copies can cancel each other.
-# Rayleigh
-{! Kalau $h = \sum_i a_ie^{-j2\pi f\tau_i}$ jumlah banyak pantulan kecil yang fasenya bebas dan rata, $|h|^2$ bersebaran **eksponensial**: $P(|h|^2 < x) = 1 - e^{-x/\Omega}$, $\Omega = E|h|^2$. ¦ If $h = \sum_i a_ie^{-j2\pi f\tau_i}$ is a sum of many small echoes with independent uniform phases, $|h|^2$ is **exponential**: $P(|h|^2 < x) = 1 - e^{-x/\Omega}$, $\Omega = E|h|^2$.
-. **Asumsi:** nggak ada satu jalan yang dominan. Fasenya rata karena $f\tau_i$ berubah satu putaran setiap $\lambda$ (15 cm di 2 GHz). ¦ **Assumption:** no single path dominates. The phases are uniform because $f\tau_i$ goes through a full turn every $\lambda$ (15 cm at 2 GHz).
-. Teorema limit pusat: bagian real dan imajiner Gauss bervariansi $\frac\Omega2$, dan nggak berkorelasi karena $E[\cos\theta\sin\theta] = 0$. Jadi $|h|$ [Rayleigh](#/signals/lessons/kd-derau) dan $P(|h|^2 > x) = e^{-x/\Omega}$. $\blacksquare$ ¦ Central limit theorem: the real and imaginary parts are Gaussian of variance $\frac\Omega2$, and uncorrelated since $E[\cos\theta\sin\theta] = 0$. So $|h|$ is [Rayleigh](#/signals/lessons/kd-derau) and $P(|h|^2 > x) = e^{-x/\Omega}$. $\blacksquare$
-. Di 10% tempat sinyalnya lebih dari 9.8 dB di bawah rata-rata, di 1% lebih dari 20 dB. ¦ In 10% of places the signal is more than 9.8 dB below its mean, in 1% more than 20 dB.
-. **Batas berlakunya:** kalau pemancarnya terlihat langsung, satu suku dominan dan sebarannya Rice, jauh lebih jinak. ¦ **Where it stops:** with the transmitter in plain sight one term dominates and the law is Rice's, which is far tamer.
+lesson('kd-nirkabel', 'kd-kode', 'Kanal nirkabel ¦ The wireless channel', 'Bab ini menjelaskan mengapa sinyal radio bisa hilang di satu tempat dan kuat sepuluh sentimeter di sebelahnya, dan bagaimana ponsel mengatasinya. ¦ This chapter explains why a radio signal can vanish in one spot and be strong ten centimetres away, and how phones deal with it.', String.raw`
+. Di dalam kabel sinyalnya sampai satu kali. Di udara ia sampai berkali-kali, karena gelombangnya memantul pada gedung, tanah dan mobil. Setiap salinan menempuh jarak yang berbeda, jadi fasenya juga berbeda. Kalau fase salinan-salinan itu berlawanan, mereka saling menghapus. Gejala itu disebut **pudar** (fading). ¦ Inside a cable the signal arrives once. Through the air it arrives many times, because the wave bounces off buildings, the ground and cars. Every copy travels a different distance, so its phase differs too. If the phases of the copies are opposite, they cancel each other. This effect is called **fading**.
+. Di bab [pembawa](#/signals/lessons/kd-pembawa) kita melihat bahwa kanal yang sempit adalah perkalian dengan satu bilangan kompleks $h$. Dengan banyak pantulan bilangan itu sebuah jumlah: pantulan ke-$i$ punya amplitudo $a_i$ dan tundaan $\tau_i$. ¦ In the chapter on the [carrier](#/signals/lessons/kd-pembawa) we saw that a narrow channel is multiplication by one complex number $h$. With many echoes that number is a sum: echo $i$ has amplitude $a_i$ and delay $\tau_i$.
+= h = \sum_i a_ie^{-j2\pi f\tau_i}
+# Pudar Rayleigh ¦ Rayleigh fading
+{! Kalau $h = \sum_i a_ie^{-j2\pi f\tau_i}$ jumlah banyak pantulan kecil yang fasenya bebas dan rata, maka $|h|^2$ bersebaran **eksponensial**: $P(|h|^2 < x) = 1 - e^{-x/\Omega}$ dengan $\Omega = E|h|^2$. ¦ If $h = \sum_i a_ie^{-j2\pi f\tau_i}$ is a sum of many small echoes with independent uniform phases, then $|h|^2$ is **exponentially** distributed: $P(|h|^2 < x) = 1 - e^{-x/\Omega}$ with $\Omega = E|h|^2$.
+. **Asumsi:** tidak ada satu jalan yang dominan. Fasenya rata karena $f\tau_i$ berubah satu putaran setiap kali jaraknya berubah satu panjang gelombang $\lambda$, yaitu 15 cm di 2 GHz. ¦ **Assumptions:** no single path dominates. The phases are uniform because $f\tau_i$ goes through a full turn whenever the distance changes by one wavelength $\lambda$, which is 15 cm at 2 GHz.
+. **Langkah 1: bagian real dan imajinernya Gauss.** Itu teorema limit pusat. Masing-masing bervariansi $\frac\Omega2$, dan keduanya tidak berkorelasi karena $E[\cos\theta\sin\theta] = 0$. ¦ **Step 1: the real and imaginary parts are Gaussian.** That is the central limit theorem. Each has variance $\frac\Omega2$, and they are uncorrelated because $E[\cos\theta\sin\theta] = 0$.
+. **Langkah 2: besarnya.** Menurut tantangan di bab [derau](#/signals/lessons/kd-derau) besar dua Gauss yang bebas bersebaran Rayleigh, jadi $P(|h|^2 > x) = e^{-x/\Omega}$. $\blacksquare$ ¦ **Step 2: the magnitude.** By the challenge in the chapter on [noise](#/signals/lessons/kd-derau) the magnitude of two independent Gaussians has a Rayleigh distribution, so $P(|h|^2 > x) = e^{-x/\Omega}$. $\blacksquare$
+. **Artinya.** Di 10% tempat sinyalnya lebih dari 9.8 dB di bawah rata-rata, dan di 1% tempat lebih dari 20 dB. ¦ **What it means.** In 10% of places the signal is more than 9.8 dB below its mean, and in 1% of places more than 20 dB.
+. **Batas berlakunya:** kalau pemancarnya terlihat langsung, satu suku mendominasi. Sebarannya lalu sebaran Rice, yang jauh lebih jarang mendekati nol. ¦ **Where it stops:** when the transmitter is in plain sight, one term dominates. The distribution is then Rice’s, which comes close to zero far less often.
 }
-{! BPSK di kanal Rayleigh dengan SNR rata-rata $\bar\gamma = \frac{\bar E_b}{N_0}$: ¦ BPSK over a Rayleigh channel of mean SNR $\bar\gamma = \frac{\bar E_b}{N_0}$:
-= \bar P_b = \frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right) \approx \frac{1}{4\bar\gamma}
-. **Asumsi:** $h$ tetap selama satu simbol dan diketahui penerima. ¦ **Assumption:** $h$ is constant over a symbol and known to the receiver.
-. $\bar P_b = \int_0^\infty Q(\sqrt{2\gamma})\frac{1}{\bar\gamma}e^{-\gamma/\bar\gamma}d\gamma$. Integral parsial, dengan $\frac{d}{d\gamma}Q(\sqrt{2\gamma}) = -\frac{e^{-\gamma}}{2\sqrt{\pi\gamma}}$: ¦ $\bar P_b = \int_0^\infty Q(\sqrt{2\gamma})\frac{1}{\bar\gamma}e^{-\gamma/\bar\gamma}d\gamma$. By parts, with $\frac{d}{d\gamma}Q(\sqrt{2\gamma}) = -\frac{e^{-\gamma}}{2\sqrt{\pi\gamma}}$:
+. Apa akibatnya untuk peluang galat? Tulis $\gamma$ untuk SNR per bit di suatu tempat dan $\bar\gamma$ untuk rata-ratanya. ¦ What does that do to the error probability? Write $\gamma$ for the SNR per bit at some spot and $\bar\gamma$ for its mean.
+{! BPSK di kanal Rayleigh dengan SNR rata-rata $\bar\gamma = \frac{\bar E_b}{N_0}$ punya peluang galat rata-rata $\bar P_b = \frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right) \approx \frac{1}{4\bar\gamma}$. ¦ BPSK over a Rayleigh channel of mean SNR $\bar\gamma = \frac{\bar E_b}{N_0}$ has the mean error probability $\bar P_b = \frac12\left(1 - \sqrt{\frac{\bar\gamma}{1+\bar\gamma}}\right) \approx \frac{1}{4\bar\gamma}$.
+. **Asumsi:** $h$ tetap selama satu simbol, dan penerima mengetahuinya. ¦ **Assumption:** $h$ is constant during a symbol, and the receiver knows it.
+. **Langkah 1: rata-ratakan.** Di tempat dengan SNR $\gamma$ peluang galatnya $Q(\sqrt{2\gamma})$, dan $\gamma$ bersebaran eksponensial. Jadi $\bar P_b = \int_0^\infty Q(\sqrt{2\gamma})\frac{1}{\bar\gamma}e^{-\gamma/\bar\gamma}d\gamma$. ¦ **Step 1: average.** At a spot with SNR $\gamma$ the error probability is $Q(\sqrt{2\gamma})$, and $\gamma$ is exponentially distributed. So $\bar P_b = \int_0^\infty Q(\sqrt{2\gamma})\frac{1}{\bar\gamma}e^{-\gamma/\bar\gamma}d\gamma$.
+. **Langkah 2: integral parsial,** dengan $\frac{d}{d\gamma}Q(\sqrt{2\gamma}) = -\frac{e^{-\gamma}}{2\sqrt{\pi\gamma}}$ dan $\int_0^\infty\frac{e^{-c\gamma}}{\sqrt\gamma}d\gamma = \sqrt{\frac\pi c}$: ¦ **Step 2: integrate by parts,** with $\frac{d}{d\gamma}Q(\sqrt{2\gamma}) = -\frac{e^{-\gamma}}{2\sqrt{\pi\gamma}}$ and $\int_0^\infty\frac{e^{-c\gamma}}{\sqrt\gamma}d\gamma = \sqrt{\frac\pi c}$:
 = \bar P_b = \frac12 - \int_0^\infty\frac{e^{-\gamma(1+1/\bar\gamma)}}{2\sqrt{\pi\gamma}}d\gamma = \frac12 - \frac{1}{2\sqrt{1+1/\bar\gamma}} \qquad\blacksquare
-. **Batas berlakunya:** rata-rata ini hanya berarti kalau bloknya melihat banyak keadaan kanal. Kalau kamu diam di satu lubang, yang berarti peluang **putus**. ¦ **Where it stops:** this mean only makes sense if a block sees many channel states. If you stand still in one hole, what matters is the **outage** probability.
+. **Artinya.** Tanpa pudar galatnya turun secara eksponensial terhadap daya. Dengan pudar ia hanya turun seperti $\frac{1}{\bar\gamma}$. ¦ **What it means.** Without fading the errors fall exponentially with power. With fading they fall only like $\frac{1}{\bar\gamma}$.
+. **Batas berlakunya:** rata-rata ini hanya bermakna kalau satu blok melihat banyak keadaan kanal. Kalau kamu diam di satu tempat yang buruk, yang penting adalah peluang **putus**, yaitu peluang $\gamma$ di bawah batas yang masih bisa dipakai. ¦ **Where it stops:** this mean is only meaningful if one block sees many channel states. If you stand still in a bad spot, what matters is the **outage** probability, the probability that $\gamma$ is below the usable limit.
 }
-{= SNR yang dibutuhkan untuk $10^{-3}$, dibanding kabel? ¦ The SNR needed for $10^{-3}$, compared with a cable?
-. $\bar\gamma \approx 250$, 24 dB. Tanpa pudar 6.8 dB. **17 dB** hilang, dan di $10^{-5}$ selisihnya 34 dB: eksponensial berubah jadi $\frac1{\text{SNR}}$. ¦ $\bar\gamma \approx 250$, 24 dB. Without fading 6.8 dB. **17 dB** are lost, and at $10^{-5}$ the gap is 34 dB: an exponential has turned into $\frac1{\text{SNR}}$.
+{= Berapa SNR yang dibutuhkan BPSK untuk peluang galat $10^{-3}$ di kanal Rayleigh, dibanding di kabel? ¦ Which SNR does BPSK need for an error probability of $10^{-3}$ on a Rayleigh channel, compared with a cable?
+. **Hitung.** $\frac{1}{4\bar\gamma} = 10^{-3}$ memberi $\bar\gamma \approx 250$, yaitu 24 dB. Tanpa pudar dibutuhkan 6.8 dB. ¦ **Compute.** $\frac{1}{4\bar\gamma} = 10^{-3}$ gives $\bar\gamma \approx 250$, which is 24 dB. Without fading 6.8 dB are needed.
+. **Artinya.** Pudar memakan **17 dB**, dan untuk $10^{-5}$ selisihnya bahkan 34 dB. ¦ **What it means.** Fading costs **17 dB**, and for $10^{-5}$ the gap is as much as 34 dB.
 }
 # Keragaman ¦ Diversity
-. Galatnya bukan karena derau, melainkan karena kanalnya kebetulan mati. Obatnya: kirim lewat $L$ jalan yang matinya **bebas**. Dengan [penggabungan terbaik](#/signals/lessons/kd-tebak) dari $L$ cabang: ¦ Errors come not from noise but from the channel happening to be dead. The cure: send over $L$ paths that die **independently**. With the [best combination](#/signals/lessons/kd-tebak) of $L$ branches:
+. Hampir semua galat itu bukan karena deraunya besar, melainkan karena kanalnya kebetulan hampir nol. Menaikkan daya kurang menolong. Yang menolong adalah jalan kedua yang tidak memudar pada saat yang sama. ¦ Almost all of those errors come not from strong noise but from the channel happening to be almost zero. Raising the power helps little. What helps is a second path that does not fade at the same time.
+: Keragaman ¦ Diversity :: Mengirim data yang sama lewat $L$ jalan yang memudar secara **saling bebas**, misalnya $L$ antena, frekuensi atau saat yang berbeda. ¦ Sending the same data over $L$ paths that fade **independently**, for example $L$ different antennas, frequencies or times.
+. Dengan [penggabungan terbaik](#/signals/lessons/kd-tebak) SNR dari $L$ cabang dijumlahkan. Galat hanya sering terjadi kalau semua cabang buruk sekaligus. Untuk $\bar\gamma$ yang besar, dengan $\bar\gamma$ SNR rata-rata setiap cabang: ¦ With the [best combination](#/signals/lessons/kd-tebak) the SNRs of the $L$ branches add. Errors are common only when all branches are bad at once. For large $\bar\gamma$, with $\bar\gamma$ the mean SNR of each branch:
 = \bar P_b \approx \binom{2L-1}{L}\frac{1}{(4\bar\gamma)^L}
 & kd-pudar Galat bit BPSK di kanal Rayleigh dengan $L$ cabang, dibanding kanal tanpa pudar. Kemiringannya $L$. ¦ BPSK bit errors on a Rayleigh channel with $L$ branches, against a channel without fading. The slope is $L$.
 # Berubah terhadap waktu dan frekuensi ¦ Changing in time and frequency
-. Dua besaran menentukan kanalnya. Sebaran tundaan $T_d$: dua frekuensi berbeda $\Delta f$ memudar bersama hanya kalau $\Delta f \ll \frac{1}{T_d}$ (**pita koheren**). Doppler $f_D = \frac{v}{c}f_c$: kanalnya bertahan sekitar $\frac{1}{2f_D}$ (**waktu koheren**), karena kamu bergerak $\frac\lambda2$. ¦ Two quantities set the channel. The delay spread $T_d$: two frequencies $\Delta f$ apart fade together only if $\Delta f \ll \frac{1}{T_d}$ (**coherence bandwidth**). The Doppler shift $f_D = \frac{v}{c}f_c$: the channel lasts about $\frac{1}{2f_D}$ (**coherence time**), as you move by $\frac\lambda2$.
-{= Mobil 108 km/jam, 2 GHz, $T_d = 1$ µs. Pita dan waktu koherennya? ¦ A car at 108 km/h, 2 GHz, $T_d = 1$ µs. Its coherence bandwidth and time?
-. Sekitar 1 MHz. $f_D = \frac{30\cdot2\cdot10^9}{3\cdot10^8} = 200$ Hz, jadi 2.5 ms. Sinyal 10 MHz melihat sekitar 10 kanal yang berbeda sekaligus: itu keragaman gratis. ¦ About 1 MHz. $f_D = \frac{30\cdot2\cdot10^9}{3\cdot10^8} = 200$ Hz, so 2.5 ms. A 10 MHz signal sees some 10 different channels at once: that is free diversity.
+. Kapan dua frekuensi atau dua saat memudar secara bebas? Dua besaran menentukannya. ¦ When do two frequencies or two moments fade independently? Two quantities decide.
+: Pita koheren ¦ Coherence bandwidth :: Kira-kira $\frac{1}{T_d}$, dengan $T_d$ **sebaran tundaan**, yaitu selisih antara pantulan yang pertama dan terakhir. Frekuensi yang jaraknya jauh lebih kecil dari itu memudar bersama. ¦ About $\frac{1}{T_d}$, with $T_d$ the **delay spread**, the time between the first echo and the last. Frequencies much closer together than that fade together.
+: Waktu koheren ¦ Coherence time :: Kira-kira $\frac{1}{2f_D}$, dengan $f_D = \frac{v}{c}f_c$ geseran Doppler untuk kecepatan $v$. Selama waktu itu penerima bergerak sejauh $\frac\lambda2$, dan kanalnya hampir tetap. ¦ About $\frac{1}{2f_D}$, with $f_D = \frac{v}{c}f_c$ the Doppler shift at speed $v$. During that time the receiver moves by $\frac\lambda2$, and the channel is nearly constant.
+{= Sebuah mobil bergerak 108 km/jam, pembawanya 2 GHz, dan $T_d = 1$ µs. Berapa pita dan waktu koherennya? ¦ A car moves at 108 km/h, the carrier is 2 GHz, and $T_d = 1$ µs. What are the coherence bandwidth and the coherence time?
+. **Hitung.** Pita koherennya sekitar 1 MHz. $f_D = \frac{30\cdot2\cdot10^9}{3\cdot10^8} = 200$ Hz, jadi waktu koherennya 2.5 ms. ¦ **Compute.** The coherence bandwidth is about 1 MHz. $f_D = \frac{30\cdot2\cdot10^9}{3\cdot10^8} = 200$ Hz, so the coherence time is 2.5 ms.
+. **Artinya.** Sinyal selebar 10 MHz melihat sekitar 10 kanal yang berbeda sekaligus. Itu keragaman yang tidak butuh daya tambahan. ¦ **What it means.** A signal 10 MHz wide sees about 10 different channels at once. That is diversity that needs no extra power.
 }
-. [OFDM](#/signals/lessons/kd-pembawa) memotong pita jadi kanal sempit yang datar. **CDMA** mengalikan tiap bit dengan deret cepat $N$ chip $\pm1$: gema yang terlambat lebih dari satu chip hampir ortogonal dengan yang asli, jadi penerima **Rake** mengambilnya satu per satu dan menjumlahkannya. ¦ [OFDM](#/signals/lessons/kd-pembawa) cuts the band into narrow flat channels. **CDMA** multiplies each bit by a fast sequence of $N$ chips $\pm1$: an echo more than a chip late is nearly orthogonal to the original, so a **Rake** receiver picks them up one by one and adds them.
+. Ada dua cara untuk memakai pita yang lebar. [OFDM](#/signals/lessons/kd-pembawa) memotongnya menjadi banyak kanal sempit yang masing-masing datar. Cara yang kedua adalah CDMA. ¦ There are two ways to use a wide band. [OFDM](#/signals/lessons/kd-pembawa) cuts it into many narrow channels, each of them flat. The second way is CDMA.
+: CDMA ¦ CDMA :: Setiap bit dikalikan dengan deretan cepat dari $N$ chip $\pm1$. Setiap pengguna punya deretannya sendiri, dan semuanya mengirim di pita yang sama. ¦ Every bit is multiplied by a fast sequence of $N$ chips $\pm1$. Every user has their own sequence, and all send in the same band.
+. Gema yang terlambat lebih dari satu chip hampir ortogonal dengan sinyal aslinya. Karena itu penerima bisa mengambil setiap gema dengan korelatornya sendiri dan menjumlahkannya. Penerima seperti itu disebut penerima **Rake**. ¦ An echo that is more than one chip late is nearly orthogonal to the original signal. So the receiver can pick up every echo with its own correlator and add them. Such a receiver is called a **Rake** receiver.
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Nilai ¦ Value |
+| Peluang $\lvert h\rvert^2 < x$ ¦ Probability of $\lvert h\rvert^2 < x$ | $1 - e^{-x/\Omega}$ |
+| Galat BPSK tanpa keragaman ¦ BPSK errors without diversity | $\approx\frac{1}{4\bar\gamma}$ |
+| Galat dengan $L$ cabang ¦ Errors with $L$ branches | $\approx\binom{2L-1}{L}\frac{1}{(4\bar\gamma)^L}$ |
+| Pita koheren ¦ Coherence bandwidth | $\approx\frac{1}{T_d}$ |
+| Waktu koheren ¦ Coherence time | $\approx\frac{1}{2f_D}$ |
 # Tantangan ¦ Challenges
-{ (Kemiringan $L$) Buktikan $P\left(\sum_{i=1}^L|h_i|^2 < x\right) \le \frac{x^L}{L!}$ untuk $h_i$ bebas dengan $\Omega = 1$, dan simpulkan bahwa peluang putus turun $L$ dekade tiap 10 dB. ¦ (Slope $L$) Prove $P\left(\sum_{i=1}^L|h_i|^2 < x\right) \le \frac{x^L}{L!}$ for independent $h_i$ with $\Omega = 1$, and conclude that the outage probability falls by $L$ decades per 10 dB.
-. Kepadatan bersama $e^{-\sum x_i} \le 1$ di simpleks $\{\sum x_i < x\}$, yang bervolume $\frac{x^L}{L!}$. $\blacksquare$ Putus berarti $\sum|h_i|^2 < \frac{\gamma_0}{\bar\gamma}$: $\propto\bar\gamma^{-L}$. ¦ The joint density $e^{-\sum x_i} \le 1$ on the simplex $\{\sum x_i < x\}$, whose volume is $\frac{x^L}{L!}$. $\blacksquare$ Outage means $\sum|h_i|^2 < \frac{\gamma_0}{\bar\gamma}$: $\propto\bar\gamma^{-L}$.
+{ **Kemiringan $L$.** Buktikan $P\left(\sum_{i=1}^L|h_i|^2 < x\right) \le \frac{x^L}{L!}$ untuk $h_i$ yang saling bebas dengan $\Omega = 1$. Simpulkan bahwa peluang putus turun $L$ dekade untuk setiap 10 dB. ¦ **A slope of $L$.** Prove $P\left(\sum_{i=1}^L|h_i|^2 < x\right) \le \frac{x^L}{L!}$ for independent $h_i$ with $\Omega = 1$. Conclude that the outage probability falls by $L$ decades for every 10 dB.
+. **Bukti.** Rapat bersamanya $e^{-\sum x_i} \le 1$ di daerah $x_i \ge 0$, $\sum x_i < x$. Daerah itu sebuah simpleks bervolume $\frac{x^L}{L!}$. $\blacksquare$ ¦ **Proof.** The joint density is $e^{-\sum x_i} \le 1$ on the region $x_i \ge 0$, $\sum x_i < x$. That region is a simplex of volume $\frac{x^L}{L!}$. $\blacksquare$
+. **Peluang putus.** Putus berarti $\sum|h_i|^2 < \frac{\gamma_0}{\bar\gamma}$, dengan $\gamma_0$ SNR terkecil yang masih bisa dipakai. Jadi peluangnya sebanding dengan $\bar\gamma^{-L}$. ¦ **The outage probability.** Outage means $\sum|h_i|^2 < \frac{\gamma_0}{\bar\gamma}$, with $\gamma_0$ the smallest usable SNR. So its probability is proportional to $\bar\gamma^{-L}$.
 }
-{ (Alamouti) Dua antena pemancar, satu penerima, dan pemancar **nggak tahu** $h_1, h_2$. Kirim $(s_1, s_2)$, lalu $(-\bar s_2, \bar s_1)$. Buktikan penerima mendapat dua simbol tanpa saling ganggu, masing-masing dengan penguatan $|h_1|^2 + |h_2|^2$. ¦ (Alamouti) Two transmit antennas, one receiver, and the transmitter does **not** know $h_1, h_2$. Send $(s_1, s_2)$, then $(-\bar s_2, \bar s_1)$. Prove that the receiver gets both symbols without interference, each with gain $|h_1|^2 + |h_2|^2$.
-. $r_1 = h_1s_1 + h_2s_2$, $\bar r_2 = \bar h_2s_1 - \bar h_1s_2$. Matriks $\begin{pmatrix}h_1 & h_2\\\bar h_2 & -\bar h_1\end{pmatrix}$ punya kolom ortogonal bernorma kuadrat $|h_1|^2 + |h_2|^2$. ¦ $r_1 = h_1s_1 + h_2s_2$, $\bar r_2 = \bar h_2s_1 - \bar h_1s_2$. The matrix $\begin{pmatrix}h_1 & h_2\\\bar h_2 & -\bar h_1\end{pmatrix}$ has orthogonal columns of squared norm $|h_1|^2 + |h_2|^2$.
-. $\bar h_1r_1 + h_2\bar r_2 = (|h_1|^2 + |h_2|^2)s_1$, dan $\bar h_2r_1 - h_1\bar r_2 = (|h_1|^2 + |h_2|^2)s_2$. $\blacksquare$ Dayanya terbagi dua, tapi kemiringannya 2. ¦ $\bar h_1r_1 + h_2\bar r_2 = (|h_1|^2 + |h_2|^2)s_1$, and $\bar h_2r_1 - h_1\bar r_2 = (|h_1|^2 + |h_2|^2)s_2$. $\blacksquare$ The power is halved, but the slope is 2.
+{ **Skema Alamouti.** Ada dua antena pemancar dan satu penerima, dan pemancarnya **tidak tahu** $h_1$ dan $h_2$. Pada saat pertama kedua antena mengirim $(s_1, s_2)$, dan pada saat kedua $(-\bar s_2, \bar s_1)$. Buktikan bahwa penerima mendapat kedua simbol tanpa saling ganggu, masing-masing dengan penguatan $|h_1|^2 + |h_2|^2$. ¦ **Alamouti’s scheme.** There are two transmit antennas and one receiver, and the transmitter does **not** know $h_1$ and $h_2$. At the first moment the two antennas send $(s_1, s_2)$, and at the second $(-\bar s_2, \bar s_1)$. Prove that the receiver gets both symbols without interference, each with gain $|h_1|^2 + |h_2|^2$.
+. **Langkah 1.** Penerima melihat $r_1 = h_1s_1 + h_2s_2$ dan $r_2 = -h_1\bar s_2 + h_2\bar s_1$, jadi $\bar r_2 = \bar h_2s_1 - \bar h_1s_2$. Matriks $\begin{pmatrix}h_1 & h_2\\\bar h_2 & -\bar h_1\end{pmatrix}$ punya kolom-kolom ortogonal dengan kuadrat panjang $|h_1|^2 + |h_2|^2$. ¦ **Step 1.** The receiver sees $r_1 = h_1s_1 + h_2s_2$ and $r_2 = -h_1\bar s_2 + h_2\bar s_1$, so $\bar r_2 = \bar h_2s_1 - \bar h_1s_2$. The matrix $\begin{pmatrix}h_1 & h_2\\\bar h_2 & -\bar h_1\end{pmatrix}$ has orthogonal columns of squared length $|h_1|^2 + |h_2|^2$.
+. **Langkah 2.** $\bar h_1r_1 + h_2\bar r_2 = (|h_1|^2 + |h_2|^2)s_1$ dan $\bar h_2r_1 - h_1\bar r_2 = (|h_1|^2 + |h_2|^2)s_2$. $\blacksquare$ ¦ **Step 2.** $\bar h_1r_1 + h_2\bar r_2 = (|h_1|^2 + |h_2|^2)s_1$ and $\bar h_2r_1 - h_1\bar r_2 = (|h_1|^2 + |h_2|^2)s_2$. $\blacksquare$
+. **Artinya.** Daya totalnya terbagi untuk dua antena, tetapi kemiringannya 2, seperti dengan dua antena penerima. ¦ **What it means.** The total power is shared by two antennas, but the slope is 2, as with two receive antennas.
 }
-{ (Dekat dan jauh) CDMA dengan $N = 128$ chip acak dan $K$ pengguna yang diterima sama kuat. Buktikan SNR setelah korelator kira-kira $\frac{N}{K-1}$ kalau derau termal diabaikan, dan hitung akibatnya kalau satu pengguna 20 dB lebih kuat. ¦ (Near and far) CDMA with $N = 128$ random chips and $K$ users received equally strongly. Prove that the SNR after the correlator is about $\frac{N}{K-1}$ if thermal noise is ignored, and work out what happens if one user is 20 dB stronger.
-. Korelator: sinyal $N\sqrt P$, tiap pengganggu jumlah $N$ suku acak $\pm\sqrt P$ bervariansi $NP$. Rasio dayanya $\frac{N^2P}{(K-1)NP}$. $\blacksquare$ ¦ The correlator: signal $N\sqrt P$, each interferer a sum of $N$ random terms $\pm\sqrt P$ with variance $NP$. The power ratio is $\frac{N^2P}{(K-1)NP}$. $\blacksquare$
-. Yang 20 dB lebih kuat setara 100 pengguna: SNR jadi sekitar $\frac{128}{100} = 1.1$ dB **sendirian**. Karena itu ponsel 3G mengatur dayanya 1500 kali per detik. ¦ One that is 20 dB stronger counts as 100 users: the SNR drops to about $\frac{128}{100} = 1.1$ dB from it **alone**. That is why 3G phones adjust their power 1500 times a second.
+{ **Dekat dan jauh.** Sistem CDMA memakai $N = 128$ chip acak, dan $K$ pengguna diterima sama kuat. Buktikan bahwa SNR setelah korelator kira-kira $\frac{N}{K-1}$ kalau derau termal diabaikan. Apa yang terjadi kalau satu pengguna 20 dB lebih kuat? ¦ **Near and far.** A CDMA system uses $N = 128$ random chips, and $K$ users are received equally strongly. Prove that the SNR after the correlator is about $\frac{N}{K-1}$ if thermal noise is ignored. What happens if one user is 20 dB stronger?
+. **Bukti.** Tulis $P$ untuk daya setiap pengguna. Keluaran korelator dari sinyalnya $N\sqrt P$. Setiap pengganggu menyumbang jumlah dari $N$ suku acak $\pm\sqrt P$, yang bervariansi $NP$. Perbandingan dayanya $\frac{N^2P}{(K-1)NP}$. $\blacksquare$ ¦ **Proof.** Write $P$ for the power of each user. The correlator output from the signal is $N\sqrt P$. Every interferer contributes a sum of $N$ random terms $\pm\sqrt P$, with variance $NP$. The power ratio is $\frac{N^2P}{(K-1)NP}$. $\blacksquare$
+. **Satu pengguna yang kuat.** 20 dB setara dengan 100 pengguna. SNR-nya turun menjadi sekitar $\frac{128}{100}$, yaitu 1.1 dB, karena pengguna itu **sendirian**. Karena itu ponsel 3G mengatur dayanya 1500 kali per detik. ¦ **One strong user.** 20 dB is worth 100 users. The SNR drops to about $\frac{128}{100}$, which is 1.1 dB, because of that user **alone**. That is why 3G phones adjust their power 1500 times per second.
 }
-? $\bar\gamma$ naik 10 dB di Rayleigh tanpa keragaman. Galatnya? ¦ $\bar\gamma$ rises by 10 dB on Rayleigh without diversity. The error rate?
-+ Turun 10 kali ¦ Falls tenfold
-- Turun 1000 kali ¦ Falls a thousandfold
-- Turun 3 kali ¦ Falls threefold
-- Tetap ¦ Unchanged
-^ $\frac{1}{4\bar\gamma}$.
-? Peluang $|h|^2$ di bawah 1% rata-ratanya? ¦ The chance that $|h|^2$ is below 1% of its mean?
+? $\bar\gamma$ naik 10 dB di kanal Rayleigh tanpa keragaman. Apa yang terjadi pada galatnya? ¦ $\bar\gamma$ rises by 10 dB on a Rayleigh channel without diversity. What happens to the errors?
++ Turun menjadi sepersepuluh ¦ They fall to a tenth
+- Turun menjadi seperseribu ¦ They fall to a thousandth
+- Turun menjadi sepertiga ¦ They fall to a third
+- Tetap sama ¦ They stay the same
+^ Galatnya $\frac{1}{4\bar\gamma}$. ¦ The error probability is $\frac{1}{4\bar\gamma}$.
+? Berapa peluang $|h|^2$ di bawah 1% dari rata-ratanya? ¦ What is the probability that $|h|^2$ is below 1% of its mean?
 + 1%
 - 0.01%
 - 10%
 - 37%
-^ $1 - e^{-0.01}$.
-? Dua antena penerima harus berjarak setidaknya kira-kira? ¦ Two receiving antennas must be apart by at least about?
+^ $1 - e^{-0.01} \approx 0.01$.
+? Kira-kira berapa jauh dua antena penerima harus terpisah paling sedikit? ¦ About how far apart must two receive antennas be at least?
 + Setengah panjang gelombang ¦ Half a wavelength
-- Satu kilometer ¦ A kilometre
+- Satu kilometer ¦ One kilometre
 - Seperseribu panjang gelombang ¦ A thousandth of a wavelength
-- Panjang satu simbol ¦ The length of a symbol
-^ Supaya fasenya berubah dan pudarnya bebas. ¦ So that the phases change and the fades are independent.
-? $T_d = 5$ µs, sinyal selebar 10 kHz. Kanalnya? ¦ $T_d = 5$ µs, a signal 10 kHz wide. The channel is?
-+ Datar ¦ Flat
-- Selektif frekuensi ¦ Frequency selective
-- Tanpa pudar ¦ Free of fading
-- Berubah dalam satu simbol ¦ Changing within a symbol
-^ Pita koherennya 200 kHz. ¦ Its coherence bandwidth is 200 kHz.
-? Penerima Rake menggabungkan? ¦ A Rake receiver combines?
-+ Gema dengan tundaan berbeda ¦ Echoes with different delays
+- Sepanjang satu simbol di udara ¦ The length of one symbol in the air
+^ Pada jarak itu fase pantulannya sudah berubah, sehingga pudarnya hampir saling bebas. ¦ At that distance the phases of the echoes have changed, so the fades are nearly independent.
+? $T_d = 5$ µs dan sinyalnya selebar 10 kHz. Bagaimana kanalnya? ¦ $T_d = 5$ µs and the signal is 10 kHz wide. What is the channel like?
++ Datar di seluruh pita sinyalnya ¦ Flat across the band of the signal
+- Berbeda-beda di dalam pita sinyalnya ¦ Different across the band of the signal
+- Tanpa pudar sama sekali ¦ Without any fading
+- Berubah di dalam satu simbol ¦ Changing within one symbol
+^ Pita koherennya 200 kHz, jauh lebih lebar dari sinyalnya. ¦ The coherence bandwidth is 200 kHz, much wider than the signal.
+? Apa yang digabungkan sebuah penerima Rake? ¦ What does a Rake receiver combine?
++ Gema dengan tundaan yang berbeda ¦ Echoes with different delays
 - Pengguna yang berbeda ¦ Different users
-- Dua frekuensi pembawa ¦ Two carriers
-- Paket yang dikirim ulang ¦ Resent packets
-^ Gema jadi cabang keragaman. ¦ Echoes become branches of diversity.
-? Kode koreksi galat di kanal pudar perlu *interleaver* karena? ¦ An error-correcting code on a fading channel needs an interleaver because?
-+ Galatnya datang berkelompok saat kanalnya mati ¦ Errors come in bunches while the channel is dead
+- Dua frekuensi pembawa ¦ Two carrier frequencies
+- Paket yang dikirim ulang ¦ Packets that were sent again
+^ Setiap gema menjadi satu cabang keragaman. ¦ Every echo becomes a branch of diversity.
+? Sebuah **interleaver** mengacak urutan bit sebelum dikirim. Mengapa kode koreksi galat di kanal pudar membutuhkannya? ¦ An **interleaver** shuffles the order of the bits before sending. Why does an error-correcting code on a fading channel need one?
++ Galatnya datang berkelompok selama kanalnya buruk ¦ Errors come in groups while the channel is bad
 - Kodenya terlalu pendek ¦ The code is too short
-- Deraunya bukan Gauss ¦ The noise is not Gaussian
-- Untuk merahasiakan pesan ¦ To keep the message secret
-^ Disebar supaya setiap kata melihat banyak keadaan kanal. ¦ They are spread so that each word sees many channel states.
+- Deraunya tidak Gauss ¦ The noise is not Gaussian
+- Pesannya harus dirahasiakan ¦ The message must be kept secret
+^ Setelah urutannya dikembalikan, galatnya tersebar, sehingga setiap kata kode hanya memuat sedikit. ¦ After the order is restored the errors are spread out, so that each codeword holds only a few.
 `),
 ];
