@@ -13,88 +13,369 @@ const eps2 = 10 ** 0.05 - 1; const ratio = tan(0.2 * PI) / tan(PI / 8); const be
 
 export const DSP = [
   exam('ss-adc', 'kuantisasi', 35, ['Anggaran derau ADC', 'The noise budget of an ADC'],
-    [r`ADC 14 bit dengan rentang ±1 V menyampel 10 juta kali per detik. Jamnya bergetar 2 ps (rms) dan penguat di depannya menambah derau putih 50 µV (rms). Masukannya sinus 1 MHz beramplitudo 0.5 V.`, r`A 14-bit ADC with a ±1 V range samples 10 million times per second. Its clock jitters by 2 ps (rms) and the amplifier in front adds 50 µV (rms) of white noise. The input is a 1 MHz sine of amplitude 0.5 V.`], {},
-    [r`Sumber derau yang nggak berkorelasi dijumlahkan **dayanya**, bukan nilai rms-nya.`, r`Uncorrelated noise sources add in **power**, not in rms value.`],
-    part([r`Berapa derau kuantisasinya (rms)?`, r`What is the quantisation noise (rms)?`], 'V', adc.q, [r`$\Delta = \frac{2}{2^{14}} = 122$ µV, dan $\frac{\Delta}{\sqrt{12}} = 35.2$ µV.`, r`$\Delta = \frac{2}{2^{14}} = 122$ µV, and $\frac{\Delta}{\sqrt{12}} = 35.2$ µV.`]),
-    part([r`Berapa SNR totalnya?`, r`What is the total SNR?`], 'dB', 10 * log10(0.125 / (adc.q ** 2 + adc.jitter + adc.heat)),
-      [r`Jitter: $\frac{(2\pi fA\sigma_t)^2}{2} = 1.97\times10^{-11}$ V². Kuantisasi $1.24\times10^{-9}$, penguat $2.5\times10^{-9}$. Totalnya $3.76\times10^{-9}$ V², dan $10\log_{10}\frac{0.125}{3.76\times10^{-9}} = 75.2$ dB.`, r`Jitter: $\frac{(2\pi fA\sigma_t)^2}{2} = 1.97\times10^{-11}$ V². Quantisation $1.24\times10^{-9}$, amplifier $2.5\times10^{-9}$. In total $3.76\times10^{-9}$ V², and $10\log_{10}\frac{0.125}{3.76\times10^{-9}} = 75.2$ dB.`]),
-    part([r`Jumlah bit efektifnya, dihitung terhadap sinus skala penuh dengan derau yang sama?`, r`The effective number of bits, relative to a full-scale sine with the same noise?`], '', (10 * log10(0.5 / (adc.q ** 2 + adc.jitter + adc.heat)) - 10 * log10(1.5)) / (20 * log10(2)),
-      [r`Skala penuh 6.02 dB di atas sinus ini: 81.2 dB. $\frac{81.2 - 1.76}{6.02} = 13.2$ bit. Hampir satu bit dari 14 dimakan penguatnya.`, r`Full scale is 6.02 dB above this sine: 81.2 dB. $\frac{81.2 - 1.76}{6.02} = 13.2$ bits. The amplifier eats almost one of the 14.`], 0.01),
-    part([r`Di frekuensi masukan berapa derau jitter sama besar dengan kedua derau lainnya digabung?`, r`At what input frequency does jitter noise equal the other two combined?`], 'Hz', sqrt(2 * (adc.q ** 2 + adc.heat)) / (PI * 2e-12),
-      [r`$\frac{(2\pi fA\sigma_t)^2}{2} = 3.74\times10^{-9}$, jadi $f = \frac{\sqrt{7.48\times10^{-9}}}{2\pi\cdot0.5\cdot2\times10^{-12}} = 13.8$ MHz. Itu di atas $\frac{f_s}{2}$, tapi tetap mungkin: penerima radio sengaja menyampel pita tinggi dan membiarkannya terlipat.`, r`$\frac{(2\pi fA\sigma_t)^2}{2} = 3.74\times10^{-9}$, so $f = \frac{\sqrt{7.48\times10^{-9}}}{2\pi\cdot0.5\cdot2\times10^{-12}} = 13.8$ MHz. That is above $\frac{f_s}{2}$, yet possible: radio receivers sample a high band on purpose and let it fold down.`]),
-    part([r`Sinusnya diganti 50 kHz dan setelah ADC dipasang low-pass digital ideal 100 kHz. Berapa SNR-nya sekarang? (Jitter boleh diabaikan.)`, r`The sine is replaced by one at 50 kHz and an ideal digital low-pass at 100 kHz follows the ADC. What is the SNR now? (Ignore jitter.)`], 'dB', 10 * log10((0.125 * 50) / (adc.q ** 2 + adc.heat)),
-      [r`Deraunya tersebar rata sampai 5 MHz, dan hanya $\frac{1}{50}$ yang lolos: naik 17 dB jadi 92.2 dB. Setara hampir 3 bit, dibayar dengan lebar pita.`, r`The noise is spread evenly up to 5 MHz and only $\frac{1}{50}$ passes: up 17 dB to 92.2 dB. Nearly 3 bits, paid for with bandwidth.`])),
+    [r`Sebuah pengubah analog ke digital (ADC) 14 bit menyampel tegangan sebanyak 10 juta kali per detik. Rentangnya dari $-1$ V sampai $+1$ V, dibagi menjadi $2^{14}$ langkah yang sama lebarnya, $\Delta$. Masukannya sinus $f=1$ MHz dengan amplitudo $A=0.5$ V.
+
+Ada tiga sumber derau:
+
+**Kuantisasi.** Setiap nilai dibulatkan ke langkah terdekat. Galatnya kita anggap bersebaran rata di $\pm\frac\Delta2$, jadi nilai rms-nya $\frac\Delta{\sqrt{12}}$.
+
+**Getaran jam (jitter).** Saat pengambilan sampel meleset secara acak, dengan simpangan baku $\sigma_t = 2$ ps. Selama selang itu masukannya berubah, dan itu memberi galat tegangan dengan daya $\frac{(2\pi fA\sigma_t)^2}{2}$.
+
+**Penguat.** Penguat di depan ADC menambah derau putih sebesar 50 µV rms.
+
+Ketiganya tidak saling berkorelasi, dan tersebar rata di pita dari 0 sampai $\frac{f_s}2=5$ MHz. SNR adalah daya sinus $\frac{A^2}2$ dibagi daya derau total, dalam $10\log_{10}$. Sebuah ADC ideal dengan $b$ bit punya SNR $6.02b+1.76$ dB untuk sinus skala penuh. Untuk ADC yang nyata, $b$ yang dihitung dari rumus itu disebut **jumlah bit efektif**.`, r`A 14-bit analogue-to-digital converter (ADC) samples a voltage 10 million times per second. Its range runs from $-1$ V to $+1$ V, divided into $2^{14}$ steps of equal width $\Delta$. The input is a sinusoid of $f=1$ MHz with amplitude $A=0.5$ V.
+
+There are three sources of noise:
+
+**Quantisation.** Every value is rounded to the nearest step. We take the error as uniform over $\pm\frac\Delta2$, so its rms value is $\frac\Delta{\sqrt{12}}$.
+
+**Clock jitter.** The sampling instant is off at random, with standard deviation $\sigma_t = 2$ ps. During that interval the input changes, which gives a voltage error of power $\frac{(2\pi fA\sigma_t)^2}{2}$.
+
+**The amplifier.** The amplifier in front of the ADC adds white noise of 50 µV rms.
+
+The three are uncorrelated, and are spread evenly over the band from 0 to $\frac{f_s}2=5$ MHz. The SNR is the power of the sinusoid $\frac{A^2}2$ divided by the total noise power, in $10\log_{10}$. An ideal ADC with $b$ bits has an SNR of $6.02b+1.76$ dB for a full-scale sinusoid. For a real ADC, the $b$ computed from that formula is called the **effective number of bits**.`], {},
+    [r`Untuk sumber derau yang tidak berkorelasi yang dijumlahkan adalah **dayanya**, bukan nilai rms-nya.`, r`For uncorrelated noise sources it is the **powers** that add, not the rms values.`],
+    part([r`Berapa nilai rms derau kuantisasinya?`, r`What is the rms value of the quantisation noise?`], 'V', adc.q, [r`$\Delta = \frac{2}{2^{14}} = 122$ µV, jadi $\frac{\Delta}{\sqrt{12}} = 35.2$ µV.`, r`$\Delta = \frac{2}{2^{14}} = 122$ µV, so $\frac{\Delta}{\sqrt{12}} = 35.2$ µV.`]),
+    part([r`Berapa SNR dengan ketiga sumber derau itu bersama-sama, dalam dB?`, r`What is the SNR with all three noise sources together, in dB?`], 'dB', 10 * log10(0.125 / (adc.q ** 2 + adc.jitter + adc.heat)),
+      [r`Hitung dayanya satu per satu:
+
+| Sumber | Daya (V²) |
+| Jitter | $1.97\times10^{-11}$ |
+| Kuantisasi | $1.24\times10^{-9}$ |
+| Penguat | $2.5\times10^{-9}$ |
+
+Jumlahnya $3.76\times10^{-9}$ V². Daya sinusnya $\frac{0.5^2}2 = 0.125$ V², jadi SNR-nya $10\log_{10}\frac{0.125}{3.76\times10^{-9}} = 75.2$ dB.`, r`Compute the powers one by one:
+
+| Source | Power (V²) |
+| Jitter | $1.97\times10^{-11}$ |
+| Quantisation | $1.24\times10^{-9}$ |
+| Amplifier | $2.5\times10^{-9}$ |
+
+The sum is $3.76\times10^{-9}$ V². The power of the sinusoid is $\frac{0.5^2}2 = 0.125$ V², so the SNR is $10\log_{10}\frac{0.125}{3.76\times10^{-9}} = 75.2$ dB.`]),
+    part([r`Berapa jumlah bit efektifnya? Pakailah sinus skala penuh (amplitudo 1 V) dengan daya derau yang sama.`, r`What is the effective number of bits? Use a full-scale sinusoid (amplitude 1 V) with the same noise power.`], '', (10 * log10(0.5 / (adc.q ** 2 + adc.jitter + adc.heat)) - 10 * log10(1.5)) / (20 * log10(2)),
+      [r`Sinus skala penuh punya amplitudo dua kali lebih besar, jadi SNR-nya 6.02 dB lebih tinggi: 81.2 dB. Maka $b = \frac{81.2 - 1.76}{6.02} = 13.2$ bit.
+
+Derau penguat dan jitter memakan hampir satu dari 14 bitnya.`, r`A full-scale sinusoid has twice the amplitude, so its SNR is 6.02 dB higher: 81.2 dB. Hence $b = \frac{81.2 - 1.76}{6.02} = 13.2$ bits.
+
+The noise of the amplifier and the jitter eat almost one of the 14 bits.`], 0.01),
+    part([r`Frekuensi masukannya sekarang boleh diubah, dengan amplitudo tetap 0.5 V. Pada frekuensi berapa daya derau jitter sama besar dengan daya kedua sumber yang lain digabung?`, r`The input frequency may now be changed, with the amplitude kept at 0.5 V. At what frequency does the power of the jitter noise equal the power of the other two sources combined?`], 'Hz', sqrt(2 * (adc.q ** 2 + adc.heat)) / (PI * 2e-12),
+      [r`Kedua sumber yang lain berdaya $3.74\times10^{-9}$ V². Dari $\frac{(2\pi fA\sigma_t)^2}{2} = 3.74\times10^{-9}$ didapat $f = \frac{\sqrt{7.48\times10^{-9}}}{2\pi\cdot0.5\cdot2\times10^{-12}} = 13.8$ MHz.
+
+Frekuensi itu di atas $\frac{f_s}{2}=5$ MHz, tetapi tetap ada gunanya. Penerima radio sengaja menyampel pita yang tinggi dan membiarkannya terlipat ke bawah, dan di sana jitter yang menentukan mutunya.`, r`The other two sources have the power $3.74\times10^{-9}$ V². From $\frac{(2\pi fA\sigma_t)^2}{2} = 3.74\times10^{-9}$ we get $f = \frac{\sqrt{7.48\times10^{-9}}}{2\pi\cdot0.5\cdot2\times10^{-12}} = 13.8$ MHz.
+
+That frequency is above $\frac{f_s}{2}=5$ MHz, but it is still useful to know. Radio receivers sample a high band on purpose and let it fold down, and there it is the jitter that decides the quality.`]),
+    part([r`Masukannya diganti sinus 50 kHz beramplitudo 0.5 V. Di belakang ADC dipasang filter lolos rendah digital yang ideal dengan batas 100 kHz. Berapa SNR sesudah filter itu, dalam dB? Jitter boleh diabaikan.`, r`The input is replaced by a sinusoid of 50 kHz and amplitude 0.5 V. An ideal digital low-pass filter with its limit at 100 kHz follows the ADC. What is the SNR after that filter, in dB? Jitter may be ignored.`], 'dB', 10 * log10((0.125 * 50) / (adc.q ** 2 + adc.heat)),
+      [r`Deraunya tersebar rata dari 0 sampai 5 MHz, dan filter hanya meneruskan 100 kHz, yaitu $\frac{1}{50}$ bagian. Sinusnya lewat tanpa berubah.
+
+SNR-nya $10\log_{10}\frac{0.125\cdot50}{3.74\times10^{-9}} = 92.2$ dB, 17 dB lebih tinggi. Itu setara dengan hampir 3 bit tambahan, yang dibayar dengan pita yang lebih sempit.`, r`The noise is spread evenly from 0 to 5 MHz, and the filter passes only 100 kHz, a fraction $\frac{1}{50}$. The sinusoid passes unchanged.
+
+The SNR is $10\log_{10}\frac{0.125\cdot50}{3.74\times10^{-9}} = 92.2$ dB, 17 dB higher. That is worth almost 3 extra bits, paid for with a narrower band.`])),
 
   exam('ss-segitiga', 'ubah-laju', 30, ['Segitiga yang terlipat', 'A folded triangle'],
-    [r`$X(e^{j\omega}) = 1 - \frac{|\omega|}{0.4\pi}$ untuk $|\omega| < 0.4\pi$ dan nol sampai $\pi$.`, r`$X(e^{j\omega}) = 1 - \frac{|\omega|}{0.4\pi}$ for $|\omega| < 0.4\pi$ and zero up to $\pi$.`], {},
-    [r`Gambar salinan-salinannya di sumbu $\frac\omega M$ dulu, baru rentangkan.`, r`Draw the copies on the axis $\frac\omega M$ first, then stretch.`],
-    part([r`Faktor desimasi terbesar tanpa aliasing?`, r`The largest decimation factor without aliasing?`], '', 2, [r`Perlu $M\cdot0.4\pi \le \pi$, jadi $M \le 2.5$.`, r`We need $M\cdot0.4\pi \le \pi$, so $M \le 2.5$.`], 0),
-    part([r`Didesimasi 4 tanpa filter. Berapa $X_d(e^{j\pi})$?`, r`Decimated by 4 without a filter. What is $X_d(e^{j\pi})$?`], '', 0.1875, [r`$\frac14\sum_kX(e^{j(\pi-2\pi k)/4})$: argumennya $\frac\pi4, -\frac\pi4, -\frac{3\pi}4, \dots$ Hanya dua yang pertama ada isinya, masing-masing $1 - \frac{0.25}{0.4} = 0.375$. Jadi $\frac14\cdot0.75 = 0.1875$.`, r`$\frac14\sum_kX(e^{j(\pi-2\pi k)/4})$: the arguments are $\frac\pi4, -\frac\pi4, -\frac{3\pi}4, \dots$ Only the first two contain anything, $1 - \frac{0.25}{0.4} = 0.375$ each. So $\frac14\cdot0.75 = 0.1875$.`]),
-    part([r`Berapa energi $\sum_n|x[4n]|^2$?`, r`What is the energy $\sum_n|x[4n]|^2$?`], '', 0.25 * ((1 - 0.75 ** 3) / 7.5 + 0.15 * 0.5625),
-      [r`Dengan $v = \frac{\omega}{4\pi}$, jumlah salinan $S(v)$ bernilai $1 - 2.5v$ untuk $v < 0.1$, lalu **konstan** 0.75 sampai $v = 0.25$, karena satu turun secepat yang lain naik. Energinya $\frac{1}{\pi}\int_0^\pi\frac{S^2}{16}d\omega = \frac14\int_0^{0.25}S^2dv = \frac14(0.0771 + 0.0844) = 0.0404$.`, r`With $v = \frac{\omega}{4\pi}$, the sum of copies $S(v)$ is $1 - 2.5v$ for $v < 0.1$, then a **constant** 0.75 up to $v = 0.25$, since one falls as fast as the other rises. The energy is $\frac{1}{\pi}\int_0^\pi\frac{S^2}{16}d\omega = \frac14\int_0^{0.25}S^2dv = \frac14(0.0771 + 0.0844) = 0.0404$.`]),
-    part([r`Berapa persen lebih besar itu dari $\frac14$ energi $x$?`, r`By what percentage does that exceed $\frac14$ of the energy of $x$?`], '%', 100 * (((1 - 0.75 ** 3) / 7.5 + 0.15 * 0.5625) / (0.4 / 3) - 1),
-      [r`$E = \frac{0.4}{3} = 0.1333$, seperempatnya 0.0333. Kelebihannya 21.1%. Tanpa aliasing, desimasi selalu memberi tepat $\frac EM$. Kelebihannya datang dari suku silang antar salinan.`, r`$E = \frac{0.4}{3} = 0.1333$, a quarter is 0.0333. The excess is 21.1%. Without aliasing, decimation always gives exactly $\frac EM$. The excess comes from the cross term between copies.`]),
-    part([r`$x$ diinterpolasi 3 secara ideal. Berapa energi hasilnya?`, r`$x$ is ideally interpolated by 3. What is the energy of the result?`], '', 0.4, [r`Spektrumnya $3X(e^{j3\omega})$: tinggi kuadratnya 9 kali, lebarnya $\frac13$. Jadi $3E = 0.4$. Masuk akal: sampelnya tiga kali lebih banyak dari kurva yang sama.`, r`Its spectrum is $3X(e^{j3\omega})$: 9 times the squared height, $\frac13$ of the width. So $3E = 0.4$. It makes sense: three times as many samples of the same curve.`])),
+    [r`Sebuah barisan real $x[n]$ punya spektrum berbentuk segitiga. Untuk $|\omega| < 0.4\pi$ berlaku $X(e^{j\omega}) = 1 - \frac{|\omega|}{0.4\pi}$, dan untuk $0.4\pi\le|\omega|\le\pi$ spektrumnya nol. $\omega$ dalam radian per sampel, dan $X$ periodik dengan periode $2\pi$.
 
-  exam('ss-ekualiser', 'tunda-grup', 40, ['Kanal yang nggak bisa dibalik', 'A channel that cannot be inverted'],
-    [r`Kanal telepon: $H(z) = (1 - 1.6z^{-1})(1 - 0.5z^{-1})$.`, r`A telephone channel: $H(z) = (1 - 1.6z^{-1})(1 - 0.5z^{-1})$.`], {},
-    [r`Pantulkan nol di luar lingkaran: $1 - 1.6z^{-1} = 1.6(1 - 0.625z^{-1})\cdot\frac{0.625 - z^{-1}}{1 - 0.625z^{-1}}$.`, r`Reflect the zero that lies outside the circle: $1 - 1.6z^{-1} = 1.6(1 - 0.625z^{-1})\cdot\frac{0.625 - z^{-1}}{1 - 0.625z^{-1}}$.`],
-    part([r`Berapa $|h_{min}[0]|$, koefisien pertama versi fase minimumnya?`, r`What is $|h_{min}[0]|$, the first coefficient of the minimum-phase version?`], '', 1.6, [r`$H_{min} = 1.6(1 - 0.625z^{-1})(1 - 0.5z^{-1})$, jadi 1.6. Aslinya hanya 1.`, r`$H_{min} = 1.6(1 - 0.625z^{-1})(1 - 0.5z^{-1})$, so 1.6. The original has only 1.`]),
-    part([r`Berapa persen energi $h_{min}$ ada di koefisien pertamanya?`, r`What percentage of the energy of $h_{min}$ is in its first coefficient?`], '%', (100 * 2.56) / 6.05, [r`Energinya sama dengan $h = (1, -2.1, 0.8)$: $1 + 4.41 + 0.64 = 6.05$ (Parseval, $|H|$ sama). $\frac{2.56}{6.05} = 42.3\%$, dibanding 16.5% di $h$.`, r`Its energy equals that of $h = (1, -2.1, 0.8)$: $1 + 4.41 + 0.64 = 6.05$ (Parseval, same $|H|$). $\frac{2.56}{6.05} = 42.3\%$, against 16.5% in $h$.`]),
-    part([r`Tunda grup $H$ di $\omega = \pi$, dalam sampel?`, r`The group delay of $H$ at $\omega = \pi$, in samples?`], '', 1.6 / 2.6 + 0.5 / 1.5, [r`Faktor $1 - cz^{-1}$ punya $\tau = \frac{c^2 - c\cos\omega}{1 - 2c\cos\omega + c^2}$, di $\pi$ menjadi $\frac{c}{1+c}$. Jumlahnya $\frac{1.6}{2.6} + \frac{0.5}{1.5} = 0.949$.`, r`The factor $1 - cz^{-1}$ has $\tau = \frac{c^2 - c\cos\omega}{1 - 2c\cos\omega + c^2}$, which at $\pi$ becomes $\frac{c}{1+c}$. The sum is $\frac{1.6}{2.6} + \frac{0.5}{1.5} = 0.949$.`]),
-    part([r`Ekualisernya $\frac{1}{H_{min}}$. Tunda grup kanal + ekualiser di $\omega = 0$?`, r`The equaliser is $\frac{1}{H_{min}}$. The group delay of channel + equaliser at $\omega = 0$?`], '', 1.625 / 0.375, [r`Sisanya all-pass dengan $a = 0.625$: $\frac{1-a^2}{(1-a)^2} = \frac{1+a}{1-a} = 4.33$ sampel. Besarnya sudah rata, tapi frekuensi rendah datang terlambat.`, r`What remains is an all-pass with $a = 0.625$: $\frac{1-a^2}{(1-a)^2} = \frac{1+a}{1-a} = 4.33$ samples. The magnitude is flat now, but low frequencies arrive late.`]),
-    part([r`Impuls lewat kanal + ekualiser. Berapa persen energinya keluar di dua sampel pertama?`, r`An impulse passes through channel + equaliser. What percentage of its energy comes out in the first two samples?`], '%', 100 * (0.625 ** 2 + (1 - 0.625 ** 2) ** 2), [r`$h_{ap} = a, -(1-a^2), -a(1-a^2), \dots$ Energi totalnya 1, dan $0.3906 + 0.3713 = 76.2\%$.`, r`$h_{ap} = a, -(1-a^2), -a(1-a^2), \dots$ The total energy is 1, and $0.3906 + 0.3713 = 76.2\%$.`])),
+**Desimasi** dengan faktor $M$ hanya menyimpan setiap sampel ke-$M$: $x_d[n] = x[Mn]$. Spektrumnya menjadi rata-rata dari $M$ salinan yang direntangkan dan digeser:
+
+$$X_d(e^{j\omega}) = \frac1M\sum_{k=0}^{M-1}X\left(e^{j(\omega-2\pi k)/M}\right)$$
+
+Kalau salinan-salinan itu bertumpuk, terjadilah aliasing.
+
+**Interpolasi ideal** dengan faktor $L$ menyisipkan $L-1$ sampel di antara setiap dua sampel, tepat di kurva mulus yang melewati sampel-sampel lama. Spektrumnya $L\,X(e^{jL\omega})$ untuk $|\omega|<\frac\pi L$, dan nol sampai $\pi$.
+
+Energi sebuah barisan adalah $\sum_n|x[n]|^2 = \frac1{2\pi}\int_{-\pi}^{\pi}|X|^2d\omega$ (Parseval).`, r`A real sequence $x[n]$ has a spectrum shaped like a triangle. For $|\omega| < 0.4\pi$ we have $X(e^{j\omega}) = 1 - \frac{|\omega|}{0.4\pi}$, and for $0.4\pi\le|\omega|\le\pi$ the spectrum is zero. $\omega$ is in radians per sample, and $X$ is periodic with period $2\pi$.
+
+**Decimation** by a factor $M$ keeps only every $M$-th sample: $x_d[n] = x[Mn]$. Its spectrum becomes the mean of $M$ copies, stretched and shifted:
+
+$$X_d(e^{j\omega}) = \frac1M\sum_{k=0}^{M-1}X\left(e^{j(\omega-2\pi k)/M}\right)$$
+
+If these copies overlap, there is aliasing.
+
+**Ideal interpolation** by a factor $L$ inserts $L-1$ samples between every two samples, exactly on the smooth curve through the old samples. Its spectrum is $L\,X(e^{jL\omega})$ for $|\omega|<\frac\pi L$, and zero up to $\pi$.
+
+The energy of a sequence is $\sum_n|x[n]|^2 = \frac1{2\pi}\int_{-\pi}^{\pi}|X|^2d\omega$ (Parseval).`], {},
+    [r`Gambarlah dulu salinan-salinannya pada sumbu $\frac\omega M$, lalu rentangkan sumbunya.`, r`First draw the copies on the axis $\frac\omega M$, and then stretch the axis.`],
+    part([r`Berapa faktor desimasi $M$ terbesar yang tidak menimbulkan aliasing?`, r`What is the largest decimation factor $M$ that causes no aliasing?`], '', 2, [r`Setelah direntangkan spektrumnya mencapai $M\cdot0.4\pi$. Itu tidak boleh melebihi $\pi$, jadi $M \le 2.5$. Bilangan bulat terbesar adalah 2.`, r`After stretching, the spectrum reaches up to $M\cdot0.4\pi$. That must not exceed $\pi$, so $M \le 2.5$. The largest integer is 2.`], 0),
+    part([r`$x$ didesimasi dengan $M=4$ tanpa filter lebih dulu. Hitung $X_d$ di $\omega=\pi$.`, r`$x$ is decimated by $M=4$ without a filter first. Compute $X_d$ at $\omega=\pi$.`], '', 0.1875, [r`Keempat salinan dihitung di $\frac{\pi-2\pi k}4$, yaitu di $\frac\pi4,\ -\frac\pi4,\ -\frac{3\pi}4,\ -\frac{5\pi}4$. Spektrumnya hanya tidak nol di dua yang pertama, dan nilainya masing-masing $1 - \frac{0.25}{0.4} = 0.375$.
+
+Jadi $X_d(e^{j\pi}) = \frac14\cdot0.75 = 0.1875$.`, r`The four copies are evaluated at $\frac{\pi-2\pi k}4$, that is at $\frac\pi4,\ -\frac\pi4,\ -\frac{3\pi}4,\ -\frac{5\pi}4$. The spectrum is nonzero only at the first two, where it is $1 - \frac{0.25}{0.4} = 0.375$ each.
+
+So $X_d(e^{j\pi}) = \frac14\cdot0.75 = 0.1875$.`]),
+    part([r`Hitung energi barisan yang didesimasi itu, $\sum_n|x[4n]|^2$.`, r`Compute the energy of that decimated sequence, $\sum_n|x[4n]|^2$.`], '', 0.25 * ((1 - 0.75 ** 3) / 7.5 + 0.15 * 0.5625),
+      [r`Tulis $v = \frac{\omega}{4\pi}$, jadi $0<\omega<\pi$ menjadi $0<v<0.25$. Di sana jumlah salinannya $S(v)$ terdiri dari salinan utama $1-2.5v$, dan salinan tetangga yang naik $1-2.5(0.5-v)$ mulai $v=0.1$.
+
+Untuk $v < 0.1$ jadi $S=1-2.5v$. Untuk $0.1<v<0.25$ yang satu turun secepat yang lain naik, dan $S=0.75$ tetap.
+
+Energinya $\frac{1}{\pi}\int_0^\pi\frac{S^2}{16}d\omega = \frac14\int_0^{0.25}S^2dv = \frac14(0.0771 + 0.0844) = 0.0404$.`, r`Write $v = \frac{\omega}{4\pi}$, so $0<\omega<\pi$ becomes $0<v<0.25$. There the sum of the copies $S(v)$ consists of the main copy $1-2.5v$, and of the rising neighbouring copy $1-2.5(0.5-v)$ from $v=0.1$ on.
+
+For $v < 0.1$ therefore $S=1-2.5v$. For $0.1<v<0.25$ one falls as fast as the other rises, and $S=0.75$ is constant.
+
+The energy is $\frac{1}{\pi}\int_0^\pi\frac{S^2}{16}d\omega = \frac14\int_0^{0.25}S^2dv = \frac14(0.0771 + 0.0844) = 0.0404$.`]),
+    part([r`Berapa persen energi itu lebih besar dari seperempat energi $x$?`, r`By what percentage does that energy exceed one quarter of the energy of $x$?`], '%', 100 * (((1 - 0.75 ** 3) / 7.5 + 0.15 * 0.5625) / (0.4 / 3) - 1),
+      [r`Energi $x$ adalah $\frac1\pi\int_0^{0.4\pi}\left(1-\frac{\omega}{0.4\pi}\right)^2d\omega = \frac{0.4}{3} = 0.1333$, dan seperempatnya 0.0333. Maka $\frac{0.0404}{0.0333}-1 = 21.1\%$.
+
+Tanpa aliasing, desimasi selalu memberi tepat $\frac1M$ dari energinya. Kelebihannya berasal dari suku silang antara salinan-salinan yang bertumpuk.`, r`The energy of $x$ is $\frac1\pi\int_0^{0.4\pi}\left(1-\frac{\omega}{0.4\pi}\right)^2d\omega = \frac{0.4}{3} = 0.1333$, and a quarter of it is 0.0333. Hence $\frac{0.0404}{0.0333}-1 = 21.1\%$.
+
+Without aliasing, decimation always gives exactly $\frac1M$ of the energy. The excess comes from the cross term between the overlapping copies.`]),
+    part([r`Sekarang $x$ yang asli diinterpolasi secara ideal dengan $L=3$. Berapa energi hasilnya?`, r`Now the original $x$ is ideally interpolated by $L=3$. What is the energy of the result?`], '', 0.4, [r`Spektrumnya $3X(e^{j3\omega})$. Kuadrat tingginya 9 kali, dan lebarnya $\frac13$ kali, jadi energinya $3\cdot0.1333 = 0.4$.
+
+Itu masuk akal, karena sampelnya menjadi tiga kali lebih banyak dari kurva yang sama.`, r`Its spectrum is $3X(e^{j3\omega})$. The squared height is 9 times as large, and the width $\frac13$ as large, so the energy is $3\cdot0.1333 = 0.4$.
+
+That makes sense, because there are now three times as many samples of the same curve.`])),
+
+  exam('ss-ekualiser', 'tunda-grup', 40, ['Kanal yang tidak bisa dibalik', 'A channel that cannot be inverted'],
+    [r`Kabel telepon mengubah sinyal yang lewat. Setelah disampel, perubahan itu berlaku seperti filter
+
+$$H(z) = (1 - 1.6z^{-1})(1 - 0.5z^{-1})$$
+
+Penerima ingin membatalkannya dengan sebuah **ekualiser**. Kebalikan yang tepat, $\frac1{H(z)}$, punya kutub di $z=1.6$. Kutub itu di luar lingkaran satuan, jadi filter kausalnya tidak stabil.
+
+Karena itu $H$ dipecah menjadi $H = H_{min}H_{ap}$. $H_{min}$ punya fase minimum: semua nolnya di dalam lingkaran satuan, dan $|H_{min}|=|H|$ di semua frekuensi. $H_{ap}$ adalah filter **all-pass**: besarnya 1 di semua frekuensi, jadi ia hanya mengubah fase. Ekualisernya $\frac1{H_{min}}$, yang stabil.
+
+**Tunda grup** $\tau(\omega) = -\frac{d}{d\omega}\angle H$ adalah tunda yang dialami selubung sebuah kelompok frekuensi di sekitar $\omega$, dalam sampel. Untuk faktor $1-cz^{-1}$ dengan $c$ real berlaku $\tau = \frac{c^2 - c\cos\omega}{1 - 2c\cos\omega + c^2}$.`, r`A telephone cable changes the signal that passes through it. After sampling, that change acts like the filter
+
+$$H(z) = (1 - 1.6z^{-1})(1 - 0.5z^{-1})$$
+
+The receiver wants to undo it with an **equaliser**. The exact inverse, $\frac1{H(z)}$, has a pole at $z=1.6$. That pole is outside the unit circle, so the causal filter is unstable.
+
+Therefore $H$ is split as $H = H_{min}H_{ap}$. $H_{min}$ has minimum phase: all its zeros are inside the unit circle, and $|H_{min}|=|H|$ at all frequencies. $H_{ap}$ is an **all-pass** filter: its magnitude is 1 at all frequencies, so it changes only the phase. The equaliser is $\frac1{H_{min}}$, which is stable.
+
+The **group delay** $\tau(\omega) = -\frac{d}{d\omega}\angle H$ is the delay of the envelope of a group of frequencies around $\omega$, in samples. For a factor $1-cz^{-1}$ with real $c$ it is $\tau = \frac{c^2 - c\cos\omega}{1 - 2c\cos\omega + c^2}$.`], {},
+    [r`Pantulkan nol yang di luar lingkaran ke dalam: $1 - 1.6z^{-1} = 1.6(1 - 0.625z^{-1})\cdot\frac{0.625 - z^{-1}}{1 - 0.625z^{-1}}$.`, r`Reflect the zero outside the circle to the inside: $1 - 1.6z^{-1} = 1.6(1 - 0.625z^{-1})\cdot\frac{0.625 - z^{-1}}{1 - 0.625z^{-1}}$.`],
+    part([r`Cari $H_{min}(z)$. Berapa besar koefisien pertamanya, $|h_{min}[0]|$?`, r`Find $H_{min}(z)$. What is the size of its first coefficient, $|h_{min}[0]|$?`], '', 1.6, [r`Dari petunjuk, faktor pecahannya all-pass, karena pembilangnya adalah penyebut dengan koefisien yang dibalik urutannya. Yang tersisa $H_{min} = 1.6(1 - 0.625z^{-1})(1 - 0.5z^{-1})$.
+
+Koefisien pertamanya 1.6, sedangkan koefisien pertama $h$ hanya 1.`, r`In the hint, the fraction is an all-pass, because its numerator is the denominator with the coefficients in reverse order. What remains is $H_{min} = 1.6(1 - 0.625z^{-1})(1 - 0.5z^{-1})$.
+
+Its first coefficient is 1.6, whereas the first coefficient of $h$ is only 1.`]),
+    part([r`Berapa persen dari energi $h_{min}$ berada di koefisien pertamanya?`, r`What percentage of the energy of $h_{min}$ is in its first coefficient?`], '%', (100 * 2.56) / 6.05, [r`Karena $|H_{min}|=|H|$, menurut Parseval energinya sama dengan energi $h = (1, -2.1, 0.8)$, yaitu $1 + 4.41 + 0.64 = 6.05$.
+
+Bagiannya $\frac{1.6^2}{6.05} = 42.3\%$. Di $h$ bagian itu hanya 16.5%. Fase minimum memusatkan energinya di awal.`, r`Because $|H_{min}|=|H|$, by Parseval its energy equals that of $h = (1, -2.1, 0.8)$, which is $1 + 4.41 + 0.64 = 6.05$.
+
+The share is $\frac{1.6^2}{6.05} = 42.3\%$. In $h$ it is only 16.5%. Minimum phase concentrates the energy at the start.`]),
+    part([r`Berapa tunda grup kanal $H$ di $\omega = \pi$, dalam sampel?`, r`What is the group delay of the channel $H$ at $\omega = \pi$, in samples?`], '', 1.6 / 2.6 + 0.5 / 1.5, [r`Di $\omega=\pi$ rumusnya menjadi $\frac{c^2+c}{(1+c)^2} = \frac c{1+c}$. Tunda grup dua faktor dijumlahkan: $\frac{1.6}{2.6} + \frac{0.5}{1.5} = 0.949$ sampel.`, r`At $\omega=\pi$ the formula becomes $\frac{c^2+c}{(1+c)^2} = \frac c{1+c}$. The group delays of the two factors add up: $\frac{1.6}{2.6} + \frac{0.5}{1.5} = 0.949$ samples.`]),
+    part([r`Kanal itu diikuti ekualiser $\frac{1}{H_{min}}$. Berapa tunda grup keduanya bersama-sama di $\omega = 0$, dalam sampel?`, r`The channel is followed by the equaliser $\frac{1}{H_{min}}$. What is the group delay of the two together at $\omega = 0$, in samples?`], '', 1.625 / 0.375, [r`Yang tersisa adalah all-pass $H_{ap} = \frac{a-z^{-1}}{1-az^{-1}}$ dengan $a = 0.625$. Tunda grupnya $\frac{1-a^2}{1-2a\cos\omega+a^2}$.
+
+Di $\omega=0$ itu $\frac{1-a^2}{(1-a)^2} = \frac{1+a}{1-a} = 4.33$ sampel. Besarnya sudah rata, tetapi frekuensi rendah datang terlambat.`, r`What remains is the all-pass $H_{ap} = \frac{a-z^{-1}}{1-az^{-1}}$ with $a = 0.625$. Its group delay is $\frac{1-a^2}{1-2a\cos\omega+a^2}$.
+
+At $\omega=0$ this is $\frac{1-a^2}{(1-a)^2} = \frac{1+a}{1-a} = 4.33$ samples. The magnitude is flat now, but the low frequencies arrive late.`]),
+    part([r`Sebuah impuls satuan melewati kanal dan ekualisernya. Berapa persen dari energinya keluar di dua sampel yang pertama?`, r`A unit impulse passes through the channel and the equaliser. What percentage of its energy comes out in the first two samples?`], '%', 100 * (0.625 ** 2 + (1 - 0.625 ** 2) ** 2), [r`Uraikan $H_{ap}$ menjadi deret: $h_{ap} = a,\ -(1-a^2),\ -a(1-a^2),\dots$ Energi totalnya 1, karena $|H_{ap}|=1$.
+
+Dua sampel pertama membawa $0.625^2 + (1-0.625^2)^2 = 0.3906 + 0.3713 = 76.2\%$. Sisanya datang sesudahnya, sebagai gema yang pendek.`, r`Expand $H_{ap}$ as a series: $h_{ap} = a,\ -(1-a^2),\ -a(1-a^2),\dots$ The total energy is 1, because $|H_{ap}|=1$.
+
+The first two samples carry $0.625^2 + (1-0.625^2)^2 = 0.3906 + 0.3713 = 76.2\%$. The rest arrives afterwards, as a short echo.`])),
 
   exam('ss-pembulatan', 'struktur-filter', 35, ['Resonator enam bit', 'A six-bit resonator'],
-    [r`Bentuk langsung $y[n] = a_1y[n-1] - a_2y[n-2] + x[n]$ dirancang dengan kutub $0.95e^{\pm j30°}$, tapi koefisiennya hanya punya 6 bit di belakang koma.`, r`A direct form $y[n] = a_1y[n-1] - a_2y[n-2] + x[n]$ is designed with poles $0.95e^{\pm j30°}$, but its coefficients have only 6 fractional bits.`], {},
-    [r`$a_2 = r^2$ dan $a_1 = 2r\cos\theta$. Bulatkan keduanya ke kelipatan $\frac{1}{64}$.`, r`$a_2 = r^2$ and $a_1 = 2r\cos\theta$. Round both to multiples of $\frac{1}{64}$.`],
-    part([r`Jari-jari kutub setelah dibulatkan (minimal 4 angka)?`, r`The pole radius after rounding (at least 4 digits)?`], '', sqrt(58 / 64), [r`$a_2 = 0.9025 \to \frac{58}{64}$, jadi $r = \sqrt{0.90625} = 0.9520$.`, r`$a_2 = 0.9025 \to \frac{58}{64}$, so $r = \sqrt{0.90625} = 0.9520$.`], 0.001),
-    part([r`Sudut kutubnya setelah dibulatkan?`, r`The pole angle after rounding?`], '°', acos(105 / 128 / sqrt(58 / 64)) / deg, [r`$a_1 = 1.6454 \to \frac{105}{64} = 1.6406$. $\cos\theta = \frac{1.6406}{2\cdot0.9520} = 0.8617$, jadi $30.49°$. Resonansinya meleset 1.6%.`, r`$a_1 = 1.6454 \to \frac{105}{64} = 1.6406$. $\cos\theta = \frac{1.6406}{2\cdot0.9520} = 0.8617$, so $30.49°$. The resonance is off by 1.6%.`], 0.004),
-    part([r`Berapa sudut kutub kompleks **terkecil** yang bisa dibuat dengan $a_2$ yang sama?`, r`What is the **smallest** complex pole angle that can be built with the same $a_2$?`], '°', acos(121 / 128 / sqrt(58 / 64)) / deg, [r`$a_1 < 2r = 1.9039 = \frac{121.9}{64}$, jadi yang terbesar $\frac{121}{64}$: $\cos\theta = 0.9930$ dan $\theta = 6.78°$. Di bawah itu nggak ada apa-apa: di $f_s = 48$ kHz, frekuensi di bawah 900 Hz nggak bisa dibuat. Karena itu bas butuh bentuk terkopel atau lebih banyak bit.`, r`$a_1 < 2r = 1.9039 = \frac{121.9}{64}$, so the largest is $\frac{121}{64}$: $\cos\theta = 0.9930$ and $\theta = 6.78°$. Below that there is nothing: at $f_s = 48$ kHz no frequency under 900 Hz can be made. That is why bass needs the coupled form or more bits.`]),
-    part([r`Untuk kutub rancangan ($0.95$, $30°$): penguatan terbesarnya?`, r`For the designed poles ($0.95$, $30°$): the largest gain?`], '', 1 / ((1 - 0.9025) * 0.5), [r`Minimum $|D|^2$ terhadap $\cos\omega$ ada di $\cos\omega = \frac{1+r^2}{2r}\cos\theta$, dan nilainya $(1-r^2)^2\sin^2\theta$. Jadi $\frac{1}{(1-r^2)\sin\theta} = 20.5$.`, r`The minimum of $|D|^2$ over $\cos\omega$ is at $\cos\omega = \frac{1+r^2}{2r}\cos\theta$, with value $(1-r^2)^2\sin^2\theta$. So $\frac{1}{(1-r^2)\sin\theta} = 20.5$.`]),
-    part([r`Kedua hasil kali dibulatkan sendiri-sendiri. Berapa dB derau keluaran di atas $\frac{\Delta^2}{12}$?`, r`Both products are rounded separately. How many dB is the output noise above $\frac{\Delta^2}{12}$?`], 'dB', 10 * log10((2 * 1.9025) / (0.0975 * (1 - 2 * 0.9025 * 0.5 + 0.9025 ** 2))),
-      [r`$\sum h^2 = \frac{1+r^2}{(1-r^2)(1 - 2r^2\cos2\theta + r^4)} = \frac{1.9025}{0.0975\cdot0.9120} = 21.4$. Dua sumber: 42.8, yaitu 16.3 dB, atau 2.7 bit.`, r`$\sum h^2 = \frac{1+r^2}{(1-r^2)(1 - 2r^2\cos2\theta + r^4)} = \frac{1.9025}{0.0975\cdot0.9120} = 21.4$. Two sources: 42.8, that is, 16.3 dB, or 2.7 bits.`])),
+    [r`Sebuah resonator digital dihitung dalam bentuk langsung:
+
+$$y[n] = a_1y[n-1] - a_2y[n-2] + x[n]$$
+
+Ia dirancang dengan kutub $re^{\pm j\theta}$, dengan $r=0.95$ dan $\theta=30°$. Dari $(1-re^{j\theta}z^{-1})(1-re^{-j\theta}z^{-1})$ didapat $a_1=2r\cos\theta$ dan $a_2=r^2$. Sudut $\theta$ menentukan frekuensi resonansinya, dan $r$ menentukan seberapa lama ia berdengung.
+
+Prosesornya hanya menyimpan 6 bit di belakang koma untuk setiap koefisien, jadi $a_1$ dan $a_2$ harus dibulatkan ke kelipatan $\frac1{64}$ yang terdekat.
+
+Untuk bagian terakhir, setiap hasil kali juga dibulatkan, dengan langkah $\Delta$. Pembulatan seperti itu berlaku seperti derau putih bervariansi $\frac{\Delta^2}{12}$ yang ditambahkan ke masukannya. Di keluaran variansinya dikalikan $\sum h^2$, dengan $h$ respons impuls resonatornya.`, r`A digital resonator is computed in direct form:
+
+$$y[n] = a_1y[n-1] - a_2y[n-2] + x[n]$$
+
+It is designed with poles $re^{\pm j\theta}$, with $r=0.95$ and $\theta=30°$. From $(1-re^{j\theta}z^{-1})(1-re^{-j\theta}z^{-1})$ we get $a_1=2r\cos\theta$ and $a_2=r^2$. The angle $\theta$ sets the resonance frequency, and $r$ sets how long it rings.
+
+The processor stores only 6 fractional bits for each coefficient, so $a_1$ and $a_2$ must be rounded to the nearest multiple of $\frac1{64}$.
+
+For the last part, every product is rounded as well, with step $\Delta$. Such a rounding acts like white noise of variance $\frac{\Delta^2}{12}$ added at the input. At the output its variance is multiplied by $\sum h^2$, with $h$ the impulse response of the resonator.`], {},
+    [r`Bulatkan $64a_1$ dan $64a_2$ ke bilangan bulat, lalu hitung kembali $r$ dan $\theta$.`, r`Round $64a_1$ and $64a_2$ to integers, and then compute $r$ and $\theta$ again.`],
+    part([r`Berapa jari-jari kutubnya $r$ setelah pembulatan? Berikan paling sedikit 4 angka.`, r`What is the pole radius $r$ after rounding? Give at least 4 digits.`], '', sqrt(58 / 64), [r`$a_2 = 0.9025 = \frac{57.76}{64}$, dibulatkan menjadi $\frac{58}{64}$. Jadi $r = \sqrt{0.90625} = 0.9520$.`, r`$a_2 = 0.9025 = \frac{57.76}{64}$, rounded to $\frac{58}{64}$. So $r = \sqrt{0.90625} = 0.9520$.`], 0.001),
+    part([r`Berapa sudut kutubnya $\theta$ setelah pembulatan?`, r`What is the pole angle $\theta$ after rounding?`], '°', acos(105 / 128 / sqrt(58 / 64)) / deg, [r`$a_1 = 2\cdot0.95\cos30° = 1.6454 = \frac{105.3}{64}$, dibulatkan menjadi $\frac{105}{64} = 1.6406$.
+
+$\cos\theta = \frac{a_1}{2r} = \frac{1.6406}{2\cdot0.9520} = 0.8617$, jadi $\theta=30.49°$. Frekuensi resonansinya meleset 1.6%, lebih dari seperempat dari setengah nada.`, r`$a_1 = 2\cdot0.95\cos30° = 1.6454 = \frac{105.3}{64}$, rounded to $\frac{105}{64} = 1.6406$.
+
+$\cos\theta = \frac{a_1}{2r} = \frac{1.6406}{2\cdot0.9520} = 0.8617$, so $\theta=30.49°$. The resonance frequency is off by 1.6%, which is more than a quarter of a semitone.`], 0.004),
+    part([r`$a_2$ tetap $\frac{58}{64}$. Berapa sudut $\theta$ **terkecil** yang bisa dibuat dengan kutub yang masih kompleks?`, r`$a_2$ stays $\frac{58}{64}$. What is the **smallest** angle $\theta$ that can be made with poles that are still complex?`], '°', acos(121 / 128 / sqrt(58 / 64)) / deg, [r`Kutubnya kompleks kalau $a_1 < 2r = 1.9039 = \frac{121.9}{64}$. Kelipatan terbesar yang boleh adalah $\frac{121}{64}$, jadi $\cos\theta = 0.9930$ dan $\theta = 6.78°$.
+
+Di antara 0 dan 6.78° tidak ada sudut lain. Dengan $f_s = 48$ kHz berarti resonansi di bawah 900 Hz tidak bisa dibuat. Untuk nada bas karena itu dipakai struktur yang lain, atau bit yang lebih banyak.`, r`The poles are complex if $a_1 < 2r = 1.9039 = \frac{121.9}{64}$. The largest multiple allowed is $\frac{121}{64}$, so $\cos\theta = 0.9930$ and $\theta = 6.78°$.
+
+There is no other angle between 0 and 6.78°. With $f_s = 48$ kHz this means that resonances below 900 Hz cannot be made. For bass one therefore uses another structure, or more bits.`]),
+    part([r`Kembali ke kutub rancangannya ($r=0.95$, $\theta=30°$). Berapa penguatan $|H|$ terbesar di antara semua frekuensi?`, r`Back to the designed poles ($r=0.95$, $\theta=30°$). What is the largest gain $|H|$ over all frequencies?`], '', 1 / ((1 - 0.9025) * 0.5), [r`Tulis penyebutnya $D(e^{j\omega})$. $|D|^2$ adalah fungsi kuadrat dari $\cos\omega$. Minimumnya di $\cos\omega = \frac{1+r^2}{2r}\cos\theta$, dan nilainya di sana $(1-r^2)^2\sin^2\theta$.
+
+Penguatan terbesarnya jadi $\frac{1}{(1-r^2)\sin\theta} = \frac1{0.0975\cdot0.5} = 20.5$.`, r`Call the denominator $D(e^{j\omega})$. $|D|^2$ is a quadratic function of $\cos\omega$. Its minimum is at $\cos\omega = \frac{1+r^2}{2r}\cos\theta$, where its value is $(1-r^2)^2\sin^2\theta$.
+
+The largest gain is therefore $\frac{1}{(1-r^2)\sin\theta} = \frac1{0.0975\cdot0.5} = 20.5$.`]),
+    part([r`Masih dengan kutub rancangannya, kedua hasil kali $a_1y[n-1]$ dan $a_2y[n-2]$ dibulatkan sendiri-sendiri. Berapa dB variansi derau di keluaran di atas $\frac{\Delta^2}{12}$?`, r`Still with the designed poles, the two products $a_1y[n-1]$ and $a_2y[n-2]$ are rounded separately. How many dB is the noise variance at the output above $\frac{\Delta^2}{12}$?`], 'dB', 10 * log10((2 * 1.9025) / (0.0975 * (1 - 2 * 0.9025 * 0.5 + 0.9025 ** 2))),
+      [r`Untuk resonator ini $\sum h^2 = \frac{1+r^2}{(1-r^2)(1 - 2r^2\cos2\theta + r^4)} = \frac{1.9025}{0.0975\cdot0.9120} = 21.4$.
+
+Ada dua sumber derau yang sama besar, jadi faktornya 42.8, yaitu 16.3 dB. Karena satu bit bernilai 6.02 dB, resonator ini kehilangan 2.7 bit.`, r`For this resonator $\sum h^2 = \frac{1+r^2}{(1-r^2)(1 - 2r^2\cos2\theta + r^4)} = \frac{1.9025}{0.0975\cdot0.9120} = 21.4$.
+
+There are two equal noise sources, so the factor is 42.8, which is 16.3 dB. Because one bit is worth 6.02 dB, this resonator loses 2.7 bits.`])),
 
   exam('ss-chebyshev', 'desain-iir', 40, ['Satu spesifikasi, dua keluarga', 'One specification, two families'],
-    [r`Low-pass digital di $f_s = 8$ kHz lewat transformasi bilinear: riak paling besar 0.5 dB sampai 1 kHz, minimal 40 dB mulai 1.6 kHz.`, r`A digital low-pass at $f_s = 8$ kHz through the bilinear transform: at most 0.5 dB of ripple up to 1 kHz, at least 40 dB from 1.6 kHz.`], {},
-    [r`Bilinear memetakan $\omega$ ke $\Omega \propto \tan\frac\omega2$. Yang berarti hanya rasio kedua tepinya.`, r`The bilinear transform maps $\omega$ to $\Omega \propto \tan\frac\omega2$. Only the ratio of the two edges matters.`],
-    part([r`Berapa rasio $\frac{\Omega_s}{\Omega_p}$ filter analognya?`, r`What is the ratio $\frac{\Omega_s}{\Omega_p}$ of the analogue filter?`], '', ratio, [r`$\frac{\tan(\pi\cdot1.6/8)}{\tan(\pi/8)} = \frac{0.7265}{0.4142} = 1.754$. Lebih longgar dari 1.6: bilinear memberi bonus.`, r`$\frac{\tan(\pi\cdot1.6/8)}{\tan(\pi/8)} = \frac{0.7265}{0.4142} = 1.754$. Wider than 1.6: the bilinear transform gives a bonus.`]),
-    part([r`Orde Butterworth-nya?`, r`The Butterworth order?`], '', 11, [r`$\varepsilon^2 = 10^{0.05} - 1 = 0.1220$ dan $\sqrt{\frac{9999}{0.1220}} = 286$. $\frac{\ln286}{\ln1.754} = 10.07$: **11**, untuk selisih 0.07.`, r`$\varepsilon^2 = 10^{0.05} - 1 = 0.1220$ and $\sqrt{\frac{9999}{0.1220}} = 286$. $\frac{\ln286}{\ln1.754} = 10.07$: **11**, over a margin of 0.07.`], 0),
-    part([r`Orde Chebyshev-nya?`, r`The Chebyshev order?`], '', 6, [r`$\frac{\mathrm{arccosh}\,286}{\mathrm{arccosh}\,1.754} = \frac{6.35}{1.16} = 5.47$: 6.`, r`$\frac{\mathrm{arccosh}\,286}{\mathrm{arccosh}\,1.754} = \frac{6.35}{1.16} = 5.47$: 6.`], 0),
-    part([r`Berapa redaman Chebyshev orde itu di 1.6 kHz kalau riaknya tetap 0.5 dB?`, r`What attenuation does that Chebyshev give at 1.6 kHz if the ripple stays 0.5 dB?`], 'dB', 10 * log10(1 + eps2 * cosh(6 * acosh(ratio)) ** 2), [r`$T_6(1.754) = \cosh(6\cdot1.162) = 532$. $10\log_{10}(1 + 0.1220\cdot532^2) = 45.4$ dB.`, r`$T_6(1.754) = \cosh(6\cdot1.162) = 532$. $10\log_{10}(1 + 0.1220\cdot532^2) = 45.4$ dB.`], 0.01),
-    part([r`Kelebihan itu dipakai untuk mengecilkan riak. Riak terkecil yang masih memenuhi 40 dB?`, r`The surplus is spent on less ripple. What is the smallest ripple that still gives 40 dB?`], 'dB', 10 * log10(1 + 9999 / cosh(6 * acosh(ratio)) ** 2), [r`$\varepsilon^2 = \frac{9999}{532^2} = 0.0353$, jadi riaknya $10\log_{10}1.0353 = 0.151$ dB. Gratis.`, r`$\varepsilon^2 = \frac{9999}{532^2} = 0.0353$, so the ripple is $10\log_{10}1.0353 = 0.151$ dB. For free.`]),
-    part([r`Dengan riak 0.5 dB: berapa $Q = \frac{|s|}{2|\mathrm{Re}\,s|}$ pasangan kutub analog yang paling tajam?`, r`With 0.5 dB of ripple: what is $Q = \frac{|s|}{2|\mathrm{Re}\,s|}$ of the sharpest analogue pole pair?`], '', Math.hypot(sinh(bend) * sin(PI / 12), cosh(bend) * cos(PI / 12)) / (2 * sinh(bend) * sin(PI / 12)),
-      [r`$v = \frac16\mathrm{arcsinh}\frac{1}{0.3493} = 0.2955$. Kutubnya $-\sinh v\sin15° + j\cosh v\cos15° = -0.0776 + j1.008$. $Q = \frac{1.011}{0.1553} = 6.51$. Setelah dibalik jadi digital, pasangan ini yang paling butuh bit.`, r`$v = \frac16\mathrm{arcsinh}\frac{1}{0.3493} = 0.2955$. The pole is $-\sinh v\sin15° + j\cosh v\cos15° = -0.0776 + j1.008$. $Q = \frac{1.011}{0.1553} = 6.51$. Once digital, this is the pair that needs the most bits.`])),
+    [r`Sebuah filter lolos rendah digital bekerja dengan $f_s = 8$ kHz. Sampai $f_p=1$ kHz redamannya paling besar 0.5 dB. Mulai 1.6 kHz redamannya paling kecil 40 dB. Kita membandingkan dua keluarga filter yang memenuhi syarat itu.
+
+Filter digitalnya dibuat dari filter analog dengan **transformasi bilinear**. Frekuensi digital $f$ menjadi frekuensi analog $\Omega \propto \tan\frac{\pi f}{f_s}$. Tepi-tepi pitanya menjadi $\Omega_p$ dan $\Omega_s$, dan hanya perbandingannya yang penting. Orde $N$ adalah banyaknya kutub, dan harus bilangan bulat.
+
+**Butterworth:** $|H|^2 = \frac1{1+\varepsilon^2(\Omega/\Omega_p)^{2N}}$. Redamannya terus naik.
+
+**Chebyshev:** $|H|^2 = \frac1{1+\varepsilon^2T_N^2(\Omega/\Omega_p)}$, dengan $T_N(x) = \cosh(N\,\mathrm{arccosh}\,x)$ untuk $x\ge1$. Di pita lolos redamannya berayun di antara 0 dan sebuah nilai tetap, yang disebut **riak**.
+
+Untuk keduanya redaman di $\Omega_p$ adalah $10\log_{10}(1+\varepsilon^2)$. Untuk 0.5 dB jadi $\varepsilon^2 = 10^{0.05}-1 = 0.1220$.`, r`A digital low-pass filter runs at $f_s = 8$ kHz. Up to $f_p=1$ kHz its loss is at most 0.5 dB. From 1.6 kHz on its loss is at least 40 dB. We compare two families of filters that meet this specification.
+
+The digital filter is made from an analogue one with the **bilinear transform**. The digital frequency $f$ becomes the analogue frequency $\Omega \propto \tan\frac{\pi f}{f_s}$. The band edges become $\Omega_p$ and $\Omega_s$, and only their ratio matters. The order $N$ is the number of poles, and it must be an integer.
+
+**Butterworth:** $|H|^2 = \frac1{1+\varepsilon^2(\Omega/\Omega_p)^{2N}}$. Its loss keeps rising.
+
+**Chebyshev:** $|H|^2 = \frac1{1+\varepsilon^2T_N^2(\Omega/\Omega_p)}$, with $T_N(x) = \cosh(N\,\mathrm{arccosh}\,x)$ for $x\ge1$. In the passband its loss swings between 0 and a fixed value, called the **ripple**.
+
+For both the loss at $\Omega_p$ is $10\log_{10}(1+\varepsilon^2)$. For 0.5 dB therefore $\varepsilon^2 = 10^{0.05}-1 = 0.1220$.`], {},
+    [r`Syarat 40 dB di $\Omega_s$ berarti $\varepsilon^2(\cdot)^2\ge10^4-1$. Kutub Chebyshev terletak di $-\sinh v\sin\phi_k + j\cosh v\cos\phi_k$, dengan $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$ dan $\phi_k = \frac{(2k-1)\pi}{2N}$, kalau $\Omega_p=1$.`, r`The 40 dB condition at $\Omega_s$ means $\varepsilon^2(\cdot)^2\ge10^4-1$. The Chebyshev poles lie at $-\sinh v\sin\phi_k + j\cosh v\cos\phi_k$, with $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$ and $\phi_k = \frac{(2k-1)\pi}{2N}$, when $\Omega_p=1$.`],
+    part([r`Berapa perbandingan kedua tepi pita filter analognya, $\frac{\Omega_s}{\Omega_p}$?`, r`What is the ratio of the two band edges of the analogue filter, $\frac{\Omega_s}{\Omega_p}$?`], '', ratio, [r`$\frac{\tan(\pi\cdot1.6/8)}{\tan(\pi\cdot1/8)} = \frac{0.7265}{0.4142} = 1.754$.
+
+Itu lebih longgar dari 1.6. Transformasi bilinear menjauhkan kedua tepinya, dan itu memudahkan rancangannya.`, r`$\frac{\tan(\pi\cdot1.6/8)}{\tan(\pi\cdot1/8)} = \frac{0.7265}{0.4142} = 1.754$.
+
+That is wider than 1.6. The bilinear transform moves the two edges apart, which makes the design easier.`]),
+    part([r`Berapa orde terkecil untuk filter Butterworth?`, r`What is the lowest order for a Butterworth filter?`], '', 11, [r`Kita membutuhkan $1.754^N \ge \sqrt{\frac{9999}{0.1220}} = 286$, jadi $N\ge\frac{\ln286}{\ln1.754} = 10.07$. Ordenya **11**, karena selisih yang hanya 0.07.`, r`We need $1.754^N \ge \sqrt{\frac{9999}{0.1220}} = 286$, so $N\ge\frac{\ln286}{\ln1.754} = 10.07$. The order is **11**, because of a margin of only 0.07.`], 0),
+    part([r`Berapa orde terkecil untuk filter Chebyshev dengan riak 0.5 dB?`, r`What is the lowest order for a Chebyshev filter with 0.5 dB of ripple?`], '', 6, [r`Sekarang $T_N(1.754)\ge286$, jadi $N\ge\frac{\mathrm{arccosh}\,286}{\mathrm{arccosh}\,1.754} = \frac{6.35}{1.16} = 5.47$, dan $N=6$. Riak di pita lolos menghemat hampir separuh kutubnya.`, r`Now $T_N(1.754)\ge286$, so $N\ge\frac{\mathrm{arccosh}\,286}{\mathrm{arccosh}\,1.754} = \frac{6.35}{1.16} = 5.47$, and $N=6$. Ripple in the passband saves almost half of the poles.`], 0),
+    part([r`Berapa redaman filter Chebyshev orde 6 itu di 1.6 kHz, dengan riak tetap 0.5 dB?`, r`What is the loss of that sixth-order Chebyshev filter at 1.6 kHz, with the ripple kept at 0.5 dB?`], 'dB', 10 * log10(1 + eps2 * cosh(6 * acosh(ratio)) ** 2), [r`$T_6(1.754) = \cosh(6\cdot1.162) = 532$, jadi redamannya $10\log_{10}(1 + 0.1220\cdot532^2) = 45.4$ dB. Itu 5.4 dB lebih dari yang diminta.`, r`$T_6(1.754) = \cosh(6\cdot1.162) = 532$, so the loss is $10\log_{10}(1 + 0.1220\cdot532^2) = 45.4$ dB. That is 5.4 dB more than required.`], 0.01),
+    part([r`Kelebihan itu dipakai untuk mengecilkan riaknya. Berapa riak terkecil untuk orde 6 yang masih memberi 40 dB di 1.6 kHz?`, r`That surplus is used to make the ripple smaller. What is the smallest ripple for order 6 that still gives 40 dB at 1.6 kHz?`], 'dB', 10 * log10(1 + 9999 / cosh(6 * acosh(ratio)) ** 2), [r`Pilih $\varepsilon$ supaya syarat 40 dB terpenuhi tepat: $\varepsilon^2 = \frac{9999}{532^2} = 0.0353$. Riaknya menjadi $10\log_{10}1.0353 = 0.151$ dB, tanpa kutub tambahan.`, r`Choose $\varepsilon$ so that the 40 dB condition is met exactly: $\varepsilon^2 = \frac{9999}{532^2} = 0.0353$. The ripple becomes $10\log_{10}1.0353 = 0.151$ dB, without any extra poles.`]),
+    part([r`Faktor kualitas sepasang kutub $s$ adalah $Q = \frac{|s|}{2|\mathrm{Re}\,s|}$. Berapa $Q$ pasangan kutub analog yang paling tajam dari filter Chebyshev orde 6 dengan riak 0.5 dB?`, r`The quality factor of a pole pair $s$ is $Q = \frac{|s|}{2|\mathrm{Re}\,s|}$. What is $Q$ of the sharpest analogue pole pair of the sixth-order Chebyshev filter with 0.5 dB of ripple?`], '', Math.hypot(sinh(bend) * sin(PI / 12), cosh(bend) * cos(PI / 12)) / (2 * sinh(bend) * sin(PI / 12)),
+      [r`$v = \frac16\mathrm{arcsinh}\frac{1}{0.3493} = 0.2955$. Pasangan yang paling dekat dengan sumbu imajiner punya $\phi_1=15°$: $s=-\sinh v\sin15° + j\cosh v\cos15° = -0.0776 + j1.008$.
+
+$Q = \frac{1.011}{2\cdot0.0776} = 6.51$. Di filter digitalnya pasangan inilah yang membutuhkan koefisien paling teliti.`, r`$v = \frac16\mathrm{arcsinh}\frac{1}{0.3493} = 0.2955$. The pair closest to the imaginary axis has $\phi_1=15°$: $s=-\sinh v\sin15° + j\cosh v\cos15° = -0.0776 + j1.008$.
+
+$Q = \frac{1.011}{2\cdot0.0776} = 6.51$. In the digital filter it is this pair that needs the most precise coefficients.`])),
 
   exam('ss-tujuh-koefisien', 'fir-jendela', 30, ['Tujuh koefisien', 'Seven coefficients'],
-    [r`Low-pass FIR fase lurus dengan $\omega_c = \frac\pi2$, $M = 6$, dan jendela Hamming $w[n] = 0.54 - 0.46\cos\frac{2\pi n}{6}$, berjalan di 8 kHz.`, r`A linear-phase FIR low-pass with $\omega_c = \frac\pi2$, $M = 6$ and a Hamming window $w[n] = 0.54 - 0.46\cos\frac{2\pi n}{6}$, running at 8 kHz.`], {},
-    [r`$h_d[n] = \frac{\sin(\pi(n-3)/2)}{\pi(n-3)}$. Hampir setengahnya nol.`, r`$h_d[n] = \frac{\sin(\pi(n-3)/2)}{\pi(n-3)}$. Nearly half of them are zero.`],
-    part([r`$h[2]$?`, r`$h[2]$?`], '', 0.77 / PI, [r`$h_d[2] = \frac1\pi$, $w[2] = 0.54 + 0.23 = 0.77$: 0.2451.`, r`$h_d[2] = \frac1\pi$, $w[2] = 0.54 + 0.23 = 0.77$: 0.2451.`]),
-    part([r`Penguatan di DC?`, r`The gain at DC?`], '', 0.5 + (2 * 0.77) / PI - (2 * 0.08) / (3 * PI), [r`$h[0] = -\frac{0.08}{3\pi} = -0.00849$. Jumlahnya $0.5 + 2(0.2451) - 2(0.00849) = 0.973$.`, r`$h[0] = -\frac{0.08}{3\pi} = -0.00849$. The sum is $0.5 + 2(0.2451) - 2(0.00849) = 0.973$.`], 0.005),
-    part([r`Besar respons di $\omega = \pi$?`, r`The magnitude at $\omega = \pi$?`], 'dB', dB(0.5 - (2 * 0.77) / PI + (2 * 0.08) / (3 * PI)), [r`Suku ganjil berganti tanda: $0.5 - 0.4902 + 0.0170 = 0.0268$, yaitu $-31.4$ dB. Jumlah kedua penguatan tepat 1: ini filter setengah pita.`, r`The odd terms change sign: $0.5 - 0.4902 + 0.0170 = 0.0268$, that is, $-31.4$ dB. The two gains add up to exactly 1: this is a half-band filter.`]),
-    part([r`Berapa lama semua frekuensi tertunda?`, r`By how long is every frequency delayed?`], 's', 3 / 8000, [r`$\frac M2 = 3$ sampel $= 375$ µs.`, r`$\frac M2 = 3$ samples $= 375$ µs.`]),
-    part([r`Berapa galat kuadrat rata-rata $\frac{1}{2\pi}\int|H_d - H|^2d\omega$ yang **paling kecil** untuk 7 koefisien?`, r`What is the **smallest possible** mean-square error $\frac{1}{2\pi}\int|H_d - H|^2d\omega$ with 7 coefficients?`], '', 0.25 - 2 / PI ** 2 - 2 / (9 * PI ** 2),
-      [r`Parseval: galatnya jumlah kuadrat semua koefisien yang dibuang, dan paling kecil kalau yang disimpan nggak diubah (jendela persegi). $\sum h_d^2 = \frac{\omega_c}{\pi} = \tfrac12$. Yang disimpan $\frac14 + \frac{2}{\pi^2} + \frac{2}{9\pi^2} = 0.4752$. Sisanya 0.0248.`, r`Parseval: the error is the sum of squares of all dropped coefficients, smallest when the kept ones are untouched (rectangular window). $\sum h_d^2 = \frac{\omega_c}{\pi} = \tfrac12$. Kept: $\frac14 + \frac{2}{\pi^2} + \frac{2}{9\pi^2} = 0.4752$. What is left is 0.0248.`])),
+    [r`Kita merancang filter lolos rendah FIR yang kecil dengan metode jendela. Filter idealnya meneruskan $|\omega|<\omega_c=\frac\pi2$ dan ditunda 3 sampel supaya bisa dibuat kausal. Respons impulsnya
+
+$$h_d[n] = \frac{\sin\left(\pi(n-3)/2\right)}{\pi(n-3)},\qquad h_d[3]=\tfrac12$$
+
+Barisan itu tak hingga panjangnya. Kita hanya menyimpan $n=0,\dots,6$, dan mengalikannya dengan jendela Hamming
+
+$$w[n] = 0.54 - 0.46\cos\frac{2\pi n}{6}$$
+
+Filternya $h[n]=h_d[n]w[n]$, dengan 7 koefisien yang simetris terhadap $n=3$. Ia bekerja pada 8000 sampel per detik. Responsnya $H(e^{j\omega}) = \sum_{n=0}^6h[n]e^{-j\omega n}$, dan dalam dB $20\log_{10}|H|$.`, r`We design a small FIR low-pass filter with the window method. The ideal filter passes $|\omega|<\omega_c=\frac\pi2$ and is delayed by 3 samples so that it can be made causal. Its impulse response is
+
+$$h_d[n] = \frac{\sin\left(\pi(n-3)/2\right)}{\pi(n-3)},\qquad h_d[3]=\tfrac12$$
+
+That sequence is infinitely long. We keep only $n=0,\dots,6$, and multiply it by the Hamming window
+
+$$w[n] = 0.54 - 0.46\cos\frac{2\pi n}{6}$$
+
+The filter is $h[n]=h_d[n]w[n]$, with 7 coefficients that are symmetric about $n=3$. It runs at 8000 samples per second. Its response is $H(e^{j\omega}) = \sum_{n=0}^6h[n]e^{-j\omega n}$, and in dB $20\log_{10}|H|$.`], {},
+    [r`$h_d[1]=h_d[5]=0$, jadi hanya ada tiga nilai yang berbeda: $h[0]$, $h[2]$ dan $h[3]$.`, r`$h_d[1]=h_d[5]=0$, so there are only three different values: $h[0]$, $h[2]$ and $h[3]$.`],
+    part([r`Hitung koefisien $h[2]$.`, r`Compute the coefficient $h[2]$.`], '', 0.77 / PI, [r`$h_d[2] = \frac{\sin(-\pi/2)}{-\pi} = \frac1\pi$. Jendelanya $w[2] = 0.54 - 0.46\cos\frac{2\pi}3 = 0.54 + 0.23 = 0.77$.
+
+Jadi $h[2] = \frac{0.77}\pi = 0.2451$.`, r`$h_d[2] = \frac{\sin(-\pi/2)}{-\pi} = \frac1\pi$. The window is $w[2] = 0.54 - 0.46\cos\frac{2\pi}3 = 0.54 + 0.23 = 0.77$.
+
+So $h[2] = \frac{0.77}\pi = 0.2451$.`]),
+    part([r`Berapa penguatan filter ini untuk masukan yang tetap ($\omega=0$)?`, r`What is the gain of this filter for a constant input ($\omega=0$)?`], '', 0.5 + (2 * 0.77) / PI - (2 * 0.08) / (3 * PI), [r`Penguatannya jumlah semua koefisien. $h[0] = -\frac1{3\pi}\cdot0.08 = -0.00849$ dan $h[3]=\tfrac12$.
+
+Jumlahnya $0.5 + 2(0.2451) - 2(0.00849) = 0.973$, bukan tepat 1. Dalam praktik semua koefisien dibagi dengan bilangan ini.`, r`The gain is the sum of all coefficients. $h[0] = -\frac1{3\pi}\cdot0.08 = -0.00849$ and $h[3]=\tfrac12$.
+
+The sum is $0.5 + 2(0.2451) - 2(0.00849) = 0.973$, not exactly 1. In practice all coefficients are divided by this number.`], 0.005),
+    part([r`Berapa $|H|$ di frekuensi tertinggi, $\omega = \pi$, dalam dB?`, r`What is $|H|$ at the highest frequency, $\omega = \pi$, in dB?`], 'dB', dB(0.5 - (2 * 0.77) / PI + (2 * 0.08) / (3 * PI)), [r`Di $\omega=\pi$ suku-suku yang berjarak ganjil dari tengah berganti tanda: $|H| = 0.5 - 0.4902 + 0.0170 = 0.0268$, yaitu $-31.4$ dB.
+
+Penguatan di 0 dan di $\pi$ berjumlah tepat 1. Filter dengan sifat itu disebut filter setengah pita.`, r`At $\omega=\pi$ the terms at an odd distance from the middle change sign: $|H| = 0.5 - 0.4902 + 0.0170 = 0.0268$, which is $-31.4$ dB.
+
+The gains at 0 and at $\pi$ add up to exactly 1. A filter with this property is called a half-band filter.`]),
+    part([r`Berapa detik filter ini menunda sinyalnya?`, r`By how many seconds does this filter delay the signal?`], 's', 3 / 8000, [r`Koefisiennya simetris terhadap $n=3$, jadi fasenya lurus dan semua frekuensi tertunda 3 sampel: $\frac3{8000} = 375$ µs.`, r`The coefficients are symmetric about $n=3$, so the phase is linear and all frequencies are delayed by 3 samples: $\frac3{8000} = 375$ µs.`]),
+    part([r`Sekarang ketujuh koefisiennya boleh dipilih bebas. Berapa nilai terkecil dari galat kuadrat rata-rata $\frac{1}{2\pi}\int_{-\pi}^{\pi}|H_d - H|^2d\omega$, dengan $H_d$ respons filter idealnya?`, r`Now the seven coefficients may be chosen freely. What is the smallest value of the mean square error $\frac{1}{2\pi}\int_{-\pi}^{\pi}|H_d - H|^2d\omega$, with $H_d$ the response of the ideal filter?`], '', 0.25 - 2 / PI ** 2 - 2 / (9 * PI ** 2),
+      [r`Menurut Parseval galat itu sama dengan $\sum_n(h_d[n]-h[n])^2$. Yang terkecil dicapai kalau ketujuh koefisien itu sama dengan $h_d$, tanpa jendela. Sisanya adalah jumlah kuadrat koefisien yang dibuang.
+
+$\sum_nh_d^2 = \frac{\omega_c}{\pi} = \tfrac12$, dan yang disimpan $\frac14 + \frac{2}{\pi^2} + \frac{2}{9\pi^2} = 0.4752$. Jadi galatnya 0.0248.
+
+Jendela Hamming memberi galat rata-rata yang lebih besar, tetapi riaknya di pita henti jauh lebih kecil.`, r`By Parseval that error equals $\sum_n(h_d[n]-h[n])^2$. It is smallest when the seven coefficients equal $h_d$, without a window. What is left is the sum of the squares of the dropped coefficients.
+
+$\sum_nh_d^2 = \frac{\omega_c}{\pi} = \tfrac12$, and the kept ones give $\frac14 + \frac{2}{\pi^2} + \frac{2}{9\pi^2} = 0.4752$. So the error is 0.0248.
+
+The Hamming window gives a larger mean error, but its ripple in the stopband is much smaller.`])),
 
   exam('ss-optimal-tangan', 'fir-optimal', 40, ['Filter optimal dengan tangan', 'An optimal filter by hand'],
-    [r`Low-pass fase lurus: pita lolos $0 \le \omega \le \frac\pi3$, pita henti $\frac\pi2 \le \omega \le \pi$. Tulis $x = \cos\omega$, sehingga $A$ jadi polinom di $x$.`, r`A linear-phase low-pass: passband $0 \le \omega \le \frac\pi3$, stopband $\frac\pi2 \le \omega \le \pi$. Write $x = \cos\omega$, which turns $A$ into a polynomial in $x$.`], {},
-    [r`Pita lolosnya $\frac12 \le x \le 1$, pita hentinya $-1 \le x \le 0$. Derajat $L$ butuh $L + 2$ alternasi.`, r`The passband is $\frac12 \le x \le 1$, the stopband $-1 \le x \le 0$. Degree $L$ needs $L + 2$ alternations.`],
-    part([r`Dengan 3 koefisien: galat terbesar yang paling kecil?`, r`With 3 coefficients: the smallest possible largest error?`], '', 1 / 3, [r`$A = a + bx$ dengan 3 alternasi di $x = -1, 0, \tfrac12$: $a - b = -\delta$, $a = \delta$, $a + \tfrac b2 = 1 - \delta$. Jadi $b = 2\delta$ dan $2\delta = 1 - \delta$: $\delta = \tfrac13$. Di $x = 1$ galatnya 0 ✓.`, r`$A = a + bx$ with 3 alternations at $x = -1, 0, \tfrac12$: $a - b = -\delta$, $a = \delta$, $a + \tfrac b2 = 1 - \delta$. So $b = 2\delta$ and $2\delta = 1 - \delta$: $\delta = \tfrac13$. At $x = 1$ the error is 0 ✓.`]),
-    part([r`Berapa koefisien tengah filter itu?`, r`What is the middle coefficient of that filter?`], '', 1 / 3, [r`$A = \tfrac13 + \tfrac23\cos\omega$, jadi $h = \left(\tfrac13, \tfrac13, \tfrac13\right)$. Rata-rata bergerak ternyata optimal untuk spesifikasi ini.`, r`$A = \tfrac13 + \tfrac23\cos\omega$, so $h = \left(\tfrac13, \tfrac13, \tfrac13\right)$. The moving average turns out to be optimal for this specification.`]),
-    part([r`Dengan 5 koefisien: galat terbesar yang paling kecil?`, r`With 5 coefficients: the smallest possible largest error?`], '', 5 / 18, [r`$A = a + bx + cx^2$ dengan 4 alternasi di $-1, 0, \tfrac12, 1$: $A(0) = \delta$, $A(\tfrac12) = 1 - \delta$, $A(1) = 1 + \delta$ memberi $c = 8\delta - 2$, $b = 3 - 8\delta$. Lalu $A(-1) = 17\delta - 5 = -\delta$, jadi $\delta = \tfrac{5}{18}$. $A$ monoton di kedua pita, jadi nggak ada galat yang lebih besar di tengah ✓.`, r`$A = a + bx + cx^2$ with 4 alternations at $-1, 0, \tfrac12, 1$: $A(0) = \delta$, $A(\tfrac12) = 1 - \delta$, $A(1) = 1 + \delta$ give $c = 8\delta - 2$, $b = 3 - 8\delta$. Then $A(-1) = 17\delta - 5 = -\delta$, so $\delta = \tfrac{5}{18}$. $A$ is monotonic in both bands, so no larger error hides inside ✓.`]),
-    part([r`Berapa $h[0]$ filter 5 koefisien itu?`, r`What is $h[0]$ of that 5-coefficient filter?`], '', 1 / 18, [r`$c = \tfrac{40}{18} - 2 = \tfrac29$. $cx^2 = \tfrac c2(1 + \cos2\omega)$, dan $h[0]$ separuh dari koefisien $\cos2\omega$: $\tfrac c4 = \tfrac1{18}$.`, r`$c = \tfrac{40}{18} - 2 = \tfrac29$. $cx^2 = \tfrac c2(1 + \cos2\omega)$, and $h[0]$ is half the coefficient of $\cos2\omega$: $\tfrac c4 = \tfrac1{18}$.`]),
-    part([r`3 koefisien lagi, tapi galat pita henti dihitung 10 kali lebih berat. Berapa galat pita hentinya?`, r`3 coefficients again, but stopband errors count 10 times as much. What is the stopband error?`], '', 1 / 12, [r`Alternasinya sama, dengan $\delta_p = 10\delta_s$: $a = \delta_s$, $b = 2\delta_s$, $2\delta_s = 1 - 10\delta_s$. $\delta_s = \tfrac1{12}$, tapi pita lolosnya tinggal $\tfrac16$ sampai $\tfrac14$. Bobot hanya menukar, nggak menciptakan.`, r`Same alternations, with $\delta_p = 10\delta_s$: $a = \delta_s$, $b = 2\delta_s$, $2\delta_s = 1 - 10\delta_s$. $\delta_s = \tfrac1{12}$, but the passband is down to between $\tfrac16$ and $\tfrac14$. Weights only trade, they create nothing.`])),
+    [r`Filter FIR dengan koefisien yang simetris punya respons $e^{-j\omega M/2}A(\omega)$, dengan $A$ real. Untuk $2L+1$ koefisien $A(\omega) = \sum_{k=0}^{L}c_k\cos k\omega$. Koefisien tengahnya $c_0$, dan koefisien yang berjarak $k$ dari tengah adalah $\frac{c_k}2$.
+
+Kita menginginkan filter lolos rendah: $A=1$ di pita lolos $0 \le \omega \le \frac\pi3$, dan $A=0$ di pita henti $\frac\pi2 \le \omega \le \pi$. Di antara keduanya $A$ boleh apa saja. Filter yang **optimal** adalah yang galat terbesarnya, $\delta$, di kedua pita itu sekecil mungkin.
+
+Dengan $x = \cos\omega$, $A$ menjadi polinom berderajat $L$ dalam $x$. Teorema alternasi mengatakan: polinom itu optimal kalau, dan hanya kalau, galatnya mencapai $\pm\delta$ dengan tanda berselang-seling di paling sedikit $L+2$ titik.`, r`An FIR filter with symmetric coefficients has the response $e^{-j\omega M/2}A(\omega)$, with $A$ real. For $2L+1$ coefficients $A(\omega) = \sum_{k=0}^{L}c_k\cos k\omega$. The middle coefficient is $c_0$, and the coefficient a distance $k$ from the middle is $\frac{c_k}2$.
+
+We want a low-pass filter: $A=1$ in the passband $0 \le \omega \le \frac\pi3$, and $A=0$ in the stopband $\frac\pi2 \le \omega \le \pi$. Between the two $A$ may be anything. The **optimal** filter is the one whose largest error, $\delta$, over both bands is as small as possible.
+
+With $x = \cos\omega$, $A$ becomes a polynomial of degree $L$ in $x$. The alternation theorem says: that polynomial is optimal if, and only if, its error reaches $\pm\delta$ with alternating signs at no fewer than $L+2$ points.`], {},
+    [r`Pita lolosnya menjadi $\frac12 \le x \le 1$, dan pita hentinya $-1 \le x \le 0$. Tepi-tepi pita hampir selalu termasuk titik alternasi.`, r`The passband becomes $\frac12 \le x \le 1$, and the stopband $-1 \le x \le 0$. The band edges are almost always alternation points.`],
+    part([r`Untuk filter dengan 3 koefisien ($L=1$), berapa $\delta$ terkecil yang mungkin?`, r`For a filter with 3 coefficients ($L=1$), what is the smallest possible $\delta$?`], '', 1 / 3, [r`$A = a + bx$ membutuhkan 3 alternasi. Pilih $x = -1,\ 0,\ \tfrac12$ dengan galat $-\delta,\ +\delta,\ -\delta$: $a - b = -\delta$, $a = \delta$, dan $a + \tfrac b2 = 1 - \delta$.
+
+Dari dua yang pertama $b = 2\delta$, dan yang ketiga memberi $2\delta = 1 - \delta$, jadi $\delta = \tfrac13$. Periksa di $x = 1$: $A=1$, galatnya 0, jadi tidak ada galat yang lebih besar ✓.`, r`$A = a + bx$ needs 3 alternations. Choose $x = -1,\ 0,\ \tfrac12$ with the errors $-\delta,\ +\delta,\ -\delta$: $a - b = -\delta$, $a = \delta$, and $a + \tfrac b2 = 1 - \delta$.
+
+The first two give $b = 2\delta$, and the third gives $2\delta = 1 - \delta$, so $\delta = \tfrac13$. Check at $x = 1$: $A=1$, the error is 0, so no error is larger ✓.`]),
+    part([r`Berapa koefisien tengah dari filter 3 koefisien itu?`, r`What is the middle coefficient of that 3-coefficient filter?`], '', 1 / 3, [r`$A = \tfrac13 + \tfrac23\cos\omega$, jadi koefisien tengahnya $\tfrac13$, dan kedua koefisien di sebelahnya $\tfrac12\cdot\tfrac23 = \tfrac13$.
+
+Filternya $\left(\tfrac13, \tfrac13, \tfrac13\right)$. Rata-rata bergerak ternyata optimal untuk syarat ini.`, r`$A = \tfrac13 + \tfrac23\cos\omega$, so the middle coefficient is $\tfrac13$, and the two beside it are $\tfrac12\cdot\tfrac23 = \tfrac13$.
+
+The filter is $\left(\tfrac13, \tfrac13, \tfrac13\right)$. The moving average turns out to be optimal for this specification.`]),
+    part([r`Untuk filter dengan 5 koefisien ($L=2$), berapa $\delta$ terkecil yang mungkin?`, r`For a filter with 5 coefficients ($L=2$), what is the smallest possible $\delta$?`], '', 5 / 18, [r`$A = a + bx + cx^2$ membutuhkan 4 alternasi. Pilih keempat tepi pitanya, $x=-1,\ 0,\ \tfrac12,\ 1$, dengan galat $-\delta,\ +\delta,\ -\delta,\ +\delta$.
+
+$A(0) = \delta$, $A(\tfrac12) = 1 - \delta$ dan $A(1) = 1 + \delta$ memberi $a=\delta$, $b = 3 - 8\delta$ dan $c = 8\delta - 2$. Lalu $A(-1) = 17\delta - 5 = -\delta$, jadi $\delta = \tfrac{5}{18}$.
+
+$A$ naik terus di kedua pita, jadi tidak ada galat yang lebih besar di tengahnya ✓.`, r`$A = a + bx + cx^2$ needs 4 alternations. Choose the four band edges, $x=-1,\ 0,\ \tfrac12,\ 1$, with the errors $-\delta,\ +\delta,\ -\delta,\ +\delta$.
+
+$A(0) = \delta$, $A(\tfrac12) = 1 - \delta$ and $A(1) = 1 + \delta$ give $a=\delta$, $b = 3 - 8\delta$ and $c = 8\delta - 2$. Then $A(-1) = 17\delta - 5 = -\delta$, so $\delta = \tfrac{5}{18}$.
+
+$A$ keeps rising in both bands, so there is no larger error inside them ✓.`]),
+    part([r`Berapa koefisien pertama $h[0]$ dari filter 5 koefisien itu?`, r`What is the first coefficient $h[0]$ of that 5-coefficient filter?`], '', 1 / 18, [r`$c = \tfrac{40}{18} - 2 = \tfrac29$. Karena $x^2=\cos^2\omega = \tfrac12(1+\cos2\omega)$, koefisien di depan $\cos2\omega$ adalah $\tfrac c2$.
+
+$h[0]$ berjarak 2 dari tengah, jadi nilainya separuh dari itu: $\tfrac c4 = \tfrac1{18}$.`, r`$c = \tfrac{40}{18} - 2 = \tfrac29$. Because $x^2=\cos^2\omega = \tfrac12(1+\cos2\omega)$, the coefficient in front of $\cos2\omega$ is $\tfrac c2$.
+
+$h[0]$ is a distance 2 from the middle, so it is half of that: $\tfrac c4 = \tfrac1{18}$.`]),
+    part([r`Kembali ke 3 koefisien, tetapi sekarang galat di pita henti dihitung 10 kali lebih berat daripada galat di pita lolos. Berapa galat terbesar di pita hentinya?`, r`Back to 3 coefficients, but now an error in the stopband counts 10 times as much as one in the passband. What is the largest error in the stopband?`], '', 1 / 12, [r`Titik alternasinya sama, tetapi galat di pita lolos menjadi $\delta_p = 10\delta_s$. Maka $a = \delta_s$, $b = 2\delta_s$ dan $a+\tfrac b2 = 2\delta_s = 1 - 10\delta_s$, jadi $\delta_s = \tfrac1{12}$.
+
+Harganya, di pita lolos $A$ hanya antara $\tfrac16$ dan $\tfrac14$. Bobot hanya memindahkan galat dari satu pita ke pita lain.`, r`The alternation points are the same, but the error in the passband becomes $\delta_p = 10\delta_s$. Hence $a = \delta_s$, $b = 2\delta_s$ and $a+\tfrac b2 = 2\delta_s = 1 - 10\delta_s$, so $\delta_s = \tfrac1{12}$.
+
+The price is that in the passband $A$ lies only between $\tfrac16$ and $\tfrac14$. Weights merely move the error from one band to the other.`])),
 ];
 
 export const FFT = [
   exam('ss-spektrum-sebagian', 'dft', 30, ['Lima angka cukup', 'Five numbers suffice'],
-    [r`Barisan **real** $x[n]$ sepanjang 8 punya $X[0] = 12$, $X[1] = 1 - 3j$, $X[2] = -2j$, $X[3] = 2 + j$, $X[4] = 4$.`, r`A **real** sequence $x[n]$ of length 8 has $X[0] = 12$, $X[1] = 1 - 3j$, $X[2] = -2j$, $X[3] = 2 + j$, $X[4] = 4$.`], {},
-    [r`$X[8-k] = \overline{X[k]}$. Semua bagian bisa dijawab tanpa menghitung $x[n]$ satu per satu.`, r`$X[8-k] = \overline{X[k]}$. Every part can be answered without computing $x[n]$ one by one.`],
-    part([r`$x[4]$?`, r`$x[4]$?`], '', 1.25, [r`$x[4] = \frac18\sum X[k](-1)^k = \frac18(12 - 2\cdot1 + 2\cdot0 - 2\cdot2 + 4) = 1.25$.`, r`$x[4] = \frac18\sum X[k](-1)^k = \frac18(12 - 2\cdot1 + 2\cdot0 - 2\cdot2 + 4) = 1.25$.`]),
-    part([r`$\sum x[n]^2$?`, r`$\sum x[n]^2$?`], '', 24.75, [r`Parseval: $\frac18(144 + 2\cdot10 + 2\cdot4 + 2\cdot5 + 16) = 24.75$.`, r`Parseval: $\frac18(144 + 2\cdot10 + 2\cdot4 + 2\cdot5 + 16) = 24.75$.`]),
-    part([r`$\sum x[n]\,x[(n+1) \bmod 8]$?`, r`$\sum x[n]\,x[(n+1) \bmod 8]$?`], '', (128 + 10 * Math.SQRT1_2 * 2 - 10 * Math.SQRT1_2) / 8, [r`Korelasi melingkar punya DFT $|X[k]|^2$: $\frac18\sum|X[k]|^2\cos\frac{2\pi k}{8} = \frac18(144 + 20\cdot0.707 + 0 - 10\cdot0.707 - 16) = 16.9$.`, r`Circular correlation has the DFT $|X[k]|^2$: $\frac18\sum|X[k]|^2\cos\frac{2\pi k}{8} = \frac18(144 + 20\cdot0.707 + 0 - 10\cdot0.707 - 16) = 16.9$.`]),
-    part([r`$z[n] = x[n]\cos\frac{\pi n}{4}$. Berapa $|Z[1]|$?`, r`$z[n] = x[n]\cos\frac{\pi n}{4}$. What is $|Z[1]|$?`], '', sqrt(37), [r`$Z[k] = \frac12(X[k-1] + X[k+1])$, jadi $Z[1] = \frac12(12 - 2j) = 6 - j$, besarnya 6.08.`, r`$Z[k] = \frac12(X[k-1] + X[k+1])$, so $Z[1] = \frac12(12 - 2j) = 6 - j$, magnitude 6.08.`]),
-    part([r`$x$ ditambah 8 nol. Berapa bagian real DFT 16 titiknya di $k = 2$?`, r`$x$ is padded with 8 zeros. What is the real part of its 16-point DFT at $k = 2$?`], '', 1, [r`Titik genap DFT 16 titik adalah titik DFT 8 titik: $X_{16}[2] = X[1] = 1 - 3j$. Menambah nol hanya mengisi sela-selanya.`, r`The even bins of the 16-point DFT are those of the 8-point one: $X_{16}[2] = X[1] = 1 - 3j$. Zero padding only fills in the gaps.`])),
+    [r`Transformasi Fourier diskrit (DFT) dari barisan $x[0],\dots,x[N-1]$ adalah
+
+$$X[k] = \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad x[n] = \frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}$$
+
+Untuk barisan yang real berlaku $X[N-k]=\overline{X[k]}$. Karena itu separuh dari nilai-nilainya sudah cukup.
+
+Sebuah barisan **real** $x[n]$ sepanjang $N=8$ punya DFT
+
+| $X[0]$ | $X[1]$ | $X[2]$ | $X[3]$ | $X[4]$ |
+| $12$ | $1-3j$ | $-2j$ | $2+j$ | $4$ |`, r`The discrete Fourier transform (DFT) of a sequence $x[0],\dots,x[N-1]$ is
+
+$$X[k] = \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad x[n] = \frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}$$
+
+For a real sequence $X[N-k]=\overline{X[k]}$. That is why half of the values are already enough.
+
+A **real** sequence $x[n]$ of length $N=8$ has the DFT
+
+| $X[0]$ | $X[1]$ | $X[2]$ | $X[3]$ | $X[4]$ |
+| $12$ | $1-3j$ | $-2j$ | $2+j$ | $4$ |`], {},
+    [r`Semua bagian bisa dijawab langsung dari $X[k]$, tanpa menghitung $x[n]$ satu per satu.`, r`Every part can be answered directly from $X[k]$, without computing $x[n]$ one by one.`],
+    part([r`Hitung $x[4]$.`, r`Compute $x[4]$.`], '', 1.25, [r`Untuk $n=4$ eksponensialnya $e^{j\pi k}=(-1)^k$. Pasangan $k$ dan $8-k$ berjumlah $2\,\mathrm{Re}X[k]$:
+
+$x[4] = \frac18(12 - 2\cdot1 + 2\cdot0 - 2\cdot2 + 4) = 1.25$.`, r`For $n=4$ the exponential is $e^{j\pi k}=(-1)^k$. The pair $k$ and $8-k$ adds up to $2\,\mathrm{Re}X[k]$:
+
+$x[4] = \frac18(12 - 2\cdot1 + 2\cdot0 - 2\cdot2 + 4) = 1.25$.`]),
+    part([r`Hitung energinya, $\sum_{n=0}^7x[n]^2$.`, r`Compute the energy, $\sum_{n=0}^7x[n]^2$.`], '', 24.75, [r`Menurut Parseval energinya $\frac18\sum|X[k]|^2$. Nilai $|X[k]|^2$ adalah 144, 10, 4, 5 dan 16, dan yang di tengah masing-masing muncul dua kali.
+
+$\frac18(144 + 2\cdot10 + 2\cdot4 + 2\cdot5 + 16) = 24.75$.`, r`By Parseval the energy is $\frac18\sum|X[k]|^2$. The values of $|X[k]|^2$ are 144, 10, 4, 5 and 16, and the middle ones each occur twice.
+
+$\frac18(144 + 2\cdot10 + 2\cdot4 + 2\cdot5 + 16) = 24.75$.`]),
+    part([r`Hitung $\sum_{n=0}^7x[n]\,x[(n+1) \bmod 8]$, yaitu korelasi barisan itu dengan dirinya sendiri yang digeser melingkar satu langkah.`, r`Compute $\sum_{n=0}^7x[n]\,x[(n+1) \bmod 8]$, the correlation of the sequence with itself shifted circularly by one step.`], '', (128 + 10 * Math.SQRT1_2 * 2 - 10 * Math.SQRT1_2) / 8, [r`Korelasi melingkar punya DFT $|X[k]|^2$, jadi nilainya untuk pergeseran 1 adalah $\frac18\sum|X[k]|^2\cos\frac{2\pi k}{8}$:
+
+$\frac18(144 + 20\cdot0.707 + 0 - 10\cdot0.707 - 16) = 16.9$.`, r`The circular correlation has the DFT $|X[k]|^2$, so its value for a shift of 1 is $\frac18\sum|X[k]|^2\cos\frac{2\pi k}{8}$:
+
+$\frac18(144 + 20\cdot0.707 + 0 - 10\cdot0.707 - 16) = 16.9$.`]),
+    part([r`Barisan baru dibuat dengan $z[n] = x[n]\cos\frac{\pi n}{4}$. Hitung $|Z[1]|$.`, r`A new sequence is made by $z[n] = x[n]\cos\frac{\pi n}{4}$. Compute $|Z[1]|$.`], '', sqrt(37), [r`$\cos\frac{2\pi n}8$ adalah jumlah dua eksponensial, yang menggeser spektrumnya satu titik ke kiri dan ke kanan: $Z[k] = \frac12(X[k-1] + X[k+1])$.
+
+$Z[1] = \frac12(X[0]+X[2]) = \frac12(12 - 2j) = 6 - j$, dan besarnya $\sqrt{37} = 6.08$.`, r`$\cos\frac{2\pi n}8$ is a sum of two exponentials, which shift the spectrum by one bin to the left and to the right: $Z[k] = \frac12(X[k-1] + X[k+1])$.
+
+$Z[1] = \frac12(X[0]+X[2]) = \frac12(12 - 2j) = 6 - j$, and its size is $\sqrt{37} = 6.08$.`]),
+    part([r`Di belakang $x$ ditambahkan 8 nol, lalu dihitung DFT 16 titik. Berapa bagian real nilainya di $k = 2$?`, r`Eight zeros are appended to $x$, and a 16-point DFT is computed. What is the real part of its value at $k = 2$?`], '', 1, [r`$X_{16}[2] = \sum_nx[n]e^{-j2\pi\cdot2n/16} = \sum_nx[n]e^{-j2\pi n/8} = X[1] = 1 - 3j$. Bagian realnya 1.
+
+Nol tambahan hanya mengisi titik-titik di antara titik yang lama. Keterangan baru tidak bertambah.`, r`$X_{16}[2] = \sum_nx[n]e^{-j2\pi\cdot2n/16} = \sum_nx[n]e^{-j2\pi n/8} = X[1] = 1 - 3j$. Its real part is 1.
+
+The extra zeros only fill in points between the old ones. They add no new information.`])),
+
 
   exam('ss-blok', 'konvolusi-melingkar', 30, ['Filter panjang, blok demi blok', 'A long filter, block by block'],
     [r`$x = (1, 2, 3, 4, 5)$ dan $h = (1, -1, 2)$. Setelah itu: filter 129 koefisien pada rekaman 100 000 sampel di 48 kHz, overlap-save dengan FFT 1024 titik.`, r`$x = (1, 2, 3, 4, 5)$ and $h = (1, -1, 2)$. After that: a 129-coefficient filter on a recording of 100,000 samples at 48 kHz, by overlap-save with 1024-point FFTs.`], {},
