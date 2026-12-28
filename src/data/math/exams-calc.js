@@ -10,79 +10,424 @@ const second = (2 * (20 / 27 + 2) + 20 / (20 / 27 + 2) ** 2) / 3; // Newton for 
 
 const DERIVATIVES = [
   exam('ka-x-limit', 'ka-limit', 30, ['Lima limit tanpa L\'Hôpital', 'Five limits without L\'Hôpital'],
-    [r`Kerjakan dengan definisi, aljabar, dan $\frac{\sin x}x\to1$ saja.`, r`Use only the definition, algebra and $\frac{\sin x}x\to1$.`], {},
-    [r`Kalikan sekawan untuk akar. Untuk $\tan x-\sin x$, keluarkan $\tan x$.`, r`Multiply by the conjugate for roots. For $\tan x-\sin x$, factor out $\tan x$.`],
-    part([r`$f(x)=x^3$ di dekat $a=2$. Berapa $\delta$ **terbesar** untuk $\varepsilon=0.1$?`, r`$f(x)=x^3$ near $a=2$. What is the **largest** $\delta$ for $\varepsilon=0.1$?`], '', cbrt(8.1) - 2, [r`Batas kanannya $\sqrt[3]{8.1}-2=0.00830$, batas kirinya $2-\sqrt[3]{7.9}=0.00837$. Yang mengikat yang lebih kecil: 0.00830, dekat $\frac{\varepsilon}{f'(2)}=\frac{0.1}{12}$.`, r`The right limit is $\sqrt[3]{8.1}-2=0.00830$, the left one $2-\sqrt[3]{7.9}=0.00837$. The smaller one binds: 0.00830, close to $\frac{\varepsilon}{f'(2)}=\frac{0.1}{12}$.`]),
-    part([r`$\lim_{x\to0}\frac{\tan x-\sin x}{x^3}$?`, r`$\lim_{x\to0}\frac{\tan x-\sin x}{x^3}$?`], '', 0.5, [r`$\frac{\tan x}x\cdot\frac{1-\cos x}{x^2}\to1\cdot\frac12$.`, r`$\frac{\tan x}x\cdot\frac{1-\cos x}{x^2}\to1\cdot\frac12$.`]),
-    part([r`$\lim_{x\to0}\frac{1-\cos4x}{x\sin3x}$?`, r`$\lim_{x\to0}\frac{1-\cos4x}{x\sin3x}$?`], '', 8 / 3, [r`$2\sin^22x\to8x^2$, dibagi $3x^2$.`, r`$2\sin^22x\to8x^2$, divided by $3x^2$.`]),
-    part([r`$\lim_{x\to\infty}\left(\sqrt{4x^2+5x}-2x\right)$?`, r`$\lim_{x\to\infty}\left(\sqrt{4x^2+5x}-2x\right)$?`], '', 1.25, [r`$\frac{5x}{\sqrt{4x^2+5x}+2x}\to\frac5{2+2}$.`, r`$\frac{5x}{\sqrt{4x^2+5x}+2x}\to\frac5{2+2}$.`]),
-    part([r`$f(x)=\frac{\sqrt{1+ax}-1}x$ untuk $x>0$ dan $2+\cos x$ untuk $x\le0$. Berapa $a$ supaya $f$ kontinu?`, r`$f(x)=\frac{\sqrt{1+ax}-1}x$ for $x>0$ and $2+\cos x$ for $x\le0$. Which $a$ makes $f$ continuous?`], '', 6, [r`Dari kanan: $\frac{a}{\sqrt{1+ax}+1}\to\frac a2$. Dari kiri 3.`, r`From the right: $\frac{a}{\sqrt{1+ax}+1}\to\frac a2$. From the left 3.`], 0)),
+    [r`Sebuah **limit** $\lim_{x\to a}f(x)=L$ berarti: untuk setiap toleransi $\varepsilon>0$ ada jarak $\delta>0$, sehingga $\lvert f(x)-L\rvert<\varepsilon$ untuk semua $x$ dengan $0<\lvert x-a\rvert<\delta$. Bagian (a) meminta $\delta$ itu sendiri untuk satu kasus.
+
+Kelima bagian berdiri sendiri. Kerjakan hanya dengan definisi ini, dengan aljabar, dan dengan satu limit yang sudah dibuktikan di babnya (sudut dalam radian):
+
+$$\lim_{x\to0}\frac{\sin x}x=1$$
+
+Aturan L'Hôpital, yang menurunkan pembilang dan penyebut, tidak boleh dipakai.`, r`A **limit** $\lim_{x\to a}f(x)=L$ means: for every tolerance $\varepsilon>0$ there is a distance $\delta>0$ such that $\lvert f(x)-L\rvert<\varepsilon$ for all $x$ with $0<\lvert x-a\rvert<\delta$. Part (a) asks for that $\delta$ itself in one case.
+
+The five parts stand on their own. Use only this definition, algebra, and one limit that was proved in the chapter (angles in radians):
+
+$$\lim_{x\to0}\frac{\sin x}x=1$$
+
+L'Hôpital's rule, which differentiates numerator and denominator, may not be used.`], {},
+    [r`Kalau ada selisih dengan akar, kalikan dan bagi dengan bentuk sekawannya, yaitu bentuk yang sama dengan tanda plus. Untuk $\tan x-\sin x$, keluarkan faktor $\tan x$.`, r`If there is a difference with a root, multiply and divide by its conjugate, the same expression with a plus sign. For $\tan x-\sin x$, take out the factor $\tan x$.`],
+    part([r`Untuk $f(x)=x^3$ berlaku $\lim_{x\to2}f(x)=8$. Berapa $\delta$ yang **terbesar** untuk $\varepsilon=0.1$?`, r`For $f(x)=x^3$ we have $\lim_{x\to2}f(x)=8$. What is the **largest** $\delta$ for $\varepsilon=0.1$?`], '', cbrt(8.1) - 2, [r`Syaratnya $7.9<x^3<8.1$. Karena $x^3$ naik terus, itu sama artinya dengan $\sqrt[3]{7.9}<x<\sqrt[3]{8.1}$.
+
+Jarak dari 2 ke batas kanan adalah $\sqrt[3]{8.1}-2=0.00830$, dan ke batas kiri $2-\sqrt[3]{7.9}=0.00837$. Selang $\lvert x-2\rvert<\delta$ harus muat di kedua sisi, jadi yang lebih kecil menentukan: $\delta=0.00830$.
+
+Itu dekat dengan $\frac{\varepsilon}{f'(2)}=\frac{0.1}{12}=0.00833$, karena di dekat 2 grafiknya hampir lurus dengan kemiringan 12.`, r`The condition is $7.9<x^3<8.1$. As $x^3$ always rises, that is the same as $\sqrt[3]{7.9}<x<\sqrt[3]{8.1}$.
+
+The distance from 2 to the right limit is $\sqrt[3]{8.1}-2=0.00830$, and to the left limit $2-\sqrt[3]{7.9}=0.00837$. The interval $\lvert x-2\rvert<\delta$ must fit on both sides, so the smaller one decides: $\delta=0.00830$.
+
+That is close to $\frac{\varepsilon}{f'(2)}=\frac{0.1}{12}=0.00833$, because near 2 the graph is almost straight with a slope of 12.`]),
+    part([r`Hitung $\lim_{x\to0}\frac{\tan x-\sin x}{x^3}$.`, r`Compute $\lim_{x\to0}\frac{\tan x-\sin x}{x^3}$.`], '', 0.5, [r`Karena $\sin x=\tan x\cos x$, berlaku $\tan x-\sin x=\tan x\,(1-\cos x)$. Pisahkan pecahannya:
+
+$$\frac{\tan x-\sin x}{x^3}=\frac{\tan x}x\cdot\frac{1-\cos x}{x^2}$$
+
+Faktor yang pertama adalah $\frac{\sin x}x\cdot\frac1{\cos x}\to1$. Untuk yang kedua, kalikan dan bagi dengan $1+\cos x$:
+
+$$\frac{1-\cos x}{x^2}=\frac{\sin^2x}{x^2}\cdot\frac1{1+\cos x}\to\frac12$$
+
+Jadi limitnya $\frac12$.`, r`As $\sin x=\tan x\cos x$, we have $\tan x-\sin x=\tan x\,(1-\cos x)$. Split the fraction:
+
+$$\frac{\tan x-\sin x}{x^3}=\frac{\tan x}x\cdot\frac{1-\cos x}{x^2}$$
+
+The first factor is $\frac{\sin x}x\cdot\frac1{\cos x}\to1$. For the second, multiply and divide by $1+\cos x$:
+
+$$\frac{1-\cos x}{x^2}=\frac{\sin^2x}{x^2}\cdot\frac1{1+\cos x}\to\frac12$$
+
+So the limit is $\frac12$.`]),
+    part([r`Hitung $\lim_{x\to0}\frac{1-\cos4x}{x\sin3x}$.`, r`Compute $\lim_{x\to0}\frac{1-\cos4x}{x\sin3x}$.`], '', 8 / 3, [r`Dengan rumus sudut ganda $1-\cos4x=2\sin^22x$. Tulis setiap sinus sebagai $\frac{\sin u}u$ kali $u$:
+
+$$\frac{2\sin^22x}{x\sin3x}=2\cdot\frac{(2x)^2}{x\cdot3x}\cdot\left(\frac{\sin2x}{2x}\right)^2\cdot\frac{3x}{\sin3x}\to2\cdot\frac43=\frac83=2.667$$`, r`By the double-angle formula $1-\cos4x=2\sin^22x$. Write every sine as $\frac{\sin u}u$ times $u$:
+
+$$\frac{2\sin^22x}{x\sin3x}=2\cdot\frac{(2x)^2}{x\cdot3x}\cdot\left(\frac{\sin2x}{2x}\right)^2\cdot\frac{3x}{\sin3x}\to2\cdot\frac43=\frac83=2.667$$`]),
+    part([r`Hitung $\lim_{x\to\infty}\left(\sqrt{4x^2+5x}-2x\right)$.`, r`Compute $\lim_{x\to\infty}\left(\sqrt{4x^2+5x}-2x\right)$.`], '', 1.25, [r`Kedua suku menuju tak hingga, jadi selisihnya belum terlihat. Kalikan dan bagi dengan bentuk sekawannya:
+
+$$\frac{(4x^2+5x)-4x^2}{\sqrt{4x^2+5x}+2x}=\frac{5x}{\sqrt{4x^2+5x}+2x}=\frac5{\sqrt{4+\frac5x}+2}\to\frac5{2+2}=1.25$$
+
+Di langkah terakhir pembilang dan penyebutnya dibagi dengan $x>0$.`, r`Both terms tend to infinity, so their difference cannot be seen yet. Multiply and divide by the conjugate:
+
+$$\frac{(4x^2+5x)-4x^2}{\sqrt{4x^2+5x}+2x}=\frac{5x}{\sqrt{4x^2+5x}+2x}=\frac5{\sqrt{4+\frac5x}+2}\to\frac5{2+2}=1.25$$
+
+In the last step numerator and denominator were divided by $x>0$.`]),
+    part([r`Sebuah fungsi didefinisikan dalam dua bagian: $f(x)=\frac{\sqrt{1+ax}-1}x$ untuk $x>0$, dan $f(x)=2+\cos x$ untuk $x\le0$. Berapa bilangan $a$ supaya $f$ kontinu di $x=0$?`, r`A function is defined in two pieces: $f(x)=\frac{\sqrt{1+ax}-1}x$ for $x>0$, and $f(x)=2+\cos x$ for $x\le0$. Which number $a$ makes $f$ continuous at $x=0$?`], '', 6, [r`$f$ kontinu di 0 kalau limit dari kedua sisi sama dengan $f(0)=2+1=3$. Dari kiri itu benar.
+
+Dari kanan, pakai bentuk sekawannya:
+
+$$\frac{\sqrt{1+ax}-1}x=\frac{(1+ax)-1}{x\left(\sqrt{1+ax}+1\right)}=\frac a{\sqrt{1+ax}+1}\to\frac a2$$
+
+Jadi $\frac a2=3$, dan $a=6$.`, r`$f$ is continuous at 0 if the limits from both sides equal $f(0)=2+1=3$. From the left that is true.
+
+From the right, use the conjugate:
+
+$$\frac{\sqrt{1+ax}-1}x=\frac{(1+ax)-1}{x\left(\sqrt{1+ax}+1\right)}=\frac a{\sqrt{1+ax}+1}\to\frac a2$$
+
+So $\frac a2=3$, and $a=6$.`], 0)),
 
   exam('ka-x-lemniskat', 'ka-turunan', 35, ['Lemniskat', 'The lemniscate'],
-    [r`Kurva $2(x^2+y^2)^2=25(x^2-y^2)$ berbentuk angka delapan rebah dan melewati $(3,1)$.`, r`The curve $2(x^2+y^2)^2=25(x^2-y^2)$ is a figure eight lying on its side and passes through $(3,1)$.`], {},
-    [r`Turunkan implisit, dan simpan $s=x+yy'$ sebagai satu paket saat menurunkan kedua kali.`, r`Differentiate implicitly, and keep $s=x+yy'$ as one package when differentiating again.`],
-    part([r`Kemiringan di $(3,1)$?`, r`The slope at $(3,1)$?`], '', -9 / 13, [r`$8(x^2+y^2)(x+yy')=50(x-yy')$. $80(3+y')=50(3-y')$, jadi $130y'=-90$.`, r`$8(x^2+y^2)(x+yy')=50(x-yy')$. $80(3+y')=50(3-y')$, so $130y'=-90$.`]),
-    part([r`Di mana garis singgung itu memotong sumbu $x$?`, r`Where does that tangent cross the $x$ axis?`], '', 40 / 9, [r`$x=3+\frac{13}9=\frac{40}9=4.444$.`, r`$x=3+\frac{13}9=\frac{40}9=4.444$.`]),
-    part([r`$y''$ di $(3,1)$?`, r`$y''$ at $(3,1)$?`], '', -15000 / 10985, [r`Dengan $s=x+yy'=\frac{30}{13}$: $8s^2+4(x^2+y^2)(1+y'^2+yy'')=25(1-y'^2-yy'')$. $65y''=25\cdot\frac{88}{169}-40\cdot\frac{250}{169}-\frac{7200}{169}=-\frac{15000}{169}$, $y''=-1.366$.`, r`With $s=x+yy'=\frac{30}{13}$: $8s^2+4(x^2+y^2)(1+y'^2+yy'')=25(1-y'^2-yy'')$. $65y''=25\cdot\frac{88}{169}-40\cdot\frac{250}{169}-\frac{7200}{169}=-\frac{15000}{169}$, $y''=-1.366$.`]),
-    part([r`Titik tertinggi kurva ini, $y=$?`, r`The highest point of the curve, $y=$?`], '', 1.25, [r`$y'=0$ dengan $x\ne0$: $x^2+y^2=\frac{25}4$. Masukkan ke kurvanya: $x^2-y^2=\frac{25}8$, jadi $y^2=\frac{25}{16}$.`, r`$y'=0$ with $x\ne0$: $x^2+y^2=\frac{25}4$. Put it into the curve: $x^2-y^2=\frac{25}8$, so $y^2=\frac{25}{16}$.`]),
-    part([r`Soal terpisah: turunan ke-8 dari $x^3e^{2x}$ di $x=0$?`, r`A separate one: the 8th derivative of $x^3e^{2x}$ at $x=0$?`], '', 10752, [r`Hanya suku $k=3$ dari rumus Leibniz yang selamat: $\binom83\cdot3!\cdot2^5=56\cdot6\cdot32$.`, r`Only the $k=3$ term of the Leibniz formula survives: $\binom83\cdot3!\cdot2^5=56\cdot6\cdot32$.`], 0)),
+    [r`Semua titik $(x,y)$ yang memenuhi persamaan berikut membentuk sebuah kurva yang disebut **lemniskat**. Bentuknya angka delapan yang rebah, dengan pusat di titik asal.
+
+$$2(x^2+y^2)^2=25(x^2-y^2)$$
+
+Titik $(3,1)$ ada di kurva ini, karena $2\cdot10^2=25\cdot8$. Kurva itu bukan grafik satu fungsi, tetapi di dekat $(3,1)$ kita bisa menganggap $y$ sebagai fungsi dari $x$. Tulis $y'$ dan $y''$ untuk turunan pertama dan keduanya.
+
+**Turunan implisit** berarti: turunkan kedua ruas terhadap $x$, dengan mengingat bahwa $y$ bergantung pada $x$, dan selesaikan untuk $y'$. Bagian (a) sampai (d) tentang kurva ini. Bagian (e) berdiri sendiri.`, r`All points $(x,y)$ that satisfy the following equation form a curve called the **lemniscate**. It has the shape of a figure eight lying on its side, centred at the origin.
+
+$$2(x^2+y^2)^2=25(x^2-y^2)$$
+
+The point $(3,1)$ is on this curve, because $2\cdot10^2=25\cdot8$. The curve is not the graph of one function, but near $(3,1)$ we can regard $y$ as a function of $x$. Write $y'$ and $y''$ for its first and second derivative.
+
+**Implicit differentiation** means: differentiate both sides with respect to $x$, remembering that $y$ depends on $x$, and solve for $y'$. Parts (a) to (d) are about this curve. Part (e) stands on its own.`], {},
+    [r`Setengah dari turunan $x^2+y^2$ adalah $s=x+yy'$. Simpan $s$ sebagai satu paket saat menurunkan untuk kedua kalinya.`, r`Half the derivative of $x^2+y^2$ is $s=x+yy'$. Keep $s$ as one package when differentiating the second time.`],
+    part([r`Berapa kemiringan garis singgung di $(3,1)$?`, r`What is the slope of the tangent at $(3,1)$?`], '', -9 / 13, [r`Turunkan kedua ruas terhadap $x$ dengan aturan rantai:
+
+$$8(x^2+y^2)(x+yy')=50(x-yy')$$
+
+Masukkan $x=3$ dan $y=1$: $80(3+y')=50(3-y')$, jadi $130y'=-90$ dan $y'=-\frac9{13}=-0.692$.`, r`Differentiate both sides with respect to $x$ by the chain rule:
+
+$$8(x^2+y^2)(x+yy')=50(x-yy')$$
+
+Insert $x=3$ and $y=1$: $80(3+y')=50(3-y')$, so $130y'=-90$ and $y'=-\frac9{13}=-0.692$.`]),
+    part([r`Di nilai $x$ berapa garis singgung itu memotong sumbu $x$?`, r`At which value of $x$ does that tangent cross the $x$ axis?`], '', 40 / 9, [r`Garis singgungnya $y=1-\frac9{13}(x-3)$. Untuk $y=0$ didapat $x-3=\frac{13}9$, jadi $x=\frac{40}9=4.444$.`, r`The tangent is $y=1-\frac9{13}(x-3)$. For $y=0$ we get $x-3=\frac{13}9$, so $x=\frac{40}9=4.444$.`]),
+    part([r`Berapa turunan kedua $y''$ di $(3,1)$?`, r`What is the second derivative $y''$ at $(3,1)$?`], '', -15000 / 10985, [r`**Langkah 1: turunkan sekali lagi.** Tulis $s=x+yy'$. Turunan $x^2+y^2$ adalah $2s$, dan turunan $s$ adalah $1+y'^2+yy''$. Bagi persamaan di (a) dengan 2 dan turunkan:
+
+$$8s^2+4(x^2+y^2)(1+y'^2+yy'')=25(1-y'^2-yy'')$$
+
+**Langkah 2: masukkan nilainya.** $s=3-\frac9{13}=\frac{30}{13}$ dan $y'^2=\frac{81}{169}$. Kumpulkan $y''$ di kiri:
+
+$$65y''=25\cdot\frac{88}{169}-40\cdot\frac{250}{169}-\frac{7200}{169}=-\frac{15000}{169}$$
+
+Jadi $y''=-1.366$. Tandanya negatif, karena di sini kurvanya melengkung ke bawah.`, r`**Step 1: differentiate once more.** Write $s=x+yy'$. The derivative of $x^2+y^2$ is $2s$, and the derivative of $s$ is $1+y'^2+yy''$. Divide the equation of (a) by 2 and differentiate:
+
+$$8s^2+4(x^2+y^2)(1+y'^2+yy'')=25(1-y'^2-yy'')$$
+
+**Step 2: insert the values.** $s=3-\frac9{13}=\frac{30}{13}$ and $y'^2=\frac{81}{169}$. Collect $y''$ on the left:
+
+$$65y''=25\cdot\frac{88}{169}-40\cdot\frac{250}{169}-\frac{7200}{169}=-\frac{15000}{169}$$
+
+So $y''=-1.366$. The sign is negative, because here the curve bends downwards.`]),
+    part([r`Berapa nilai $y$ di titik tertinggi kurva ini?`, r`What is the value of $y$ at the highest point of this curve?`], '', 1.25, [r`Di titik tertinggi $y'=0$. Persamaan di (a) menjadi $8(x^2+y^2)x=50x$. Untuk $x\ne0$ itu berarti $x^2+y^2=\frac{25}4$.
+
+Masukkan ke persamaan kurvanya: $x^2-y^2=\frac2{25}\cdot\frac{625}{16}=\frac{25}8$. Selisih dari keduanya adalah $2y^2=\frac{25}8$, jadi $y=\frac54$.`, r`At the highest point $y'=0$. The equation of (a) becomes $8(x^2+y^2)x=50x$. For $x\ne0$ that means $x^2+y^2=\frac{25}4$.
+
+Insert this into the equation of the curve: $x^2-y^2=\frac2{25}\cdot\frac{625}{16}=\frac{25}8$. The difference of the two is $2y^2=\frac{25}8$, so $y=\frac54$.`]),
+    part([r`Soal terpisah: berapa turunan ke-8 dari $x^3e^{2x}$ di $x=0$?`, r`A separate problem: what is the 8th derivative of $x^3e^{2x}$ at $x=0$?`], '', 10752, [r`Rumus Leibniz untuk turunan ke-$n$ dari hasil kali $uv$ adalah $\sum_{k=0}^n\binom nk u^{(k)}v^{(n-k)}$, dengan $u^{(k)}$ turunan ke-$k$.
+
+Ambil $u=x^3$. Di $x=0$ semua turunannya nol, kecuali yang ketiga, yang sama dengan $3!=6$. Turunan ke-5 dari $e^{2x}$ di 0 adalah $2^5=32$. Jadi hanya satu suku yang tersisa:
+
+$$\binom83\cdot6\cdot32=56\cdot192=10\,752$$`, r`The Leibniz formula for the $n$-th derivative of a product $uv$ is $\sum_{k=0}^n\binom nk u^{(k)}v^{(n-k)}$, with $u^{(k)}$ the $k$-th derivative.
+
+Take $u=x^3$. At $x=0$ all its derivatives vanish, except the third, which equals $3!=6$. The 5th derivative of $e^{2x}$ at 0 is $2^5=32$. So only one term is left:
+
+$$\binom83\cdot6\cdot32=56\cdot192=10\,752$$`], 0)),
 
   exam('ka-x-diferensial', 'ka-eksponen', 30, ['Pasangan diferensial', 'The differential pair'],
-    [r`Pasangan BJT dengan arus ekor $I=2$ mA punya $i_d=I\tanh\frac{v}{2V_T}$, $V_T=25.9$ mV. Dua bagian terakhir berdiri sendiri.`, r`A BJT pair with tail current $I=2$ mA has $i_d=I\tanh\frac{v}{2V_T}$, $V_T=25.9$ mV. The last parts stand on their own.`], {},
-    [r`$\tanh'0=1$ dan $\operatorname{artanh}u=\frac12\ln\frac{1+u}{1-u}$.`, r`$\tanh'0=1$ and $\operatorname{artanh}u=\frac12\ln\frac{1+u}{1-u}$.`],
-    part([r`Transkonduktansi $\frac{di_d}{dv}$ di $v=0$?`, r`The transconductance $\frac{di_d}{dv}$ at $v=0$?`], 'S', 0.002 / (2 * VT), [r`$\frac{I}{2V_T}=\frac{2}{51.8}=38.6$ mS.`, r`$\frac{I}{2V_T}=\frac{2}{51.8}=38.6$ mS.`]),
-    part([r`$v$ berapa yang memindahkan 90% arusnya, $i_d=0.9I$?`, r`Which $v$ steers $i_d=0.9I$?`], 'V', 2 * VT * atanh(0.9), [r`$2V_T\cdot\frac12\ln\frac{1.9}{0.1}=25.9\cdot2.944=76.3$ mV. Karena itu pasangan ini berubah jadi saklar di atas kira-kira 100 mV.`, r`$2V_T\cdot\frac12\ln\frac{1.9}{0.1}=25.9\cdot2.944=76.3$ mV. That is why the pair becomes a switch above roughly 100 mV.`]),
-    part([r`$\lim_{n\to\infty}\left(\frac{n+3}{n-1}\right)^n$?`, r`$\lim_{n\to\infty}\left(\frac{n+3}{n-1}\right)^n$?`], '', exp(4), [r`$\left(1+\frac3n\right)^n\Big/\left(1-\frac1n\right)^n\to\frac{e^3}{e^{-1}}=e^4=54.6$.`, r`$\left(1+\frac3n\right)^n\Big/\left(1-\frac1n\right)^n\to\frac{e^3}{e^{-1}}=e^4=54.6$.`]),
-    part([r`Nilai terbesar $x^{1/x}$ untuk $x>0$?`, r`The largest value of $x^{1/x}$ for $x>0$?`], '', exp(1 / Math.E), [r`$\frac{\ln x}x$ paling besar di $x=e$: $e^{1/e}=1.445$.`, r`$\frac{\ln x}x$ is largest at $x=e$: $e^{1/e}=1.445$.`]),
-    part([r`$f(x)=x+e^x$ dan $g$ inversnya. Berapa $g''(1)$?`, r`$f(x)=x+e^x$ and $g$ is its inverse. What is $g''(1)$?`], '', -1 / 8, [r`$g'=\frac1{f'(g)}$, jadi $g''=-\frac{f''(g)g'}{f'(g)^2}=-\frac{f''}{f'^3}$. $g(1)=0$, $f'=2$, $f''=1$.`, r`$g'=\frac1{f'(g)}$, so $g''=-\frac{f''(g)g'}{f'(g)^2}=-\frac{f''}{f'^3}$. $g(1)=0$, $f'=2$, $f''=1$.`])),
+    [r`Sebuah **pasangan diferensial** adalah dua transistor yang berbagi satu arus tetap $I$, yang disebut arus ekor. Tegangan $v$ di antara kedua masukannya menentukan bagaimana arus itu terbagi. Untuk transistor bipolar selisih kedua arusnya adalah
+
+$$i_d=I\tanh\frac v{2V_T},\qquad\tanh u=\frac{e^u-e^{-u}}{e^u+e^{-u}}$$
+
+Di sini $I=2$ mA, dan $V_T=25.9$ mV adalah tegangan termal. Fungsi $\tanh$, tangen hiperbolik, naik dari $-1$ ke $1$. Untuk $v$ yang besar seluruh arus mengalir di satu sisi, dan $i_d$ mendekati $I$.
+
+Bagian (a) dan (b) tentang pasangan ini. Bagian (c), (d), dan (e) berdiri sendiri, dan melatih fungsi eksponensial, logaritma, dan fungsi invers.`, r`A **differential pair** is two transistors that share one constant current $I$, called the tail current. The voltage $v$ between their two inputs decides how that current is divided. For bipolar transistors the difference of the two currents is
+
+$$i_d=I\tanh\frac v{2V_T},\qquad\tanh u=\frac{e^u-e^{-u}}{e^u+e^{-u}}$$
+
+Here $I=2$ mA, and $V_T=25.9$ mV is the thermal voltage. The function $\tanh$, the hyperbolic tangent, rises from $-1$ to $1$. For large $v$ the whole current flows on one side, and $i_d$ approaches $I$.
+
+Parts (a) and (b) are about this pair. Parts (c), (d) and (e) stand on their own, and practise exponentials, logarithms and inverse functions.`], {},
+    [r`Turunan $\tanh u$ di $u=0$ adalah 1. Fungsi inversnya $\operatorname{artanh}w=\frac12\ln\frac{1+w}{1-w}$.`, r`The derivative of $\tanh u$ at $u=0$ is 1. Its inverse function is $\operatorname{artanh}w=\frac12\ln\frac{1+w}{1-w}$.`],
+    part([r`Transkonduktansi adalah $\frac{di_d}{dv}$: berapa arus keluarannya berubah per volt masukan. Berapa nilainya di $v=0$?`, r`The transconductance is $\frac{di_d}{dv}$: how much the output current changes per volt of input. What is its value at $v=0$?`], 'S', 0.002 / (2 * VT), [r`Dengan aturan rantai, dan karena turunan $\tanh$ di 0 adalah 1:
+
+$$\frac{di_d}{dv}\Big|_{v=0}=\frac I{2V_T}=\frac{2\text{ mA}}{51.8\text{ mV}}=38.6\text{ mS}$$`, r`By the chain rule, and because the derivative of $\tanh$ at 0 is 1:
+
+$$\frac{di_d}{dv}\Big|_{v=0}=\frac I{2V_T}=\frac{2\text{ mA}}{51.8\text{ mV}}=38.6\text{ mS}$$`]),
+    part([r`Berapa $v$ yang dibutuhkan supaya $i_d=0.9I$?`, r`Which $v$ is needed to make $i_d=0.9I$?`], 'V', 2 * VT * atanh(0.9), [r`Dari $\tanh\frac v{2V_T}=0.9$ didapat $v=2V_T\operatorname{artanh}0.9$:
+
+$$v=2V_T\cdot\frac12\ln\frac{1.9}{0.1}=25.9\text{ mV}\cdot2.944=76.3\text{ mV}$$
+
+Jadi kurang dari 100 mV sudah cukup untuk memindahkan hampir seluruh arusnya. Di atas itu pasangan ini bekerja sebagai saklar, dan bukan lagi sebagai penguat.`, r`From $\tanh\frac v{2V_T}=0.9$ we get $v=2V_T\operatorname{artanh}0.9$:
+
+$$v=2V_T\cdot\frac12\ln\frac{1.9}{0.1}=25.9\text{ mV}\cdot2.944=76.3\text{ mV}$$
+
+So less than 100 mV is enough to steer almost the whole current. Above that the pair works as a switch, and no longer as an amplifier.`]),
+    part([r`Hitung $\lim_{n\to\infty}\left(\frac{n+3}{n-1}\right)^n$.`, r`Compute $\lim_{n\to\infty}\left(\frac{n+3}{n-1}\right)^n$.`], '', exp(4), [r`Bagi pembilang dan penyebutnya dengan $n$, dan pakai $\left(1+\frac an\right)^n\to e^a$:
+
+$$\left(\frac{n+3}{n-1}\right)^n=\frac{\left(1+\frac3n\right)^n}{\left(1-\frac1n\right)^n}\to\frac{e^3}{e^{-1}}=e^4=54.6$$`, r`Divide numerator and denominator by $n$, and use $\left(1+\frac an\right)^n\to e^a$:
+
+$$\left(\frac{n+3}{n-1}\right)^n=\frac{\left(1+\frac3n\right)^n}{\left(1-\frac1n\right)^n}\to\frac{e^3}{e^{-1}}=e^4=54.6$$`]),
+    part([r`Berapa nilai terbesar dari $x^{1/x}$ untuk $x>0$?`, r`What is the largest value of $x^{1/x}$ for $x>0$?`], '', exp(1 / Math.E), [r`Tulis $x^{1/x}=e^{\frac{\ln x}x}$. Karena fungsi eksponensial selalu naik, cukup mencari yang terbesar dari $\frac{\ln x}x$. Turunannya $\frac{1-\ln x}{x^2}$, yang positif sebelum $x=e$ dan negatif sesudahnya.
+
+Jadi yang terbesar ada di $x=e$, dengan nilai $e^{1/e}=1.445$.`, r`Write $x^{1/x}=e^{\frac{\ln x}x}$. As the exponential always rises, it is enough to find the largest value of $\frac{\ln x}x$. Its derivative is $\frac{1-\ln x}{x^2}$, which is positive before $x=e$ and negative after it.
+
+So the largest value is at $x=e$, and equals $e^{1/e}=1.445$.`]),
+    part([r`$g$ adalah fungsi invers dari $f(x)=x+e^x$, jadi $g(f(x))=x$. Berapa $g''(1)$?`, r`$g$ is the inverse function of $f(x)=x+e^x$, so $g(f(x))=x$. What is $g''(1)$?`], '', -1 / 8, [r`Dari $f(g(y))=y$ didapat $g'(y)=\frac1{f'(g(y))}$. Turunkan sekali lagi dengan aturan rantai:
+
+$$g''=-\frac{f''(g)\,g'}{f'(g)^2}=-\frac{f''(g)}{f'(g)^3}$$
+
+Karena $f(0)=1$, berlaku $g(1)=0$. Di sana $f'(0)=1+1=2$ dan $f''(0)=1$. Jadi $g''(1)=-\frac1{2^3}=-0.125$.`, r`From $f(g(y))=y$ we get $g'(y)=\frac1{f'(g(y))}$. Differentiate once more by the chain rule:
+
+$$g''=-\frac{f''(g)\,g'}{f'(g)^2}=-\frac{f''(g)}{f'(g)^3}$$
+
+Because $f(0)=1$, we have $g(1)=0$. There $f'(0)=1+1=2$ and $f''(0)=1$. So $g''(1)=-\frac1{2^3}=-0.125$.`])),
 
   exam('ka-x-bandul', 'ka-aproksimasi', 30, ['Jam bandul di hari panas', 'A pendulum clock on a hot day'],
-    [r`Periode bandul $T=2\pi\sqrt{\frac Lg}$. Batangnya memanjang 0.02% di hari panas. Bagian lain berdiri sendiri.`, r`A pendulum has period $T=2\pi\sqrt{\frac Lg}$. Its rod grows by 0.02% on a hot day. The other parts stand on their own.`], {},
-    [r`Pakai perubahan relatif: pangkat turun jadi pengali.`, r`Use relative changes: powers come down as factors.`],
-    part([r`Berapa detik jamnya terlambat dalam 24 jam?`, r`By how many seconds does the clock fall behind in 24 hours?`], 's', 8.64, [r`$\frac{dT}T=\frac12\cdot0.02\%=10^{-4}$, dikali 86400 s.`, r`$\frac{dT}T=\frac12\cdot0.02\%=10^{-4}$, times 86400 s.`]),
-    part([r`Batas galat dari $\sqrt{104}\approx10.2$ menurut $\frac M2(x-a)^2$, dengan $M$ sekecil mungkin?`, r`The error bound for $\sqrt{104}\approx10.2$ from $\frac M2(x-a)^2$, with $M$ as small as possible?`], '', 0.002, [r`$|f''|=\frac14x^{-3/2}\le\frac1{4000}$ di $[100,104]$. $\frac1{8000}\cdot16=0.002$. Galat sebenarnya 0.00196.`, r`$|f''|=\frac14x^{-3/2}\le\frac1{4000}$ on $[100,104]$. $\frac1{8000}\cdot16=0.002$. The true error is 0.00196.`]),
-    part([r`$\lim_{x\to0}\frac{e^{2x}-1-2\ln(1+x)}{x^2}$?`, r`$\lim_{x\to0}\frac{e^{2x}-1-2\ln(1+x)}{x^2}$?`], '', 3, [r`$2x+2x^2-2x+x^2=3x^2$.`, r`$2x+2x^2-2x+x^2=3x^2$.`], 0),
-    part([r`$R_1=100$ Ω paralel dengan $R_2=300$ Ω. $R_1$ naik 4%. Menurut aproksimasi linear, berapa persen hambatan totalnya naik?`, r`$R_1=100$ Ω is in parallel with $R_2=300$ Ω. $R_1$ rises by 4%. By how many percent does the total rise, to first order?`], '%', 3, [r`$\frac1R=\frac1{R_1}+\frac1{R_2}$ memberi $\frac{dR}R=\frac R{R_1}\cdot\frac{dR_1}{R_1}=\frac{75}{100}\cdot4\%$. Tepatnya 2.97%.`, r`$\frac1R=\frac1{R_1}+\frac1{R_2}$ gives $\frac{dR}R=\frac R{R_1}\cdot\frac{dR_1}{R_1}=\frac{75}{100}\cdot4\%$. Exactly 2.97%.`]),
-    part([r`Sampai sudut berapa (radian) $\cos\theta\approx1-\frac{\theta^2}2$ meleset paling banyak 0.001?`, r`Up to what angle (in radians) is $\cos\theta\approx1-\frac{\theta^2}2$ off by at most 0.001?`], 'rad', 0.024 ** 0.25, [r`Suku berikutnya $\frac{\theta^4}{24}=0.001$: $\theta=0.394$ rad, kira-kira $23°$.`, r`The next term is $\frac{\theta^4}{24}=0.001$: $\theta=0.394$ rad, about $23°$.`])),
+    [r`Sebuah jam bandul menghitung ayunan. Waktu untuk satu ayunan bolak-balik, periodenya, adalah
+
+$$T=2\pi\sqrt{\frac Lg}$$
+
+dengan $L$ panjang bandul dan $g$ percepatan gravitasi. Pada hari yang panas batang bandulnya memuai, dan $L$ bertambah 0.02%. Jam itu menunjukkan waktu yang tepat pada panjang semula.
+
+Kelima bagian melatih **aproksimasi**: mengganti sebuah fungsi dengan garis singgungnya atau dengan polinom Taylor, dan menghitung seberapa besar kesalahannya. Hanya bagian (a) yang tentang jamnya. Bagian lain berdiri sendiri.`, r`A pendulum clock counts swings. The time for one swing back and forth, its period, is
+
+$$T=2\pi\sqrt{\frac Lg}$$
+
+with $L$ the length of the pendulum and $g$ the acceleration of gravity. On a hot day the rod expands, and $L$ grows by 0.02%. The clock shows the right time at the original length.
+
+The five parts practise **approximation**: replacing a function by its tangent line or by a Taylor polynomial, and computing how large the error is. Only part (a) is about the clock. The other parts stand on their own.`], {},
+    [r`Pakai perubahan relatif. Kalau $y$ sebanding dengan $x^p$, maka untuk perubahan yang kecil $\frac{dy}y=p\,\frac{dx}x$.`, r`Use relative changes. If $y$ is proportional to $x^p$, then for small changes $\frac{dy}y=p\,\frac{dx}x$.`],
+    part([r`Berapa detik jam itu terlambat dalam 24 jam?`, r`By how many seconds does the clock fall behind in 24 hours?`], 's', 8.64, [r`$T$ sebanding dengan $L^{1/2}$, jadi $\frac{dT}T=\frac12\cdot\frac{dL}L=\frac12\cdot0.02\%=10^{-4}$.
+
+Setiap ayunan berlangsung $10^{-4}$ kali lebih lama, jadi jamnya kehilangan bagian yang sama dari satu hari: $86\,400\cdot10^{-4}=8.64$ s.`, r`$T$ is proportional to $L^{1/2}$, so $\frac{dT}T=\frac12\cdot\frac{dL}L=\frac12\cdot0.02\%=10^{-4}$.
+
+Every swing takes longer by a fraction of $10^{-4}$, so the clock loses the same fraction of a day: $86\,400\cdot10^{-4}=8.64$ s.`]),
+    part([r`Garis singgung dari $f(x)=\sqrt x$ di $a=100$ memberi $\sqrt{104}\approx10.2$. Galatnya paling banyak $\frac M2(x-a)^2$, dengan $M$ sebuah batas atas untuk $\lvert f''\rvert$ di antara $a$ dan $x$. Berapa batas ini untuk $M$ yang sekecil mungkin?`, r`The tangent line of $f(x)=\sqrt x$ at $a=100$ gives $\sqrt{104}\approx10.2$. The error is at most $\frac M2(x-a)^2$, with $M$ an upper bound for $\lvert f''\rvert$ between $a$ and $x$. What is this bound for the smallest possible $M$?`], '', 0.002, [r`$\lvert f''(x)\rvert=\frac14x^{-3/2}$ turun dengan $x$, jadi di $[100,104]$ yang terbesar ada di $x=100$: $M=\frac1{4000}$.
+
+Batasnya $\frac12\cdot\frac1{4000}\cdot4^2=0.002$. Galat yang sebenarnya, $10.2-\sqrt{104}=0.00196$, memang sedikit lebih kecil.`, r`$\lvert f''(x)\rvert=\frac14x^{-3/2}$ falls with $x$, so on $[100,104]$ it is largest at $x=100$: $M=\frac1{4000}$.
+
+The bound is $\frac12\cdot\frac1{4000}\cdot4^2=0.002$. The true error, $10.2-\sqrt{104}=0.00196$, is indeed slightly smaller.`]),
+    part([r`Hitung $\lim_{x\to0}\frac{e^{2x}-1-2\ln(1+x)}{x^2}$ dengan polinom Taylor.`, r`Compute $\lim_{x\to0}\frac{e^{2x}-1-2\ln(1+x)}{x^2}$ with Taylor polynomials.`], '', 3, [r`Sampai orde dua $e^{2x}\approx1+2x+2x^2$ dan $\ln(1+x)\approx x-\frac{x^2}2$. Jadi pembilangnya
+
+$$2x+2x^2-2x+x^2=3x^2$$
+
+ditambah suku-suku dengan $x^3$ dan lebih tinggi, yang hilang di limitnya. Hasilnya 3.`, r`To second order $e^{2x}\approx1+2x+2x^2$ and $\ln(1+x)\approx x-\frac{x^2}2$. So the numerator is
+
+$$2x+2x^2-2x+x^2=3x^2$$
+
+plus terms with $x^3$ and higher, which vanish in the limit. The result is 3.`], 0),
+    part([r`Resistor $R_1=100$ Ω terhubung paralel dengan $R_2=300$ Ω. Hambatan totalnya $R$ memenuhi $\frac1R=\frac1{R_1}+\frac1{R_2}$. $R_1$ naik 4%. Menurut aproksimasi linear, berapa persen $R$ naik?`, r`A resistor $R_1=100$ Ω is connected in parallel with $R_2=300$ Ω. The total resistance $R$ satisfies $\frac1R=\frac1{R_1}+\frac1{R_2}$. $R_1$ rises by 4%. By how many percent does $R$ rise, in the linear approximation?`], '%', 3, [r`Turunkan persamaannya, dengan $R_2$ tetap: $\frac{dR}{R^2}=\frac{dR_1}{R_1^2}$. Tulis sebagai perubahan relatif:
+
+$$\frac{dR}R=\frac R{R_1}\cdot\frac{dR_1}{R_1}$$
+
+Dengan $R=\frac{100\cdot300}{400}=75$ Ω itu $\frac{75}{100}\cdot4\%=3\%$. Hitungan yang tepat memberi 2.97%.`, r`Differentiate the equation, with $R_2$ constant: $\frac{dR}{R^2}=\frac{dR_1}{R_1^2}$. Write it as relative changes:
+
+$$\frac{dR}R=\frac R{R_1}\cdot\frac{dR_1}{R_1}$$
+
+With $R=\frac{100\cdot300}{400}=75$ Ω that is $\frac{75}{100}\cdot4\%=3\%$. The exact computation gives 2.97%.`]),
+    part([r`Sampai sudut berapa, dalam radian, galat dari $\cos\theta\approx1-\frac{\theta^2}2$ paling banyak 0.001? Taksir galatnya dengan suku Taylor yang berikutnya.`, r`Up to what angle, in radians, is the error of $\cos\theta\approx1-\frac{\theta^2}2$ at most 0.001? Estimate the error by the next Taylor term.`], 'rad', 0.024 ** 0.25, [r`Suku yang berikutnya di deret Taylor dari kosinus adalah $\frac{\theta^4}{4!}=\frac{\theta^4}{24}$. Syarat $\frac{\theta^4}{24}=0.001$ memberi $\theta=0.024^{1/4}=0.394$ rad, kira-kira $23°$.
+
+Deretnya berganti tanda, jadi galat yang sebenarnya sedikit lebih kecil daripada suku ini.`, r`The next term in the Taylor series of the cosine is $\frac{\theta^4}{4!}=\frac{\theta^4}{24}$. The condition $\frac{\theta^4}{24}=0.001$ gives $\theta=0.024^{1/4}=0.394$ rad, about $23°$.
+
+The series alternates in sign, so the true error is slightly smaller than this term.`])),
 ];
 
 const USES = [
   exam('ka-x-ekstrem', 'ka-ekstrem', 35, ['Beban terbaik dan tangga yang licin', 'The best load and a slipping ladder'],
-    [r`Sumber 12 V dengan resistansi dalam 3 Ω sudah dibebani 6 Ω. Kamu menambah $R$ paralel dengan 6 Ω itu. Tangga di bagian akhir panjangnya 5 m, dan kakinya ditarik menjauh dari tembok dengan laju tetap 0.4 m/s.`, r`A 12 V source with internal resistance 3 Ω already feeds a 6 Ω load. You add $R$ in parallel with it. The ladder in the last parts is 5 m long, and its foot is pulled away from the wall at a constant 0.4 m/s.`], {},
-    [r`Sederhanakan dulu semuanya selain $R$ jadi satu sumber dan satu resistor.`, r`First reduce everything except $R$ to one source and one resistor.`],
-    part([r`$R$ berapa yang menerima daya terbesar?`, r`Which $R$ receives the most power?`], 'Ω', 2, [r`Thévenin: $12\cdot\frac69=8$ V dan $3\parallel6=2$ Ω.`, r`Thévenin: $12\cdot\frac69=8$ V and $3\parallel6=2$ Ω.`]),
-    part([r`Berapa daya itu?`, r`How much is it?`], 'W', 8, [r`$\frac{8^2}{4\cdot2}$.`, r`$\frac{8^2}{4\cdot2}$.`]),
-    part([r`Kerucut terbesar di dalam bola: berapa bagian volume bolanya?`, r`The largest cone inside a sphere: what fraction of the sphere's volume?`], '', 8 / 27, [r`Tinggi $h$, $r^2=h(2R-h)$. $V\propto2Rh^2-h^3$ paling besar di $h=\frac43R$: $\frac{32\pi R^3}{81}$, dibagi $\frac43\pi R^3$ jadi $\frac8{27}=0.296$.`, r`Height $h$, $r^2=h(2R-h)$. $V\propto2Rh^2-h^3$ is largest at $h=\frac43R$: $\frac{32\pi R^3}{81}$, over $\frac43\pi R^3$ is $\frac8{27}=0.296$.`]),
-    part([r`Kaki tangga 3 m dari tembok. Laju perubahan sudutnya terhadap lantai (besarnya, rad/s)?`, r`The ladder's foot is 3 m from the wall. How fast does its angle to the floor change (size, rad/s)?`], 'rad/s', 0.1, [r`$x=5\cos\theta$: $\dot x=-5\sin\theta\,\dot\theta$, dan $5\sin\theta=4$. $\frac{0.4}4$.`, r`$x=5\cos\theta$: $\dot x=-5\sin\theta\,\dot\theta$, and $5\sin\theta=4$. $\frac{0.4}4$.`]),
-    part([r`Saat itu, percepatan ujung atasnya dalam m/s² (positif ke atas)?`, r`At that moment, the acceleration of its top in m/s² (positive upwards)?`], '', -0.0625, [r`$y=\sqrt{25-x^2}$, $\ddot y=-\frac{25}{y^3}\dot x^2=-\frac{25}{64}\cdot0.16$. Di $y\to0$ rumus ini meledak: tangga yang nyata lepas dari tembok sebelum itu.`, r`$y=\sqrt{25-x^2}$, $\ddot y=-\frac{25}{y^3}\dot x^2=-\frac{25}{64}\cdot0.16$. As $y\to0$ the formula blows up: a real ladder leaves the wall before that.`])),
+    [r`Bagian (a) dan (b): sebuah sumber tegangan 12 V punya resistansi dalam 3 Ω, dan sudah terhubung ke sebuah beban 6 Ω. Kita menambahkan sebuah resistor $R$ paralel dengan beban 6 Ω itu, dan ingin supaya $R$ menerima daya sebesar mungkin.
+
+Bagian (c): sebuah kerucut tegak ada di dalam sebuah bola dengan jari-jari $R$. Puncak kerucut dan lingkaran alasnya ada di permukaan bola. Volume kerucut adalah $\frac13\pi r^2h$, dengan $r$ jari-jari alas dan $h$ tingginya.
+
+Bagian (d) dan (e): sebuah tangga dengan panjang 5 m bersandar di tembok yang tegak, di lantai yang datar. Kakinya ditarik menjauh dari tembok dengan laju tetap 0.4 m/s, dan ujung atasnya tetap menyentuh tembok. $x$ adalah jarak kakinya dari tembok, $y$ tinggi ujung atasnya, dan $\theta$ sudutnya dengan lantai. Sebuah titik di atas huruf berarti turunan terhadap waktu.`, r`Parts (a) and (b): a 12 V voltage source has an internal resistance of 3 Ω, and is already connected to a 6 Ω load. We add a resistor $R$ in parallel with that 6 Ω load, and want $R$ to receive as much power as possible.
+
+Part (c): an upright cone is inside a sphere of radius $R$. The tip of the cone and the circle of its base are on the surface of the sphere. The volume of a cone is $\frac13\pi r^2h$, with $r$ the radius of the base and $h$ the height.
+
+Parts (d) and (e): a ladder 5 m long leans against a vertical wall, on level ground. Its foot is pulled away from the wall at a constant speed of 0.4 m/s, and its top keeps touching the wall. $x$ is the distance of the foot from the wall, $y$ the height of the top, and $\theta$ the angle with the ground. A dot above a letter means a derivative with respect to time.`], {},
+    [r`Untuk (a), ganti dulu semuanya selain $R$ dengan satu sumber dan satu resistor (teorema Thévenin).`, r`For (a), first replace everything except $R$ by one source and one resistor (Thévenin's theorem).`],
+    part([r`Berapa $R$ yang menerima daya terbesar?`, r`Which $R$ receives the most power?`], 'Ω', 2, [r`**Sederhanakan.** Tanpa $R$ tegangan di beban adalah $V=12\cdot\frac6{3+6}=8$ V. Resistansi yang dilihat dari sana, dengan sumbernya dimatikan, adalah 3 Ω paralel dengan 6 Ω: $R_0=2$ Ω.
+
+**Cari maksimumnya.** Daya di $R$ adalah $P=\frac{V^2R}{(R+R_0)^2}$. Turunannya sebanding dengan $(R+R_0)-2R=R_0-R$. Itu positif untuk $R<R_0$ dan negatif untuk $R>R_0$, jadi yang terbaik $R=R_0=2$ Ω.`, r`**Simplify.** Without $R$ the voltage at the load is $V=12\cdot\frac6{3+6}=8$ V. The resistance seen from there, with the source switched off, is 3 Ω in parallel with 6 Ω: $R_0=2$ Ω.
+
+**Find the maximum.** The power in $R$ is $P=\frac{V^2R}{(R+R_0)^2}$. Its derivative is proportional to $(R+R_0)-2R=R_0-R$. That is positive for $R<R_0$ and negative for $R>R_0$, so the best value is $R=R_0=2$ Ω.`]),
+    part([r`Berapa daya terbesar itu?`, r`How large is that greatest power?`], 'W', 8, [r`Dengan $R=R_0$ dayanya $\frac{V^2R_0}{(2R_0)^2}=\frac{V^2}{4R_0}=\frac{8^2}{4\cdot2}=8$ W.`, r`With $R=R_0$ the power is $\frac{V^2R_0}{(2R_0)^2}=\frac{V^2}{4R_0}=\frac{8^2}{4\cdot2}=8$ W.`]),
+    part([r`Untuk kerucut terbesar di dalam bola: berapa bagian dari volume bola yang ia isi?`, r`For the largest cone inside the sphere: what fraction of the volume of the sphere does it fill?`], '', 8 / 27, [r`**Hubungkan $r$ dan $h$.** Alasnya ada di jarak $h-R$ dari pusat bola, jadi $r^2=R^2-(h-R)^2=h(2R-h)$.
+
+**Cari maksimumnya.** $V=\frac\pi3(2Rh^2-h^3)$, dengan turunan $\frac\pi3h(4R-3h)$. Ia nol di $h=\frac43R$, dan di sana berubah dari positif ke negatif.
+
+**Hitung.** $V=\frac\pi3\cdot\frac{32}{27}R^3=\frac{32\pi R^3}{81}$. Bagi dengan $\frac43\pi R^3$: hasilnya $\frac8{27}=0.296$, untuk bola dengan ukuran apa pun.`, r`**Relate $r$ and $h$.** The base is at the distance $h-R$ from the centre of the sphere, so $r^2=R^2-(h-R)^2=h(2R-h)$.
+
+**Find the maximum.** $V=\frac\pi3(2Rh^2-h^3)$, with the derivative $\frac\pi3h(4R-3h)$. It is zero at $h=\frac43R$, and changes from positive to negative there.
+
+**Compute.** $V=\frac\pi3\cdot\frac{32}{27}R^3=\frac{32\pi R^3}{81}$. Divide by $\frac43\pi R^3$: the result is $\frac8{27}=0.296$, for a sphere of any size.`]),
+    part([r`Saat kaki tangga ada 3 m dari tembok, seberapa cepat sudut $\theta$ berubah? Berikan besarnya dalam rad/s.`, r`When the foot of the ladder is 3 m from the wall, how fast does the angle $\theta$ change? Give the size in rad/s.`], 'rad/s', 0.1, [r`$x=5\cos\theta$, jadi $\dot x=-5\sin\theta\cdot\dot\theta$. Untuk $x=3$ tinggi ujung atasnya $y=5\sin\theta=4$ m. Jadi $\lvert\dot\theta\rvert=\frac{0.4}4=0.1$ rad/s, dan sudutnya mengecil.`, r`$x=5\cos\theta$, so $\dot x=-5\sin\theta\cdot\dot\theta$. For $x=3$ the height of the top is $y=5\sin\theta=4$ m. So $\lvert\dot\theta\rvert=\frac{0.4}4=0.1$ rad/s, and the angle is decreasing.`]),
+    part([r`Pada saat yang sama, berapa percepatan $\ddot y$ dari ujung atasnya dalam m/s²? Arah ke atas positif.`, r`At the same moment, what is the acceleration $\ddot y$ of the top in m/s²? Upwards is positive.`], '', -0.0625, [r`Dari $x^2+y^2=25$ didapat $x\dot x+y\dot y=0$. Turunkan sekali lagi, dengan $\ddot x=0$: $\dot x^2+\dot y^2+y\ddot y=0$. Masukkan $\dot y=-\frac{x\dot x}y$:
+
+$$\ddot y=-\frac{\dot x^2}y\left(1+\frac{x^2}{y^2}\right)=-\frac{25\,\dot x^2}{y^3}=-\frac{25\cdot0.16}{64}=-0.0625$$
+
+Untuk $y\to0$ rumus ini menuju tak hingga. Tangga yang nyata sudah lepas dari tembok sebelum itu.`, r`From $x^2+y^2=25$ we get $x\dot x+y\dot y=0$. Differentiate once more, with $\ddot x=0$: $\dot x^2+\dot y^2+y\ddot y=0$. Insert $\dot y=-\frac{x\dot x}y$:
+
+$$\ddot y=-\frac{\dot x^2}y\left(1+\frac{x^2}{y^2}\right)=-\frac{25\,\dot x^2}{y^3}=-\frac{25\cdot0.16}{64}=-0.0625$$
+
+For $y\to0$ this formula tends to infinity. A real ladder leaves the wall before that.`])),
 
   exam('ka-x-newton', 'ka-newton', 30, ['Newton dengan tangan', 'Newton by hand'],
-    [r`Dua bagian pertama mencari $\sqrt[3]{20}=2.7144176$ dengan $f=x^3-20$ dari $x_0=3$.`, r`The first two parts look for $\sqrt[3]{20}=2.7144176$ with $f=x^3-20$ from $x_0=3$.`], {},
-    [r`Untuk $x^3=a$: $x\to\frac13\left(2x+\frac a{x^2}\right)$.`, r`For $x^3=a$: $x\to\frac13\left(2x+\frac a{x^2}\right)$.`],
-    part([r`$x_1$?`, r`$x_1$?`], '', 74 / 27, [r`$3-\frac7{27}=2.7407$.`, r`$3-\frac7{27}=2.7407$.`]),
-    part([r`Galat $x_2$?`, r`The error of $x_2$?`], '', second - cbrt(20), [r`$x_2=2.714670$, galatnya $2.52\cdot10^{-4}$. Taksirannya $\frac{f''}{2f'}e_1^2=\frac{e_1^2}{x}=\frac{0.0263^2}{2.714}=2.55\cdot10^{-4}$.`, r`$x_2=2.714670$, an error of $2.52\cdot10^{-4}$. The estimate is $\frac{f''}{2f'}e_1^2=\frac{e_1^2}{x}=\frac{0.0263^2}{2.714}=2.55\cdot10^{-4}$.`]),
-    part([r`$f=x^3-5x$ dari $x_0=1$. Berapa $x_{101}$?`, r`$f=x^3-5x$ from $x_0=1$. What is $x_{101}$?`], '', -1, [r`$1-\frac{-4}{-2}=-1$, dan karena $f$ ganjil, kembali ke 1. Ia bolak-balik selamanya, dan ke-101 ada di $-1$.`, r`$1-\frac{-4}{-2}=-1$, and as $f$ is odd, back to 1. It alternates forever, and number 101 is at $-1$.`], 0),
-    part([r`$\frac1{\sqrt{16}}$ tanpa pembagian: $x\to\frac x2(3-16x^2)$. Satu langkah dari 0.3?`, r`$\frac1{\sqrt{16}}$ without division: $x\to\frac x2(3-16x^2)$. One step from 0.3?`], '', 0.234, [r`$0.15\cdot(3-1.44)$. Rumusnya Newton untuk $\frac1{x^2}-a$, dipakai prosesor grafis untuk menormalkan vektor.`, r`$0.15\cdot(3-1.44)$. The formula is Newton for $\frac1{x^2}-a$, used by graphics processors to normalise vectors.`]),
-    part([r`$e^x=1000$ dari $x_0=20$. Berapa langkah sampai galatnya di bawah $10^{-6}$?`, r`$e^x=1000$ from $x_0=20$. How many steps until the error is below $10^{-6}$?`], '', 17, [r`$x\to x-1+1000e^{-x}$. Selama $e^x\gg1000$ tiap langkah cuma mundur 1: dua belas langkah lebih habis untuk mendekat. Sesudah itu kuadratik.`, r`$x\to x-1+1000e^{-x}$. While $e^x\gg1000$ each step only goes back by 1: a dozen steps are spent just getting close. After that it is quadratic.`], 0)),
+    [r`**Metode Newton** mencari akar sebuah fungsi $f$, yaitu $x$ dengan $f(x)=0$. Dari sebuah tebakan $x_k$ kita mengikuti garis singgungnya sampai ke sumbu $x$, dan mengambil titik itu sebagai tebakan berikutnya:
+
+$$x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}$$
+
+$x_0$ adalah tebakan awal, dan galat $e_k$ adalah $x_k$ dikurangi akar yang sebenarnya. Di dekat sebuah akar di mana $f'\ne0$, galatnya memenuhi $e_{k+1}\approx\frac{f''}{2f'}e_k^2$. Itu disebut konvergensi kuadratik.
+
+Bagian (a) dan (b) mencari $\sqrt[3]{20}=2.7144176$ sebagai akar dari $f(x)=x^3-20$, mulai di $x_0=3$. Bagian lain berdiri sendiri.`, r`**Newton's method** finds a root of a function $f$, an $x$ with $f(x)=0$. From a guess $x_k$ we follow the tangent line to the $x$ axis, and take that point as the next guess:
+
+$$x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}$$
+
+$x_0$ is the first guess, and the error $e_k$ is $x_k$ minus the true root. Near a root where $f'\ne0$, the error obeys $e_{k+1}\approx\frac{f''}{2f'}e_k^2$. That is called quadratic convergence.
+
+Parts (a) and (b) look for $\sqrt[3]{20}=2.7144176$ as the root of $f(x)=x^3-20$, starting at $x_0=3$. The other parts stand on their own.`], {},
+    [r`Untuk $f(x)=x^3-a$ rumusnya menjadi $x_{k+1}=\frac13\left(2x_k+\frac a{x_k^2}\right)$.`, r`For $f(x)=x^3-a$ the formula becomes $x_{k+1}=\frac13\left(2x_k+\frac a{x_k^2}\right)$.`],
+    part([r`Berapa $x_1$?`, r`What is $x_1$?`], '', 74 / 27, [r`$f(3)=27-20=7$ dan $f'(3)=3\cdot9=27$. Jadi $x_1=3-\frac7{27}=\frac{74}{27}=2.7407$.`, r`$f(3)=27-20=7$ and $f'(3)=3\cdot9=27$. So $x_1=3-\frac7{27}=\frac{74}{27}=2.7407$.`]),
+    part([r`Berapa galat dari $x_2$?`, r`What is the error of $x_2$?`], '', second - cbrt(20), [r`Satu langkah lagi memberi $x_2=\frac13\left(2\cdot2.74074+\frac{20}{2.74074^2}\right)=2.714670$. Galatnya $2.714670-2.714418=2.52\cdot10^{-4}$.
+
+Rumus kuadratiknya meramalkan ini. Di sini $\frac{f''}{2f'}=\frac{6x}{6x^2}=\frac1x$, dan $e_1=0.0263$. Jadi $e_2\approx\frac{0.0263^2}{2.714}=2.55\cdot10^{-4}$.`, r`One more step gives $x_2=\frac13\left(2\cdot2.74074+\frac{20}{2.74074^2}\right)=2.714670$. Its error is $2.714670-2.714418=2.52\cdot10^{-4}$.
+
+The quadratic formula predicts this. Here $\frac{f''}{2f'}=\frac{6x}{6x^2}=\frac1x$, and $e_1=0.0263$. So $e_2\approx\frac{0.0263^2}{2.714}=2.55\cdot10^{-4}$.`]),
+    part([r`Metode Newton dipakai untuk $f(x)=x^3-5x$, mulai di $x_0=1$. Berapa $x_{101}$?`, r`Newton's method is used for $f(x)=x^3-5x$, starting at $x_0=1$. What is $x_{101}$?`], '', -1, [r`$f(1)=-4$ dan $f'(1)=3-5=-2$, jadi $x_1=1-\frac{-4}{-2}=-1$. Karena $f$ ganjil, langkah dari $-1$ adalah cerminnya, jadi $x_2=1$.
+
+Tebakannya bolak-balik selamanya, dan tidak pernah sampai ke sebuah akar. Untuk nomor yang ganjil nilainya $-1$.`, r`$f(1)=-4$ and $f'(1)=3-5=-2$, so $x_1=1-\frac{-4}{-2}=-1$. As $f$ is odd, the step from $-1$ is the mirror image, so $x_2=1$.
+
+The guesses alternate forever, and never reach a root. For odd numbers the value is $-1$.`], 0),
+    part([r`Kita mencari $\frac1{\sqrt a}$ untuk $a=16$ sebagai akar dari $f(x)=\frac1{x^2}-a$. Metode Newton menjadi $x_{k+1}=\frac{x_k}2(3-ax_k^2)$, tanpa pembagian oleh sebuah peubah. Berapa $x_1$ untuk $x_0=0.3$?`, r`We look for $\frac1{\sqrt a}$ with $a=16$ as the root of $f(x)=\frac1{x^2}-a$. Newton's method becomes $x_{k+1}=\frac{x_k}2(3-ax_k^2)$, without dividing by a variable. What is $x_1$ for $x_0=0.3$?`], '', 0.234, [r`$x_1=0.15\cdot(3-16\cdot0.09)=0.15\cdot1.56=0.234$. Jawaban yang tepat 0.25.
+
+Rumus ini didapat dari $f'(x)=-\frac2{x^3}$. Prosesor grafis memakainya untuk membagi sebuah vektor dengan panjangnya, karena perkalian lebih murah daripada pembagian.`, r`$x_1=0.15\cdot(3-16\cdot0.09)=0.15\cdot1.56=0.234$. The exact answer is 0.25.
+
+This formula follows from $f'(x)=-\frac2{x^3}$. Graphics processors use it to divide a vector by its length, because multiplying is cheaper than dividing.`]),
+    part([r`Kita menyelesaikan $e^x=1000$ dengan $f(x)=e^x-1000$, mulai di $x_0=20$. Berapa langkah sampai galatnya di bawah $10^{-6}$? Pakai kalkulator atau program pendek.`, r`We solve $e^x=1000$ with $f(x)=e^x-1000$, starting at $x_0=20$. How many steps until the error is below $10^{-6}$? Use a calculator or a short program.`], '', 17, [r`Langkahnya $x_{k+1}=x_k-1+1000e^{-x_k}$. Selama $e^x$ jauh lebih besar dari 1000, suku terakhirnya hampir nol, dan setiap langkah hanya mundur 1.
+
+Dari 20 ke akarnya, $\ln1000=6.908$, sekitar dua belas langkah habis hanya untuk mendekat. Sesudah itu galatnya dikuadratkan di setiap langkah. Seluruhnya 17 langkah.
+
+Jadi konvergensi kuadratik hanya menolong kalau tebakan awalnya sudah cukup dekat.`, r`The step is $x_{k+1}=x_k-1+1000e^{-x_k}$. As long as $e^x$ is much larger than 1000, the last term is almost zero, and every step only goes back by 1.
+
+From 20 to the root, $\ln1000=6.908$, about a dozen steps are spent just getting close. After that the error is squared at every step. In all it takes 17 steps.
+
+So quadratic convergence helps only if the first guess is already close enough.`], 0)),
 
   exam('ka-x-rata', 'ka-nilai-rata', 30, ['Akar, rem, dan ketaksamaan', 'Roots, brakes and an inequality'],
-    [r`$p(x)=3x^4-8x^3-6x^2+24x+c$ di dua bagian tengah.`, r`$p(x)=3x^4-8x^3-6x^2+24x+c$ in the two middle parts.`], {},
-    [r`Di antara dua akar selalu ada akar turunannya. Hitung nilai $p$ di titik-titik kritisnya.`, r`Between two roots there is always a root of the derivative. Compute $p$ at its critical points.`],
-    part([r`$c$ dari teorema nilai rata-rata untuk $x^3$ di $[0,3]$?`, r`The $c$ of the mean value theorem for $x^3$ on $[0,3]$?`], '', sqrt(3), [r`$3c^2=\frac{27}3$.`, r`$3c^2=\frac{27}3$.`]),
-    part([r`Berapa akar real $p$ untuk $c=-10$?`, r`How many real roots has $p$ for $c=-10$?`], '', 4, [r`$p'=12(x-1)(x+1)(x-2)$. $p(-1)=c-19=-29$, $p(1)=c+13=3$, $p(2)=c+8=-2$: tiga pergantian tanda di dalam, ditambah ujungnya.`, r`$p'=12(x-1)(x+1)(x-2)$. $p(-1)=c-19=-29$, $p(1)=c+13=3$, $p(2)=c+8=-2$: signs change between them, and the ends add two more.`], 0),
-    part([r`Nilai $c$ yang memberi 4 akar real berbeda membentuk selang. Berapa panjangnya?`, r`The values of $c$ that give 4 distinct real roots form an interval. How long is it?`], '', 5, [r`Perlu $c-19<0$, $c+13>0$, $c+8<0$: $-13<c<-8$.`, r`We need $c-19<0$, $c+13>0$, $c+8<0$: $-13<c<-8$.`], 0),
-    part([r`Kereta menempuh 1.2 km dari diam ke diam dalam 60 s. Percepatannya paling besar $A$, perlambatannya paling besar $2A$. $A$ terkecil yang mungkin, dalam m/s²?`, r`A train covers 1.2 km from rest to rest in 60 s. It accelerates at most at $A$ and brakes at most at $2A$. The smallest possible $A$, in m/s²?`], '', 1, [r`Grafik kecepatan terbaiknya segitiga: naik 40 s, turun 20 s, puncak $40A$. Luasnya $\frac12\cdot60\cdot40A=1200A$.`, r`The best velocity graph is a triangle: 40 s up, 20 s down, peak $40A$. Its area is $\frac12\cdot60\cdot40A=1200A$.`]),
-    part([r`$C$ terkecil sehingga $\ln x\le C\sqrt x$ untuk semua $x>0$?`, r`The smallest $C$ with $\ln x\le C\sqrt x$ for all $x>0$?`], '', 2 / Math.E, [r`$\frac{\ln x}{\sqrt x}$ paling besar saat $\ln x=2$: $\frac2e=0.736$.`, r`$\frac{\ln x}{\sqrt x}$ is largest when $\ln x=2$: $\frac2e=0.736$.`])),
+    [r`**Teorema nilai rata-rata** berkata: kalau $f$ kontinu di $[a,b]$ dan punya turunan di antaranya, ada sebuah $c$ di antara $a$ dan $b$ dengan
+
+$$f'(c)=\frac{f(b)-f(a)}{b-a}$$
+
+Akibatnya, di antara dua akar sebuah fungsi selalu ada akar dari turunannya. Dan sebuah fungsi naik di mana turunannya positif, dan turun di mana turunannya negatif.
+
+Di bagian (b) dan (c) kita memakai polinom berikut, dengan $c$ di sini sebuah konstanta yang boleh dipilih:
+
+$$p(x)=3x^4-8x^3-6x^2+24x+c$$
+
+Bagian (a), (d), dan (e) berdiri sendiri.`, r`The **mean value theorem** says: if $f$ is continuous on $[a,b]$ and has a derivative in between, there is a $c$ between $a$ and $b$ with
+
+$$f'(c)=\frac{f(b)-f(a)}{b-a}$$
+
+As a consequence, between two roots of a function there is always a root of its derivative. And a function rises where its derivative is positive, and falls where it is negative.
+
+In parts (b) and (c) we use the following polynomial, where $c$ is now a constant that may be chosen:
+
+$$p(x)=3x^4-8x^3-6x^2+24x+c$$
+
+Parts (a), (d) and (e) stand on their own.`], {},
+    [r`Cari titik di mana $p'=0$, dan hitung $p$ di sana. Tanda dari nilai-nilai itu menentukan banyaknya akar.`, r`Find the points where $p'=0$, and compute $p$ there. The signs of those values determine the number of roots.`],
+    part([r`Berapa $c$ dari teorema nilai rata-rata untuk $f(x)=x^3$ di selang $[0,3]$?`, r`What is the $c$ of the mean value theorem for $f(x)=x^3$ on the interval $[0,3]$?`], '', sqrt(3), [r`Kemiringan rata-ratanya $\frac{27-0}3=9$. Jadi $3c^2=9$, dan di dalam selangnya $c=\sqrt3=1.732$.`, r`The average slope is $\frac{27-0}3=9$. So $3c^2=9$, and inside the interval $c=\sqrt3=1.732$.`]),
+    part([r`Berapa akar real yang dimiliki $p$ untuk $c=-10$?`, r`How many real roots does $p$ have for $c=-10$?`], '', 4, [r`**Titik kritisnya.** $p'(x)=12x^3-24x^2-12x+24=12(x-1)(x+1)(x-2)$, jadi $p'=0$ di $-1$, $1$, dan $2$.
+
+**Nilai di sana.** $p(-1)=c-19=-29$, $p(1)=c+13=3$, dan $p(2)=c+8=-2$. Untuk $x\to\pm\infty$ nilainya menuju $+\infty$.
+
+**Hitung akarnya.** Tandanya berturut-turut $+,-,+,-,+$, jadi ada 4 pergantian. Di setiap bagian $p$ hanya naik atau hanya turun, jadi tidak ada akar yang lain.`, r`**The critical points.** $p'(x)=12x^3-24x^2-12x+24=12(x-1)(x+1)(x-2)$, so $p'=0$ at $-1$, $1$ and $2$.
+
+**The values there.** $p(-1)=c-19=-29$, $p(1)=c+13=3$, and $p(2)=c+8=-2$. For $x\to\pm\infty$ the value tends to $+\infty$.
+
+**Count the roots.** The signs are $+,-,+,-,+$ in turn, so there are 4 changes. On each piece $p$ only rises or only falls, so there are no other roots.`], 0),
+    part([r`Nilai $c$ di mana $p$ punya 4 akar real yang berbeda membentuk sebuah selang. Berapa panjang selang itu?`, r`The values of $c$ for which $p$ has 4 different real roots form an interval. How long is that interval?`], '', 5, [r`Tandanya harus berganti empat kali seperti di (b). Itu membutuhkan $c-19<0$, $c+13>0$, dan $c+8<0$ sekaligus.
+
+Jadi $-13<c<-8$, sebuah selang dengan panjang 5.`, r`The signs must change four times as in (b). That requires $c-19<0$, $c+13>0$ and $c+8<0$ at the same time.
+
+So $-13<c<-8$, an interval of length 5.`], 0),
+    part([r`Sebuah kereta menempuh 1.2 km dari diam sampai diam lagi, tepat dalam 60 s. Percepatannya tidak pernah lebih dari $A$, dan perlambatannya tidak pernah lebih dari $2A$. Berapa $A$ terkecil yang mungkin, dalam m/s²?`, r`A train covers 1.2 km from rest to rest, in exactly 60 s. Its acceleration never exceeds $A$, and its braking never exceeds $2A$. What is the smallest possible $A$, in m/s²?`], '', 1, [r`**Batas untuk kecepatannya.** Karena teorema nilai rata-rata, kecepatan pada saat $t$ paling besar $At$, dan juga paling besar $2A(60-t)$, supaya kereta masih bisa berhenti.
+
+**Kasus terbaik.** Kedua batas bertemu di $t=40$ s, dengan kecepatan $40A$. Jaraknya paling banyak luas segitiga itu: $\frac12\cdot60\cdot40A=1200A$.
+
+**Hasilnya.** Dari $1200A\ge1200$ m didapat $A\ge1$ m/s². Nilai itu tercapai kalau kereta memakai kedua batasnya sepenuhnya.`, r`**A limit on the speed.** By the mean value theorem, the speed at time $t$ is at most $At$, and also at most $2A(60-t)$, so that the train can still stop.
+
+**The best case.** The two limits meet at $t=40$ s, at a speed of $40A$. The distance is at most the area of that triangle: $\frac12\cdot60\cdot40A=1200A$.
+
+**The result.** From $1200A\ge1200$ m we get $A\ge1$ m/s². That value is reached if the train uses both limits fully.`]),
+    part([r`Berapa bilangan $C$ terkecil sehingga $\ln x\le C\sqrt x$ untuk semua $x>0$?`, r`What is the smallest number $C$ such that $\ln x\le C\sqrt x$ for all $x>0$?`], '', 2 / Math.E, [r`$C$ harus sebesar nilai terbesar dari $g(x)=\frac{\ln x}{\sqrt x}$. Turunannya
+
+$$g'(x)=\frac{2-\ln x}{2x^{3/2}}$$
+
+Itu positif sebelum $x=e^2$ dan negatif sesudahnya. Jadi yang terbesar $g(e^2)=\frac2e=0.736$.
+
+Akibatnya logaritma selalu kalah dari akar, walaupun akar itu sendiri naik dengan lambat.`, r`$C$ must equal the largest value of $g(x)=\frac{\ln x}{\sqrt x}$. Its derivative is
+
+$$g'(x)=\frac{2-\ln x}{2x^{3/2}}$$
+
+That is positive before $x=e^2$ and negative after it. So the largest value is $g(e^2)=\frac2e=0.736$.
+
+As a consequence the logarithm always loses to the square root, although the root itself grows slowly.`])),
 
   exam('ka-x-terpisah', 'ka-terpisah', 35, ['Kopi, konverter, dan perahu', 'Coffee, a converter and a boat'],
-    [r`Empat keadaan yang semuanya persamaan terpisah.`, r`Situations that all lead to separable equations.`], {},
-    [r`Untuk perahu, $\frac{dv}{dt}=v\frac{dv}{ds}$ menghilangkan waktunya.`, r`For the boat, $\frac{dv}{dt}=v\frac{dv}{ds}$ gets rid of time.`],
-    part([r`Kopi mendingin dari 90 ke 70 °C dalam 5 menit di ruang 25 °C. Berapa menit **sejak awal** sampai 50 °C?`, r`Coffee cools from 90 to 70 °C in 5 minutes in a 25 °C room. How many minutes **from the start** until 50 °C?`], '', 5 * log(65 / 25) / log(65 / 45), [r`$T-25=65e^{-kt}$ dengan $k=\frac15\ln\frac{65}{45}=0.0735$. $t=\frac{\ln(65/25)}k=13.0$ menit.`, r`$T-25=65e^{-kt}$ with $k=\frac15\ln\frac{65}{45}=0.0735$. $t=\frac{\ln(65/25)}k=13.0$ minutes.`]),
-    part([r`Kapasitor 1000 µF memberi daya tetap 5 W ke sebuah konverter. Berapa lama dari 12 V turun ke 8 V?`, r`A 1000 µF capacitor feeds a converter that draws a constant 5 W. How long from 12 V down to 8 V?`], 's', 0.008, [r`$Cv\dot v=-P$: $\frac C2\left(12^2-8^2\right)=Pt$, $t=8$ ms. Waktu tahan catu daya dihitung persis begini.`, r`$Cv\dot v=-P$: $\frac C2\left(12^2-8^2\right)=Pt$, $t=8$ ms. The hold-up time of a power supply is worked out exactly like this.`]),
-    part([r`Perahu dengan mesin mati: $\dot v=-0.01v^2$ (SI), $v_0=20$ m/s. Kapan lajunya tinggal setengah?`, r`A boat with its engine off: $\dot v=-0.01v^2$ (SI), $v_0=20$ m/s. When has it half its speed?`], 's', 5, [r`$\frac1v-\frac1{v_0}=0.01t$: $\frac1{20}=0.01t$.`, r`$\frac1v-\frac1{v_0}=0.01t$: $\frac1{20}=0.01t$.`]),
-    part([r`Berapa meter ia tempuh selama itu?`, r`How many metres does it cover meanwhile?`], '', 100 * log(2), [r`$\frac{dv}{ds}=-0.01v$: $s=100\ln2=69.3$ m. Jaraknya tak terbatas walau lajunya menuju nol, karena logaritma.`, r`$\frac{dv}{ds}=-0.01v$: $s=100\ln2=69.3$ m. The distance is unbounded though the speed goes to zero, because of the logarithm.`]),
-    part([r`$y'=1+y^2$, $y(0)=1$. Di $x$ berapa solusinya meledak?`, r`$y'=1+y^2$, $y(0)=1$. At which $x$ does the solution blow up?`], '', PI / 4, [r`$\arctan y=x+\frac\pi4$, jadi $y=\tan\left(x+\frac\pi4\right)$, meledak di $\frac\pi4=0.785$.`, r`$\arctan y=x+\frac\pi4$, so $y=\tan\left(x+\frac\pi4\right)$, which blows up at $\frac\pi4=0.785$.`])),
+    [r`Sebuah persamaan diferensial disebut **terpisah** kalau kita bisa menulis semua yang memuat $y$ di satu sisi dan semua yang memuat $x$ di sisi lain. Sesudah itu kedua sisi diintegralkan. Kelima bagian soal ini semuanya seperti itu.
+
+**Kopi.** Menurut hukum pendinginan Newton, laju perubahan suhu $T$ sebanding dengan selisihnya dari suhu ruang $T_r$: $\frac{dT}{dt}=-k(T-T_r)$, dengan $k$ sebuah konstanta.
+
+**Konverter.** Sebuah konverter daya mengambil daya yang tetap, $P$, berapa pun tegangannya. Ia diberi makan oleh kapasitor $C$ dengan tegangan $v$. Arus yang keluar dari kapasitor adalah $-C\frac{dv}{dt}$, dan dayanya $v$ kali arus itu.
+
+**Perahu.** Sesudah mesinnya mati, sebuah perahu dihambat oleh air dengan gaya yang sebanding dengan kuadrat lajunya: $\frac{dv}{dt}=-bv^2$, dengan $b=0.01$ per meter.`, r`A differential equation is called **separable** if we can write everything containing $y$ on one side and everything containing $x$ on the other. After that both sides are integrated. All five parts of this problem are like that.
+
+**Coffee.** By Newton's law of cooling, the rate of change of the temperature $T$ is proportional to its difference from the room temperature $T_r$: $\frac{dT}{dt}=-k(T-T_r)$, with $k$ a constant.
+
+**The converter.** A power converter draws a constant power $P$, whatever the voltage. It is fed by a capacitor $C$ with the voltage $v$. The current out of the capacitor is $-C\frac{dv}{dt}$, and the power is $v$ times that current.
+
+**The boat.** After its engine is switched off, a boat is slowed by the water with a force proportional to the square of its speed: $\frac{dv}{dt}=-bv^2$, with $b=0.01$ per metre.`], {},
+    [r`Untuk jarak yang ditempuh perahu, pakai aturan rantai $\frac{dv}{dt}=v\frac{dv}{ds}$, dengan $s$ jaraknya. Dengan itu waktunya hilang dari persamaan.`, r`For the distance covered by the boat, use the chain rule $\frac{dv}{dt}=v\frac{dv}{ds}$, with $s$ the distance. That removes time from the equation.`],
+    part([r`Secangkir kopi mendingin dari 90 °C menjadi 70 °C dalam 5 menit, di sebuah ruang dengan suhu 25 °C. Berapa menit **sejak awal** sampai suhunya 50 °C?`, r`A cup of coffee cools from 90 °C to 70 °C in 5 minutes, in a room at 25 °C. How many minutes **from the start** until it is at 50 °C?`], '', 5 * log(65 / 25) / log(65 / 45), [r`**Selesaikan persamaannya.** $\frac{dT}{T-25}=-k\,dt$ memberi $T-25=65\,e^{-kt}$, karena selisih awalnya $90-25=65$.
+
+**Cari $k$.** Sesudah 5 menit selisihnya 45, jadi $k=\frac15\ln\frac{65}{45}=0.0735$ per menit.
+
+**Cari waktunya.** Di 50 °C selisihnya 25, jadi $t=\frac1k\ln\frac{65}{25}=13.0$ menit.`, r`**Solve the equation.** $\frac{dT}{T-25}=-k\,dt$ gives $T-25=65\,e^{-kt}$, because the difference at the start is $90-25=65$.
+
+**Find $k$.** After 5 minutes the difference is 45, so $k=\frac15\ln\frac{65}{45}=0.0735$ per minute.
+
+**Find the time.** At 50 °C the difference is 25, so $t=\frac1k\ln\frac{65}{25}=13.0$ minutes.`]),
+    part([r`Kapasitornya $C=1000$ µF dan dayanya $P=5$ W. Berapa lama sampai tegangannya turun dari 12 V ke 8 V?`, r`The capacitor is $C=1000$ µF and the power is $P=5$ W. How long does it take the voltage to fall from 12 V to 8 V?`], 's', 0.008, [r`Persamaannya $-Cv\frac{dv}{dt}=P$, jadi $Cv\,dv=-P\,dt$. Integralkan dari 12 V ke 8 V:
+
+$$\frac C2\left(12^2-8^2\right)=Pt\quad\Rightarrow\quad t=\frac{0.0005\cdot80}5=8\text{ ms}$$
+
+Ruas kiri adalah energi yang keluar dari kapasitor. Berapa lama sebuah catu daya bertahan sesudah listrik padam dihitung dengan cara ini.`, r`The equation is $-Cv\frac{dv}{dt}=P$, so $Cv\,dv=-P\,dt$. Integrate from 12 V to 8 V:
+
+$$\frac C2\left(12^2-8^2\right)=Pt\quad\Rightarrow\quad t=\frac{0.0005\cdot80}5=8\text{ ms}$$
+
+The left side is the energy that leaves the capacitor. How long a power supply lasts after the mains fails is computed in this way.`]),
+    part([r`Laju awal perahu $v_0=20$ m/s. Sesudah berapa lama lajunya tinggal setengah?`, r`The initial speed of the boat is $v_0=20$ m/s. After what time has it dropped to half?`], 's', 5, [r`Dari $-\frac{dv}{v^2}=b\,dt$ didapat $\frac1v-\frac1{v_0}=bt$. Untuk $v=10$ m/s ruas kirinya $\frac1{10}-\frac1{20}=\frac1{20}$, jadi $t=\frac{0.05}{0.01}=5$ s.`, r`From $-\frac{dv}{v^2}=b\,dt$ we get $\frac1v-\frac1{v_0}=bt$. For $v=10$ m/s the left side is $\frac1{10}-\frac1{20}=\frac1{20}$, so $t=\frac{0.05}{0.01}=5$ s.`]),
+    part([r`Berapa meter yang ditempuh perahu itu selama waktu tersebut?`, r`How many metres does the boat cover during that time?`], '', 100 * log(2), [r`Dengan $\frac{dv}{dt}=v\frac{dv}{ds}$ persamaannya menjadi $\frac{dv}{ds}=-bv$. Jadi $v=v_0e^{-bs}$, dan
+
+$$s=\frac1b\ln\frac{v_0}v=100\ln2=69.3\text{ m}$$
+
+Setiap kali lajunya menjadi setengah, perahu itu menempuh 69.3 m lagi. Jadi menurut model ini ia tidak pernah berhenti, dan jaraknya tidak terbatas.`, r`With $\frac{dv}{dt}=v\frac{dv}{ds}$ the equation becomes $\frac{dv}{ds}=-bv$. So $v=v_0e^{-bs}$, and
+
+$$s=\frac1b\ln\frac{v_0}v=100\ln2=69.3\text{ m}$$
+
+Every time the speed halves, the boat covers another 69.3 m. So by this model it never stops, and its distance is unbounded.`]),
+    part([r`Sebuah fungsi $y(x)$ memenuhi $y'=1+y^2$ dan $y(0)=1$. Di $x$ berapa, untuk $x>0$, nilainya menuju tak hingga?`, r`A function $y(x)$ satisfies $y'=1+y^2$ and $y(0)=1$. At which $x$, for $x>0$, does its value tend to infinity?`], '', PI / 4, [r`$\frac{dy}{1+y^2}=dx$ memberi $\arctan y=x+K$. Dari $y(0)=1$ didapat $K=\frac\pi4$. Jadi
+
+$$y=\tan\left(x+\frac\pi4\right)$$
+
+Tangen menuju tak hingga di $\frac\pi2$, jadi di $x=\frac\pi4=0.785$. Persamaannya terlihat tidak berbahaya, tetapi solusinya hanya ada sampai titik itu.`, r`$\frac{dy}{1+y^2}=dx$ gives $\arctan y=x+K$. From $y(0)=1$ we get $K=\frac\pi4$. So
+
+$$y=\tan\left(x+\frac\pi4\right)$$
+
+The tangent tends to infinity at $\frac\pi2$, so at $x=\frac\pi4=0.785$. The equation looks harmless, but its solution exists only up to that point.`])),
 ];
+
 
 const INTEGRALS = [
   exam('ka-x-integral', 'ka-integral', 35, ['Membaca integral', 'Reading integrals'],
