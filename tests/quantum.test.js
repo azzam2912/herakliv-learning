@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { QUANTUM_LESSONS } from '../src/data/quantum/lessons.js';
 import { QUANTUM_PROBLEMS } from '../src/data/quantum/problems.js';
 import { QUANTUM_EXAM_TOPICS } from '../src/data/quantum/exams.js';
-import { GRAPHS, fence, levels, packet, passes } from '../src/data/quantum/graphs.js';
+import { GRAPHS, KU_DIAGRAMS, fence, levels, packet, passes } from '../src/data/quantum/graphs.js';
 import { GRAPHS as MATH_GRAPHS } from '../src/data/math/graphs.js';
 import { GRAPHS as SIGNAL_GRAPHS } from '../src/data/signals/graphs.js';
 import { QUANTUM } from '../src/lib/levels.js';
@@ -20,7 +20,7 @@ import { exams as spExams, practice as spPractice } from './spin.js';
 import { checkExams, checkGraphs, checkLessons, checkPrograms, checkProblems } from './track.js';
 
 const { PI, abs, atan2, cos, exp, floor, hypot, max, min, sin, sqrt } = Math;
-const TRACK = { lessons: QUANTUM_LESSONS, problems: QUANTUM_PROBLEMS, exams: QUANTUM_EXAM_TOPICS.flatMap((g) => g.items), levels: QUANTUM, graphs: GRAPHS, diagrams: { ...QS_DIAGRAMS, ...SP_DIAGRAMS, ...QC_DIAGRAMS, ...PK_DIAGRAMS } };
+const TRACK = { lessons: QUANTUM_LESSONS, problems: QUANTUM_PROBLEMS, exams: QUANTUM_EXAM_TOPICS.flatMap((g) => g.items), levels: QUANTUM, graphs: GRAPHS, diagrams: { ...KU_DIAGRAMS, ...QS_DIAGRAMS, ...SP_DIAGRAMS, ...QC_DIAGRAMS, ...PK_DIAGRAMS } };
 
 test('quantum lessons are complete and bilingual', () => checkLessons(TRACK));
 test('every graph is used, draws over its whole slider and has at most four lines', () => {

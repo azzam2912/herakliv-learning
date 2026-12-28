@@ -96,3 +96,15 @@ export const TUNNEL = (() => {
   const top = Math.max(...right.map(abs));
   return { x, y: right.map((u) => u / top), wall: [l, r] };
 })();
+
+export const KU_DIAGRAMS = {
+  'ku-mz': {
+    w: 600, h: 250,
+    alt: T('Foton masuk ke S₁. Jalur atas: cermin, kaca φ, lalu S₂. Jalur bawah: cermin, lalu S₂. Dari S₂ ada jalan ke detektor 0 dan detektor 1.', 'A photon enters S₁. Upper route: a mirror, the glass φ, then S₂. Lower route: a mirror, then S₂. From S₂ there are ways to detector 0 and detector 1.'),
+    boxes: [[110, 180, 44, 36, 'S₁', 'navy'], [110, 70, 44, 36, 'C'], [230, 70, 44, 36, 'φ', 'emerald'], [360, 180, 44, 36, 'C'], [360, 70, 44, 36, 'S₂', 'navy'], [490, 70, 96, 36, T('detektor 0', 'detector 0'), 'emerald'], [334, 6, 96, 34, T('detektor 1', 'detector 1'), 'emerald']],
+    arrows: [
+      { p: [[14, 198], [108, 198]], t: T('foton', 'photon'), at: [58, 190] }, { p: [[132, 180], [132, 108]] }, { p: [[154, 88], [228, 88]], t: T('jalur atas', 'upper route'), at: [190, 62] }, { p: [[274, 88], [358, 88]] },
+      { p: [[154, 198], [358, 198]], t: T('jalur bawah', 'lower route'), at: [256, 216] }, { p: [[382, 180], [382, 108]] }, { p: [[404, 88], [488, 88]] }, { p: [[382, 70], [382, 42]] },
+    ],
+  },
+};
