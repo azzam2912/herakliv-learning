@@ -3,143 +3,434 @@ import { exam, part, r } from '../circuits/exam.js';
 import { tail } from './graphs-pr.js';
 
 const { E, PI, acos, atan, exp, log, sqrt } = Math;
-const same = (s) => [s, s];
 const src = (name, url) => ({ source: { name, url } });
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
 const FIRST = [
   exam('pr-x-aksioma', 'pr-aksioma', 40, ['Daerah di dalam persegi', 'Regions of a square'],
-    [r`$X$ dan $Y$ merata di $[0,1]$ dan saling bebas: sebuah titik acak di persegi satuan.`, r`$X$ and $Y$ are uniform on $[0,1]$ and independent: a random point of the unit square.`], {},
-    [r`Gambar daerahnya. Untuk yang terakhir: potong persegi dengan garis lewat titik asal, lalu jumlahkan segitiganya. $\frac11-\frac13+\frac15-\dots=\frac\pi4$.`, r`Draw the region. For the last one, cut the square by lines through the origin and add the triangles. $\frac11-\frac13+\frac15-\dots=\frac\pi4$.`],
-    part(same(r`$P(X+Y<0.6)$?`), '', 0.18, [r`Segitiga: $\frac{0.6^2}2$.`, r`A triangle: $\frac{0.6^2}2$.`]),
-    part(same(r`$P(|X-Y|<0.2)$?`), '', 0.36, same(r`$1-0.8^2$.`)),
-    part(same(r`$P(XY<0.2)$?`), '', 0.2 * (1 + log(5)), same(r`$0.2+\int_{0.2}^1\frac{0.2}xdx=0.2(1+\ln5)$.`)),
-    part([r`Peluang $t^2+2Xt+Y=0$ punya akar real?`, r`The probability that $t^2+2Xt+Y=0$ has real roots?`], '', 1 / 3, [r`Syaratnya $Y\le X^2$: $\int_0^1x^2dx$.`, r`The condition is $Y\le X^2$: $\int_0^1x^2dx$.`]),
-    part([r`Peluang bilangan bulat terdekat ke $\frac XY$ genap?`, r`The probability that the whole number nearest to $\frac XY$ is even?`], '', (5 - PI) / 4, [r`Dekat 0: $X<\frac Y2$, luas $\frac14$. Dekat $2n$: $\frac X{2n+1/2}<Y<\frac X{2n-1/2}$, luas $\frac1{4n-1}-\frac1{4n+1}$. Jumlahnya $\frac14+\left(\frac13-\frac15+\frac17-\dots\right)=\frac14+1-\frac\pi4$.`, r`Near 0: $X<\frac Y2$, area $\frac14$. Near $2n$: $\frac X{2n+1/2}<Y<\frac X{2n-1/2}$, area $\frac1{4n-1}-\frac1{4n+1}$. The sum is $\frac14+\left(\frac13-\frac15+\frac17-\dots\right)=\frac14+1-\frac\pi4$.`])),
+    [r`Komputer memilih dua bilangan acak $X$ dan $Y$ di antara 0 dan 1. Keduanya **merata**, artinya setiap selang dengan panjang yang sama punya peluang yang sama. Keduanya juga **saling bebas**: nilai yang satu tidak mengatakan apa-apa tentang yang lain.
+
+Pasangan $(X,Y)$ lalu adalah sebuah titik acak di persegi satuan. Karena luas persegi itu 1, peluang bahwa titiknya jatuh di sebuah daerah sama dengan **luas** daerah itu. Jadi setiap soal peluang di sini menjadi soal menghitung luas.
+
+$P(\dots)$ berarti peluang dari kejadian di dalam kurung.`, r`A computer picks two random numbers $X$ and $Y$ between 0 and 1. Both are **uniform**, meaning that every interval of the same length has the same probability. They are also **independent**: the value of one says nothing about the other.
+
+The pair $(X,Y)$ is then a random point of the unit square. Because that square has area 1, the probability that the point falls in a region equals the **area** of that region. So every probability question here becomes a question about area.
+
+$P(\dots)$ means the probability of the event in brackets.`], {},
+    [r`Gambar daerahnya dulu. Untuk bagian (e), potong perseginya dengan garis-garis lewat titik asal, dan jumlahkan luas segitiganya. Diketahui $1-\frac13+\frac15-\frac17+\dots=\frac\pi4$.`, r`Draw the region first. For part (e), cut the square by lines through the origin, and add up the areas of the triangles. We know that $1-\frac13+\frac15-\frac17+\dots=\frac\pi4$.`],
+    part([r`Berapa peluang bahwa $X+Y<0.6$?`, r`What is the probability that $X+Y<0.6$?`], '', 0.18, [r`Daerahnya segitiga siku-siku di pojok titik asal dengan sisi 0.6: $\frac{0.6^2}2=0.18$.`, r`The region is a right triangle at the corner of the origin with sides 0.6: $\frac{0.6^2}2=0.18$.`]),
+    part([r`Berapa peluang bahwa $X$ dan $Y$ berselisih kurang dari 0.2?`, r`What is the probability that $X$ and $Y$ differ by less than 0.2?`], '', 0.36, [r`Yang tidak memenuhi syarat adalah dua segitiga di pojok, masing-masing dengan sisi 0.8. Bersama luasnya $0.8^2=0.64$. Jadi peluangnya $1-0.64=0.36$.`, r`What fails the condition are two corner triangles, each with sides 0.8. Together their area is $0.8^2=0.64$. So the probability is $1-0.64=0.36$.`]),
+    part([r`Berapa peluang bahwa hasil kali $XY$ kurang dari 0.2?`, r`What is the probability that the product $XY$ is less than 0.2?`], '', 0.2 * (1 + log(5)), [r`Untuk $x<0.2$ semua $y$ memenuhi syarat. Untuk $x$ yang lebih besar syaratnya $y<\frac{0.2}x$. Jadi
+
+$$0.2+\int_{0.2}^1\frac{0.2}x\,dx=0.2(1+\ln5)=0.522$$`, r`For $x<0.2$ every $y$ meets the condition. For larger $x$ the condition is $y<\frac{0.2}x$. So
+
+$$0.2+\int_{0.2}^1\frac{0.2}x\,dx=0.2(1+\ln5)=0.522$$`]),
+    part([r`Kita pakai $X$ dan $Y$ sebagai koefisien dari persamaan $t^2+2Xt+Y=0$. Berapa peluang bahwa akar-akarnya real?`, r`We use $X$ and $Y$ as coefficients of the equation $t^2+2Xt+Y=0$. What is the probability that its roots are real?`], '', 1 / 3, [r`Akarnya real kalau diskriminannya tidak negatif: $4X^2-4Y\ge0$, jadi $Y\le X^2$. Luas di bawah parabola itu $\int_0^1x^2\,dx=\frac13$.`, r`The roots are real if the discriminant is not negative: $4X^2-4Y\ge0$, so $Y\le X^2$. The area under that parabola is $\int_0^1x^2\,dx=\frac13$.`]),
+    part([r`Bagi $X$ dengan $Y$ dan bulatkan ke bilangan bulat yang terdekat. Berapa peluang bahwa hasilnya genap? Nol juga genap.`, r`Divide $X$ by $Y$ and round to the nearest whole number. What is the probability that the result is even? Zero is even too.`], '', (5 - PI) / 4, [r`**Hasil 0** berarti $\frac XY<\frac12$. Itu segitiga dengan luas $\frac14$.
+
+**Hasil $2n$ dengan $n\ge1$** berarti $2n-\frac12<\frac XY<2n+\frac12$, sebuah segitiga di antara dua garis lewat titik asal. Di sisi $X=1$ alasnya $\frac1{2n-1/2}-\frac1{2n+1/2}$. Dengan tinggi 1, luasnya setengah dari itu, $\frac1{4n-1}-\frac1{4n+1}$.
+
+**Jumlahnya**
+
+$$\frac14+\left(\frac13-\frac15+\frac17-\frac19+\dots\right)=\frac14+1-\frac\pi4=\frac{5-\pi}4=0.465$$`, r`**The result 0** means $\frac XY<\frac12$. That is a triangle of area $\frac14$.
+
+**The result $2n$ with $n\ge1$** means $2n-\frac12<\frac XY<2n+\frac12$, a triangle between two lines through the origin. On the side $X=1$ its base is $\frac1{2n-1/2}-\frac1{2n+1/2}$. With height 1 its area is half of that, $\frac1{4n-1}-\frac1{4n+1}$.
+
+**The sum**
+
+$$\frac14+\left(\frac13-\frac15+\frac17-\frac19+\dots\right)=\frac14+1-\frac\pi4=\frac{5-\pi}4=0.465$$`])),
+
   exam('pr-x-bayes', 'pr-bayes', 40, ['Positif, lalu positif lagi', 'Positive, and positive again'],
-    [r`2% orang punya penyakit. Tesnya positif pada 95% dari yang sakit, dan pada 3% dari yang sehat.`, r`2% of people have a disease. The test is positive for 95% of the ill and for 3% of the healthy.`], {},
-    [r`Nisbah buktinya $\frac{0.95}{0.03}$. Tiap tes yang bebas mengalikan taruhannya sekali lagi.`, r`The evidence ratio is $\frac{0.95}{0.03}$. Every independent test multiplies the odds once more.`],
-    part([r`Peluang seseorang yang acak positif?`, r`The probability that a random person tests positive?`], '', 0.0484, same(r`$0.02\cdot0.95+0.98\cdot0.03$.`)),
-    part([r`Peluang sakit kalau positif?`, r`The probability of illness after a positive test?`], '', 0.019 / 0.0484, same(r`$\frac{0.019}{0.0484}$.`)),
-    part([r`Dan kalau tes kedua, yang bebas, juga positif?`, r`And if a second, independent test is positive too?`], '', (0.02 * 0.95 ** 2) / (0.02 * 0.95 ** 2 + 0.98 * 0.03 ** 2), [r`Taruhan $\frac{2}{98}\cdot\left(\frac{95}3\right)^2=20.5$.`, r`Odds $\frac{2}{98}\cdot\left(\frac{95}3\right)^2=20.5$.`]),
-    part([r`Berapa persen peluang sakit kalau hasilnya negatif?`, r`What percentage chance of illness after a negative test?`], '%', (100 * 0.001) / (0.001 + 0.9506), same(r`$\frac{0.02\cdot0.05}{0.02\cdot0.05+0.98\cdot0.97}$.`)),
-    part([r`Di penduduk dengan bagian sakit berapa satu hasil positif berarti 50%?`, r`In a population with what share of ill people does one positive test mean 50%?`], '%', 300 / 98, same(r`$0.95p=0.03(1-p)$.`)),
-    part([r`Monty Hall dengan 5 pintu: kamu memilih satu, dan pembawa acara yang tahu isinya membuka **satu** pintu kambing lain. Kamu pindah ke salah satu dari tiga pintu tertutup lainnya. Peluang menang?`, r`Monty Hall with 5 doors: you pick one, and the host, who knows, opens **one** other door with a goat. You switch to one of the three other closed doors. The probability of winning?`], '', 4 / 15, [r`$\frac45$ terbagi rata di tiga pintu.`, r`$\frac45$ spread over three doors.`])),
+    [r`**Peluang bersyarat** $P(A\mid B)$ adalah peluang $A$ kalau kita sudah tahu bahwa $B$ terjadi: $P(A\mid B)=\frac{P(A\text{, }B)}{P(B)}$. **Teorema Bayes** membalikkan arahnya, misalnya dari “peluang positif kalau sakit” ke “peluang sakit kalau positif”.
+
+Sering lebih mudah memakai **taruhan** (odds), yaitu peluang sakit dibagi peluang sehat. Setiap bukti baru mengalikan taruhan itu dengan **nisbah buktinya**: seberapa mungkin bukti itu pada orang sakit, dibagi seberapa mungkin pada orang sehat.
+
+Sebuah penyakit dimiliki oleh 2% dari penduduk. Tesnya positif pada 95% dari orang yang sakit. Pada orang yang sehat tes itu juga positif, secara keliru, pada 3% dari mereka. Orang yang dites dipilih secara acak.
+
+Bagian (a) sampai (e) tentang tes ini, dan bagian (f) berdiri sendiri.`, r`A **conditional probability** $P(A\mid B)$ is the probability of $A$ once we know that $B$ has happened: $P(A\mid B)=\frac{P(A\text{, }B)}{P(B)}$. **Bayes' theorem** reverses the direction, for example from “the probability of a positive test if ill” to “the probability of being ill if positive”.
+
+It is often easier to use **odds**, the probability of being ill divided by the probability of being healthy. Every new piece of evidence multiplies the odds by its **evidence ratio**: how likely the evidence is for an ill person, divided by how likely it is for a healthy one.
+
+A disease is present in 2% of the population. The test is positive for 95% of the people who are ill. For healthy people the test is also positive, wrongly, for 3% of them. The person tested is chosen at random.
+
+Parts (a) to (e) are about this test, and part (f) stands on its own.`], {},
+    [r`Nisbah bukti dari satu tes positif adalah $\frac{0.95}{0.03}$. Tes yang kedua, kalau bebas dari yang pertama, mengalikan taruhannya sekali lagi.`, r`The evidence ratio of one positive test is $\frac{0.95}{0.03}$. A second test, if independent of the first, multiplies the odds once more.`],
+    part([r`Berapa peluang bahwa tes orang itu positif?`, r`What is the probability that this person tests positive?`], '', 0.0484, [r`Jumlahkan kedua cara: $0.02\cdot0.95+0.98\cdot0.03=0.0190+0.0294=0.0484$.`, r`Add up the two ways: $0.02\cdot0.95+0.98\cdot0.03=0.0190+0.0294=0.0484$.`]),
+    part([r`Tesnya positif. Berapa peluang bahwa orang itu memang sakit?`, r`The test is positive. What is the probability that the person is really ill?`], '', 0.019 / 0.0484, [r`$\frac{0.019}{0.0484}=0.393$. Kebanyakan hasil positif jadi keliru, karena orang yang sehat jauh lebih banyak.`, r`$\frac{0.019}{0.0484}=0.393$. So most positive results are wrong, because there are far more healthy people.`]),
+    part([r`Tes yang kedua, yang bebas dari yang pertama, juga positif. Berapa peluang sakitnya sekarang?`, r`A second test, independent of the first, is positive as well. What is the probability of illness now?`], '', (0.02 * 0.95 ** 2) / (0.02 * 0.95 ** 2 + 0.98 * 0.03 ** 2), [r`Taruhannya mulai dari $\frac2{98}$ dan dikalikan dua kali dengan $\frac{95}3$: $\frac2{98}\left(\frac{95}3\right)^2=20.5$. Peluangnya $\frac{20.5}{21.5}=0.953$.`, r`The odds start at $\frac2{98}$ and are multiplied twice by $\frac{95}3$: $\frac2{98}\left(\frac{95}3\right)^2=20.5$. The probability is $\frac{20.5}{21.5}=0.953$.`]),
+    part([r`Orang lain mendapat hasil negatif di satu tes. Berapa persen peluang bahwa ia tetap sakit?`, r`Another person gets a negative result in one test. What is the percentage probability that they are ill all the same?`], '%', (100 * 0.001) / (0.001 + 0.9506), [r`$\frac{0.02\cdot0.05}{0.02\cdot0.05+0.98\cdot0.97}=\frac{0.001}{0.9516}=0.105\%$. Hasil negatif jadi jauh lebih bisa dipercaya daripada hasil positif.`, r`$\frac{0.02\cdot0.05}{0.02\cdot0.05+0.98\cdot0.97}=\frac{0.001}{0.9516}=0.105\%$. So a negative result can be trusted much more than a positive one.`]),
+    part([r`Untuk penduduk yang lain satu hasil positif berarti peluang sakit tepat 50%. Berapa persen dari penduduk itu yang sakit?`, r`For another population one positive result means a probability of illness of exactly 50%. What percentage of that population is ill?`], '%', 300 / 98, [r`Tulis $p$ untuk bagian yang sakit. Hasil positif yang benar dan yang keliru harus sama banyak: $0.95p=0.03(1-p)$, jadi $p=\frac{0.03}{0.98}=3.06\%$.`, r`Write $p$ for the ill share. Right and wrong positive results must be equally frequent: $0.95p=0.03(1-p)$, so $p=\frac{0.03}{0.98}=3.06\%$.`]),
+    part([r`Dalam sebuah permainan ada lima pintu. Di belakang satu pintu ada mobil, dan di belakang keempat yang lain ada kambing. Kamu memilih satu pintu. Pembawa acara tahu isinya, dan membuka **satu** dari pintu yang lain yang berisi kambing. Kamu pindah ke salah satu dari tiga pintu lain yang masih tertutup. Berapa peluang mendapat mobil?`, r`In a game there are five doors. Behind one is a car, and behind the other four are goats. You pick one door. The host knows what is behind them, and opens **one** of the other doors that hides a goat. You switch to one of the three other doors still closed. What is the probability of getting the car?`], '', 4 / 15, [r`Pilihanmu yang pertama benar dengan peluang $\frac15$, dan tindakan pembawa acara tidak mengubahnya. Sisanya, $\frac45$, sekarang terbagi rata di tiga pintu: $\frac4{15}=0.267$. Jadi pindah tetap lebih baik daripada tinggal.`, r`Your first pick is right with probability $\frac15$, and what the host does does not change that. The rest, $\frac45$, is now spread evenly over three doors: $\frac4{15}=0.267$. So switching is still better than staying.`])),
+
   exam('pr-x-bebas', 'pr-bebas', 45, ['Hitung, lalu bagi', 'Count, then divide'],
-    [r`Enam soal pencacahan yang nggak saling berhubungan. Semua percobaan bebas, dan semua susunan sama mungkin.`, r`Six unrelated counting problems. All trials are independent and all arrangements equally likely.`], {},
-    [r`Pilih dulu **peran**, baru isinya. Untuk satu pasang: pilih angka pasangannya, coraknya, lalu tiga angka lain yang berbeda.`, r`Choose the **roles** first, then the contents. For one pair: choose its value, its suits, then three other different values.`],
-    part([r`5 kartu dari 52. Peluang tepat satu pasang (dan tiga kartu lain yang semuanya berbeda angka)?`, r`5 cards from 52. The probability of exactly one pair (with three other cards of different values)?`], '', 1098240 / 2598960, same(r`$\frac{13\binom42\binom{12}34^3}{\binom{52}5}$.`)),
-    part([r`12 percobaan dengan $p=0.3$. Peluang tepat 3 berhasil?`, r`12 trials with $p=0.3$. The probability of exactly 3 successes?`], '', 220 * 0.3 ** 3 * 0.7 ** 9, same(r`$\binom{12}3\,0.3^3\,0.7^9$.`)),
-    part([r`5 modul yang masing-masing benar dengan peluang 0.9 memilih dengan mayoritas. Peluang hasilnya benar?`, r`5 modules, each right with probability 0.9, vote by majority. The probability of a right result?`], '', 0.99144, same(r`$10\cdot0.9^3\cdot0.01+5\cdot0.9^4\cdot0.1+0.9^5$.`)),
-    part([r`5 orang. Peluang semuanya lahir di bulan yang berbeda (12 bulan sama mungkin)?`, r`5 people. The probability that all were born in different months (12 equally likely)?`], '', 95040 / 248832, same(r`$\frac{12\cdot11\cdot10\cdot9\cdot8}{12^5}$.`)),
-    part([r`9 pekerjaan disebar acak ke 3 mesin. Peluang tiap mesin mendapat tepat 3?`, r`9 jobs are spread at random over 3 machines. The probability that each gets exactly 3?`], '', 1680 / 19683, same(r`$\frac{9!}{3!^3\,3^9}$.`)),
-    part([r`$X$ adalah 3 bilangan acak berbeda dari $1$ sampai $10$, dan $Y$ 4 bilangan acak berbeda dari $1$ sampai $14$. Peluang semua $Y$ lebih besar dari semua $X$?`, r`$X$ is 3 random different numbers from $1$ to $10$, and $Y$ 4 random different numbers from $1$ to $14$. The probability that all of $Y$ exceed all of $X$?`], '', 1 / 35, [r`$\frac{\binom{14}7}{\binom{10}3\binom{14}4}=\frac{3!\,4!}{7!}$: 10 itu sendiri nggak berpengaruh.`, r`$\frac{\binom{14}7}{\binom{10}3\binom{14}4}=\frac{3!\,4!}{7!}$: the 10 itself does not matter.`])),
+    [r`Kalau semua hasil sama mungkin, peluang sebuah kejadian adalah banyaknya hasil yang cocok dibagi banyaknya semua hasil. Jadi soalnya adalah menghitung dengan teliti.
+
+**Koefisien binomial** $\binom nk=\frac{n!}{k!\,(n-k)!}$ adalah banyaknya cara memilih $k$ benda dari $n$ benda tanpa memperhatikan urutan.
+
+Kalau kita melakukan $n$ percobaan yang saling bebas, masing-masing berhasil dengan peluang $p$, banyaknya keberhasilan punya **distribusi binomial**: tepat $k$ berhasil dengan peluang $\binom nkp^k(1-p)^{n-k}$.
+
+Keenam bagian berdiri sendiri. Semua percobaan saling bebas, dan semua susunan sama mungkin.`, r`If all outcomes are equally likely, the probability of an event is the number of matching outcomes divided by the number of all outcomes. So the task is to count carefully.
+
+The **binomial coefficient** $\binom nk=\frac{n!}{k!\,(n-k)!}$ is the number of ways of choosing $k$ things from $n$ things without regard to order.
+
+If we do $n$ independent trials that each succeed with probability $p$, the number of successes has the **binomial distribution**: exactly $k$ succeed with probability $\binom nkp^k(1-p)^{n-k}$.
+
+The six parts stand on their own. All trials are independent, and all arrangements are equally likely.`], {},
+    [r`Pilih dulu peran setiap benda, baru isinya. Untuk satu pasang kartu: pilih angka pasangannya, lalu dua coraknya, lalu tiga angka lain yang berbeda beserta coraknya.`, r`Choose the role of every item first, and then its contents. For one pair of cards: choose the value of the pair, then its two suits, then three other different values with their suits.`],
+    part([r`Setumpuk kartu berisi 52 kartu: 13 angka, masing-masing dalam 4 corak. Kita ambil 5 kartu. Berapa peluang mendapat tepat satu pasang, yaitu dua kartu dengan angka yang sama dan tiga kartu lain yang angkanya semua berbeda?`, r`A deck has 52 cards: 13 values, each in 4 suits. We draw 5 cards. What is the probability of exactly one pair, two cards of the same value and three other cards that all have different values?`], '', 1098240 / 2598960, [r`Angka pasangannya bisa dipilih dengan 13 cara, dan dua coraknya dengan $\binom42$ cara. Ketiga angka lain dengan $\binom{12}3$ cara, masing-masing dengan 4 corak:
+
+$$\frac{13\binom42\binom{12}3\,4^3}{\binom{52}5}=\frac{1\,098\,240}{2\,598\,960}=0.423$$`, r`The value of the pair can be chosen in 13 ways, and its two suits in $\binom42$ ways. The three other values in $\binom{12}3$ ways, each with 4 suits:
+
+$$\frac{13\binom42\binom{12}3\,4^3}{\binom{52}5}=\frac{1\,098\,240}{2\,598\,960}=0.423$$`]),
+    part([r`Kita lakukan 12 percobaan yang masing-masing berhasil dengan peluang $p=0.3$. Berapa peluang bahwa tepat 3 berhasil?`, r`We do 12 trials that each succeed with probability $p=0.3$. What is the probability that exactly 3 succeed?`], '', 220 * 0.3 ** 3 * 0.7 ** 9, [r`$\binom{12}3\,0.3^3\,0.7^9=220\cdot0.027\cdot0.0404=0.240$.`, r`$\binom{12}3\,0.3^3\,0.7^9=220\cdot0.027\cdot0.0404=0.240$. This is the binomial distribution.`]),
+    part([r`Sebuah pesawat punya 5 komputer yang masing-masing memberi hasil yang benar dengan peluang 0.9. Hasil yang dipakai adalah yang diberikan oleh mayoritas. Berapa peluang bahwa mayoritasnya benar?`, r`An aircraft has 5 computers that each give the right result with probability 0.9. The result used is the one given by the majority. What is the probability that the majority is right?`], '', 0.99144, [r`Paling sedikit 3 harus benar:
+
+$$10\cdot0.9^3\cdot0.1^2+5\cdot0.9^4\cdot0.1+0.9^5=0.0729+0.3281+0.5905=0.9914$$
+
+Peluang salahnya turun dari 10% ke kurang dari 1%.`, r`At least 3 must be right:
+
+$$10\cdot0.9^3\cdot0.1^2+5\cdot0.9^4\cdot0.1+0.9^5=0.0729+0.3281+0.5905=0.9914$$
+
+The probability of an error falls from 10% to below 1%.`]),
+    part([r`Berapa peluang bahwa 5 orang semuanya lahir di bulan yang berbeda? Anggap ke-12 bulan sama mungkin.`, r`What is the probability that 5 people were all born in different months? Assume that the 12 months are equally likely.`], '', 95040 / 248832, [r`Orang yang pertama boleh lahir di bulan mana pun, yang kedua di 11 bulan, dan seterusnya: $\frac{12\cdot11\cdot10\cdot9\cdot8}{12^5}=0.382$. Jadi lebih mungkin bahwa dua di antaranya punya bulan yang sama.`, r`The first person may be born in any month, the second in 11 months, and so on: $\frac{12\cdot11\cdot10\cdot9\cdot8}{12^5}=0.382$. So it is more likely that two of them share a month.`]),
+    part([r`Sembilan pekerjaan disebar secara acak ke 3 mesin, masing-masing pekerjaan ke mesin mana pun dengan peluang yang sama. Berapa peluang bahwa setiap mesin mendapat tepat 3?`, r`Nine jobs are spread at random over 3 machines, each job to any machine with equal probability. What is the probability that every machine gets exactly 3?`], '', 1680 / 19683, [r`Banyaknya cara membagi rata adalah $\frac{9!}{3!\,3!\,3!}=1680$, dari $3^9=19\,683$ cara seluruhnya. Peluangnya 0.0854. Pembagian acak jadi jarang merata.`, r`The number of even splits is $\frac{9!}{3!\,3!\,3!}=1680$, out of $3^9=19\,683$ ways in all. The probability is 0.0854. So a random split is rarely even.`]),
+    part([r`$A$ adalah himpunan 3 bilangan berbeda yang dipilih acak dari 1 sampai 10. $B$ adalah himpunan 4 bilangan berbeda yang dipilih acak dari 1 sampai 14. Berapa peluang bahwa setiap bilangan di $B$ lebih besar daripada setiap bilangan di $A$?`, r`$A$ is a set of 3 different numbers chosen at random from 1 to 10. $B$ is a set of 4 different numbers chosen at random from 1 to 14. What is the probability that every number in $B$ is larger than every number in $A$?`], '', 1 / 35, [r`Pasangan yang cocok sama banyaknya dengan cara memilih 7 bilangan dari 1 sampai 14: tiga yang terkecil menjadi $A$, dan empat yang terbesar menjadi $B$. Ketiga yang terkecil itu otomatis paling besar 10, karena ada empat bilangan di atasnya.
+
+$$\frac{\binom{14}7}{\binom{10}3\binom{14}4}=\frac{3!\,4!}{7!}=\frac1{35}$$`, r`The matching pairs are as many as the ways of choosing 7 numbers from 1 to 14: the three smallest become $A$, and the four largest become $B$. Those three smallest are automatically at most 10, because four numbers lie above them.
+
+$$\frac{\binom{14}7}{\binom{10}3\binom{14}4}=\frac{3!\,4!}{7!}=\frac1{35}$$`])),
+
   exam('pr-x-diskrit', 'pr-diskrit', 45, ['Pecah jadi indikator', 'Split into indicators'],
-    [r`Enam harapan. Hampir semuanya jadi satu baris kalau peubahnya ditulis sebagai jumlah.`, r`Six expectations. Nearly all take one line once the variable is written as a sum.`], {},
-    [r`Tanya selalu: "satu tempat ini, berapa peluangnya menyumbang?"`, r`Always ask: "this one place, with what probability does it contribute?"`],
-    part([r`10 jenis kupon, sama mungkin. Rata-rata berapa pembelian sampai lengkap?`, r`10 kinds of coupons, equally likely. How many purchases on average until complete?`], '', 10 * sum([...Array(10)].map((_, i) => 1 / (i + 1))), same(r`$10\left(1+\frac12+\dots+\frac1{10}\right)$.`)),
-    part([r`Dan berapa jenis rata-rata yang sudah kamu punya sesudah 20 pembelian?`, r`And how many kinds do you hold on average after 20 purchases?`], '', 10 * (1 - 0.9 ** 20), same(r`$10(1-0.9^{20})$.`)),
-    part([r`Menunggu keberhasilan pertama dengan $p=0.2$. Variansinya?`, r`Waiting for the first success with $p=0.2$. The variance?`], '', 20, same(r`$\frac{0.8}{0.04}$.`), 0),
-    part([r`50 lemparan koin adil. Rata-rata berapa kelompok hasil berturut-turut yang sama?`, r`50 tosses of a fair coin. How many runs of equal results on average?`], '', 25.5, [r`$1+$ banyaknya pergantian: $1+\frac{49}2$.`, r`$1+$ the number of changes: $1+\frac{49}2$.`], 0),
-    part([r`Rata-rata berapa lemparan sampai tiga gambar berturut-turut?`, r`How many tosses on average until three heads in a row?`], '', 14, [r`$e_{k}=2e_{k-1}+2$: 2, 6, 14.`, r`$e_{k}=2e_{k-1}+2$: 2, 6, 14.`], 0),
-    part([r`100 kunci disebar acak ke 1000 tempat. Rata-rata berapa **pasang** kunci yang bertabrakan?`, r`100 keys are spread at random over 1000 slots. How many **pairs** of keys collide on average?`], '', 4.95, same(r`$\frac{\binom{100}2}{1000}$.`))),
+    [r`**Nilai harapan** $E[X]$ dari sebuah peubah acak adalah rata-ratanya di banyak percobaan: jumlah dari setiap nilai kali peluangnya. **Variansi** $\operatorname{Var}X=E\left[(X-E[X])^2\right]$ mengukur seberapa jauh ia menyebar.
+
+Harapan selalu boleh dijumlahkan: $E[X+Y]=E[X]+E[Y]$, juga kalau $X$ dan $Y$ tidak bebas. Karena itu sebuah hitungan yang rumit sering dipecah menjadi **indikator**. Indikator bernilai 1 kalau sebuah kejadian tertentu terjadi dan 0 kalau tidak, dan harapannya sama dengan peluang kejadian itu.
+
+Kalau setiap percobaan berhasil dengan peluang $p$, rata-rata kita menunggu $\frac1p$ percobaan sampai yang pertama berhasil. Bagian (a) dan (b) berpasangan, dan yang lain berdiri sendiri.`, r`The **expected value** $E[X]$ of a random variable is its average over many trials: the sum of every value times its probability. The **variance** $\operatorname{Var}X=E\left[(X-E[X])^2\right]$ measures how far it spreads.
+
+Expectations may always be added: $E[X+Y]=E[X]+E[Y]$, even if $X$ and $Y$ are not independent. That is why a complicated count is often split into **indicators**. An indicator is 1 if a certain event happens and 0 if not, and its expectation equals the probability of that event.
+
+If every trial succeeds with probability $p$, we wait $\frac1p$ trials on average until the first success. Parts (a) and (b) belong together, and the others stand on their own.`], {},
+    [r`Tanyakan untuk satu tempat, satu jenis, atau satu pasang: dengan peluang berapa ia menyumbang 1? Lalu kalikan dengan banyaknya.`, r`Ask for one place, one kind or one pair: with what probability does it contribute 1? Then multiply by how many there are.`],
+    part([r`Setiap bungkus makanan berisi satu dari 10 jenis kupon, semua sama mungkin. Berapa bungkus yang rata-rata harus dibeli sampai kita punya semua jenis?`, r`Every packet of food holds one of 10 kinds of coupons, all equally likely. How many packets must be bought on average until we have every kind?`], '', 10 * sum([...Array(10)].map((_, i) => 1 / (i + 1))), [r`Kalau kita sudah punya $k$ jenis, bungkus berikutnya memberi jenis baru dengan peluang $\frac{10-k}{10}$, jadi rata-rata $\frac{10}{10-k}$ bungkus. Jumlahkan dari $k=0$ sampai 9:
+
+$$10\left(1+\frac12+\frac13+\dots+\frac1{10}\right)=29.3$$
+
+Sekitar sepertiga dari waktunya, 10 bungkus, dihabiskan untuk jenis yang terakhir.`, r`If we already have $k$ kinds, the next packet gives a new one with probability $\frac{10-k}{10}$, so it takes $\frac{10}{10-k}$ packets on average. Add from $k=0$ to 9:
+
+$$10\left(1+\frac12+\frac13+\dots+\frac1{10}\right)=29.3$$
+
+About a third of the time, 10 packets, goes into the last kind.`]),
+    part([r`Berapa jenis yang rata-rata sudah kita punya setelah 20 bungkus?`, r`How many kinds do we have on average after 20 packets?`], '', 10 * (1 - 0.9 ** 20), [r`Satu jenis tertentu belum muncul dengan peluang $0.9^{20}=0.122$. Jumlahkan indikatornya untuk 10 jenis: $10(1-0.9^{20})=8.78$.`, r`One particular kind has not appeared with probability $0.9^{20}=0.122$. Add the indicators of the 10 kinds: $10(1-0.9^{20})=8.78$.`]),
+    part([r`Kita ulangi sebuah percobaan sampai berhasil untuk pertama kali, dengan $p=0.2$. Berapa variansi dari banyaknya percobaan?`, r`We repeat a trial until it succeeds for the first time, with $p=0.2$. What is the variance of the number of trials?`], '', 20, [r`Banyaknya percobaan punya distribusi geometrik, dengan variansi $\frac{1-p}{p^2}=\frac{0.8}{0.04}=20$. Simpangan bakunya 4.5, hampir sebesar rata-ratanya, 5.`, r`The number of trials has the geometric distribution, with variance $\frac{1-p}{p^2}=\frac{0.8}{0.04}=20$. Its standard deviation is 4.5, almost as large as its mean, 5.`], 0),
+    part([r`Kita lempar sebuah koin yang adil 50 kali. Sebuah **deret** adalah kelompok hasil yang sama berturut-turut dan tidak bisa diperpanjang. Berapa banyak deret yang rata-rata muncul?`, r`We toss a fair coin 50 times. A **run** is a group of equal results in a row that cannot be extended. How many runs appear on average?`], '', 25.5, [r`Deret yang baru mulai setiap kali hasilnya berganti. Di antara dua lemparan yang berurutan itu terjadi dengan peluang $\frac12$, dan ada 49 tempat seperti itu. Ditambah deret yang pertama: $1+\frac{49}2=25.5$.`, r`A new run starts every time the result changes. Between two tosses in a row that happens with probability $\frac12$, and there are 49 such places. Plus the first run: $1+\frac{49}2=25.5$.`], 0),
+    part([r`Berapa lemparan koin adil yang rata-rata diperlukan sampai muncul tiga gambar berturut-turut?`, r`How many tosses of a fair coin are needed on average until three heads appear in a row?`], '', 14, [r`Tulis $e_k$ untuk rata-rata sampai $k$ gambar berturut-turut. Dari $k-1$ gambar kita lempar sekali lagi. Dengan peluang $\frac12$ kita selesai, dan dengan peluang $\frac12$ kita mulai dari awal. Jadi $e_k=e_{k-1}+1+\frac12e_k$, atau $e_k=2e_{k-1}+2$. Berturut-turut 2, 6, 14.`, r`Write $e_k$ for the average until $k$ heads in a row. From $k-1$ heads we toss once more. With probability $\frac12$ we are done, and with probability $\frac12$ we start again. So $e_k=e_{k-1}+1+\frac12e_k$, or $e_k=2e_{k-1}+2$. In turn 2, 6, 14.`], 0),
+    part([r`Sebuah tabel hash punya 1000 tempat, dan 100 kunci disebar ke sana secara acak. Berapa **pasang** kunci yang rata-rata jatuh di tempat yang sama?`, r`A hash table has 1000 slots, and 100 keys are spread over them at random. How many **pairs** of keys fall into the same slot on average?`], '', 4.95, [r`Setiap pasang jatuh di tempat yang sama dengan peluang $\frac1{1000}$, dan ada $\binom{100}2=4950$ pasang. Rata-ratanya 4.95. Jadi tabrakan sudah biasa, walaupun 90% dari tabelnya kosong.`, r`Every pair falls into the same slot with probability $\frac1{1000}$, and there are $\binom{100}2=4950$ pairs. The average is 4.95. So collisions are already common, although 90% of the table is empty.`])),
+
   exam('pr-x-gabungan', 'pr-gabungan', 45, ['Kotak berisi chip', 'A box of chips'],
-    [r`Kotak berisi 50 chip, 8 di antaranya cacat. Kamu mengambil 10 tanpa mengembalikan. Setelah itu tiga soal soal dadu dan urutan.`, r`A box holds 50 chips, 8 of them defective. You draw 10 without returning them. After that come three problems on dice and orders.`], {},
-    [r`Variansi tanpa pengembalian punya faktor $\frac{N-n}{N-1}$. Untuk yang terbesar, pakai jumlah ekor.`, r`Without replacement the variance has the factor $\frac{N-n}{N-1}$. For the largest use the sum of tails.`],
-    part([r`Rata-rata banyaknya yang cacat?`, r`The mean number of defects?`], '', 1.6, same(r`$10\cdot\frac8{50}$.`)),
-    part([r`Variansinya?`, r`Its variance?`], '', (10 * 0.16 * 0.84 * 40) / 49, same(r`$10\cdot0.16\cdot0.84\cdot\frac{40}{49}$.`)),
-    part([r`Peluang nggak ada yang cacat?`, r`The probability of no defects?`], '', [...Array(10)].reduce((q, _, i) => (q * (42 - i)) / (50 - i), 1), same(r`$\frac{42}{50}\cdot\frac{41}{49}\cdots\frac{33}{41}$.`)),
-    part([r`Rata-rata angka terbesar dari 3 dadu?`, r`The mean of the largest of 3 dice?`], '', 6 - 225 / 216, same(r`$6-\frac{0+1+8+27+64+125}{216}$.`)),
-    part([r`Kovariansi antara dadu pertama dan jumlah dua dadu?`, r`The covariance between the first die and the sum of two dice?`], '', 35 / 12, [r`Dadu kedua bebas, jadi tinggal $\operatorname{Var}$ satu dadu.`, r`The second die is independent, so only the $\operatorname{Var}$ of one die is left.`]),
-    part([r`Simpangan baku banyaknya pasangan terbalik di urutan acak 20 angka?`, r`The standard deviation of the number of inversions in a random order of 20 numbers?`], '', sqrt((20 * 19 * 45) / 72), same(r`$\sqrt{\frac{20\cdot19\cdot45}{72}}$.`))),
+    [r`Sebuah kotak berisi $N=50$ chip, dan 8 di antaranya cacat. Untuk menguji kotak itu, kita ambil $n=10$ chip secara acak **tanpa pengembalian**, jadi tidak ada chip yang diambil dua kali. Banyaknya chip cacat di sampel punya **distribusi hipergeometrik**. Rata-ratanya sama seperti dengan pengembalian, $np$ dengan $p=\frac8{50}$. Variansinya lebih kecil, dengan faktor $\frac{N-n}{N-1}$:
+
+$$\operatorname{Var}=np(1-p)\,\frac{N-n}{N-1}$$
+
+**Kovariansi** $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$ mengukur seberapa kuat dua peubah naik bersama. Ia nol kalau keduanya bebas, dan $\operatorname{Cov}(X,X)=\operatorname{Var}X$.
+
+Bagian (a) sampai (c) tentang kotak itu, dan bagian (d) sampai (f) berdiri sendiri. Semua dadu adil, dengan angka 1 sampai 6.`, r`A box holds $N=50$ chips, and 8 of them are defective. To test the box we draw $n=10$ chips at random **without replacement**, so no chip is drawn twice. The number of defective chips in the sample has the **hypergeometric distribution**. Its mean is the same as with replacement, $np$ with $p=\frac8{50}$. Its variance is smaller, by the factor $\frac{N-n}{N-1}$:
+
+$$\operatorname{Var}=np(1-p)\,\frac{N-n}{N-1}$$
+
+The **covariance** $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$ measures how strongly two variables rise together. It is zero if they are independent, and $\operatorname{Cov}(X,X)=\operatorname{Var}X$.
+
+Parts (a) to (c) are about that box, and parts (d) to (f) stand on their own. All dice are fair, with the numbers 1 to 6.`], {},
+    [r`Untuk angka yang terbesar pakai jumlah ekor: $E[M]=\sum_{k\ge1}P(M\ge k)$.`, r`For the largest number use the sum of tails: $E[M]=\sum_{k\ge1}P(M\ge k)$.`],
+    part([r`Berapa rata-rata banyaknya chip cacat di sampel itu?`, r`What is the mean number of defective chips in the sample?`], '', 1.6, [r`Setiap chip yang diambil cacat dengan peluang $\frac8{50}$, jadi $10\cdot\frac8{50}=1.6$.`, r`Every chip drawn is defective with probability $\frac8{50}$, so $10\cdot\frac8{50}=1.6$.`]),
+    part([r`Berapa variansinya?`, r`What is its variance?`], '', (10 * 0.16 * 0.84 * 40) / 49, [r`$10\cdot0.16\cdot0.84\cdot\frac{40}{49}=1.097$. Dengan pengembalian variansinya 1.344. Kalau seluruh kotak diambil, faktornya nol: tidak ada lagi yang acak.`, r`$10\cdot0.16\cdot0.84\cdot\frac{40}{49}=1.097$. With replacement it would be 1.344. If the whole box is drawn the factor is zero: nothing is random any more.`]),
+    part([r`Berapa peluang bahwa tidak ada chip cacat di sampel itu?`, r`What is the probability that the sample contains no defective chip?`], '', [...Array(10)].reduce((q, _, i) => (q * (42 - i)) / (50 - i), 1), [r`Kesepuluh chip harus datang dari 42 yang baik:
+
+$$\frac{42}{50}\cdot\frac{41}{49}\cdots\frac{33}{41}=0.143$$
+
+Jadi pada sekitar satu dari tujuh kali kotak seperti ini lolos tanpa ketahuan.`, r`All ten chips must come from the 42 good ones:
+
+$$\frac{42}{50}\cdot\frac{41}{49}\cdots\frac{33}{41}=0.143$$
+
+So about one time in seven such a box passes unnoticed.`]),
+    part([r`Kita lempar 3 dadu. Berapa rata-rata dari angka yang terbesar?`, r`We throw 3 dice. What is the mean of the largest number?`], '', 6 - 225 / 216, [r`$P(M\ge k)=1-\left(\frac{k-1}6\right)^3$. Jumlahkan untuk $k=1$ sampai 6:
+
+$$6-\frac{0+1+8+27+64+125}{216}=4.96$$`, r`$P(M\ge k)=1-\left(\frac{k-1}6\right)^3$. Add for $k=1$ to 6:
+
+$$6-\frac{0+1+8+27+64+125}{216}=4.96$$`]),
+    part([r`Kita lempar 2 dadu. Berapa kovariansi di antara angka dadu yang pertama dan jumlah kedua dadu?`, r`We throw 2 dice. What is the covariance between the number on the first die and the sum of both?`], '', 35 / 12, [r`$\operatorname{Cov}(X_1,X_1+X_2)=\operatorname{Var}X_1+\operatorname{Cov}(X_1,X_2)$. Yang kedua nol karena dadunya bebas. Variansi satu dadu $\frac{91}6-3.5^2=\frac{35}{12}=2.92$.`, r`$\operatorname{Cov}(X_1,X_1+X_2)=\operatorname{Var}X_1+\operatorname{Cov}(X_1,X_2)$. The second is zero because the dice are independent. The variance of one die is $\frac{91}6-3.5^2=\frac{35}{12}=2.92$.`]),
+    part([r`Dalam sebuah urutan, **pasangan terbalik** adalah dua angka dengan yang lebih besar di depan. Untuk urutan acak dari $n$ angka variansi banyaknya pasangan terbalik adalah $\frac{n(n-1)(2n+5)}{72}$. Berapa simpangan bakunya untuk 20 angka?`, r`In an ordering, an **inversion** is a pair of numbers with the larger one in front. For a random order of $n$ numbers the variance of the number of inversions is $\frac{n(n-1)(2n+5)}{72}$. What is the standard deviation for 20 numbers?`], '', sqrt((20 * 19 * 45) / 72), [r`$\sqrt{\frac{20\cdot19\cdot45}{72}}=\sqrt{237.5}=15.4$. Rata-ratanya $\frac{20\cdot19}4=95$, dan itulah kira-kira banyaknya pertukaran yang diperlukan insertion sort.`, r`$\sqrt{\frac{20\cdot19\cdot45}{72}}=\sqrt{237.5}=15.4$. The mean is $\frac{20\cdot19}4=95$, and that is the number of swaps insertion sort needs on average.`])),
 ];
 
 const DENSITY = [
   exam('pr-x-rapat', 'pr-rapat', 45, ['Dari rapat ke jawaban', 'From density to answer'],
-    [r`$X$ punya rapat $c\,x(2-x)$ di $[0,2]$. Setelah itu tiga soal pendek.`, r`$X$ has density $c\,x(2-x)$ on $[0,2]$. Three short problems follow.`], {},
-    [r`Rapatnya simetris terhadap 1. Yang tengah dari tiga bilangan merata punya rapat $6x(1-x)$.`, r`The density is symmetric about 1. The middle of three uniform numbers has density $6x(1-x)$.`],
-    part(same(r`$c$?`), '', 0.75, same(r`$c\left(4-\frac83\right)=1$.`)),
-    part([r`Variansinya?`, r`The variance?`], '', 0.2, same(r`$E[X^2]=\frac34\left(8-\frac{32}5\right)=1.2$, $\;1.2-1$.`)),
-    part(same(r`$P(X>1.5)$?`), '', 0.15625, same(r`$\frac34\left[x^2-\frac{x^3}3\right]_{1.5}^2$.`)),
-    part([r`Tiga komponen dengan umur eksponensial, rata-rata 2, 3, dan 6 tahun. Peluang yang kedua rusak duluan?`, r`Three components have exponential lives with means 2, 3 and 6 years. The probability that the second fails first?`], '', 1 / 3, same(r`$\frac{1/3}{1/2+1/3+1/6}$.`)),
-    part([r`Derau Gauss dengan $\sigma=4$ mV. Peluang besarnya lebih dari 10 mV?`, r`Gaussian noise with $\sigma=4$ mV. The probability that its size exceeds 10 mV?`], '', 2 * tail(2.5), same(r`$2P(Z>2.5)$.`)),
-    part([r`$M$ yang tengah dari tiga bilangan merata di $[0,1]$. $E\left|M-\frac12\right|$?`, r`$M$ is the middle of three uniform numbers on $[0,1]$. $E\left|M-\frac12\right|$?`], '', 0.1875, [r`$2\int_0^{1/2}\left(\frac12-x\right)6x(1-x)dx=\frac3{16}$, di atas batas $\frac14\cdot\frac23$.`, r`$2\int_0^{1/2}\left(\frac12-x\right)6x(1-x)dx=\frac3{16}$, above the bound $\frac14\cdot\frac23$.`])),
+    [r`Peubah acak yang bisa bernilai berapa saja di sebuah selang punya **rapat peluang** $f(x)$: peluang bahwa $X$ ada di antara $a$ dan $b$ adalah $\int_a^bf(x)\,dx$. Seluruh luas di bawah $f$ harus 1. Rata-ratanya $\int xf(x)\,dx$, dan variansinya $E[X^2]-E[X]^2$.
+
+Untuk bagian (a) sampai (c) $X$ punya rapat $c\,x(2-x)$ di $[0,2]$ dan nol di luar.
+
+**Umur eksponensial** dengan rata-rata $\frac1\lambda$ punya laju $\lambda$: di setiap saat komponennya rusak dengan peluang $\lambda\,dt$ di waktu $dt$ berikutnya, berapa pun umurnya sekarang.
+
+**Peubah Gauss** dengan rata-rata 0 dan simpangan baku $\sigma$ dibakukan dengan membaginya dengan $\sigma$. $Z$ adalah peubah Gauss baku, dengan $\sigma=1$.`, r`A random variable that can take any value in an interval has a **probability density** $f(x)$: the probability that $X$ lies between $a$ and $b$ is $\int_a^bf(x)\,dx$. The whole area under $f$ must be 1. Its mean is $\int xf(x)\,dx$, and its variance $E[X^2]-E[X]^2$.
+
+For parts (a) to (c) $X$ has the density $c\,x(2-x)$ on $[0,2]$ and zero outside.
+
+An **exponential life** with mean $\frac1\lambda$ has the rate $\lambda$: at every moment the component fails with probability $\lambda\,dt$ in the next time $dt$, however old it is now.
+
+A **Gaussian variable** with mean 0 and standard deviation $\sigma$ is standardised by dividing it by $\sigma$. $Z$ is the standard Gaussian variable, with $\sigma=1$.`], {},
+    [r`Rapat di bagian (a) simetris terhadap $x=1$, jadi rata-ratanya 1. Bilangan yang di tengah dari tiga bilangan merata punya rapat $6x(1-x)$.`, r`The density in part (a) is symmetric about $x=1$, so its mean is 1. The middle one of three uniform numbers has the density $6x(1-x)$.`],
+    part([r`Berapa nilai $c$?`, r`What is the value of $c$?`], '', 0.75, [r`$c\int_0^2(2x-x^2)\,dx=c\left(4-\frac83\right)=\frac43c=1$, jadi $c=\frac34$.`, r`$c\int_0^2(2x-x^2)\,dx=c\left(4-\frac83\right)=\frac43c=1$, so $c=\frac34$.`]),
+    part([r`Berapa variansi dari $X$?`, r`What is the variance of $X$?`], '', 0.2, [r`$E[X^2]=\frac34\int_0^2(2x^3-x^4)\,dx=\frac34\left(8-\frac{32}5\right)=1.2$. Rata-ratanya 1, jadi variansinya $1.2-1=0.2$.`, r`$E[X^2]=\frac34\int_0^2(2x^3-x^4)\,dx=\frac34\left(8-\frac{32}5\right)=1.2$. The mean is 1, so the variance is $1.2-1=0.2$.`]),
+    part([r`Berapa peluang bahwa $X>1.5$?`, r`What is the probability that $X>1.5$?`], '', 0.15625, [r`$$\frac34\left[x^2-\frac{x^3}3\right]_{1.5}^2=\frac34\left(\frac43-1.125\right)=0.156$$`, r`$$\frac34\left[x^2-\frac{x^3}3\right]_{1.5}^2=\frac34\left(\frac43-1.125\right)=0.156$$`]),
+    part([r`Sebuah alat punya tiga komponen dengan umur eksponensial yang saling bebas, dengan rata-rata 2, 3, dan 6 tahun. Berapa peluang bahwa komponen yang kedua rusak lebih dulu daripada dua yang lain?`, r`A device has three components with independent exponential lives, of means 2, 3 and 6 years. What is the probability that the second component fails before the other two?`], '', 1 / 3, [r`Lajunya $\frac12$, $\frac13$, dan $\frac16$ per tahun. Saat kerusakan yang pertama terjadi, peluang bahwa penyebabnya sebuah komponen sebanding dengan lajunya: $\frac{1/3}{1/2+1/3+1/6}=\frac13$.`, r`The rates are $\frac12$, $\frac13$ and $\frac16$ per year. When the first failure happens, the probability that a component caused it is proportional to its rate: $\frac{1/3}{1/2+1/3+1/6}=\frac13$.`]),
+    part([r`Derau di sebuah penguat punya distribusi Gauss dengan rata-rata 0 dan $\sigma=4$ mV. Berapa peluang bahwa besarnya, ke arah mana pun, lebih dari 10 mV?`, r`The noise in an amplifier has a Gaussian distribution with mean 0 and $\sigma=4$ mV. What is the probability that its size, in either direction, exceeds 10 mV?`], '', 2 * tail(2.5), [r`$\frac{10}4=2.5$, jadi peluangnya $2P(Z>2.5)=2\cdot0.00621=0.0124$.`, r`$\frac{10}4=2.5$, so the probability is $2P(Z>2.5)=2\cdot0.00621=0.0124$.`]),
+    part([r`$M$ adalah bilangan yang di tengah dari tiga bilangan merata yang bebas di $[0,1]$. Berapa rata-rata jaraknya dari $\frac12$, yaitu $E\left\lvert M-\frac12\right\rvert$?`, r`$M$ is the middle one of three independent uniform numbers on $[0,1]$. What is its mean distance from $\frac12$, that is, $E\left\lvert M-\frac12\right\rvert$?`], '', 0.1875, [r`Karena simetri cukup dihitung setengahnya:
+
+$$2\int_0^{1/2}\left(\frac12-x\right)6x(1-x)\,dx=\frac3{16}=0.188$$
+
+Untuk satu bilangan merata rata-rata jaraknya $\frac14$. Nilai tengah dari tiga bilangan jadi lebih dekat ke pusat.`, r`By symmetry half of it is enough:
+
+$$2\int_0^{1/2}\left(\frac12-x\right)6x(1-x)\,dx=\frac3{16}=0.188$$
+
+For a single uniform number the mean distance is $\frac14$. So the middle of three numbers lies closer to the centre.`])),
+
   exam('pr-x-buffon', 'pr-buffon', 45, ['Jarum, kawat, dan panah', 'Needles, wires and darts'],
-    [r`Lantai punya garis sejajar yang berjarak 4 cm. Benda dijatuhkan dengan letak dan sudut acak. Di bagian akhir, $X$ dan $Y$ Gauss baku yang bebas, dan $R=\sqrt{X^2+Y^2}$.`, r`A floor has parallel lines 4 cm apart. Objects are dropped with random position and angle. At the end, $X$ and $Y$ are independent standard Gaussians, and $R=\sqrt{X^2+Y^2}$.`], {},
-    [r`Untuk jarum panjang, $\frac\ell2\sin\theta$ melewati $\frac d2$ di sebagian sudut: di sana ia pasti memotong.`, r`For a long needle, $\frac\ell2\sin\theta$ exceeds $\frac d2$ at some angles: there it is certain to cross.`],
-    part([r`Jarum 2.5 cm. Peluang memotong garis?`, r`A 2.5 cm needle. The probability of crossing a line?`], '', 5 / (4 * PI), same(r`$\frac{2\cdot2.5}{4\pi}$.`)),
-    part([r`Bingkai kawat persegi bersisi 1 cm. Rata-rata banyaknya perpotongan?`, r`A square wire frame of side 1 cm. The mean number of crossings?`], '', 2 / PI, [r`Bentuknya nggak penting: $\frac{2\cdot4}{4\pi}$.`, r`The shape does not matter: $\frac{2\cdot4}{4\pi}$.`]),
-    part([r`Jarum 8 cm. Peluang memotong paling sedikit satu garis?`, r`An 8 cm needle. The probability of crossing at least one line?`], '', (2 / PI) * (acos(0.5) + 2 * (1 - sqrt(0.75))), same(r`$\frac2\pi\left(\arccos\frac12+2\left(1-\sqrt{1-\frac14}\right)\right)$.`)),
-    part(same(r`$P(R>2.5)$?`), '', exp(-3.125), same(r`$e^{-2.5^2/2}$.`)),
-    part(same(r`$E[R]$?`), '', sqrt(PI / 2), same(r`$\int_0^\infty P(R>r)\,dr=\int_0^\infty e^{-r^2/2}dr=\sqrt{\frac\pi2}$.`)),
-    part([r`Titik acak merata di cakram berjari-jari 3. Rata-rata jaraknya ke pusat?`, r`A uniform random point in a disc of radius 3. The mean distance to the centre?`], '', 2, same(r`$\int_0^3r\cdot\frac{2r}9dr$.`))),
+    [r`**Untuk bagian (a) sampai (c).** Sebuah lantai punya garis-garis sejajar yang berjarak $d=4$ cm. Kita jatuhkan sebuah benda ke lantai itu, dengan letak dan arah yang acak: jarak pusatnya ke garis yang terdekat merata di antara 0 dan $\frac d2$, dan sudutnya $\theta$ terhadap garis merata di antara 0 dan $\pi$. Sebuah jarum dengan panjang $\ell$ memotong garis kalau $\frac\ell2\sin\theta$ lebih besar dari jarak pusatnya itu.
+
+Untuk $\ell\le d$ peluangnya $\frac{2\ell}{\pi d}$. Untuk kawat dengan bentuk apa pun dan panjang total $\ell$, rata-rata banyaknya perpotongan juga $\frac{2\ell}{\pi d}$, karena harapan boleh dijumlahkan.
+
+**Untuk bagian (d) dan (e).** Sebuah anak panah mendarat di $(X,Y)$, dengan $X$ dan $Y$ peubah Gauss baku yang saling bebas. $R=\sqrt{X^2+Y^2}$ adalah jaraknya dari pusat, dan $P(R>r)=e^{-r^2/2}$. Bagian (f) berdiri sendiri.`, r`**For parts (a) to (c).** A floor has parallel lines that are $d=4$ cm apart. We drop an object on it, with random position and direction: the distance of its centre to the nearest line is uniform between 0 and $\frac d2$, and its angle $\theta$ to the lines is uniform between 0 and $\pi$. A needle of length $\ell$ crosses a line if $\frac\ell2\sin\theta$ is larger than that distance of its centre.
+
+For $\ell\le d$ the probability is $\frac{2\ell}{\pi d}$. For a wire of any shape with total length $\ell$, the mean number of crossings is $\frac{2\ell}{\pi d}$ as well, because expectations may be added.
+
+**For parts (d) and (e).** A dart lands at $(X,Y)$, with $X$ and $Y$ independent standard Gaussian variables. $R=\sqrt{X^2+Y^2}$ is its distance from the centre, and $P(R>r)=e^{-r^2/2}$. Part (f) stands on its own.`], {},
+    [r`Untuk jarum yang lebih panjang dari $d$ ada sudut-sudut di mana $\frac\ell2\sin\theta>\frac d2$. Di sana ia pasti memotong sebuah garis. Untuk (e) pakai $E[R]=\int_0^\infty P(R>r)\,dr$.`, r`For a needle longer than $d$ there are angles where $\frac\ell2\sin\theta>\frac d2$. There it is certain to cross a line. For (e) use $E[R]=\int_0^\infty P(R>r)\,dr$.`],
+    part([r`Berapa peluang bahwa sebuah jarum dengan panjang 2.5 cm memotong garis?`, r`What is the probability that a needle of length 2.5 cm crosses a line?`], '', 5 / (4 * PI), [r`$\frac{2\cdot2.5}{4\pi}=0.398$.`, r`$\frac{2\cdot2.5}{4\pi}=0.398$. The needle is shorter than the spacing, so the formula applies.`]),
+    part([r`Kita jatuhkan sebuah bingkai kawat berbentuk persegi dengan sisi 1 cm. Berapa rata-rata banyaknya titik potong dengan garis-garis itu?`, r`We drop a wire frame in the shape of a square of side 1 cm. What is the mean number of points where it crosses the lines?`], '', 2 / PI, [r`Hanya panjang totalnya yang penting, 4 cm: $\frac{2\cdot4}{4\pi}=\frac2\pi=0.637$. Karena sebuah persegi selalu memotong garis di dua titik atau tidak sama sekali, peluang bahwa ia memotong adalah setengahnya.`, r`Only the total length matters, 4 cm: $\frac{2\cdot4}{4\pi}=\frac2\pi=0.637$. Because a square always crosses a line in two points or not at all, the probability that it crosses is half of this.`]),
+    part([r`Berapa peluang bahwa sebuah jarum dengan panjang 8 cm memotong paling sedikit satu garis?`, r`What is the probability that a needle of length 8 cm crosses at least one line?`], '', (2 / PI) * (acos(0.5) + 2 * (1 - sqrt(0.75))), [r`Untuk sudut $\theta$ peluangnya $\min(2\sin\theta,\,1)$. Itu mencapai 1 di $\sin\theta=\frac12$, jadi untuk $\theta$ di atas $30°$. Rata-ratakan di antara 0 dan $\frac\pi2$:
+
+$$\frac2\pi\left(\int_0^{\pi/6}2\sin\theta\,d\theta+\frac\pi3\right)=\frac2\pi\left(2\left(1-\frac{\sqrt3}2\right)+\frac\pi3\right)=0.837$$`, r`For the angle $\theta$ the probability is $\min(2\sin\theta,\,1)$. It reaches 1 at $\sin\theta=\frac12$, so for $\theta$ above $30°$. Average between 0 and $\frac\pi2$:
+
+$$\frac2\pi\left(\int_0^{\pi/6}2\sin\theta\,d\theta+\frac\pi3\right)=\frac2\pi\left(2\left(1-\frac{\sqrt3}2\right)+\frac\pi3\right)=0.837$$`]),
+    part([r`Berapa peluang bahwa anak panah itu mendarat lebih dari 2.5 dari pusat?`, r`What is the probability that the dart lands more than 2.5 from the centre?`], '', exp(-3.125), [r`$e^{-2.5^2/2}=e^{-3.125}=0.0439$.`, r`$e^{-2.5^2/2}=e^{-3.125}=0.0439$. For one Gaussian coordinate alone it is only 0.0124.`]),
+    part([r`Berapa rata-rata jarak anak panah itu dari pusat, $E[R]$?`, r`What is the mean distance of the dart from the centre, $E[R]$?`], '', sqrt(PI / 2), [r`$E[R]=\int_0^\infty e^{-r^2/2}\,dr$. Itu setengah dari integral Gauss $\sqrt{2\pi}$, jadi $\sqrt{\frac\pi2}=1.25$.`, r`$E[R]=\int_0^\infty e^{-r^2/2}\,dr$. That is half of the Gaussian integral $\sqrt{2\pi}$, so $\sqrt{\frac\pi2}=1.25$.`]),
+    part([r`Sebuah titik dipilih acak dan merata di sebuah cakram dengan jari-jari 3. Berapa rata-rata jaraknya ke pusat?`, r`A point is chosen at random, uniformly in a disc of radius 3. What is its mean distance to the centre?`], '', 2, [r`Peluang bahwa jaraknya di antara $r$ dan $r+dr$ sebanding dengan keliling: $\frac{2\pi r\,dr}{9\pi}=\frac{2r}9\,dr$. Rata-ratanya $\int_0^3r\cdot\frac{2r}9\,dr=2$, jadi dua pertiga dari jari-jarinya.`, r`The probability that the distance is between $r$ and $r+dr$ is proportional to the circumference: $\frac{2\pi r\,dr}{9\pi}=\frac{2r}9\,dr$. The mean is $\int_0^3r\cdot\frac{2r}9\,dr=2$, two thirds of the radius.`])),
+
   exam('pr-x-konvolusi', 'pr-konvolusi', 45, ['Dijumlahkan, dikalikan, dibagi', 'Added, multiplied, divided'],
-    [r`Semua peubah di sini saling bebas. $U_i$ merata di $[0,1]$, $Z_i$ Gauss baku.`, r`All variables here are independent. The $U_i$ are uniform on $[0,1]$, the $Z_i$ standard Gaussian.`], {},
-    [r`$P(U_1+U_2+U_3<s)$ untuk $1<s<2$: volume $\frac{s^3}6$ dikurangi tiga pojok $\frac{(s-1)^3}6$.`, r`$P(U_1+U_2+U_3<s)$ for $1<s<2$: the volume $\frac{s^3}6$ minus three corners of $\frac{(s-1)^3}6$.`],
-    part(same(r`$P(U_1+U_2+U_3<1)$?`), '', 1 / 6, same(r`$\frac1{3!}$.`)),
-    part(same(r`$P(U_1+U_2+U_3<1.2)$?`), '', (1.2 ** 3 - 3 * 0.2 ** 3) / 6, same(r`$\frac{1.728-0.024}6$.`)),
-    part([r`Tiga tahap eksponensial dengan rata-rata 2 ms. Peluang seluruhnya lebih dari 10 ms?`, r`Three exponential stages of mean 2 ms. The probability that all together take more than 10 ms?`], '', 18.5 * exp(-5), same(r`$e^{-5}\left(1+5+\frac{25}2\right)$.`)),
-    part([r`Tunda data 920 ps ($\sigma=24$), tunda clock 40 ps ($\sigma=7$), periode 1000 ps. Peluang datanya terlambat?`, r`Data delay 920 ps ($\sigma=24$), clock delay 40 ps ($\sigma=7$), period 1000 ps. The probability that data is late?`], '', tail(4.8), [r`Longgar $120$ ps, $\sigma=\sqrt{576+49}=25$: $P(Z>4.8)$.`, r`Slack $120$ ps, $\sigma=\sqrt{576+49}=25$: $P(Z>4.8)$.`]),
-    part(same(r`$P\left(\left|\frac{Z_1}{Z_2}\right|>2\right)$?`), '', 1 - (2 / PI) * atan(2), same(r`$1-\frac2\pi\arctan2$.`)),
-    part([r`Rata-rata berapa $U_i$ yang harus dijumlahkan sampai lebih dari 1?`, r`How many $U_i$ must be added on average to exceed 1?`], '', E, same(r`$\sum\frac1{n!}$.`))),
+    [r`Rapat dari jumlah dua peubah yang saling bebas adalah **konvolusi** dari kedua rapatnya: $f_{X+Y}(s)=\int f_X(x)\,f_Y(s-x)\,dx$. Untuk peubah Gauss hasilnya tetap Gauss: rata-ratanya dijumlahkan, dan **variansinya** juga, bukan simpangan bakunya.
+
+Semua peubah di soal ini saling bebas. $U_1,U_2,U_3,\dots$ merata di $[0,1]$. $Z_1$ dan $Z_2$ Gauss baku, dengan rata-rata 0 dan simpangan baku 1, dan $Z$ juga begitu.
+
+Untuk tiga bilangan merata $P(U_1+U_2+U_3<s)$ adalah volume dari bagian kubus satuan di bawah bidang $x+y+z=s$.`, r`The density of the sum of two independent variables is the **convolution** of their densities: $f_{X+Y}(s)=\int f_X(x)\,f_Y(s-x)\,dx$. For Gaussian variables the result is Gaussian again: the means add, and so do the **variances**, not the standard deviations.
+
+All variables in this problem are independent. $U_1,U_2,U_3,\dots$ are uniform on $[0,1]$. $Z_1$ and $Z_2$ are standard Gaussian, with mean 0 and standard deviation 1, and so is $Z$.
+
+For three uniform numbers $P(U_1+U_2+U_3<s)$ is the volume of the part of the unit cube below the plane $x+y+z=s$.`], {},
+    [r`Untuk $1<s<2$ volume itu $\frac{s^3}6$ dikurangi tiga pojok yang keluar dari kubus, masing-masing $\frac{(s-1)^3}6$.`, r`For $1<s<2$ that volume is $\frac{s^3}6$ minus three corners that stick out of the cube, each $\frac{(s-1)^3}6$.`],
+    part([r`Berapa peluang bahwa $U_1+U_2+U_3<1$?`, r`What is the probability that $U_1+U_2+U_3<1$?`], '', 1 / 6, [r`Daerahnya limas dengan tiga rusuk sepanjang 1 yang saling tegak lurus, dengan volume $\frac1{3!}=\frac16$.`, r`The region is a pyramid with three edges of length 1 perpendicular to each other, of volume $\frac1{3!}=\frac16$.`]),
+    part([r`Berapa peluang bahwa $U_1+U_2+U_3<1.2$?`, r`What is the probability that $U_1+U_2+U_3<1.2$?`], '', (1.2 ** 3 - 3 * 0.2 ** 3) / 6, [r`$\frac{1.2^3-3\cdot0.2^3}6=\frac{1.728-0.024}6=0.284$.`, r`$\frac{1.2^3-3\cdot0.2^3}6=\frac{1.728-0.024}6=0.284$, by the formula in the hint.`]),
+    part([r`Sebuah permintaan melewati tiga tahap. Masing-masing memerlukan waktu eksponensial dengan rata-rata 2 ms. Berapa peluang bahwa seluruhnya lebih dari 10 ms?`, r`A request goes through three stages. Each takes an exponential time of mean 2 ms. What is the probability that all together take more than 10 ms?`], '', 18.5 * exp(-5), [r`Ketiga tahap adalah jarak di antara kejadian dari sebuah proses Poisson dengan laju $\frac12$ per ms. Seluruhnya lebih dari 10 ms tepat kalau dalam 10 ms ada paling banyak 2 kejadian. Dengan rata-rata 5 kejadian
+
+$$e^{-5}\left(1+5+\frac{25}2\right)=0.125$$`, r`The three stages are the gaps between the events of a Poisson process of rate $\frac12$ per ms. All together exceed 10 ms exactly if there are at most 2 events within 10 ms. With 5 events on average
+
+$$e^{-5}\left(1+5+\frac{25}2\right)=0.125$$`]),
+    part([r`Di sebuah chip data harus tiba sebelum clock yang berikutnya. Tunda datanya Gauss dengan rata-rata 920 ps dan $\sigma=24$ ps. Clock-nya sendiri datang terlambat 40 ps dengan $\sigma=7$ ps, dan periodenya 1000 ps. Berapa peluang bahwa datanya terlambat?`, r`On a chip the data must arrive before the next clock edge. The data delay is Gaussian with mean 920 ps and $\sigma=24$ ps. The clock itself arrives 40 ps late with $\sigma=7$ ps, and the period is 1000 ps. What is the probability that the data is late?`], '', tail(4.8), [r`Kelonggarannya, $1000+40-920=120$ ps, juga peubah Gauss. Simpangan bakunya $\sqrt{24^2+7^2}=25$ ps. Datanya terlambat kalau kelonggaran itu negatif:
+
+$$P\left(Z>\frac{120}{25}\right)=P(Z>4.8)=7.9\cdot10^{-7}$$`, r`The slack, $1000+40-920=120$ ps, is a Gaussian variable too. Its standard deviation is $\sqrt{24^2+7^2}=25$ ps. The data is late if that slack is negative:
+
+$$P\left(Z>\frac{120}{25}\right)=P(Z>4.8)=7.9\cdot10^{-7}$$`]),
+    part([r`Berapa peluang bahwa $\left\lvert\frac{Z_1}{Z_2}\right\rvert>2$?`, r`What is the probability that $\left\lvert\frac{Z_1}{Z_2}\right\rvert>2$?`], '', 1 - (2 / PI) * atan(2), [r`Arah dari titik $(Z_2,Z_1)$ merata, karena rapat dua peubah Gauss baku hanya bergantung pada jarak dari pusat. Syaratnya berarti bahwa arah itu lebih curam dari $\arctan2$. Peluangnya $1-\frac2\pi\arctan2=0.295$.`, r`The direction of the point $(Z_2,Z_1)$ is uniform, because the density of two standard Gaussians depends only on the distance from the centre. The condition means that this direction is steeper than $\arctan2$. The probability is $1-\frac2\pi\arctan2=0.295$.`]),
+    part([r`Kita jumlahkan $U_1+U_2+\dots$ dan berhenti begitu jumlahnya lebih dari 1. Berapa bilangan yang rata-rata dipakai?`, r`We add $U_1+U_2+\dots$ and stop as soon as the sum exceeds 1. How many numbers are used on average?`], '', E, [r`Setelah $n$ bilangan jumlahnya masih di bawah 1 dengan peluang $\frac1{n!}$, seperti di bagian (a). Menurut rumus jumlah ekor rata-ratanya $\sum_{n\ge0}\frac1{n!}=e=2.72$.`, r`After $n$ numbers the sum is still below 1 with probability $\frac1{n!}$, as in part (a). By the sum of tails the mean is $\sum_{n\ge0}\frac1{n!}=e=2.72$.`])),
+
   exam('pr-x-tingkat', 'pr-tingkat', 45, ['Di dalam dan di antara', 'Within and between'],
-    [r`Kapan pun ada sesuatu yang acak di dalam sesuatu yang acak, pecah variansinya.`, r`Whenever something random sits inside something random, split the variance.`], {},
-    [r`$\operatorname{Var}X=E[\operatorname{Var}(X|Y)]+\operatorname{Var}(E[X|Y])$. Untuk dua Gauss: $Y=\rho X+\sqrt{1-\rho^2}Z$, dan pakai sudut.`, r`$\operatorname{Var}X=E[\operatorname{Var}(X|Y)]+\operatorname{Var}(E[X|Y])$. For two Gaussians: $Y=\rho X+\sqrt{1-\rho^2}Z$, and use an angle.`],
-    part([r`Banyaknya paket Poisson dengan rata-rata 50. Panjangnya rata-rata 4 dengan variansi 9. Simpangan baku totalnya?`, r`The number of packets is Poisson with mean 50. Their lengths have mean 4 and variance 9. The standard deviation of the total?`], '', sqrt(1250), same(r`$\sqrt{50\cdot9+16\cdot50}$.`)),
-    part([r`30% data dari mesin dengan rata-rata 2 dan $\sigma=1$, 70% dari mesin dengan rata-rata 5 dan $\sigma=2$. Variansi seluruhnya?`, r`30% of the data come from a machine with mean 2 and $\sigma=1$, 70% from one with mean 5 and $\sigma=2$. The overall variance?`], '', 4.99, same(r`$0.3+2.8+0.3\cdot0.7\cdot3^2$.`)),
-    part([r`Dua nilai Gauss dengan rata-rata 70, $\sigma=10$, dan $\rho=0.6$. Seseorang dapat 90 di yang pertama. Rata-rata nilai keduanya?`, r`Two Gaussian scores with mean 70, $\sigma=10$ and $\rho=0.6$. Someone gets 90 in the first. The mean of their second score?`], '', 82, same(r`$70+0.6\cdot20$.`)),
-    part([r`Peluang keduanya di atas 70?`, r`The probability that both are above 70?`], '', 0.25 + Math.asin(0.6) / (2 * PI), [r`$\frac14+\frac{\arcsin\rho}{2\pi}$: setelah dibakukan, daerahnya irisan bersudut $\frac\pi2+\arcsin\rho$.`, r`$\frac14+\frac{\arcsin\rho}{2\pi}$: after whitening, the region is a wedge of angle $\frac\pi2+\arcsin\rho$.`]),
-    part([r`Tiap elektron menghasilkan rata-rata 1.5 elektron baru dengan variansi 1, selama 5 generasi. Variansi banyaknya di generasi ke-5, mulai dari satu?`, r`Each electron yields 1.5 new ones on average with variance 1, for 5 generations. The variance of the number in generation 5, starting from one?`], '', (1.5 ** 4 * (1.5 ** 5 - 1)) / 0.5, same(r`$\mu^4\frac{\mu^5-1}{\mu-1}$.`)),
-    part([r`Tongkat 1 m dipatahkan di titik acak, dan yang kiri disimpan. Diulang sampai tiga kali. Variansi panjangnya (m²)?`, r`A 1 m stick is broken at a random point and the left part kept. Three times in all. The variance of its length (m²)?`], '', 1 / 27 - 1 / 64, same(r`$\left(\frac13\right)^3-\left(\frac12\right)^6$.`))),
+    [r`Sering ada sesuatu yang acak di dalam sesuatu yang acak: panjang sebuah paket acak, dan banyaknya paket juga. Tulis $E[X\mid Y]$ untuk rata-rata $X$ kalau $Y$ sudah diketahui. **Hukum variansi total** memecah variansinya menjadi dua bagian, variansi di dalam setiap kelompok dan variansi di antara kelompok-kelompok:
+
+$$\operatorname{Var}X=E\left[\operatorname{Var}(X\mid Y)\right]+\operatorname{Var}\left(E[X\mid Y]\right)$$
+
+Dua peubah Gauss baku dengan **korelasi** $\rho$ bisa ditulis sebagai $X$ dan $Y=\rho X+\sqrt{1-\rho^2}\,Z$, dengan $Z$ bebas dari $X$. Jadi kalau $X$ diketahui, rata-rata $Y$ adalah $\rho X$.
+
+Bagian (c) dan (d) tentang nilai ujian yang sama. Yang lain berdiri sendiri.`, r`Often something random sits inside something random: the length of a packet is random, and so is the number of packets. Write $E[X\mid Y]$ for the mean of $X$ once $Y$ is known. The **law of total variance** splits the variance into two parts, the variance within each group and the variance between the groups:
+
+$$\operatorname{Var}X=E\left[\operatorname{Var}(X\mid Y)\right]+\operatorname{Var}\left(E[X\mid Y]\right)$$
+
+Two standard Gaussian variables with **correlation** $\rho$ can be written as $X$ and $Y=\rho X+\sqrt{1-\rho^2}\,Z$, with $Z$ independent of $X$. So if $X$ is known, the mean of $Y$ is $\rho X$.
+
+Parts (c) and (d) are about the same exam scores. The others stand on their own.`], {},
+    [r`Untuk (d), ubah $X$ dan $Y$ menjadi dua peubah yang bebas, dan lihat sudut dari daerahnya. Untuk (f), panjang setelah tiga kali patah adalah hasil kali tiga bilangan merata.`, r`For (d), turn $X$ and $Y$ into two independent variables, and look at the angle of the region. For (f), the length after three breaks is a product of three uniform numbers.`],
+    part([r`Banyaknya paket yang tiba dalam satu detik punya distribusi Poisson dengan rata-rata 50, jadi variansinya juga 50. Panjang setiap paket punya rata-rata 4 dan variansi 9, dan semuanya saling bebas. Berapa simpangan baku dari panjang totalnya?`, r`The number of packets arriving in one second has a Poisson distribution with mean 50, so its variance is 50 as well. The length of every packet has mean 4 and variance 9, and all are independent. What is the standard deviation of the total length?`], '', sqrt(1250), [r`Kalau banyaknya $N$, variansinya $9N$ dan rata-ratanya $4N$. Jadi $\operatorname{Var}=9\cdot50+4^2\cdot50=1250$, dan simpangan bakunya 35.4.`, r`Given their number $N$, the variance is $9N$ and the mean $4N$. So $\operatorname{Var}=9\cdot50+4^2\cdot50=1250$, and the standard deviation is 35.4.`]),
+    part([r`Dari semua data 30% datang dari mesin A, dengan rata-rata 2 dan $\sigma=1$. Sisanya, 70%, datang dari mesin B, dengan rata-rata 5 dan $\sigma=2$. Berapa variansi dari seluruh data?`, r`Of all data 30% come from machine A, with mean 2 and $\sigma=1$. The rest, 70%, come from machine B, with mean 5 and $\sigma=2$. What is the variance of all the data?`], '', 4.99, [r`**Di dalam:** $0.3\cdot1+0.7\cdot4=3.1$. **Di antara:** dua nilai yang berjarak 3 dengan bobot 0.3 dan 0.7 punya variansi $0.3\cdot0.7\cdot3^2=1.89$. Jumlahnya 4.99.`, r`**Within:** $0.3\cdot1+0.7\cdot4=3.1$. **Between:** two values 3 apart with weights 0.3 and 0.7 have the variance $0.3\cdot0.7\cdot3^2=1.89$. The sum is 4.99.`]),
+    part([r`Nilai dari dua ujian punya distribusi Gauss bersama. Keduanya punya rata-rata 70 dan $\sigma=10$, dan korelasinya $\rho=0.6$. Seseorang mendapat 90 di ujian yang pertama. Berapa rata-rata nilai yang diharapkan di ujian yang kedua?`, r`The scores of two exams are jointly Gaussian. Both have mean 70 and $\sigma=10$, and their correlation is $\rho=0.6$. Someone gets 90 in the first exam. What mean score do we expect in the second exam?`], '', 82, [r`Nilai 90 ada 2 simpangan baku di atas rata-rata. Yang kedua diharapkan $0.6\cdot2=1.2$ simpangan baku di atasnya: $70+12=82$. Hasil yang luar biasa jadi biasanya diikuti hasil yang lebih dekat ke rata-rata. Itu disebut regresi ke rata-rata.`, r`A score of 90 is 2 standard deviations above the mean. The second is expected $0.6\cdot2=1.2$ standard deviations above it: $70+12=82$. So an extraordinary result is usually followed by one closer to the mean. This is called regression to the mean.`]),
+    part([r`Untuk seorang peserta acak, berapa peluang bahwa kedua nilainya di atas 70?`, r`For a random participant, what is the probability that both scores are above 70?`], '', 0.25 + Math.asin(0.6) / (2 * PI), [r`Setelah dibakukan syaratnya $X>0$ dan $\rho X+\sqrt{1-\rho^2}\,Z>0$. Di bidang $(X,Z)$ rapatnya simetris putar, dan kedua syarat itu memotong sebuah irisan dengan sudut $\frac\pi2+\arcsin\rho$. Bagi dengan $2\pi$:
+
+$$\frac14+\frac{\arcsin0.6}{2\pi}=0.352$$
+
+Untuk $\rho=0$ hasilnya $\frac14$, seperti seharusnya.`, r`After standardising, the conditions are $X>0$ and $\rho X+\sqrt{1-\rho^2}\,Z>0$. In the plane of $(X,Z)$ the density has rotational symmetry, and the two conditions cut out a wedge of angle $\frac\pi2+\arcsin\rho$. Divide by $2\pi$:
+
+$$\frac14+\frac{\arcsin0.6}{2\pi}=0.352$$
+
+For $\rho=0$ the result is $\frac14$, as it should be.`]),
+    part([r`Di sebuah tabung pengganda setiap elektron menghasilkan elektron baru yang rata-ratanya $\mu=1.5$ dengan variansi 1. Kita mulai dari satu elektron. Variansi banyaknya elektron di generasi ke-$n$ adalah $\sigma^2\mu^{n-1}\frac{\mu^n-1}{\mu-1}$. Berapa variansi itu di generasi ke-5?`, r`In a multiplier tube every electron produces new electrons, $\mu=1.5$ on average with variance 1. We start from one electron. The variance of the number of electrons in generation $n$ is $\sigma^2\mu^{n-1}\frac{\mu^n-1}{\mu-1}$. What is that variance in generation 5?`], '', (1.5 ** 4 * (1.5 ** 5 - 1)) / 0.5, [r`$1.5^4\cdot\frac{1.5^5-1}{0.5}=5.06\cdot13.19=66.8$. Rata-ratanya $1.5^5=7.6$, dan simpangan bakunya 8.2. Jadi hasilnya sangat tidak menentu, terutama karena keacakan di generasi yang pertama ikut diperbesar.
+
+Rumus itu didapat dengan menerapkan hukum variansi total generasi demi generasi.`, r`$1.5^4\cdot\frac{1.5^5-1}{0.5}=5.06\cdot13.19=66.8$. The mean is $1.5^5=7.6$, and the standard deviation 8.2. So the result is very uncertain, mainly because the randomness of the first generations is amplified too.
+
+The formula comes from applying the law of total variance generation by generation.`]),
+    part([r`Sebuah tongkat 1 m dipatahkan di titik yang acak dan merata, dan potongan yang kiri disimpan. Potongan itu dipatahkan lagi dengan cara yang sama, lalu sekali lagi, jadi tiga kali seluruhnya. Berapa variansi dari panjang yang tersisa, dalam m²?`, r`A 1 m stick is broken at a uniformly random point, and the left piece is kept. That piece is broken again in the same way, and then once more, three times in all. What is the variance of the remaining length, in m²?`], '', 1 / 27 - 1 / 64, [r`Panjangnya $L=U_1U_2U_3$. Karena faktornya bebas, $E[L]=\left(\frac12\right)^3$ dan $E[L^2]=\left(\frac13\right)^3$. Jadi $\operatorname{Var}L=\frac1{27}-\frac1{64}=0.0214$.`, r`The length is $L=U_1U_2U_3$. Because the factors are independent, $E[L]=\left(\frac12\right)^3$ and $E[L^2]=\left(\frac13\right)^3$. So $\operatorname{Var}L=\frac1{27}-\frac1{64}=0.0214$.`])),
 ];
 
 const LONG = [
   exam('pr-x-poisson', 'pr-poisson', 45, ['Panggilan yang datang acak', 'Calls that come at random'],
-    [r`Panggilan datang menurut Poisson, 12 per jam. Seperempat di antaranya panjang, saling bebas.`, r`Calls arrive as a Poisson process, 12 per hour. A quarter of them are long, independently.`], {},
-    [r`Yang panjang adalah proses Poisson sendiri, 3 per jam. Kalau totalnya diketahui, tempat kejadiannya merata.`, r`Long calls form a Poisson process of their own, 3 per hour. Given the total, the events are placed uniformly.`],
-    part([r`Peluang nggak ada panggilan dalam 10 menit?`, r`The probability of no call in 10 minutes?`], '', exp(-2), same(r`$e^{-2}$.`)),
-    part([r`Peluang paling sedikit 3 dalam 10 menit?`, r`The probability of at least 3 in 10 minutes?`], '', 1 - 5 * exp(-2), same(r`$1-e^{-2}(1+2+2)$.`)),
-    part([r`Peluang nggak ada panggilan panjang dalam setengah jam?`, r`The probability of no long call in half an hour?`], '', exp(-1.5), same(r`$e^{-1.5}$.`)),
-    part([r`Ada tepat 5 panggilan dalam satu jam. Peluang tepat 2 di antaranya di 20 menit pertama?`, r`There were exactly 5 calls in an hour. The probability that exactly 2 of them came in the first 20 minutes?`], '', 80 / 243, same(r`$\binom52\left(\frac13\right)^2\left(\frac23\right)^3$.`)),
-    part([r`Bus datang dengan jarak merata di antara 4 dan 16 menit. Rata-rata tunggumu dalam menit kalau datang di waktu acak?`, r`Bus intervals are uniform between 4 and 16 minutes. Your mean wait in minutes if you arrive at a random time?`], '', 5.6, same(r`$\frac{E[T^2]}{2E[T]}=\frac{100+12}{20}$.`)),
-    part([r`Foton datang $2\cdot10^6$ per detik, dan detektor buta 100 ns sesudah tiap klik. Laju klik?`, r`Photons arrive at $2\cdot10^6$ per second, and the detector is blind for 100 ns after each click. The click rate?`], 'Hz', 2e6 / 1.2, same(r`$\frac{\lambda}{1+\lambda\tau}$.`))),
+    [r`Sebuah **proses Poisson** dengan laju $\lambda$ menggambarkan kejadian yang datang acak dan saling bebas. Banyaknya kejadian dalam waktu $t$ punya distribusi Poisson dengan rata-rata $m=\lambda t$, jadi tepat $k$ kejadian terjadi dengan peluang $e^{-m}\frac{m^k}{k!}$.
+
+Dua sifatnya berguna di sini. Kalau setiap kejadian ditandai dengan peluang $q$, secara bebas, yang ditandai membentuk proses Poisson sendiri dengan laju $q\lambda$. Dan kalau banyaknya kejadian dalam sebuah selang diketahui, letak masing-masing merata di selang itu dan saling bebas.
+
+Panggilan tiba di sebuah kantor menurut proses Poisson dengan laju 12 per jam. Seperempat dari panggilan itu panjang, saling bebas. Bagian (a) sampai (d) tentang kantor ini, dan bagian (e) serta (f) berdiri sendiri.`, r`A **Poisson process** of rate $\lambda$ describes events that come at random and independently. The number of events in the time $t$ has the Poisson distribution with mean $m=\lambda t$, so exactly $k$ events happen with probability $e^{-m}\frac{m^k}{k!}$.
+
+Two of its properties are useful here. If every event is marked with probability $q$, independently, the marked ones form a Poisson process of their own with rate $q\lambda$. And if the number of events in an interval is known, each of them is placed uniformly in that interval, independently.
+
+Calls arrive at an office as a Poisson process of rate 12 per hour. A quarter of those calls are long, independently. Parts (a) to (d) are about this office, and parts (e) and (f) stand on their own.`], {},
+    [r`Hitung dulu rata-rata banyaknya kejadian di selang yang ditanyakan. Untuk (e), bayangkan bahwa kita lebih sering tiba di jarak yang panjang.`, r`First compute the mean number of events in the interval asked about. For (e), think of the fact that we arrive more often in a long gap.`],
+    part([r`Berapa peluang bahwa tidak ada panggilan dalam 10 menit?`, r`What is the probability that no call comes in 10 minutes?`], '', exp(-2), [r`Dalam 10 menit rata-rata ada $12\cdot\frac16=2$ panggilan. Jadi $e^{-2}=0.135$.`, r`In 10 minutes there are $12\cdot\frac16=2$ calls on average. So $e^{-2}=0.135$.`]),
+    part([r`Berapa peluang bahwa paling sedikit 3 panggilan datang dalam 10 menit?`, r`What is the probability that at least 3 calls come in 10 minutes?`], '', 1 - 5 * exp(-2), [r`Satu dikurangi peluang untuk 0, 1, atau 2: $1-e^{-2}\left(1+2+\frac{2^2}2\right)=1-5e^{-2}=0.323$.`, r`One minus the probability of 0, 1 or 2: $1-e^{-2}\left(1+2+\frac{2^2}2\right)=1-5e^{-2}=0.323$.`]),
+    part([r`Berapa peluang bahwa tidak ada panggilan panjang dalam setengah jam?`, r`What is the probability that no long call comes in half an hour?`], '', exp(-1.5), [r`Panggilan panjang datang dengan laju 3 per jam, jadi rata-rata 1.5 dalam setengah jam. Peluangnya $e^{-1.5}=0.223$, berapa pun banyaknya panggilan pendek.`, r`Long calls come at the rate 3 per hour, so 1.5 on average in half an hour. The probability is $e^{-1.5}=0.223$, however many short calls there are.`]),
+    part([r`Dalam satu jam tertentu datang tepat 5 panggilan. Berapa peluang bahwa tepat 2 di antaranya datang di 20 menit yang pertama?`, r`In a certain hour exactly 5 calls came. What is the probability that exactly 2 of them came in the first 20 minutes?`], '', 80 / 243, [r`Setiap panggilan jatuh di sepertiga yang pertama dengan peluang $\frac13$, saling bebas: $\binom52\left(\frac13\right)^2\left(\frac23\right)^3=\frac{80}{243}=0.329$. Lajunya tidak lagi penting.`, r`Every call falls in the first third with probability $\frac13$, independently: $\binom52\left(\frac13\right)^2\left(\frac23\right)^3=\frac{80}{243}=0.329$. The rate no longer matters.`]),
+    part([r`Jarak di antara dua bus merata di antara 4 dan 16 menit. Kamu tiba di halte pada waktu yang acak. Berapa menit kamu rata-rata menunggu?`, r`The time between two buses is uniform between 4 and 16 minutes. You arrive at the stop at a random time. How many minutes do you wait on average?`], '', 5.6, [r`Jarak $T$ yang panjang mengisi lebih banyak waktu, jadi kamu lebih sering tiba di dalamnya. Dalam jarak $T$ kamu rata-rata menunggu $\frac T2$. Bersama itu memberi
+
+$$\frac{E[T^2]}{2E[T]}=\frac{100+12}{2\cdot10}=5.6,$$
+
+dengan $E[T]=10$ dan $\operatorname{Var}T=\frac{12^2}{12}=12$. Jadi lebih lama dari setengah rata-rata jaraknya, 5 menit.`, r`A long gap $T$ takes up more time, so you arrive in one more often. In a gap $T$ you wait $\frac T2$ on average. Together this gives
+
+$$\frac{E[T^2]}{2E[T]}=\frac{100+12}{2\cdot10}=5.6,$$
+
+with $E[T]=10$ and $\operatorname{Var}T=\frac{12^2}{12}=12$. So longer than half the mean gap, 5 minutes.`]),
+    part([r`Foton mengenai sebuah detektor menurut proses Poisson dengan laju $\lambda=2\cdot10^6$ per detik. Setelah setiap klik detektor itu buta selama $\tau=100$ ns. Berapa klik per detik yang rata-rata tercatat?`, r`Photons hit a detector as a Poisson process of rate $\lambda=2\cdot10^6$ per second. After every click the detector is blind for $\tau=100$ ns. How many clicks per second are recorded on average?`], 'Hz', 2e6 / 1.2, [r`Di antara dua klik ada waktu buta $\tau$, lalu rata-rata $\frac1\lambda$ sampai foton yang berikutnya. Jadi laju kliknya
+
+$$\frac1{\tau+1/\lambda}=\frac\lambda{1+\lambda\tau}=\frac{2\cdot10^6}{1.2}=1.67\cdot10^6$$
+
+Satu dari enam foton hilang.`, r`Between two clicks there is the blind time $\tau$, and then $\frac1\lambda$ on average until the next photon. So the click rate is
+
+$$\frac1{\tau+1/\lambda}=\frac\lambda{1+\lambda\tau}=\frac{2\cdot10^6}{1.2}=1.67\cdot10^6$$
+
+One in six photons is lost.`])),
+
   exam('pr-x-markov', 'pr-markov', 50, ['Berjalan tanpa ingatan', 'Walking without memory'],
-    [r`Kanal: bagus jadi buruk dengan peluang 0.2 per langkah, buruk jadi bagus dengan 0.05. Setelah itu judi, pola koin, dan raja catur.`, r`A channel: good turns bad with probability 0.2 per step, bad turns good with 0.05. Then come gambling, coin patterns and a chess king.`], {},
-    [r`Lama main yang adil: $D_i=1+\frac{D_{i-1}+D_{i+1}}2$ punya jawaban $i(N-i)$. Waktu kembali $\frac1{\pi_i}$.`, r`The length of a fair game: $D_i=1+\frac{D_{i-1}+D_{i+1}}2$ has the solution $i(N-i)$. The return time is $\frac1{\pi_i}$.`],
-    part([r`Bagian waktu kanalnya bagus?`, r`The share of time the channel is good?`], '', 0.2, same(r`$\frac{0.05}{0.25}$.`)),
-    part([r`Mulai dari bagus. Peluang bagus sesudah 4 langkah?`, r`Starting from good. The probability of good after 4 steps?`], '', 0.2 + 0.8 * 0.75 ** 4, same(r`$0.2+0.8\cdot0.75^4$.`)),
-    part([r`Judi dengan $p=0.49$ per main, dari 100 keping, berhenti di 0 atau 200. Peluang sampai 200?`, r`A game with $p=0.49$ per round, from 100 chips, stopping at 0 or 200. The probability of reaching 200?`], '', 1 / (1 + (51 / 49) ** 100), same(r`$\frac1{1+(51/49)^{100}}$.`)),
-    part([r`Judi adil dari 10 keping, berhenti di 0 atau 30. Rata-rata berapa kali main?`, r`A fair game from 10 chips, stopping at 0 or 30. How many rounds on average?`], '', 200, same(r`$10\cdot20$.`)),
-    part([r`Rata-rata berapa lemparan koin adil sampai muncul gambar, angka, gambar, angka berturut-turut?`, r`How many tosses of a fair coin on average until heads, tails, heads, tails appear in a row?`], '', 20, [r`Selesaikan rantai dengan 4 keadaan. (Rumus cepatnya: $2^4+2^2$, dari pola yang cocok dengan awalnya sendiri.)`, r`Solve the chain with 4 states. (The quick formula: $2^4+2^2$, from where the pattern matches its own start.)`]),
-    part([r`Raja catur bergerak acak di papan $8\times8$ yang kosong, mulai dari pojok. Rata-rata berapa langkah sampai kembali?`, r`A chess king moves at random on an empty $8\times8$ board, starting in a corner. How many moves on average until it returns?`], '', 140, [r`Banyaknya langkah sah: $4\cdot3+24\cdot5+36\cdot8=420$. Pojok punya 3.`, r`Legal moves: $4\cdot3+24\cdot5+36\cdot8=420$. A corner has 3.`])),
+    [r`Sebuah **rantai Markov** berpindah di antara beberapa keadaan. Peluang keadaan yang berikutnya hanya bergantung pada keadaan sekarang, bukan pada bagaimana ia sampai di sana. Setelah lama ia ada di keadaan $i$ dengan peluang $\pi_i$, **distribusi tunaknya**. Rata-rata waktu untuk kembali ke keadaan $i$ adalah $\frac1{\pi_i}$.
+
+**Untuk bagian (a) dan (b).** Sebuah kanal radio di setiap langkah bagus atau buruk. Dari bagus ia menjadi buruk dengan peluang 0.2, dan dari buruk menjadi bagus dengan peluang 0.05.
+
+**Untuk bagian (c) dan (d).** Seorang penjudi menang satu keping dengan peluang $p$ dan kalah satu keping dengan peluang $q=1-p$ di setiap main. Ia berhenti begitu punya 0 atau $N$ keping. Mulai dari $i$ keping ia mencapai $N$ dengan peluang $\frac{1-(q/p)^i}{1-(q/p)^N}$ kalau $p\ne q$. Bagian (e) dan (f) berdiri sendiri.`, r`A **Markov chain** moves between a number of states. The probability of the next state depends only on the present one, not on how it got there. After a long time it is in state $i$ with probability $\pi_i$, its **steady distribution**. The mean time to return to state $i$ is $\frac1{\pi_i}$.
+
+**For parts (a) and (b).** A radio channel is good or bad in every step. From good it turns bad with probability 0.2, and from bad it turns good with probability 0.05.
+
+**For parts (c) and (d).** A gambler wins one chip with probability $p$ and loses one chip with probability $q=1-p$ in every round, and stops on reaching 0 or $N$ chips. Starting from $i$ chips, $N$ is reached with probability $\frac{1-(q/p)^i}{1-(q/p)^N}$ if $p\ne q$. Parts (e) and (f) stand on their own.`], {},
+    [r`Untuk (d), rata-rata lamanya memenuhi $D_i=1+\frac{D_{i-1}+D_{i+1}}2$ dengan $D_0=D_N=0$, dan jawabannya $i(N-i)$. Untuk (f), $\pi_i$ sebanding dengan banyaknya langkah yang mungkin dari kotak $i$.`, r`For (d), the mean length satisfies $D_i=1+\frac{D_{i-1}+D_{i+1}}2$ with $D_0=D_N=0$, and its solution is $i(N-i)$. For (f), $\pi_i$ is proportional to the number of possible moves from square $i$.`],
+    part([r`Dalam jangka panjang, di bagian waktu berapa kanal itu bagus?`, r`In the long run, for what share of the time is the channel good?`], '', 0.2, [r`Perpindahan ke kedua arah harus seimbang: $0.2\pi_b=0.05(1-\pi_b)$, dengan $\pi_b$ peluang bagus. Jadi $\pi_b=\frac{0.05}{0.25}=0.2$.`, r`The moves in both directions must balance: $0.2\pi_g=0.05(1-\pi_g)$, with $\pi_g$ the probability of good. So $\pi_g=\frac{0.05}{0.25}=0.2$.`]),
+    part([r`Kanalnya sekarang bagus. Berapa peluang bahwa ia bagus setelah 4 langkah?`, r`The channel is good now. What is the probability that it is good after 4 steps?`], '', 0.2 + 0.8 * 0.75 ** 4, [r`Selisih ke distribusi tunak dikalikan di setiap langkah dengan nilai eigen yang kedua, $1-0.2-0.05=0.75$. Di awal selisihnya $1-0.2=0.8$, jadi $0.2+0.8\cdot0.75^4=0.453$.`, r`The difference from the steady distribution is multiplied in every step by the second eigenvalue, $1-0.2-0.05=0.75$. At the start it is $1-0.2=0.8$, so $0.2+0.8\cdot0.75^4=0.453$.`]),
+    part([r`Seorang penjudi mulai dengan 100 keping, dengan $p=0.49$ di setiap main, dan berhenti di 0 atau 200 keping. Berapa peluang bahwa ia mencapai 200?`, r`A gambler starts with 100 chips, with $p=0.49$ in every round, and stops at 0 or 200 chips. What is the probability of reaching 200?`], '', 1 / (1 + (51 / 49) ** 100), [r`Dengan $\frac qp=\frac{51}{49}$ dan $N=2i$ rumusnya menjadi $\frac1{1+(q/p)^{100}}=\frac1{1+54.6}=0.0180$. Kerugian yang kelihatannya kecil, 2% di setiap main, membuat peluangnya turun dari 50% ke kurang dari 2%.`, r`With $\frac qp=\frac{51}{49}$ and $N=2i$ the formula becomes $\frac1{1+(q/p)^{100}}=\frac1{1+54.6}=0.0180$. A disadvantage that looks small, 2% in every round, drops the chance from 50% to below 2%.`]),
+    part([r`Dalam permainan yang adil, $p=\frac12$, seorang penjudi mulai dengan 10 keping dan berhenti di 0 atau 30. Berapa kali ia rata-rata main?`, r`In a fair game, $p=\frac12$, a gambler starts with 10 chips and stops at 0 or 30. How many rounds are played on average?`], '', 200, [r`$i(N-i)=10\cdot20=200$. Masukkan ke persamaan di petunjuk untuk memeriksanya: $\frac{9\cdot21+11\cdot19}2+1=\frac{189+209}2+1=200$ ✓`, r`$i(N-i)=10\cdot20=200$. Put it into the equation in the hint to check: $\frac{9\cdot21+11\cdot19}2+1=\frac{189+209}2+1=200$ ✓`]),
+    part([r`Kita lempar koin yang adil sampai muncul gambar, angka, gambar, angka berturut-turut. Berapa lemparan yang rata-rata diperlukan?`, r`We toss a fair coin until heads, tails, heads, tails appear in a row. How many tosses are needed on average?`], '', 20, [r`Keadaannya adalah berapa huruf pertama dari pola GAGA yang sudah cocok, 0 sampai 3. Tulis $e_k$ untuk rata-rata lemparan yang masih diperlukan dari sana:
+
+$$e_0=1+\tfrac12e_1+\tfrac12e_0,\quad e_1=1+\tfrac12e_1+\tfrac12e_2,\quad e_2=1+\tfrac12e_3+\tfrac12e_0,\quad e_3=1+\tfrac12e_1$$
+
+Yang pertama memberi $e_1=e_0-2$, yang kedua $e_2=e_0-4$, dan yang keempat $e_3=\frac{e_0}2$. Masukkan ke yang ketiga: $e_0-4=1+\frac{e_0}4+\frac{e_0}2$, jadi $e_0=20$.
+
+Ada rumus cepat: $2^4+2^2$. Setiap kali awal pola sama dengan akhirnya, di sini dengan panjang 4 dan 2, kita tambahkan pangkat duanya.`, r`The state is how many first letters of the pattern HTHT already match, 0 to 3. Write $e_k$ for the mean number of tosses still needed from there:
+
+$$e_0=1+\tfrac12e_1+\tfrac12e_0,\quad e_1=1+\tfrac12e_1+\tfrac12e_2,\quad e_2=1+\tfrac12e_3+\tfrac12e_0,\quad e_3=1+\tfrac12e_1$$
+
+The first gives $e_1=e_0-2$, the second $e_2=e_0-4$, and the fourth $e_3=\frac{e_0}2$. Put these into the third: $e_0-4=1+\frac{e_0}4+\frac{e_0}2$, so $e_0=20$.
+
+There is a quick formula: $2^4+2^2$. Whenever a beginning of the pattern equals its end, here of length 4 and 2, we add that power of two.`]),
+    part([r`Sebuah raja catur berdiri di pojok papan $8\times8$ yang kosong. Di setiap langkah ia pindah ke salah satu kotak tetangganya, juga secara diagonal, dengan peluang yang sama. Berapa langkah rata-rata sampai ia kembali ke pojok itu?`, r`A chess king stands in a corner of an empty $8\times8$ board. In every step it moves to one of the neighbouring squares, diagonally as well, with equal probability. How many moves does it take on average to return to that corner?`], '', 140, [r`Dari pojok ada 3 langkah, dari 24 kotak lain di pinggir 5, dan dari 36 kotak di dalam 8. Jumlahnya $4\cdot3+24\cdot5+36\cdot8=420$. Jadi $\pi_{\text{pojok}}=\frac3{420}$, dan waktu kembalinya $\frac{420}3=140$.`, r`From a corner there are 3 moves, from the 24 other squares on the edge 5, and from the 36 squares inside 8. The total is $4\cdot3+24\cdot5+36\cdot8=420$. So $\pi_{\text{corner}}=\frac3{420}$, and the return time is $\frac{420}3=140$.`])),
+
   exam('pr-x-besar', 'pr-besar', 45, ['Berapa sampel yang cukup?', 'How many samples are enough?'],
-    [r`Kamu merencanakan tes. Tiap jawaban harus bisa dipertahankan di depan orang yang nggak percaya.`, r`You are planning a test. Every answer must stand up to someone who does not believe you.`], {},
-    [r`Chebyshev: $\frac{\sigma^2}{n\epsilon^2}$ dengan $\sigma^2\le\frac14$. Hoeffding dua sisi: $2e^{-2n\epsilon^2}$.`, r`Chebyshev: $\frac{\sigma^2}{n\epsilon^2}$ with $\sigma^2\le\frac14$. Hoeffding, two-sided: $2e^{-2n\epsilon^2}$.`],
-    part([r`Taksir sebuah peluang sampai $\pm0.05$ dengan keyakinan 90%. Berapa sampel menurut Chebyshev?`, r`Estimate a probability to $\pm0.05$ with 90% confidence. How many samples by Chebyshev?`], '', 1000, same(r`$\frac{0.25}{0.0025\cdot0.1}$.`)),
-    part([r`Dan menurut Hoeffding (bilangan bulat)?`, r`And by Hoeffding (a whole number)?`], '', 600, same(r`$\frac{\ln20}{0.005}=599.1$.`), 0),
-    part([r`5000 tes tanpa gagal. Batas atas peluang gagal dengan keyakinan 99%?`, r`5000 tests without failure. The upper limit on the failure probability with 99% confidence?`], '', 1 - 0.01 ** (1 / 5000), same(r`$(1-p)^{5000}=0.01$, $\;p\approx\frac{4.6}{5000}$.`)),
-    part([r`Cuma rata-rata dan $\sigma$ yang diketahui. Batas terbaik untuk peluang melewati $\mu+2\sigma$ (satu sisi)?`, r`Only the mean and $\sigma$ are known. The best bound on the probability of exceeding $\mu+2\sigma$ (one side)?`], '', 0.2, same(r`$\frac1{1+4}$.`)),
-    part([r`$\pi$ ditaksir dengan $10^6$ titik acak di persegi: 4 kali bagian yang jatuh di seperempat lingkaran. Simpangan bakunya?`, r`$\pi$ is estimated with $10^6$ random points in a square: 4 times the share in the quarter circle. The standard deviation?`], '', sqrt(PI * (4 - PI)) / 1000, same(r`$4\sqrt{\frac{\frac\pi4\left(1-\frac\pi4\right)}{10^6}}$.`)),
-    part([r`10 kasus sama mungkin di tiap tes acak. Batas gabungan untuk peluang ada kasus yang belum muncul sesudah 100 tes?`, r`10 cases are equally likely in each random test. The union bound on the probability that some case has not come up after 100 tests?`], '', 10 * 0.9 ** 100, same(r`$10\cdot0.9^{100}$.`))),
+    [r`Kita merencanakan beberapa tes, dan setiap jawaban harus bisa dipertahankan di depan orang yang tidak percaya. Untuk itu ada batas yang berlaku untuk distribusi apa pun.
+
+**Chebyshev.** Rata-rata dari $n$ sampel yang bebas dengan variansi $\sigma^2$ meleset lebih dari $\epsilon$ dengan peluang paling besar $\frac{\sigma^2}{n\epsilon^2}$. Untuk hasil ya atau tidak $\sigma^2=p(1-p)\le\frac14$.
+
+**Hoeffding.** Untuk sampel di antara 0 dan 1 peluang itu juga paling besar $2e^{-2n\epsilon^2}$, dan ini turun jauh lebih cepat.
+
+**Cantelli**, versi satu sisi dari Chebyshev: peluang melewati $\mu+k\sigma$ paling besar $\frac1{1+k^2}$.
+
+**Batas gabungan.** Peluang bahwa paling sedikit satu dari beberapa kejadian terjadi paling besar jumlah peluangnya.
+
+**Keyakinan** 90% berarti bahwa cara itu salah dengan peluang paling besar 10%.`, r`We are planning some tests, and every answer must stand up to someone who does not believe us. For that there are bounds that hold for any distribution.
+
+**Chebyshev.** The mean of $n$ independent samples with variance $\sigma^2$ is off by more than $\epsilon$ with probability at most $\frac{\sigma^2}{n\epsilon^2}$. For yes-or-no results $\sigma^2=p(1-p)\le\frac14$.
+
+**Hoeffding.** For samples between 0 and 1 that probability is also at most $2e^{-2n\epsilon^2}$, and this falls much faster.
+
+**Cantelli**, the one-sided version of Chebyshev: the probability of exceeding $\mu+k\sigma$ is at most $\frac1{1+k^2}$.
+
+**The union bound.** The probability that at least one of several events happens is at most the sum of their probabilities.
+
+A **confidence** of 90% means that the method is wrong with probability at most 10%.`], {},
+    [r`Untuk (c): kalau peluang gagalnya $p$, 5000 tes berhasil semua dengan peluang $(1-p)^{5000}$. Cari $p$ yang membuat itu tepat 1%.`, r`For (c): if the failure probability is $p$, 5000 tests all succeed with probability $(1-p)^{5000}$. Find the $p$ that makes this exactly 1%.`],
+    part([r`Kita mau menaksir sebuah peluang yang tidak diketahui sampai $\pm0.05$ dengan keyakinan 90%. Berapa sampel yang cukup menurut Chebyshev?`, r`We want to estimate an unknown probability to within $\pm0.05$ with 90% confidence. How many samples are enough by Chebyshev?`], '', 1000, [r`$\frac{0.25}{n\cdot0.05^2}\le0.1$ memberi $n\ge\frac{0.25}{0.0025\cdot0.1}=1000$.`, r`$\frac{0.25}{n\cdot0.05^2}\le0.1$ gives $n\ge\frac{0.25}{0.0025\cdot0.1}=1000$.`]),
+    part([r`Berapa sampel yang cukup menurut Hoeffding? Berikan bilangan bulat yang terkecil.`, r`How many samples are enough by Hoeffding? Give the smallest whole number.`], '', 600, [r`$2e^{-2n\cdot0.0025}\le0.1$ memberi $n\ge\frac{\ln20}{0.005}=599.1$, jadi 600.`, r`$2e^{-2n\cdot0.0025}\le0.1$ gives $n\ge\frac{\ln20}{0.005}=599.1$, so 600.`], 0),
+    part([r`Sebuah alat menjalani 5000 tes tanpa satu pun kegagalan. Berapa batas atas untuk peluang gagalnya di satu tes, dengan keyakinan 99%?`, r`A device passes 5000 tests without a single failure. What is the upper limit on its probability of failing one test, with 99% confidence?`], '', 1 - 0.01 ** (1 / 5000), [r`$(1-p)^{5000}=0.01$ memberi $p=1-0.01^{1/5000}\approx\frac{\ln100}{5000}=9.2\cdot10^{-4}$. Tes tanpa kegagalan jadi tidak membuktikan bahwa peluangnya nol.`, r`$(1-p)^{5000}=0.01$ gives $p=1-0.01^{1/5000}\approx\frac{\ln100}{5000}=9.2\cdot10^{-4}$. So tests without a failure do not prove that the probability is zero.`]),
+    part([r`Dari sebuah besaran acak kita hanya tahu rata-ratanya $\mu$ dan simpangan bakunya $\sigma$. Berapa batas terbaik untuk peluang bahwa ia melewati $\mu+2\sigma$, di sisi atas saja?`, r`Of a random quantity we know only its mean $\mu$ and its standard deviation $\sigma$. What is the best bound on the probability that it exceeds $\mu+2\sigma$, on the upper side only?`], '', 0.2, [r`Menurut Cantelli $\frac1{1+2^2}=0.2$. Untuk distribusi Gauss peluangnya hanya 0.023, tetapi tanpa pengetahuan itu 0.2 adalah yang terbaik yang bisa dijamin.`, r`By Cantelli $\frac1{1+2^2}=0.2$. For a Gaussian the probability is only 0.023, but without that knowledge 0.2 is the best we can guarantee.`]),
+    part([r`Kita menaksir $\pi$ dengan $10^6$ titik acak di sebuah persegi. Taksirannya adalah 4 kali bagian dari titik yang jatuh di dalam seperempat lingkaran. Berapa simpangan baku dari taksiran itu?`, r`We estimate $\pi$ with $10^6$ random points in a square. The estimate is 4 times the share of points that fall inside the quarter circle. What is the standard deviation of that estimate?`], '', sqrt(PI * (4 - PI)) / 1000, [r`Setiap titik jatuh di dalam dengan peluang $\frac\pi4$, jadi
+
+$$4\sqrt{\frac{\frac\pi4\left(1-\frac\pi4\right)}{10^6}}=0.00164$$
+
+Satu angka lagi di belakang koma memerlukan 100 kali lebih banyak titik.`, r`Every point falls inside with probability $\frac\pi4$, so
+
+$$4\sqrt{\frac{\frac\pi4\left(1-\frac\pi4\right)}{10^6}}=0.00164$$
+
+One more decimal digit needs 100 times as many points.`]),
+    part([r`Sebuah tes acak memicu salah satu dari 10 kasus, semua sama mungkin. Berapa batas gabungan untuk peluang bahwa setelah 100 tes masih ada kasus yang belum pernah muncul?`, r`A random test triggers one of 10 cases, all equally likely. What is the union bound on the probability that after 100 tests some case has still not come up?`], '', 10 * 0.9 ** 100, [r`Satu kasus tertentu tidak muncul dengan peluang $0.9^{100}=2.66\cdot10^{-5}$. Untuk 10 kasus batasnya $10\cdot0.9^{100}=2.66\cdot10^{-4}$.`, r`One particular case does not come up with probability $0.9^{100}=2.66\cdot10^{-5}$. For 10 cases the bound is $10\cdot0.9^{100}=2.66\cdot10^{-4}$.`])),
+
   exam('pr-x-pusat', 'pr-pusat', 45, ['Bentuk yang selalu muncul', 'The shape that always appears'],
-    [r`Pakai teorema limit pusat, dan untuk hitungan bulat pakai koreksi setengah.`, r`Use the central limit theorem, and the half correction for whole counts.`], {},
-    [r`Variansi merata di $[0,a]$ adalah $\frac{a^2}{12}$. $\ln M(s)$ diturunkan dua kali di 0 memberi variansi.`, r`The variance of a uniform on $[0,a]$ is $\frac{a^2}{12}$. The second derivative of $\ln M(s)$ at 0 is the variance.`],
-    part([r`400 lemparan koin adil. Peluang paling sedikit 215 gambar?`, r`400 tosses of a fair coin. The probability of at least 215 heads?`], '', tail(1.45), same(r`$P\left(Z>\frac{214.5-200}{10}\right)$.`), 0.01),
-    part([r`75 bilangan merata di $[0,2]$ dijumlahkan. Simpangan bakunya?`, r`75 uniform numbers on $[0,2]$ are added. The standard deviation?`], '', 5, same(r`$\sqrt{75\cdot\frac4{12}}$.`)),
-    part([r`Peluang jumlah itu lebih dari 82?`, r`The probability that this sum exceeds 82?`], '', tail(1.4), same(r`$P\left(Z>\frac{82-75}5\right)$.`), 0.01),
-    part([r`Paling sedikit berapa pengukuran supaya rata-ratanya di dalam $0.1\sigma$ dengan peluang 95%?`, r`At least how many measurements put the mean within $0.1\sigma$ with probability 95%?`], '', 385, same(r`$(1.96\cdot10)^2=384.1$.`), 0),
-    part([r`$M_X(s)=(1-2s)^{-3}$. $\operatorname{Var}X$?`, r`$M_X(s)=(1-2s)^{-3}$. $\operatorname{Var}X$?`], '', 12, [r`$(-3\ln(1-2s))''=\frac{12}{(1-2s)^2}$. Jumlah tiga eksponensial dengan rata-rata 2.`, r`$(-3\ln(1-2s))''=\frac{12}{(1-2s)^2}$. A sum of three exponentials with mean 2.`]),
-    part([r`$\ln G\sim N(1,0.5)$. Berapa kali rata-rata $G$ lebih besar dari nilai tengahnya?`, r`$\ln G\sim N(1,0.5)$. How many times larger is the mean of $G$ than its median?`], '', exp(0.25), same(r`$\frac{e^{1+0.25}}{e^1}$.`))),
+    [r`**Teorema limit pusat** berkata bahwa jumlah dari banyak peubah acak yang bebas dan punya distribusi yang sama mendekati distribusi Gauss, dari distribusi apa pun kita mulai. Jumlah dari $n$ peubah dengan rata-rata $\mu$ dan simpangan baku $\sigma$ punya rata-rata $n\mu$ dan simpangan baku $\sigma\sqrt n$.
+
+Kalau yang dijumlahkan adalah hitungan bulat, hampirannya lebih baik dengan **koreksi setengah**: “paling sedikit 215” kita hitung sebagai “lebih dari 214.5”.
+
+**Fungsi pembangkit momen** adalah $M_X(s)=E\left[e^{sX}\right]$. Turunan pertama dari $\ln M_X$ di $s=0$ adalah rata-ratanya, dan turunan yang kedua variansinya.
+
+$Z$ adalah peubah Gauss baku, dan $P(\lvert Z\rvert<1.96)=0.95$. Bagian (b) dan (c) tentang jumlah yang sama.`, r`The **central limit theorem** says that the sum of many independent random variables with the same distribution approaches a Gaussian distribution, whatever distribution we start from. The sum of $n$ variables with mean $\mu$ and standard deviation $\sigma$ has the mean $n\mu$ and the standard deviation $\sigma\sqrt n$.
+
+If the sum is a whole-number count, the approximation is better with the **half correction**: “at least 215” is computed as “more than 214.5”.
+
+The **moment generating function** is $M_X(s)=E\left[e^{sX}\right]$. The first derivative of $\ln M_X$ at $s=0$ is the mean, and the second derivative the variance.
+
+$Z$ is the standard Gaussian variable, and $P(\lvert Z\rvert<1.96)=0.95$. Parts (b) and (c) are about the same sum.`], {},
+    [r`Variansi sebuah bilangan merata di $[0,a]$ adalah $\frac{a^2}{12}$. Untuk (f), $E[e^Y]=e^{\mu+\sigma^2/2}$ kalau $Y$ Gauss.`, r`The variance of a uniform number on $[0,a]$ is $\frac{a^2}{12}$. For (f), $E[e^Y]=e^{\mu+\sigma^2/2}$ if $Y$ is Gaussian.`],
+    part([r`Kita lempar koin yang adil 400 kali. Berapa peluang mendapat paling sedikit 215 gambar?`, r`We toss a fair coin 400 times. What is the probability of getting at least 215 heads?`], '', tail(1.45), [r`Rata-ratanya 200, dan simpangan bakunya $\sqrt{400\cdot\frac14}=10$. Dengan koreksi setengah peluangnya $P\left(Z>\frac{214.5-200}{10}\right)=P(Z>1.45)=0.0735$.`, r`The mean is 200, and the standard deviation $\sqrt{400\cdot\frac14}=10$. With the half correction the probability is $P\left(Z>\frac{214.5-200}{10}\right)=P(Z>1.45)=0.0735$.`], 0.01),
+    part([r`Kita jumlahkan 75 bilangan acak yang bebas dan merata di $[0,2]$. Berapa simpangan baku dari jumlah itu?`, r`We add 75 independent random numbers that are uniform on $[0,2]$. What is the standard deviation of the sum?`], '', 5, [r`Setiap bilangan punya variansi $\frac{2^2}{12}=\frac13$. Jumlah 75 variansi adalah 25, jadi simpangan bakunya 5.`, r`Every number has the variance $\frac{2^2}{12}=\frac13$. The sum of 75 variances is 25, so the standard deviation is 5.`]),
+    part([r`Berapa peluang bahwa jumlah itu lebih dari 82?`, r`What is the probability that this sum exceeds 82?`], '', tail(1.4), [r`Rata-ratanya 75, jadi $P\left(Z>\frac{82-75}5\right)=P(Z>1.4)=0.0808$. Bilangan ini tidak bulat, jadi tidak perlu koreksi setengah.`, r`The mean is 75, so $P\left(Z>\frac{82-75}5\right)=P(Z>1.4)=0.0808$. These numbers are not whole, so no half correction is needed.`], 0.01),
+    part([r`Setiap pengukuran punya simpangan baku $\sigma$. Paling sedikit berapa pengukuran yang diperlukan supaya rata-ratanya meleset kurang dari $0.1\sigma$ dengan peluang 95%?`, r`Every measurement has the standard deviation $\sigma$. At least how many measurements are needed for their mean to be off by less than $0.1\sigma$ with probability 95%?`], '', 385, [r`Rata-ratanya punya simpangan baku $\frac\sigma{\sqrt n}$, dan kita perlu $1.96\frac\sigma{\sqrt n}\le0.1\sigma$. Jadi $n\ge19.6^2=384.2$, yaitu 385.`, r`The mean has the standard deviation $\frac\sigma{\sqrt n}$, and we need $1.96\frac\sigma{\sqrt n}\le0.1\sigma$. So $n\ge19.6^2=384.2$, that is 385.`], 0),
+    part([r`Sebuah peubah punya fungsi pembangkit momen $M_X(s)=(1-2s)^{-3}$. Berapa variansinya?`, r`A variable has the moment generating function $M_X(s)=(1-2s)^{-3}$. What is its variance?`], '', 12, [r`$\ln M_X=-3\ln(1-2s)$. Turunan pertamanya $\frac6{1-2s}$ dan yang kedua $\frac{12}{(1-2s)^2}$. Di $s=0$ rata-ratanya 6 dan variansinya 12. Ini jumlah dari tiga peubah eksponensial dengan rata-rata 2.`, r`$\ln M_X=-3\ln(1-2s)$. Its first derivative is $\frac6{1-2s}$ and its second $\frac{12}{(1-2s)^2}$. At $s=0$ the mean is 6 and the variance 12. This is the sum of three exponential variables with mean 2.`]),
+    part([r`Penguatan total $G$ dari sebuah rantai adalah hasil kali banyak faktor acak, jadi $\ln G$ hampir Gauss. Misalkan $\ln G$ punya rata-rata 1 dan **variansi** 0.5. Berapa kali rata-rata $G$ lebih besar dari nilai tengahnya (median)?`, r`The total gain $G$ of a chain is a product of many random factors, so $\ln G$ is almost Gaussian. Let $\ln G$ have mean 1 and **variance** 0.5. How many times larger is the mean of $G$ than its median?`], '', exp(0.25), [r`Mediannya $e^1$, karena separuh dari nilai $\ln G$ ada di atas 1. Rata-ratanya $e^{1+0.5/2}=e^{1.25}$. Perbandingannya $e^{0.25}=1.28$: beberapa nilai yang sangat besar menarik rata-ratanya ke atas.`, r`The median is $e^1$, because half of the values of $\ln G$ lie above 1. The mean is $e^{1+0.5/2}=e^{1.25}$. The ratio is $e^{0.25}=1.28$: a few very large values pull the mean up.`])),
+
   exam('pr-x-inferensi', 'pr-inferensi', 50, ['Dari data ke kesimpulan', 'From data to conclusion'],
-    [r`Sebuah koin yang nggak dikenal memberi 7 gambar dari 10 lemparan. Setelah itu survei, nomor seri, uji, dan pelamar.`, r`An unknown coin gives 7 heads in 10 tosses. Then a survey, serial numbers, a test, and applicants.`], {},
-    [r`Rapat $\propto p^{a-1}(1-p)^{b-1}$ punya rata-rata $\frac a{a+b}$ dan variansi $\frac{ab}{(a+b)^2(a+b+1)}$.`, r`A density $\propto p^{a-1}(1-p)^{b-1}$ has mean $\frac a{a+b}$ and variance $\frac{ab}{(a+b)^2(a+b+1)}$.`],
-    part([r`Rapat awal merata. Peluang gambar di lemparan berikutnya?`, r`Uniform prior. The probability of heads on the next toss?`], '', 2 / 3, same(r`$\frac8{12}$.`)),
-    part([r`Simpangan baku kepercayaanmu soal $p$ sekarang?`, r`The standard deviation of your belief about $p$ now?`], '', sqrt(32 / (144 * 13)), same(r`$\sqrt{\frac{8\cdot4}{144\cdot13}}$.`)),
-    part([r`240 dari 600 orang menjawab ya. Setengah lebar selang kepercayaan 95%, dalam persen?`, r`240 of 600 people say yes. Half the width of the 95% confidence interval, in percent?`], '%', 196 * sqrt(0.24 / 600), same(r`$1.96\sqrt{\frac{0.4\cdot0.6}{600}}$.`)),
-    part([r`4 tank tertangkap dari $1,\dots,N$, yang terbesar bernomor 75. Taksiran $N$ tanpa bias?`, r`4 tanks are captured out of $1,\dots,N$, the largest numbered 75. The unbiased estimate of $N$?`], '', 92.75, same(r`$75\cdot\frac54-1$.`)),
-    part([r`9 sampel dengan $\sigma=1$, rata-ratanya 0 di $H_0$ dan 1 di $H_1$. Tuduhan salah 5%. Peluang menemukan $H_1$ dengan uji terbaik?`, r`9 samples with $\sigma=1$, mean 0 under $H_0$ and 1 under $H_1$. False alarms 5%. The detection probability of the best test?`], '', 1 - tail(3 - 1.6448536), [r`Bandingkan $\bar x$ dengan $\frac{1.645}3$: $P(Z>1.645-3)$.`, r`Compare $\bar x$ with $\frac{1.645}3$: $P(Z>1.645-3)$.`]),
-    part([r`10 pelamar dalam urutan acak. Tolak 3 yang pertama, lalu terima yang pertama kali lebih baik dari semuanya. Peluang mendapat yang terbaik?`, r`10 applicants in random order. Reject the first 3, then accept the first who beats them all. The probability of getting the best?`], '', 0.3 * sum([3, 4, 5, 6, 7, 8, 9].map((k) => 1 / k)), same(r`$\frac3{10}\left(\frac13+\frac14+\dots+\frac19\right)$.`))),
+    [r`Sejauh ini kita tahu distribusinya dan menghitung peluang. Sekarang arahnya dibalik: kita punya data, dan mencari distribusinya.
+
+**Untuk bagian (a) dan (b).** Sebuah koin punya peluang gambar $p$ yang tidak diketahui. Sebelum melempar kita anggap semua $p$ di antara 0 dan 1 sama mungkin; itu disebut **rapat awal** yang merata. Lalu 10 lemparan memberi 7 gambar. Menurut Bayes **rapat akhirnya** sebanding dengan $p^7(1-p)^3$. Rapat yang sebanding dengan $p^{a-1}(1-p)^{b-1}$ punya rata-rata $\frac a{a+b}$ dan variansi $\frac{ab}{(a+b)^2(a+b+1)}$.
+
+**Untuk bagian (e).** Sebuah uji memilih di antara dua dugaan, $H_0$ dan $H_1$. Tuduhan salah berarti kita memilih $H_1$ padahal $H_0$ yang benar.
+
+Bagian (c), (d), dan (f) berdiri sendiri. Untuk peubah Gauss baku $P(Z>1.645)=0.05$ dan $P(\lvert Z\rvert<1.96)=0.95$.`, r`So far we knew the distribution and computed probabilities. Now the direction is reversed: we have data, and look for the distribution.
+
+**For parts (a) and (b).** A coin has an unknown probability $p$ of heads. Before tossing we consider all $p$ between 0 and 1 equally likely; that is called a uniform **prior density**. Then 10 tosses give 7 heads. By Bayes the **posterior density** is proportional to $p^7(1-p)^3$. A density proportional to $p^{a-1}(1-p)^{b-1}$ has the mean $\frac a{a+b}$ and the variance $\frac{ab}{(a+b)^2(a+b+1)}$.
+
+**For part (e).** A test chooses between two hypotheses, $H_0$ and $H_1$. A false alarm means that we choose $H_1$ although $H_0$ is true.
+
+Parts (c), (d) and (f) stand on their own. For the standard Gaussian variable $P(Z>1.645)=0.05$ and $P(\lvert Z\rvert<1.96)=0.95$.`], {},
+    [r`Di bagian (a) dan (b), $a=8$ dan $b=4$. Untuk (f), pelamar terbaik ada di tempat $k$ dengan peluang $\frac1{10}$. Ia terpilih kalau yang terbaik dari $k-1$ pelamar sebelumnya ada di antara 3 yang pertama.`, r`In parts (a) and (b), $a=8$ and $b=4$. For (f), the best applicant is in place $k$ with probability $\frac1{10}$. They are chosen if the best of the $k-1$ applicants before them was among the first 3.`],
+    part([r`Berapa peluang bahwa lemparan yang berikutnya juga gambar?`, r`What is the probability that the next toss is heads as well?`], '', 2 / 3, [r`Itu adalah rata-rata dari $p$ menurut rapat akhirnya: $\frac8{12}=\frac23$. Jadi sedikit lebih dekat ke $\frac12$ daripada $\frac7{10}$, karena rapat awalnya masih ikut berbicara.`, r`That is the mean of $p$ under the posterior density: $\frac8{12}=\frac23$. So a little closer to $\frac12$ than $\frac7{10}$, because the prior still has a say.`]),
+    part([r`Berapa simpangan baku dari $p$ menurut rapat akhirnya?`, r`What is the standard deviation of $p$ under the posterior density?`], '', sqrt(32 / (144 * 13)), [r`$\sqrt{\frac{8\cdot4}{12^2\cdot13}}=0.131$. Setelah 10 lemparan kita masih tidak tahu banyak tentang $p$.`, r`$\sqrt{\frac{8\cdot4}{12^2\cdot13}}=0.131$. After 10 tosses we still do not know much about $p$.`]),
+    part([r`Dalam sebuah survei 240 dari 600 orang yang dipilih acak menjawab ya. Berapa setengah dari lebar selang kepercayaan 95% untuk bagian yang menjawab ya, dalam poin persen?`, r`In a survey 240 of 600 randomly chosen people say yes. What is half the width of the 95% confidence interval for the share that says yes, in percentage points?`], '%', 196 * sqrt(0.24 / 600), [r`Bagiannya 0.4, dengan simpangan baku $\sqrt{\frac{0.4\cdot0.6}{600}}=0.02$. Kalikan dengan 1.96: 3.92 poin persen. Jadi hasilnya “40%, lebih atau kurang 4%”.`, r`The share is 0.4, with the standard deviation $\sqrt{\frac{0.4\cdot0.6}{600}}=0.02$. Multiply by 1.96: 3.92 percentage points. So the result is “40%, give or take 4%”.`]),
+    part([r`Tank musuh punya nomor seri $1,2,\dots,N$. Empat tank tertangkap secara acak, dan nomor yang terbesar di antaranya 75. Taksiran tanpa bias dari $N$ adalah $m\left(1+\frac1n\right)-1$, dengan $m$ nomor yang terbesar dan $n$ banyaknya tank yang tertangkap. Berapa taksirannya?`, r`Enemy tanks carry the serial numbers $1,2,\dots,N$. Four tanks are captured at random, and the largest number among them is 75. The unbiased estimate of $N$ is $m\left(1+\frac1n\right)-1$, with $m$ the largest number and $n$ the number of captured tanks. What is the estimate?`], '', 92.75, [r`$75\cdot\frac54-1=92.75$. Di atas nomor yang terbesar kita tambahkan jarak rata-rata di antara nomor-nomornya. Cara ini dipakai Sekutu dalam Perang Dunia II.`, r`$75\cdot\frac54-1=92.75$. Above the largest number we add the average gap between the numbers. The Allies used this method in the Second World War.`]),
+    part([r`Kita punya 9 sampel Gauss yang bebas dengan $\sigma=1$. Rata-rata sebenarnya 0 kalau $H_0$ benar, dan 1 kalau $H_1$ benar. Uji yang terbaik membandingkan rata-rata sampel dengan sebuah ambang, yang dipilih supaya tuduhan salahnya 5%. Berapa peluang bahwa uji itu menemukan $H_1$ kalau $H_1$ memang benar?`, r`We have 9 independent Gaussian samples with $\sigma=1$. The true mean is 0 if $H_0$ is true, and 1 if $H_1$ is true. The best test compares the sample mean with a threshold, chosen so that false alarms are 5%. What is the probability that this test finds $H_1$ if $H_1$ is indeed true?`], '', 1 - tail(3 - 1.6448536), [r`Rata-rata sampel punya simpangan baku $\frac13$, jadi ambangnya $\frac{1.645}3=0.548$. Kalau $H_1$ benar, ambang itu ada $3-1.645=1.355$ simpangan baku di bawah rata-ratanya. Peluang menemukannya $P(Z>-1.355)=0.912$.`, r`The sample mean has the standard deviation $\frac13$, so the threshold is $\frac{1.645}3=0.548$. If $H_1$ is true, that threshold lies $3-1.645=1.355$ standard deviations below the mean. The probability of finding it is $P(Z>-1.355)=0.912$.`]),
+    part([r`Sepuluh pelamar datang dalam urutan acak. Setelah setiap wawancara kita harus langsung memutuskan. Rencananya: tolak 3 yang pertama, lalu terima pelamar pertama yang lebih baik dari semua yang sebelumnya. Berapa peluang bahwa kita menerima yang terbaik dari kesepuluhnya?`, r`Ten applicants come in random order. After every interview we must decide at once. The plan: reject the first 3, then accept the first applicant who is better than all before. What is the probability that we accept the best of all ten?`], '', 0.3 * sum([3, 4, 5, 6, 7, 8, 9].map((k) => 1 / k)), [r`Kalau yang terbaik ada di tempat $k>3$, ia diterima dengan peluang $\frac3{k-1}$. Jumlahkan untuk $k=4$ sampai 10, masing-masing dengan peluang $\frac1{10}$:
+
+$$\frac3{10}\left(\frac13+\frac14+\dots+\frac19\right)=0.399$$
+
+Memilih seorang pelamar secara acak hanya memberi 0.1.`, r`If the best is in place $k>3$, they are accepted with probability $\frac3{k-1}$. Add for $k=4$ to 10, each with probability $\frac1{10}$:
+
+$$\frac3{10}\left(\frac13+\frac14+\dots+\frac19\right)=0.399$$
+
+Picking an applicant at random gives only 0.1.`])),
 ];
+
 
 const OLYMPIAD = [
   exam('pr-x-lingkaran', 'pr-bebas', 60, ['Titik acak di lingkaran', 'Random points on a circle'],
