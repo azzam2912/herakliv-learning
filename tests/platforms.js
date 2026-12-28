@@ -138,12 +138,16 @@ export const exams = {
     () => solve((MHz) => 0.05 ** 2 * (2 * PI * MHz * 1e6) ** 2 / 2 - kZ() ** 2, 1, 200),
     () => solve((r) => { const W = 2 * PI * 12e6; const a = (kZ() ** 2 * r) / W ** 2; return (a * W) ** 2 / 2 - kZ() ** 2 - (2 * PI * 6e5) ** 2; }, 1, 200),
     () => { const T = hbar / (2 * 7.1e-9) / kB; return sqrt((kB * T) / ca.m) / (2 * PI * 6e5) * 1e9; },
+    () => { const k = (2 * PI) / 397e-9; let [v, t] = [1, 0]; const h = 1e-9; while (v > 1 / Math.E) { v += (h * hbar * k * ((1e8 - k * v) - (1e8 + k * v))) / ca.m; t += h; } return t * 1e6; }, // the two beams, one step at a time
+    () => solve((uK) => { const k = (2 * PI) / 397e-9; const v2 = (kB * uK * 1e-6) / ca.m; const lost = hbar * k * 2 * 4 * k * v2; const gained = [0, 2].reduce((s, n) => s + (n * hbar * k) ** 2 / (2 * ca.m) / 2, 0) / 7.1e-9; return lost - gained; }, 1, 5000),
   ],
   'ku-x-molase': [
     () => solve((v) => rb.k * v - 2 * PI * 1e8, 0, 1000), () => (hbar * rb.k) / rb.m * 1000, () => 300 / ((hbar * rb.k) / rb.m) / 1000,
     () => { const a = ((hbar * rb.k) / rb.m) * (rb.G / 2); const h = 1e-7; let [v, x] = [300, 0]; while (v > 0) { x += h * (v - (a * h) / 2); v -= a * h; } return x * 100; },
     () => { const R = (v) => 1 / (1 + 4 * ((rb.k * v - 2 * PI * 1e8) / rb.G) ** 2); return (100 * R(60)) / R(78.024); },
     () => { let [v, t] = [1, 0]; const h = 0.001; while (v * v > 1e-3) { v *= 1 - h / 40; t += h; } return t; }, () => balance(-1) * 1e6,
+    () => { const v = 1e8 * 780.24e-9; const p = rb.m * v; const E = (x) => (x * x) / (2 * rb.m); const recoil = (hbar * rb.k) ** 2 / (2 * rb.m); // mean energy after both emissions, without the second-order recoil
+      return ((E(p) - (E(p - 2 * hbar * rb.k) + E(p)) / 2 + 2 * recoil) / e) * 1e6; },
   ],
 };
 
