@@ -2,181 +2,228 @@
 import { lesson } from '../notation.js';
 
 export const FIRST_ORDER = [
-lesson('pd-arah', 'pd-satu', 'Medan arah dan keunikan ¦ Direction fields and uniqueness', 'Melihat solusi tanpa menghitungnya, lalu membuktikan kapan solusinya ada dan cuma satu. ¦ Seeing solutions without computing them, then proving when a solution exists and is the only one.', String.raw`
-. Persamaan diferensial memberi tahu **kemiringan** di tiap titik: $y'=f(x,y)$. Solusinya adalah kurva yang menuruti kemiringan itu di mana-mana. Kebanyakan persamaan nggak punya rumus solusi, tapi hampir semuanya bisa dibaca dari gambarnya. ¦ A differential equation tells you the **slope** at each point: $y'=f(x,y)$. A solution is a curve that obeys that slope everywhere. Most equations have no formula for their solution, but nearly all can be read from the picture.
+lesson('pd-arah', 'pd-satu', 'Medan arah dan keunikan ¦ Direction fields and uniqueness', 'Bab ini menjelaskan apa itu persamaan diferensial, cara melihat penyelesaiannya tanpa menghitung, dan kapan penyelesaian itu ada dan hanya satu. ¦ This chapter explains what a differential equation is, how to see its solutions without computing them, and when a solution exists and is the only one.', String.raw`
+. Hukum-hukum alam jarang mengatakan langsung di mana sebuah benda berada. Yang mereka katakan adalah bagaimana keadaannya **berubah**. Secangkir kopi mendingin lebih cepat kalau ia lebih panas dari ruangannya, dan sebuah kapasitor terisi lebih cepat kalau ia masih kosong. Dari aturan untuk perubahannya kita ingin mendapat seluruh ceritanya. ¦ The laws of nature seldom say directly where something is. What they say is how its state **changes**. A cup of coffee cools faster the hotter it is compared with the room, and a capacitor charges faster while it is still empty. From the rule for the change we want to obtain the whole story.
+: Persamaan diferensial ¦ Differential equation :: persamaan untuk sebuah fungsi yang belum diketahui, $y(x)$, yang juga memuat turunannya. Kalau hanya [turunan pertama](#/math/lessons/ka-turunan) yang muncul, ia disebut berorde satu, dan kita menulisnya sebagai $y'=f(x,y)$. ¦ an equation for an unknown function, $y(x)$, that also contains its derivatives. If only the [first derivative](#/math/lessons/ka-turunan) appears, it is called first order, and we write it as $y'=f(x,y)$.
+: Penyelesaian (solusi) ¦ Solution of the equation :: sebuah fungsi $y(x)$ yang memenuhi persamaan itu di setiap $x$. Biasanya ada banyak. **Syarat awal** $y(x_0)=y_0$ memilih yang melewati titik tertentu. ¦ a function $y(x)$ that satisfies the equation at every $x$. Usually there are many. An **initial condition** $y(x_0)=y_0$ picks the one through a given point.
+. Turunan adalah kemiringan sebuah grafik. Jadi $y'=f(x,y)$ memberi tahu, untuk setiap titik $(x,y)$ di bidang, seberapa miring kurva penyelesaian yang melewatinya. Kebanyakan persamaan tidak punya rumus untuk penyelesaiannya, tetapi dari kemiringan itu kita hampir selalu bisa menggambarnya. ¦ The derivative is the slope of a graph. So $y'=f(x,y)$ tells us, for every point $(x,y)$ of the plane, how steep the solution curve through it is. Most equations have no formula for their solutions, but from those slopes we can almost always draw them.
 # Medan arah ¦ Direction fields
-. Kurva $f(x,y)=m$ disebut **isoklin**: di sana semua solusi miring $m$. Gambar beberapa isoklin, beri garis kecil dengan kemiringan yang pas, lalu ikuti. ¦ A curve $f(x,y)=m$ is an **isocline**: there every solution has slope $m$. Draw a few isoclines, mark small lines with the right slope, and follow them.
-{= Sketsa solusi $y'=x-y$. ¦ Sketch the solutions of $y'=x-y$.
-. Isoklinnya garis sejajar $y=x-m$. Isoklin $m=1$, yaitu $y=x-1$, kemiringannya juga 1. Jadi garis itu sendiri adalah solusi ✓. ¦ The isoclines are the parallel lines $y=x-m$. The isocline $m=1$, that is $y=x-1$, has slope 1 itself. So that line is a solution ✓.
-. Di atasnya kemiringan lebih kecil dari 1, di bawahnya lebih besar. Jadi semua solusi lain mendekat ke garis itu. Rumusnya $y=x-1+Ce^{-x}$. Cek: $y'=1-Ce^{-x}=x-y$ ✓. ¦ Above it the slope is less than 1, below it more. So all other solutions come closer to that line. The formula is $y=x-1+Ce^{-x}$. Check: $y'=1-Ce^{-x}=x-y$ ✓.
+: Medan arah ¦ Direction field :: gambar bidang yang di banyak titiknya diberi garis pendek dengan kemiringan $f(x,y)$. Kurva penyelesaian menyinggung setiap garis yang dilewatinya. ¦ a picture of the plane with, at many points, a short line of slope $f(x,y)$. A solution curve is tangent to every line it passes.
+: Isoklin ¦ Isocline :: kurva $f(x,y)=m$ untuk satu bilangan $m$. Di setiap titiknya semua penyelesaian punya kemiringan yang sama, $m$. ¦ the curve $f(x,y)=m$ for one number $m$. At each of its points all solutions have the same slope, $m$.
+. Untuk menggambar dengan tangan kita mulai dari beberapa isoklin, memberi masing-masing garis-garis pendek dengan kemiringan yang tepat, lalu mengikuti garis-garis itu. ¦ To draw by hand we start with a few isoclines, give each its short lines of the right slope, and then follow those lines.
+{= Gambarkan penyelesaian-penyelesaian $y'=x-y$. ¦ Sketch the solutions of $y'=x-y$.
+. **Isoklinnya.** $x-y=m$ adalah garis $y=x-m$. Semua isoklin jadi garis-garis yang sejajar dengan kemiringan 1. ¦ **The isoclines.** $x-y=m$ is the line $y=x-m$. So all isoclines are parallel lines of slope 1.
+. **Satu yang istimewa.** Di isoklin $m=1$, yaitu $y=x-1$, penyelesaiannya punya kemiringan 1, sama seperti garis itu sendiri. Jadi garis itu sebuah penyelesaian. ¦ **A special one.** On the isocline $m=1$, which is $y=x-1$, solutions have slope 1, just like the line itself. So that line is a solution.
+. **Yang lain.** Di atas garis itu kemiringannya lebih kecil dari 1, dan di bawahnya lebih besar. Jadi semua penyelesaian lain mendekati garis itu. ¦ **The others.** Above that line the slope is less than 1, and below it more. So all other solutions approach that line.
+. **Rumusnya** $y=x-1+Ce^{-x}$, dengan $C$ bilangan apa pun. Periksa: $y'=1-Ce^{-x}$, dan $x-y=1-Ce^{-x}$ juga. ¦ **The formula** is $y=x-1+Ce^{-x}$, with $C$ any number. Check: $y'=1-Ce^{-x}$, and $x-y=1-Ce^{-x}$ as well.
 }
 & pd-medan Solusi $y'=x-y$ dari beberapa titik awal. Penggeser: $y(0)$ untuk kurva yang tebal. Semuanya menuju garis $y=x-1$. ¦ Solutions of $y'=x-y$ from several starting points. Slider: $y(0)$ of the first curve. They all approach the line $y=x-1$.
-# Keunikan nggak gratis ¦ Uniqueness is not free
-. $y'=3y^{2/3}$ dengan $y(0)=0$ punya solusi $y=0$. Ia juga punya solusi $y=x^3$. Dan juga $y=0$ sampai $x=c$ lalu $(x-c)^3$, untuk $c\ge0$ berapa pun. Masa depannya nggak ditentukan masa kini. ¦ $y'=3y^{2/3}$ with $y(0)=0$ has the solution $y=0$. It also has the solution $y=x^3$. And also $y=0$ up to $x=c$ followed by $(x-c)^3$, for any $c\ge0$. The present does not determine the future.
-. Penyebabnya: di $y=0$, $\frac{\partial f}{\partial y}=2y^{-1/3}$ tak hingga. Syarat yang mencegahnya adalah **Lipschitz**: ada $L$ dengan $|f(x,y)-f(x,z)|\le L|y-z|$. Batas pada $\left|\frac{\partial f}{\partial y}\right|$ sudah cukup untuk itu. ¦ The cause: at $y=0$, $\frac{\partial f}{\partial y}=2y^{-1/3}$ is infinite. The condition that prevents it is the **Lipschitz** condition: there is an $L$ with $|f(x,y)-f(x,z)|\le L|y-z|$. A bound on $\left|\frac{\partial f}{\partial y}\right|$ is enough for that.
-{! (Picard) Kalau $f$ kontinu dan Lipschitz di $y$, maka $y'=f(x,y)$, $y(x_0)=y_0$ punya tepat satu solusi di sekitar $x_0$. ¦ (Picard) If $f$ is continuous and Lipschitz in $y$, then $y'=f(x,y)$, $y(x_0)=y_0$ has exactly one solution near $x_0$.
-. **Asumsi:** di persegi panjang $|x-x_0|\le a$, $|y-y_0|\le b$, $|f|\le M$ dan konstanta Lipschitz-nya $L$. Pilih $\delta\le\min\left(a,\frac bM\right)$ dengan $L\delta<1$. ¦ **Assumption:** on the rectangle $|x-x_0|\le a$, $|y-y_0|\le b$ we have $|f|\le M$ and the Lipschitz constant $L$. Choose $\delta\le\min\left(a,\frac bM\right)$ with $L\delta<1$.
-. Persamaannya setara dengan $y(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds$. Sebut ruas kanan $P(y)$. Karena $|P(y)-y_0|\le M\delta\le b$, hasilnya tetap di dalam persegi panjang ✓. ¦ The equation is equivalent to $y(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds$. Call the right side $P(y)$. Since $|P(y)-y_0|\le M\delta\le b$, the result stays in the rectangle ✓.
-. $\max|P(y)-P(z)|\le L\delta\max|y-z|$. Jadi $P$ menyusutkan jarak antara dua fungsi. Mulai dari $y_0$, ulangi $y_{n+1}=P(y_n)$: selisih berurutan mengecil seperti $(L\delta)^n$, jadi deretnya konvergen seragam ke $y$ dengan $P(y)=y$ ✓. ¦ $\max|P(y)-P(z)|\le L\delta\max|y-z|$. So $P$ shrinks the distance between two functions. Start with $y_0$ and repeat $y_{n+1}=P(y_n)$: successive differences shrink like $(L\delta)^n$, so the series converges uniformly to a $y$ with $P(y)=y$ ✓.
-. Dua solusi $y$ dan $z$ memenuhi $\max|y-z|\le L\delta\max|y-z|$ dengan $L\delta<1$, jadi selisihnya nol. $\blacksquare$ ¦ Two solutions $y$ and $z$ satisfy $\max|y-z|\le L\delta\max|y-z|$ with $L\delta<1$, so their difference is zero. $\blacksquare$
-. **Batas berlakunya:** "di sekitar $x_0$" itu serius. $y'=y^2$, $y(0)=1$ mulus di mana-mana, tapi solusinya $\frac1{1-x}$ meledak di $x=1$. ¦ **Where it stops:** "near $x_0$" is meant seriously. $y'=y^2$, $y(0)=1$ is smooth everywhere, but its solution $\frac1{1-x}$ blows up at $x=1$.
+# Keunikan tidak selalu ada ¦ Uniqueness is not automatic
+. Kita terbiasa menganggap bahwa keadaan sekarang menentukan masa depan. Untuk persamaan diferensial itu tidak selalu benar. Ambil $y'=3y^{2/3}$ dengan $y(0)=0$. Fungsi $y=0$ memenuhinya. Tetapi $y=x^3$ juga, karena $y'=3x^2=3(x^3)^{2/3}$. Bahkan $y$ boleh tetap 0 sampai $x=c$ dan sesudah itu menjadi $(x-c)^3$, untuk setiap $c\ge0$. ¦ We are used to assuming that the present state fixes the future. For differential equations that is not always true. Take $y'=3y^{2/3}$ with $y(0)=0$. The function $y=0$ satisfies it. But so does $y=x^3$, because $y'=3x^2=3(x^3)^{2/3}$. In fact $y$ may stay 0 up to $x=c$ and after that become $(x-c)^3$, for every $c\ge0$.
+. Penyebabnya adalah bahwa di dekat $y=0$ kemiringannya berubah terlalu cepat kalau $y$ berubah sedikit: $\frac{\partial f}{\partial y}=2y^{-1/3}$ menjadi tak hingga di sana. Syarat berikut melarang hal itu. ¦ The cause is that near $y=0$ the slope changes too fast when $y$ changes a little: $\frac{\partial f}{\partial y}=2y^{-1/3}$ becomes infinite there. The following condition forbids this.
+: Syarat Lipschitz ¦ Lipschitz condition :: ada bilangan $L$ sehingga $|f(x,y)-f(x,z)|\le L\,|y-z|$ untuk semua $x$, $y$, $z$ di daerah yang dilihat. Itu pasti dipenuhi kalau $\left|\frac{\partial f}{\partial y}\right|\le L$ di daerah itu. ¦ there is a number $L$ such that $|f(x,y)-f(x,z)|\le L\,|y-z|$ for all $x$, $y$, $z$ in the region considered. It certainly holds if $\left|\frac{\partial f}{\partial y}\right|\le L$ in that region.
+{! (Picard) Kalau $f$ kontinu dan memenuhi syarat Lipschitz untuk $y$, maka $y'=f(x,y)$ dengan $y(x_0)=y_0$ punya tepat satu penyelesaian di sekitar $x_0$. ¦ (Picard) If $f$ is continuous and satisfies a Lipschitz condition in $y$, then $y'=f(x,y)$ with $y(x_0)=y_0$ has exactly one solution near $x_0$.
+. **Asumsi:** di persegi panjang $|x-x_0|\le a$, $|y-y_0|\le b$ berlaku $|f|\le M$, dan konstanta Lipschitz-nya $L$. Pilih $\delta$ yang tidak lebih besar dari $a$ dan $\frac bM$, dan sehingga $L\delta<1$. Kita melihat $|x-x_0|\le\delta$. ¦ **Assumption:** on the rectangle $|x-x_0|\le a$, $|y-y_0|\le b$ we have $|f|\le M$, with Lipschitz constant $L$. Choose $\delta$ no larger than $a$ and $\frac bM$, and such that $L\delta<1$. We look at $|x-x_0|\le\delta$.
+. **Langkah 1: tulis dengan integral.** Mengintegralkan kedua ruas menunjukkan bahwa persamaan beserta syarat awalnya sama dengan $y=P(y)$, dengan ¦ **Step 1: write it with an integral.** Integrating both sides shows that the equation with its initial condition is the same as $y=P(y)$, where
+= P(y)(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds
+. Karena $|P(y)-y_0|\le M\delta\le b$, hasilnya tetap di dalam persegi panjang itu. ¦ As $|P(y)-y_0|\le M\delta\le b$, the result stays inside that rectangle.
+. **Langkah 2: $P$ memperkecil jarak.** Untuk dua fungsi $y$ dan $z$ berlaku $\max|P(y)-P(z)|\le L\delta\max|y-z|$, karena panjang selang integralnya paling besar $\delta$. ¦ **Step 2: $P$ shrinks distances.** For two functions $y$ and $z$ we have $\max|P(y)-P(z)|\le L\delta\max|y-z|$, because the interval of integration has length at most $\delta$.
+. **Langkah 3: penyelesaiannya ada.** Mulai dari fungsi konstan $y_0$ dan ulangi $y_{n+1}=P(y_n)$. Selisih yang berurutan mengecil seperti $(L\delta)^n$, jadi deret selisihnya konvergen, sama cepatnya di seluruh selang. Limitnya memenuhi $P(y)=y$. ¦ **Step 3: a solution exists.** Start with the constant function $y_0$ and repeat $y_{n+1}=P(y_n)$. Successive differences shrink like $(L\delta)^n$, so the series of differences converges, equally fast on the whole interval. The limit satisfies $P(y)=y$.
+. **Langkah 4: hanya satu.** Dua penyelesaian $y$ dan $z$ memenuhi $\max|y-z|\le L\delta\max|y-z|$. Karena $L\delta<1$, selisihnya nol. $\blacksquare$ ¦ **Step 4: only one.** Two solutions $y$ and $z$ satisfy $\max|y-z|\le L\delta\max|y-z|$. As $L\delta<1$, their difference is zero. $\blacksquare$
+. **Artinya.** Dua kurva penyelesaian **tidak pernah berpotongan**. Jadi satu penyelesaian yang kita kenal menjadi pagar untuk semua yang lain. ¦ **What it means.** Two solution curves **never cross**. So one solution that we know is a fence for all the others.
+. **Batas berlakunya:** kata "di sekitar $x_0$" memang dibutuhkan. $y'=y^2$ dengan $y(0)=1$ mulus di mana-mana, tetapi penyelesaiannya $\frac1{1-x}$ menjadi tak hingga di $x=1$. ¦ **Where it stops:** the words "near $x_0$" are really needed. $y'=y^2$ with $y(0)=1$ is smooth everywhere, but its solution $\frac1{1-x}$ becomes infinite at $x=1$.
 }
-. Akibat yang dipakai terus: dua kurva solusi **nggak pernah berpotongan**. Jadi satu solusi yang kamu tahu menjadi pagar untuk semua yang lain. ¦ A consequence used all the time: two solution curves **never cross**. So one solution you know is a fence for all the others.
 # Seberapa peka pada titik awal? ¦ How sensitive to the start?
-{! (Grönwall) Kalau $y$ dan $z$ dua solusi dan $f$ Lipschitz dengan konstanta $L$, maka $|y(x)-z(x)|\le|y(x_0)-z(x_0)|\,e^{L|x-x_0|}$. ¦ (Grönwall) If $y$ and $z$ are two solutions and $f$ is Lipschitz with constant $L$, then $|y(x)-z(x)|\le|y(x_0)-z(x_0)|\,e^{L|x-x_0|}$.
-. **Asumsi:** keduanya ada di seluruh selang yang dilihat, dan $x\ge x_0$ (sisi kiri sama saja). ¦ **Assumption:** both exist on the whole interval considered, and $x\ge x_0$ (the left side is the same).
-. Misalkan $w=(y-z)^2$. $w'=2(y-z)(f(x,y)-f(x,z))\le2Lw$ ✓. ¦ Let $w=(y-z)^2$. $w'=2(y-z)(f(x,y)-f(x,z))\le2Lw$ ✓.
-. $\left(we^{-2Lx}\right)'=(w'-2Lw)e^{-2Lx}\le0$, jadi $w(x)\le w(x_0)e^{2L(x-x_0)}$. Ambil akarnya. $\blacksquare$ ¦ $\left(we^{-2Lx}\right)'=(w'-2Lw)e^{-2Lx}\le0$, so $w(x)\le w(x_0)e^{2L(x-x_0)}$. Take the root. $\blacksquare$
-. **Batas berlakunya:** ini batas terburuk. $y'=-y$ punya $L=1$, tapi solusinya malah merapat. Sebaliknya, untuk cuaca batas ini hampir tercapai: galat kecil tumbuh eksponensial, dan ramalan dua minggu jadi nggak ada gunanya. ¦ **Where it stops:** this is the worst case. $y'=-y$ has $L=1$, yet its solutions come together. For the weather, on the other hand, the bound is nearly reached: small errors grow exponentially, and a two-week forecast becomes useless.
+. Titik awal yang kita ukur selalu sedikit salah. Seberapa besar akibat kesalahan itu sesudah beberapa waktu? ¦ A starting point that we measure is always slightly wrong. How large is the effect of that mistake after some time?
+{! (Grönwall) Kalau $y$ dan $z$ dua penyelesaian dan $f$ Lipschitz dengan konstanta $L$, maka $|y(x)-z(x)|\le|y(x_0)-z(x_0)|\,e^{L|x-x_0|}$. ¦ (Grönwall) If $y$ and $z$ are two solutions and $f$ is Lipschitz with constant $L$, then $|y(x)-z(x)|\le|y(x_0)-z(x_0)|\,e^{L|x-x_0|}$.
+. **Asumsi:** kedua penyelesaian ada di seluruh selang yang dilihat, dan $x\ge x_0$. (Untuk $x<x_0$ buktinya sama.) ¦ **Assumption:** both solutions exist on the whole interval considered, and $x\ge x_0$. (For $x<x_0$ the proof is the same.)
+. **Langkah 1: ikuti kuadrat jaraknya.** Sebut $w=(y-z)^2$. Maka $w'=2(y-z)\bigl(f(x,y)-f(x,z)\bigr)\le2Lw$. ¦ **Step 1: follow the squared distance.** Call $w=(y-z)^2$. Then $w'=2(y-z)\bigl(f(x,y)-f(x,z)\bigr)\le2Lw$.
+. **Langkah 2: bandingkan dengan eksponensial.** $\left(we^{-2Lx}\right)'=(w'-2Lw)e^{-2Lx}\le0$, jadi $we^{-2Lx}$ tidak pernah naik, dan $w(x)\le w(x_0)e^{2L(x-x_0)}$. ¦ **Step 2: compare with an exponential.** $\left(we^{-2Lx}\right)'=(w'-2Lw)e^{-2Lx}\le0$, so $we^{-2Lx}$ never rises, and $w(x)\le w(x_0)e^{2L(x-x_0)}$.
+. **Langkah 3: ambil akarnya.** $\blacksquare$ ¦ **Step 3: take the square root.** $\blacksquare$
+. **Batas berlakunya:** ini kasus yang terburuk. $y'=-y$ punya $L=1$, tetapi penyelesaian-penyelesaiannya justru saling mendekat. Untuk cuaca sebaliknya pertumbuhan seperti ini memang terjadi: galat yang kecil membesar secara eksponensial, dan karena itu ramalan untuk lebih dari kira-kira dua minggu tidak berguna. ¦ **Where it stops:** this is the worst case. $y'=-y$ has $L=1$, but its solutions actually come closer together. For the weather, on the other hand, such growth really happens: small errors grow exponentially, and that is why forecasts beyond about two weeks are useless.
 }
-{= $y'=\sin(xy)$, $|x|\le2$. Titik awalnya diukur dengan galat $10^{-6}$ di $x=0$. Galat terburuk di $x=2$? ¦ $y'=\sin(xy)$, $|x|\le2$. The start at $x=0$ is measured with an error of $10^{-6}$. The worst error at $x=2$?
-. $\left|\frac{\partial f}{\partial y}\right|=|x\cos(xy)|\le|x|$. Pakai $L=2$: $10^{-6}e^4=5.5\cdot10^{-5}$. ¦ $\left|\frac{\partial f}{\partial y}\right|=|x\cos(xy)|\le|x|$. With $L=2$: $10^{-6}e^4=5.5\cdot10^{-5}$.
-. Lebih teliti, pakai $L(x)=|x|$ di dalam bukti: $e^{\int_0^2x\,dx}=e^2$, jadi $7.4\cdot10^{-6}$. ¦ More carefully, use $L(x)=|x|$ inside the proof: $e^{\int_0^2x\,dx}=e^2$, so $7.4\cdot10^{-6}$.
+{= Untuk $y'=\sin(xy)$ titik awal di $x=0$ diukur dengan galat $10^{-6}$. Berapa galat terbesar yang mungkin di $x=2$? ¦ For $y'=\sin(xy)$ the starting point at $x=0$ is measured with an error of $10^{-6}$. What is the largest possible error at $x=2$?
+. **Cari $L$.** $\left|\frac{\partial f}{\partial y}\right|=|x\cos(xy)|\le|x|\le2$, jadi $L=2$. ¦ **Find $L$.** $\left|\frac{\partial f}{\partial y}\right|=|x\cos(xy)|\le|x|\le2$, so $L=2$.
+. **Masukkan.** $10^{-6}\,e^{2\cdot2}=10^{-6}e^4=5.5\cdot10^{-5}$. ¦ **Substitute.** $10^{-6}\,e^{2\cdot2}=10^{-6}e^4=5.5\cdot10^{-5}$ at most.
+. **Batas yang lebih ketat.** Di bukti tadi $L$ boleh bergantung pada $x$, asalkan $Lx$ diganti dengan integralnya. Dengan $L(x)=x$ didapat $e^{\int_0^2x\,dx}=e^2$, jadi galatnya paling besar $7.4\cdot10^{-6}$. ¦ **A tighter bound.** In the proof $L$ may depend on $x$, as long as $Lx$ is replaced by its integral. With $L(x)=x$ this gives $e^{\int_0^2x\,dx}=e^2$, so the error is at most $7.4\cdot10^{-6}$.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| $y'=f(x,y)$ | Persamaan diferensial berorde satu ¦ First-order differential equation |
+| $y(x_0)=y_0$ | Syarat awal ¦ Initial condition |
+| $f(x,y)=m$ | Isoklin dengan kemiringan $m$ ¦ Isocline of slope $m$ |
+| Syarat Lipschitz ¦ Lipschitz condition | Menjamin tepat satu penyelesaian ¦ Guarantees exactly one solution |
+| $e^{L\lvert x-x_0\rvert}$ | Pertumbuhan terburuk dari galat awal ¦ Worst growth of an initial error |
 # Tantangan ¦ Challenges
-{ (Ember bocor) Tinggi air di ember yang bocor memenuhi $h'=-k\sqrt h$. Kamu datang dan embernya sudah kosong. Kenapa kamu nggak bisa tahu kapan ia kosong, dan apa hubungannya dengan teorema tadi? ¦ (The leaking bucket) The height of water in a leaking bucket obeys $h'=-k\sqrt h$. You arrive and the bucket is empty. Why can you not tell when it emptied, and what has that to do with the theorem?
-. Untuk $h>0$: $(\sqrt h)'=-\frac k2$, jadi $h=\frac{k^2}4(c-t)^2$ sampai $t=c$, lalu $h=0$. Tiap $c$ di masa lalu memberi keadaan yang sama sekarang ✓. ¦ For $h>0$: $(\sqrt h)'=-\frac k2$, so $h=\frac{k^2}4(c-t)^2$ until $t=c$, then $h=0$. Every $c$ in the past gives the same state now ✓.
-. $\sqrt h$ nggak Lipschitz di $h=0$. Mundur dalam waktu, solusinya bercabang di sana. Maju, solusinya tetap tunggal, karena $-\sqrt h$ makin turun kalau $h$ naik, jadi jarak dua solusi nggak bisa tumbuh. $\blacksquare$ ¦ $\sqrt h$ is not Lipschitz at $h=0$. Backwards in time the solutions branch there. Forwards the solution is still unique, because $-\sqrt h$ falls as $h$ rises, so the distance between two solutions cannot grow. $\blacksquare$
+{ **Ember yang bocor.** Tinggi air $h$ di ember dengan lubang di dasarnya memenuhi $h'=-k\sqrt h$, dengan $k>0$ konstan. Kamu datang dan embernya sudah kosong. Mengapa tidak bisa diketahui kapan ia menjadi kosong, dan apa hubungannya dengan teorema Picard? ¦ **The leaking bucket.** The height $h$ of the water in a bucket with a hole in its bottom satisfies $h'=-k\sqrt h$, with $k>0$ constant. You arrive and the bucket is already empty. Why is it impossible to know when it became empty, and what has that to do with Picard’s theorem?
+. **Selesaikan.** Untuk $h>0$ berlaku $(\sqrt h)'=\frac{h'}{2\sqrt h}=-\frac k2$. Jadi $h=\frac{k^2}4(c-t)^2$ sampai $t=c$, dan sesudah itu $h=0$. Setiap $c$ di masa lalu memberi keadaan yang sama sekarang. ¦ **Solve.** For $h>0$ we have $(\sqrt h)'=\frac{h'}{2\sqrt h}=-\frac k2$. So $h=\frac{k^2}4(c-t)^2$ until $t=c$, and after that $h=0$. Every $c$ in the past gives the same state now.
+. **Hubungannya.** $\sqrt h$ tidak memenuhi syarat Lipschitz di $h=0$, dan kalau waktu dijalankan mundur, penyelesaiannya memang bercabang di sana. ¦ **The connection.** $\sqrt h$ does not satisfy a Lipschitz condition at $h=0$, and when time runs backwards the solutions indeed branch there.
+. **Ke depan ia tetap tunggal.** Penyelesaian yang lebih tinggi turun lebih cepat, jadi jarak dua penyelesaian tidak bisa membesar. $\blacksquare$ ¦ **Forwards it is still unique.** The higher solution falls faster, so the distance between two solutions cannot grow. $\blacksquare$
 }
-{ (Dua pagar) $y'=x^2+y^2$, $y(0)=1$ nggak punya rumus dengan fungsi biasa. Buktikan bahwa solusinya meledak di suatu titik antara $\frac\pi4$ dan 1. ¦ (Two fences) $y'=x^2+y^2$, $y(0)=1$ has no formula in ordinary functions. Prove that the solution blows up somewhere between $\frac\pi4$ and 1.
-. Untuk $x>0$: $y'>y^2$, jadi $\left(-\frac1y\right)'>1$ dan $y>\frac1{1-x}$. Ia harus meledak sebelum $x=1$ ✓. ¦ For $x>0$: $y'>y^2$, so $\left(-\frac1y\right)'>1$ and $y>\frac1{1-x}$. It must blow up before $x=1$ ✓.
-. Selama $x<1$: $y'<1+y^2$, jadi $(\arctan y)'<1$ dan $y<\tan\left(x+\frac\pi4\right)$, yang masih terhingga sampai $x=\frac\pi4=0.785$ ✓. Hitungan numerik memberi 0.970. $\blacksquare$ ¦ While $x<1$: $y'<1+y^2$, so $(\arctan y)'<1$ and $y<\tan\left(x+\frac\pi4\right)$, which is finite up to $x=\frac\pi4=0.785$ ✓. A numerical calculation gives 0.970. $\blacksquare$
+{ **Dua pagar.** $y'=x^2+y^2$ dengan $y(0)=1$ tidak punya penyelesaian yang bisa ditulis dengan fungsi-fungsi biasa. Buktikan bahwa penyelesaiannya menjadi tak hingga di suatu titik antara $\frac\pi4$ dan 1. ¦ **Two fences.** $y'=x^2+y^2$ with $y(0)=1$ has no solution that can be written in ordinary functions. Prove that its solution becomes infinite somewhere between $\frac\pi4$ and 1.
+. **Pagar bawah.** Untuk $x>0$ berlaku $y'>y^2$, jadi $\left(-\frac1y\right)'>1$ dan $y>\frac1{1-x}$. Karena itu $y$ harus menjadi tak hingga paling lambat di $x=1$. ¦ **A fence from below.** For $x>0$ we have $y'>y^2$, so $\left(-\frac1y\right)'>1$ and $y>\frac1{1-x}$. Hence $y$ must become infinite at $x=1$ at the latest.
+. **Pagar atas.** Selama $x<1$ berlaku $y'<1+y^2$, jadi $(\arctan y)'<1$ dan $y<\tan\left(x+\frac\pi4\right)$. Itu masih berhingga untuk $x<\frac\pi4=0.785$. $\blacksquare$ ¦ **A fence from above.** While $x<1$ we have $y'<1+y^2$, so $(\arctan y)'<1$ and $y<\tan\left(x+\frac\pi4\right)$. That is still finite for $x<\frac\pi4=0.785$. $\blacksquare$
+. Hitungan dengan komputer memberi $x=0.970$. ¦ A calculation by computer gives $x=0.970$.
 }
-{ (Iterasi Picard) Jalankan $y_{n+1}=P(y_n)$ untuk $y'=2xy$, $y(0)=1$. Deret apa yang muncul? ¦ (Picard's iteration) Run $y_{n+1}=P(y_n)$ for $y'=2xy$, $y(0)=1$. Which series appears?
-. $y_0=1$, $y_1=1+\int_0^x2s\,ds=1+x^2$, $y_2=1+\int_0^x2s(1+s^2)ds=1+x^2+\frac{x^4}2$. ¦ $y_0=1$, $y_1=1+\int_0^x2s\,ds=1+x^2$, $y_2=1+\int_0^x2s(1+s^2)ds=1+x^2+\frac{x^4}2$.
-. Induksi: suku $\frac{x^{2k}}{k!}$ berubah jadi $\int_0^x\frac{2s^{2k+1}}{k!}ds=\frac{x^{2k+2}}{(k+1)!}$ ✓. Limitnya $e^{x^2}$, untuk semua $x$. $\blacksquare$ ¦ Induction: the term $\frac{x^{2k}}{k!}$ becomes $\int_0^x\frac{2s^{2k+1}}{k!}ds=\frac{x^{2k+2}}{(k+1)!}$ ✓. The limit is $e^{x^2}$, for all $x$. $\blacksquare$
+{ **Iterasi Picard.** Jalankan $y_{n+1}=P(y_n)$ dari bukti teorema Picard untuk $y'=2xy$ dengan $y(0)=1$. Deret apa yang muncul? ¦ **Picard’s iteration.** Run $y_{n+1}=P(y_n)$ from the proof of Picard’s theorem for $y'=2xy$ with $y(0)=1$. Which series appears?
+. **Beberapa langkah pertama.** $y_0=1$. Lalu $y_1=1+\int_0^x2s\,ds=1+x^2$, dan $y_2=1+\int_0^x2s(1+s^2)\,ds=1+x^2+\frac{x^4}2$. ¦ **The first few steps.** $y_0=1$. Then $y_1=1+\int_0^x2s\,ds=1+x^2$, and $y_2=1+\int_0^x2s(1+s^2)\,ds=1+x^2+\frac{x^4}2$.
+. **Suku umumnya.** Suku $\frac{x^{2k}}{k!}$ menjadi $\int_0^x\frac{2s^{2k+1}}{k!}\,ds=\frac{x^{2k+2}}{(k+1)!}$ di langkah berikutnya. Jadi limitnya $\sum\frac{x^{2k}}{k!}=e^{x^2}$, untuk semua $x$. $\blacksquare$ ¦ **The general term.** The term $\frac{x^{2k}}{k!}$ becomes $\int_0^x\frac{2s^{2k+1}}{k!}\,ds=\frac{x^{2k+2}}{(k+1)!}$ in the next step. So the limit is $\sum\frac{x^{2k}}{k!}=e^{x^2}$, for all $x$. $\blacksquare$
 }
-? Isoklin $y'=x^2+y^2$ berbentuk? ¦ The isoclines of $y'=x^2+y^2$ are?
+? Apa bentuk isoklin dari $y'=x^2+y^2$? ¦ What shape are the isoclines of $y'=x^2+y^2$?
 + Lingkaran ¦ Circles
 - Garis lurus ¦ Straight lines
 - Parabola ¦ Parabolas
 - Hiperbola ¦ Hyperbolas
-^ $x^2+y^2=m$.
-? Mana yang **nggak** dijamin punya solusi tunggal lewat $(0,0)$? ¦ Which is **not** guaranteed a unique solution through $(0,0)$?
+^ $x^2+y^2=m$ adalah lingkaran dengan jari-jari $\sqrt m$. ¦ $x^2+y^2=m$ is a circle of radius $\sqrt m$.
+? Untuk persamaan mana teorema Picard **tidak** menjamin satu penyelesaian lewat $(0,0)$? ¦ For which equation does Picard’s theorem **not** guarantee a single solution through $(0,0)$?
 + $y'=\sqrt{|y|}$
 - $y'=|y|$
 - $y'=y^2$
 - $y'=\sin(x+y)$
-^ $\sqrt{|y|}$ tegak di 0. $|y|$ Lipschitz dengan $L=1$. ¦ $\sqrt{|y|}$ is vertical at 0. $|y|$ is Lipschitz with $L=1$.
+^ Grafik $\sqrt{|y|}$ tegak di 0, jadi tidak ada $L$. $|y|$ memang bersudut, tetapi memenuhi syaratnya dengan $L=1$. ¦ The graph of $\sqrt{|y|}$ is vertical at 0, so there is no $L$. $|y|$ does have a corner, but it satisfies the condition with $L=1$.
 ? $y'=y(2-y)$ dan $y(0)=1$. Bisakah $y(5)=3$? ¦ $y'=y(2-y)$ and $y(0)=1$. Can $y(5)=3$?
-+ Nggak, kurvanya harus menyeberangi solusi $y=2$ ¦ No, the curve would have to cross the solution $y=2$
-- Bisa, kalau $x$ cukup besar ¦ Yes, for large enough $x$
-- Bisa, karena $y'>0$ di $y=1$ ¦ Yes, because $y'>0$ at $y=1$
-- Nggak bisa ditentukan tanpa rumus ¦ It cannot be decided without a formula
-^ $y=2$ adalah solusi, dan solusi nggak berpotongan. ¦ $y=2$ is a solution, and solutions do not cross.
-? $y'=y^2$, $y(0)=4$. Meledak di $x=$? ¦ $y'=y^2$, $y(0)=4$. It blows up at $x=$?
++ Tidak, karena kurvanya harus menyeberangi penyelesaian $y=2$ ¦ No, because the curve would have to cross the solution $y=2$
+- Ya, kalau $x$ cukup besar ¦ Yes, for large enough $x$
+- Ya, karena $y'>0$ di $y=1$ ¦ Yes, because $y'>0$ at $y=1$
+- Itu tidak bisa diputuskan tanpa rumus ¦ That cannot be decided without a formula
+^ $y=2$ sebuah penyelesaian yang konstan, dan dua penyelesaian tidak berpotongan. ¦ $y=2$ is a constant solution, and two solutions do not cross.
+? $y'=y^2$ dan $y(0)=4$. Di mana penyelesaiannya menjadi tak hingga? ¦ $y'=y^2$ and $y(0)=4$. Where does the solution become infinite?
 + $\frac14$
 - $4$
 - $1$
 - $\frac12$
-^ $y=\frac1{1/4-x}$.
-? Garis mana yang menjadi solusi $y'=2x+y$? ¦ Which line is a solution of $y'=2x+y$?
+^ $\left(-\frac1y\right)'=1$, jadi $y=\frac1{1/4-x}$. ¦ $\left(-\frac1y\right)'=1$, so $y=\frac1{1/4-x}$.
+? Garis mana yang menjadi penyelesaian $y'=2x+y$? ¦ Which line is a solution of $y'=2x+y$?
 + $y=-2x-2$
 - $y=2x$
 - $y=-2x$
 - $y=2x+2$
-^ $y'=-2$ dan $2x+(-2x-2)=-2$ ✓. ¦ $y'=-2$ and $2x+(-2x-2)=-2$ ✓.
-? Konstanta Lipschitz naik dua kali. Batas Grönwall untuk galat setelah waktu yang sama? ¦ The Lipschitz constant doubles. Grönwall's bound on the growth of an error after the same time?
-+ Faktor pertumbuhannya dikuadratkan ¦ The growth factor is squared
-- Faktor pertumbuhannya dua kali ¦ The growth factor doubles
-- Nggak berubah ¦ It does not change
-- Faktor pertumbuhannya empat kali ¦ The growth factor is four times larger
+^ $y'=-2$, dan $2x+(-2x-2)=-2$ juga. ¦ $y'=-2$, and $2x+(-2x-2)=-2$ as well.
+? Konstanta Lipschitz $L$ menjadi dua kali lebih besar. Apa yang terjadi dengan faktor pertumbuhan galat di batas Grönwall, untuk waktu yang sama? ¦ The Lipschitz constant $L$ doubles. What happens to the growth factor of the error in Grönwall’s bound, for the same time?
++ Faktor itu dikuadratkan ¦ The factor is squared
+- Faktor itu menjadi dua kali lebih besar ¦ The factor doubles
+- Faktor itu tidak berubah ¦ The factor does not change
+- Faktor itu menjadi empat kali lebih besar ¦ The factor becomes four times larger
 ^ $e^{2Lx}=\left(e^{Lx}\right)^2$.
 `),
-lesson('pd-numerik', 'pd-satu', 'Metode numerik ¦ Numerical methods', 'Dari mana orde galat berasal, kenapa Runge-Kutta begitu murah, dan kapan langkahnya yang menentukan, bukan ketelitiannya. ¦ Where the order of the error comes from, why Runge-Kutta is so cheap, and when stability rather than accuracy sets the step.', String.raw`
-. [Simulasi dengan langkah waktu](#/math/lessons/py-simulasi) memakai Euler: ikuti kemiringan sejauh $h$, ulangi. Galatnya sebanding dengan $h$, jadi tiap angka tambahan butuh sepuluh kali kerja. Di sini kita menebusnya dengan metode yang lebih pintar. ¦ [Simulating with time steps](#/math/lessons/py-simulasi) used Euler: follow the slope for a distance $h$ and repeat. Its error is proportional to $h$, so each extra digit costs ten times the work. Here we do better with cleverer methods.
+lesson('pd-numerik', 'pd-satu', 'Metode numerik ¦ Numerical methods', 'Bab ini menjelaskan cara sebuah komputer menghitung penyelesaian langkah demi langkah, seberapa besar galatnya, dan mengapa langkah yang terlalu besar bisa merusak segalanya. ¦ This chapter explains how a computer finds a solution step by step, how large its error is, and why too large a step can ruin everything.', String.raw`
+. [Medan arah](#/math/lessons/pd-arah) mengatakan ke mana kita harus melangkah dari setiap titik. Cara yang paling sederhana untuk memakainya adalah **metode Euler**: ikuti kemiringan di tempat kita berada sejauh satu langkah waktu $h$, lalu lihat kemiringan yang baru. Kita sudah memakainya di [bab tentang simulasi](#/math/lessons/py-simulasi). ¦ The [direction field](#/math/lessons/pd-arah) says where to go from every point. The simplest way to use it is **Euler’s method**: follow the slope where we are for one time step $h$, then look at the new slope. We already used it in the [chapter on simulation](#/math/lessons/py-simulasi).
+= y_{n+1}=y_n+h\,f(t_n,y_n)
+. Galatnya ternyata sebanding dengan $h$. Jadi satu angka desimal tambahan membutuhkan sepuluh kali lebih banyak langkah, dan enam angka sejuta kali lebih banyak. Kita ingin sesuatu yang lebih baik. ¦ Its error turns out to be proportional to $h$. So one more decimal digit takes ten times as many steps, and six digits a million times as many. We want something better.
 # Dari galat satu langkah ke galat total ¦ From one step to the total
+: Orde sebuah metode ¦ Order of a method :: bilangan $p$ sehingga galat di waktu yang tetap sebanding dengan $h^p$. Untuk Euler $p=1$. ¦ the number $p$ such that the error at a fixed time is proportional to $h^p$. For Euler $p=1$.
+. Galat satu langkah lebih mudah dihitung daripada galat total. Teorema berikut menghubungkan keduanya. Tulisan $O(h^3)$ di bawah berarti "paling besar sebuah konstanta kali $h^3$, untuk $h$ yang kecil". ¦ The error of a single step is easier to compute than the total error. The next theorem connects the two. The notation $O(h^3)$ below means "at most a constant times $h^3$, for small $h$".
 {! Kalau galat satu langkah paling besar $Ch^{p+1}$, galat di waktu tetap $T$ paling besar $\frac{C\left(e^{LT}-1\right)}Lh^p$. ¦ If the error of one step is at most $Ch^{p+1}$, the error at a fixed time $T$ is at most $\frac{C\left(e^{LT}-1\right)}Lh^p$.
-. **Asumsi:** satu langkah metode mengalikan jarak dua titik awal paling banyak $1+Lh$. Untuk Euler itu langsung dari Lipschitz. ¦ **Assumption:** one step of the method multiplies the distance between two starting points by at most $1+Lh$. For Euler that follows from the Lipschitz condition.
-. Galat $E_{n+1}\le(1+Lh)E_n+Ch^{p+1}$: galat lama yang dibawa, ditambah galat baru ✓. ¦ The error obeys $E_{n+1}\le(1+Lh)E_n+Ch^{p+1}$: the old error carried along plus a new one ✓.
-. Deret geometri: $E_n\le Ch^{p+1}\frac{(1+Lh)^n-1}{Lh}$, dan $(1+Lh)^n\le e^{Lnh}=e^{LT}$. $\blacksquare$ ¦ A geometric series: $E_n\le Ch^{p+1}\frac{(1+Lh)^n-1}{Lh}$, and $(1+Lh)^n\le e^{Lnh}=e^{LT}$. $\blacksquare$
-. **Batas berlakunya:** faktor $e^{LT}$ biasanya terlalu pesimis, dan untuk $h$ yang sangat kecil pembulatan komputer ($\approx10^{-16}$ per langkah) mengambil alih. ¦ **Where it stops:** the factor $e^{LT}$ is usually too pessimistic, and for very small $h$ rounding in the computer ($\approx10^{-16}$ per step) takes over.
+. **Asumsi:** satu langkah memperbesar jarak antara dua titik awal paling banyak dengan faktor $1+Lh$. Untuk Euler itu langsung mengikuti dari syarat Lipschitz. ¦ **Assumption:** one step enlarges the distance between two starting points by at most a factor $1+Lh$. For Euler that follows directly from the Lipschitz condition.
+. **Langkah 1: satu langkah lagi.** Galat sesudah langkah $n+1$ terdiri dari galat lama yang terbawa dan galat baru: $E_{n+1}\le(1+Lh)E_n+Ch^{p+1}$. ¦ **Step 1: one more step.** The error after step $n+1$ consists of the old error carried along and a new one: $E_{n+1}\le(1+Lh)E_n+Ch^{p+1}$.
+. **Langkah 2: jumlahkan.** Ini sebuah deret geometri, jadi $E_n\le Ch^{p+1}\,\frac{(1+Lh)^n-1}{Lh}$. ¦ **Step 2: add up.** This is a geometric series, so $E_n\le Ch^{p+1}\,\frac{(1+Lh)^n-1}{Lh}$.
+. **Langkah 3: waktu yang tetap.** Dengan $nh=T$ berlaku $(1+Lh)^n\le e^{Lnh}=e^{LT}$. $\blacksquare$ ¦ **Step 3: a fixed time.** With $nh=T$ we have $(1+Lh)^n\le e^{Lnh}=e^{LT}$. $\blacksquare$
+. **Artinya.** Satu pangkat dari $h$ hilang, karena untuk mencapai $T$ dibutuhkan $\frac Th$ langkah, dan galat setiap langkah ikut dijumlahkan. ¦ **What it means.** One power of $h$ is lost, because it takes $\frac Th$ steps to reach $T$, and the errors of all steps add up.
+. **Batas berlakunya:** faktor $e^{LT}$ biasanya terlalu pesimis. Untuk $h$ yang sangat kecil pembulatan komputer, kira-kira $10^{-16}$ per langkah, menjadi lebih penting daripada galat ini. ¦ **Where it stops:** the factor $e^{LT}$ is usually too pessimistic. For very small $h$ the rounding in the computer, about $10^{-16}$ per step, becomes more important than this error.
 }
-. Jadi satu pangkat hilang karena jumlah langkahnya $\frac Th$. Metode berorde $p$: galat $\propto h^p$. ¦ So one power is lost because there are $\frac Th$ steps. A method of order $p$ has an error $\propto h^p$.
-# Runge-Kutta ¦ Runge-Kutta
-. Euler memakai kemiringan di **awal** langkah. Kemiringan di **tengah** jauh lebih mewakili. Titik tengahnya sendiri ditebak dengan setengah langkah Euler. ¦ Euler uses the slope at the **start** of the step. The slope in the **middle** is far more representative. The midpoint itself is guessed with half an Euler step.
+# Runge-Kutta ¦ Runge-Kutta methods
+. Euler memakai kemiringan di **awal** langkah untuk seluruh langkah. Kemiringan di **tengah** langkah jauh lebih mewakili, tetapi untuk itu kita harus tahu di mana titik tengahnya. Kita menebaknya dengan setengah langkah Euler. Itulah **metode titik tengah**: ¦ Euler uses the slope at the **start** of the step for the whole step. The slope in the **middle** of the step is far more representative, but for that we must know where the midpoint is. We guess it with half an Euler step. That is the **midpoint method**:
 = k_1=f(t,y),\quad k_2=f\left(t+\tfrac h2,\ y+\tfrac h2k_1\right),\quad y_{n+1}=y_n+hk_2
 {! Metode titik tengah berorde 2. ¦ The midpoint method has order 2.
-. **Asumsi:** $f$ punya turunan kedua yang kontinu. ¦ **Assumption:** $f$ has continuous second derivatives.
-. Solusi sebenarnya: $y(t+h)=y+hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$, karena $y''=f_t+f_yy'$ ✓. ¦ The true solution: $y(t+h)=y+hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$, because $y''=f_t+f_yy'$ ✓.
-. $k_2=f+\frac h2f_t+\frac h2f_yf+O(h^2)$, jadi $hk_2=hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$. Sama sampai $h^2$, jadi galat satu langkah $O(h^3)$. $\blacksquare$ ¦ $k_2=f+\frac h2f_t+\frac h2f_yf+O(h^2)$, so $hk_2=hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$. They agree up to $h^2$, so the error of one step is $O(h^3)$. $\blacksquare$
-. **Batas berlakunya:** kalau $f$ melompat (saklar menutup, bola memantul), ordenya jatuh ke 1. Hentikan langkah tepat di lompatannya. ¦ **Where it stops:** if $f$ jumps (a switch closes, a ball bounces), the order falls to 1. End a step exactly at the jump.
+. **Asumsi:** $f$ punya turunan kedua yang kontinu. $f_t$ dan $f_y$ adalah turunan parsialnya. ¦ **Assumption:** $f$ has continuous second derivatives. $f_t$ and $f_y$ are its partial derivatives.
+. **Langkah 1: penyelesaian yang benar.** Menurunkan $y'=f(t,y)$ dengan aturan rantai memberi $y''=f_t+f_yf$. Jadi [deret Taylor](#/math/lessons/ka-aproksimasi)-nya ¦ **Step 1: the true solution.** Differentiating $y'=f(t,y)$ with the chain rule gives $y''=f_t+f_yf$. So its [Taylor series](#/math/lessons/ka-aproksimasi) is
+= y(t+h)=y+hf+\frac{h^2}2(f_t+f_yf)+O(h^3)
+. **Langkah 2: satu langkah metodenya.** Jabarkan juga $k_2=f+\frac h2f_t+\frac h2f_yf+O(h^2)$. Maka $hk_2=hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$. ¦ **Step 2: one step of the method.** Expand $k_2$ as well: $k_2=f+\frac h2f_t+\frac h2f_yf+O(h^2)$. Then $hk_2=hf+\frac{h^2}2(f_t+f_yf)+O(h^3)$.
+. **Langkah 3: bandingkan.** Keduanya sama sampai suku $h^2$, jadi galat satu langkah $O(h^3)$, dan ordenya 2. $\blacksquare$ ¦ **Step 3: compare.** The two agree up to the term $h^2$, so the error of one step is $O(h^3)$, and the order is 2. $\blacksquare$
+. **Batas berlakunya:** kalau $f$ melompat, misalnya karena sebuah saklar ditutup atau sebuah bola memantul, ordenya turun menjadi 1. Obatnya adalah mengakhiri satu langkah tepat di lompatannya. ¦ **Where it stops:** if $f$ jumps, for example because a switch is closed or a ball bounces, the order falls to 1. The cure is to end a step exactly at the jump.
 }
-. Metode kerja sehari-hari adalah **RK4**: empat kemiringan, galat $h^4$. ¦ The everyday method is **RK4**: four slopes, an error of $h^4$.
+. Metode yang paling banyak dipakai adalah **RK4**, metode Runge-Kutta berorde 4. Ia memakai empat kemiringan: satu di awal, dua di tengah dan satu di akhir. ¦ The most widely used method is **RK4**, the Runge-Kutta method of order 4. It uses four slopes: one at the start, two in the middle and one at the end.
 = k_3=f\left(t+\tfrac h2,\ y+\tfrac h2k_2\right),\quad k_4=f(t+h,\ y+hk_3)
 = y_{n+1}=y_n+\tfrac h6(k_1+2k_2+2k_3+k_4)
-{= Satu langkah $h=0.1$ untuk $y'=y$, $y(0)=1$. Bandingkan ketiganya. ¦ One step of $h=0.1$ for $y'=y$, $y(0)=1$. Compare the three.
-. Euler $1+h=1.1$. Titik tengah $1+h+\frac{h^2}2=1.105$. RK4 $1+h+\frac{h^2}2+\frac{h^3}6+\frac{h^4}{24}=1.10517083$. ¦ Euler $1+h=1.1$. Midpoint $1+h+\frac{h^2}2=1.105$. RK4 $1+h+\frac{h^2}2+\frac{h^3}6+\frac{h^4}{24}=1.10517083$.
-. Yang benar $e^{0.1}=1.10517092$. Galatnya $5\cdot10^{-3}$, $1.7\cdot10^{-4}$, $8.5\cdot10^{-8}$. Empat kali kerja, enam puluh ribu kali lebih teliti. ¦ The truth is $e^{0.1}=1.10517092$. The errors are $5\cdot10^{-3}$, $1.7\cdot10^{-4}$, $8.5\cdot10^{-8}$. Four times the work, sixty thousand times more accurate.
+{= Lakukan satu langkah $h=0.1$ untuk $y'=y$ dengan $y(0)=1$, dan bandingkan ketiga metode itu. ¦ Take one step of $h=0.1$ for $y'=y$ with $y(0)=1$, and compare the three methods.
+. **Euler** memberi $1+h=1.1$. ¦ **Euler** gives $1+h=1.1$ here.
+. **Titik tengah** memberi $1+h+\frac{h^2}2=1.105$. ¦ **The midpoint method** gives $1+h+\frac{h^2}2=1.105$.
+. **RK4** memberi $1+h+\frac{h^2}2+\frac{h^3}6+\frac{h^4}{24}=1.10517083$. ¦ **RK4** gives $1+h+\frac{h^2}2+\frac{h^3}6+\frac{h^4}{24}=1.10517083$ here.
+. **Bandingkan.** Yang benar $e^{0.1}=1.10517092$. Galatnya berturut-turut $5\cdot10^{-3}$, $1.7\cdot10^{-4}$ dan $8.5\cdot10^{-8}$. Dengan empat kali lebih banyak kerja RK4 enam puluh ribu kali lebih teliti daripada Euler. ¦ **Compare.** The true value is $e^{0.1}=1.10517092$. The errors are $5\cdot10^{-3}$, $1.7\cdot10^{-4}$ and $8.5\cdot10^{-8}$. With four times as much work RK4 is sixty thousand times more accurate than Euler.
 }
 & pd-orde Galat di $t=1$ untuk $y'=-ky$ terhadap jumlah langkah, keduanya dalam skala logaritma. Kemiringannya adalah orde metodenya: $-1$, $-2$, $-4$. ¦ The error at $t=1$ for $y'=-ky$ against the number of steps, both on logarithmic scales. The slopes are the orders of the methods: $-1$, $-2$, $-4$.
 # Kestabilan ¦ Stability
-. Uji setiap metode dengan $y'=\lambda y$. Satu langkah mengalikan dengan $R(z)$, $z=\lambda h$. Solusi yang seharusnya meluruh cuma meluruh kalau $|R(z)|<1$. ¦ Test each method on $y'=\lambda y$. One step multiplies by $R(z)$, $z=\lambda h$. A solution that should decay does so only if $|R(z)|<1$.
-| Metode ¦ Method | $R(z)$ | Batas untuk $\lambda<0$ ¦ Limit for $\lambda<0$
-| Euler | $1+z$ | $\lvert\lambda\rvert h<2$
-| Titik tengah ¦ Midpoint | $1+z+\frac{z^2}2$ | $\lvert\lambda\rvert h<2$
-| RK4 | $1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}$ | $\lvert\lambda\rvert h<2.785$
-| Euler mundur ¦ Backward Euler | $\frac1{1-z}$ | Selalu stabil ¦ Always stable
-| Trapesium ¦ Trapezoid | $\frac{1+z/2}{1-z/2}$ | Selalu stabil ¦ Always stable
-{! Metode trapesium stabil persis untuk $\operatorname{Re}z<0$, sama dengan persamaan aslinya. ¦ The trapezoid method is stable exactly for $\operatorname{Re}z<0$, just like the equation itself.
-. **Asumsi:** persamaan uji $y'=\lambda y$ dengan $\lambda$ kompleks. Langkahnya $y_{n+1}=y_n+\frac h2\lambda(y_n+y_{n+1})$. ¦ **Assumption:** the test equation $y'=\lambda y$ with complex $\lambda$. The step is $y_{n+1}=y_n+\frac h2\lambda(y_n+y_{n+1})$.
-. $|R|<1$ berarti $|z+2|<|z-2|$: $z$ lebih dekat ke $-2$ daripada ke $2$. Itu persis setengah bidang kiri. $\blacksquare$ ¦ $|R|<1$ means $|z+2|<|z-2|$: $z$ is nearer to $-2$ than to $2$. That is exactly the left half plane. $\blacksquare$
-. **Batas berlakunya:** untuk $z\to-\infty$, $R\to-1$: bagian yang cepat nggak mati, ia berganti tanda. Dan metode implisit harus menyelesaikan persamaan di tiap langkah. ¦ **Where it stops:** for $z\to-\infty$, $R\to-1$: a fast part does not die, it flips sign. And an implicit method must solve an equation at every step.
+. Ada bahaya lain yang tidak ada hubungannya dengan orde. Kalau langkahnya terlalu besar, jawaban yang seharusnya mengecil malah membesar tanpa batas. Untuk memeriksanya setiap metode diuji dengan persamaan yang sama: $y'=\lambda y$, yang jawabannya $e^{\lambda t}$. ¦ There is another danger that has nothing to do with the order. If the step is too large, an answer that should shrink grows without bound instead. To check this every method is tested on the same equation: $y'=\lambda y$, whose answer is $e^{\lambda t}$.
+: Faktor pertumbuhan $R(z)$ ¦ Growth factor $R(z)$ :: bilangan yang dikalikan pada $y$ oleh satu langkah metode itu, dengan $z=\lambda h$. Hasilnya hanya mengecil kalau $|R(z)|<1$. ¦ the number by which one step of the method multiplies $y$, with $z=\lambda h$. The result only shrinks if $|R(z)|<1$.
+. Dua metode di tabel ini **implisit**: kemiringan di akhir langkah, yang belum diketahui, ikut dipakai. Euler mundur adalah $y_{n+1}=y_n+hf(t_{n+1},y_{n+1})$, dan metode trapesium memakai rata-rata kemiringan di awal dan di akhir. ¦ Two methods in this table are **implicit**: they use the slope at the end of the step, which is not known yet. Backward Euler is $y_{n+1}=y_n+hf(t_{n+1},y_{n+1})$, and the trapezoid method uses the mean of the slopes at the start and at the end.
+| Metode ¦ Method | $R(z)$ | Batas untuk $\lambda<0$ ¦ Limit for $\lambda<0$ |
+| Euler ¦ Euler’s method | $1+z$ | $\lvert\lambda\rvert h<2$ |
+| Titik tengah ¦ Midpoint | $1+z+\frac{z^2}2$ | $\lvert\lambda\rvert h<2$ |
+| RK4 | $1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}$ | $\lvert\lambda\rvert h<2.785$ |
+| Euler mundur ¦ Backward Euler | $\frac1{1-z}$ | Selalu stabil ¦ Always stable |
+| Trapesium ¦ Trapezoid | $\frac{1+z/2}{1-z/2}$ | Selalu stabil ¦ Always stable |
+{! Metode trapesium mengecil tepat kalau bagian real $z$ negatif, sama seperti jawaban persamaannya sendiri. ¦ The trapezoid method shrinks exactly when the real part of $z$ is negative, just like the answer of the equation itself.
+. **Asumsi:** persamaan uji $y'=\lambda y$, dengan $\lambda$ yang boleh kompleks. ¦ **Assumption:** the test equation $y'=\lambda y$, where $\lambda$ may be complex.
+. **Langkah 1: cari $R$.** Satu langkahnya $y_{n+1}=y_n+\frac h2\lambda(y_n+y_{n+1})$. Kumpulkan $y_{n+1}$: $R=\frac{1+z/2}{1-z/2}=\frac{2+z}{2-z}$. ¦ **Step 1: find $R$.** One step is $y_{n+1}=y_n+\frac h2\lambda(y_n+y_{n+1})$. Collect $y_{n+1}$: $R=\frac{1+z/2}{1-z/2}=\frac{2+z}{2-z}$.
+. **Langkah 2: baca sebagai jarak.** $|R|<1$ berarti $|z+2|<|z-2|$, jadi $z$ lebih dekat ke $-2$ daripada ke $2$. Itu tepat separuh kiri bidang kompleks. $\blacksquare$ ¦ **Step 2: read it as distances.** $|R|<1$ means $|z+2|<|z-2|$, so $z$ is closer to $-2$ than to $2$. That is exactly the left half of the complex plane. $\blacksquare$
+. **Batas berlakunya:** untuk $z\to-\infty$ berlaku $R\to-1$. Bagian yang sangat cepat jadi hampir tidak mengecil, dan ia berganti tanda di setiap langkah. Selain itu metode implisit harus menyelesaikan sebuah persamaan di setiap langkah. ¦ **Where it stops:** for $z\to-\infty$ we have $R\to-1$. A very fast part thus hardly shrinks, and it changes sign at every step. Moreover an implicit method must solve an equation at every step.
 }
-{= Sensor suhu: $y'=-1000(y-\cos t)$. Solusinya selambat $\cos t$. Berapa langkah RK4 untuk 10 detik? ¦ A temperature sensor: $y'=-1000(y-\cos t)$. The solution is as slow as $\cos t$. How many RK4 steps for 10 seconds?
-. $h<\frac{2.785}{1000}$, jadi paling sedikit 3591 langkah, walau 50 titik sudah cukup untuk menggambar $\cos t$. ¦ $h<\frac{2.785}{1000}$, so at least 3591 steps, although 50 points would be enough to draw $\cos t$.
-. Persamaan seperti ini disebut **kaku** (*stiff*). Pakai metode implisit: langkahnya ditentukan ketelitian, bukan kestabilan. ¦ Such an equation is called **stiff**. Use an implicit method: then accuracy sets the step, not stability.
+{= Sebuah sensor suhu memenuhi $y'=-1000(y-\cos t)$. Jawabannya hampir sama dengan $\cos t$, jadi berubah perlahan. Berapa langkah RK4 yang paling sedikit dibutuhkan untuk 10 detik? ¦ A temperature sensor satisfies $y'=-1000(y-\cos t)$. Its answer is almost equal to $\cos t$, so it changes slowly. What is the smallest number of RK4 steps needed for 10 seconds?
+. **Batas kestabilannya.** $\lambda=-1000$, jadi $h<\frac{2.785}{1000}$ s, dan dibutuhkan paling sedikit 3591 langkah. ¦ **The limit of stability.** $\lambda=-1000$, so $h<\frac{2.785}{1000}$ s, and at least 3591 steps are needed.
+. **Bandingkan.** Untuk menggambar $\cos t$ selama 10 detik 50 titik sudah cukup. ¦ **Compare.** To draw $\cos t$ for 10 seconds 50 points would be enough.
+. **Istilahnya.** Persamaan yang jawabannya lambat, tetapi yang punya bagian yang sangat cepat, disebut **kaku** (stiff). Untuk itu dipakai metode implisit, karena di sana langkahnya hanya dibatasi oleh ketelitian. ¦ **The term.** An equation whose answer is slow, but which contains a very fast part, is called **stiff**. For these an implicit method is used, because there only accuracy limits the step.
 }
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Artinya ¦ Meaning |
+| Orde $p$ ¦ Order $p$ | Galat di waktu tetap sebanding dengan $h^p$ ¦ Error at a fixed time is proportional to $h^p$ |
+| Euler, titik tengah, RK4 ¦ Euler, midpoint, RK4 | Orde 1, 2, 4 ¦ Orders 1, 2, 4 |
+| $R(z)$, $z=\lambda h$ | Faktor per langkah untuk $y'=\lambda y$ ¦ Factor per step for $y'=\lambda y$ |
+| Stabil ¦ Stable | $\lvert R(z)\rvert<1$ |
+| Kaku ¦ Stiff | Kestabilan, bukan ketelitian, membatasi $h$ ¦ Stability, not accuracy, limits $h$ |
 # Tantangan ¦ Challenges
-{ (Mengukur orde) Sebuah program memberi 2.69486, 2.71184, 2.71659 dengan $h$, $\frac h2$, $\frac h4$. Taksir ordenya, lalu nilai yang benar. ¦ (Measuring the order) A program gives 2.69486, 2.71184, 2.71659 with $h$, $\frac h2$, $\frac h4$. Estimate its order, then the true value.
-. Galat $\approx Ch^p$, jadi selisih berurutan mengecil dengan faktor $2^p$: $\frac{0.01698}{0.00475}=3.57$, $p=1.84$, menuju 2 ✓. ¦ The error is $\approx Ch^p$, so successive differences shrink by a factor $2^p$: $\frac{0.01698}{0.00475}=3.57$, $p=1.84$, heading for 2 ✓.
-. Ekstrapolasi: $2.71659+\frac{0.00475}{2^2-1}=2.71817$. (Itu memang $e$ dengan titik tengah, $h=\frac14$.) $\blacksquare$ ¦ Extrapolate: $2.71659+\frac{0.00475}{2^2-1}=2.71817$. (It is indeed $e$ by the midpoint method, $h=\frac14$.) $\blacksquare$
+{ **Mengukur orde.** Sebuah program memberi 2.69486, 2.71184 dan 2.71659 dengan langkah $h$, $\frac h2$ dan $\frac h4$. Taksir orde metodenya, lalu taksir nilai yang benar. ¦ **Measuring the order.** A program gives 2.69486, 2.71184 and 2.71659 with the steps $h$, $\frac h2$ and $\frac h4$. Estimate the order of the method, then estimate the true value.
+. **Ordenya.** Kalau galatnya $Ch^p$, dua selisih yang berurutan berbanding $2^p$. Di sini $\frac{0.01698}{0.00475}=3.57$, jadi $p=\log_23.57=1.84$. Untuk $h$ yang lebih kecil itu menuju 2. ¦ **The order.** If the error is $Ch^p$, two successive differences have the ratio $2^p$. Here $\frac{0.01698}{0.00475}=3.57$, so $p=\log_23.57=1.84$. For smaller $h$ this tends to 2.
+. **Nilai yang benar.** Dengan $p=2$ galat yang tersisa kira-kira selisih terakhir dibagi $2^2-1$. Jadi $2.71659+\frac{0.00475}3=2.71817$. $\blacksquare$ ¦ **The true value.** With $p=2$ the remaining error is about the last difference divided by $2^2-1$. So $2.71659+\frac{0.00475}3=2.71817$. $\blacksquare$
+. Bilangan-bilangan itu memang dibuat dengan metode titik tengah untuk $e=2.71828$, dengan $h=\frac14$. ¦ These numbers were indeed made by the midpoint method for $e=2.71828$, with $h=\frac14$.
 }
-{ (Simpson bersembunyi) Tunjukkan bahwa untuk $y'=f(t)$ RK4 menjadi aturan Simpson, dan bahwa aturan itu tepat untuk polinom derajat 3. ¦ (Simpson in hiding) Show that for $y'=f(t)$ RK4 becomes Simpson's rule, and that the rule is exact for polynomials of degree 3.
-. $k_1=f(t)$, $k_2=k_3=f\left(t+\frac h2\right)$, $k_4=f(t+h)$: $\frac h6\left(f_0+4f_{1/2}+f_1\right)$ ✓. ¦ $k_1=f(t)$, $k_2=k_3=f\left(t+\frac h2\right)$, $k_4=f(t+h)$: $\frac h6\left(f_0+4f_{1/2}+f_1\right)$ ✓.
-. Ukur dari titik tengah. $s$ dan $s^3$ ganjil: integral dan aturannya sama-sama 0. $1$: $h$ dan $\frac h6\cdot6$ ✓. $s^2$: $\frac{h^3}{12}$ dan $\frac h6\cdot2\cdot\frac{h^2}4=\frac{h^3}{12}$ ✓. $\blacksquare$ ¦ Measure from the midpoint. $s$ and $s^3$ are odd: the integral and the rule both give 0. $1$: $h$ and $\frac h6\cdot6$ ✓. $s^2$: $\frac{h^3}{12}$ and $\frac h6\cdot2\cdot\frac{h^2}4=\frac{h^3}{12}$ ✓. $\blacksquare$
+{ **Aturan Simpson yang tersembunyi.** Tunjukkan bahwa untuk $y'=f(t)$, tanpa $y$ di ruas kanan, RK4 menjadi [aturan Simpson](#/math/lessons/ka-numerik). Tunjukkan juga bahwa aturan itu tepat untuk setiap polinom berderajat 3. ¦ **Simpson’s rule in hiding.** Show that for $y'=f(t)$, without $y$ on the right side, RK4 becomes [Simpson’s rule](#/math/lessons/ka-numerik). Also show that this rule is exact for every polynomial of degree 3.
+. **RK4.** $k_1=f(t)$, $k_2=k_3=f\left(t+\frac h2\right)$ dan $k_4=f(t+h)$. Jadi langkahnya $\frac h6\left(f_0+4f_{1/2}+f_1\right)$, dengan $f_0$, $f_{1/2}$ dan $f_1$ nilai $f$ di awal, tengah dan akhir. ¦ **RK4.** $k_1=f(t)$, $k_2=k_3=f\left(t+\frac h2\right)$ and $k_4=f(t+h)$. So the step is $\frac h6\left(f_0+4f_{1/2}+f_1\right)$, with $f_0$, $f_{1/2}$ and $f_1$ the values of $f$ at the start, the middle and the end.
+. **Ketepatannya.** Ukur $s$ dari titik tengah selangnya. Cukup memeriksa $1$, $s$, $s^2$ dan $s^3$. Untuk $s$ dan $s^3$ integral dan aturannya sama-sama 0, karena keduanya fungsi ganjil. ¦ **Its exactness.** Measure $s$ from the middle of the interval. It is enough to check $1$, $s$, $s^2$ and $s^3$. For $s$ and $s^3$ the integral and the rule both give 0, because these functions are odd.
+. Untuk $1$ keduanya $h$. Untuk $s^2$ integralnya $\frac{h^3}{12}$, dan aturannya $\frac h6\cdot2\cdot\frac{h^2}4=\frac{h^3}{12}$ juga. $\blacksquare$ ¦ For $1$ both give $h$. For $s^2$ the integral is $\frac{h^3}{12}$, and the rule gives $\frac h6\cdot2\cdot\frac{h^2}4=\frac{h^3}{12}$ too. $\blacksquare$
 }
-{ (Lompat katak) Pegas $x''=-\omega^2x$ dihitung dengan $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$. Kapan hasilnya terbatas, dan frekuensi apa yang keluar? ¦ (Leapfrog) The spring $x''=-\omega^2x$ is computed with $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$. When does the result stay bounded, and which frequency comes out?
-. Coba $x_n=r^n$: $r+\frac1r=2-\omega^2h^2$. Hasil kali kedua akarnya 1. Kalau $|2-\omega^2h^2|<2$, akarnya $e^{\pm i\theta}$, jadi terbatas: syaratnya $\omega h<2$ ✓. ¦ Try $x_n=r^n$: $r+\frac1r=2-\omega^2h^2$. The product of the roots is 1. If $|2-\omega^2h^2|<2$, they are $e^{\pm i\theta}$, so the result is bounded: the condition is $\omega h<2$ ✓.
-. $2\cos\theta=2-\omega^2h^2$ berarti $\sin\frac\theta2=\frac{\omega h}2$. Frekuensi hasil $\frac\theta h=\frac2h\arcsin\frac{\omega h}2>\omega$: amplitudonya tepat, jamnya sedikit terlalu cepat. Untuk $\omega h=0.5$ selisihnya 1.07%. $\blacksquare$ ¦ $2\cos\theta=2-\omega^2h^2$ means $\sin\frac\theta2=\frac{\omega h}2$. The resulting frequency is $\frac\theta h=\frac2h\arcsin\frac{\omega h}2>\omega$: the amplitude is right, the clock runs slightly fast. For $\omega h=0.5$ the difference is 1.07%. $\blacksquare$
+{ **Lompat katak.** Sebuah pegas memenuhi $x''=-\omega^2x$. Kita menghitungnya dengan $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$, karena ruas kiri dibagi $h^2$ mendekati turunan kedua. Untuk $h$ yang mana hasilnya tetap terbatas, dan frekuensi berapa yang muncul? ¦ **Leapfrog.** A spring satisfies $x''=-\omega^2x$. We compute it with $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$, because the left side divided by $h^2$ approximates the second derivative. For which $h$ does the result stay bounded, and which frequency appears?
+. **Coba $x_n=r^n$.** Maka $r+\frac1r=2-\omega^2h^2$. Hasil kali kedua akarnya 1. Kalau $|2-\omega^2h^2|<2$, akarnya $e^{\pm i\theta}$ di lingkaran satuan, dan hasilnya terbatas. Syaratnya jadi $\omega h<2$. ¦ **Try $x_n=r^n$.** Then $r+\frac1r=2-\omega^2h^2$. The product of the two roots is 1. If $|2-\omega^2h^2|<2$, the roots are $e^{\pm i\theta}$ on the unit circle, and the result is bounded. So the condition is $\omega h<2$.
+. **Frekuensinya.** $2\cos\theta=2-\omega^2h^2$ berarti $\sin\frac\theta2=\frac{\omega h}2$. Jadi frekuensi yang muncul $\frac\theta h=\frac2h\arcsin\frac{\omega h}2$, sedikit lebih besar dari $\omega$. Untuk $\omega h=0.5$ selisihnya 1.07%. $\blacksquare$ ¦ **The frequency.** $2\cos\theta=2-\omega^2h^2$ means $\sin\frac\theta2=\frac{\omega h}2$. So the frequency that appears is $\frac\theta h=\frac2h\arcsin\frac{\omega h}2$, slightly larger than $\omega$. For $\omega h=0.5$ the difference is 1.07%. $\blacksquare$
+. Amplitudonya jadi tidak pernah membesar atau mengecil, hanya jamnya yang sedikit terlalu cepat. ¦ So its amplitude never grows or shrinks; only its clock runs slightly fast.
 }
-? $h$ dibagi 10 dengan RK4. Galatnya turun kira-kira? ¦ $h$ is divided by 10 in RK4. The error falls by about?
+? Dengan RK4 langkah $h$ dibagi 10. Kira-kira berapa kali lebih kecil galatnya? ¦ With RK4 the step $h$ is divided by 10. By about what factor does the error fall?
 + 10 000 kali ¦ A factor 10,000
 - 4 kali ¦ A factor 4
 - 10 kali ¦ A factor 10
 - 100 000 kali ¦ A factor 100,000
-^ Orde 4: $10^4$. Yang $10^5$ itu galat **satu** langkah. ¦ Order 4: $10^4$. The $10^5$ belongs to the error of **one** step.
-? $y'=-50y$ dengan Euler. $h$ terbesar yang masih meluruh? ¦ $y'=-50y$ with Euler. The largest $h$ that still decays?
+^ Ordenya 4, jadi $10^4$. Faktor $10^5$ berlaku untuk galat dari **satu** langkah saja. ¦ Its order is 4, so $10^4$. The factor $10^5$ holds only for the error of **one** step.
+? $y'=-50y$ dihitung dengan Euler. Di bawah nilai $h$ yang mana hasilnya masih mengecil? ¦ $y'=-50y$ is computed with Euler. Below which value of $h$ does the result still shrink?
 + 0.04
 - 0.02
 - 0.4
 - 0.05
-^ $|1-50h|<1$, jadi $h<\frac2{50}$. ¦ $|1-50h|<1$, so $h<\frac2{50}$.
-? Euler, $y'=2t$, $y(0)=0$, $h=1$. $y(3)$ versi Euler? ¦ Euler, $y'=2t$, $y(0)=0$, $h=1$. Euler's $y(3)$?
+^ $|1-50h|<1$ memberi $h<\frac2{50}$. ¦ $|1-50h|<1$ gives $h<\frac2{50}$.
+? $y'=2t$ dan $y(0)=0$ dihitung dengan Euler dan $h=1$. Berapa $y(3)$ menurut Euler? ¦ $y'=2t$ and $y(0)=0$ are computed with Euler and $h=1$. What is $y(3)$ according to Euler?
 + 6
 - 9
 - 12
 - 3
-^ $0+2+4$. Yang benar 9. ¦ $0+2+4$. The truth is 9.
-? Kenapa Euler nggak pernah cocok untuk pegas tanpa redaman? ¦ Why is Euler never suitable for an undamped spring?
-+ $|1+i\omega h|>1$ untuk semua $h$ ¦ $|1+i\omega h|>1$ for every $h$
-- Karena ordenya cuma 1 ¦ Because its order is only 1
-- Karena $\omega$ real ¦ Because $\omega$ is real
-- Karena butuh dua syarat awal ¦ Because it needs two initial conditions
-^ Amplitudonya selalu tumbuh. ¦ The amplitude always grows.
-? Metode implisit sepadan untuk persamaan yang? ¦ An implicit method pays off for equations that are?
-+ Kaku ¦ Stiff
-- Linear ¦ Linear
-- Tanpa redaman ¦ Undamped
-- Berorde satu ¦ First order
-^ Di sana kestabilan, bukan ketelitian, yang membatasi langkah. ¦ There stability, not accuracy, limits the step.
-? Galat satu langkah sebuah metode adalah $O(h^3)$. Ordenya? ¦ The error of one step of a method is $O(h^3)$. Its order?
+^ Kemiringan di awal ketiga langkahnya 0, 2 dan 4, jadi jumlahnya 6. Yang benar $3^2=9$. ¦ The slopes at the start of the three steps are 0, 2 and 4, so the sum is 6. The true value is $3^2=9$.
+? Mengapa Euler tidak cocok untuk sebuah pegas tanpa redaman? ¦ Why is Euler unsuitable for an undamped spring?
++ Karena $|1+i\omega h|>1$ untuk setiap $h$ ¦ Because $|1+i\omega h|>1$ for every $h$
+- Karena ordenya hanya 1 ¦ Because its order is only 1
+- Karena $\omega$ sebuah bilangan real ¦ Because $\omega$ is a real number
+- Karena pegas membutuhkan dua syarat awal ¦ Because a spring needs two initial conditions
+^ Di sini $\lambda=\pm i\omega$, jadi amplitudonya membesar di setiap langkah, sekecil apa pun $h$. ¦ Here $\lambda=\pm i\omega$, so the amplitude grows at every step, however small $h$ is.
+? Untuk persamaan seperti apa sebuah metode implisit sebanding dengan biayanya? ¦ For what kind of equation is an implicit method worth its cost?
++ Persamaan yang kaku ¦ Stiff equations
+- Persamaan yang linear ¦ Linear equations
+- Persamaan tanpa redaman ¦ Undamped equations
+- Persamaan berorde satu ¦ First-order equations
+^ Di sana kestabilan yang membatasi langkahnya, bukan ketelitian. ¦ There stability limits the step, not accuracy.
+? Galat satu langkah sebuah metode $O(h^3)$. Berapa ordenya? ¦ The error of one step of a method is $O(h^3)$. What is its order?
 + 2
 - 3
 - 4
 - 1
-^ Satu pangkat hilang karena $\frac Th$ langkah. ¦ One power is lost over $\frac Th$ steps.
+^ Satu pangkat hilang karena galat dari $\frac Th$ langkah dijumlahkan. ¦ One power is lost because the errors of $\frac Th$ steps add up.
 `),
+
 lesson('pd-linear', 'pd-satu', 'Orde satu linear ¦ First-order linear equations', 'Satu trik, faktor integrasi, menyelesaikan semua persamaan linear orde satu. ¦ One trick, the integrating factor, solves every first-order linear equation.', String.raw`
 . Rangkaian RC, tangki pencampur, kopi yang mendingin, obat di dalam darah: semuanya $y'+p(t)y=q(t)$. Kiri adalah sistemnya, kanan adalah masukannya. ¦ RC circuits, mixing tanks, cooling coffee, medicine in the blood: all are $y'+p(t)y=q(t)$. The left side is the system, the right side its input.
 # Faktor integrasi ¦ The integrating factor
