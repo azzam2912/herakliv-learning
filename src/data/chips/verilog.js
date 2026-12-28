@@ -322,15 +322,17 @@ _ end
 ^ Tanpa batas waktu sebuah tes yang macet kelihatan sama seperti tes yang masih berjalan. ¦ Without a time limit a test that hangs looks just like one that is still running.
 `),
 
-lesson('fifo-verilog', 'verilog', 'FIFO dalam Verilog, sampai tuntas ¦ A FIFO in Verilog, done properly', 'Desain, tes acak, lalu merusaknya dengan sengaja. ¦ The design, a random test, then breaking it on purpose.', String.raw`
-. FIFO adalah latihan terbaik di bidang ini: cukup kecil untuk dipahami seluruhnya, cukup licik untuk menyembunyikan bug sungguhan, dan hampir pasti ditanyakan di wawancara. Kita akan memakainya terus sampai UVM. ¦ A FIFO is the best exercise in this field: small enough to understand completely, sly enough to hide real bugs, and almost certain to come up in interviews. We will keep using it all the way to UVM.
-# Desainnya ¦ The design
+lesson('fifo-verilog', 'verilog', 'FIFO dalam Verilog, sampai tuntas ¦ A FIFO in Verilog, done properly', 'Bab ini menjelaskan sebuah FIFO lengkap dalam Verilog, tes acak untuknya, dan cara memeriksa bahwa tes itu benar-benar bisa menemukan kesalahan. ¦ This chapter explains a complete FIFO in Verilog, a random test for it, and how to check that the test can really find mistakes.', String.raw`
+. Di [bab tentang FIFO](#/chips/lessons/fifo-pipeline) kita merancang sebuah antrean dengan dua pointer di atas kertas. Sekarang kita menuliskannya. Rancangan ini cukup kecil untuk dipahami seluruhnya, dan cukup rumit untuk menyembunyikan kesalahan sungguhan. Karena itu ia akan menemani kita sampai bab-bab tentang UVM. ¦ In the [chapter on the FIFO](#/chips/lessons/fifo-pipeline) we designed a queue with two pointers on paper. Now we write it down. This design is small enough to be understood completely, and intricate enough to hide real mistakes. That is why it will stay with us up to the chapters on UVM.
+. Ingat dulu gagasannya. Sebuah FIFO menerima kata-kata di satu sisi dengan **push**, dan memberikannya di sisi lain dengan **pop**, dalam urutan yang sama. Isinya ada di sebuah memori. Pointer tulis ‹wp› menunjuk tempat kosong berikutnya, dan pointer baca ‹rp› menunjuk kata yang paling depan. ¦ First recall the idea. A FIFO accepts words on one side with **push**, and gives them out on the other side with **pop**, in the same order. Its contents are in a memory. The write pointer ‹wp› points to the next free place, and the read pointer ‹rp› to the word at the front.
+# Rancangannya ¦ The design
 $ verilog/sync_fifo.v
-. Yang perlu diperhatikan: ¦ Worth noticing:
-* ‹do_push› dan ‹do_pop› melindungi dari push saat penuh dan pop saat kosong. Kalau spesifikasinya bilang "jangan pernah", tetap putuskan apa yang terjadi. ¦ ‹do_push› and ‹do_pop› guard against pushing when full and popping when empty. Even if the specification says "never", decide what happens.
-* Penuh dan kosong dibedakan oleh bit teratas pointer. ¦ The pointers' top bit separates full from empty.
-* ‹dout› selalu menampilkan kata terdepan tanpa menunggu ‹pop›. Ini disebut **first-word fall-through** (FWFT). FIFO biasa mengeluarkan kata satu siklus setelah ‹pop›. ¦ ‹dout› always shows the front word without waiting for ‹pop›. This is **first-word fall-through** (FWFT). A standard FIFO delivers the word one cycle after ‹pop›.
-* Memorinya nggak di-reset, dan itu disengaja: isi yang belum ditulis nggak pernah terbaca, dan mereset ribuan bit itu mahal. ¦ The memory is not reset, on purpose: unwritten words are never read, and resetting thousands of bits is expensive.
+. Parameter ‹W› adalah lebar satu kata, ‹DEPTH› banyaknya kata yang muat, dan ‹AW› lebar sebuah alamat. Baris ‹reg [W-1:0] mem [0:DEPTH-1]› menyatakan sebuah **memori**: ‹DEPTH› register yang masing-masing selebar ‹W› bit. Rentang di depan namanya adalah lebar kata, dan rentang di belakangnya adalah banyaknya kata. ¦ The parameter ‹W› is the width of one word, ‹DEPTH› the number of words that fit, and ‹AW› the width of an address. The line ‹reg [W-1:0] mem [0:DEPTH-1]› declares a **memory**: ‹DEPTH› registers that are each ‹W› bits wide. The range before the name is the width of a word, and the range after it is the number of words.
+. **Penuh dan kosong.** Kedua pointer punya satu bit lebih banyak daripada yang diperlukan sebagai alamat. Kalau keduanya persis sama, FIFO itu kosong. Kalau alamatnya sama tetapi bit teratasnya berbeda, penulis sudah satu putaran penuh di depan pembaca, jadi FIFO itu penuh. ¦ **Full and empty.** Both pointers have one bit more than is needed as an address. If they are exactly equal, the FIFO is empty. If their addresses are equal but their top bits differ, the writer is one full turn ahead of the reader, so the FIFO is full.
+. **Perlindungan.** ‹do_push› dan ‹do_pop› mengabaikan push saat penuh dan pop saat kosong. Mungkin spesifikasinya mengatakan bahwa itu tidak akan pernah terjadi. Tetapi seorang perancang tetap harus memutuskan apa yang terjadi kalau itu terjadi juga. ¦ **Protection.** ‹do_push› and ‹do_pop› ignore a push when full and a pop when empty. Perhaps the specification says that this will never happen. But a designer must still decide what happens if it does.
+. **Memori tanpa reset.** Hanya pointernya yang di-reset, dan itu disengaja. Isi memori yang belum pernah ditulis juga tidak pernah dibaca, karena ‹empty› melindunginya. Me-reset ribuan bit akan memerlukan banyak gerbang tanpa ada gunanya. ¦ **A memory without reset.** Only the pointers are reset, and that is on purpose. Memory contents that were never written are never read either, because ‹empty› protects them. Resetting thousands of bits would take many gates for no use.
+: First-word fall-through (FWFT) ¦ First-word fall-through (FWFT) :: Jenis FIFO yang selalu menampilkan kata paling depan di ‹dout›, tanpa menunggu ‹pop›. Di sini ‹pop› berarti “kata ini sudah kuambil, tunjukkan yang berikutnya”. ¦ A kind of FIFO that always shows the front word on ‹dout›, without waiting for ‹pop›. Here ‹pop› means “I have taken this word, show the next one”.
+. Rancangan kita adalah jenis itu. FIFO jenis biasa baru mengeluarkan katanya satu periode **setelah** ‹pop›. Di waveform berikut kamu bisa melihat perilakunya. ¦ Our design is of that kind. A FIFO of the standard kind delivers its word only one period **after** ‹pop›. In the next waveform you can see the behaviour.
 ~ clk p.......
 ~ push 01..0...
 ~ din x===x... A B C
@@ -339,234 +341,300 @@ $ verilog/sync_fifo.v
 ~ empty 1.0....1
 % ‹A› terlihat di ‹dout› satu siklus setelah di-push, dan tetap di situ sampai di-pop. ¦ ‹A› shows on ‹dout› one cycle after its push, and stays until popped.
 # Tesnya ¦ The test
+. Testbench-nya mengikuti pola dari [bab sebelumnya](#/chips/lessons/testbench): masukan acak di tepi turun, dan sebuah model acuan yang bekerja dengan cara lain. ¦ The testbench follows the pattern of the [previous chapter](#/chips/lessons/testbench): random inputs at the falling edge, and a reference model that works in another way.
 $ verilog/tb_sync_fifo.v
 > sync_fifo
-. Modelnya array biasa yang digeser, lambat dan jelas benar. Perhatikan urutannya: ‹took› dan ‹gave› ditentukan dari isi **model**, bukan dari ‹full› dan ‹empty› milik DUT. Kalau model memercayai bendera DUT, bendera yang salah akan membuat modelnya ikut salah, dan tesnya diam saja. ¦ The model is a plain shifted array: slow and obviously right. Mind the details: ‹took› and ‹gave› come from the **model's** own count, not from the DUT's ‹full› and ‹empty›. If the model trusted the DUT's flags, a wrong flag would mislead the model as well, and the test would stay silent.
-# Rusak dengan sengaja ¦ Break it on purpose
-. Tes yang belum pernah gagal belum terbukti bisa gagal. Buat mutan, jalankan, dan lihat apakah ketahuan: ¦ A test that never failed has not shown that it can. Make mutants, run them, and see whether they are caught:
-| Mutan ¦ Mutant | Kapan ketahuan ¦ When it is caught
-| ‹full› tanpa membandingkan bit teratas ¦ ‹full› without the top-bit comparison | Seketika: kosong terbaca penuh ¦ At once: empty reads as full
-| ‹do_pop = pop› (tanpa ‹!empty›) ¦ ‹do_pop = pop› (no ‹!empty›) | Pop pertama saat kosong ¦ First pop while empty
-| ‹wp› bertambah walau penuh ¦ ‹wp› advances even when full | Hanya kalau ada push saat penuh ¦ Only if a push happens while full
-| Push dan pop bersamaan saat berisi satu ditangani salah ¦ Push and pop together with one word inside handled wrongly | Hanya kalau kombinasinya pernah terjadi ¦ Only if the combination ever happens
-. Dua baris terakhir intinya: bug hanya ketahuan kalau **stimulusnya sampai ke sana** dan **pengecekannya melihat**. Coverage nanti menjawab pertanyaan pertama, scoreboard yang kedua. ¦ The last two rows are the point: a bug is caught only if the **stimulus gets there** and the **check sees it**. Coverage will answer the first question, the scoreboard the second.
-{ Tulis daftar kasus yang wajib terjadi untuk FIFO sedalam N, sebelum melihat jawabannya. Ini soal wawancara verifikasi yang paling umum. ¦ List the cases that must occur for a FIFO of depth N before looking at the answer. This is the most common verification interview question.
-* Reset saat kosong, saat berisi, dan di tengah push. ¦ Reset when empty, when filled, and in the middle of a push.
-* Push sampai penuh, push saat penuh, pop dari penuh. ¦ Push until full, push while full, pop from full.
-* Pop sampai kosong, pop saat kosong, push dari kosong. ¦ Pop until empty, pop while empty, push from empty.
-* Push dan pop bersamaan saat kosong, berisi satu, tengah, N−1, dan penuh. ¦ Push and pop together when empty, with one word, in the middle, with N−1, and full.
-* Pointer melewati batas (wrap) **beberapa kali**, dengan tingkat isi berbeda-beda. ¦ Pointers wrap **several times**, at different fill levels.
-* Kecepatan nggak seimbang ke dua arah, dan jeda panjang. ¦ Unbalanced speeds in both directions, and long pauses.
-* Urutan dan isi data: pakai data yang bisa dibedakan, jangan nol semua. ¦ Order and content of data: use distinguishable data, not all zeros.
-* Kedalaman dan lebar lain, termasuk yang paling kecil. ¦ Other depths and widths, including the smallest.
-. Poin wrap itu yang paling sering dilupakan, dan justru di situlah bug FIFO di materi assertion bersembunyi. ¦ The wrap item is the one most often forgotten, and it is exactly where the FIFO bug of the assertions lesson hides.
+. Modelnya adalah sebuah array biasa dengan sebuah penghitung ‹n›. Kalau satu kata diambil, semua kata yang lain digeser satu tempat ke depan. Itu lambat dan tidak akan pernah dibuat di perangkat keras, tetapi kebenarannya bisa dilihat dalam sekali baca. ¦ The model is a plain array with a counter ‹n›. When a word is taken, all other words move one place forward. That is slow and would never be built in hardware, but its correctness can be seen in a single reading.
+. Perhatikan satu hal kecil yang penting. ‹took› dan ‹gave› ditentukan dari isi **model**, dan bukan dari ‹full› dan ‹empty› milik DUT. Kalau model mempercayai bendera dari DUT, bendera yang salah akan membuat modelnya ikut salah, dan tesnya akan diam saja. ¦ Notice one small but important thing. ‹took› and ‹gave› are decided from the contents of the **model**, and not from the DUT's ‹full› and ‹empty›. If the model trusted the DUT's flags, a wrong flag would mislead the model as well, and the test would stay silent.
+# Merusaknya dengan sengaja ¦ Breaking it on purpose
+. Tes ini memberi nol kesalahan. Tetapi sebuah tes yang belum pernah gagal belum menunjukkan bahwa ia **bisa** gagal. Untuk memeriksanya kita ubah rancangannya sedikit supaya salah, dan melihat apakah tesnya memprotes. ¦ This test reports zero errors. But a test that has never failed has not shown that it **can** fail. To check that, we change the design slightly so that it is wrong, and see whether the test protests.
+: Mutan ¦ Mutant :: Salinan dari rancangan dengan satu kesalahan kecil yang dimasukkan dengan sengaja. Mutan “terbunuh” kalau ada tes yang gagal karenanya. ¦ A copy of the design with one small mistake put in on purpose. A mutant is “killed” if some test fails because of it.
+| Mutan ¦ Mutant | Kapan ketahuan ¦ When it is caught |
+| ‹full› tanpa membandingkan bit teratas ¦ ‹full› without comparing the top bits | Langsung, karena FIFO yang kosong terbaca penuh ¦ At once, because an empty FIFO reads as full |
+| ‹do_pop = pop›, tanpa ‹!empty› ¦ ‹do_pop = pop›, without ‹!empty› | Di pop pertama saat kosong ¦ At the first pop while empty |
+| ‹wp› bertambah walaupun penuh ¦ ‹wp› advances even when full | Hanya kalau ada push saat penuh ¦ Only if there is a push while full |
+| Push dan pop bersamaan salah kalau isinya satu kata ¦ Push and pop together go wrong with one word inside | Hanya kalau kombinasi itu pernah terjadi ¦ Only if that combination ever happens |
+. Dua baris terakhir menunjukkan inti dari verifikasi. Sebuah kesalahan hanya ketahuan kalau dua syarat dipenuhi: **masukannya harus sampai ke sana**, dan **pemeriksaannya harus melihatnya**. Untuk syarat yang pertama nanti ada [coverage](#/chips/lessons/coverage), dan untuk yang kedua ada scoreboard. ¦ The last two rows show the heart of verification. A mistake is found only if two conditions are met: **the input must reach it**, and **the check must see it**. For the first condition there will be [coverage](#/chips/lessons/coverage), and for the second the scoreboard.
+# Ringkasan ¦ Summary
+| Bagian ¦ Part | Isinya ¦ What it says |
+| ‹empty› | ‹wp› dan ‹rp› persis sama ¦ ‹wp› and ‹rp› are exactly equal |
+| ‹full› | Alamatnya sama, bit teratasnya berbeda ¦ Equal addresses, different top bits |
+| FWFT | Kata terdepan selalu ada di ‹dout› ¦ The front word is always on ‹dout› |
+| Model acuan ¦ Reference model | Menghitung isinya sendiri, tanpa memakai bendera DUT ¦ Counts its own contents, without using the DUT's flags |
+| Mutan ¦ Mutant | Memeriksa apakah tesnya bisa menemukan kesalahan ¦ Checks whether the test can find mistakes |
+# Tantangan ¦ Challenges
+{ **Kasus yang wajib terjadi.** Ini soal wawancara verifikasi yang paling umum. Tulis daftar kasus yang harus terjadi dalam tes sebuah FIFO dengan kedalaman $N$. Buat daftarmu sendiri dulu, baru buka jawabannya. ¦ **The cases that must happen.** This is the most common interview question in verification. Write a list of the cases that must occur in a test of a FIFO of depth $N$. Make your own list first, and only then open the answer.
+* Reset saat FIFO kosong, saat berisi, dan di tengah sebuah push. ¦ Reset while the FIFO is empty, while it is filled, and in the middle of a push.
+* Push sampai penuh, push saat sudah penuh, dan pop dari keadaan penuh. ¦ Push until full, push while already full, and pop from the full state.
+* Pop sampai kosong, pop saat sudah kosong, dan push dari keadaan kosong. ¦ Pop until empty, pop while already empty, and push from the empty state.
+* Push dan pop bersamaan saat kosong, saat berisi satu, di tengah-tengah, saat berisi $N-1$, dan saat penuh. ¦ Push and pop together while empty, with one word, somewhere in the middle, with $N-1$ words, and while full.
+* Pointer kembali ke nol **beberapa kali**, dengan isi FIFO yang berbeda-beda. ¦ The pointers return to zero **several times**, with different numbers of words inside.
+* Kecepatan yang tidak seimbang ke dua arah, dan jeda yang panjang. ¦ Unbalanced speeds in both directions, and long pauses.
+* Data yang bisa dibedakan satu sama lain, dan bukan nol semua, supaya urutannya ikut terperiksa. ¦ Data that can be told apart, and not all zeros, so that the order is checked too.
+* Kedalaman dan lebar yang lain, termasuk yang paling kecil. ¦ Other depths and widths, including the smallest.
+. Yang paling sering dilupakan adalah pointer yang kembali ke nol. Persis di situlah kesalahan di [bab tentang assertion](#/chips/lessons/assertion) bersembunyi. ¦ The item most often forgotten is the pointers returning to zero. That is exactly where the mistake in the [chapter on assertions](#/chips/lessons/assertion) hides.
 }
-{ FIFO ini memakai kedalaman pangkat dua. Bos meminta kedalaman **6**. Rekanmu mempertahankan pointer 4 bit dan memakai ‹ptr % 6› sebagai alamat. Kenapa rusak, dan rancangan apa yang benar? ¦ This FIFO uses a power-of-two depth. Your boss wants a depth of **6**. A colleague keeps the 4-bit pointers and uses ‹ptr % 6› as the address. Why does it break, and what design is right?
-. Pointer melompat dari 15 ke 0. Alamatnya jadi $15\bmod6=3$ lalu $0$: slot 4 dan 5 terlewati, dan data yang masih ada di slot 0 bisa tertimpa. Penghitung isinya, ‹w - r›, tetap benar, jadi ‹full› dan ‹empty› terlihat sehat. ¦ The pointer jumps from 15 to 0. The address goes from $15\bmod6=3$ to $0$: slots 4 and 5 are skipped, and live data in slot 0 can be overwritten. The fill count, ‹w - r›, stays right, so ‹full› and ‹empty› look healthy.
-. **Yang benar:** hitung pointer modulo $2D=12$. Alamatnya ‹p < 6 ? p : p - 6›, dan ‹full› saat $(w-r)\bmod12=6$. ¦ **Right:** count the pointers modulo $2D=12$. The address is ‹p < 6 ? p : p - 6›, and ‹full› is $(w-r)\bmod12=6$.
-. **Kenapa $2D$:** isi FIFO punya $D+1$ nilai (0 sampai $D$), jadi modulus harus lebih dari $D$ supaya penuh dan kosong bisa dibedakan. Alamat butuh modulus kelipatan $D$. Kelipatan terkecil yang memenuhi keduanya adalah $2D$. $\blacksquare$ Tes acak yang hanya berjalan 15 kata nggak akan melihat bug tadi. ¦ **Why $2D$:** the fill level has $D+1$ values (0 to $D$), so the modulus must exceed $D$ to tell full from empty. The address needs a modulus that is a multiple of $D$. The smallest that satisfies both is $2D$. $\blacksquare$ A random test of only 15 words would never see that bug.
+{ **Kedalaman enam.** FIFO kita memakai kedalaman yang merupakan pangkat dua. Sekarang diminta kedalaman **6**. Seorang rekan mempertahankan pointer 4 bit, dan memakai ‹ptr % 6› (sisa pembagian dengan 6) sebagai alamat. Kenapa itu salah, dan bagaimana rancangan yang benar? ¦ **Depth six.** Our FIFO uses a depth that is a power of two. Now a depth of **6** is asked for. A colleague keeps the 4-bit pointers, and uses ‹ptr % 6› (the remainder on division by 6) as the address. Why is that wrong, and what does a right design look like?
+. **Langkah 1: ikuti pointernya.** Pointer 4 bit melompat dari 15 ke 0. Alamatnya pada saat itu adalah $15\bmod6=3$, lalu $0$. Tempat 4 dan 5 terlewati, dan kata di tempat 0 yang mungkin belum dibaca tertimpa. ¦ **Step 1: follow the pointer.** A 4-bit pointer jumps from 15 to 0. Its address at that moment is $15\bmod6=3$, and then $0$. Places 4 and 5 are skipped, and the word in place 0, which may not have been read yet, is overwritten.
+. **Langkah 2: kenapa itu sulit ditemukan.** Selisih ‹w - r› tetap menghitung isinya dengan benar. Jadi ‹full› dan ‹empty› kelihatan sehat. Tes acak yang hanya mengirim 15 kata tidak akan pernah melihat kesalahan ini. ¦ **Step 2: why it is hard to find.** The difference ‹w - r› still counts the contents correctly. So ‹full› and ‹empty› look healthy. A random test that sends only 15 words will never see this mistake.
+. **Langkah 3: rancangan yang benar.** Hitung pointer modulo $2D=12$, dengan $D=6$ sebagai kedalamannya. Alamatnya ‹p < 6 ? p : p - 6›, dan FIFO penuh saat $(w-r)\bmod12=6$. ¦ **Step 3: a right design.** Count the pointers modulo $2D=12$, with $D=6$ as the depth. The address is ‹p < 6 ? p : p - 6›, and the FIFO is full when $(w-r)\bmod12=6$.
+. **Langkah 4: kenapa $2D$.** Isi FIFO punya $D+1$ kemungkinan nilai, dari 0 sampai $D$. Jadi modulusnya harus lebih besar dari $D$, supaya penuh dan kosong bisa dibedakan. Supaya alamatnya berjalan tanpa lompatan, modulusnya juga harus kelipatan dari $D$. Kelipatan terkecil yang memenuhi keduanya adalah $2D$. $\blacksquare$ ¦ **Step 4: why $2D$.** The number of words has $D+1$ possible values, from 0 to $D$. So the modulus must be larger than $D$, for full and empty to be told apart. For the address to run on without a jump, the modulus must also be a multiple of $D$. The smallest multiple that meets both is $2D$. $\blacksquare$
 }
-? Kenapa model acuan nggak boleh memakai ‹full› milik DUT? ¦ Why must the reference model not use the DUT's ‹full›?
-+ Bendera yang salah akan menyesatkan model dengan cara yang sama ¦ A wrong flag would mislead the model in the same way
-- Karena ‹full› hanya ada di sintesis ¦ Because ‹full› exists only in synthesis
-- Karena model harus lebih cepat ¦ Because the model must be faster
-- Karena ‹full› berubah di ‹negedge› ¦ Because ‹full› changes on ‹negedge›
-^ Pemeriksa harus independen dari yang diperiksa. ¦ The checker must be independent of what it checks.
-? Pada FIFO FWFT, kapan kata terdepan muncul di ‹dout›? ¦ In an FWFT FIFO, when does the front word show on ‹dout›?
+? Kenapa model acuan tidak boleh memakai ‹full› milik DUT? ¦ Why must the reference model not use the DUT's ‹full›?
++ Karena bendera yang salah akan menyesatkan modelnya dengan cara yang sama ¦ Because a wrong flag would mislead the model in the same way
+- Karena ‹full› hanya ada setelah sintesis ¦ Because ‹full› exists only after synthesis
+- Karena modelnya harus lebih cepat dari DUT ¦ Because the model must be faster than the DUT
+- Karena ‹full› berubah di ‹negedge› ¦ Because ‹full› changes at ‹negedge›
+^ Pemeriksa harus tidak bergantung pada yang diperiksanya. ¦ A checker must not depend on what it checks.
+? Di sebuah FIFO FWFT, kapan kata terdepan muncul di ‹dout›? ¦ In an FWFT FIFO, when does the front word appear on ‹dout›?
 + Segera setelah tersimpan, tanpa ‹pop› ¦ As soon as it is stored, without a ‹pop›
-- Satu siklus setelah ‹pop› ¦ One cycle after ‹pop›
-- Hanya saat FIFO penuh ¦ Only when the FIFO is full
+- Satu periode setelah ‹pop› ¦ One period after ‹pop›
+- Hanya saat FIFO itu penuh ¦ Only while the FIFO is full
 - Saat ‹empty› naik ¦ When ‹empty› rises
-^ ‹pop› di sini artinya "sudah kuambil, tunjukkan berikutnya". ¦ Here ‹pop› means "I took it, show the next one".
-? FIFO sedalam 4, pointer 3 bit: ‹wp = 001›, ‹rp = 101›. Keadaannya? ¦ Depth 4, 3-bit pointers: ‹wp = 001›, ‹rp = 101›. What state is it in?
+^ ‹pop› di sini berarti “sudah kuambil, tunjukkan yang berikutnya”. ¦ Here ‹pop› means “I have taken it, show the next one”.
+? Sebuah FIFO dengan kedalaman 4 memakai pointer 3 bit: ‹wp = 001› dan ‹rp = 101›. Bagaimana keadaannya? ¦ A FIFO of depth 4 uses 3-bit pointers: ‹wp = 001› and ‹rp = 101›. What state is it in?
 + Penuh ¦ Full
 - Kosong ¦ Empty
-- Berisi satu ¦ One word inside
-- Berisi tiga ¦ Three words inside
-^ Bit bawah sama, bit teratas beda. $1-5=-4\equiv4 \pmod 8$. ¦ Lower bits equal, top bits different. $1-5=-4\equiv4 \pmod 8$.
-? Kenapa memori FIFO biasanya nggak di-reset? ¦ Why is a FIFO's memory usually not reset?
-+ Lokasi yang belum ditulis nggak pernah terbaca, dan reset-nya mahal ¦ Unwritten locations are never read, and resetting them costs a lot
-- Karena reset merusak data ¦ Because a reset damages data
-- Karena SRAM selalu mulai dari nol ¦ Because SRAM always starts at zero
-- Karena pointer juga nggak di-reset ¦ Because the pointers are not reset either
-^ Pointer **harus** di-reset. Isi memori dilindungi oleh ‹empty›. ¦ The pointers **must** be reset. ‹empty› protects the memory's contents.
-? Kamu membuat mutan dan semua tes tetap lulus. Artinya? ¦ You make a mutant and all tests still pass. That means?
-+ Stimulusnya nggak sampai ke sana, atau pengecekannya nggak melihat ¦ The stimulus does not get there, or the check does not see it
+- Berisi satu kata ¦ One word inside
+- Berisi tiga kata ¦ Three words inside
+^ Bit-bit bawahnya sama dan bit teratasnya berbeda. Dalam hitungan, $1-5=-4\equiv4 \pmod 8$, jadi ada 4 kata. ¦ The lower bits are equal and the top bits differ. In numbers, $1-5=-4\equiv4 \pmod 8$, so there are 4 words.
+? Kenapa memori di dalam FIFO biasanya tidak di-reset? ¦ Why is the memory inside a FIFO usually not reset?
++ Tempat yang belum ditulis tidak pernah dibaca, dan me-resetnya mahal ¦ Places that were not written are never read, and resetting them is costly
+- Karena reset merusak data yang tersimpan ¦ Because a reset damages the stored data
+- Karena SRAM selalu mulai dengan nol ¦ Because SRAM always starts with zeros
+- Karena pointernya juga tidak di-reset ¦ Because the pointers are not reset either
+^ Pointernya **harus** di-reset. Isi memorinya dilindungi oleh ‹empty›. ¦ The pointers **must** be reset. The memory contents are protected by ‹empty›.
+? Kamu membuat sebuah mutan, dan semua tes tetap lulus. Apa artinya? ¦ You make a mutant, and all tests still pass. What does that mean?
++ Masukannya tidak sampai ke sana, atau pemeriksaannya tidak melihatnya ¦ The inputs do not reach it, or the check does not see it
 - Mutannya pasti setara dengan aslinya ¦ The mutant must be equivalent to the original
-- Desainnya terbukti benar ¦ The design is proven correct
-- Simulatornya mengabaikan perubahan ¦ The simulator ignored the change
-^ Bisa juga mutannya memang setara, tapi itu harus dibuktikan, bukan diasumsikan. ¦ A mutant can turn out to be equivalent, but that has to be shown, not assumed.
-? Data tes semuanya ‹8'h00›. Bug mana yang pasti lolos? ¦ All test data is ‹8'h00›. Which bug certainly escapes?
-+ Urutan kata yang tertukar ¦ Words delivered in the wrong order
-- ‹full› yang nggak pernah naik ¦ ‹full› never rising
-- ‹empty› yang selalu 1 ¦ ‹empty› stuck at 1
-- Kapasitas yang kurang satu ¦ Capacity one too small
-^ Kata-kata yang identik nggak bisa dibedakan urutannya. Bendera dan kapasitas masih kelihatan. ¦ Identical words cannot reveal their order. Flags and capacity are still visible.
+- Rancangannya terbukti benar ¦ The design is proven right
+- Simulatornya mengabaikan perubahan itu ¦ The simulator ignored the change
+^ Mungkin juga mutannya memang setara dengan aslinya. Tetapi itu harus dibuktikan, dan tidak boleh diasumsikan. ¦ The mutant may indeed be equivalent to the original. But that has to be proven, and must not be assumed.
+? Semua data di sebuah tes bernilai ‹8'h00›. Kesalahan mana yang pasti lolos? ¦ All data in a test are ‹8'h00›. Which mistake certainly escapes?
++ Kata-kata yang keluar dalam urutan yang salah ¦ Words that come out in the wrong order
+- ‹full› yang tidak pernah naik ¦ ‹full› that never rises
+- ‹empty› yang selalu bernilai 1 ¦ ‹empty› that is always 1
+- Kapasitas yang kurang satu kata ¦ A capacity that is one word too small
+^ Urutan dari kata-kata yang sama tidak bisa dibedakan. Bendera dan kapasitasnya masih bisa diperiksa. ¦ The order of identical words cannot be told apart. The flags and the capacity can still be checked.
 `),
 
-lesson('sintesis', 'verilog', 'Sintesis dan latch yang nggak diundang ¦ Synthesis and uninvited latches', 'Apa yang bisa jadi rangkaian, dan kode yang menipu di simulator. ¦ What can become a circuit, and code that fools the simulator.', String.raw`
-. Alat sintesis menerjemahkan RTL jadi gerbang. Ia membaca **pola**, bukan niatmu. Kalau polanya nggak cocok, ia tetap menghasilkan sesuatu, cuma bukan yang kamu bayangkan. ¦ A synthesis tool translates RTL to gates. It reads **patterns**, not intentions. If the pattern does not fit, it still produces something, just not what you had in mind.
-# Latch
+lesson('sintesis', 'verilog', 'Sintesis dan latch yang tidak diundang ¦ Synthesis and uninvited latches', 'Bab ini menjelaskan bagaimana Verilog diubah menjadi gerbang, kode mana yang menghasilkan apa, dan kapan simulasi berbeda dari rangkaian aslinya. ¦ This chapter explains how Verilog is turned into gates, which code produces what, and when a simulation differs from the real circuit.', String.raw`
+. Sebuah simulator **menjalankan** Verilog. Untuk mendapat sebuah chip kita perlu program lain, yang **menerjemahkan** Verilog ke gerbang dan flip-flop. ¦ A simulator **runs** Verilog. To get a chip we need another program, which **translates** Verilog into gates and flip-flops.
+: RTL (register-transfer level) ¦ RTL (register-transfer level) :: Cara menulis rangkaian yang mengatakan nilai apa yang masuk ke setiap register di setiap tepi clock. Kode yang kita tulis sampai sekarang adalah RTL. ¦ The way of writing a circuit that says which value enters each register at every clock edge. The code we have written so far is RTL.
+: Sintesis ¦ Synthesis :: Penerjemahan otomatis dari RTL ke sebuah netlist. ¦ The automatic translation of RTL into a netlist.
+: Netlist ¦ Netlist :: Daftar gerbang dan flip-flop, beserta kabel yang menghubungkan mereka. ¦ A list of gates and flip-flops, together with the wires that connect them.
+. Alat sintesis mengenali **pola** di dalam kode. Ia tidak mengetahui maksudmu. Kalau kodenya tidak cocok dengan yang kamu maksud, ia tetap menghasilkan sebuah rangkaian, tetapi bukan yang kamu bayangkan. Contoh yang paling terkenal adalah latch. ¦ A synthesis tool recognises **patterns** in the code. It does not know your intentions. If the code does not match what you meant, it still produces a circuit, but not the one you imagined. The best-known example is the latch.
+# Latch yang tidak diundang ¦ The uninvited latch
+. Lihat blok berikut. Maksudnya adalah logika kombinasional: kalau ‹en› aktif, ‹d› diteruskan ke ‹q›. ¦ Look at the following block. It is meant to be combinational logic: if ‹en› is active, ‹d› is passed on to ‹q›.
 $ verilog/latch_bug.v
-. Kalau ‹en› = 0, ‹q› nggak diberi nilai, dan menurut bahasa artinya "tetap seperti tadi". Mengingat butuh memori, jadi alatnya memasang **latch**. Yosys mengatakannya terus terang: ¦ When ‹en› = 0, ‹q› gets no value, which in the language means "stay as you were". Remembering takes memory, so the tool inserts a **latch**. Yosys says so plainly:
+. Apa nilai ‹q› kalau ‹en› bernilai 0? Kodenya tidak mengatakan apa-apa. Menurut aturan bahasanya, sebuah variabel yang tidak diberi nilai **tetap seperti sebelumnya**. Untuk mengingat nilai sebelumnya diperlukan sebuah ingatan. Karena tidak ada clock di sini, alat sintesis memasang sebuah [latch](#/electronics/lessons/el-memori), yaitu ingatan yang meneruskan masukannya selama ‹en› bernilai 1. Alat sintesis Yosys mengatakannya dengan jelas: ¦ What is the value of ‹q› if ‹en› is 0? The code says nothing. By the rules of the language, a variable that is given no value **stays as it was**. To remember the old value a memory is needed. As there is no clock here, the synthesis tool puts in a [latch](#/electronics/lessons/el-memori), a memory that passes its input on as long as ‹en› is 1. The synthesis tool Yosys says so clearly:
 _ Latch inferred for signal \latch_bug.\q'
-. Latch tembus pandang selama ‹en› = 1, jadi jalurnya susah dihitung STA, dan glitch di ‹en› langsung tersimpan. Dua cara menghindarinya: beri nilai awal di atas blok, atau lengkapi semua ‹else› dan ‹default›. ¦ A latch is transparent while ‹en› = 1, so its paths are hard for STA, and a glitch on ‹en› gets stored. Two ways out: give a default at the top of the block, or complete every ‹else› and ‹default›.
+. Latch seperti itu hampir selalu sebuah kesalahan. Sebuah pulsa pendek yang tidak disengaja di ‹en› langsung menyimpan nilai yang salah, dan jalur waktu yang melewati latch sulit dihitung. ¦ Such a latch is almost always a mistake. A short unintended pulse on ‹en› stores a wrong value at once, and timing paths that run through a latch are hard to calculate.
+. Cara mencegahnya sederhana: pastikan setiap keluaran mendapat nilai di **setiap** jalan yang mungkin. Yang paling aman adalah memberi nilai awal di baris pertama dari bloknya. ¦ Preventing it is simple: make sure that every output gets a value on **every** possible path. The safest way is to give a default value in the first line of the block.
 _ always @* begin
 _   y = 0;                       // default first: no path can forget it
 _   if (en) y = d;
 _ end
-. SystemVerilog punya ‹always_comb› yang menyatakan niatmu, jadi alat bisa memprotes kalau hasilnya latch. ¦ SystemVerilog has ‹always_comb›, which states your intent, so tools can complain when a latch appears.
+. Di SystemVerilog ada ‹always_comb›. Dengan itu kamu menyatakan bahwa bloknya harus kombinasional, sehingga alatnya bisa memprotes kalau hasilnya sebuah latch. ¦ SystemVerilog has ‹always_comb›. With it you state that the block must be combinational, so the tool can complain if the result is a latch.
 # Pola yang dikenali ¦ Patterns that are recognised
-| Kode ¦ Code | Jadi apa ¦ Becomes
-| ‹always @(posedge clk) q <= d;› | Flip-flop
-| ‹if (rst) q <= 0; else ...› di dalamnya ¦ ‹if (rst) q <= 0; else ...› inside it | Reset sinkron ¦ Synchronous reset
-| ‹always @(posedge clk or posedge rst)› | Reset asinkron ¦ Asynchronous reset
-| ‹if (en) q <= d;› di blok clock ¦ ‹if (en) q <= d;› in a clocked block | Flip-flop dengan enable, **bukan** latch ¦ Flip-flop with enable, **not** a latch
-| ‹case› lengkap di ‹always @*› ¦ A full ‹case› in ‹always @*› | Mux
-| ‹mem[addr] <= d› dan baca lewat register ¦ ‹mem[addr] <= d› with a registered read | Block RAM
-| ‹for› dengan batas tetap ¦ ‹for› with fixed bounds | Dibentangkan jadi rangkaian paralel ¦ Unrolled into parallel hardware
-| ‹#10›, ‹initial› (di ASIC), ‹$display› ¦ ‹#10›, ‹initial› (on ASICs), ‹$display› | Diabaikan atau ditolak ¦ Ignored or rejected
-# Ukuran nyata ¦ Real sizes
-. Contoh-contoh di kursus ini, disintesis Yosys untuk FPGA iCE40 (satu LUT4 adalah tabel kebenaran 4 masukan): ¦ This course's examples, synthesised by Yosys for an iCE40 FPGA (one LUT4 is a 4-input truth table):
-| Blok ¦ Block | LUT4 | Carry | Flip-flop
-| ‹adder4› | 4 | 4 | 0
-| ‹alu›, 8 bit | 42 | 14 | 0
-| ‹seqdet› | 6 | 0 | 5
-| ‹sync_fifo›, 4 × 8 bit | 35 | 2 | 40
-. ‹seqdet› punya 4 state dan 1 keluaran, jadi secara biner cukup 2 + 1 = 3 flip-flop. Hasilnya 5, karena Yosys mengubah state jadi one-hot. FIFO: $4\times8=32$ bit data + dua pointer 3 bit = 38 yang wajib ada, dan alatnya menambah 2. Membandingkan angka laporan dengan hitungan tangan adalah kebiasaan yang bagus. Selisihnya selalu punya cerita. ¦ ‹seqdet› has 4 states and 1 output, so 2 + 1 = 3 flip-flops would do in binary. The result is 5, because Yosys re-encoded the state as one-hot. FIFO: $4\times8=32$ data bits + two 3-bit pointers = 38 that must exist, and the tool added 2. Comparing the report with a count by hand is a good habit. The difference always has a story.
-# Simulasi dan sintesis yang berbeda ¦ When simulation and synthesis disagree
-* **Sensitivity list kurang**: ‹always @(a) y = a & b;› nggak bereaksi pada ‹b› di simulator, tapi gerbangnya bereaksi. Pakai ‹@*›. ¦ **Incomplete sensitivity list**: ‹always @(a) y = a & b;› ignores ‹b› in simulation, but the gate does not. Use ‹@*›.
-* **Mengandalkan nilai awal**: ‹reg q = 0› jalan di simulator dan di banyak FPGA, tapi di ASIC nilainya acak. ¦ **Relying on initial values**: ‹reg q = 0› works in simulators and on many FPGAs, but on an ASIC the value is random.
-* **‹full_case› dan ‹casex›**: memberi tahu alat bahwa kasus tertentu mustahil. Kalau ternyata terjadi, silikon dan simulasi berpisah jalan. ¦ **‹full_case› and ‹casex›**: they tell the tool that some cases cannot happen. If they do, silicon and simulation part ways.
-. Karena itu ada **equivalence checking**: solver membuktikan netlist gerbang setara dengan RTL, tanpa satu pun vektor tes. ¦ That is why **equivalence checking** exists: a solver proves the gate netlist equals the RTL, without a single test vector.
-{ Berapa penjumlah yang dihasilkan kode ini, dan bagaimana mengubahnya jadi satu? ‹y = s ? a + b : c + d;› ¦ How many adders does this produce, and how do you make it one? ‹y = s ? a + b : c + d;›
+. Tabel berikut mengumpulkan pola yang paling sering. Dengan tabel ini kamu bisa membaca kode dan melihat rangkaiannya di kepala. ¦ The next table collects the most common patterns. With this table you can read code and see the circuit in your head.
+| Kode ¦ Code | Hasilnya ¦ What it becomes |
+| ‹always @(posedge clk) q <= d;› | Flip-flop ¦ A flip-flop |
+| ‹if (rst) q <= 0; else ...› di dalamnya ¦ ‹if (rst) q <= 0; else ...› inside it | Reset sinkron: bekerja di tepi clock ¦ Synchronous reset: acts at the clock edge |
+| ‹always @(posedge clk or posedge rst)› | Reset asinkron: bekerja seketika ¦ Asynchronous reset: acts at once |
+| ‹if (en) q <= d;› di blok dengan clock ¦ ‹if (en) q <= d;› in a clocked block | Flip-flop dengan enable, dan **bukan** latch ¦ A flip-flop with enable, and **not** a latch |
+| ‹case› yang lengkap di ‹always @*› ¦ A complete ‹case› in ‹always @*› | Mux ¦ A mux |
+| ‹mem[addr] <= d›, dengan pembacaan lewat register ¦ ‹mem[addr] <= d›, read through a register | Blok memori di FPGA (block RAM) ¦ A memory block of the FPGA (block RAM) |
+| ‹for› dengan batas yang tetap ¦ ‹for› with fixed bounds | Salinan rangkaian yang bekerja bersamaan ¦ Copies of the circuit that work at the same time |
+| ‹#10›, ‹$display›, dan di ASIC juga ‹initial› ¦ ‹#10›, ‹$display›, and on an ASIC also ‹initial› | Diabaikan atau ditolak ¦ Ignored or rejected |
+. Dua singkatan di sini perlu dijelaskan. Sebuah **ASIC** (application-specific integrated circuit) adalah chip yang dibuat khusus untuk satu rancangan. Sebuah **FPGA** (field-programmable gate array) adalah chip siap pakai yang isinya bisa diatur menjadi rangkaian apa pun. ¦ Two abbreviations need an explanation here. An **ASIC** (application-specific integrated circuit) is a chip made for one design only. An **FPGA** (field-programmable gate array) is a ready-made chip whose contents can be configured into any circuit.
+# Ukuran yang sebenarnya ¦ Real sizes
+. FPGA tidak punya gerbang AND dan OR. Isinya **LUT4** (lookup table): tabel kebenaran kecil dengan 4 masukan dan 1 keluaran yang bisa diisi. Di sampingnya ada flip-flop, dan rantai khusus untuk simpanan penjumlahan (carry). Beginilah ukuran contoh-contoh kita setelah disintesis oleh Yosys untuk FPGA iCE40. ¦ An FPGA has no AND and OR gates. It contains **LUT4s** (lookup tables): small truth tables with 4 inputs and 1 output that can be filled in. Beside them are flip-flops, and a special chain for the carry of additions. These are the sizes of our examples after synthesis by Yosys for an iCE40 FPGA.
+| Blok ¦ Block | LUT4 | Carry | Flip-flop |
+| ‹adder4› | 4 | 4 | 0 |
+| ‹alu›, 8 bit | 42 | 14 | 0 |
+| ‹seqdet› | 6 | 0 | 5 |
+| ‹sync_fifo›, 4 × 8 bit | 35 | 2 | 40 |
+. Membandingkan angka seperti ini dengan hitungan tangan adalah kebiasaan yang baik. Selisihnya selalu punya sebab. ¦ Comparing such numbers with a count by hand is a good habit. The difference always has a cause.
+. **‹seqdet›.** Empat keadaan memerlukan 2 bit, ditambah 1 untuk keluarannya, jadi kita mengharapkan 3 flip-flop. Hasilnya 5, karena Yosys mengubah kode keadaannya menjadi one-hot, yaitu satu bit untuk setiap keadaan. ¦ **‹seqdet›.** Four states need 2 bits, plus 1 for the output, so we expect 3 flip-flops. The result is 5, because Yosys changed the state encoding to one-hot, with one bit for every state.
+. **‹sync_fifo›.** Memorinya $4\times8=32$ bit dan kedua pointernya 3 bit masing-masing. Jadi 38 flip-flop pasti ada, dan alatnya menambahkan 2 lagi. ¦ **‹sync_fifo›.** Its memory has $4\times8=32$ bits and its two pointers 3 bits each. So 38 flip-flops must be there, and the tool added 2 more.
+# Kalau simulasi dan rangkaian berbeda ¦ When simulation and circuit disagree
+. Tes kita dijalankan pada RTL, dan bukan pada gerbangnya. Itu hanya berguna kalau keduanya berperilaku sama. Ada tiga cara yang umum untuk merusak kesamaan itu. ¦ Our tests run on the RTL, and not on the gates. That is useful only if the two behave alike. There are three common ways to break that likeness.
+* **Daftar sinyal yang kurang.** ‹always @(a) y = a & b;› tidak bereaksi pada perubahan ‹b› di simulator, tetapi gerbang yang sebenarnya bereaksi. Tulis ‹@*›, dan simulatornya sendiri mencari semua sinyal yang dibaca. ¦ **An incomplete list of signals.** ‹always @(a) y = a & b;› does not react to changes of ‹b› in the simulator, but the real gate does. Write ‹@*›, and the simulator itself finds all signals that are read.
+* **Mengandalkan nilai awal.** ‹reg q = 0› bekerja di simulator dan di banyak FPGA. Di sebuah ASIC nilai pertama setelah dinyalakan adalah acak. Pakailah reset. ¦ **Relying on initial values.** ‹reg q = 0› works in the simulator and on many FPGAs. On an ASIC the first value after power-up is random. Use a reset.
+* **Janji yang tidak ditepati.** Dengan ‹full_case› kamu mengatakan kepada alat sintesis bahwa kasus-kasus tertentu tidak mungkin terjadi. Kalau kasus itu terjadi juga, chipnya melakukan sesuatu yang lain dari simulasi. ¦ **A promise that is not kept.** With ‹full_case› you tell the synthesis tool that certain cases cannot happen. If such a case happens after all, the chip does something else than the simulation.
+: Equivalence checking ¦ Equivalence checking :: Pembuktian matematis oleh sebuah program bahwa netlist berperilaku sama dengan RTL-nya untuk semua masukan, tanpa menjalankan tes. ¦ A mathematical proof by a program that a netlist behaves like its RTL for all inputs, without running tests.
+. Ia menemukan kesalahan yang dibuat **selama** sintesis. Kalau RTL-nya sendiri salah, ia membuktikan bahwa gerbangnya sama salahnya. ¦ It finds mistakes that are made **during** synthesis. If the RTL itself is wrong, it proves that the gates are equally wrong.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| RTL | Nilai apa yang masuk ke setiap register di setiap tepi ¦ Which value enters each register at every edge |
+| Sintesis ¦ Synthesis | Dari RTL ke netlist ¦ From RTL to a netlist |
+| Latch | Muncul kalau sebuah blok kombinasional tidak memberi nilai di semua jalan ¦ Appears when a combinational block does not give a value on every path |
+| LUT4 | Tabel kebenaran 4 masukan di dalam FPGA ¦ A 4-input truth table inside an FPGA |
+| Equivalence checking | Bukti bahwa netlist sama dengan RTL ¦ Proof that the netlist equals the RTL |
+# Tantangan ¦ Challenges
+{ **Satu penjumlah yang cukup.** Berapa penjumlah yang dihasilkan oleh ‹y = s ? a + b : c + d;›? Bagaimana menulisnya dengan satu penjumlah saja, dan apa harganya? ¦ **One adder is enough.** How many adders does ‹y = s ? a + b : c + d;› produce? How can it be written with a single adder, and what does that cost?
+. **Langkah 1: hitung.** Kedua jumlah dihitung bersamaan, dan mux memilih salah satunya. Jadi ada **dua** penjumlah dan satu mux. ¦ **Step 1: count.** Both sums are computed at the same time, and a mux chooses one of them. So there are **two** adders and one mux.
 _ // two adders, one mux after them
 _ assign y = s ? a + b : c + d;
 _ // one adder, two muxes before it
 _ assign y = (s ? a : c) + (s ? b : d);
-. Versi kedua lebih kecil: mux jauh lebih murah dari penjumlah (di ASIC). Tapi jedanya berubah: ‹s› sekarang ada **di depan** penjumlah. Kalau ‹s› datang paling akhir, versi pertama yang lebih cepat. Alat bisa melakukan penggabungan ini sendiri (resource sharing), tapi hanya kamu yang tahu mana yang jadi jalur kritis. ¦ The second is smaller: a mux is far cheaper than an adder (on an ASIC). But timing changes: ‹s› now sits **before** the adder. If ‹s› arrives last, the first version is faster. Tools can do this sharing on their own, but you know which path is critical.
+. **Langkah 2: pilih dulu, baru menjumlah.** Versi yang kedua memilih bilangannya sebelum dijumlahkan. Ia memerlukan satu penjumlah dan dua mux. Di sebuah ASIC sebuah mux jauh lebih murah daripada penjumlah, jadi versi ini lebih kecil. ¦ **Step 2: choose first, then add.** The second version chooses its numbers before adding them. It needs one adder and two muxes. On an ASIC a mux is far cheaper than an adder, so this version is smaller.
+. **Langkah 3: harganya.** Sekarang ‹s› ada **di depan** penjumlahnya. Kalau ‹s› adalah sinyal yang datang paling akhir, versi pertama lebih cepat. ¦ **Step 3: the price.** Now ‹s› is **before** the adder. If ‹s› is the signal that arrives last, the first version is faster.
+. **Artinya.** Alat sintesis bisa melakukan penghematan ini sendiri, dan itu disebut resource sharing. Tetapi kamu lebih tahu sinyal mana yang datang terlambat. ¦ **What it means.** Synthesis tools can make this saving by themselves, which is called resource sharing. But you know better which signal arrives late.
 }
-{ Hitung $231x$ tanpa pengali. Geseran gratis, dan tiap penjumlah atau pengurang dihitung satu. Berapa yang paling sedikit? Buktikan nggak bisa kurang. ¦ Compute $231x$ without a multiplier. Shifts are free, and each adder or subtractor counts as one. What is the fewest? Prove that fewer will not do.
-. Biner biasa: $231=11100111_2$, enam angka 1, jadi 5 penjumlah. Dengan angka bertanda: $256-32+8-1$, jadi 3. Dengan memakai ulang hasil antara: ¦ Plain binary: $231=11100111_2$ has six ones, so 5 adders. With signed digits: $256-32+8-1$, so 3. By reusing an intermediate result:
+{ **Mengalikan tanpa pengali.** Hitung $231x$ untuk sebuah bilangan bulat $x$ yang masuk, tanpa blok pengali. Menggeser tidak memerlukan gerbang, karena hanya soal menyambungkan kabel. Setiap penjumlah atau pengurang dihitung satu. Berapa paling sedikit yang diperlukan? Buktikan bahwa kurang dari itu tidak mungkin. ¦ **Multiplying without a multiplier.** Compute $231x$ for an incoming integer $x$, without a multiplier block. Shifting takes no gates, because it is only a matter of connecting wires. Every adder or subtractor counts as one. What is the smallest number needed? Prove that fewer is impossible.
+. **Langkah 1: cara langsung.** Dalam biner $231=11100111_2$, dengan enam angka 1. Jadi enam salinan $x$ yang digeser harus dijumlahkan, dan itu memerlukan 5 penjumlah. ¦ **Step 1: the direct way.** In binary $231=11100111_2$, with six ones. So six shifted copies of $x$ must be added, and that takes 5 adders.
+. **Langkah 2: pakai juga pengurangan.** $231=256-32+8-1$. Itu empat suku, jadi 3. ¦ **Step 2: use subtraction too.** $231=256-32+8-1$. Those are four terms, so 3.
+. **Langkah 3: pakai ulang hasil antara.** Karena $231=33\cdot7$: ¦ **Step 3: reuse an intermediate result.** Because $231=33\cdot7$:
 = y=8x-x=7x,\qquad 231x=32y+y=33\cdot7x
-. **Dua.** Satu nggak cukup: satu penjumlah memberi $\pm2^a\pm2^b$, dan supaya ganjil salah satunya harus $\pm1$. Jadi $231\mp1$, yaitu 230 atau 232, harus pangkat dua. Bukan. $\blacksquare$ ¦ **Two.** One is not enough: a single adder gives $\pm2^a\pm2^b$, and to be odd one of them must be $\pm1$. So $231\mp1$, that is 230 or 232, would have to be a power of two. Neither is. $\blacksquare$
-. Filter FIR dengan puluhan koefisien tetap memakai trik ini bersama-sama untuk semua koefisien. Mencari yang paling sedikit secara umum adalah soal NP-hard, jadi alatnya memakai heuristik. ¦ FIR filters with dozens of fixed coefficients share this trick across all of them. Finding the fewest in general is NP-hard, so tools use heuristics.
+. Jadi **dua** sudah cukup. ¦ So **two** are enough.
+. **Langkah 4: satu tidak mungkin.** Satu penjumlah hanya bisa menghasilkan $(\pm2^a\pm2^b)x$. Bilangan 231 ganjil, jadi salah satu sukunya harus $\pm1$. Suku yang lain lalu $231-1=230$ atau $231+1=232$, dan itu harus pangkat dua. Keduanya bukan. $\blacksquare$ ¦ **Step 4: one is impossible.** A single adder can only produce $(\pm2^a\pm2^b)x$. The number 231 is odd, so one of its terms must be $\pm1$. The other term is then $231-1=230$ or $231+1=232$, and it must be a power of two. Neither is. $\blacksquare$
+. **Artinya.** Sebuah filter digital mengalikan dengan puluhan bilangan tetap, dan memakai trik ini untuk semuanya bersama-sama. Mencari jumlah yang paling sedikit secara umum adalah soal NP-hard, jadi alatnya memakai cara pendekatan. ¦ **What it means.** A digital filter multiplies by dozens of fixed numbers, and uses this trick for all of them together. Finding the smallest number in general is NP-hard, so the tools use approximate methods.
 }
-? Kode mana yang menghasilkan latch? ¦ Which code creates a latch?
+? Kode mana yang menghasilkan sebuah latch? ¦ Which code produces a latch?
 + ‹always @* if (en) q = d;›
 - ‹always @(posedge clk) if (en) q <= d;›
 - ‹assign q = en ? d : 0;›
 - ‹always @* begin q = 0; if (en) q = d; end›
-^ Hanya yang pertama kombinasional dan punya jalur tanpa nilai. Yang kedua flip-flop dengan enable. ¦ Only the first is combinational with a path that assigns nothing. The second is a flip-flop with enable.
-? ‹for (i=0; i<8; i=i+1) y[i] = a[i] ^ b[i];› jadi apa? ¦ What does ‹for (i=0; i<8; i=i+1) y[i] = a[i] ^ b[i];› become?
-+ Delapan gerbang XOR yang bekerja bersamaan ¦ Eight XOR gates working at once
-- Satu gerbang XOR yang dipakai delapan siklus ¦ One XOR gate used for eight cycles
-- Penghitung dengan delapan state ¦ A counter with eight states
-- Nggak bisa disintesis ¦ It cannot be synthesised
-^ Loop dibentangkan saat kompilasi. Nggak ada clock, jadi nggak ada "siklus". ¦ Loops are unrolled at compile time. There is no clock, so there are no "cycles".
-? Simulasi RTL lulus, tapi FPGA berperilaku lain. Di log sintesis ada "latch inferred". Langkah pertama? ¦ RTL simulation passes but the FPGA behaves differently. The synthesis log says "latch inferred". First step?
-+ Cari jalur di blok kombinasional yang nggak memberi nilai ¦ Find the path in a combinational block that assigns no value
-- Naikkan frekuensi clock ¦ Raise the clock frequency
-- Ganti papan FPGA ¦ Swap the FPGA board
-- Tambah ‹$display› ¦ Add a ‹$display›
-^ Peringatan sintesis bukan hiasan. Latch yang nggak disengaja hampir selalu bug. ¦ Synthesis warnings are not decoration. An unintended latch is almost always a bug.
-? ‹always @(a) y = a & b;› Apa masalahnya? ¦ ‹always @(a) y = a & b;› What is wrong?
-+ Simulator mengabaikan perubahan ‹b›, gerbang aslinya nggak ¦ The simulator ignores changes of ‹b›, the real gate does not
-- Sintesis menghasilkan flip-flop ¦ Synthesis makes a flip-flop
-- ‹y› selalu ‹x› ¦ ‹y› is always ‹x›
-- Nggak ada masalah ¦ Nothing
-^ Beda simulasi dan sintesis adalah jenis bug terburuk, karena tesmu menguji rangkaian yang bukan aslinya. ¦ A simulation-synthesis mismatch is the worst kind of bug, because your tests exercise a circuit that is not the real one.
-? FIFO 16 × 32 bit dengan dua pointer. Minimal berapa flip-flop kalau memorinya dari register? ¦ A 16 × 32-bit FIFO with two pointers. At least how many flip-flops if the memory is built from registers?
+^ Hanya yang pertama kombinasional dan punya jalan tanpa nilai. Yang kedua adalah flip-flop dengan enable. ¦ Only the first is combinational and has a path without a value. The second is a flip-flop with enable.
+? Menjadi apa ‹for (i=0; i<8; i=i+1) y[i] = a[i] ^ b[i];›? ¦ What does ‹for (i=0; i<8; i=i+1) y[i] = a[i] ^ b[i];› become?
++ Delapan gerbang XOR yang bekerja bersamaan ¦ Eight XOR gates that work at the same time
+- Satu gerbang XOR yang dipakai selama delapan periode ¦ One XOR gate that is used for eight periods
+- Sebuah penghitung dengan delapan keadaan ¦ A counter with eight states
+- Kode ini tidak bisa disintesis ¦ This code cannot be synthesised
+^ Putaran seperti ini dibentangkan saat sintesis. Tidak ada clock di sini, jadi juga tidak ada periode. ¦ A loop like this is unrolled during synthesis. There is no clock here, so there are no periods either.
+? Simulasi RTL lulus, tetapi FPGA-nya berperilaku lain. Di catatan sintesis tertulis “latch inferred”. Apa langkah pertamanya? ¦ The RTL simulation passes, but the FPGA behaves differently. The synthesis log says “latch inferred”. What is the first step?
++ Cari jalan di sebuah blok kombinasional yang tidak memberi nilai ¦ Find the path in a combinational block that gives no value
+- Naikkan frekuensi clock-nya ¦ Raise the clock frequency
+- Ganti papan FPGA-nya ¦ Replace the FPGA board
+- Tambahkan ‹$display› ¦ Add a ‹$display›
+^ Peringatan dari alat sintesis harus dibaca. Latch yang tidak disengaja hampir selalu sebuah kesalahan. ¦ The warnings of a synthesis tool must be read. An unintended latch is almost always a mistake.
+? Apa masalahnya dengan ‹always @(a) y = a & b;›? ¦ What is the problem with ‹always @(a) y = a & b;›?
++ Simulator mengabaikan perubahan ‹b›, sedangkan gerbang yang sebenarnya tidak ¦ The simulator ignores changes of ‹b›, while the real gate does not
+- Sintesisnya menghasilkan sebuah flip-flop ¦ Synthesis produces a flip-flop
+- ‹y› selalu bernilai ‹x› ¦ ‹y› always has the value ‹x›
+- Tidak ada masalah apa pun ¦ There is no problem at all
+^ Perbedaan seperti ini berbahaya, karena tesmu lalu menguji rangkaian yang bukan aslinya. ¦ Such a difference is dangerous, because your tests then exercise a circuit that is not the real one.
+? Sebuah FIFO 16 × 32 bit dengan dua pointer dibuat seluruhnya dari register. Paling sedikit berapa flip-flop yang diperlukan? ¦ A 16 × 32-bit FIFO with two pointers is built entirely from registers. At least how many flip-flops are needed?
 + 522
 - 512
 - 520
 - 48
-^ $16\times32=512$ ditambah dua pointer 5 bit. ¦ $16\times32=512$ plus two 5-bit pointers.
-? Apa yang dibuktikan equivalence checking? ¦ What does equivalence checking prove?
-+ Netlist gerbang berperilaku sama dengan RTL-nya ¦ The gate netlist behaves like its RTL
-- RTL sesuai dengan spesifikasi ¦ The RTL meets the specification
-- Chip bebas cacat produksi ¦ The chip has no manufacturing defects
-- Coverage sudah 100% ¦ Coverage is at 100%
-^ Kalau RTL-nya salah, netlist-nya terbukti sama salahnya. Mengecek RTL terhadap spesifikasi tetap tugas verifikasi. ¦ If the RTL is wrong, the netlist is proven equally wrong. Checking RTL against the specification remains the job of verification.
+^ Memorinya $16\times32=512$ bit, dan setiap pointer punya $4+1=5$ bit. Jadi $512+10=522$. ¦ Its memory has $16\times32=512$ bits, and each pointer has $4+1=5$ bits. So $512+10=522$.
+? Apa yang dibuktikan oleh equivalence checking? ¦ What does equivalence checking prove?
++ Bahwa netlist gerbang berperilaku sama dengan RTL-nya ¦ That the gate netlist behaves like its RTL
+- Bahwa RTL-nya sesuai dengan spesifikasi ¦ That the RTL agrees with the specification
+- Bahwa chipnya bebas dari cacat pembuatan ¦ That the chip is free of manufacturing defects
+- Bahwa coverage-nya sudah 100% ¦ That coverage has reached 100%
+^ Memeriksa RTL terhadap spesifikasinya tetap tugas dari verifikasi. ¦ Checking the RTL against its specification remains the task of verification.
 `),
 
-lesson('cdc', 'verilog', 'Menyeberangi domain clock ¦ Crossing clock domains', 'Dua flip-flop, kode Gray, dan FIFO asinkron. ¦ Two flip-flops, Gray code, and the asynchronous FIFO.', String.raw`
-. Chip modern punya puluhan clock. Sinyal yang menyeberang dari satu ke yang lain bisa berubah **tepat** saat disampel, dan flip-flop penerimanya jadi metastabil. Yang bikin jahat: simulasi RTL biasa nggak menunjukkannya sama sekali. Tes lulus, chip rusak seminggu sekali. ¦ A modern chip has dozens of clocks. A signal crossing from one to another may change **exactly** as it is sampled, and the receiving flip-flop goes metastable. What makes it nasty: ordinary RTL simulation does not show it at all. Tests pass, and the chip fails once a week.
+lesson('cdc', 'verilog', 'Menyeberangi domain clock ¦ Crossing clock domains', 'Bab ini menjelaskan apa yang terjadi kalau sebuah sinyal berpindah dari satu clock ke clock lain, dan cara melakukannya dengan aman. ¦ This chapter explains what happens when a signal moves from one clock to another, and how to do it safely.', String.raw`
+. Sampai sekarang semua register kita memakai clock yang sama. Chip modern punya puluhan clock, misalnya satu untuk prosesornya, satu untuk memorinya, dan satu untuk USB. Tepi-tepi clock itu tidak punya hubungan yang tetap satu sama lain. ¦ So far all our registers have used the same clock. A modern chip has dozens of clocks, for example one for the processor, one for the memory, and one for USB. The edges of these clocks have no fixed relation to one another.
+: Domain clock ¦ Clock domain :: Semua register yang memakai clock yang sama. ¦ All registers that use the same clock.
+: CDC (clock domain crossing) ¦ CDC (clock domain crossing) :: Tempat di mana sebuah sinyal dari satu domain dibaca oleh register di domain lain. ¦ A place where a signal of one domain is read by a register of another domain.
+. Di sebuah CDC sinyalnya bisa berubah **tepat** saat register penerimanya membaca. Di [bab tentang register](#/chips/lessons/sekuensial) kita melihat akibatnya: flip-flop itu menjadi **metastabil**. Keluarannya untuk sementara bukan 0 dan bukan 1, dan baru setelah beberapa saat jatuh ke salah satunya, secara acak. ¦ At a CDC the signal may change **exactly** when the receiving register reads it. In the [chapter on registers](#/chips/lessons/sekuensial) we saw the consequence: the flip-flop becomes **metastable**. Its output is for a while neither 0 nor 1, and only after some time falls to one of them, at random.
+. Yang membuat kesalahan ini berbahaya adalah bahwa simulasi RTL biasa tidak menunjukkannya sama sekali. Semua tes lulus, dan chipnya rusak, misalnya, seminggu sekali. ¦ What makes this mistake dangerous is that an ordinary RTL simulation does not show it at all. All tests pass, and the chip fails, say, once a week.
 # Satu bit: dua flip-flop ¦ One bit: two flip-flops
+. Metastabilitas tidak bisa dicegah. Yang bisa kita lakukan adalah memberinya **waktu** untuk hilang sebelum ada yang memakai nilainya. ¦ Metastability cannot be prevented. What we can do is give it **time** to go away before anyone uses the value.
+: Sinkronisator ¦ Synchroniser :: Dua flip-flop berurutan di domain penerima. Hanya keluaran dari yang kedua yang dipakai. ¦ Two flip-flops in a chain in the receiving domain. Only the output of the second is used.
 @ sync Flip-flop pertama boleh gemetar, yang kedua memberinya satu siklus penuh untuk tenang. ¦ The first flip-flop may tremble; the second gives it a full cycle to settle.
 _ reg [1:0] s;
 _ always @(posedge clk_b) s <= {s[0], a};   // use s[1], never s[0]
-. Syaratnya: ¦ The conditions:
-* ‹a› datang langsung dari flip-flop, bukan dari logika kombinasional yang bisa glitch. ¦ ‹a› comes straight from a flip-flop, not from combinational logic that may glitch.
-* ‹a› bertahan cukup lama untuk tersampel: setidaknya satu setengah periode ‹clk_b›. Pulsa pendek dari clock cepat bisa hilang. Ubah dulu jadi **toggle**, sinkronkan, lalu deteksi perubahannya. ¦ ‹a› lasts long enough to be sampled: at least one and a half ‹clk_b› periods. A short pulse from a fast clock can vanish. Turn it into a **toggle** first, synchronise that, then detect the change.
-* Hanya di **satu** tempat. Dua sinkronisator untuk sinyal yang sama bisa berbeda satu siklus. ¦ Only in **one** place. Two synchronisers for one signal can differ by a cycle.
-# Banyak bit: jangan disinkronkan satu-satu ¦ Many bits: do not synchronise each one
-. Penghitung biner dari ‹0111› ke ‹1000› mengubah **empat** bit. Tiap sinkronisator bebas memilih nilai lama atau baru, jadi penerima bisa melihat ‹1111› atau ‹0000›, angka yang nggak pernah ada. ¦ A binary counter going from ‹0111› to ‹1000› changes **four** bits. Each synchroniser may pick the old or new value, so the receiver may see ‹1111› or ‹0000›, numbers that never existed.
-. **Kode Gray** mengubah tepat satu bit tiap langkah. Kalau bit itu tertangkap di tengah perubahan, hasilnya nilai lama atau nilai baru. Dua-duanya sah. ¦ **Gray code** changes exactly one bit per step. If that bit is caught mid-change, the result is the old value or the new one. Both are legal.
+. Flip-flop yang pertama, ‹s[0]›, mungkin menjadi metastabil. Ia punya satu periode penuh untuk tenang sebelum yang kedua, ‹s[1]›, membacanya. Peluang bahwa ia belum tenang turun secara eksponensial dengan waktu itu. Hitungannya ada di [bab tentang metastabilitas](#/electronics/lessons/ic-meta). ¦ The first flip-flop, ‹s[0]›, may become metastable. It has one full period to settle before the second, ‹s[1]›, reads it. The probability that it has not settled falls exponentially with that time. The calculation is in the [chapter on metastability](#/electronics/lessons/ic-meta).
+. Supaya cara ini benar, tiga syarat harus dipenuhi. ¦ For this method to be right, three conditions must be met.
+* **‹a› datang langsung dari sebuah flip-flop.** Keluaran logika kombinasional bisa berkedip sebentar, dan kedipan itu bisa tertangkap. ¦ **‹a› comes straight from a flip-flop.** The output of combinational logic can flicker briefly, and that flicker may be captured.
+* **‹a› bertahan cukup lama**, setidaknya satu setengah periode ‹clk_b›. Kalau tidak, seluruh pulsanya bisa jatuh di antara dua tepi. ¦ **‹a› lasts long enough**, at least one and a half periods of ‹clk_b›. If not, the whole pulse may fall between two edges.
+* **Sinyal itu disinkronkan di satu tempat saja.** Dua sinkronisator untuk sinyal yang sama bisa berbeda satu periode, dan dua bagian chip lalu melihat hal yang berbeda. ¦ **The signal is synchronised in one place only.** Two synchronisers for the same signal can differ by one period, and two parts of the chip then see different things.
+: Toggle ¦ Toggle :: Sinyal yang menandakan sebuah kejadian dengan **berubah nilai**, dan bukan dengan sebuah pulsa pendek. ¦ A signal that marks an event by **changing its value**, and not by a short pulse.
+. Dengan sebuah toggle pulsa yang terlalu pendek pun bisa menyeberang. Pengirim membalik nilainya di setiap kejadian. Nilai itu bertahan sampai kejadian berikutnya, jadi pasti terbaca. Penerima menyinkronkannya, dan mendeteksi perubahannya. ¦ With a toggle even a pulse that is too short can cross. The sender inverts the value at every event. That value stays until the next event, so it is certain to be read. The receiver synchronises it, and detects the change.
+# Banyak bit: jangan satu per satu ¦ Many bits: not one by one
+. Bolehkah kita memasang satu sinkronisator untuk setiap bit dari sebuah bilangan? Lihat sebuah penghitung biner yang pergi dari ‹0111› ke ‹1000›. **Keempat** bitnya berubah. Setiap sinkronisator bebas menangkap nilai yang lama atau yang baru. Penerima karena itu bisa melihat ‹1111› atau ‹0000›, bilangan yang tidak pernah ada. ¦ May we put one synchroniser on every bit of a number? Look at a binary counter that goes from ‹0111› to ‹1000›. **All four** of its bits change. Every synchroniser is free to catch the old value or the new one. The receiver may therefore see ‹1111› or ‹0000›, numbers that never existed.
+. Kita memerlukan cara menulis bilangan di mana hanya satu bit berubah di setiap langkah. ¦ We need a way of writing numbers in which only one bit changes at every step.
+: Kode Gray ¦ Gray code :: Cara menulis bilangan bulat dalam bit, di mana dua bilangan yang berurutan selalu berbeda di tepat satu bit. ¦ A way of writing whole numbers in bits in which two consecutive numbers always differ in exactly one bit.
+. Kalau bit yang satu itu tertangkap di tengah perubahan, hasilnya nilai yang lama atau nilai yang baru. Keduanya bilangan yang sah. Kode Gray $g$ dari sebuah bilangan $b$ dihitung dengan XOR di antara $b$ dan $b$ yang digeser satu bit ke kanan: ¦ If that one bit is caught in the middle of its change, the result is the old value or the new one. Both are legal numbers. The Gray code $g$ of a number $b$ is computed by the XOR of $b$ and $b$ shifted right by one bit:
 = g = b \oplus (b \gg 1)
 $ verilog/gray.v
+. Program berikut mencetak bilangan, kode biasanya, dan kode Gray-nya. Bandingkan setiap baris dengan baris di atasnya. ¦ The next program prints the number, its ordinary code, and its Gray code. Compare every line with the line above it.
 > gray
-{! Kenapa rumus itu selalu mengubah tepat satu bit? ¦ Why does that formula always change exactly one bit?
-. Menambah satu pada $b$ membalik deretan 1 di ujung kanan beserta satu 0 di atasnya: $b\oplus(b+1)=0\dots0\,1\dots1$ dengan $k$ angka satu, $k\ge1$. Karena geser dan XOR linear: ¦ Adding one to $b$ flips the trailing run of 1s and the 0 above it: $b\oplus(b+1)=0\dots0\,1\dots1$ with $k$ ones, $k\ge1$. Since shifting and XOR are linear:
-= g(b)\oplus g(b+1)=m\oplus(m\gg1),\qquad m=2^k-1
-. dan $m\oplus(m\gg1)=2^{k-1}$: tepat satu bit. Saat wrap dari $2^n-1$ ke 0, $m=2^n-1$ dan argumen yang sama berlaku. $\blacksquare$ ¦ and $m\oplus(m\gg1)=2^{k-1}$: exactly one bit. At the wrap from $2^n-1$ to 0, $m=2^n-1$ and the same argument holds. $\blacksquare$
-. Perhatikan syaratnya: wrap harus di pangkat dua. FIFO asinkron sedalam 6 dengan trik ini **salah**. ¦ Mind the condition: the wrap must be at a power of two. An asynchronous FIFO of depth 6 using this trick is **wrong**.
+{! Dua kode Gray $g(b)$ dan $g(b+1)$ dengan $n$ bit berbeda di tepat satu bit, juga saat $b=2^n-1$ kembali ke 0. ¦ Two $n$-bit Gray codes $g(b)$ and $g(b+1)$ differ in exactly one bit, also when $b=2^n-1$ returns to 0.
+. **Langkah 1: apa yang berubah di $b$?** Menambah satu membalik deretan angka 1 di ujung kanan, dan angka 0 yang pertama di sebelah kirinya. Jadi $m=b\oplus(b+1)$ terdiri dari $k$ angka 1 di ujung kanan, dengan $k\ge1$. Sebagai bilangan, $m=2^k-1$. ¦ **Step 1: what changes in $b$?** Adding one inverts the run of 1s at the right end, and the first 0 to the left of them. So $m=b\oplus(b+1)$ consists of $k$ ones at the right end, with $k\ge1$. As a number, $m=2^k-1$.
+. **Langkah 2: apa yang berubah di $g$?** Menggeser sebuah XOR sama dengan XOR dari yang digeser. Karena itu ¦ **Step 2: what changes in $g$?** Shifting an XOR is the same as the XOR of the shifted parts. Therefore
+= g(b)\oplus g(b+1)=m\oplus(m\gg1)
+. Bilangan $m$ punya angka 1 di tempat $0$ sampai $k-1$. $m\gg1$ punya angka 1 di tempat $0$ sampai $k-2$. XOR-nya hanya menyisakan tempat $k-1$, yaitu tepat satu bit. ¦ The number $m$ has ones in places $0$ to $k-1$. $m\gg1$ has ones in places $0$ to $k-2$. Their XOR leaves only place $k-1$, which is exactly one bit.
+. **Langkah 3: kembali ke nol.** Dari $b=2^n-1$ ke 0 semua $n$ bit berubah, jadi $m=2^n-1$. Itu kasus yang sama dengan $k=n$. $\blacksquare$ ¦ **Step 3: returning to zero.** From $b=2^n-1$ to 0 all $n$ bits change, so $m=2^n-1$. That is the same case with $k=n$. $\blacksquare$
+. **Batas berlakunya:** penghitungnya harus kembali ke nol di sebuah pangkat dua. Penghitung yang berjalan dari 0 sampai 5 dan lalu kembali ke 0 mengubah lebih dari satu bit di sana. ¦ **Where it stops:** the counter must return to zero at a power of two. A counter that runs from 0 to 5 and then returns to 0 changes more than one bit there.
 }
 # FIFO asinkron ¦ The asynchronous FIFO
-. Datanya sendiri nggak pernah disinkronkan. Data diam di memori, dan yang menyeberang hanya pointer dalam kode Gray. ¦ The data itself is never synchronised. It sits in memory, and only the Gray-coded pointers cross.
+. Sekarang kita bisa mengirim aliran data dengan kecepatan penuh dari satu clock ke clock yang lain. ¦ Now we can send a stream of data at full speed from one clock to another.
+: FIFO asinkron ¦ Asynchronous FIFO :: FIFO yang ditulis dengan satu clock dan dibaca dengan clock yang lain. ¦ A FIFO that is written with one clock and read with another.
+. Gagasannya adalah bahwa **datanya** tidak pernah disinkronkan. Data itu diam di dalam memori. Yang menyeberang hanyalah kedua pointernya, dan keduanya dalam kode Gray. Pembaca baru mengambil sebuah kata setelah ia melihat pointer tulis yang baru, dan pada saat itu katanya sudah lama tersimpan. ¦ The idea is that the **data** are never synchronised. They sit still in the memory. Only the two pointers cross, and both in Gray code. The reader takes a word only after it has seen the new write pointer, and by then the word has long been stored.
 $ verilog/async_fifo.v
-. Dua hal yang patut direnungkan: ¦ Two things worth thinking over:
-* **Penuh dalam kode Gray**: ‹wp - rp = depth› dalam biner berarti hanya bit teratas yang beda. Dalam Gray, karena $g=b\oplus(b\gg1)$, itu membalik **dua** bit teratas. Itulah ‹{~rg2[AW:AW-1], ...}›. ¦ **Full in Gray code**: ‹wp - rp = depth› in binary means only the top bit differs. In Gray, since $g=b\oplus(b\gg1)$, that inverts the **two** top bits. Hence ‹{~rg2[AW:AW-1], ...}›.
-* **Benderanya pesimis, dan itu aman.** Penulis melihat pointer baca yang terlambat dua siklus, jadi ia bisa mengira penuh padahal sudah ada tempat. Yang nggak pernah terjadi: mengira ada tempat padahal penuh. ¦ **The flags are pessimistic, and that is safe.** The writer sees a read pointer two cycles old, so it may believe the FIFO is full when a slot is already free. What never happens is believing there is room when it is full.
+. ‹rg1› dan ‹rg2› adalah sinkronisator untuk pointer baca di domain penulis. ‹wg1› dan ‹wg2› melakukan hal yang sama ke arah lain. Akhiran ‹_n› berarti nilai yang berikutnya. Dua hal di sini perlu dijelaskan lebih jauh. ¦ ‹rg1› and ‹rg2› are the synchroniser for the read pointer in the writer's domain. ‹wg1› and ‹wg2› do the same in the other direction. The ending ‹_n› means the next value. Two things here need more explanation.
+. **Penuh dalam kode Gray.** FIFO penuh kalau pointer tulis tepat satu putaran di depan pointer baca. Dalam biner itu berarti hanya bit teratasnya yang berbeda. Di $g=b\oplus(b\gg1)$ bit teratas dari $b$ ikut dalam **dua** bit, yaitu bit teratas dari $g$ dan bit di bawahnya. Jadi dalam kode Gray kedua bit teratas berbeda dan yang lain sama. Itulah arti dari ‹{~rg2[AW:AW-1], rg2[AW-2:0]}›. ¦ **Full in Gray code.** The FIFO is full if the write pointer is exactly one turn ahead of the read pointer. In binary that means only the top bit differs. In $g=b\oplus(b\gg1)$ the top bit of $b$ takes part in **two** bits, the top bit of $g$ and the bit below it. So in Gray code the two top bits differ and the others are equal. That is the meaning of ‹{~rg2[AW:AW-1], rg2[AW-2:0]}›.
+. **Benderanya terlambat, dan itu aman.** Penulis melihat pointer baca yang berumur dua periode. Jadi ia bisa mengira FIFO-nya penuh, padahal sudah ada tempat. Yang tidak pernah terjadi adalah sebaliknya. Pointer baca yang lama selalu berarti **lebih sedikit** tempat kosong daripada yang sebenarnya. Untuk ‹empty› di sisi pembaca berlaku hal yang sama. ¦ **The flags are late, and that is safe.** The writer sees a read pointer that is two periods old. So it may believe that the FIFO is full when there is already room. What never happens is the opposite. An old read pointer always means **less** room than there really is. The same holds for ‹empty› on the reader's side.
+. Testbench-nya memakai dua clock tanpa hubungan yang tetap, sekitar 143 dan 94 MHz. Penulis mengirim 0, 1, 2, dan seterusnya, dan pembaca memeriksa bahwa tidak ada yang hilang atau tertukar. ¦ The testbench uses two clocks without a fixed relation, about 143 and 94 MHz. The writer sends 0, 1, 2 and so on, and the reader checks that nothing is lost or out of order.
 $ verilog/tb_async_fifo.v
 > async_fifo
-! Tes ini lulus, tapi ingat apa yang **nggak** ditunjukkannya: simulatornya nggak punya metastabilitas. Hapus satu tahap sinkronisator dan tes ini tetap lulus. CDC diperiksa dengan alat struktural (lint CDC) yang mencari penyeberangan tanpa sinkronisator, ditambah simulasi yang sengaja menyuntikkan jeda acak di sinkronisator. ¦ This test passes, but remember what it does **not** show: the simulator has no metastability. Remove a synchroniser stage and it still passes. CDC is checked with structural tools (CDC lint) that look for crossings without synchronisers, plus simulation that injects random delays into the synchronisers.
-{ Kirim **satu** kata 32 bit sesekali dari ‹clk_a› ke ‹clk_b› tanpa FIFO. Rancang protokolnya, dan jelaskan kenapa kata itu sendiri nggak perlu disinkronkan. ¦ Send a **single** 32-bit word now and then from ‹clk_a› to ‹clk_b› without a FIFO. Design the protocol, and explain why the word itself needs no synchroniser.
-* A menaruh data di register, lalu di siklus yang sama atau setelahnya membalik ‹req› (toggle). ¦ A puts the data in a register, and in the same cycle or later toggles ‹req›.
-* B menyinkronkan ‹req› dengan dua flip-flop, melihat perubahan, mengambil data, lalu membalik ‹ack›. ¦ B synchronises ‹req› with two flip-flops, sees the change, takes the data, then toggles ‹ack›.
-* A menyinkronkan ‹ack›, dan baru boleh mengubah data setelah melihatnya. ¦ A synchronises ‹ack›, and may only change the data after seeing it.
-. Saat B mengambil data, data itu sudah diam selama minimal satu siklus ‹clk_b› penuh, karena ‹req› tertunda di sinkronisator. Jadi setup dan hold-nya aman. Yang disinkronkan adalah **kapan**, bukan **apa**. Ongkosnya: satu kata per beberapa siklus dua clock. Kalau butuh kecepatan penuh, itulah gunanya FIFO asinkron. ¦ When B takes the data it has been still for at least a full ‹clk_b› cycle, because ‹req› was delayed in the synchroniser. So setup and hold are met. What is synchronised is **when**, not **what**. The cost: one word per several cycles of both clocks. If you need full speed, that is what the asynchronous FIFO is for.
+! Tes ini lulus, tetapi ingat apa yang **tidak** ditunjukkannya. Simulatornya tidak mengenal metastabilitas. Kalau satu tahap dari sinkronisator dihapus, tesnya tetap lulus. Karena itu CDC diperiksa dengan alat khusus yang disebut **CDC lint**, yang membaca kodenya dan mencari penyeberangan tanpa sinkronisator. Di samping itu ada simulasi yang sengaja menambahkan keterlambatan acak di sinkronisatornya. ¦ This test passes, but remember what it does **not** show. The simulator knows no metastability. If one stage of a synchroniser is removed, the test still passes. That is why CDC is checked with a special tool called **CDC lint**, which reads the code and looks for crossings without a synchroniser. Besides that there are simulations that deliberately add random delays in the synchronisers.
+# Ringkasan ¦ Summary
+| Yang dikirim ¦ What is sent | Cara yang aman ¦ The safe way |
+| Satu bit yang berubah perlahan ¦ One bit that changes slowly | Dua flip-flop ¦ Two flip-flops |
+| Pulsa yang pendek ¦ A short pulse | Toggle, dua flip-flop, lalu deteksi perubahan ¦ Toggle, two flip-flops, then detect the change |
+| Satu kata sesekali ¦ One word now and then | Kata itu diam, dan ‹req› serta ‹ack› disinkronkan ¦ The word stays still, and ‹req› and ‹ack› are synchronised |
+| Penghitung atau pointer ¦ A counter or pointer | Kode Gray, lalu dua flip-flop per bit ¦ Gray code, then two flip-flops per bit |
+| Aliran data ¦ A stream of data | FIFO asinkron ¦ Asynchronous FIFO |
+# Tantangan ¦ Challenges
+{ **Satu kata, tanpa FIFO.** Dari ‹clk_a› ke ‹clk_b› harus dikirim **satu** kata 32 bit sesekali. Rancang caranya tanpa FIFO, dan jelaskan kenapa kata itu sendiri tidak perlu disinkronkan. ¦ **One word, without a FIFO.** From ‹clk_a› to ‹clk_b› a **single** 32-bit word must be sent now and then. Design a way without a FIFO, and explain why the word itself needs no synchroniser.
+. Kita memakai dua sinyal satu bit, dan keduanya toggle: ‹req› (request, permintaan) dari A ke B, dan ‹ack› (acknowledge, tanda terima) dari B ke A. ¦ We use two one-bit signals, both of them toggles: ‹req› (request) from A to B, and ‹ack› (acknowledge) from B to A.
+* **Langkah 1.** A menaruh kata itu di sebuah register, dan di tepi yang sama atau setelahnya membalik ‹req›. ¦ **Step 1.** A puts the word in a register, and at the same edge or later inverts ‹req›.
+* **Langkah 2.** B menyinkronkan ‹req› dengan dua flip-flop. Saat melihat perubahannya, B mengambil kata itu dan membalik ‹ack›. ¦ **Step 2.** B synchronises ‹req› with two flip-flops. When it sees the change, B takes the word and inverts ‹ack›.
+* **Langkah 3.** A menyinkronkan ‹ack›. Baru setelah melihat perubahannya, A boleh mengubah kata itu. ¦ **Step 3.** A synchronises ‹ack›. Only after seeing its change may A alter the word.
+. **Kenapa katanya aman.** ‹req› tertahan di sinkronisator setidaknya satu periode ‹clk_b›. Jadi saat B mengambil katanya, kata itu sudah diam selama itu, dan setup serta hold-nya dipenuhi. Yang disinkronkan adalah **kapan**, dan bukan **apa**. ¦ **Why the word is safe.** ‹req› is held up in the synchroniser for at least one period of ‹clk_b›. So when B takes the word, it has been still for that long, and setup and hold are met. What is synchronised is **when**, and not **what**.
+. **Harganya.** Satu kata memerlukan beberapa periode dari kedua clock. Kalau kecepatan penuh diperlukan, pakailah FIFO asinkron. ¦ **The price.** One word takes several periods of both clocks. If full speed is needed, use an asynchronous FIFO.
 }
-{ Pointer Gray dikirim ke domain lain, tapi kawat bit terendahnya telat lebih dari satu periode clock pengirim. Tunjukkan dengan contoh bahwa penerima bisa melihat pointer yang **belum pernah ditulis**. Apa akibatnya, dan aturan apa yang mencegahnya? ¦ A Gray pointer is sent to another domain, but the wire of its lowest bit lags by more than one period of the sending clock. Show by example that the receiver can see a pointer value that was **never written**. What happens then, and which rule prevents it?
-. Gray 0, 1, 2 adalah ‹0000›, ‹0001›, ‹0011›. Pengirim sudah sampai di 2, tapi perubahan bit 0 (dari langkah pertama) belum tiba, sedangkan bit 1 sudah. Penerima melihat ‹0010›, yaitu Gray untuk **3**. ¦ Gray 0, 1, 2 are ‹0000›, ‹0001›, ‹0011›. The sender has reached 2, but the change of bit 0 (from the first step) has not arrived while bit 1 has. The receiver sees ‹0010›, which is Gray for **3**.
-. FIFO mengira ada 3 kata padahal baru 2, lalu membaca sampah. Dari 6 ke 8 kejadiannya sama: terbaca 9. ¦ The FIFO believes there are 3 words when only 2 exist, and reads garbage. The same happens from 6 to 8: it reads 9.
-. Jaminan Gray berbunyi "paling banyak satu bit sedang berubah", dan itu hanya benar kalau semua bit satu langkah tiba sebelum langkah berikutnya mulai. Aturannya: beda jeda antar bit harus kurang dari satu periode pengirim. Di alat timing itu ditulis sebagai ‹set_max_delay -datapath_only› atau ‹set_bus_skew›. Kalau jalurnya cuma diberi ‹set_false_path›, bug ini lolos dan simulasi RTL nggak akan pernah menunjukkannya. ¦ Gray's guarantee is "at most one bit is changing", and that holds only if all bits of one step arrive before the next step starts. The rule: the skew between bits must stay below one period of the sender. In timing tools that is ‹set_max_delay -datapath_only› or ‹set_bus_skew›. If the path only gets ‹set_false_path›, this bug slips through, and RTL simulation will never show it.
+{ **Kode Gray yang tetap salah.** Sebuah pointer dalam kode Gray dikirim ke domain lain. Tetapi kabel dari bit terendahnya lebih lambat dari kabel yang lain, dengan selisih lebih dari satu periode clock pengirim. Tunjukkan dengan sebuah contoh bahwa penerima bisa melihat pointer yang **belum pernah dikirim**. Apa akibatnya, dan aturan apa yang mencegahnya? ¦ **Gray code that is still wrong.** A pointer in Gray code is sent to another domain. But the wire of its lowest bit is slower than the other wires, by more than one period of the sending clock. Show with an example that the receiver can see a pointer that was **never sent**. What is the consequence, and which rule prevents it?
+. **Langkah 1: contohnya.** Kode Gray dari 0, 1, dan 2 adalah ‹0000›, ‹0001›, dan ‹0011›. Pengirim sudah sampai di 2. Perubahan bit 0, dari langkah pertama, belum tiba. Perubahan bit 1, dari langkah kedua, sudah. Penerima melihat ‹0010›, dan itu kode Gray dari **3**. ¦ **Step 1: the example.** The Gray codes of 0, 1 and 2 are ‹0000›, ‹0001› and ‹0011›. The sender has reached 2. The change of bit 0, from the first step, has not arrived. The change of bit 1, from the second step, has. The receiver sees ‹0010›, and that is the Gray code of **3**.
+. **Langkah 2: akibatnya.** FIFO mengira ada 3 kata, padahal baru ada 2, dan pembaca mengambil sebuah kata yang belum ditulis. Hal yang sama terjadi dari 6 ke 8, di mana penerima membaca 9. ¦ **Step 2: the consequence.** The FIFO believes there are 3 words when there are only 2, and the reader takes a word that has not been written. The same happens from 6 to 8, where the receiver reads 9.
+. **Langkah 3: aturannya.** Jaminan dari kode Gray adalah bahwa paling banyak satu bit sedang berubah. Itu hanya benar kalau semua bit dari satu langkah tiba sebelum langkah berikutnya mulai. Jadi selisih keterlambatan di antara bit-bitnya harus kurang dari satu periode pengirim. ¦ **Step 3: the rule.** The guarantee of Gray code is that at most one bit is changing. That holds only if all bits of one step arrive before the next step begins. So the difference in delay between the bits must be less than one period of the sender.
+. **Artinya.** Di alat pemeriksa waktu aturan itu ditulis sebagai ‹set_max_delay -datapath_only› atau ‹set_bus_skew›. Kalau jalurnya hanya diberi ‹set_false_path›, yang berarti “jangan periksa”, kesalahan ini lolos. Simulasi RTL tidak akan pernah menunjukkannya. ¦ **What it means.** In timing tools this rule is written as ‹set_max_delay -datapath_only› or ‹set_bus_skew›. If the path is only given ‹set_false_path›, which means “do not check”, this mistake slips through. RTL simulation will never show it.
 }
-? Kenapa dua flip-flop, bukan satu? ¦ Why two flip-flops rather than one?
-+ Supaya yang pertama punya satu siklus penuh untuk keluar dari metastabilitas ¦ So that the first has a full cycle to leave metastability
-- Supaya sinyalnya lebih kuat ¦ To make the signal stronger
-- Supaya datanya jadi dua bit ¦ To turn the data into two bits
-- Supaya dua clock jadi sefase ¦ To bring the two clocks into phase
-^ Peluang gagalnya turun eksponensial terhadap waktu pulih. ¦ The probability of failure falls exponentially with recovery time.
-? Penghitung biner 4 bit dari 7 ke 8 disinkronkan per bit. Nilai yang mungkin terlihat? ¦ A 4-bit binary counter goes from 7 to 8 and each bit is synchronised separately. What may be seen?
+? Kenapa sebuah sinkronisator memakai dua flip-flop, dan bukan satu? ¦ Why does a synchroniser use two flip-flops, and not one?
++ Supaya yang pertama punya satu periode penuh untuk keluar dari metastabilitas ¦ So that the first has a full period to leave metastability
+- Supaya sinyalnya menjadi lebih kuat ¦ So that the signal becomes stronger
+- Supaya datanya menjadi dua bit ¦ So that the data become two bits
+- Supaya kedua clock menjadi sefase ¦ So that the two clocks come into phase
+^ Peluang gagalnya turun secara eksponensial dengan waktu yang tersedia untuk tenang. ¦ The probability of failure falls exponentially with the time available to settle.
+? Sebuah penghitung biner 4 bit pergi dari 7 ke 8, dan setiap bitnya disinkronkan sendiri-sendiri. Nilai apa yang bisa terlihat? ¦ A 4-bit binary counter goes from 7 to 8, and each of its bits is synchronised separately. Which values may be seen?
 + Nilai apa pun dari 0 sampai 15 ¦ Any value from 0 to 15
 - Hanya 7 atau 8 ¦ Only 7 or 8
 - Hanya 8 ¦ Only 8
 - 7, 8, atau ‹x› ¦ 7, 8 or ‹x›
-^ Keempat bit berubah, dan masing-masing bebas terlihat lama atau baru: $2^4$ kemungkinan. ¦ All four bits change, and each may appear old or new: $2^4$ possibilities.
-? Kode Gray dari ‹1101›? ¦ The Gray code of ‹1101›?
+^ Keempat bitnya berubah, dan masing-masing bisa terlihat lama atau baru. Itu memberi $2^4$ kemungkinan. ¦ All four bits change, and each may be seen old or new. That gives $2^4$ possibilities.
+? Apa kode Gray dari ‹1101›? ¦ What is the Gray code of ‹1101›?
 + ‹1011›
 - ‹1001›
 - ‹0010›
 - ‹1110›
-^ ‹1101 ^ 0110 = 1011›. ¦ ‹1101 ^ 0110 = 1011›.
-? Pointer yang terlambat dua siklus di FIFO asinkron berakibat apa? ¦ What is the effect of pointers arriving two cycles late in an asynchronous FIFO?
-+ Penuh atau kosong bertahan lebih lama dari yang perlu, tapi data aman ¦ Full or empty lasts longer than needed, but data is safe
-- Data kadang hilang ¦ Data is sometimes lost
-- FIFO harus dua kali lebih dalam supaya benar ¦ The FIFO must be twice as deep to be correct
-- Penulis bisa menimpa kata yang belum dibaca ¦ The writer may overwrite unread words
-^ Kesalahannya selalu ke arah yang aman. Yang turun cuma throughput, sedikit. ¦ The error is always in the safe direction. Only throughput suffers, a little.
-? Pulsa 1 siklus dari 400 MHz perlu dilihat di 100 MHz. Cara yang benar? ¦ A 1-cycle pulse at 400 MHz must be seen at 100 MHz. The right way?
-+ Ubah jadi toggle, sinkronkan, lalu deteksi perubahan ¦ Turn it into a toggle, synchronise, then detect the change
-- Dua flip-flop saja di 100 MHz ¦ Just two flip-flops at 100 MHz
+^ Digeser satu bit ke kanan menjadi ‹0110›, dan ‹1101 ^ 0110 = 1011›. ¦ Shifted right by one bit it is ‹0110›, and ‹1101 ^ 0110 = 1011›.
+? Di sebuah FIFO asinkron pointernya tiba terlambat dua periode. Apa akibatnya? ¦ In an asynchronous FIFO the pointers arrive two periods late. What is the effect?
++ Penuh atau kosong bertahan lebih lama dari yang perlu, tetapi datanya aman ¦ Full or empty lasts longer than needed, but the data are safe
+- Datanya kadang-kadang hilang ¦ The data are sometimes lost
+- FIFO-nya harus dua kali lebih dalam supaya benar ¦ The FIFO must be twice as deep to be right
+- Penulis bisa menimpa kata yang belum dibaca ¦ The writer may overwrite words that have not been read
+^ Kesalahannya selalu ke arah yang aman. Yang berkurang hanya sedikit kecepatan. ¦ The error is always in the safe direction. All that is lost is a little speed.
+? Sebuah pulsa selama 1 periode dari 400 MHz harus dilihat di domain 100 MHz. Bagaimana cara yang benar? ¦ A pulse of 1 period of 400 MHz must be seen in a 100 MHz domain. What is the right way?
++ Ubah menjadi toggle, sinkronkan, lalu deteksi perubahannya ¦ Turn it into a toggle, synchronise it, then detect the change
+- Cukup dua flip-flop di 100 MHz ¦ Just two flip-flops at 100 MHz
 - Tiga flip-flop di 100 MHz ¦ Three flip-flops at 100 MHz
-- Kode Gray ¦ Gray code
-^ Pulsa 2.5 ns bisa jatuh seluruhnya di antara dua tepi berjarak 10 ns. Menambah tahap nggak menolong, karena nggak pernah tertangkap. ¦ A 2.5 ns pulse can fall entirely between edges 10 ns apart. More stages do not help, since it was never captured.
-? Kenapa simulasi RTL biasa nggak menemukan sinkronisator yang hilang? ¦ Why does ordinary RTL simulation not find a missing synchroniser?
-+ Simulator selalu mengambil 0 atau 1 yang bersih, tanpa metastabilitas ¦ The simulator always captures a clean 0 or 1, with no metastability
-- Simulator menolak dua clock ¦ Simulators reject two clocks
-- Karena sinkronisator dihapus saat kompilasi ¦ Because synchronisers are removed at compile time
-- Karena clock di simulator selalu sefase ¦ Because simulated clocks are always in phase
-^ Itulah kenapa CDC punya alat pemeriksanya sendiri. ¦ That is why CDC has its own checking tools.
+- Ubah pulsanya menjadi kode Gray ¦ Turn the pulse into Gray code
+^ Pulsa 2.5 ns bisa jatuh seluruhnya di antara dua tepi yang berjarak 10 ns. Menambah flip-flop tidak menolong kalau pulsanya tidak pernah tertangkap. ¦ A pulse of 2.5 ns can fall entirely between two edges that are 10 ns apart. More flip-flops do not help if the pulse was never captured.
+? Kenapa simulasi RTL biasa tidak menemukan sinkronisator yang hilang? ¦ Why does an ordinary RTL simulation not find a missing synchroniser?
++ Karena di simulator setiap register selalu menangkap 0 atau 1 yang bersih ¦ Because in a simulator every register always captures a clean 0 or 1
+- Karena simulator menolak rancangan dengan dua clock ¦ Because simulators reject designs with two clocks
+- Karena sinkronisator dihapus saat kompilasi ¦ Because synchronisers are removed during compilation
+- Karena clock di dalam simulator selalu sefase ¦ Because clocks in a simulator are always in phase
+^ Itulah sebabnya CDC punya alat pemeriksanya sendiri. ¦ That is why CDC has checking tools of its own.
 `),
 ];
