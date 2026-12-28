@@ -239,181 +239,235 @@ $ hitung.py
 ^ Kalau ‹hi = lo + 1›, ‹mid› sama dengan ‹lo›, dan selangnya tidak lagi mengecil. ¦ If ‹hi = lo + 1›, ‹mid› equals ‹lo›, and the interval no longer shrinks.
 `),
 
-lesson('py-array', 'py-alat', 'Array, vektorisasi, dan plot ¦ Arrays, vectorisation and plots', 'Satu baris NumPy menggantikan dua loop. Di baliknya cuma ada langkah di memori dan perkalian matriks. ¦ One line of NumPy replaces two loops. Behind it are just strides in memory and matrix products.', String.raw`
-. Loop Python bekerja puluhan kali lebih lambat dari C karena tiap angka adalah objek tersendiri. NumPy menyimpan angkanya berjejer tanpa sela dan menjalankan loopnya di C. Caramu berpikir ikut berubah: bukan "untuk tiap $i$", tapi "operasi apa pada seluruh vektor". ¦ A Python loop is tens of times slower than C because every number is an object of its own. NumPy stores the numbers side by side and runs the loop in C. Your way of thinking changes too: not "for every $i$" but "which operation on the whole vector".
+lesson('py-array', 'py-alat', 'Array, vektorisasi, dan plot ¦ Arrays, vectorisation and plots', 'Bab ini menjelaskan bagaimana sebuah array disimpan di memori, bagaimana satu baris NumPy menggantikan sebuah loop, dan mengapa itu sama dengan perkalian matriks. ¦ This chapter explains how an array is stored in memory, how one line of NumPy replaces a loop, and why this is the same as a matrix product.', String.raw`
+. Sebuah loop di Python bekerja puluhan kali lebih lambat daripada loop yang sama di bahasa C. Penyebabnya adalah bahwa setiap bilangan di Python adalah sebuah objek tersendiri di memori, dengan tipe dan pengelolaannya sendiri. Untuk sinyal dengan sejuta sampel itu terlalu lambat. ¦ A loop in Python runs tens of times slower than the same loop in the language C. The reason is that every number in Python is an object of its own in memory, with its own type and bookkeeping. For a signal of a million samples that is too slow.
+: Array ¦ Array :: Deretan bilangan dengan tipe yang sama, yang disimpan berdampingan di memori tanpa sela. ¦ A row of numbers of the same type, stored side by side in memory without gaps.
+: NumPy ¦ NumPy :: Paket Python untuk array. Ia menjalankan loopnya di C. Di kode kita ia disebut ‹np›. ¦ The Python package for arrays. It runs its loops in C. In our code it is called ‹np›.
+: Vektorisasi ¦ Vectorisation :: Mengganti loop yang ditulis di Python dengan satu operasi pada seluruh array. ¦ Replacing a loop written in Python by one operation on a whole array.
+. Dengan NumPy cara berpikir kita juga berubah. Kita tidak lagi bertanya "apa yang terjadi untuk setiap $i$?", tetapi "operasi apa yang bekerja pada seluruh vektor?". ¦ With NumPy our way of thinking changes too. We no longer ask "what happens for every $i$?", but "which operation works on the whole vector?".
 # Bentuk dan langkah ¦ Shape and strides
-. Array dua dimensi adalah **satu** deret angka ditambah aturan mencari alamat: ‹a[i, j]› ada di $i\,s_0+j\,s_1$. $(s_0,s_1)$ disebut *strides*. Transpos cukup menukar keduanya. ¦ A two-dimensional array is **one** row of numbers plus a rule for the address: ‹a[i, j]› is at $i\,s_0+j\,s_1$. $(s_0,s_1)$ are called the strides. A transpose just swaps them.
+. Memori komputer hanya punya satu arah: alamat 0, 1, 2, dan seterusnya. Bagaimana sebuah tabel dengan baris dan kolom disimpan di sana? ¦ The memory of a computer has only one direction: address 0, 1, 2 and so on. How is a table with rows and columns stored there?
+: Bentuk ¦ Shape :: Banyaknya data di setiap arah, misalnya $(3,4)$ untuk 3 baris dan 4 kolom. ¦ The number of items in each direction, such as $(3,4)$ for 3 rows and 4 columns.
+: Strides ¦ Strides :: Bilangan $(s_0,s_1)$ yang menentukan alamat: ‹a[i, j]› ada di $i\,s_0+j\,s_1$, dihitung dari awal. Jadi $s_0$ adalah lompatan ke baris berikutnya, dan $s_1$ ke kolom berikutnya. ¦ The numbers $(s_0,s_1)$ that determine the address: ‹a[i, j]› is at $i\,s_0+j\,s_1$, counted from the start. So $s_0$ is the jump to the next row, and $s_1$ to the next column.
+. Jadi sebuah array dua dimensi adalah **satu** deret bilangan bersama sebuah aturan untuk alamatnya. Untuk mentransposnya kita tidak perlu memindahkan satu bilangan pun. Cukup menukar $s_0$ dan $s_1$. Program berikut membuat array seperti itu dari nol, tanpa NumPy. Di sana strides dihitung dalam banyaknya bilangan. ¦ So a two-dimensional array is **one** row of numbers together with a rule for the address. To transpose it we need not move a single number. Swapping $s_0$ and $s_1$ is enough. The following program builds such an array from scratch, without NumPy. There the strides are counted in numbers.
 $ susun.py
 > susun
-. Karena itu ‹b = a.T› dan ‹b = a[:, ::2]› adalah **tampilan**, bukan salinan: mengubah ‹b› mengubah ‹a›. Kalau butuh salinan, tulis ‹.copy()›. ¦ That is why ‹b = a.T› and ‹b = a[:, ::2]› are **views**, not copies: changing ‹b› changes ‹a›. If you need a copy, write ‹.copy()›.
-{= Array ‹float64› berbentuk $(100,200,3)$ (gambar berwarna). Berapa bita dari awal letak ‹a[10, 20, 1]›? ¦ A ‹float64› array of shape $(100,200,3)$ (a colour picture). How many bytes from the start is ‹a[10, 20, 1]›?
-. Indeks terakhir paling rapat: langkahnya 1, 3, dan $200\cdot3=600$ angka. $10\cdot600+20\cdot3+1=6061$ angka, dikali 8 bita: 48488. ¦ The last index is the densest: strides of 1, 3 and $200\cdot3=600$ numbers. $10\cdot600+20\cdot3+1=6061$ numbers, times 8 bytes: 48488.
-. Akibat praktisnya: menjumlahkan sepanjang indeks terakhir membaca memori berurutan dan jauh lebih cepat daripada melompat-lompat 4800 bita. ¦ In practice: summing along the last index reads memory in order and is far faster than jumping 4800 bytes at a time.
+: Tampilan ¦ View :: Array yang memakai data yang sama dengan array lain, dengan aturan alamat yang berbeda. ¦ An array that uses the same data as another array, with a different address rule.
+. ‹b = a.T› (transpos) dan ‹b = a[:, ::2]› (setiap kolom kedua) adalah tampilan, bukan salinan. Akibatnya, mengubah ‹b› juga mengubah ‹a›. Baris terakhir dari bagian pertama keluaran itu menunjukkannya. Kalau kamu membutuhkan sebuah salinan, tulis ‹.copy()›. ¦ ‹b = a.T› (the transpose) and ‹b = a[:, ::2]› (every second column) are views, not copies. As a consequence, changing ‹b› changes ‹a› too. The last line of the first part of that output shows this. If you need a copy, write ‹.copy()›.
+{= Sebuah gambar berwarna disimpan sebagai array ‹float64› dengan bentuk $(100,200,3)$: 100 baris, 200 kolom, dan 3 warna. Setiap ‹float64› memakai 8 byte. Berapa byte dari awal letak ‹a[10, 20, 1]›? ¦ A colour picture is stored as a ‹float64› array of shape $(100,200,3)$: 100 rows, 200 columns and 3 colours. Every ‹float64› takes 8 bytes. How many bytes from the start is ‹a[10, 20, 1]›?
+. **Strides-nya.** Indeks terakhir yang paling rapat. Dihitung dalam bilangan, langkahnya 1 untuk warna, 3 untuk kolom, dan $200\cdot3=600$ untuk baris. ¦ **The strides.** The last index is the densest. Counted in numbers, the steps are 1 for the colour, 3 for the column, and $200\cdot3=600$ for the row.
+. **Alamatnya.** $10\cdot600+20\cdot3+1=6061$ bilangan, jadi $6061\cdot8=48488$ byte. ¦ **The address.** $10\cdot600+20\cdot3+1=6061$ numbers, so $6061\cdot8=48488$ bytes.
+. **Artinya.** Kalau kita menjumlahkan sepanjang indeks terakhir, memorinya dibaca berurutan. Itu jauh lebih cepat daripada melompat 4800 byte setiap kali, karena [cache](#/chips/lessons/ak-cache) mengambil data yang berdampingan sekaligus. ¦ **What it means.** If we sum along the last index, memory is read in order. That is much faster than jumping 4800 bytes every time, because the [cache](#/chips/lessons/ak-cache) fetches neighbouring data together.
 }
 # Penyiaran ¦ Broadcasting
-. Dua array dengan bentuk berbeda dicocokkan **dari kanan**. Tiap pasangan ukuran harus sama, atau salah satunya 1; ukuran 1 diulang tanpa disalin (stridenya nol). ¦ Two arrays of different shapes are matched **from the right**. Each pair of sizes must be equal, or one of them 1; a size of 1 is repeated without copying (its stride is zero).
+. Sering kita ingin menjumlahkan dua array dengan bentuk yang berbeda, misalnya mengurangkan rata-rata setiap kolom dari sebuah tabel. NumPy punya satu aturan untuk itu. ¦ We often want to add two arrays of different shapes, such as subtracting the mean of every column from a table. NumPy has one rule for that.
+: Penyiaran ¦ Broadcasting :: Bentuk kedua array dicocokkan **dari kanan**. Setiap pasangan ukuran harus sama, atau salah satunya harus 1. Arah dengan ukuran 1, atau yang tidak ada, diulang sebanyak yang dibutuhkan. ¦ The shapes of the two arrays are matched **from the right**. Every pair of sizes must be equal, or one of them must be 1. A direction of size 1, or one that is missing, is repeated as often as needed.
+. Pengulangan itu tidak membuat salinan. NumPy cukup memakai stride nol untuk arah itu, jadi ia membaca bilangan yang sama lagi. ¦ That repetition makes no copy. NumPy simply uses a stride of zero for that direction, so it reads the same number again.
 | ‹a.shape› | ‹b.shape› | ‹(a + b).shape› |
 | $(5,4)$ | $(4,)$ | $(5,4)$ |
 | $(5,1)$ | $(4,)$ | $(5,4)$ |
-| $(5,4)$ | $(5,)$ | error |
+| $(5,4)$ | $(5,)$ | Error: 4 tidak cocok dengan 5 ¦ Error: 4 does not match 5 |
 | $(8,1,6)$ | $(7,1)$ | $(8,7,6)$ |
-{= Hitung jarak antara semua pasangan dari $n$ titik di ruang, tanpa loop. ¦ Compute the distances between all pairs of $n$ points in space, without a loop.
+{= Hitung jarak di antara semua pasangan dari $n$ titik di ruang, tanpa loop. Array ‹p› punya bentuk $(n,3)$, satu baris untuk setiap titik. ¦ Compute the distances between all pairs of $n$ points in space, without a loop. The array ‹p› has the shape $(n,3)$, one row for every point.
 _ d = np.sqrt(((p[:, None, :] - p[None, :, :]) ** 2).sum(axis=2))    # p has shape (n, 3)
-. $(n,1,3)$ dan $(1,n,3)$ menjadi $(n,n,3)$, lalu dijumlahkan sepanjang indeks terakhir. Memorinya $24n^2$ bita: untuk $n=10^4$ sudah 2.4 GB. Vektorisasi menukar waktu dengan memori. ¦ $(n,1,3)$ and $(1,n,3)$ become $(n,n,3)$, then the last index is summed away. That takes $24n^2$ bytes: 2.4 GB already for $n=10^4$. Vectorising trades time for memory.
+. **Bagaimana ini bekerja?** ‹None› menambahkan sebuah arah dengan ukuran 1. Jadi bentuk $(n,1,3)$ dikurangi $(1,n,3)$ menjadi $(n,n,3)$: semua selisih dari semua pasangan. ‹sum(axis=2)› menjumlahkan sepanjang arah terakhir, jadi ketiga koordinat. ¦ **How does this work?** ‹None› adds a direction of size 1. So the shape $(n,1,3)$ minus $(1,n,3)$ becomes $(n,n,3)$: all differences of all pairs. ‹sum(axis=2)› adds along the last direction, so the three coordinates.
+. **Harganya.** Array di tengah itu memakai $3n^2\cdot8=24n^2$ byte. Untuk $n=10^4$ itu sudah 2.4 GB. Vektorisasi sering menukar waktu dengan memori. ¦ **The price.** That intermediate array takes $3n^2\cdot8=24n^2$ bytes. For $n=10^4$ that is already 2.4 GB. Vectorising often trades time for memory.
 }
 # Vektorisasi adalah aljabar linear ¦ Vectorising is linear algebra
+. Loop mana yang bisa diganti dengan operasi pada seluruh array? Untuk semua operasi yang linear jawabannya selalu ya, dan alasannya datang dari aljabar linear. $e_j$ di bawah ini adalah array yang semua isinya 0, kecuali 1 di tempat $j$. ¦ Which loops can be replaced by an operation on the whole array? For all linear operations the answer is always yes, and the reason comes from linear algebra. Below, $e_j$ is the array with all entries 0, except a 1 at place $j$.
 {! Tiap operasi $T$ dari array sepanjang $n$ ke array sepanjang $m$ yang memenuhi $T(ax+by)=aT(x)+bT(y)$ adalah perkalian dengan satu matriks $m\times n$, yang kolom ke-$j$ nya $T(e_j)$. ¦ Every operation $T$ from arrays of length $n$ to arrays of length $m$ with $T(ax+by)=aT(x)+bT(y)$ is multiplication by one $m\times n$ matrix, whose column $j$ is $T(e_j)$.
-. **Asumsi:** bilangannya tepat (tanpa pembulatan). ¦ **Assumption:** exact numbers (no rounding).
-. $x=\sum_jx_je_j$, jadi $T(x)=\sum_jx_jT(e_j)$: kombinasi kolom, persis definisi $Ax$. $\blacksquare$ ¦ $x=\sum_jx_je_j$, so $T(x)=\sum_jx_jT(e_j)$: a combination of columns, exactly the definition of $Ax$. $\blacksquare$
-. Selisih ‹x[1:] - x[:-1]›, jumlah kumulatif ‹np.cumsum›, rata-rata berjalan, [konvolusi](#/signals/lessons/konvolusi), [DFT](#/signals/lessons/dft): semuanya matriks. Loop yang isinya linear selalu bisa diganti. ¦ Differences ‹x[1:] - x[:-1]›, running sums ‹np.cumsum›, moving averages, [convolution](#/signals/lessons/konvolusi), the [DFT](#/signals/lessons/dft): all are matrices. A loop with a linear body can always be replaced.
-. **Batas berlakunya:** "bisa" bukan "cepat". Matriksnya punya $mn$ angka, sedangkan ‹cumsum› cukup $n$ penjumlahan. Dan loop yang langkah berikutnya bergantung nonlinear pada sebelumnya, seperti [simulasi](#/math/lessons/py-simulasi) dioda, tetap harus loop. ¦ **Where it stops:** "possible" is not "fast". The matrix has $mn$ numbers, while ‹cumsum› takes $n$ additions. And a loop whose next step depends nonlinearly on the last, such as [simulating](#/math/lessons/py-simulasi) a diode, must stay a loop.
+. **Asumsi:** bilangannya tepat, jadi tanpa pembulatan. ¦ **Assumption:** exact numbers, so no rounding.
+. **Langkah 1: pecah masukannya.** $x=\sum_jx_je_j$. ¦ **Step 1: split the input.** $x=\sum_jx_je_j$.
+. **Langkah 2: pakai kelinearan.** $T(x)=\sum_jx_jT(e_j)$. Itu sebuah kombinasi dari kolom-kolom $T(e_j)$, dan itu tepat definisi dari $Ax$. $\blacksquare$ ¦ **Step 2: use linearity.** $T(x)=\sum_jx_jT(e_j)$. That is a combination of the columns $T(e_j)$, and that is exactly the definition of $Ax$. $\blacksquare$
+. **Artinya.** Selisih yang berurutan ‹x[1:] - x[:-1]›, jumlah kumulatif ‹np.cumsum›, rata-rata berjalan, [konvolusi](#/signals/lessons/konvolusi), dan [DFT](#/signals/lessons/dft) semuanya adalah matriks. ¦ **What it means.** Successive differences ‹x[1:] - x[:-1]›, the running sum ‹np.cumsum›, moving averages, [convolution](#/signals/lessons/konvolusi) and the [DFT](#/signals/lessons/dft) are all matrices.
+. **Batas berlakunya:** "bisa" tidak sama dengan "cepat". Matriksnya punya $mn$ bilangan, sedangkan ‹cumsum› cukup dengan $n$ penjumlahan. Dan kalau setiap langkah bergantung secara tidak linear pada langkah sebelumnya, seperti di [simulasi](#/math/lessons/py-simulasi) sebuah dioda, loopnya harus tetap sebuah loop. ¦ **Where it stops:** "possible" is not the same as "fast". The matrix has $mn$ numbers, while ‹cumsum› needs only $n$ additions. And if every step depends nonlinearly on the one before, as in a [simulation](#/math/lessons/py-simulasi) of a diode, the loop must stay a loop.
 }
+. Untuk rata-rata berjalan, yaitu rata-rata dari $w$ sampel terakhir di setiap saat, cara yang langsung butuh $nw$ penjumlahan. Dengan jumlah kumulatif kerjanya tidak bergantung pada $w$. ¦ For a moving average, the mean of the last $w$ samples at every moment, the direct way takes $nw$ additions. With a running sum the work does not depend on $w$.
 {! Rata-rata berjalan sepanjang $w$ dari $n$ angka bisa dihitung dengan $2n$ operasi, berapa pun $w$: $\sum_{i=k}^{k+w-1}x_i=S_{k+w}-S_k$ dengan $S_k=\sum_{i<k}x_i$. ¦ A moving average of width $w$ over $n$ numbers takes $2n$ operations, whatever $w$: $\sum_{i=k}^{k+w-1}x_i=S_{k+w}-S_k$ with $S_k=\sum_{i<k}x_i$.
-. **Asumsi:** penjumlahan tepat, atau galatnya kecil dibanding hasilnya. ¦ **Assumption:** exact additions, or errors small compared with the result.
-. $S_{k+w}-S_k$ membuang suku $i<k$ dari jumlah $i<k+w$. $\blacksquare$ Dalam bahasa matriks: jumlah kumulatif adalah **invers** dari selisih. Ini teorema dasar kalkulus versi diskrit. ¦ $S_{k+w}-S_k$ removes the terms $i<k$ from the sum over $i<k+w$. $\blacksquare$ In matrix language: the running sum is the **inverse** of differencing. This is the discrete fundamental theorem of calculus.
-. **Batas berlakunya:** $S_k$ membesar terus dan galat pembulatannya ikut. Untuk sinyal panjang dengan rata-rata besar, selisih dua bilangan raksasa kehilangan angka di belakang. ¦ **Where it stops:** $S_k$ keeps growing and its rounding errors with it. For a long signal with a large mean, the difference of two huge numbers loses its last digits.
+. **Asumsi:** penjumlahannya tepat, atau galatnya kecil dibandingkan dengan hasilnya. Pembagian dengan $w$ tidak kita hitung. ¦ **Assumption:** the additions are exact, or their errors are small compared with the result. We do not count the division by $w$.
+. **Langkah 1: rumusnya.** $S_{k+w}$ menjumlahkan semua $i<k+w$, dan $S_k$ membuang semua $i<k$. Yang tersisa $i=k,\dots,k+w-1$. ¦ **Step 1: the formula.** $S_{k+w}$ adds all $i<k+w$, and $S_k$ removes all $i<k$. What is left is $i=k,\dots,k+w-1$.
+. **Langkah 2: kerjanya.** $n$ penjumlahan untuk semua $S_k$, dan paling banyak $n$ pengurangan. $\blacksquare$ ¦ **Step 2: the work.** $n$ additions for all $S_k$, and at most $n$ subtractions. $\blacksquare$
+. **Artinya.** Dalam bahasa matriks jumlah kumulatif adalah **invers** dari selisih. Itu versi diskrit dari [teorema dasar kalkulus](#/math/lessons/ka-integral). ¦ **What it means.** In matrix language the running sum is the **inverse** of differencing. That is the discrete version of the [fundamental theorem of calculus](#/math/lessons/ka-integral).
+. **Batas berlakunya:** $S_k$ terus membesar, dan galat pembulatannya ikut membesar. Untuk sinyal yang panjang dengan rata-rata yang besar, selisih dari dua bilangan raksasa kehilangan angka-angka terakhirnya. ¦ **Where it stops:** $S_k$ keeps growing, and its rounding errors grow with it. For a long signal with a large mean, the difference of two huge numbers loses its last digits.
 }
 # Plot ¦ Plotting
+. Untuk menggambar grafik kita memakai paket Matplotlib. Kode berikut menggambar sebuah osilasi yang teredam. ‹np.linspace› membuat titik-titik dengan jarak yang sama, dan ‹np.exp› dan ‹np.cos› bekerja pada seluruh array sekaligus. ¦ To draw graphs we use the package Matplotlib. The following code draws a damped oscillation. ‹np.linspace› makes equally spaced points, and ‹np.exp› and ‹np.cos› work on the whole array at once.
 _ import numpy as np, matplotlib.pyplot as plt
 _ t = np.linspace(0, 4, 400)                  # 400 points, both ends included
 _ plt.plot(t, np.exp(-t / 2) * np.cos(2 * np.pi * t))
 _ plt.xlabel("t (s)"); plt.ylabel("v (V)"); plt.show()
-. Untuk medan di bidang: ‹X, Y = np.meshgrid(x, y)› lalu ‹plt.streamplot(X, Y, Ex, Ey)›. Grafik $E$ di seluruh kotak dihitung satu baris, karena $X$ dan $Y$ sudah berisi koordinat semua titik. ¦ For a field in the plane: ‹X, Y = np.meshgrid(x, y)› and then ‹plt.streamplot(X, Y, Ex, Ey)›. The field on the whole grid is one line of code, because $X$ and $Y$ already hold the coordinates of every point.
-! Contoh berlisting di situs ini sengaja tanpa paket, supaya jalan di mana pun dan kelihatan isinya. Untuk pekerjaan sungguhan, pakai NumPy dan Matplotlib. ¦ The full listings on this site use no packages on purpose, so they run anywhere and show what is inside. For real work, use NumPy and Matplotlib.
+. Untuk sebuah medan di bidang, tulis ‹X, Y = np.meshgrid(x, y)› dan sesudah itu ‹plt.streamplot(X, Y, Ex, Ey)›. ‹X› dan ‹Y› berisi koordinat dari semua titik di kisi. Karena itu medan $E$ di seluruh kisi bisa dihitung dengan satu baris. ¦ For a field in the plane, write ‹X, Y = np.meshgrid(x, y)› and then ‹plt.streamplot(X, Y, Ex, Ey)›. ‹X› and ‹Y› hold the coordinates of all points of the grid. That is why the field $E$ on the whole grid can be computed in one line.
+! Program lengkap di situs ini sengaja tidak memakai paket, supaya bisa dijalankan di mana pun dan isinya terlihat. Untuk pekerjaan yang sebenarnya pakailah NumPy dan Matplotlib. ¦ The complete programs on this site use no packages on purpose, so that they run anywhere and show what is inside. For real work use NumPy and Matplotlib.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| Bentuk $(m,n)$ ¦ Shape $(m,n)$ | $m$ baris dan $n$ kolom ¦ $m$ rows and $n$ columns |
+| Strides $(s_0,s_1)$ ¦ Strides $(s_0,s_1)$, the jumps | ‹a[i, j]› ada di alamat $i\,s_0+j\,s_1$ ¦ ‹a[i, j]› is at address $i\,s_0+j\,s_1$ |
+| Tampilan ¦ View | Data yang sama dengan aturan alamat lain ¦ The same data with another address rule |
+| Penyiaran ¦ Broadcasting | Ukuran dicocokkan dari kanan, ukuran 1 diulang ¦ Sizes matched from the right, size 1 is repeated |
+| ‹a * b›, ‹a @ b› | Perkalian setiap elemen, perkalian matriks ¦ Elementwise product, matrix product |
 # Tantangan ¦ Challenges
-{ Jarak semua pasangan juga bisa dari $|x-y|^2=|x|^2+|y|^2-2x\cdot y$, yang jauh lebih hemat memori. Untuk $x=(10^8,1)$ dan $y=(10^8,1.0001)$ NumPy memberi **−4**. Apa yang terjadi? ¦ All pairwise distances also follow from $|x-y|^2=|x|^2+|y|^2-2x\cdot y$, with far less memory. For $x=(10^8,1)$ and $y=(10^8,1.0001)$ NumPy returns **−4**. What happened?
-. Nilai sebenarnya $10^{-8}$. Tapi $|x|^2\approx10^{16}$, dan di sana jarak antar ‹float› 2. Pembulatan sebesar beberapa satuan menenggelamkan jawabannya: **pembatalan bencana**. ¦ The true value is $10^{-8}$. But $|x|^2\approx10^{16}$, where neighbouring ‹float›s are 2 apart. Rounding errors of a few units drown the answer: **catastrophic cancellation**.
-. Obatnya: kurangi dulu, baru kuadratkan; atau geser semua titik supaya pusatnya di nol. Lalu ‹np.sqrt› dari bilangan negatif kecil memberi ‹nan›, jadi jepit dengan ‹np.maximum(d2, 0)›. ¦ The cure: subtract first, then square; or shift all points so that their centre is zero. And ‹np.sqrt› of a small negative number gives ‹nan›, so clamp with ‹np.maximum(d2, 0)›.
+{ **Kuadrat jarak yang negatif.** Jarak di antara semua pasangan juga bisa dihitung dari $|x-y|^2=|x|^2+|y|^2-2x\cdot y$, dan cara itu butuh jauh lebih sedikit memori. Tetapi untuk $x=(10^8,\,1)$ dan $y=(10^8,\,1.0001)$ NumPy memberi **−4**. Apa yang terjadi, dan apa obatnya? ¦ **A negative squared distance.** The distances between all pairs can also be computed from $|x-y|^2=|x|^2+|y|^2-2x\cdot y$, and that way needs far less memory. But for $x=(10^8,\,1)$ and $y=(10^8,\,1.0001)$ NumPy gives **−4**. What happened, and what is the cure?
+. **Penyebabnya.** Nilai yang sebenarnya $(0.0001)^2=10^{-8}$. Tetapi $|x|^2\approx10^{16}$, dan di sana jarak dua ‹float› yang bertetangga adalah 2. Galat pembulatan beberapa satuan menenggelamkan jawabannya. Ini disebut **pembatalan yang merusak**: dua bilangan besar yang hampir sama dikurangkan, dan hanya galatnya yang tersisa. ¦ **The cause.** The true value is $(0.0001)^2=10^{-8}$. But $|x|^2\approx10^{16}$, and there two neighbouring ‹float›s are 2 apart. Rounding errors of a few units drown the answer. This is called **catastrophic cancellation**: two large, nearly equal numbers are subtracted, and only their errors remain.
+. **Obatnya.** Kurangkan dulu, baru kuadratkan. Atau geser semua titik supaya pusatnya di nol. Selain itu ‹np.sqrt› dari bilangan negatif yang kecil memberi ‹nan› (bukan sebuah bilangan), jadi pakai ‹np.maximum(d2, 0)› sebelumnya. ¦ **The cure.** Subtract first, and square after that. Or shift all points so that their centre is at zero. Moreover ‹np.sqrt› of a small negative number gives ‹nan› (not a number), so apply ‹np.maximum(d2, 0)› before it.
 }
-{ Kamu mem-plot $\sin2\pi ft$ dengan $N$ titik per periode yang disambung garis lurus. Berapa $N$ supaya puncaknya nggak terpotong lebih dari 1%? Kenapa itu jauh lebih banyak dari dua titik milik [Nyquist](#/signals/lessons/sampling)? ¦ You plot $\sin2\pi ft$ with $N$ points per period joined by straight lines. Which $N$ keeps the peak from being cut by more than 1%? Why is that far more than the two points of [Nyquist](#/signals/lessons/sampling)?
-. Paling sial puncaknya tepat di tengah dua titik, dan titik terdekatnya bernilai $\cos\frac\pi N$. $\cos\frac\pi N\ge0.99$: $\frac\pi N\le0.1415$, $N\ge22.2$, jadi 23. ¦ At worst the peak lies halfway between two points, and the nearest ones have the value $\cos\frac\pi N$. $\cos\frac\pi N\ge0.99$: $\frac\pi N\le0.1415$, $N\ge22.2$, so 23.
-. Dua titik per periode cukup untuk **merekonstruksi** sinyalnya dengan sinc. Garis lurus adalah rekonstruksi yang buruk; matamu butuh jauh lebih banyak titik. ¦ Two points per period are enough to **reconstruct** the signal with sincs. Straight lines are a poor reconstruction; your eye needs far more points.
+{ **Berapa titik untuk sebuah grafik?** Kamu menggambar $\sin2\pi ft$ dengan $N$ titik per periode yang dihubungkan oleh garis lurus. Berapa $N$ yang dibutuhkan supaya puncaknya tidak terpotong lebih dari 1%? Mengapa itu jauh lebih banyak daripada dua titik per periode dari [teorema sampling](#/signals/lessons/sampling)? ¦ **How many points for a graph?** You draw $\sin2\pi ft$ with $N$ points per period, joined by straight lines. Which $N$ is needed for the peak to be cut by no more than 1%? Why is that far more than the two points per period of the [sampling theorem](#/signals/lessons/sampling)?
+. **Kasus terburuk.** Puncaknya tepat di tengah dua titik. Jarak titik terdekat ke puncak lalu setengah langkah, jadi sudut $\frac\pi N$, dan nilainya $\cos\frac\pi N$. ¦ **The worst case.** The peak lies exactly halfway between two points. The nearest point is then half a step from the peak, an angle of $\frac\pi N$, and its value is $\cos\frac\pi N$.
+. **Hitung.** $\cos\frac\pi N\ge0.99$ berarti $\frac\pi N\le0.1415$, jadi $N\ge22.2$. Dibutuhkan 23 titik per periode. ¦ **Compute.** $\cos\frac\pi N\ge0.99$ means $\frac\pi N\le0.1415$, so $N\ge22.2$. 23 points per period are needed.
+. **Mengapa lebih banyak?** Sedikit lebih dari dua titik per periode cukup untuk **menyusun kembali** sinyalnya, kalau kita memakai fungsi sinc di antara titik-titiknya. Garis lurus menyusun kembali sinyalnya dengan jauh lebih buruk. ¦ **Why more?** Slightly more than two points per period are enough to **reconstruct** the signal, if we use sinc functions between the points. Straight lines reconstruct it much more poorly.
 }
-{ Kamu butuh $ABv$ dengan $A$ dan $B$ berukuran $n\times n$. ‹A @ B @ v› dan ‹A @ (B @ v)› sama hasilnya. Berapa beda kerjanya? Tunjukkan juga $(I+uv^\top)x$ cukup $O(n)$. ¦ You need $ABv$ with $A$ and $B$ of size $n\times n$. ‹A @ B @ v› and ‹A @ (B @ v)› give the same result. How different is the work? Show also that $(I+uv^\top)x$ takes only $O(n)$.
-. Python membaca dari kiri: $AB$ dulu, $n^3$ perkalian, lalu $n^2$. Dengan kurung: $2n^2$. Untuk $n=1000$ bedanya $\frac{n+1}2=500$ kali. ¦ Python reads from the left: $AB$ first, $n^3$ multiplications, then $n^2$. With brackets: $2n^2$. For $n=1000$ that is a factor of $\frac{n+1}2=500$.
-. $(I+uv^\top)x=x+u(v^\top x)$: satu hasil kali dalam dan satu penjumlahan. Matriksnya nggak pernah dibuat. Asosiatif di kertas, berbeda ratusan kali di komputer. $\blacksquare$ ¦ $(I+uv^\top)x=x+u(v^\top x)$: one inner product and one addition. The matrix is never built. Associative on paper, hundreds of times apart on a computer. $\blacksquare$
+{ **Tempat tanda kurung.** Kita membutuhkan $ABv$, dengan $A$ dan $B$ matriks $n\times n$ dan $v$ sebuah vektor. ‹A @ B @ v› dan ‹A @ (B @ v)› memberi hasil yang sama. Berapa kali berbeda kerjanya? Tunjukkan juga bahwa $(I+uv^\top)x$ bisa dihitung dalam $O(n)$. ¦ **Where to put the brackets.** We need $ABv$, with $A$ and $B$ matrices of size $n\times n$ and $v$ a vector. ‹A @ B @ v› and ‹A @ (B @ v)› give the same result. How many times does the work differ? Show also that $(I+uv^\top)x$ can be computed in $O(n)$.
+. **Hitung perkaliannya.** Python membaca dari kiri. Jadi tanpa kurung ia menghitung $AB$ dulu dengan $n^3$ perkalian, dan sesudah itu $n^2$ lagi. Dengan kurung ada $2n^2$. Untuk $n=1000$ bedanya $\frac{n+1}2\approx500$ kali. ¦ **Count the multiplications.** Python reads from the left. So without brackets it first computes $AB$ with $n^3$ multiplications, and then $n^2$ more. With brackets there are $2n^2$. For $n=1000$ that is a factor of $\frac{n+1}2\approx500$.
+. **Yang kedua.** $(I+uv^\top)x=x+u\,(v^\top x)$. $v^\top x$ adalah satu bilangan, jadi cukup satu hasil kali dalam dan satu penjumlahan vektor. Matriksnya tidak pernah dibuat. $\blacksquare$ ¦ **The second one.** $(I+uv^\top)x=x+u\,(v^\top x)$. $v^\top x$ is one number, so one inner product and one vector addition are enough. The matrix is never built. $\blacksquare$
 }
-? ‹a = np.arange(6).reshape(2, 3); b = a[0]; b[0] = 9›. ‹a[0, 0]› sekarang? ¦ ‹a = np.arange(6).reshape(2, 3); b = a[0]; b[0] = 9›. ‹a[0, 0]› is now?
+? Kode ‹a = np.arange(6).reshape(2, 3); b = a[0]; b[0] = 9› dijalankan. Berapa ‹a[0, 0]› sekarang? ¦ The code ‹a = np.arange(6).reshape(2, 3); b = a[0]; b[0] = 9› is run. What is ‹a[0, 0]› now?
 + 9
 - 0
 - 3
-- Error
-^ Irisan adalah tampilan ke data yang sama. ¦ A slice is a view of the same data.
-? Bentuk hasil $(3,1)+(1,4)$? ¦ The shape of $(3,1)+(1,4)$?
+- Kode ini memberi error ¦ This code gives an error
+^ Irisan ‹a[0]› adalah tampilan ke data yang sama, bukan salinan. ¦ The slice ‹a[0]› is a view of the same data, not a copy.
+? Array dengan bentuk $(3,1)$ ditambah array dengan bentuk $(1,4)$. Bagaimana bentuk hasilnya? ¦ An array of shape $(3,1)$ is added to an array of shape $(1,4)$. What is the shape of the result?
 + $(3,4)$
 - $(1,1)$
 - $(4,3)$
-- Error
-^ Tiap ukuran 1 direntang. ¦ Every size of 1 is stretched.
-? ‹a * b› untuk dua array $n\times n$ di NumPy adalah? ¦ For two $n\times n$ NumPy arrays, ‹a * b› is?
-+ Perkalian tiap elemen ¦ The elementwise product
+- Operasi ini memberi error ¦ This operation gives an error
+^ Setiap arah dengan ukuran 1 diulang sampai cocok. ¦ Every direction of size 1 is repeated until it fits.
+? Apa arti ‹a * b› untuk dua array $n\times n$ di NumPy? ¦ What does ‹a * b› mean for two $n\times n$ arrays in NumPy?
++ Perkalian elemen demi elemen ¦ The product element by element
 - Perkalian matriks ¦ The matrix product
-- Hasil kali dalam, satu angka ¦ The inner product, one number
-- Konvolusi ¦ A convolution
+- Hasil kali dalam, sebuah bilangan ¦ The inner product, one number
+- Sebuah konvolusi ¦ A convolution
 ^ Perkalian matriks ditulis ‹a @ b›. ¦ The matrix product is written ‹a @ b›.
-? Berapa memori array ‹float64› $5000\times5000$? ¦ How much memory does a $5000\times5000$ ‹float64› array take?
+? Berapa memori yang dipakai sebuah array ‹float64› dengan bentuk $(5000,5000)$? ¦ How much memory does a ‹float64› array of shape $(5000,5000)$ take?
 + 200 MB
 - 25 MB
 - 100 MB
 - 1.6 GB
-^ $25\cdot10^6\cdot8$ bita. ¦ $25\cdot10^6\cdot8$ bytes.
-? Mana yang **nggak** bisa ditulis sebagai perkalian dengan matriks tetap? ¦ Which **cannot** be written as multiplication by a fixed matrix?
+^ Ada $25\cdot10^6$ bilangan, masing-masing 8 byte. ¦ There are $25\cdot10^6$ numbers of 8 bytes each.
+? Operasi mana yang **tidak bisa** ditulis sebagai perkalian dengan sebuah matriks yang tetap? ¦ Which operation **cannot** be written as multiplication by a fixed matrix?
 + ‹np.sort(x)›
 - ‹x[::-1]›
 - ‹np.cumsum(x)›
 - ‹x - x.mean()›
-^ Mengurutkan nggak linear: $\text{sort}(-x)\ne-\text{sort}(x)$. ¦ Sorting is not linear: $\text{sort}(-x)\ne-\text{sort}(x)$.
-? Strides dari array ‹float64› berbentuk $(3,4)$ adalah $(32,8)$. Strides transposnya? ¦ A ‹float64› array of shape $(3,4)$ has strides $(32,8)$. The strides of its transpose?
+^ Mengurutkan tidak linear. Misalnya $\text{sort}(-x)$ pada umumnya tidak sama dengan $-\text{sort}(x)$. ¦ Sorting is not linear. For instance $\text{sort}(-x)$ generally differs from $-\text{sort}(x)$.
+? Sebuah array ‹float64› dengan bentuk $(3,4)$ punya strides $(32,8)$ byte. Berapa strides dari transposnya? ¦ A ‹float64› array of shape $(3,4)$ has strides of $(32,8)$ bytes. What are the strides of its transpose?
 + $(8,32)$
 - $(32,8)$
 - $(24,8)$
 - $(8,24)$
-^ Datanya diam; hanya aturan alamatnya yang ditukar. ¦ The data stays put; only the address rule is swapped.
+^ Datanya tidak dipindahkan. Hanya aturan alamatnya yang ditukar. ¦ The data is not moved. Only the address rule is swapped.
 `),
-lesson('py-simulasi', 'py-alat', 'Simulasi dengan langkah waktu ¦ Simulating with time steps', 'Euler dalam satu baris. Lalu tiga pertanyaan yang menentukan apakah hasilnya boleh dipercaya: galat, kestabilan, energi. ¦ Euler in one line. Then the three questions that decide whether its result can be trusted: error, stability, energy.', String.raw`
-. Hampir semua di situs ini adalah persamaan $\dot y=f(t,y)$: kapasitor, pegas, planet, reaksi. Kebanyakan nggak punya rumus. Komputer punya satu ide: maju sedikit dengan kemiringan yang sekarang. ¦ Almost everything on this site is an equation $\dot y=f(t,y)$: capacitors, springs, planets, reactions. Most have no formula. The computer has one idea: move a little along the present slope.
+lesson('py-simulasi', 'py-alat', 'Simulasi dengan langkah waktu ¦ Simulating with time steps', 'Bab ini menjelaskan bagaimana sebuah persamaan diferensial disimulasikan dengan langkah waktu, dan bagaimana galat, kestabilan, dan energi menentukan apakah hasilnya bisa dipercaya. ¦ This chapter explains how a differential equation is simulated with time steps, and how error, stability and energy decide whether the result can be trusted.', String.raw`
+. Kapasitor yang dikosongkan, pegas yang berayun, dan planet yang mengelilingi matahari semuanya mengikuti sebuah persamaan diferensial $\dot y=f(t,y)$. Titik di atas $y$ berarti turunan terhadap waktu, jadi persamaan ini memberi laju perubahan $y$ kalau keadaan sekarang diketahui. Kebanyakan persamaan seperti ini tidak punya rumus untuk jawabannya. Lalu kita menghitungnya dengan komputer, selangkah demi selangkah. ¦ A discharging capacitor, a swinging spring and a planet going round the sun all follow a differential equation $\dot y=f(t,y)$. The dot over $y$ means the derivative with respect to time, so this equation gives the rate of change of $y$ if the present state is known. Most equations of this kind have no formula for the answer. Then we compute it with a computer, step by step.
+: Metode Euler ¦ Euler’s method :: Bagi waktu menjadi langkah sepanjang $h$, dan di setiap langkah maju dengan kemiringan yang berlaku sekarang. $y_k$ adalah taksiran untuk $y(t_k)$ dengan $t_k=kh$. ¦ Divide time into steps of length $h$, and in every step move along the slope that holds now. $y_k$ is the estimate of $y(t_k)$ with $t_k=kh$.
 = y_{k+1}=y_k+h\,f(t_k,y_k)
+. Cara ini sudah dibahas di [bab tentang metode numerik](#/math/lessons/pd-numerik). Di sini kita menanyakan tiga hal yang menentukan apakah hasilnya boleh dipercaya. Seberapa besar galatnya? Apakah hasilnya meledak? Dan apakah energinya tetap? ¦ This method was already discussed in the [chapter on numerical methods](#/math/lessons/pd-numerik). Here we ask three things that decide whether the result can be trusted. How large is the error? Does the result explode? And does the energy stay the same?
 # Seberapa salah? ¦ How wrong is it?
+. Setiap langkah berjalan lurus, sedangkan kurva yang sebenarnya membelok. Jadi setiap langkah menambah sedikit galat, dan galat yang lama ikut terbawa. ¦ Every step goes straight, while the true curve bends. So every step adds a little error, and the old error is carried along.
 {! Galat metode Euler di waktu tetap $T$ sebanding dengan $h$: $|y_n-y(T)|\le\frac{hM}{2L}\left(e^{LT}-1\right)$, dengan $M$ batas $|y''|$. ¦ The error of Euler's method at a fixed time $T$ is proportional to $h$: $|y_n-y(T)|\le\frac{hM}{2L}\left(e^{LT}-1\right)$, with $M$ a bound on $|y''|$.
-. **Asumsi:** $|f(t,a)-f(t,b)|\le L|a-b|$, dan $y$ punya turunan kedua yang terbatas. ¦ **Assumption:** $|f(t,a)-f(t,b)|\le L|a-b|$, and $y$ has a bounded second derivative.
-. Satu langkah: menurut [Taylor](#/math/lessons/ka-deret) $y(t+h)=y(t)+hf(t,y(t))+\frac{h^2}2y''(\xi)$. Galat baru tiap langkah $\le\frac{Mh^2}2$. ¦ One step: by [Taylor](#/math/lessons/ka-deret) $y(t+h)=y(t)+hf(t,y(t))+\frac{h^2}2y''(\xi)$. Each step adds an error of at most $\frac{Mh^2}2$.
-. Galat lama membesar paling banyak $1+hL$ kali: $e_{k+1}\le(1+hL)e_k+\frac{Mh^2}2$. Jumlahkan deret geometrinya: $e_n\le\frac{Mh^2}2\cdot\frac{(1+hL)^n-1}{hL}\le\frac{Mh}{2L}\left(e^{LT}-1\right)$ karena $1+x\le e^x$ dan $nh=T$. $\blacksquare$ ¦ The old error grows by at most $1+hL$: $e_{k+1}\le(1+hL)e_k+\frac{Mh^2}2$. Sum the geometric series: $e_n\le\frac{Mh^2}2\cdot\frac{(1+hL)^n-1}{hL}\le\frac{Mh}{2L}\left(e^{LT}-1\right)$, since $1+x\le e^x$ and $nh=T$. $\blacksquare$
-. **Batas berlakunya:** faktor $e^{LT}$ meledak untuk $T$ panjang; untuk sistem kacau itu nyata, bukan cuma bukti yang longgar. Dan batas ini mengabaikan pembulatan, yang membesar kalau $h$ terlalu kecil. ¦ **Where it stops:** the factor $e^{LT}$ explodes for long $T$; for chaotic systems that is real, not just a loose proof. And the bound ignores rounding, which grows when $h$ is too small.
+. **Asumsi:** $|f(t,a)-f(t,b)|\le L|a-b|$ untuk semua $a,b$, dengan sebuah konstanta $L>0$, dan $|y''|\le M$. $n=\frac Th$ adalah banyaknya langkah, dan $e_k=|y_k-y(t_k)|$. ¦ **Assumption:** $|f(t,a)-f(t,b)|\le L|a-b|$ for all $a,b$, with a constant $L>0$, and $|y''|\le M$. $n=\frac Th$ is the number of steps, and $e_k=|y_k-y(t_k)|$.
+. **Langkah 1: galat dari satu langkah.** Menurut [Taylor](#/math/lessons/ka-aproksimasi) $y(t+h)=y(t)+hf(t,y(t))+\frac{h^2}2y''(\xi)$, dengan $\xi$ di antara $t$ dan $t+h$. Jadi satu langkah menambah galat paling besar $\frac{Mh^2}2$. ¦ **Step 1: the error of one step.** By [Taylor](#/math/lessons/ka-aproksimasi) $y(t+h)=y(t)+hf(t,y(t))+\frac{h^2}2y''(\xi)$, with $\xi$ between $t$ and $t+h$. So one step adds an error of at most $\frac{Mh^2}2$.
+. **Langkah 2: galat yang lama.** Ia membesar paling banyak dengan faktor $1+hL$, jadi $e_{k+1}\le(1+hL)e_k+\frac{Mh^2}2$. ¦ **Step 2: the old error.** It grows by at most the factor $1+hL$, so $e_{k+1}\le(1+hL)e_k+\frac{Mh^2}2$.
+. **Langkah 3: jumlahkan deret geometrinya.** Dengan $e_0=0$ didapat ¦ **Step 3: sum the geometric series.** With $e_0=0$ this gives
+= e_n\le\frac{Mh^2}2\cdot\frac{(1+hL)^n-1}{hL}\le\frac{Mh}{2L}\big(e^{LT}-1\big)
+. Di langkah terakhir kita memakai $1+x\le e^x$ dan $nh=T$. $\blacksquare$ ¦ In the last step we used $1+x\le e^x$ and $nh=T$. $\blacksquare$
+. **Artinya.** Ada $\frac Th$ langkah, masing-masing dengan galat seperti $h^2$, jadi galat seluruhnya seperti $h$. ¦ **What it means.** There are $\frac Th$ steps, each with an error like $h^2$, so the whole error is like $h$.
+. **Batas berlakunya:** faktor $e^{LT}$ meledak untuk $T$ yang panjang. Untuk sistem yang kacau itu nyata, bukan hanya akibat bukti yang longgar. Dan batas ini mengabaikan pembulatan, yang membesar kalau $h$ terlalu kecil. ¦ **Where it stops:** the factor $e^{LT}$ explodes for long $T$. For chaotic systems that is real, not just the result of a loose proof. And the bound ignores rounding, which grows if $h$ is too small.
 }
-. Melihat kemiringan di tengah langkah juga membuat galatnya $O(h^2)$, dan RK4 yang mencampur empat kemiringan $O(h^4)$. Lihat tabel pertama: langkah separuh membagi galatnya 2, 4, dan 16. ¦ Looking at the slope in the middle of the step makes the error $O(h^2)$, and RK4, which mixes four slopes, $O(h^4)$. See the first table: half the step divides the error by 2, 4 and 16.
+: Orde sebuah metode ¦ Order of a method :: Pangkat $p$ kalau galatnya sebanding dengan $h^p$. Euler punya orde 1. ¦ The power $p$ if the error is proportional to $h^p$. Euler has order 1.
+. Metode yang lebih baik melihat kemiringan di lebih dari satu tempat. **Metode titik tengah** mengambil kemiringan di tengah langkah, dan punya orde 2. **RK4** (Runge dan Kutta) mencampur empat kemiringan, dan punya orde 4. Di tabel pertama di bawah ini langkah yang dibuat separuh membagi galatnya dengan sekitar 2, 4, dan 16. ¦ Better methods look at the slope in more than one place. The **midpoint method** takes the slope in the middle of the step, and has order 2. **RK4** (Runge and Kutta) mixes four slopes, and has order 4. In the first table below, halving the step divides the error by about 2, 4 and 16.
 $ langkah.py
 > langkah
-{= Kapasitor dikosongkan lewat hambatan. Dengan $h=\frac{RC}{10}$, berapa persen galat Euler setelah satu $RC$? ¦ A capacitor discharges through a resistor. With $h=\frac{RC}{10}$, what is Euler's error in percent after one $RC$?
-. $y_{k+1}=\left(1-\frac h{RC}\right)y_k$, jadi $y_{10}=0.9^{10}=0.3487$. Yang benar $e^{-1}=0.3679$: kurang 5.2%. ¦ $y_{k+1}=\left(1-\frac h{RC}\right)y_k$, so $y_{10}=0.9^{10}=0.3487$. The truth is $e^{-1}=0.3679$: 5.2% too low.
-. Selisihnya 0.0192, sama dengan baris pertama tabel. ¦ The difference is 0.0192, the first line of the table.
+{= Sebuah kapasitor dikosongkan lewat sebuah hambatan, jadi $\dot v=-\frac v{RC}$. Kita memakai Euler dengan $h=\frac{RC}{10}$. Berapa persen galatnya sesudah satu $RC$? ¦ A capacitor discharges through a resistor, so $\dot v=-\frac v{RC}$. We use Euler with $h=\frac{RC}{10}$. What is the error in percent after one $RC$?
+. **Yang dihitung Euler.** $v_{k+1}=\left(1-\frac h{RC}\right)v_k=0.9\,v_k$. Sesudah 10 langkah tersisa $0.9^{10}=0.3487$ dari nilai awalnya. ¦ **What Euler computes.** $v_{k+1}=\left(1-\frac h{RC}\right)v_k=0.9\,v_k$. After 10 steps $0.9^{10}=0.3487$ of the starting value is left.
+. **Yang sebenarnya** $e^{-1}=0.3679$. Jadi Euler 5.2% terlalu rendah. Selisihnya 0.0192, sama dengan baris pertama tabel di atas. ¦ **The truth** is $e^{-1}=0.3679$. So Euler is 5.2% too low. The difference is 0.0192, equal to the first line of the table above.
 }
 # Kestabilan ¦ Stability
+. Bagian kedua dari keluaran itu menunjukkan hal yang lebih buruk daripada galat. Dengan $h=2.1\,RC$ nilainya berganti tanda dan **membesar**, padahal kapasitornya kosong. Sebuah metode disebut **stabil** kalau hasilnya meluruh untuk sistem yang memang meluruh. ¦ The second part of that output shows something worse than an error. With $h=2.1\,RC$ the values alternate in sign and **grow**, although the capacitor empties. A method is called **stable** if its result decays for a system that really decays.
+: Euler mundur ¦ Backward Euler :: $y_{k+1}=y_k+h\,f(t_{k+1},y_{k+1})$. Kemiringannya diambil di **akhir** langkah. Karena $y_{k+1}$ ada di kedua ruas, di setiap langkah sebuah persamaan harus diselesaikan. ¦ $y_{k+1}=y_k+h\,f(t_{k+1},y_{k+1})$. The slope is taken at the **end** of the step. As $y_{k+1}$ is on both sides, an equation must be solved in every step.
 {! Untuk $\dot y=-\frac y\tau$, Euler maju meluruh hanya kalau $h<2\tau$. Euler mundur, $y_{k+1}=y_k+hf(t_{k+1},y_{k+1})$, meluruh untuk **semua** $h>0$. ¦ For $\dot y=-\frac y\tau$, forward Euler decays only if $h<2\tau$. Backward Euler, $y_{k+1}=y_k+hf(t_{k+1},y_{k+1})$, decays for **every** $h>0$.
-. **Asumsi:** persamaannya linear dengan $\tau>0$. ¦ **Assumption:** a linear equation with $\tau>0$.
-. Maju: $y_k=\left(1-\frac h\tau\right)^ky_0$, meluruh persis kalau $\left|1-\frac h\tau\right|<1$, yaitu $0<h<2\tau$. Mundur: $y_{k+1}\left(1+\frac h\tau\right)=y_k$, dan $\frac1{1+h/\tau}<1$ selalu. $\blacksquare$ ¦ Forward: $y_k=\left(1-\frac h\tau\right)^ky_0$, which decays exactly when $\left|1-\frac h\tau\right|<1$, that is $0<h<2\tau$. Backward: $y_{k+1}\left(1+\frac h\tau\right)=y_k$, and $\frac1{1+h/\tau}<1$ always. $\blacksquare$
-. **Batas berlakunya:** stabil bukan berarti teliti. Dan rangkaian dengan $\tau$ 1 ns dan 1 ms sekaligus (*kaku*) memaksa Euler maju melangkah di bawah 2 ns selama milidetik, walau bagian cepatnya sudah lama mati. SPICE karena itu memakai metode mundur. ¦ **Where it stops:** stable does not mean accurate. And a circuit with a $\tau$ of 1 ns and another of 1 ms (*stiff*) forces forward Euler to steps below 2 ns for milliseconds, long after the fast part has died. That is why SPICE uses backward methods.
+. **Asumsi:** persamaannya linear, dengan konstanta waktu $\tau>0$ (tau). Euler maju adalah metode Euler yang biasa. ¦ **Assumption:** a linear equation, with time constant $\tau>0$ (tau). Forward Euler is the ordinary Euler method.
+. **Langkah 1: maju.** $y_k=\left(1-\frac h\tau\right)^ky_0$. Itu meluruh tepat kalau $\left|1-\frac h\tau\right|<1$, jadi $0<h<2\tau$. ¦ **Step 1: forward.** $y_k=\left(1-\frac h\tau\right)^ky_0$. This decays exactly if $\left|1-\frac h\tau\right|<1$, so $0<h<2\tau$.
+. **Langkah 2: mundur.** $y_{k+1}\left(1+\frac h\tau\right)=y_k$, jadi setiap langkah mengalikan dengan $\frac1{1+h/\tau}$, yang selalu di antara 0 dan 1. $\blacksquare$ ¦ **Step 2: backward.** $y_{k+1}\left(1+\frac h\tau\right)=y_k$, so every step multiplies by $\frac1{1+h/\tau}$, which is always between 0 and 1. $\blacksquare$
+. **Batas berlakunya:** stabil tidak berarti teliti. Tetapi kestabilan sering menentukan pilihannya. Sebuah rangkaian dengan konstanta waktu 1 ns dan 1 ms sekaligus disebut **kaku**. Euler maju harus memakai langkah di bawah 2 ns selama milidetik, walaupun bagian yang cepat sudah lama hilang. Karena itu simulator rangkaian seperti SPICE memakai metode mundur. ¦ **Where it stops:** stable does not mean accurate. But stability often decides the choice. A circuit with time constants of 1 ns and 1 ms at once is called **stiff**. Forward Euler must use steps below 2 ns for milliseconds, although the fast part has long disappeared. That is why circuit simulators such as SPICE use backward methods.
 }
 & py-euler Kapasitor yang dikosongkan, dengan langkah $h$ dalam satuan $RC$. Lewat 1 Euler maju mulai berganti tanda, lewat 2 ia meledak. ¦ A discharging capacitor with step $h$ in units of $RC$. Beyond 1 forward Euler starts to alternate in sign, beyond 2 it explodes.
 # Energi ¦ Energy
-{! Pada pegas $\ddot x=-\omega^2x$, Euler maju mengalikan energinya dengan $1+\omega^2h^2$ di **tiap** langkah. Euler-Cromer (perbarui $v$ dulu, lalu pakai $v$ yang baru untuk $x$) menjaga $\omega^2x^2+v^2-\omega^2h\,xv$ persis tetap. ¦ For a spring $\ddot x=-\omega^2x$, forward Euler multiplies the energy by $1+\omega^2h^2$ in **every** step. Euler-Cromer (update $v$ first, then use the new $v$ for $x$) keeps $\omega^2x^2+v^2-\omega^2h\,xv$ exactly constant.
-. **Asumsi:** tanpa gesekan, $h$ tetap. ¦ **Assumption:** no friction, a fixed $h$.
-. Maju: $\omega^2(x+hv)^2+(v-h\omega^2x)^2=(\omega^2x^2+v^2)(1+\omega^2h^2)$, suku silangnya saling hapus. ¦ Forward: $\omega^2(x+hv)^2+(v-h\omega^2x)^2=(\omega^2x^2+v^2)(1+\omega^2h^2)$, the cross terms cancel.
-. Cromer: $v'=v-h\omega^2x$, $x'=x+hv'$. Karena $\omega^2hx=v-v'$: $\omega^2x^2+v^2-\omega^2hxv=\omega^2x^2+vv'$. Karena $hv'=x'-x$: $\omega^2x'^2+v'^2-\omega^2hx'v'=\omega^2x'^2+v'^2-\omega^2x'(x'-x)=v'^2+\omega^2xx'$. ¦ Cromer: $v'=v-h\omega^2x$, $x'=x+hv'$. Since $\omega^2hx=v-v'$: $\omega^2x^2+v^2-\omega^2hxv=\omega^2x^2+vv'$. Since $hv'=x'-x$: $\omega^2x'^2+v'^2-\omega^2hx'v'=\omega^2x'^2+v'^2-\omega^2x'(x'-x)=v'^2+\omega^2xx'$.
-. Selisih keduanya: $\omega^2x(x-x')+v'(v-v')=-\omega^2xhv'+v'\omega^2hx=0$. $\blacksquare$ ¦ Their difference: $\omega^2x(x-x')+v'(v-v')=-\omega^2xhv'+v'\omega^2hx=0$. $\blacksquare$
-. **Batas berlakunya:** besaran itu elips hanya untuk $\omega h<2$; di atasnya Cromer pun meledak. Fasenya juga tetap meleset pelan-pelan. Untuk orbit dan molekul yang disimulasikan jutaan putaran, sifat ini lebih penting daripada orde yang tinggi. ¦ **Where it stops:** that quantity is an ellipse only for $\omega h<2$; above it Cromer explodes too. The phase also keeps drifting slowly. For orbits and molecules simulated over millions of turns this property matters more than a high order.
+. Sebuah pegas tanpa gesekan tidak meluruh. Ia berayun selamanya, dan energinya tetap. Untuk sistem seperti itu kita ingin simulasinya juga mempertahankan energinya. Persamaannya $\ddot x=-\omega^2x$, dengan $x$ simpangan, $v=\dot x$ kecepatan, dan $\omega$ frekuensi sudut. Energinya sebanding dengan $\omega^2x^2+v^2$. ¦ A spring without friction does not decay. It swings forever, and its energy stays the same. For such a system we want the simulation to keep the energy too. The equation is $\ddot x=-\omega^2x$, with $x$ the displacement, $v=\dot x$ the velocity and $\omega$ the angular frequency. Its energy is proportional to $\omega^2x^2+v^2$.
+: Euler-Cromer ¦ Euler-Cromer :: Perbarui $v$ dulu, dan pakai $v$ yang **baru** untuk memperbarui $x$. Di kode bedanya hanya urutan dua baris. ¦ Update $v$ first, and use the **new** $v$ to update $x$. In code the only difference is the order of two lines.
+{! Pada pegas $\ddot x=-\omega^2x$, Euler maju mengalikan energinya dengan $1+\omega^2h^2$ di **tiap** langkah. Euler-Cromer menjaga $\omega^2x^2+v^2-\omega^2h\,xv$ persis tetap. ¦ For a spring $\ddot x=-\omega^2x$, forward Euler multiplies the energy by $1+\omega^2h^2$ in **every** step. Euler-Cromer keeps $\omega^2x^2+v^2-\omega^2h\,xv$ exactly constant.
+. **Asumsi:** tidak ada gesekan, dan $h$ tetap. Nilai yang baru kita beri aksen: $x'$ dan $v'$. ¦ **Assumption:** there is no friction, and $h$ is fixed. We mark the new values with a prime: $x'$ and $v'$.
+. **Langkah 1: Euler maju.** Masukkan $x'=x+hv$ dan $v'=v-h\omega^2x$. Suku silangnya saling menghapus: ¦ **Step 1: forward Euler.** Insert $x'=x+hv$ and $v'=v-h\omega^2x$. The cross terms cancel:
+= \omega^2(x+hv)^2+(v-h\omega^2x)^2=(\omega^2x^2+v^2)(1+\omega^2h^2)
+. **Langkah 2: Cromer, nilai yang lama.** Di sini $v'=v-h\omega^2x$ dan $x'=x+hv'$. Dari yang pertama $\omega^2hx=v-v'$, jadi $\omega^2x^2+v^2-\omega^2hxv=\omega^2x^2+vv'$. ¦ **Step 2: Cromer, the old value.** Here $v'=v-h\omega^2x$ and $x'=x+hv'$. From the first, $\omega^2hx=v-v'$, so $\omega^2x^2+v^2-\omega^2hxv=\omega^2x^2+vv'$.
+. **Langkah 3: Cromer, nilai yang baru.** Dari $hv'=x'-x$ didapat $\omega^2x'^2+v'^2-\omega^2hx'v'=v'^2+\omega^2xx'$. ¦ **Step 3: Cromer, the new value.** From $hv'=x'-x$ we get $\omega^2x'^2+v'^2-\omega^2hx'v'=v'^2+\omega^2xx'$.
+. **Langkah 4: selisihnya** adalah $\omega^2x(x-x')+v'(v-v')=-\omega^2xhv'+v'\omega^2hx=0$. $\blacksquare$ ¦ **Step 4: their difference** is $\omega^2x(x-x')+v'(v-v')=-\omega^2xhv'+v'\omega^2hx=0$. $\blacksquare$
+. **Artinya.** Untuk $h$ yang kecil besaran yang tetap itu hampir sama dengan energinya. Jadi energinya hanya bergoyang sedikit, dan tidak pernah tumbuh. ¦ **What it means.** For small $h$ the conserved quantity is almost the energy. So the energy only wobbles a little, and never grows.
+. **Batas berlakunya:** untuk $\omega h\ge2$ besaran itu tidak lagi membatasi $x$ dan $v$, dan Cromer juga meledak. Fasenya juga perlahan meleset. Untuk orbit dan molekul yang disimulasikan selama jutaan putaran sifat ini lebih penting daripada orde yang tinggi. ¦ **Where it stops:** for $\omega h\ge2$ that quantity no longer limits $x$ and $v$, and Cromer explodes too. The phase also drifts slowly. For orbits and molecules simulated over millions of turns this property matters more than a high order.
 }
-{= Pegas disimulasikan dengan Euler maju, 100 langkah per periode. Energinya setelah 10 periode? ¦ A spring is simulated with forward Euler, 100 steps per period. Its energy after 10 periods?
-. $\omega h=\frac{2\pi}{100}$, jadi $\left(1+0.003948\right)^{1000}=e^{1000\ln1.003948}=51.4$ kali: persis angka di tabel. Dengan langkah sepuluh kali lebih halus masih $1.48$ kali. ¦ $\omega h=\frac{2\pi}{100}$, so $\left(1+0.003948\right)^{1000}=e^{1000\ln1.003948}=51.4$ times: exactly the number in the table. With steps ten times finer it is still $1.48$ times.
+{= Sebuah pegas disimulasikan dengan Euler maju, dengan 100 langkah per periode. Berapa kali lipat energinya sesudah 10 periode? ¦ A spring is simulated with forward Euler, with 100 steps per period. By what factor has its energy grown after 10 periods?
+. **Satu langkah.** $\omega h=\frac{2\pi}{100}$, jadi faktornya $1+\omega^2h^2=1.003948$. ¦ **One step.** $\omega h=\frac{2\pi}{100}$, so the factor is $1+\omega^2h^2=1.003948$.
+. **1000 langkah.** $1.003948^{1000}=51.4$ kali. Itu tepat bilangan di keluaran program di atas. ¦ **1000 steps.** $1.003948^{1000}=51.4$ times. That is exactly the number in the output of the program above.
+. **Artinya.** Dengan langkah sepuluh kali lebih pendek energinya masih menjadi 1.48 kali lebih besar. ¦ **What it means.** With steps ten times shorter the energy still becomes 1.48 times larger.
 }
+# Ringkasan ¦ Summary
+| Metode ¦ Method | Orde ¦ Order | Sifat ¦ Property |
+| Euler maju ¦ Forward Euler | 1 | Meledak untuk $h>2\tau$, energi pegas tumbuh ¦ Explodes for $h>2\tau$, spring energy grows |
+| Euler mundur ¦ Backward Euler | 1 | Selalu meluruh, cocok untuk sistem kaku ¦ Always decays, suits stiff systems |
+| Euler-Cromer ¦ Euler-Cromer (for springs) | 1 | Energi tidak tumbuh ¦ Energy does not grow |
+| Titik tengah ¦ Midpoint | 2 | Dua kemiringan per langkah ¦ Two slopes per step |
+| RK4 ¦ RK4 (Runge-Kutta) | 4 | Empat kemiringan per langkah ¦ Four slopes per step |
 # Tantangan ¦ Challenges
-{ Turunan dihitung dengan $\frac{f(x+h)-f(x)}h$. Kenapa $h=10^{-15}$ memberi hasil buruk? Cari $h$ terbaiknya. ¦ A derivative is computed as $\frac{f(x+h)-f(x)}h$. Why does $h=10^{-15}$ give a poor result? Find the best $h$.
-. Dua galat: Taylor memberi $\frac h2|f''|$, dan tiap $f$ dibulatkan dengan galat sampai $\varepsilon|f|$, jadi $\frac{2\varepsilon|f|}h$. Jumlahnya paling kecil saat $h=2\sqrt{\varepsilon\left|\frac f{f''}\right|}\approx3\cdot10^{-8}$ (dengan $\varepsilon=2.2\cdot10^{-16}$). ¦ Two errors: Taylor gives $\frac h2|f''|$, and each $f$ is rounded with an error up to $\varepsilon|f|$, so $\frac{2\varepsilon|f|}h$. The sum is smallest at $h=2\sqrt{\varepsilon\left|\frac f{f''}\right|}\approx3\cdot10^{-8}$ (with $\varepsilon=2.2\cdot10^{-16}$).
-. Galat terbaiknya sekitar $\sqrt\varepsilon$: separuh angkanya hilang. Selisih tengah $\frac{f(x+h)-f(x-h)}{2h}$ mencapai $\varepsilon^{2/3}$ di $h\sim10^{-5}$. ¦ The best error is about $\sqrt\varepsilon$: half the digits are lost. The central difference $\frac{f(x+h)-f(x-h)}{2h}$ reaches $\varepsilon^{2/3}$ at $h\sim10^{-5}$.
+{ **Langkah yang terlalu kecil.** Turunan dihitung di komputer sebagai $\frac{f(x+h)-f(x)}h$. Mengapa $h=10^{-15}$ memberi hasil yang buruk? Cari $h$ yang terbaik. ¦ **A step that is too small.** A derivative is computed on a computer as $\frac{f(x+h)-f(x)}h$. Why does $h=10^{-15}$ give a poor result? Find the best $h$.
+. **Ada dua galat.** Menurut Taylor rumusnya sendiri salah $\frac h2|f''|$. Selain itu setiap nilai $f$ dibulatkan, dengan galat relatif sampai $\varepsilon=2.2\cdot10^{-16}$, dan itu memberi galat sampai $\frac{2\varepsilon|f|}h$. ¦ **There are two errors.** By Taylor the formula itself is wrong by $\frac h2|f''|$. Besides, every value of $f$ is rounded, with a relative error of up to $\varepsilon=2.2\cdot10^{-16}$, and that gives an error of up to $\frac{2\varepsilon|f|}h$.
+. **Minimumkan jumlahnya.** Turunan ke $h$ yang nol memberi $h=2\sqrt{\varepsilon\left|\frac f{f''}\right|}\approx3\cdot10^{-8}$, kalau $f$ dan $f''$ sama besar. ¦ **Minimise the sum.** Setting the derivative to $h$ to zero gives $h=2\sqrt{\varepsilon\left|\frac f{f''}\right|}\approx3\cdot10^{-8}$, if $f$ and $f''$ are equally large.
+. **Artinya.** Galat yang terbaik sekitar $\sqrt\varepsilon$, jadi separuh dari angka-angkanya hilang. Selisih tengah $\frac{f(x+h)-f(x-h)}{2h}$ lebih baik: ia mencapai sekitar $\varepsilon^{2/3}$ dengan $h$ sekitar $10^{-5}$. $\blacksquare$ ¦ **What it means.** The best error is about $\sqrt\varepsilon$, so half of the digits are lost. The central difference $\frac{f(x+h)-f(x-h)}{2h}$ is better: it reaches about $\varepsilon^{2/3}$ with $h$ around $10^{-5}$. $\blacksquare$
 }
 & py-galat Galat turunan $\sin x$ yang benar-benar dihitung komputer, dalam pangkat sepuluh. Ke kanan $h$ makin kecil: awalnya membaik, lalu pembulatan mengambil alih. ¦ The error of the derivative of $\sin x$ as a computer really computes it, in powers of ten. To the right $h$ shrinks: first it improves, then rounding takes over.
-{ (Trapesium) Metode $y_{k+1}=y_k+\frac h2\left[f(y_k)+f(y_{k+1})\right]$ untuk $\dot y=-\frac y\tau$. Buktikan ia stabil untuk semua $h$ dan galatnya orde dua. Kenapa SPICE kadang memperlihatkan "dering" yang nggak nyata? ¦ (The trapezoidal rule) Take $y_{k+1}=y_k+\frac h2\left[f(y_k)+f(y_{k+1})\right]$ for $\dot y=-\frac y\tau$. Prove that it is stable for every $h$ and that its error is of second order. Why does SPICE sometimes show a "ringing" that is not real?
-. Dengan $z=\frac h\tau$: faktornya $G=\frac{1-z/2}{1+z/2}$, dan $|G|<1$ untuk semua $z>0$. $\ln G=-z-\frac{z^3}{12}-\dots$, sedangkan yang benar $-z$. Setelah $\frac T h$ langkah: $\frac Th\cdot\frac{z^3}{12}\propto h^2$. $\blacksquare$ ¦ With $z=\frac h\tau$: the factor is $G=\frac{1-z/2}{1+z/2}$, and $|G|<1$ for all $z>0$. $\ln G=-z-\frac{z^3}{12}-\dots$, while the truth is $-z$. After $\frac Th$ steps: $\frac Th\cdot\frac{z^3}{12}\propto h^2$. $\blacksquare$
-. Kalau $z\gg2$, $G\to-1$: bagian yang cepat nggak mati, tapi berganti tanda tiap langkah. Itu dering palsunya. Euler mundur, $G=\frac1{1+z}\to0$, mematikannya. ¦ If $z\gg2$, $G\to-1$: the fast part does not die but flips its sign every step. That is the false ringing. Backward Euler, $G=\frac1{1+z}\to0$, kills it.
+{ **Metode trapesium dan dering yang palsu.** Metode $y_{k+1}=y_k+\frac h2\left[f(y_k)+f(y_{k+1})\right]$ dipakai untuk $\dot y=-\frac y\tau$. Buktikan bahwa ia stabil untuk semua $h$, dan bahwa galatnya punya orde 2. Mengapa SPICE kadang menunjukkan "dering" yang tidak nyata? ¦ **The trapezoidal method and a false ringing.** The method $y_{k+1}=y_k+\frac h2\left[f(y_k)+f(y_{k+1})\right]$ is used for $\dot y=-\frac y\tau$. Prove that it is stable for every $h$, and that its error has order 2. Why does SPICE sometimes show a "ringing" that is not real?
+. **Kestabilan.** Tulis $z=\frac h\tau$. Setiap langkah mengalikan dengan $G=\frac{1-z/2}{1+z/2}$, dan $|G|<1$ untuk semua $z>0$. ¦ **Stability.** Write $z=\frac h\tau$. Every step multiplies by $G=\frac{1-z/2}{1+z/2}$, and $|G|<1$ for all $z>0$.
+. **Orde.** $\ln G=-z-\frac{z^3}{12}-\dots$, sedangkan yang benar $-z$. Sesudah $\frac Th$ langkah selisihnya $\frac Th\cdot\frac{z^3}{12}$, yang sebanding dengan $h^2$. $\blacksquare$ ¦ **Order.** $\ln G=-z-\frac{z^3}{12}-\dots$, while the truth is $-z$. After $\frac Th$ steps the difference is $\frac Th\cdot\frac{z^3}{12}$, which is proportional to $h^2$. $\blacksquare$
+. **Dering palsunya.** Kalau $z$ jauh lebih besar dari 2, $G$ mendekati $-1$. Bagian yang cepat tidak hilang, tetapi berganti tanda di setiap langkah. Euler mundur, dengan $G=\frac1{1+z}\to0$, menghilangkannya. ¦ **The false ringing.** If $z$ is much larger than 2, $G$ is close to $-1$. The fast part does not disappear, but changes sign in every step. Backward Euler, with $G=\frac1{1+z}\to0$, removes it.
 }
-{ (Ekstrapolasi Richardson) Euler dengan $h$ memberi $A$, dan dengan $\frac h2$ memberi $B$. Buktikan $2B-A$ punya galat $O(h^2)$. Cek dengan RC, $n=10$ dan 20. ¦ (Richardson extrapolation) Euler gives $A$ with step $h$ and $B$ with $\frac h2$. Prove that $2B-A$ has an error of $O(h^2)$. Check with the RC circuit, $n=10$ and 20.
-. $A=y+Ch+O(h^2)$ dan $B=y+\frac{Ch}2+O(h^2)$, dengan $C$ yang sama, jadi $2B-A=y+O(h^2)$. $\blacksquare$ ¦ $A=y+Ch+O(h^2)$ and $B=y+\frac{Ch}2+O(h^2)$ with the same $C$, so $2B-A=y+O(h^2)$. $\blacksquare$
-. $0.9^{10}=0.348678$, $0.95^{20}=0.358486$: $2B-A=0.368293$. Galatnya $4.1\cdot10^{-4}$, dari $9.4\cdot10^{-3}$. Tanpa tahu jawabannya pun $|B-A|$ menaksir galatnya: begitulah pemecah modern memilih langkahnya sendiri. ¦ $0.9^{10}=0.348678$, $0.95^{20}=0.358486$: $2B-A=0.368293$. The error is $4.1\cdot10^{-4}$, down from $9.4\cdot10^{-3}$. Even without the answer, $|B-A|$ estimates the error: that is how modern solvers choose their own step.
+{ **Ekstrapolasi Richardson.** Euler dengan langkah $h$ memberi hasil $A$, dan dengan langkah $\frac h2$ hasil $B$. Buktikan bahwa $2B-A$ punya galat $O(h^2)$. Periksa dengan kapasitor yang dikosongkan sesudah satu $RC$, dengan $n=10$ dan $n=20$ langkah. ¦ **Richardson extrapolation.** Euler with step $h$ gives the result $A$, and with step $\frac h2$ the result $B$. Prove that $2B-A$ has an error of $O(h^2)$. Check it with the discharging capacitor after one $RC$, with $n=10$ and $n=20$ steps.
+. **Bukti.** Galat Euler punya bentuk $Ch+O(h^2)$, dengan $C$ yang tidak bergantung pada $h$. (Kita memakai ini tanpa bukti.) Jadi $A=y+Ch+O(h^2)$ dan $B=y+\frac{Ch}2+O(h^2)$, dan di $2B-A$ suku dengan $C$ hilang. $\blacksquare$ ¦ **Proof.** Euler’s error has the form $Ch+O(h^2)$, with $C$ independent of $h$. (We use this without proof.) So $A=y+Ch+O(h^2)$ and $B=y+\frac{Ch}2+O(h^2)$, and in $2B-A$ the term with $C$ cancels. $\blacksquare$
+. **Periksa.** $A=0.9^{10}=0.348678$ dan $B=0.95^{20}=0.358486$, jadi $2B-A=0.368293$. Galatnya $4.1\cdot10^{-4}$, sedangkan galat $B$ $9.4\cdot10^{-3}$. ¦ **Check.** $A=0.9^{10}=0.348678$ and $B=0.95^{20}=0.358486$, so $2B-A=0.368293$. Its error is $4.1\cdot10^{-4}$, while the error of $B$ is $9.4\cdot10^{-3}$.
+. **Artinya.** Juga tanpa mengetahui jawaban yang benar, $|B-A|$ menaksir galatnya. Dengan cara seperti itu pemecah yang modern memilih langkahnya sendiri. ¦ **What it means.** Even without knowing the true answer, $|B-A|$ estimates the error. In this way modern solvers choose their own step.
 }
-? Metode berorde empat. Langkahnya dibuat sepertiga. Galatnya? ¦ A fourth-order method. The step is cut to a third. The error becomes?
+? Sebuah metode punya orde 4. Langkahnya dibuat sepertiga. Menjadi berapa kali galatnya? ¦ A method has order 4. The step is cut to a third. By what factor does the error change?
 + $\frac1{81}$ kali ¦ $\frac1{81}$ times
 - $\frac13$ kali ¦ $\frac13$ times
 - $\frac1{12}$ kali ¦ $\frac1{12}$ times
 - $\frac1{64}$ kali ¦ $\frac1{64}$ times
-^ $3^4$.
-? $\tau=10$ µs. Langkah Euler maju terbesar yang masih meluruh? ¦ $\tau=10$ µs. The largest forward Euler step that still decays?
-+ Di bawah 20 µs ¦ Below 20 µs
-- Di bawah 10 µs ¦ Below 10 µs
-- Di bawah 5 µs ¦ Below 5 µs
-- Berapa pun ¦ Any
-^ $h<2\tau$.
-? Simulasi planet dengan Euler maju. Orbitnya? ¦ A planet simulated with forward Euler. Its orbit?
-+ Membesar pelan-pelan, energinya naik ¦ Slowly grows, its energy rising
-- Mengecil sampai jatuh ¦ Shrinks until it falls in
-- Tertutup sempurna ¦ Closes perfectly
-- Diam ¦ Stays still
-^ Tiap langkah lurus keluar dari lingkaran. ¦ Every straight step leaves the circle on the outside.
-? Kenapa galat total Euler $O(h)$ padahal galat satu langkahnya $O(h^2)$? ¦ Why is Euler's total error $O(h)$ when the error of one step is $O(h^2)$?
-+ Banyaknya langkah $\propto\frac1h$ ¦ The number of steps is $\propto\frac1h$
-- Karena pembulatan ¦ Because of rounding
-- Karena $f$ nggak linear ¦ Because $f$ is not linear
-- Langkah pertama lebih buruk ¦ The first step is worse
-^ $\frac Th\cdot h^2$.
-? Cara tercepat memeriksa simulasi yang nggak punya rumus? ¦ The quickest check of a simulation without a formula?
-+ Ulangi dengan langkah separuh dan bandingkan ¦ Repeat with half the step and compare
-- Lihat apakah grafiknya halus ¦ See whether the plot is smooth
-- Pakai $h$ sekecil mungkin ¦ Use the smallest $h$ possible
-- Jalankan dua kali dengan langkah sama ¦ Run it twice with the same step
-^ Selisihnya langsung menaksir galat. ¦ The difference directly estimates the error.
-? Rangkaian punya $\tau$ 1 ns dan 1 ms. Metode yang cocok? ¦ A circuit has a $\tau$ of 1 ns and one of 1 ms. Which method fits?
+^ Galatnya sebanding dengan $h^4$, dan $3^4=81$. ¦ The error is proportional to $h^4$, and $3^4=81$.
+? $\tau=10$ µs. Untuk langkah mana hasil Euler maju masih meluruh? ¦ $\tau=10$ µs. For which steps does the result of forward Euler still decay?
++ Untuk langkah di bawah 20 µs ¦ For steps below 20 µs
+- Hanya untuk langkah di bawah 10 µs ¦ Only for steps below 10 µs
+- Hanya untuk langkah di bawah 5 µs ¦ Only for steps below 5 µs
+- Untuk setiap langkah ¦ For any step
+^ Syaratnya $h<2\tau$. ¦ The condition is $h<2\tau$.
+? Sebuah planet disimulasikan dengan Euler maju. Apa yang terjadi dengan orbitnya? ¦ A planet is simulated with forward Euler. What happens to its orbit?
++ Orbitnya perlahan membesar, dan energinya naik ¦ The orbit slowly grows, and its energy rises
+- Orbitnya mengecil sampai planetnya jatuh ¦ The orbit shrinks until the planet falls in
+- Orbitnya menutup dengan sempurna ¦ The orbit closes perfectly
+- Planetnya diam di tempat ¦ The planet stays where it is
+^ Setiap langkah yang lurus mengikuti garis singgung, dan berakhir sedikit di luar lingkarannya. ¦ Every straight step follows the tangent, and ends slightly outside the circle.
+? Galat satu langkah Euler adalah $O(h^2)$. Mengapa galat seluruhnya $O(h)$? ¦ The error of one Euler step is $O(h^2)$. Why is the total error $O(h)$?
++ Karena banyaknya langkah sebanding dengan $\frac1h$ ¦ Because the number of steps is proportional to $\frac1h$
+- Karena bilangan di komputer dibulatkan ¦ Because numbers on a computer are rounded
+- Karena $f$ biasanya tidak linear ¦ Because $f$ is usually not linear
+- Karena langkah pertama lebih buruk ¦ Because the first step is worse
+^ $\frac Th$ langkah dengan galat $h^2$ memberi $\frac Th\cdot h^2=Th$. ¦ $\frac Th$ steps with an error of $h^2$ give $\frac Th\cdot h^2=Th$.
+? Kamu tidak punya rumus untuk jawabannya. Apa pemeriksaan pertama yang baik untuk sebuah simulasi? ¦ You have no formula for the answer. What is a good first check of a simulation?
++ Ulangi dengan langkah separuh, dan bandingkan ¦ Repeat it with half the step, and compare
+- Lihat apakah grafiknya halus ¦ See whether the graph is smooth
+- Pakai $h$ yang sekecil mungkin ¦ Use the smallest possible $h$
+- Jalankan dua kali dengan langkah yang sama ¦ Run it twice with the same step
+^ Selisih kedua hasil langsung menaksir besar galatnya. ¦ The difference of the two results directly estimates the size of the error.
+? Sebuah rangkaian punya konstanta waktu 1 ns dan 1 ms. Kita ingin melihat 5 ms. Metode mana yang cocok? ¦ A circuit has time constants of 1 ns and 1 ms. We want to see 5 ms. Which method is suitable?
 + Euler mundur ¦ Backward Euler
 - Euler maju ¦ Forward Euler
-- RK4 biasa ¦ Ordinary RK4
+- RK4 yang biasa ¦ Ordinary RK4
 - Euler-Cromer
-^ Metode eksplisit dipaksa bagian tercepat, walau ia sudah mati. ¦ Explicit methods are held back by the fastest part, even after it has died.
+^ Sistem ini kaku. Langkah metode yang maju dibatasi oleh bagian yang tercepat, juga sesudah bagian itu hilang. ¦ This system is stiff. The step of a forward method is limited by the fastest part, even after that part has disappeared.
 `),
 ];
