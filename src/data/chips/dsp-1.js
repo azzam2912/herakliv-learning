@@ -2,402 +2,528 @@
 import { lesson } from '../notation.js';
 
 export const HARD_NUMBERS = [
-lesson('dh-tetap', 'dh-angka', 'Titik tetap ¦ Fixed point', 'Pecahan tanpa floating point: di mana komanya, dan berapa galat yang kamu izinkan. ¦ Fractions without floating point: where the point sits, and how much error you allow.', String.raw`
-. Di prosesor kamu menulis ‹float› dan lupa. Di perangkat keras, satu pengali floating point memakan tempat beberapa pengali bilangan bulat. Jadi kamu memakai bilangan bulat, dan **kamu sendiri** yang ingat di mana komanya. ¦ On a processor you write ‹float› and forget about it. In hardware one floating-point multiplier takes the room of several integer ones. So you use integers, and **you** remember where the point is.
-. Format $Qm.f$: $f$ bit di belakang koma. Bilangan bulat $X$ berarti $\frac{X}{2^f}$. Menjumlah butuh $f$ yang sama. Mengali menjumlahkan: $Qm_1.f_1\times Qm_2.f_2$ punya $f_1+f_2$ bit di belakang koma. ¦ The format $Qm.f$ has $f$ bits behind the point. The integer $X$ means $\frac{X}{2^f}$. Adding needs equal $f$. Multiplying adds them: $Qm_1.f_1\times Qm_2.f_2$ has $f_1+f_2$ bits behind the point.
+lesson('dh-tetap', 'dh-angka', 'Titik tetap ¦ Fixed point', 'Bab ini menjelaskan cara menyimpan pecahan sebagai bilangan bulat, dan menghitung berapa besar kesalahannya kalau bit dibuang dan berapa lebar sebuah register harus dibuat. ¦ This chapter explains how to store fractions as whole numbers, and computes how large the error is when bits are dropped and how wide a register must be.', String.raw`
+. Bagian ini membangun pengolah sinyal di perangkat keras: filter, pembuat sinus, dan mesin FFT. Teorinya ada di [jalur sinyal](#/signals). Di sana kita menghitung dengan bilangan real. Di sebuah chip bilangan real tidak ada. Hanya ada bit. ¦ This part builds signal processing in hardware: filters, sine generators and FFT engines. The theory is in the [signals track](#/signals). There we calculated with real numbers. On a chip there are no real numbers. There are only bits.
+. Sebuah prosesor memakai **floating point**, yang menyimpan juga di mana komanya. Di perangkat keras sebuah pengali untuk itu memakan tempat beberapa pengali bilangan bulat. Karena itu kita biasanya memakai bilangan bulat biasa, dan kita **sendiri** yang mengingat di mana komanya. ¦ A processor uses **floating point**, which also stores where the point is. In hardware a multiplier for that takes the room of several integer multipliers. That is why we usually use ordinary whole numbers, and remember **ourselves** where the point is.
+# Di mana komanya ¦ Where the point is
+: Titik tetap, $Qm.f$ ¦ Fixed point, $Qm.f$ :: Sebuah [bilangan komplemen dua](#/chips/lessons/kombinasional) dengan $m$ bit di depan koma dan $f$ bit di belakangnya, ditambah satu bit tanda. Bilangan bulat $X$ yang tersimpan berarti $\frac X{2^f}$. ¦ A [two's complement number](#/chips/lessons/kombinasional) with $m$ bits before the point and $f$ bits behind it, plus one sign bit. The stored whole number $X$ means $\frac X{2^f}$.
+. Contohnya, di $Q1.14$ bilangan bulat 24576 berarti $\frac{24576}{16384}=1.5$. Koma itu tidak ada di rangkaiannya. Ia hanya ada di kepalamu dan di komentar dari kodenya. ¦ For example, in $Q1.14$ the whole number 24576 means $\frac{24576}{16384}=1.5$. That point does not exist in the circuit. It exists only in your head and in the comments of the code.
+* **Menjumlahkan:** kedua bilangannya harus punya $f$ yang sama. Kalau tidak, geser dulu salah satunya. ¦ **Adding:** both numbers must have the same $f$. If not, shift one of them first.
+* **Mengalikan:** $\frac X{2^{f_1}}\cdot\frac Y{2^{f_2}}=\frac{XY}{2^{f_1+f_2}}$, jadi banyaknya bit di belakang koma dijumlahkan. ¦ **Multiplying:** $\frac X{2^{f_1}}\cdot\frac Y{2^{f_2}}=\frac{XY}{2^{f_1+f_2}}$, so the numbers of bits behind the point are added.
+. Jadi setelah setiap perkalian bilangannya menjadi lebih panjang. Kalau kita tidak ingin registernya terus tumbuh, kita harus membuang bit. ¦ So after every multiplication the numbers become longer. If we do not want the registers to keep growing, we must drop bits.
 # Membuang bit ¦ Dropping bits
-{! Buang $d$ bit terbawah dari bilangan yang sisanya merata. Dalam satuan bit terakhir yang disimpan, ragam galatnya selalu $\frac{1-4^{-d}}{12}$, tapi rata-ratanya beda: **potong** $-\frac{1-2^{-d}}2$, **bulatkan** (setengah ke atas) $+2^{-d-1}$, bulatkan **setengah ke genap** tepat 0. ¦ Drop the lowest $d$ bits of numbers whose remainder is uniform. In units of the last bit kept, the variance of the error is always $\frac{1-4^{-d}}{12}$, but the mean differs: **cutting** $-\frac{1-2^{-d}}2$, **rounding** (halves up) $+2^{-d-1}$, rounding **halves to even** exactly 0.
-. **Asumsi:** sisanya, $r$ dari 0 sampai $2^d-1$, sama mungkin, dan bit terakhir yang disimpan genap atau ganjil sama seringnya. ¦ **Assumption:** the remainder $r$ from 0 to $2^d-1$ is equally likely, and the last kept bit is even or odd equally often.
-. Potong: galatnya $-\frac r{2^d}$. Rata-rata $r$ adalah $\frac{2^d-1}2$ ✓, dan ragam $2^d$ bilangan berurutan $\frac{4^d-1}{12}$, dibagi $4^d$ ✓. ¦ Cutting: the error is $-\frac r{2^d}$. The mean of $r$ is $\frac{2^d-1}2$ ✓, and $2^d$ consecutive whole numbers have variance $\frac{4^d-1}{12}$, divided by $4^d$ ✓.
-. Membulatkan hanya menggeser galatnya sebanyak $\frac12$ ✓. Setengah ke atas nggak simetris: yang tepat di tengah selalu naik. Setengah ke genap menaikkan separuhnya dan menurunkan separuhnya ✓. $\blacksquare$ ¦ Rounding only shifts the error by $\frac12$ ✓. Halves up is lopsided: whatever lies exactly halfway always goes up. Halves to even raises half of them and lowers the other half ✓. $\blacksquare$
-. **Batas berlakunya:** untuk $d=1$ (membagi dua) separuh bilangannya tepat di tengah, jadi biasnya paling besar: $\frac14$. Ingat ini di [mesin FFT](#/chips/lessons/dh-uji). ¦ **Where it stops:** for $d=1$ (halving) half of all numbers lie exactly halfway, so the bias is largest: $\frac14$. Remember this at the [FFT engine](#/chips/lessons/dh-uji).
+. Ada beberapa cara untuk membuang $d$ bit yang terendah. Bedanya kelihatan kecil, tetapi setelah ribuan langkah ia penting. ¦ There are several ways of dropping the lowest $d$ bits. The difference looks small, but after thousands of steps it matters.
+: Memotong ¦ Cutting off :: Buang saja bit-bitnya. Hasilnya selalu dibulatkan ke bawah. ¦ Simply drop the bits. The result is always rounded down.
+: Membulatkan, setengah ke atas ¦ Rounding, halves up :: Ambil bilangan yang terdekat. Yang tepat di tengah naik. ¦ Take the nearest number. One that lies exactly halfway goes up.
+: Membulatkan, setengah ke genap ¦ Rounding, halves to even :: Ambil bilangan yang terdekat. Yang tepat di tengah pergi ke tetangga yang genap. ¦ Take the nearest number. One that lies exactly halfway goes to the even neighbour.
+: Bias ¦ Bias :: Rata-rata dari kesalahannya. Bias yang bukan nol selalu mendorong ke arah yang sama, dan karena itu bertambah di setiap langkah. ¦ The mean of the error. A bias that is not zero always pushes in the same direction, and so it adds up at every step.
+{! **Kesalahan dari setiap cara.** Kita buang $d$ bit yang terendah. Dalam satuan dari bit terakhir yang disimpan, [ragam](#/math/lessons/pr-diskrit) dari kesalahannya $\frac{1-4^{-d}}{12}$ untuk ketiga cara. Biasnya berbeda: ¦ **The error of each way.** We drop the lowest $d$ bits. In units of the last bit kept, the [variance](#/math/lessons/pr-diskrit) of the error is $\frac{1-4^{-d}}{12}$ for all three ways. The bias differs:
+| Cara ¦ Way | Bias ¦ Bias |
+| Memotong ¦ Cutting off | $-\frac{1-2^{-d}}2$ |
+| Setengah ke atas ¦ Halves up | $+2^{-d-1}$ |
+| Setengah ke genap ¦ Halves to even | $0$ |
+. **Asumsi:** bagian yang dibuang, $r$ dari 0 sampai $2^d-1$, semuanya sama mungkin. Bit terakhir yang disimpan genap dan ganjil sama seringnya. ¦ **Assumptions:** the part that is dropped, $r$ from 0 to $2^d-1$, takes all values equally often. The last bit kept is even and odd equally often.
+. **Langkah 1: memotong.** Kesalahannya $-\frac r{2^d}$. Rata-rata dari $r$ adalah $\frac{2^d-1}2$, dan itu memberi biasnya. Ragam dari $2^d$ bilangan bulat berturut-turut adalah $\frac{4^d-1}{12}$. Dibagi dengan $4^d$ itu memberi ragam yang disebutkan. ¦ **Step 1: cutting off.** The error is $-\frac r{2^d}$. The mean of $r$ is $\frac{2^d-1}2$, and that gives the bias. The variance of $2^d$ consecutive whole numbers is $\frac{4^d-1}{12}$. Divided by $4^d$ that gives the variance stated.
+. **Langkah 2: setengah ke atas.** Itu sama dengan menambahkan $\frac12$ dan lalu memotong. Jadi biasnya naik $\frac12$, dan ragamnya tetap. Yang tersisa, $2^{-d-1}$, datang dari bilangan yang tepat di tengah: mereka selalu naik. ¦ **Step 2: halves up.** That is the same as adding $\frac12$ and then cutting off. So the bias rises by $\frac12$, and the variance stays. What is left, $2^{-d-1}$, comes from the numbers exactly halfway: they always go up.
+. **Langkah 3: setengah ke genap.** Dari bilangan yang tepat di tengah sekarang separuhnya naik dan separuhnya turun. Jadi biasnya hilang. Besarnya kesalahan tidak berubah, jadi ragamnya juga tidak (kecuali jumlah kecil dari bias yang tadi). $\blacksquare$ ¦ **Step 3: halves to even.** Of the numbers exactly halfway now half go up and half go down. So the bias disappears. The size of the errors does not change, so neither does the variance (apart from the small amount of the earlier bias). $\blacksquare$
+. **Batas berlakunya:** kalau hanya satu bit dibuang, $d=1$, separuh dari semua bilangan tepat ada di tengah. Lalu bias dari “setengah ke atas” paling besar, yaitu $\frac14$. Ini akan penting di [mesin FFT](#/chips/lessons/dh-uji). ¦ **Where it stops:** if only one bit is dropped, $d=1$, half of all numbers lie exactly halfway. Then the bias of “halves up” is largest, namely $\frac14$. This will matter in the [FFT engine](#/chips/lessons/dh-uji).
 }
+. Ada masalah kedua: hasilnya mungkin tidak muat di register yang baru. Kalau kita tidak melakukan apa-apa, ia **berputar**: bilangan positif yang besar menjadi negatif. Lebih baik kita **menjenuhkannya**. ¦ There is a second problem: the result may not fit in the new register. If we do nothing, it **wraps**: a large positive number becomes negative. It is better to **saturate**.
+: Penjenuhan ¦ Saturation :: Ganti nilai yang terlalu besar dengan nilai terbesar yang muat, dan yang terlalu kecil dengan yang terkecil. ¦ Replace a value that is too large by the largest that fits, and one that is too small by the smallest.
 $ dsp/fixed.sv
 > fixed
-{= Cocokkan cetakannya dengan rumus. ¦ Match the printout with the formulas.
-. $d=4$: ragamnya $\frac{1-1/256}{12}=0.0830$. Potong: $-\frac{15}{32}=-0.46875$ dan rms $\sqrt{0.46875^2+0.0830}=0.550$. Bulat: $\frac1{32}=0.03125$ ✓. ¦ $d=4$: the variance is $\frac{1-1/256}{12}=0.0830$. Cutting: $-\frac{15}{32}=-0.46875$ and an rms of $\sqrt{0.46875^2+0.0830}=0.550$. Rounding: $\frac1{32}=0.03125$ ✓.
-. $562.5$ nggak muat di 10 bit bertanda (paling besar 511). Dijenuhkan jadi 511, meleset 51. Dibiarkan berputar jadi $-461$: klik keras di pengeras suara. ¦ $562.5$ does not fit 10 signed bits (at most 511). Saturated it becomes 511, off by 51. Left to wrap it becomes $-461$: a loud click in a loudspeaker.
+{= **Bandingkan dengan rumusnya.** Program itu membuang $d=4$ bit. Jelaskan angka-angkanya. Apa bedanya di antara 511 dan $-461$? ¦ **Compare with the formulas.** That program drops $d=4$ bits. Explain its numbers. What is the difference between 511 and $-461$?
+. **Memotong.** Biasnya $-\frac{15}{32}=-0.46875$. Ragamnya $\frac{1-1/256}{12}=0.0830$. Kesalahan rms (akar dari rata-rata kuadrat) adalah $\sqrt{0.46875^2+0.0830}=0.550$. ¦ **Cutting off.** The bias is $-\frac{15}{32}=-0.46875$. The variance is $\frac{1-1/256}{12}=0.0830$. The rms error (the root of the mean square) is $\sqrt{0.46875^2+0.0830}=0.550$.
+. **Membulatkan.** Biasnya $\frac1{32}=0.03125$, dan rms-nya hampir $\sqrt{0.0830}=0.288$. ¦ **Rounding.** The bias is $\frac1{32}=0.03125$, and the rms is almost $\sqrt{0.0830}=0.288$.
+. **Meluap.** 10 bit dengan tanda hanya sampai 511. Dijenuhkan, 562.5 menjadi 511, dan itu salah sebesar 51. Kalau dibiarkan berputar, ia menjadi $-461$. Di sebuah pengeras suara itu terdengar sebagai klik yang keras. ¦ **Overflow.** 10 bits with a sign reach only 511. Saturated, 562.5 becomes 511, and that is wrong by 51. Left to wrap, it becomes $-461$. In a loudspeaker that is heard as a loud click.
 }
+. Kenapa bias begitu penting? Kalau kita mengambil rata-rata dari banyak bilangan, kesalahan yang acak saling menghapus. Bias tidak. ¦ Why does bias matter so much? If we average many numbers, random errors cancel each other. A bias does not.
 & dh-bulat Galat rms dari rata-rata $M$ bilangan yang bitnya dibuang. Penggeser: bit yang dibuang. ¦ The rms error of an average of $M$ numbers whose bits were dropped. Slider: bits dropped.
-# Berapa lebar yang perlu? ¦ How wide must it be?
-{! Untuk $y=\sum_kh_kx_k$ dengan $|x_k|\le X$, nilai terbesarnya tepat $X\sum_k|h_k|$. Dan kalau **hasil akhirnya** muat di $b$ bit, semua jumlah di tengah jalan boleh meluap. ¦ For $y=\sum_kh_kx_k$ with $|x_k|\le X$ the largest value is exactly $X\sum_k|h_k|$. And if the **final result** fits in $b$ bits, every sum along the way may overflow.
-. **Asumsi:** komplemen dua yang berputar, tanpa penjenuhan di tengah. ¦ **Assumption:** two's complement that wraps, with no saturation along the way.
-. $|y|\le\sum|h_k||x_k|$, dan tercapai saat $x_k=X\operatorname{sgn}h_k$ ✓. ¦ $|y|\le\sum|h_k||x_k|$, attained when $x_k=X\operatorname{sgn}h_k$ ✓.
-. Register $b$ bit menghitung modulo $2^b$, dan modulo menghormati penjumlahan. Jadi di akhir isinya $y$ modulo $2^b$, dan hanya ada satu bilangan di $[-2^{b-1},2^{b-1})$ dengan sisa itu: $y$ sendiri ✓. $\blacksquare$ ¦ A $b$-bit register works modulo $2^b$, and that respects addition. So at the end it holds $y$ modulo $2^b$, and only one number in $[-2^{b-1},2^{b-1})$ has that remainder: $y$ itself ✓. $\blacksquare$
-. **Batas berlakunya:** penjenuhan di tengah justru merusak ini. Jenuhkan sekali, di akhir. ¦ **Where it stops:** saturating along the way breaks this. Saturate once, at the end.
+# Berapa lebar yang diperlukan? ¦ How wide must it be?
+. Hampir semua yang kita bangun di bagian ini adalah sebuah jumlah $y=\sum_kh_kx_k$, dengan bobot tetap $h_k$. Jumlah itu dikumpulkan di sebuah register, **akumulator**. Berapa bit yang diperlukannya? ¦ Almost everything that we build in this part is a sum $y=\sum_kh_kx_k$, with fixed weights $h_k$. That sum is collected in a register, the **accumulator**. How many bits does it need?
+{! **Lebar dari akumulator.** Kalau $\lvert x_k\rvert\le X$, nilai terbesar dari $\lvert y\rvert$ tepat $X\sum_k\lvert h_k\rvert$. Kalau **hasil akhirnya** muat di $b$ bit, semua jumlah di tengah jalan boleh meluap. ¦ **The width of the accumulator.** If $\lvert x_k\rvert\le X$, the largest value of $\lvert y\rvert$ is exactly $X\sum_k\lvert h_k\rvert$. If the **final result** fits in $b$ bits, all sums along the way may overflow.
+. **Asumsi:** komplemen dua yang berputar, tanpa penjenuhan di tengah jalan. ¦ **Assumption:** two's complement that wraps, without saturation along the way.
+. **Langkah 1: nilai terbesar.** $\lvert y\rvert\le\sum\lvert h_k\rvert\lvert x_k\rvert\le X\sum\lvert h_k\rvert$. Itu tercapai kalau setiap $x_k$ sama dengan $X$, dengan tanda yang sama dengan $h_k$. ¦ **Step 1: the largest value.** $\lvert y\rvert\le\sum\lvert h_k\rvert\lvert x_k\rvert\le X\sum\lvert h_k\rvert$. That is reached if every $x_k$ equals $X$, with the same sign as $h_k$.
+. **Langkah 2: meluap di tengah jalan.** Sebuah register dengan $b$ bit menghitung modulo $2^b$. Di akhir ia berisi $y$ modulo $2^b$, tidak peduli apa yang terjadi di antaranya. Di antara $-2^{b-1}$ dan $2^{b-1}-1$ hanya ada satu bilangan dengan sisa itu, dan itu $y$ sendiri. $\blacksquare$ ¦ **Step 2: overflow along the way.** A register of $b$ bits computes modulo $2^b$. At the end it holds $y$ modulo $2^b$, no matter what happened in between. Between $-2^{b-1}$ and $2^{b-1}-1$ there is only one number with that remainder, and that is $y$ itself. $\blacksquare$
+. **Artinya.** Jenuhkan hanya sekali, di akhir. Penjenuhan di tengah jalan merusak bukti ini, dan juga hasilnya. ¦ **What it means.** Saturate only once, at the end. Saturating along the way breaks this proof, and the result as well.
 }
-{= Filter di materi berikutnya punya $\sum|h_k|=1084$ dan masukan 12 bit. Berapa bit untuk akumulatornya? ¦ The filter in a later lesson has $\sum|h_k|=1084$ and 12-bit input. How many bits for its accumulator?
-. $2048\cdot1084=2.22\cdot10^6$, di antara $2^{21}$ dan $2^{22}$: 22 bit ditambah tanda, 23. Rumus kasar "lebar hasil kali ditambah $\log_216$" memberi $12+10+4=26$. ¦ $2048\cdot1084=2.22\cdot10^6$, between $2^{21}$ and $2^{22}$: 22 bits plus a sign, 23. The rough rule "product width plus $\log_216$" gives $12+10+4=26$.
+{= **Akumulator untuk sebuah filter.** [Filter di bab nanti](#/chips/lessons/dh-fir) punya 16 bobot dengan 10 bit dan $\sum\lvert h_k\rvert=1084$. Masukannya 12 bit. Berapa bit yang diperlukan akumulatornya? ¦ **The accumulator of a filter.** The [filter of a later chapter](#/chips/lessons/dh-fir) has 16 weights of 10 bits and $\sum\lvert h_k\rvert=1084$. Its input has 12 bits. How many bits does its accumulator need?
+. **Hitung.** $X=2^{11}=2048$, jadi yang terbesar $2048\cdot1084=2.22\cdot10^6$. Itu di antara $2^{21}$ dan $2^{22}$. Jadi diperlukan 22 bit dan sebuah tanda: 23. ¦ **Compute.** $X=2^{11}=2048$, so the largest is $2048\cdot1084=2.22\cdot10^6$. That lies between $2^{21}$ and $2^{22}$. So it takes 22 bits and a sign: 23.
+. **Sebuah aturan kasar** menambahkan $\log_2$ dari banyaknya suku ke lebar dari satu hasil kali: $12+10+4=26$. Itu aman, tetapi membuang 3 bit. ¦ **A rough rule** adds $\log_2$ of the number of terms to the width of one product: $12+10+4=26$. That is safe, but wastes 3 bits.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| $Qm.f$ | Bilangan bulat $X$ berarti $X/2^f$ ¦ The whole number $X$ means $X/2^f$ |
+| Hasil kali ¦ Product | $f_1+f_2$ bit di belakang koma ¦ $f_1+f_2$ bits behind the point |
+| Kesalahan pembulatan ¦ Rounding error | Ragam $\frac{1-4^{-d}}{12}$, bias menurut caranya ¦ Variance $\frac{1-4^{-d}}{12}$, bias according to the way |
+| Lebar akumulator ¦ Accumulator width | Cukup untuk $X\sum\lvert h_k\rvert$ ¦ Enough for $X\sum\lvert h_k\rvert$ |
 # Tantangan ¦ Challenges
-{ (Dibulatkan dua kali) Bulatkan 8 bit sekaligus, atau 4 bit lalu 4 bit lagi (setengah ke atas). Untuk bagian berapa dari semua bilangan hasilnya berbeda? ¦ (Rounded twice) Round 8 bits at once, or 4 bits and then 4 more (halves up). For what share of all numbers do the results differ?
-. Beda hanya kalau pembulatan pertama mendorong sisanya melewati tengah: sisa 120 sampai 127 dari 256 naik jadi $\frac8{16}$, lalu naik lagi, padahal belum sampai $\frac12$. ¦ They differ only if the first rounding pushes the remainder over the middle: remainders 120 to 127 of 256 become $\frac8{16}$ and go up again, although they were below $\frac12$.
-. $\frac8{256}=\frac1{32}$. Sebab itu bulatkan sekali, di akhir. $\blacksquare$ ¦ $\frac8{256}=\frac1{32}$. So round once, at the end. $\blacksquare$
+{ **Dibulatkan dua kali.** Kita ingin membuang 8 bit. Kita bisa membulatkan sekaligus. Atau kita membulatkan 4 bit, dan lalu 4 bit lagi. Keduanya memakai setengah ke atas. Untuk bagian berapa dari semua bilangan kedua cara itu memberi hasil yang berbeda? ¦ **Rounded twice.** We want to drop 8 bits. We can round at once. Or we round 4 bits, and then 4 more. Both use halves up. For what part of all numbers do the two ways give different results?
+. **Langkah 1: kapan itu terjadi.** Hasilnya hanya berbeda kalau pembulatan yang pertama mendorong bilangannya tepat ke tengah. Bagian yang dibuang adalah $r$ dari 0 sampai 255. Untuk $r=120$ sampai 127 pembulatan pertama memberi $\frac8{16}$. Yang kedua lalu membulatkannya ke atas, walaupun $r$ masih di bawah 128. ¦ **Step 1: when that happens.** The results differ only if the first rounding pushes the number exactly to the middle. The dropped part is $r$ from 0 to 255. For $r=120$ to 127 the first rounding gives $\frac8{16}$. The second then rounds it up, although $r$ is still below 128.
+. **Langkah 2: hitung.** $\frac8{256}=\frac1{32}$. $\blacksquare$ ¦ **Step 2: count.** That is $\frac8{256}=\frac1{32}$ of all numbers. $\blacksquare$
+. **Artinya.** Bulatkan hanya sekali, di akhir. ¦ **What it means.** Round only once, at the end.
 }
-{ (Penjenuhan nggak asosiatif) Tunjukkan dengan bilangan 8 bit bahwa urutan penjumlahan yang menjenuhkan mengubah hasilnya. Lalu buktikan: kalau semua sukunya $\ge0$, urutannya nggak penting. ¦ (Saturation is not associative) Show with 8-bit numbers that the order of saturating additions changes the result. Then prove: if every term is $\ge0$, the order does not matter.
-. $(100+60)-60\to127-60=67$, tapi $100+(60-60)=100$. ¦ $(100+60)-60\to127-60=67$, but $100+(60-60)=100$.
-. Untuk suku tak negatif: dengan $s\oplus x=\min(s+x,127)$, hasilnya $\min(\sum x_k,127)$, dengan induksi: $\min(\min(S,127)+x,127)=\min(S+x,127)$ karena $x\ge0$ ✓. Itu nggak tergantung urutan. $\blacksquare$ ¦ For nonnegative terms: with $s\oplus x=\min(s+x,127)$ the result is $\min(\sum x_k,127)$, by induction: $\min(\min(S,127)+x,127)=\min(S+x,127)$ because $x\ge0$ ✓. That does not depend on the order. $\blacksquare$
+{ **Urutannya penting.** Tunjukkan dengan bilangan 8 bit bahwa urutan dari penjumlahan yang menjenuhkan bisa mengubah hasilnya. Buktikan lalu bahwa urutannya tidak penting kalau semua sukunya tidak negatif. ¦ **The order matters.** Show with 8-bit numbers that the order of saturating additions can change the result. Then prove that the order does not matter if no term is negative.
+. **Sebuah contoh.** $100+60$ dijenuhkan menjadi 127, dan $127-60=67$. Tetapi $60-60=0$ dulu, dan lalu $100+0=100$. ¦ **An example.** $100+60$ saturates to 127, and $127-60=67$. But first $60-60=0$, and then $100+0=100$.
+. **Buktinya.** Untuk suku yang tidak negatif hasilnya selalu $\min\left(\sum x_k,127\right)$. Kita tunjukkan itu dengan induksi. Misalkan setelah beberapa suku dengan jumlah $S$ registernya berisi $\min(S,127)$. Setelah suku berikutnya $x\ge0$ ia berisi ¦ **The proof.** For terms that are not negative the result is always $\min\left(\sum x_k,127\right)$. We show this by induction. Suppose that after some terms with sum $S$ the register holds $\min(S,127)$. After the next term $x\ge0$ it holds
+= \min(\min(S,127)+x,\,127)=\min(S+x,\,127)
+. Kalau $S\ge127$, kedua ruas memberi 127, karena $x\ge0$. Kalau tidak, mereka sama persis. Dan $\min(\sum x_k,127)$ tidak bergantung pada urutannya. $\blacksquare$ ¦ If $S\ge127$, both sides give 127, because $x\ge0$. Otherwise they are the same expression. And $\min(\sum x_k,127)$ does not depend on the order. $\blacksquare$
 }
-{ (Koefisien yang dibulatkan) Filter $N$ tap dibulatkan ke $f$ bit di belakang koma. Buktikan $|H|$ berubah paling banyak $N2^{-f-1}$ di semua frekuensi, dan secara rms cuma $\sqrt{\frac N{12}}2^{-f}$. Untuk 64 tap dan stopband $-80$ dB, berapa $f$? ¦ (Rounded coefficients) An $N$-tap filter is rounded to $f$ bits behind the point. Prove that $|H|$ changes by at most $N2^{-f-1}$ at any frequency, and in the rms sense only by $\sqrt{\frac N{12}}2^{-f}$. For 64 taps and an $-80$ dB stopband, what is $f$?
-. $|\Delta H|=\left|\sum\Delta h_ke^{-j\omega k}\right|\le\sum|\Delta h_k|\le N2^{-f-1}$ ✓. Kalau galatnya acak dan bebas, $E|\Delta H|^2=N\frac{4^{-f}}{12}$ ✓. ¦ $|\Delta H|=\left|\sum\Delta h_ke^{-j\omega k}\right|\le\sum|\Delta h_k|\le N2^{-f-1}$ ✓. With random independent errors $E|\Delta H|^2=N\frac{4^{-f}}{12}$ ✓.
-. $\sqrt{\frac{64}{12}}2^{-f}\le10^{-4}$: $f\ge14.5$, jadi 15, ditambah satu atau dua untuk aman. Jaminan mutlaknya butuh 19. $\blacksquare$ ¦ $\sqrt{\frac{64}{12}}2^{-f}\le10^{-4}$: $f\ge14.5$, so 15, plus one or two for safety. The absolute guarantee takes 19. $\blacksquare$
+{ **Koefisien yang dibulatkan.** Sebuah filter dengan $N$ koefisien dibulatkan ke $f$ bit di belakang koma. Buktikan bahwa [respons frekuensinya](#/signals/lessons/fir-jendela) $\lvert H\rvert$ berubah paling banyak $N2^{-f-1}$ di setiap frekuensi. Tunjukkan bahwa perubahannya secara rms hanya $\sqrt{\frac N{12}}\,2^{-f}$. Berapa $f$ yang diperlukan untuk 64 koefisien, kalau perubahannya tidak boleh lebih dari $-80$ dB, yaitu $10^{-4}$? ¦ **Rounded coefficients.** A filter with $N$ coefficients is rounded to $f$ bits behind the point. Prove that its [frequency response](#/signals/lessons/fir-jendela) $\lvert H\rvert$ changes by at most $N2^{-f-1}$ at every frequency. Show that in the rms sense the change is only $\sqrt{\frac N{12}}\,2^{-f}$. What $f$ is needed for 64 coefficients, if the change must not exceed $-80$ dB, which is $10^{-4}$?
+. **Langkah 1: yang terburuk.** Setiap koefisien berubah paling banyak setengah bit terakhir, $\lvert\Delta h_k\rvert\le2^{-f-1}$. Jadi ¦ **Step 1: the worst case.** Every coefficient changes by at most half a last bit, $\lvert\Delta h_k\rvert\le2^{-f-1}$. So
+= \lvert\Delta H\rvert=\Big\lvert\sum_k\Delta h_ke^{-j\omega k}\Big\rvert\le\sum_k\lvert\Delta h_k\rvert\le N2^{-f-1}
+. **Langkah 2: yang biasa.** Kalau kesalahannya acak dan saling bebas, ragamnya dijumlahkan: $N\cdot\frac{4^{-f}}{12}$. Akarnya adalah nilai rms-nya. ¦ **Step 2: the usual case.** If the errors are random and independent, their variances add up: $N\cdot\frac{4^{-f}}{12}$. The root of that is the rms value.
+. **Langkah 3: angka.** $\sqrt{\frac{64}{12}}\,2^{-f}\le10^{-4}$ memberi $f\ge14.5$, jadi 15, dan satu atau dua lagi untuk amannya. Jaminan mutlak dari Langkah 1 memerlukan $f=19$. $\blacksquare$ ¦ **Step 3: numbers.** $\sqrt{\frac{64}{12}}\,2^{-f}\le10^{-4}$ gives $f\ge14.5$, so 15, and one or two more to be safe. The absolute guarantee of Step 1 needs $f=19$. $\blacksquare$
 }
-? $Q1.14$ dikali $Q3.12$. Bit di belakang koma? ¦ $Q1.14$ times $Q3.12$. Bits behind the point?
+? Sebuah bilangan $Q1.14$ dikalikan dengan sebuah bilangan $Q3.12$. Berapa bit di belakang koma yang dimiliki hasilnya? ¦ A $Q1.14$ number is multiplied by a $Q3.12$ number. How many bits behind the point does the result have?
 + 26
 - 14
 - 12
 - 28
-^ $14+12$.
-? Bilangan bulat 24576 dalam $Q1.14$ berarti? ¦ The integer 24576 in $Q1.14$ means?
+^ $f_1+f_2=14+12$. ¦ $f_1+f_2=14+12=26$.
+? Apa arti dari bilangan bulat 24576 dalam $Q1.14$? ¦ What does the whole number 24576 mean in $Q1.14$?
 + 1.5
 - 0.75
 - 3
 - 24.576
-^ $\frac{24576}{16384}$.
-? Memotong 8 bit memberi rata-rata galat sekitar? ¦ Cutting off 8 bits gives a mean error of about?
-+ $-\frac12$ bit terakhir ¦ $-\frac12$ of the last bit
+^ $\frac{24576}{2^{14}}=\frac{24576}{16384}$. ¦ $\frac{24576}{2^{14}}=\frac{24576}{16384}=1.5$.
+? Kita memotong 8 bit begitu saja. Berapa kira-kira bias dari hasilnya? ¦ We simply cut off 8 bits. Roughly what is the bias of the result?
++ $-\frac12$ dari bit terakhir ¦ $-\frac12$ of the last bit
 - 0
-- $+\frac12$ bit terakhir ¦ $+\frac12$ of the last bit
-- $-\frac1{12}$ bit terakhir ¦ $-\frac1{12}$ of the last bit
-^ $-\frac{255}{512}$.
-? Jumlah parsial meluap, hasil akhirnya muat. Komplemen dua? ¦ A partial sum overflows, the final result fits. Two's complement?
+- $+\frac12$ dari bit terakhir ¦ $+\frac12$ of the last bit
+- $-\frac1{12}$ dari bit terakhir ¦ $-\frac1{12}$ of the last bit
+^ $-\frac{1-2^{-8}}2=-\frac{255}{512}$. ¦ $-\frac{1-2^{-8}}2=-\frac{255}{512}$, almost a half.
+? Sebuah jumlah di tengah jalan meluap, tetapi hasil akhirnya muat. Kita memakai komplemen dua tanpa penjenuhan. Apa yang terjadi? ¦ A sum along the way overflows, but the final result fits. We use two's complement without saturation. What happens?
 + Hasil akhirnya tetap benar ¦ The final result is still right
-- Hasilnya salah satu bit ¦ The result is off by one bit
-- Hasilnya selalu nol ¦ The result is always zero
-- Tergantung urutannya ¦ It depends on the order
-^ Aritmetika modulo $2^b$. ¦ Arithmetic modulo $2^b$.
-? Kapan sebaiknya menjenuhkan? ¦ When should you saturate?
-+ Sekali, saat hasil akhir dikecilkan ¦ Once, when the final result is narrowed
+- Hasil akhirnya salah sebesar satu bit ¦ The final result is wrong by one bit
+- Hasil akhirnya selalu nol ¦ The final result is always zero
+- Itu bergantung pada urutan dari suku-sukunya ¦ That depends on the order of the terms
+^ Registernya menghitung modulo $2^b$, dan itu menghormati penjumlahan. ¦ The register computes modulo $2^b$, and that respects addition.
+? Kapan sebaiknya kita menjenuhkan? ¦ When should we saturate?
++ Sekali, saat hasil akhirnya dibuat lebih sempit ¦ Once, when the final result is made narrower
 - Di setiap penjumlahan ¦ At every addition
-- Sebelum mengali ¦ Before multiplying
-- Nggak pernah ¦ Never
-^ Penjenuhan di tengah mengunci galat yang nanti nggak bisa dibatalkan. ¦ Saturating midway locks in an error that later terms cannot undo.
-? $(-1)\times(-1)$ dalam Q0.15 (16 bit). Hasilnya? ¦ $(-1)\times(-1)$ in Q0.15 (16 bits). The result?
-+ 1, yang nggak muat ¦ 1, which does not fit
-- 1, tepat ¦ 1, exactly
-- $-1$, tepat ¦ $-1$, exactly
+- Sebelum setiap perkalian ¦ Before every multiplication
+- Tidak pernah ¦ Never
+^ Penjenuhan di tengah jalan membuat kesalahan yang tidak bisa dibatalkan oleh suku-suku berikutnya. ¦ Saturating along the way makes an error that later terms cannot undo.
+? Kita mengalikan $(-1)\times(-1)$ dalam $Q0.15$, dengan 16 bit. Berapa hasilnya? ¦ We multiply $(-1)\times(-1)$ in $Q0.15$, with 16 bits. What is the result?
++ 1, dan itu tidak muat ¦ 1, and that does not fit
+- 1, dan itu tersimpan dengan tepat ¦ 1, and that is stored exactly
+- $-1$, dan itu tersimpan dengan tepat ¦ $-1$, and that is stored exactly
 - 0
-^ Terbesar di Q0.15 adalah $1-2^{-15}$. ¦ The largest Q0.15 number is $1-2^{-15}$.
+^ Bilangan terbesar di $Q0.15$ adalah $1-2^{-15}$. ¦ The largest number in $Q0.15$ is $1-2^{-15}$.
 `),
 
-lesson('dh-blok', 'dh-angka', 'Blok DSP dan jadwal ¦ DSP blocks and schedules', 'Pengali di FPGA terbatas dan cepat. Seni memakainya berkali-kali, dan memindahkan register tanpa mengubah hasil. ¦ The multipliers of an FPGA are few and fast. The art of using each many times, and of moving registers without changing the result.', String.raw`
-. Pengali dari LUT besar dan lambat. Karena itu FPGA punya **blok DSP**: pengali tetap (misalnya 25×18 bit) yang langsung diikuti penjumlah 48 bit, dengan register di antaranya. FPGA kecil punya delapan, yang besar ribuan. ¦ Multipliers made of LUTs are large and slow. So FPGAs have **DSP blocks**: a fixed multiplier (say 25×18 bits) followed at once by a 48-bit adder, with registers in between. A small FPGA has eight, a large one thousands.
-. Registernya harus dipakai, atau bloknya jalan separuh kecepatan. Itu memunculkan pertanyaan pertama. ¦ Those registers must be used, or the block runs at half its speed. That raises the first question.
+lesson('dh-blok', 'dh-angka', 'Blok DSP dan jadwal ¦ DSP blocks and schedules', 'Bab ini menjelaskan pengali siap pakai di sebuah FPGA, cara memindahkan register tanpa mengubah hasil, dan cara satu pengali mengerjakan banyak perkalian. ¦ This chapter explains the ready-made multipliers of an FPGA, how to move registers without changing the result, and how one multiplier can do many multiplications.', String.raw`
+. Pengolahan sinyal terdiri terutama dari perkalian. Sebuah pengali yang dibuat dari [LUT](#/chips/lessons/lb-fpga) besar dan lambat. Karena itu hampir setiap FPGA punya pengali yang sudah jadi. FPGA yang kecil punya beberapa, dan yang besar punya ribuan. Di bab ini kita belajar memakainya dengan baik. ¦ Signal processing consists mostly of multiplications. A multiplier made of [LUTs](#/chips/lessons/lb-fpga) is large and slow. That is why almost every FPGA has multipliers ready made. A small FPGA has a few, and a large one has thousands. In this chapter we learn to use them well.
+: Blok DSP ¦ DSP block :: Sebuah blok tetap di dalam FPGA dengan sebuah pengali, misalnya 25×18 bit, langsung diikuti oleh sebuah penjumlah, misalnya 48 bit. Di antaranya ada register yang bisa dipakai atau dilewati. ¦ A fixed block inside an FPGA with a multiplier, for example 25×18 bits, followed at once by an adder, for example 48 bits. Between them are registers that can be used or skipped.
+. Kalau register-register itu tidak dipakai, sinyalnya harus melewati pengali **dan** penjumlahnya dalam satu periode. Lalu bloknya berjalan kira-kira separuh kecepatannya. Tetapi bolehkah kita menambah register di mana saja kita mau, tanpa merusak perhitungannya? ¦ If those registers are not used, the signal must pass the multiplier **and** the adder within one period. Then the block runs at about half its speed. But may we add registers wherever we want, without spoiling the computation?
 # Memindahkan register ¦ Moving registers
-{! (Retiming) Beri tiap blok $v$ bilangan bulat $r(v)$, dan ubah banyaknya register di tiap kabel $u\to v$ dari $w$ jadi $w+r(v)-r(u)$. Kalau nggak ada yang negatif, rangkaian baru menghitung hal yang sama, masing-masing blok hanya terlambat $r(v)$ clock. ¦ (Retiming) Give each block $v$ a whole number $r(v)$, and change the number of registers on each wire $u\to v$ from $w$ to $w+r(v)-r(u)$. If none becomes negative, the new circuit computes the same thing, each block merely $r(v)$ clocks later.
-. **Asumsi:** semua register satu clock, dan keadaan awalnya bisa disesuaikan. ¦ **Assumption:** all registers share one clock, and their starting values can be adapted.
-. Misalkan di rangkaian lama blok $u$ mengeluarkan $s_u[n]$. Di yang baru, coba $s'_u[n]=s_u[n-r(u)]$. Yang tiba di $v$ lewat kabel itu: ¦ Let block $u$ put out $s_u[n]$ in the old circuit. In the new one try $s'_u[n]=s_u[n-r(u)]$. What arrives at $v$ over that wire is
+. Kita menggambarkan rangkaiannya sebagai blok-blok logika, dengan kabel $u\to v$ di antaranya. Di setiap kabel ada sejumlah register $w$, mungkin nol. ¦ We picture the circuit as blocks of logic, with wires $u\to v$ between them. On every wire there is a number of registers $w$, possibly zero.
+: Retiming ¦ Retiming :: Memindahkan register di sebuah rangkaian tanpa mengubah logika di antaranya. ¦ Moving registers in a circuit without changing the logic between them.
+{! **Aturan dari retiming.** Beri setiap blok $v$ sebuah bilangan bulat $r(v)$. Ubah banyaknya register di setiap kabel $u\to v$ dari $w$ menjadi $w+r(v)-r(u)$. Kalau tidak ada yang menjadi negatif, rangkaian yang baru menghitung hal yang sama. Setiap blok $v$ hanya bekerja $r(v)$ clock lebih lambat. ¦ **The rule of retiming.** Give every block $v$ a whole number $r(v)$. Change the number of registers on every wire $u\to v$ from $w$ to $w+r(v)-r(u)$. If none becomes negative, the new circuit computes the same thing. Every block $v$ merely works $r(v)$ clocks later.
+. **Asumsi:** semua register memakai clock yang sama, dan nilai awalnya boleh disesuaikan. ¦ **Assumptions:** all registers use the same clock, and their initial values may be adapted.
+. **Langkah 1: dugaan.** Sebut $s_u[n]$ keluaran dari blok $u$ di rangkaian lama, di clock $n$. Kita menduga bahwa di rangkaian baru itu $s'_u[n]=s_u[n-r(u)]$. ¦ **Step 1: a guess.** Call $s_u[n]$ the output of block $u$ in the old circuit, at clock $n$. We guess that in the new circuit it is $s'_u[n]=s_u[n-r(u)]$.
+. **Langkah 2: periksa.** Yang tiba di blok $v$ lewat kabel itu sudah melewati $w+r(v)-r(u)$ register: ¦ **Step 2: check.** What arrives at block $v$ over that wire has passed $w+r(v)-r(u)$ registers:
 = s'_u[n-w-r(v)+r(u)]=s_u[n-w-r(v)]
-. Persis masukan lamanya, terlambat $r(v)$. Jadi keluarannya juga keluaran lama yang terlambat $r(v)$: cobaan itu konsisten di semua blok ✓. $\blacksquare$ ¦ Exactly its old input, $r(v)$ late. So its output is the old output $r(v)$ late: the trial is consistent at every block ✓. $\blacksquare$
-. **Akibatnya:** di sepanjang **putaran** (loop) semua $r$ saling menghapus, jadi banyaknya register di sebuah putaran nggak bisa diubah. Di jalur tanpa putaran kamu bebas menambah register: itulah pipelining. ¦ **It follows** that around a **loop** all $r$ cancel, so the number of registers in a loop cannot be changed. On a path without loops you may add as many as you like: that is pipelining.
+. Itu tepat masukannya yang lama, $r(v)$ clock lebih lambat. Jadi keluaran dari $v$ juga yang lama, $r(v)$ clock lebih lambat. Dugaan kita cocok di setiap blok. $\blacksquare$ ¦ That is exactly its old input, $r(v)$ clocks later. So the output of $v$ is also the old one, $r(v)$ clocks later. Our guess fits at every block. $\blacksquare$
+. **Artinya untuk sebuah putaran.** Kalau kita berjalan sepanjang sebuah putaran (loop) kembali ke blok yang sama, semua $r$ saling menghapus. Jadi banyaknya register di sebuah putaran **tidak bisa** diubah. ¦ **What it means for a loop.** If we walk along a loop back to the same block, all $r$ cancel. So the number of registers in a loop **cannot** be changed.
+. **Artinya tanpa putaran.** Di jalur yang hanya maju kita boleh menambah register sebanyak yang kita mau. Itu [pipelining](#/chips/lessons/fifo-pipeline), dan harganya hanya latensi. ¦ **What it means without loops.** On a path that only goes forward we may add as many registers as we like. That is [pipelining](#/chips/lessons/fifo-pipeline), and its only price is latency.
 }
-@ dh-geser Atas: jalur terpanjang melewati pengali dan dua penjumlah. Bawah: hasilnya sama, tapi tiap jalur cuma melewati satu blok. ¦ Top: the longest path goes through the multiplier and two adders. Bottom: the same results, but every path crosses only one block.
+@ dh-geser Atas: jalur terpanjang melewati pengali dan dua penjumlah. Bawah: hasilnya sama, tetapi tiap jalur hanya melewati satu blok. ¦ Top: the longest path goes through the multiplier and two adders. Bottom: the same results, but every path crosses only one block.
 # Satu pengali, banyak pekerjaan ¦ One multiplier, many jobs
-{! Untuk $M$ perkalian per sampel, laju sampel $f_s$, dan clock $f_c$, perlu paling sedikit $\left\lceil\frac{Mf_s}{f_c}\right\rceil$ pengali. Tanpa putaran, itu selalu cukup. ¦ With $M$ multiplications per sample, sample rate $f_s$ and clock $f_c$, you need at least $\left\lceil\frac{Mf_s}{f_c}\right\rceil$ multipliers. Without loops that always suffices.
-. **Asumsi:** $\frac{f_c}{f_s}=P$ bulat, dan tiap pengali menerima pekerjaan baru setiap clock. ¦ **Assumption:** $\frac{f_c}{f_s}=P$ is whole, and each multiplier accepts a new job on every clock.
-. Tiap pengali mengerjakan paling banyak $P$ perkalian per sampel, jadi $K\ge\frac MP$ ✓. ¦ Each multiplier does at most $P$ multiplications per sample, so $K\ge\frac MP$ ✓.
-. Sebaliknya, bagikan $M$ pekerjaan ke $KP$ petak (pengali, clock modulo $P$). Yang belum siap datanya ditunggu di register: tanpa putaran, menunda satu jalur cuma menambah latensi ✓. $\blacksquare$ ¦ Conversely, spread the $M$ jobs over the $KP$ slots (multiplier, clock modulo $P$). Data that is early waits in registers: without loops, delaying a path only adds latency ✓. $\blacksquare$
-. **Batas berlakunya:** mux dan memori untuk mengantar data juga makan tempat. Untuk pengali yang kecil, berbagi bisa lebih mahal daripada menggandakan. ¦ **Where it stops:** the muxes and memories that bring the data take room too. For small multipliers, sharing can cost more than doubling.
+. Sebuah sinyal audio punya 48 000 sampel per detik, dan sebuah FPGA berjalan dengan 100 juta clock per detik. Di antara dua sampel ada lebih dari 2000 clock. Akan boros kalau setiap perkalian mendapat pengalinya sendiri. ¦ An audio signal has 48,000 samples per second, and an FPGA runs at 100 million clocks per second. Between two samples there are more than 2000 clocks. It would be wasteful to give every multiplication its own multiplier.
+{! **Berapa pengali yang diperlukan.** Setiap sampel memerlukan $M$ perkalian. Laju sampelnya $f_s$ dan clock-nya $f_c$. Maka diperlukan paling sedikit $\left\lceil\frac{Mf_s}{f_c}\right\rceil$ pengali. Kalau rangkaiannya tidak punya putaran, sebanyak itu juga cukup. ¦ **How many multipliers are needed.** Every sample needs $M$ multiplications. The sample rate is $f_s$ and the clock is $f_c$. Then at least $\left\lceil\frac{Mf_s}{f_c}\right\rceil$ multipliers are needed. If the circuit has no loops, that many are also enough.
+. **Asumsi:** $P=\frac{f_c}{f_s}$, banyaknya clock per sampel, adalah bilangan bulat. Setiap pengali bisa menerima pekerjaan baru di setiap clock. ¦ **Assumptions:** $P=\frac{f_c}{f_s}$, the number of clocks per sample, is a whole number. Every multiplier can accept a new job at every clock.
+. **Langkah 1: tidak bisa kurang.** Satu pengali mengerjakan paling banyak $P$ perkalian per sampel. Jadi diperlukan paling sedikit $\frac MP$. ¦ **Step 1: fewer is impossible.** One multiplier does at most $P$ multiplications per sample. So at least $\frac MP$ are needed.
+. **Langkah 2: itu cukup.** Dengan $K$ pengali ada $KP$ petak per sampel: sebuah pengali dan salah satu dari $P$ clock. Bagikan $M$ perkaliannya ke petak-petak itu. Data yang datang terlalu awal menunggu di register. Tanpa putaran itu hanya menambah latensi. $\blacksquare$ ¦ **Step 2: that is enough.** With $K$ multipliers there are $KP$ slots per sample: a multiplier and one of the $P$ clocks. Hand out the $M$ multiplications to those slots. Data that arrive too early wait in registers. Without loops that only adds latency. $\blacksquare$
+. **Batas berlakunya:** mux dan memori yang mengantarkan datanya juga memerlukan tempat. Untuk pengali yang kecil berbagi bisa lebih mahal daripada membuat beberapa. ¦ **Where it stops:** the muxes and memories that bring the data need room as well. For small multipliers sharing can cost more than building several.
 }
 & dh-jadwal Pengali yang perlu terhadap laju sampel (MHz) dengan clock 200 MHz. Penggeser: banyaknya tap. ¦ Multipliers needed against the sample rate (MHz) at a 200 MHz clock. Slider: the number of taps.
-{= Filter gema audio 4096 tap di 48 kHz, stereo, clock 100 MHz. Berapa pengali? ¦ A 4096-tap audio echo filter at 48 kHz, stereo, 100 MHz clock. How many multipliers?
-. $2\cdot4096\cdot48000=3.93\cdot10^8$ perkalian per detik: 4 pengali. Dengan [konvolusi lewat FFT](#/signals/lessons/konvolusi-melingkar) satu sudah lebih dari cukup. ¦ $2\cdot4096\cdot48000=3.93\cdot10^8$ multiplications per second: 4 multipliers. With [convolution through the FFT](#/signals/lessons/konvolusi-melingkar) one is more than enough.
+{= **Sebuah filter gema.** Sebuah filter untuk audio punya 4096 koefisien (**tap**), laju sampel 48 kHz, dan dua saluran (stereo). Clock-nya 100 MHz. Berapa pengali yang diperlukan? ¦ **An echo filter.** A filter for audio has 4096 coefficients (**taps**), a sample rate of 48 kHz, and two channels (stereo). The clock is 100 MHz. How many multipliers are needed?
+. **Hitung.** $2\cdot4096\cdot48\,000=3.93\cdot10^8$ perkalian per detik. Dibagi $10^8$ itu 3.93, jadi 4 pengali. ¦ **Compute.** $2\cdot4096\cdot48\,000=3.93\cdot10^8$ multiplications per second. Divided by $10^8$ that is 3.93, so 4 multipliers.
+. **Lebih baik lagi.** Dengan [konvolusi lewat FFT](#/signals/lessons/konvolusi-melingkar) satu pengali sudah lebih dari cukup. ¦ **Better still.** With [convolution through the FFT](#/signals/lessons/konvolusi-melingkar) one multiplier is more than enough.
 }
-{= Hasil kali 25×18 bit dijumlahkan di akumulator 48 bit. Berapa yang aman dijumlahkan tanpa memikirkan nilainya? ¦ Products of 25×18 bits are summed in a 48-bit accumulator. How many are safe without thinking about their values?
-. Terbesar $2^{24}\cdot2^{17}=2^{41}$, dan batasnya $2^{47}-1$: 63 buah. Untuk filter sungguhan pakai $\sum|h_k|$, yang jauh lebih longgar. ¦ The largest is $2^{24}\cdot2^{17}=2^{41}$ and the limit $2^{47}-1$: 63 of them. For a real filter use $\sum|h_k|$, which is far more generous.
+{= **Berapa hasil kali yang aman?** Hasil kali dari 25×18 bit dengan tanda dijumlahkan di akumulator dengan 48 bit. Berapa hasil kali pasti bisa dijumlahkan tanpa meluap, apa pun nilainya? ¦ **How many products are safe?** Products of 25×18 bits with sign are added in an accumulator of 48 bits. How many products can certainly be added without overflow, whatever their values?
+. **Hitung.** Hasil kali terbesar $2^{24}\cdot2^{17}=2^{41}$. Akumulatornya sampai $2^{47}-1$. Jadi 63 hasil kali pasti aman, dan 64 tepat tidak lagi. ¦ **Compute.** The largest product is $2^{24}\cdot2^{17}=2^{41}$. The accumulator reaches $2^{47}-1$. So 63 products are certainly safe, and 64 just no longer.
+. **Artinya.** Untuk sebuah filter yang sebenarnya pakailah [$\sum\lvert h_k\rvert$](#/chips/lessons/dh-tetap). Itu mengizinkan jauh lebih banyak. ¦ **What it means.** For a real filter use [$\sum\lvert h_k\rvert$](#/chips/lessons/dh-tetap). That allows far more.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Blok DSP ¦ DSP block | Pengali, penjumlah, dan register di antaranya ¦ A multiplier, an adder, and registers between them |
+| Retiming | $w\to w+r(v)-r(u)$ |
+| Putaran ¦ Loop | Banyaknya register di dalamnya tidak berubah ¦ The number of registers in it does not change |
+| Pengali yang diperlukan ¦ Multipliers needed | $\left\lceil\frac{Mf_s}{f_c}\right\rceil$ |
 # Tantangan ¦ Challenges
-{ (Soal klasik Leiserson dan Saxe) Pembanding ($3$ ns) $c_1\to c_2\to c_3\to c_4$ dirangkai dengan satu register di tiap kabel, dan $c_1$ mendapat masukan lewat satu register. Hasilnya dijumlahkan berantai: $a_1=c_4+c_3$, $a_2=a_1+c_2$, $a_3=a_2+c_1$, tiap penjumlah $7$ ns, tanpa register, dan $a_3$ kembali ke dunia luar yang memberi masukan pada clock yang sama. Tunjukkan periodenya 24 ns, dan temukan retiming dengan 13 ns. ¦ (The classic of Leiserson and Saxe) Comparators ($3$ ns) $c_1\to c_2\to c_3\to c_4$ are chained with one register on each wire, and $c_1$ gets its input through one register. Their results are added in a chain: $a_1=c_4+c_3$, $a_2=a_1+c_2$, $a_3=a_2+c_1$, each adder $7$ ns, no registers, and $a_3$ returns to the outside world, which gives input on the same clock. Show that the period is 24 ns, and find a retiming with 13 ns.
-. Jalur terpanjang $c_4\to a_1\to a_2\to a_3$: $3+7+7+7=24$. ¦ The longest path $c_4\to a_1\to a_2\to a_3$: $3+7+7+7=24$.
-. Pilih $r(c_1)=r(c_2)=-1$, $r(c_3)=r(c_4)=-2$, $r(a_1)=-2$, $r(a_2)=-1$, $r(a_3)=0$. Periksa tiap kabel: masukan ke $c_1$: $1-1=0$; $c_1\to c_2$: 1; $c_2\to c_3$: 0; $c_3\to c_4$: 1; $c_4\to a_1$ dan $c_3\to a_1$: 0; $a_1\to a_2$: 1; $c_2\to a_2$: 0; $a_2\to a_3$: 1; $c_1\to a_3$: 1; $a_3$ ke luar: 0. ¦ Choose $r(c_1)=r(c_2)=-1$, $r(c_3)=r(c_4)=-2$, $r(a_1)=-2$, $r(a_2)=-1$, $r(a_3)=0$. Check each wire: input to $c_1$: $1-1=0$; $c_1\to c_2$: 1; $c_2\to c_3$: 0; $c_3\to c_4$: 1; $c_4\to a_1$ and $c_3\to a_1$: 0; $a_1\to a_2$: 1; $c_2\to a_2$: 0; $a_2\to a_3$: 1; $c_1\to a_3$: 1; $a_3$ to the outside: 0.
-. Jalur terpanjang sekarang $c_2\to c_3\to a_1$: $3+3+7=13$ ✓. Lebih kecil nggak bisa, dan komputer bisa mencoba semua kemungkinan untuk memastikannya. $\blacksquare$ ¦ The longest path is now $c_2\to c_3\to a_1$: $3+3+7=13$ ✓. No retiming does better, and a computer can try them all to make sure. $\blacksquare$
+{ **Contoh dari Leiserson dan Saxe.** Sebuah rangkaian punya empat pembanding $c_1\to c_2\to c_3\to c_4$, masing-masing 3 ns, dengan satu register di setiap kabel di antara mereka. $c_1$ mendapat masukan dari luar, juga lewat satu register. Hasil dari pembandingnya dijumlahkan dalam sebuah rantai tanpa register: $a_1=c_4+c_3$, $a_2=a_1+c_2$, dan $a_3=a_2+c_1$. Setiap penjumlah memerlukan 7 ns. $a_3$ pergi ke luar, dan dunia luar memberi masukan berikutnya di clock yang sama. Tunjukkan bahwa periodenya 24 ns, dan temukan sebuah retiming dengan 13 ns. ¦ **The example of Leiserson and Saxe.** A circuit has four comparators $c_1\to c_2\to c_3\to c_4$, 3 ns each, with one register on every wire between them. $c_1$ gets its input from outside, also through one register. The results of the comparators are added in a chain without registers: $a_1=c_4+c_3$, $a_2=a_1+c_2$, and $a_3=a_2+c_1$. Every adder takes 7 ns. $a_3$ goes outside, and the outside world gives the next input in the same clock. Show that the period is 24 ns, and find a retiming with 13 ns.
+. **Langkah 1: sebelumnya.** Jalur terpanjang tanpa register adalah $c_4\to a_1\to a_2\to a_3$: $3+7+7+7=24$ ns. ¦ **Step 1: before.** The longest path without registers is $c_4\to a_1\to a_2\to a_3$: $3+7+7+7=24$ ns.
+. **Langkah 2: pilih $r$.** Dunia luar tetap di 0. ¦ **Step 2: choose $r$.** The outside world stays at 0.
+| Blok ¦ Block | $c_1$ | $c_2$ | $c_3$ | $c_4$ | $a_1$ | $a_2$ | $a_3$ |
+| $r$ | $-1$ | $-1$ | $-2$ | $-2$ | $-2$ | $-1$ | $0$ |
+. **Langkah 3: periksa setiap kabel** dengan $w+r(v)-r(u)$. Tidak boleh ada yang negatif. ¦ **Step 3: check every wire** with $w+r(v)-r(u)$. None may be negative.
+| Kabel ¦ Wire | Dulu ¦ Before | Sekarang ¦ Now |
+| Luar $\to c_1$ ¦ Outside $\to c_1$ | 1 | 0 |
+| $c_1\to c_2$ | 1 | 1 |
+| $c_2\to c_3$ | 1 | 0 |
+| $c_3\to c_4$ | 1 | 1 |
+| $c_4\to a_1$, $c_3\to a_1$, $c_2\to a_2$ | 0 | 0 |
+| $a_1\to a_2$, $a_2\to a_3$, $c_1\to a_3$ | 0 | 1 |
+| $a_3\to$ luar ¦ $a_3\to$ outside | 0 | 0 |
+. **Langkah 4: jalur terpanjang yang baru** adalah $c_2\to c_3\to a_1$: $3+3+7=13$ ns. Tidak ada retiming yang lebih baik. Sebuah program kecil bisa mencoba semua kemungkinan untuk memastikannya. $\blacksquare$ ¦ **Step 4: the new longest path** is $c_2\to c_3\to a_1$: $3+3+7=13$ ns. No retiming does better. A small program can try all possibilities to make sure. $\blacksquare$
 }
-{ (Memperlambat supaya lebih cepat) Ganti **setiap** register dengan $C$ register berurutan. Buktikan rangkaiannya sekarang mengerjakan $C$ aliran data yang bebas secara bergiliran. Kenapa ini berguna untuk rangkaian yang punya putaran? ¦ (Slower to be faster) Replace **every** register by $C$ registers in a row. Prove that the circuit now works on $C$ independent streams in turn. Why is that useful for circuits with loops?
-. Keadaan di waktu $n$ hanya bergantung pada nilai di waktu $n-C$, $n-2C$, dan seterusnya. Jadi clock dengan sisa $n\bmod C$ yang berbeda nggak pernah bertemu ✓. ¦ The state at time $n$ depends only on values at times $n-C$, $n-2C$ and so on. So clocks with different $n\bmod C$ never meet ✓.
-. Sekarang tiap putaran punya $C$ kali lebih banyak register, dan retiming boleh menyebarnya di dalam putaran itu. 32 kanal audio bisa memakai satu filter yang pipelinenya dalam. $\blacksquare$ ¦ Now every loop has $C$ times as many registers, and retiming may spread them inside it. 32 audio channels can share one deeply pipelined filter. $\blacksquare$
+{ **Lebih lambat supaya lebih cepat.** Ganti **setiap** register di sebuah rangkaian dengan $C$ register berturut-turut. Buktikan bahwa rangkaiannya sekarang mengerjakan $C$ deretan data yang saling bebas, bergiliran. Kenapa itu berguna untuk sebuah rangkaian dengan putaran? ¦ **Slower in order to be faster.** Replace **every** register in a circuit by $C$ registers in a row. Prove that the circuit now works on $C$ independent sequences of data, in turn. Why is that useful for a circuit with loops?
+. **Buktinya.** Setiap nilai di clock $n$ sekarang hanya bergantung pada nilai di clock $n$, $n-C$, $n-2C$, dan seterusnya. Clock dengan sisa yang berbeda modulo $C$ karena itu tidak pernah saling memengaruhi. $\blacksquare$ ¦ **The proof.** Every value at clock $n$ now depends only on values at clocks $n$, $n-C$, $n-2C$, and so on. Clocks with different remainders modulo $C$ therefore never influence each other. $\blacksquare$
+. **Kenapa berguna.** Setiap putaran sekarang punya $C$ kali lebih banyak register. Dengan retiming mereka bisa disebar di antara logikanya, dan clock-nya menjadi lebih cepat. Misalnya 32 saluran audio bisa berbagi satu filter dengan pipeline yang dalam. ¦ **Why it is useful.** Every loop now has $C$ times as many registers. By retiming they can be spread through its logic, and the clock becomes faster. For example 32 audio channels can share one filter with a deep pipeline.
 }
-{ (Pengali lebar) Kamu punya blok 17×17 bit tak bertanda dan butuh 34×34. Buat dengan empat, lalu dengan tiga. Apa masalahnya di cara yang tiga? ¦ (A wide multiplier) You have unsigned 17×17-bit blocks and need 34×34. Build it with four, then with three. What is the catch with three?
-. $a=a_12^{17}+a_0$ dan sama untuk $b$: empat hasil kali $a_ib_j$. Tengahnya, $a_1b_0+a_0b_1=(a_1+a_0)(b_1+b_0)-a_1b_1-a_0b_0$ ✓: tiga (Karatsuba). ¦ $a=a_12^{17}+a_0$ and likewise $b$: four products $a_ib_j$. The middle one, $a_1b_0+a_0b_1=(a_1+a_0)(b_1+b_0)-a_1b_1-a_0b_0$ ✓: three (Karatsuba).
-. Tapi $a_1+a_0$ punya **18** bit dan nggak muat lagi. Bit ke-18 harus dikerjakan terpisah dengan LUT, atau potongannya dikecilkan jadi 16 bit: cuma cukup untuk 32×32. $\blacksquare$ ¦ But $a_1+a_0$ has **18** bits and no longer fits. The 18th bit needs separate LUTs, or the pieces shrink to 16 bits: only enough for 32×32. $\blacksquare$
+{ **Sebuah pengali yang lebar.** Kamu punya blok yang mengalikan dua bilangan 17 bit tanpa tanda, dan kamu memerlukan 34×34 bit. Buat itu dengan empat blok, dan lalu dengan tiga. Apa kesulitannya dengan tiga? ¦ **A wide multiplier.** You have blocks that multiply two 17-bit numbers without sign, and you need 34×34 bits. Build that with four blocks, and then with three. What is the difficulty with three?
+. **Langkah 1: empat.** Tulis $a=a_12^{17}+a_0$ dan $b=b_12^{17}+b_0$. Maka $ab=a_1b_12^{34}+(a_1b_0+a_0b_1)2^{17}+a_0b_0$, dan itu empat hasil kali. ¦ **Step 1: four.** Write $a=a_12^{17}+a_0$ and $b=b_12^{17}+b_0$. Then $ab=a_1b_12^{34}+(a_1b_0+a_0b_1)2^{17}+a_0b_0$, and those are four products.
+. **Langkah 2: tiga (Karatsuba).** Bagian tengahnya bisa didapat dari kedua hasil kali yang lain dan satu yang baru: ¦ **Step 2: three (Karatsuba).** The middle part can be obtained from the two other products and one new one:
+= a_1b_0+a_0b_1=(a_1+a_0)(b_1+b_0)-a_1b_1-a_0b_0
+. **Langkah 3: kesulitannya.** $a_1+a_0$ punya **18** bit, dan itu tidak muat lagi di bloknya. Bit yang ke-18 harus dikerjakan tersendiri dengan LUT. Atau kita memakai potongan dengan 16 bit, dan itu hanya cukup untuk 32×32. $\blacksquare$ ¦ **Step 3: the difficulty.** $a_1+a_0$ has **18** bits, and that no longer fits the block. The 18th bit must be handled separately with LUTs. Or we use pieces of 16 bits, and that is enough only for 32×32. $\blacksquare$
 }
-? 64 tap, 10 juta sampel per detik, clock 160 MHz. Pengali paling sedikit? ¦ 64 taps, 10 million samples per second, 160 MHz clock. The fewest multipliers?
+? Sebuah filter dengan 64 tap menerima 10 juta sampel per detik. Clock-nya 160 MHz. Berapa pengali paling sedikit yang diperlukan? ¦ A filter with 64 taps takes in 10 million samples per second. The clock is 160 MHz. How many multipliers are needed at least?
 + 4
 - 64
 - 16
 - 1
-^ $\frac{64\cdot10}{160}$.
-? Register ditambah di jalur maju tanpa putaran. Yang berubah? ¦ Registers are added on a forward path without loops. What changes?
+^ $\frac{64\cdot10}{160}=4$. ¦ $\frac{64\cdot10}{160}=4$ multipliers.
+? Register ditambahkan di sebuah jalur yang hanya maju, tanpa putaran. Apa yang berubah? ¦ Registers are added on a path that only goes forward, without loops. What changes?
 + Latensinya ¦ The latency
-- Hasilnya ¦ The results
-- Laju sampelnya turun ¦ The sample rate drops
-- Banyaknya pengali ¦ The number of multipliers
-^ Semua sampel cuma keluar lebih lambat. ¦ Every sample just comes out later.
-? Sebuah putaran punya 2 register. Setelah retiming? ¦ A loop has 2 registers. After retiming?
+- Nilai dari hasilnya ¦ The values of the results
+- Laju sampelnya, yang menjadi lebih rendah ¦ The sample rate, which becomes lower
+- Banyaknya pengali yang diperlukan ¦ The number of multipliers needed
+^ Semua hasilnya keluar, hanya beberapa clock lebih lambat. ¦ All results come out, only some clocks later.
+? Sebuah putaran punya 2 register. Berapa yang dimilikinya setelah retiming? ¦ A loop has 2 registers. How many does it have after retiming?
 + Tetap 2 ¦ Still 2
-- Bisa 4 ¦ It can be 4
-- Bisa 0 ¦ It can be 0
-- Tergantung clock-nya ¦ It depends on the clock
-^ Label-labelnya saling menghapus di sepanjang putaran. ¦ The labels cancel around the loop.
-? Kenapa blok DSP kadang jalan separuh kecepatan? ¦ Why do DSP blocks sometimes run at half speed?
-+ Register di dalamnya nggak dipakai ¦ The registers inside are not used
-- Suhunya ¦ The temperature
-- Terlalu banyak bit ¦ Too many bits
-- Karena bertanda ¦ Because of the signs
-^ Pengali dan penjumlahnya jadi satu jalur panjang. ¦ Multiplier and adder become one long path.
-? Periode terpendek dari putaran berisi 9 ns logika dan 3 register? ¦ The shortest period for a loop with 9 ns of logic and 3 registers?
+- Mungkin 4 ¦ Perhaps 4
+- Mungkin 0 ¦ Perhaps 0
+- Itu bergantung pada clock-nya ¦ That depends on the clock
+^ Sepanjang sebuah putaran semua bilangan $r$ saling menghapus. ¦ Along a loop all numbers $r$ cancel.
+? Kenapa sebuah blok DSP kadang hanya berjalan separuh kecepatannya? ¦ Why does a DSP block sometimes run at only half its speed?
++ Karena register di dalamnya tidak dipakai ¦ Because the registers inside it are not used
+- Karena chip-nya terlalu panas ¦ Because the chip is too hot
+- Karena bilangannya punya terlalu sedikit bit ¦ Because the numbers have too few bits
+- Karena bilangannya punya tanda ¦ Because the numbers have a sign
+^ Pengali dan penjumlahnya lalu menjadi satu jalur yang panjang. ¦ The multiplier and the adder then become one long path.
+? Sebuah putaran berisi logika selama 9 ns dan 3 register. Berapa periode terpendek yang mungkin dengan retiming? ¦ A loop contains 9 ns of logic and 3 registers. What is the shortest period possible by retiming?
 + 3 ns
 - 9 ns
 - 27 ns
 - 1 ns
-^ Paling rata: 3 ns per register. ¦ Spread evenly: 3 ns per register.
-? 8 kanal bergantian memakai satu filter IIR. Tiap register keadaan jadi? ¦ 8 channels take turns on one IIR filter. Each state register becomes?
-+ 8 register berurutan ¦ 8 registers in a row
-- 1 register
-- 4 register ¦ 4 registers
-- Nggak perlu register ¦ No register
-^ Tiap kanal butuh keadaannya sendiri. ¦ Each channel needs its own state.
+^ Kalau logikanya terbagi rata, ada 3 ns di antara dua register. ¦ If the logic is divided evenly, there are 3 ns between two registers.
+? 8 saluran memakai satu filter dengan putaran secara bergiliran. Dengan apa setiap registernya diganti? ¦ 8 channels take turns using one filter with a loop. What is every register replaced by?
++ 8 register berturut-turut ¦ 8 registers in a row
+- 1 register ¦ 1 register
+- 4 register berturut-turut ¦ 4 registers in a row
+- Tidak diperlukan register lagi ¦ No register is needed any more
+^ Setiap saluran memerlukan nilai lamanya sendiri. ¦ Every channel needs its own old values.
 `),
 
-lesson('dh-fir', 'dh-angka', 'Filter FIR di silikon ¦ FIR filters in silicon', 'Satu rumus, tiga rangkaian: yang hemat, yang cepat, dan yang memakai cermin. ¦ One formula, three circuits: the frugal one, the fast one, and the one that uses a mirror.', String.raw`
-. $y[n]=\sum_kh_kx[n-k]$. Kamu sudah tahu cara [merancangnya](#/signals/lessons/fir-jendela). Sekarang cara membangunnya, dan ada lebih dari satu. ¦ $y[n]=\sum_kh_kx[n-k]$. You know how to [design it](#/signals/lessons/fir-jendela). Now how to build it, and there is more than one way.
-# Tiga bentuk ¦ Three forms
+lesson('dh-fir', 'dh-angka', 'Filter FIR di silikon ¦ FIR filters in silicon', 'Bab ini menjelaskan tiga cara membangun filter FIR yang sama, dan cara menghemat pengali dengan memakai simetri. ¦ This chapter explains three ways of building the same FIR filter, and how to save multipliers by using symmetry.', String.raw`
+. Di jalur sinyal kita belajar [merancang filter FIR](#/signals/lessons/fir-jendela). Hasilnya selalu sederetan koefisien. Sekarang kita ingin membuat rangkaiannya. Rumusnya hanya satu, tetapi ada beberapa rangkaian untuknya, dan mereka sangat berbeda dalam harga dan kecepatan. ¦ In the signals track we learned to [design FIR filters](#/signals/lessons/fir-jendela). The result is always a list of coefficients. Now we want to make the circuit. There is only one formula, but there are several circuits for it, and they differ greatly in price and speed.
+: Filter FIR ¦ FIR filter :: Sebuah filter yang setiap keluarannya adalah jumlah berbobot dari $N$ masukan terakhir. $h_0,\dots,h_{N-1}$ adalah koefisien atau **tap**-nya. ¦ A filter whose every output is a weighted sum of the last $N$ inputs. $h_0,\dots,h_{N-1}$ are its coefficients or **taps**.
+= y[n]=\sum_{k=0}^{N-1}h_k\,x[n-k]
+# Tiga rangkaian ¦ Three circuits
+. Kode berikut berisi filter yang sama tiga kali, dengan 16 tap. ¦ The next code contains the same filter three times, with 16 taps.
+* **Serial.** Satu pengali mengerjakan ke-16 perkaliannya bergantian. ¦ **Serial.** One multiplier does all 16 multiplications in turn.
+* **Transposisi.** 16 pengali bekerja sekaligus, dan jumlah sementaranya berjalan ke arah keluaran lewat register. ¦ **Transposed.** 16 multipliers work at once, and the partial sums walk towards the output through registers.
+* **Simetris.** 8 pengali, masing-masing untuk dua tap yang sama. ¦ **Symmetric.** 8 multipliers, each for two equal taps.
 $ dsp/fir.sv
 > fir
-{! Bentuk **transposisi**, $z_i[n]=z_{i+1}[n-1]+h_ix[n]$ dengan $z_N=0$ dan $y=z_0$, menghitung filter yang sama. Jalur terpanjangnya satu pengali dan satu penjumlah, berapa pun panjang filternya. ¦ The **transposed** form, $z_i[n]=z_{i+1}[n-1]+h_ix[n]$ with $z_N=0$ and $y=z_0$, computes the same filter. Its longest path is one multiplier and one adder, whatever the length.
-. **Asumsi:** awalnya semua register nol. ¦ **Assumption:** all registers start at zero.
-. Uraikan berulang: $z_0[n]=h_0x[n]+z_1[n-1]=h_0x[n]+h_1x[n-1]+z_2[n-2]=\dots=\sum_kh_kx[n-k]$ ✓. $\blacksquare$ ¦ Unfold it: $z_0[n]=h_0x[n]+z_1[n-1]=h_0x[n]+h_1x[n-1]+z_2[n-2]=\dots=\sum_kh_kx[n-k]$ ✓. $\blacksquare$
-. Bentuk langsung menjumlahkan $N$ hasil kali sekaligus: pohon $\lceil\log_2N\rceil$ penjumlah, kecuali diberi pipeline. Pohon berpipeline itu juga sebuah [retiming](#/chips/lessons/dh-blok). ¦ The direct form adds $N$ products at once: a tree of $\lceil\log_2N\rceil$ adders deep, unless it is pipelined. The pipelined tree is a [retiming](#/chips/lessons/dh-blok) too.
-. **Batas berlakunya:** di sini $x[n]$ harus menggerakkan **semua** pengali dalam satu clock. Untuk ratusan tap kabel itulah yang jadi lambat, dan register menyimpan jumlah yang lebar, bukan $x$ yang sempit. ¦ **Where it stops:** here $x[n]$ must drive **all** multipliers within one clock. For hundreds of taps that wire is what becomes slow, and the registers hold wide sums instead of the narrow $x$.
+{! **Bentuk transposisi.** Sebut $z_i$ isi dari register jumlah sementara. Dengan $z_N=0$ dan $z_i[n]=z_{i+1}[n-1]+h_ix[n]$ didapat $y=z_0$. Jalur terpanjangnya hanya satu pengali dan satu penjumlah, berapa pun panjang filternya. ¦ **The transposed form.** Call $z_i$ the partial sums. With $z_N=0$ and $z_i[n]=z_{i+1}[n-1]+h_ix[n]$ we get $y=z_0$. Its longest path is only one multiplier and one adder, however long the filter.
+. **Asumsi:** semua register mulai dengan nol. ¦ **Assumption:** all registers start at zero.
+. **Buktinya.** Masukkan rumus itu ke dalam dirinya sendiri berulang kali: ¦ **The proof.** Insert the formula into itself again and again:
+= z_0[n]=h_0x[n]+z_1[n-1]=h_0x[n]+h_1x[n-1]+z_2[n-2]=\dots=\sum_kh_kx[n-k]
+. Setiap jumlah sementara punya registernya sendiri, jadi di antara dua register hanya ada satu pengali dan satu penjumlah. $\blacksquare$ ¦ Every partial sum has its own register, so between two registers there is only one multiplier and one adder. $\blacksquare$
+. **Bandingkan dengan bentuk langsung.** Bentuk itu menyimpan sampelnya dan menjumlahkan semua $N$ hasil kali sekaligus. Itu sebuah pohon dengan $\lceil\log_2N\rceil$ tingkat penjumlah, kecuali kalau ia diberi pipeline. ¦ **Compare with the direct form.** That form stores the samples and adds all $N$ products at once. That is a tree with $\lceil\log_2N\rceil$ levels of adders, unless it is pipelined.
+. **Batas berlakunya:** di bentuk transposisi $x[n]$ harus sampai ke **semua** pengali dalam satu periode. Untuk ratusan tap kabel itu sendiri menjadi lambat. Registernya juga menyimpan jumlah yang lebar, dan bukan sampel yang sempit. ¦ **Where it stops:** in the transposed form $x[n]$ must reach **all** multipliers within one period. For hundreds of taps that wire itself becomes slow. The registers also hold wide sums instead of narrow samples.
 }
-{= Kenapa 17 clock, bukan 16? Dan berapa laju sampelnya di 200 MHz? ¦ Why 17 clocks and not 16? And what sample rate does that give at 200 MHz?
-. 16 perkalian, dan satu clock untuk memasukkan sampel baru: $\frac{200}{17}=11.8$ juta per detik. Kalau sampel baru dimasukkan di clock perkalian terakhir, kamu dapat 12.5. ¦ 16 multiplications, and one clock to take in the new sample: $\frac{200}{17}=11.8$ million per second. Taking in the new sample during the last multiplication gives 12.5.
+{= **Kenapa 17 clock?** Versi serial punya 16 perkalian, tetapi memerlukan 17 clock per sampel. Kenapa? Berapa laju sampelnya dengan 200 MHz? ¦ **Why 17 clocks?** The serial version has 16 multiplications, but needs 17 clocks per sample. Why? What is its sample rate at 200 MHz?
+. **Satu clock tambahan.** Kodenya memakai satu clock untuk memasukkan sampel yang baru, sebelum perkalian yang pertama. ¦ **One extra clock.** The code uses one clock to take in the new sample, before the first multiplication.
+. **Lajunya.** $\frac{200}{17}=11.8$ juta sampel per detik. Kalau sampel yang baru dimasukkan selama perkalian terakhir, itu $\frac{200}{16}=12.5$ juta. ¦ **The rate.** $\frac{200}{17}=11.8$ million samples per second. If the new sample is taken in during the last multiplication, it is $\frac{200}{16}=12.5$ million.
 }
+. Koefisien dari filter ini sudah dibulatkan. Grafik berikut menunjukkan apa yang terjadi kalau mereka dibulatkan lebih kasar. ¦ The coefficients of this filter have been rounded. The next graph shows what happens if they are rounded more coarsely.
 & dh-taps Besar respons filter itu (dB) dengan koefisien yang dibulatkan lebih kasar. Penggeser: bit di belakang koma. ¦ The magnitude response of that filter (dB) with more coarsely rounded coefficients. Slider: bits behind the point.
+{= **Penguatan yang sedikit kurang.** Koefisien dari filter itu bersama 992, dengan 10 bit di belakang koma. Berapa penguatannya untuk sinyal yang tetap (DC)? ¦ **A gain that is slightly too small.** The coefficients of that filter add up to 992, with 10 bits behind the point. What is its gain for a constant signal (DC)?
+. **Hitung.** Untuk masukan yang tetap keluarannya adalah masukan itu kali $\sum h_k$. Jadi $\frac{992}{1024}=0.969$, atau $-0.27$ dB. ¦ **Compute.** For a constant input the output is that input times $\sum h_k$. So $\frac{992}{1024}=0.969$, or $-0.27$ dB.
+. **Artinya.** Kalau itu mengganggu, kalikan semua koefisiennya dengan sebuah faktor **sebelum** membulatkannya, dan bukan sesudahnya. ¦ **What it means.** If that matters, multiply all coefficients by a factor **before** rounding them, and not after.
+}
 # Lebih sedikit pengali ¦ Fewer multipliers
-{! Filter fase linear ($h_k=h_{N-1-k}$) cukup dengan $\left\lceil\frac N2\right\rceil$ pengali. Dan filter apa pun yang harus menerima **dua** sampel per clock cukup dengan $\frac{3N}2$ pengali, bukan $2N$. ¦ A linear-phase filter ($h_k=h_{N-1-k}$) needs only $\left\lceil\frac N2\right\rceil$ multipliers. And any filter that must take **two** samples per clock needs only $\frac{3N}2$ multipliers instead of $2N$.
-. **Asumsi:** $N$ genap di bagian kedua. ¦ **Assumption:** $N$ is even in the second part.
-. Pasangkan: $h_k\left(x[n-k]+x[n-N+1+k]\right)$: satu penjumlah menggantikan satu pengali ✓. ¦ Pair them up: $h_k\left(x[n-k]+x[n-N+1+k]\right)$: one adder replaces one multiplier ✓.
-. Pisahkan yang genap dan ganjil: $X=X_0+z^{-1}X_1$, $H=H_0+z^{-1}H_1$, dengan $X_i,H_i$ dalam $z^{-2}$. Maka ¦ Split into even and odd: $X=X_0+z^{-1}X_1$, $H=H_0+z^{-1}H_1$, with $X_i,H_i$ in powers of $z^{-2}$. Then
+. Filter dengan [fase linear](#/signals/lessons/tunda-grup) punya koefisien yang simetris: $h_k=h_{N-1-k}$. Itu berarti setiap perkalian dikerjakan dua kali dengan bobot yang sama. ¦ Filters with [linear phase](#/signals/lessons/tunda-grup) have symmetric coefficients: $h_k=h_{N-1-k}$. This means that every multiplication is done twice with the same weight.
+{! **Dua cara untuk menghemat.** Sebuah filter yang simetris cukup dengan $\left\lceil\frac N2\right\rceil$ pengali. Filter apa pun yang harus menerima **dua** sampel per clock cukup dengan $\frac{3N}2$ pengali, sebagai ganti $2N$. ¦ **Two ways of saving.** A symmetric filter manages with $\left\lceil\frac N2\right\rceil$ multipliers. Any filter that must take in **two** samples per clock manages with $\frac{3N}2$ multipliers, instead of $2N$.
+. **Asumsi:** di bagian kedua $N$ genap. ¦ **Assumption:** in the second part $N$ is even.
+. **Langkah 1: simetri.** Jumlahkan dulu kedua sampel dengan bobot yang sama: $h_k\left(x[n-k]+x[n-N+1+k]\right)$. Satu penjumlah menggantikan satu pengali. ¦ **Step 1: symmetry.** First add the two samples with the same weight: $h_k\left(x[n-k]+x[n-N+1+k]\right)$. One adder replaces one multiplier.
+. **Langkah 2: dua sampel per clock.** Tulis semuanya dengan [transformasi z](#/signals/lessons/transformasi-z), dan pisahkan sampel genap dan ganjil: $X=X_0+z^{-1}X_1$ dan $H=H_0+z^{-1}H_1$. Kalikan, dan kumpulkan bagian genap $Y_0$ dan ganjil $Y_1$: ¦ **Step 2: two samples per clock.** Write everything with the [z-transform](#/signals/lessons/transformasi-z), and separate even and odd samples: $X=X_0+z^{-1}X_1$ and $H=H_0+z^{-1}H_1$. Multiply, and collect the even part $Y_0$ and the odd part $Y_1$:
 = Y_0=H_0X_0+z^{-2}H_1X_1
 = Y_1=(H_0+H_1)(X_0+X_1)-H_0X_0-H_1X_1
-. Tiga filter sepanjang $\frac N2$, bukan empat ✓. $\blacksquare$ ¦ Three filters of length $\frac N2$ instead of four ✓. $\blacksquare$
-. **Batas berlakunya:** masukan ketiga filter itu satu bit lebih lebar, dan kesimetriannya bisa hilang di $H_0$ dan $H_1$. ¦ **Where it stops:** the third filter's input is one bit wider, and the symmetry may be lost in $H_0$ and $H_1$.
+. Yang diperlukan hanya tiga filter: $H_0X_0$, $H_1X_1$, dan $(H_0+H_1)(X_0+X_1)$. Masing-masing punya $\frac N2$ tap. Bersama itu $\frac{3N}2$ pengali. $\blacksquare$ ¦ Only three filters are needed: $H_0X_0$, $H_1X_1$ and $(H_0+H_1)(X_0+X_1)$. Each has $\frac N2$ taps. Together those are $\frac{3N}2$ multipliers. $\blacksquare$
+. **Batas berlakunya:** masukan dari filter ketiga satu bit lebih lebar. Dan simetri dari $H$ mungkin hilang di $H_0$ dan $H_1$. ¦ **Where it stops:** the input of the third filter is one bit wider. And the symmetry of $H$ may be lost in $H_0$ and $H_1$.
 }
-{= Kenapa koefisien filter itu berjumlah 992 dan bukan 1024? ¦ Why do the coefficients of that filter add up to 992 and not 1024?
-. Dengan 10 bit di belakang koma penguatan DC-nya $\frac{992}{1024}=0.969$, atau $-0.27$ dB. Kalau itu mengganggu, kalikan semuanya sebelum dibulatkan, bukan sesudahnya. ¦ With 10 bits behind the point the DC gain is $\frac{992}{1024}=0.969$, or $-0.27$ dB. If that matters, scale everything before rounding, not after.
-}
+# Ringkasan ¦ Summary
+| Bentuk ¦ Form | Pengali ¦ Multipliers | Sampel per clock ¦ Samples per clock |
+| Serial | 1 | $\frac1N$ |
+| Langsung atau transposisi ¦ Direct or transposed | $N$ | 1 |
+| Simetris ¦ Symmetric | $\left\lceil\frac N2\right\rceil$ | 1 |
+| Cepat, dua sekaligus ¦ Fast, two at once | $\frac{3N}2$ | 2 |
 # Tantangan ¦ Challenges
-{ (Setengah pita) Buktikan: kalau $H(\omega)+H(\pi-\omega)=1$ (dengan respons bernilai real di sekitar tap tengah), semua $h_k$ genap selain $h_0$ adalah nol. Berapa pengali untuk panjang 63? ¦ (Half-band) Prove: if $H(\omega)+H(\pi-\omega)=1$ (for a real response around the middle tap), then all even $h_k$ except $h_0$ are zero. How many multipliers for length 63?
-. $H(\pi-\omega)$ punya tap $(-1)^kh_k$ (karena $h$ simetris). Jumlahnya $\left(1+(-1)^k\right)h_k=\delta_k$: untuk $k$ genap $2h_k=\delta_k$ ✓, jadi $h_0=\frac12$. ¦ $H(\pi-\omega)$ has the taps $(-1)^kh_k$ (as $h$ is symmetric). Their sum is $\left(1+(-1)^k\right)h_k=\delta_k$: for even $k$, $2h_k=\delta_k$ ✓, so $h_0=\frac12$.
-. Panjang 63: $k$ dari $-31$ sampai 31, yang ganjil 32 buah, simetris: **16** pengali. Tap tengahnya cuma geseran. $\blacksquare$ ¦ Length 63: $k$ from $-31$ to 31, 32 of them odd, symmetric: **16** multipliers. The middle tap is just a shift. $\blacksquare$
+{ **Filter setengah pita.** Sebuah filter simetris dihitung dari tap tengahnya, jadi $k$ berjalan dari $-K$ sampai $K$. Respons frekuensinya real, dan memenuhi $H(\omega)+H(\pi-\omega)=1$. Buktikan bahwa semua $h_k$ dengan $k$ genap adalah nol, kecuali $h_0$. Berapa pengali yang diperlukan untuk panjang 63? ¦ **The half-band filter.** A symmetric filter is counted from its middle tap, so $k$ runs from $-K$ to $K$. Its frequency response is real, and satisfies $H(\omega)+H(\pi-\omega)=1$. Prove that all $h_k$ with $k$ even are zero, except $h_0$. How many multipliers are needed for length 63?
+. **Langkah 1: tap dari $H(\pi-\omega)$.** Menggeser frekuensinya dengan $\pi$ mengalikan $h_k$ dengan $(-1)^k$. Membalik $\omega$ tidak mengubah apa pun, karena $h$ simetris. ¦ **Step 1: the taps of $H(\pi-\omega)$.** Shifting the frequency by $\pi$ multiplies $h_k$ by $(-1)^k$. Reversing $\omega$ changes nothing, because $h$ is symmetric.
+. **Langkah 2: jumlahkan.** Ruas kanan, 1, hanya punya satu tap, di $k=0$. Jadi $\left(1+(-1)^k\right)h_k$ sama dengan 1 untuk $k=0$ dan 0 untuk yang lain. Untuk $k$ genap itu $2h_k$. Jadi $h_0=\frac12$, dan semua $h_k$ genap yang lain nol. ¦ **Step 2: add up.** The right-hand side, 1, has only one tap, at $k=0$. So $\left(1+(-1)^k\right)h_k$ equals 1 for $k=0$ and 0 for the others. For even $k$ this is $2h_k$. So $h_0=\frac12$, and all other even $h_k$ are zero.
+. **Langkah 3: panjang 63.** $k$ berjalan dari $-31$ sampai 31. Di antaranya 32 ganjil, dan mereka simetris. Jadi 16 pengali cukup. Tap tengahnya $\frac12$, dan itu hanya sebuah geseran. $\blacksquare$ ¦ **Step 3: length 63.** $k$ runs from $-31$ to 31. Of those 32 are odd, and they are symmetric. So 16 multipliers are enough. The middle tap is $\frac12$, and that is only a shift. $\blacksquare$
 }
-{ (Tanpa pengali sama sekali) Buat FIR 4 tap dengan masukan 12 bit hanya dari sebuah tabel berisi 16 kata dan satu akumulator. ¦ (No multipliers at all) Build a 4-tap FIR for 12-bit input from nothing but a table of 16 words and one accumulator.
-. Tulis $x_k=-2^{11}b_{k,11}+\sum_{i<11}2^ib_{k,i}$. Tukar urutan jumlahnya: ¦ Write $x_k=-2^{11}b_{k,11}+\sum_{i<11}2^ib_{k,i}$. Swap the sums:
-= y=-2^{11}T(b_{\cdot,11})+\sum_{i<11}2^iT(b_{\cdot,i})
-. dengan $T(b)=\sum_kh_kb_k$: 16 kemungkinan, disimpan di tabel ✓. Satu bit dari tiap sampel per clock, 12 clock. Namanya aritmetika terdistribusi, dan LUT-4 pas untuk itu. $\blacksquare$ ¦ with $T(b)=\sum_kh_kb_k$: 16 possibilities, kept in a table ✓. One bit of each sample per clock, 12 clocks. It is called distributed arithmetic, and LUT-4s are made for it. $\blacksquare$
+{ **Tanpa pengali sama sekali.** Buat sebuah filter FIR dengan 4 tap dan masukan 12 bit, hanya dengan sebuah tabel berisi 16 bilangan dan satu akumulator. ¦ **Without any multiplier.** Build an FIR filter with 4 taps and 12-bit input, using only a table of 16 numbers and one accumulator.
+. **Langkah 1: tulis sampelnya dalam bit.** Sebut $b_{k,i}$ bit ke-$i$ dari $x_k$. Dalam komplemen dua bit tertinggi bernilai negatif: $x_k=-2^{11}b_{k,11}+\sum_{i<11}2^ib_{k,i}$. ¦ **Step 1: write the samples in bits.** Call $b_{k,i}$ bit $i$ of $x_k$. In two's complement the highest bit counts negatively: $x_k=-2^{11}b_{k,11}+\sum_{i<11}2^ib_{k,i}$.
+. **Langkah 2: tukar urutan jumlahnya.** Untuk setiap $i$ kumpulkan keempat bitnya, dan sebut $T_i=\sum_kh_kb_{k,i}$. Maka ¦ **Step 2: exchange the order of the sums.** For every $i$ collect the four bits, and call $T_i=\sum_kh_kb_{k,i}$. Then
+= y=-2^{11}T_{11}+\sum_{i<11}2^i\,T_i
+. **Langkah 3: tabelnya.** $T_i$ hanya bergantung pada empat bit, jadi hanya ada 16 nilai yang mungkin. Mereka disimpan di sebuah tabel. Setiap clock kita ambil satu bit dari setiap sampel, cari $T_i$, dan tambahkan ke akumulator. Setelah 12 clock hasilnya jadi. $\blacksquare$ ¦ **Step 3: the table.** $T_i$ depends on only four bits, so only 16 values are possible. They are stored in a table. Every clock we take one bit of every sample, look up $T_i$, and add it to the accumulator. After 12 clocks the result is ready. $\blacksquare$
+. **Artinya.** Cara ini disebut **aritmetika terdistribusi**. LUT-4 dari sebuah FPGA tepat cocok untuknya. ¦ **What it means.** This method is called **distributed arithmetic**. The LUT-4s of an FPGA fit it exactly.
 }
-{ (Menurunkan laju) Filter 96 tap diikuti pengambilan satu dari tiap 8 sampel. Masukannya 160 juta per detik. Buktikan 12 pengali di 160 MHz cukup, dan dengan kesimetrian 6. ¦ (Lowering the rate) A 96-tap filter is followed by keeping one sample in 8. Input arrives at 160 million per second. Prove that 12 multipliers at 160 MHz are enough, and 6 with symmetry.
-. Tujuh dari delapan keluaran dibuang, jadi jangan dihitung: 96 perkalian per 8 clock, 12 per clock ✓. ¦ Seven of eight outputs are thrown away, so never compute them: 96 multiplications per 8 clocks, 12 per clock ✓.
-. Pengali ke-$i$ mengerjakan tap $8i$ sampai $8i+7$ bergiliran, dan keluaran dikumpulkan selama 8 clock. Dengan pasangan simetris 48 perkalian: 6 ✓. $\blacksquare$ ¦ Multiplier $i$ does taps $8i$ to $8i+7$ in turn, and the output is collected over 8 clocks. With symmetric pairs 48 multiplications: 6 ✓. $\blacksquare$
+{ **Menurunkan lajunya.** Sebuah filter dengan 96 tap menerima 160 juta sampel per detik. Setelah filternya [hanya satu dari setiap 8 sampel](#/signals/lessons/ubah-laju) disimpan. Buktikan bahwa 12 pengali dengan 160 MHz cukup, dan dengan simetri 6. ¦ **Lowering the rate.** A filter with 96 taps takes in 160 million samples per second. After the filter [only one of every 8 samples](#/signals/lessons/ubah-laju) is kept. Prove that 12 multipliers at 160 MHz are enough, and 6 with symmetry.
+. **Langkah 1: jangan hitung yang dibuang.** Dari setiap 8 keluaran 7 dibuang. Jadi diperlukan 96 perkalian per 8 clock, atau 12 per clock. ¦ **Step 1: do not compute what is dropped.** Of every 8 outputs 7 are dropped. So 96 multiplications per 8 clocks are needed, or 12 per clock.
+. **Langkah 2: jadwalnya.** Pengali ke-$i$ mengerjakan tap $8i$ sampai $8i+7$ bergiliran. Hasilnya dikumpulkan selama 8 clock. ¦ **Step 2: the schedule.** Multiplier number $i$ does taps $8i$ to $8i+7$ in turn. The results are collected over 8 clocks.
+. **Langkah 3: simetri.** Dengan menjumlahkan pasangannya dulu tinggal 48 perkalian, jadi 6 pengali. $\blacksquare$ ¦ **Step 3: symmetry.** By adding the pairs first only 48 multiplications are left, so 6 multipliers. $\blacksquare$
 }
-? FIR 101 tap yang simetris. Pengali? ¦ A symmetric FIR with 101 taps. Multipliers?
+? Sebuah filter FIR yang simetris punya 101 tap. Berapa pengali yang diperlukan, dengan satu sampel per clock? ¦ A symmetric FIR filter has 101 taps. How many multipliers are needed, at one sample per clock?
 + 51
 - 50
 - 101
 - 26
-^ 50 pasang dan satu di tengah. ¦ 50 pairs and one in the middle.
-? Jalur terpanjang FIR transposisi 200 tap? ¦ The longest path of a 200-tap transposed FIR?
-+ Satu pengali, satu penjumlah ¦ One multiplier, one adder
-- Satu pengali, 8 penjumlah ¦ One multiplier, 8 adders
+^ Ada 50 pasang, dan satu tap di tengah. ¦ There are 50 pairs, and one tap in the middle.
+? Apa jalur terpanjang di sebuah filter FIR transposisi dengan 200 tap? ¦ What is the longest path in a transposed FIR filter with 200 taps?
++ Satu pengali dan satu penjumlah ¦ One multiplier and one adder
+- Satu pengali dan 8 penjumlah ¦ One multiplier and 8 adders
 - 200 penjumlah ¦ 200 adders
 - 200 pengali ¦ 200 multipliers
-^ Tiap jumlah parsial punya registernya sendiri. ¦ Each partial sum has its own register.
-? Kelemahan bentuk transposisi untuk filter panjang? ¦ The weakness of the transposed form for long filters?
-+ $x[n]$ harus menggerakkan semua pengali ¦ $x[n]$ must drive every multiplier
+^ Setiap jumlah sementara punya registernya sendiri. ¦ Every partial sum has its own register.
+? Apa kelemahan dari bentuk transposisi untuk filter yang panjang? ¦ What is the weakness of the transposed form for long filters?
++ $x[n]$ harus sampai ke semua pengali sekaligus ¦ $x[n]$ must reach all multipliers at once
 - Hasilnya kurang teliti ¦ Its results are less exact
-- Nggak bisa simetris ¦ It cannot be symmetric
-- Butuh dua clock ¦ It needs two clocks
-^ Kabel dengan ratusan ujung itu lambat. ¦ A wire with hundreds of ends is slow.
-? Dua sampel per clock, 40 tap, tanpa memakai kesimetrian. Pengali dengan cara cepat? ¦ Two samples per clock, 40 taps, ignoring symmetry. Multipliers with the fast method?
+- Ia tidak bisa punya koefisien yang simetris ¦ It cannot have symmetric coefficients
+- Ia memerlukan dua clock yang berbeda ¦ It needs two different clocks
+^ Sebuah kabel dengan ratusan tujuan lambat. ¦ A wire with hundreds of destinations is slow.
+? Sebuah filter dengan 40 tap harus menerima dua sampel per clock. Simetrinya tidak dipakai. Berapa pengali yang diperlukan dengan cara yang cepat? ¦ A filter with 40 taps must take in two samples per clock. Its symmetry is not used. How many multipliers does the fast way need?
 + 60
 - 80
 - 40
 - 20
-^ $\frac{3\cdot40}2$.
-? Filter setengah pita sepanjang 31. Tap yang bukan nol? ¦ A half-band filter of length 31. Nonzero taps?
+^ $\frac{3N}2=\frac{3\cdot40}2$. ¦ $\frac{3N}2=\frac{3\cdot40}2=60$.
+? Sebuah filter setengah pita punya panjang 31. Berapa tap yang bukan nol? ¦ A half-band filter has length 31. How many taps are not zero?
 + 17
 - 31
 - 16
 - 8
-^ $k=\pm1,\pm3,\dots,\pm15$ dan $k=0$. ¦ $k=\pm1,\pm3,\dots,\pm15$ and $k=0$.
-? Tabel aritmetika terdistribusi untuk 8 tap? ¦ The distributed arithmetic table for 8 taps?
-+ 256 kata ¦ 256 words
-- 8 kata ¦ 8 words
-- 64 kata ¦ 64 words
-- 65536 kata ¦ 65536 words
-^ $2^8$. Lebih baik dua tabel berisi 16 dan satu penjumlah. ¦ $2^8$. Two tables of 16 and an adder are better.
+^ $k=\pm1,\pm3,\dots,\pm15$ adalah 16 tap, dan $k=0$ satu lagi. ¦ $k=\pm1,\pm3,\dots,\pm15$ are 16 taps, and $k=0$ is one more.
+? Berapa bilangan yang ada di tabel dari aritmetika terdistribusi untuk 8 tap? ¦ How many numbers are in the table of distributed arithmetic for 8 taps?
++ 256
+- 8
+- 64
+- 65 536
+^ $2^8$. Lebih baik memakai dua tabel dengan 16 bilangan dan satu penjumlah. ¦ $2^8$. It is better to use two tables of 16 numbers and one adder.
 `),
 
-lesson('dh-iir', 'dh-angka', 'Filter IIR dan putarannya ¦ IIR filters and their loop', 'Hasil sebelumnya dibutuhkan sekarang juga. Pipeline biasa merusak filternya, dan aljabar menyelamatkannya. ¦ The previous result is needed right now. Ordinary pipelining ruins the filter, and algebra rescues it.', String.raw`
-. $y[n]=ay[n-1]+x[n]$. Cuma satu pengali. Tapi hasilnya harus kembali sebelum clock berikutnya, dan di putaran itu nggak ada tempat untuk register tambahan. ¦ $y[n]=ay[n-1]+x[n]$. Only one multiplier. But its result must be back before the next clock, and there is no room in that loop for another register.
-# Batas laju ¦ The speed limit
-{! Sebuah putaran dengan logika $t$ dan $w$ register nggak bisa lebih cepat dari $T\ge\frac tw$ per clock, apa pun retiming dan pipelinenya. ¦ A loop with logic delay $t$ and $w$ registers cannot run faster than $T\ge\frac tw$ per clock, whatever the retiming and pipelining.
-. **Asumsi:** fungsi yang dihitung harus persis sama, dan tiap blok nggak bisa dipercepat. ¦ **Assumption:** the function computed must be exactly the same, and no block can be made faster.
-. Retiming nggak mengubah $w$. Register itu membagi putaran jadi $w$ ruas yang jumlah waktunya $t$, jadi ada ruas yang paling sedikit $\frac tw$ ✓. $\blacksquare$ ¦ Retiming does not change $w$. The registers cut the loop into $w$ pieces whose times add to $t$, so some piece takes at least $\frac tw$ ✓. $\blacksquare$
-. **Batas berlakunya:** kalau kamu boleh mengubah **persamaannya** tanpa mengubah filternya, batas itu bisa digeser. Itu yang dilakukan sekarang. ¦ **Where it stops:** if you may change the **equation** without changing the filter, the limit moves. That is what comes next.
+lesson('dh-iir', 'dh-angka', 'Filter IIR dan putarannya ¦ IIR filters and their loop', 'Bab ini menjelaskan kenapa sebuah filter IIR sulit dibuat cepat, cara mengubah persamaannya supaya bisa, dan kenapa keluarannya kadang tidak kembali ke nol. ¦ This chapter explains why an IIR filter is hard to make fast, how to change its equation so that it can be, and why its output sometimes does not return to zero.', String.raw`
+. Sebuah filter IIR memakai keluarannya sendiri yang sebelumnya. Dengan itu ia mencapai dengan beberapa pengali apa yang memerlukan puluhan tap di sebuah [FIR](#/chips/lessons/dh-fir). Yang paling sederhana hanya punya satu pengali: ¦ An IIR filter uses its own previous outputs. In that way it achieves with a few multipliers what takes dozens of taps in an [FIR](#/chips/lessons/dh-fir). The simplest has only one multiplier:
+= y[n]=a\,y[n-1]+x[n]
+. Tetapi di perangkat keras rumus kecil ini lebih sulit daripada sebuah FIR yang panjang. $y[n]$ diperlukan di clock berikutnya. Jadi perkalian dan penjumlahannya harus selesai dalam satu periode. Di [bab tentang blok DSP](#/chips/lessons/dh-blok) kita membuktikan bahwa register di sebuah putaran tidak bisa ditambah. ¦ But in hardware this small formula is harder than a long FIR. $y[n]$ is needed at the next clock. So the multiplication and the addition must be finished within one period. In the [chapter on DSP blocks](#/chips/lessons/dh-blok) we proved that registers cannot be added to a loop.
+# Batas dari sebuah putaran ¦ The limit of a loop
+{! **Batas laju.** Sebuah putaran dengan logika selama $t$ dan $w$ register tidak bisa punya periode yang lebih pendek dari $\frac tw$, tidak peduli bagaimana registernya dipindahkan. ¦ **The speed limit.** A loop with logic of duration $t$ and $w$ registers cannot have a period shorter than $\frac tw$, however its registers are moved.
+. **Asumsi:** fungsinya harus tetap sama persis, dan setiap blok punya kecepatan yang tetap. ¦ **Assumptions:** the function must stay exactly the same, and every block has a fixed speed.
+. **Buktinya.** Retiming tidak mengubah $w$. Register-register itu membagi putarannya menjadi $w$ bagian, dan bersama mereka memerlukan $t$. Jadi salah satunya memerlukan paling sedikit $\frac tw$. $\blacksquare$ ¦ **The proof.** Retiming does not change $w$. Those registers divide the loop into $w$ parts, and together these take $t$. So one of them takes at least $\frac tw$. $\blacksquare$
+. **Batas berlakunya:** kalau kita mengubah **persamaannya** tanpa mengubah filternya, putarannya bisa mendapat lebih banyak register. ¦ **Where it stops:** if we change the **equation** without changing the filter, the loop can get more registers.
 }
-{! (Look-ahead) Untuk bilangan bulat $M\ge1$, filter $\frac1{1-az^{-1}}$ sama dengan ¦ (Look-ahead) For a whole number $M\ge1$ the filter $\frac1{1-az^{-1}}$ equals
-= y[n]=a^My[n-M]+\sum_{k=0}^{M-1}a^kx[n-k]
-. dan putarannya sekarang punya $M$ register, jadi boleh $M$ kali lebih cepat. ¦ and its loop now has $M$ registers, so it may run $M$ times faster.
-. **Asumsi:** $|a|<1$ dan awalnya nol. ¦ **Assumption:** $|a|<1$ and a zero start.
-. Kalikan atas dan bawah dengan $1+az^{-1}+\dots+a^{M-1}z^{-(M-1)}$. Bawahnya jadi $1-a^Mz^{-M}$ ✓. ¦ Multiply top and bottom by $1+az^{-1}+\dots+a^{M-1}z^{-(M-1)}$. The bottom becomes $1-a^Mz^{-M}$ ✓.
-. Kutub barunya $a e^{j2\pi i/M}$: semua sejauh $|a|$ dari pusat, jadi stabil, dan $M-1$ yang tambahan tepat dihapus nol di atas ✓. $\blacksquare$ ¦ The new poles are $ae^{j2\pi i/M}$: all at distance $|a|$, so stable, and the $M-1$ extra ones are cancelled exactly by zeros on top ✓. $\blacksquare$
-. **Batas berlakunya:** penghapusan itu cuma tepat dengan aritmetika tepat. Karena kutub tambahannya stabil, sisa kecilnya meluruh. Untuk [orde tinggi](#/signals/lessons/struktur-filter), pecah dulu jadi bagian orde dua. ¦ **Where it stops:** the cancellation is exact only in exact arithmetic. Since the extra poles are stable, the small remainder dies out. For [high orders](#/signals/lessons/struktur-filter), split into second-order sections first.
+# Melihat ke depan ¦ Looking ahead
+. Gagasannya sederhana. Masukkan rumusnya sekali ke dalam dirinya sendiri: $y[n]=a\left(ay[n-2]+x[n-1]\right)+x[n]$. Sekarang hanya $y[n-2]$ yang diperlukan, dan ia sudah ada satu clock lebih lama. ¦ The idea is simple. Insert the formula once into itself: $y[n]=a\left(ay[n-2]+x[n-1]\right)+x[n]$. Now only $y[n-2]$ is needed, and it has been there for one clock longer.
+{! **Look-ahead.** Untuk setiap bilangan bulat $M\ge1$ filter dengan fungsi transfer $\frac1{1-az^{-1}}$ sama dengan ¦ **Look-ahead.** For every whole number $M\ge1$ the filter with the transfer function $\frac1{1-az^{-1}}$ is the same as
+= y[n]=a^M\,y[n-M]+\sum_{k=0}^{M-1}a^k\,x[n-k]
+. Putarannya sekarang punya $M$ register, jadi clock-nya boleh $M$ kali lebih cepat. ¦ Its loop now has $M$ registers, so the clock may be $M$ times faster.
+. **Asumsi:** $\lvert a\rvert<1$, dan filternya mulai dengan nol. [Fungsi transfer](#/signals/lessons/transformasi-z) menulis penundaan satu clock sebagai $z^{-1}$. ¦ **Assumptions:** $\lvert a\rvert<1$, and the filter starts at zero. The [transfer function](#/signals/lessons/transformasi-z) writes a delay of one clock as $z^{-1}$.
+. **Langkah 1: kalikan atas dan bawah** dengan $1+az^{-1}+\dots+a^{M-1}z^{-(M-1)}$. Penyebutnya menjadi $1-a^Mz^{-M}$, karena semua suku di tengah saling menghapus. Itu tepat persamaan di atas. ¦ **Step 1: multiply top and bottom** by $1+az^{-1}+\dots+a^{M-1}z^{-(M-1)}$. The denominator becomes $1-a^Mz^{-M}$, because all terms in between cancel. That is exactly the equation above.
+. **Langkah 2: apakah ia stabil?** [Kutub](#/signals/lessons/transformasi-z) yang baru adalah $a\,e^{j2\pi i/M}$. Mereka semua berjarak $\lvert a\rvert<1$ dari pusat, jadi stabil. $M-1$ yang tambahan dihapus oleh nol di pembilangnya. $\blacksquare$ ¦ **Step 2: is it stable?** The new [poles](#/signals/lessons/transformasi-z) are $a\,e^{j2\pi i/M}$. All lie at a distance $\lvert a\rvert<1$ from the centre, so they are stable. The $M-1$ extra ones are cancelled by zeros in the numerator. $\blacksquare$
+. **Batas berlakunya:** dengan pembulatan penghapusan itu tidak tepat. Karena kutub tambahannya stabil, sisanya meluruh sendiri. Filter dengan orde yang tinggi sebaiknya [dibagi dulu](#/signals/lessons/struktur-filter) menjadi bagian dengan orde dua. ¦ **Where it stops:** with rounding that cancellation is not exact. Because the extra poles are stable, what remains dies out by itself. Filters of high order should [first be split](#/signals/lessons/struktur-filter) into sections of second order.
 }
+. Kode berikut membandingkan tiga versi. ‹MODE 0› mengerjakan putarannya dalam satu clock. ‹MODE 1› hanya menambahkan sebuah register di putarannya, tanpa mengubah persamaannya. ‹MODE 2› memakai look-ahead dengan $M=2$. ¦ The next code compares three versions. ‹MODE 0› does its loop in one clock. ‹MODE 1› merely adds a register to the loop, without changing the equation. ‹MODE 2› uses look-ahead with $M=2$.
 $ dsp/iir.sv
 > iir
-{= Kenapa yang terlambat satu clock meleset 3500, dan dua yang lain cuma 0.2? ¦ Why is the late loop off by 3500, and the other two only by 0.2?
-. Yang terlambat menghitung $y[n]=ay[n-2]+x[n]$: filter **lain**, dengan kutub di $\pm\sqrt a$. Bukan galat pembulatan. ¦ The late one computes $y[n]=ay[n-2]+x[n]$: a **different** filter, with poles at $\pm\sqrt a$. That is no rounding error.
-. Dua yang lain: tiap langkah membulatkan paling banyak $\frac12$ dari $\frac1{16}$, dan putarannya mengalikan dengan $\frac1{1-a}=10$: paling banyak 0.31. Ditambah sedikit karena $a=\frac{58982}{65536}$, bukan 0.9. ¦ The other two: each step rounds by at most $\frac12$ of $\frac1{16}$, and the loop multiplies by $\frac1{1-a}=10$: at most 0.31. A little more comes from $a=\frac{58982}{65536}$ not being 0.9.
+{= **Kesalahan 3500 dan kesalahan 0.2.** Kenapa versi yang terlambat satu clock salah sebesar 3500, sedangkan kedua versi yang lain hanya kira-kira 0.2? ¦ **An error of 3500 and errors of 0.2.** Why is the version that is late by one clock wrong by 3500, while the two other versions are off by only about 0.2?
+. **Yang terlambat** menghitung $y[n]=ay[n-2]+x[n]$. Itu sebuah filter yang **lain**, dengan kutub di $\pm\sqrt a$. Ini bukan kesalahan pembulatan. ¦ **The late one** computes $y[n]=ay[n-2]+x[n]$. That is a **different** filter, with poles at $\pm\sqrt a$. This is not a rounding error.
+. **Kedua yang lain.** Mereka menyimpan 4 bit di bawah bit terakhir dari $x$. Jadi setiap langkah membulatkan dengan kesalahan paling banyak $\frac12\cdot\frac1{16}$. Putarannya menjumlahkan kesalahan itu dengan bobot $1,a,a^2,\dots$, bersama $\frac1{1-a}=10$. Jadi paling banyak 0.31. Sedikit lagi datang dari $a$ yang tersimpan, $\frac{58982}{65536}$, yang tidak tepat 0.9. ¦ **The two others.** They keep 4 bits below the last bit of $x$. So every step rounds with an error of at most $\frac12\cdot\frac1{16}$. The loop adds up those errors with weights $1,a,a^2,\dots$, together $\frac1{1-a}=10$. So at most 0.31. A little more comes from the stored $a$, $\frac{58982}{65536}$, which is not exactly 0.9.
 }
-# Filter yang nggak mau diam ¦ The filter that will not go quiet
-{! Kalau $ay$ dibulatkan ke bilangan bulat terdekat dan masukannya nol, keluarannya bisa berhenti di nilai bukan nol, tapi nggak pernah di luar $|y|\le\frac{1}{2(1-|a|)}$. ¦ If $ay$ is rounded to the nearest whole number and the input is zero, the output can stop at a nonzero value, but never outside $|y|\le\frac{1}{2(1-|a|)}$.
-. **Asumsi:** $0<|a|<1$, dan galat pembulatannya paling banyak $\frac12$. ¦ **Assumption:** $0<|a|<1$, and the rounding error is at most $\frac12$.
-. $|y[n]|\le|a||y[n-1]|+\frac12$. Di luar batas itu, $|a||y|+\frac12<|y|$, jadi besarnya **turun** paling sedikit satu tiap langkah ✓. ¦ $|y[n]|\le|a||y[n-1]|+\frac12$. Outside that bound $|a||y|+\frac12<|y|$, so the size **falls** by at least one per step ✓.
-. Di dalamnya, $y$ yang $|y-ay|\le\frac12$ dibulatkan kembali ke dirinya sendiri: ia terjebak ✓. $\blacksquare$ ¦ Inside, any $y$ with $|y-ay|\le\frac12$ is rounded back to itself: it is trapped ✓. $\blacksquare$
-. **Batas berlakunya:** beri beberapa bit tambahan di bawah koma, dan jebakannya mengecil jadi di bawah satu bit keluaran. ¦ **Where it stops:** add a few bits below the point, and the trap shrinks to below one bit of the output.
+# Filter yang tidak mau diam ¦ A filter that does not come to rest
+. Baris terakhir dari keluaran itu aneh. Tanpa masukan $y$ seharusnya meluruh ke nol. Tetapi ia berhenti di 4, untuk selamanya. ¦ The last line of that output is strange. Without input $y$ should decay to zero. But it stops at 4, forever.
+: Siklus batas ¦ Limit cycle :: Keluaran yang tetap bukan nol atau terus berayun tanpa masukan, hanya karena pembulatan. ¦ An output that stays away from zero or keeps swinging without input, only because of rounding.
+{! **Seberapa besar siklus batasnya.** Misalkan $ay$ dibulatkan ke bilangan bulat yang terdekat, dan masukannya nol. Keluarannya bisa berhenti di sebuah nilai yang bukan nol, tetapi akhirnya selalu di dalam $\lvert y\rvert\le\frac1{2(1-\lvert a\rvert)}$. ¦ **How large the limit cycle is.** Suppose $ay$ is rounded to the nearest whole number, and the input is zero. The output can stop at a value that is not zero, but in the end always within $\lvert y\rvert\le\frac1{2(1-\lvert a\rvert)}$.
+. **Asumsi:** $0<\lvert a\rvert<1$, dan pembulatannya salah paling banyak $\frac12$. ¦ **Assumptions:** $0<\lvert a\rvert<1$, and rounding is off by at most $\frac12$.
+. **Langkah 1: di luar batas itu.** $\lvert y[n]\rvert\le\lvert a\rvert\lvert y[n-1]\rvert+\frac12$. Kalau $\lvert y[n-1]\rvert$ lebih besar dari batasnya, ruas kanan lebih kecil dari $\lvert y[n-1]\rvert$. Semuanya bilangan bulat, jadi besarnya turun paling sedikit 1 di setiap langkah. ¦ **Step 1: outside that limit.** $\lvert y[n]\rvert\le\lvert a\rvert\lvert y[n-1]\rvert+\frac12$. If $\lvert y[n-1]\rvert$ exceeds the limit, the right-hand side is smaller than $\lvert y[n-1]\rvert$. Everything is a whole number, so the size falls by at least 1 at every step.
+. **Langkah 2: di dalamnya.** Kalau $\lvert y-ay\rvert<\frac12$, $ay$ dibulatkan kembali ke $y$. Lalu ia tidak pernah berubah lagi. $\blacksquare$ ¦ **Step 2: inside it.** If $\lvert y-ay\rvert<\frac12$, $ay$ is rounded back to $y$. Then it never changes again. $\blacksquare$
+. **Artinya.** Simpan beberapa bit tambahan di bawah koma. Siklusnya lalu lebih kecil dari satu bit dari keluarannya, dan tidak kelihatan lagi. ¦ **What it means.** Keep some extra bits below the point. The cycle is then smaller than one bit of the output, and can no longer be seen.
 }
-{= Cetakan terakhir: berhenti di 4. Cocok dengan batasnya? ¦ The last line of the printout: it stops at 4. Does that fit the bound?
-. $\frac1{2\cdot0.1}=5$. Dari 5: $0.9\cdot5=4.5$, tapi $a$ yang tersimpan sedikit di bawah 0.9, jadi turun ke 4. $3.6\to4$: terjebak ✓. ¦ $\frac1{2\cdot0.1}=5$. From 5: $0.9\cdot5=4.5$, but the stored $a$ is slightly below 0.9, so it drops to 4. $3.6\to4$: trapped ✓.
+{= **Kenapa tepat 4?** Di keluaran itu $a=0.9$. Bandingkan dengan batasnya. ¦ **Why exactly 4?** In that output $a=0.9$. Compare with the limit.
+. **Batasnya.** $\frac1{2\cdot0.1}=5$. ¦ **The limit.** It is $\frac1{2\cdot0.1}=5$.
+. **Dari 5.** $0.9\cdot5=4.5$, tepat di tengah. Tetapi $a$ yang tersimpan sedikit lebih kecil dari 0.9, jadi hasilnya turun ke 4. ¦ **From 5.** $0.9\cdot5=4.5$, exactly halfway. But the stored $a$ is slightly smaller than 0.9, so the result falls to 4.
+. **Dari 4.** $0.9\cdot4=3.6$, dan itu dibulatkan kembali ke 4. Di sana ia tinggal. ¦ **From 4.** $0.9\cdot4=3.6$, and that is rounded back to 4. There it stays.
 }
 & dh-mati Tanpa masukan, mulai dari 100: tepat dan dibulatkan ke bilangan bulat. Penggeser: $a$. ¦ No input, starting from 100: exact and rounded to whole numbers. Slider: $a$.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Batas dari putaran ¦ Limit of a loop | $T\ge\frac tw$ |
+| Look-ahead | $y[n]=a^My[n-M]+\sum_{k<M}a^kx[n-k]$ |
+| Register di putaran ¦ A register in the loop | Tanpa mengubah persamaannya: filter yang lain ¦ Without changing the equation: a different filter |
+| Siklus batas ¦ Limit cycle | $\lvert y\rvert\le\frac1{2(1-\lvert a\rvert)}$ |
 # Tantangan ¦ Challenges
-{ (Resonator yang dipercepat) $\frac1{1-2r\cos\theta\,z^{-1}+r^2z^{-2}}$ butuh $y[n-1]$. Kalikan atas dan bawah supaya penyebutnya cuma berisi $z^{-2}$ dan $z^{-4}$. Di mana kutub barunya? ¦ (A faster resonator) $\frac1{1-2r\cos\theta\,z^{-1}+r^2z^{-2}}$ needs $y[n-1]$. Multiply top and bottom so that the denominator holds only $z^{-2}$ and $z^{-4}$. Where are the new poles?
-. Kalikan dengan $1+2r\cos\theta\,z^{-1}+r^2z^{-2}$. Penyebutnya $(1+r^2z^{-2})^2-4r^2\cos^2\theta\,z^{-2}=1-2r^2\cos2\theta\,z^{-2}+r^4z^{-4}$ ✓. ¦ Multiply by $1+2r\cos\theta\,z^{-1}+r^2z^{-2}$. The denominator is $(1+r^2z^{-2})^2-4r^2\cos^2\theta\,z^{-2}=1-2r^2\cos2\theta\,z^{-2}+r^4z^{-4}$ ✓.
-. Kutub tambahannya $-re^{\pm j\theta}$, sejauh $r$ juga: stabil. (Kalau kamu cuma menyubstitusikan persamaannya sekali, kutub tambahannya di $-2r\cos\theta$, yang bisa **di luar** lingkaran satuan.) $\blacksquare$ ¦ The extra poles are $-re^{\pm j\theta}$, also at distance $r$: stable. (If you merely substitute the equation into itself once, the extra pole sits at $-2r\cos\theta$, which can be **outside** the unit circle.) $\blacksquare$
+{ **Resonator yang lebih cepat.** Sebuah [resonator](#/signals/lessons/transformasi-z) punya fungsi transfer $\frac1{1-2r\cos\theta\,z^{-1}+r^2z^{-2}}$, dengan $r<1$. Ia memerlukan $y[n-1]$. Kalikan atas dan bawah dengan sesuatu supaya di penyebutnya hanya ada $z^{-2}$ dan $z^{-4}$. Di mana kutub yang baru? Apakah mereka stabil? ¦ **A faster resonator.** A [resonator](#/signals/lessons/transformasi-z) has the transfer function $\frac1{1-2r\cos\theta\,z^{-1}+r^2z^{-2}}$, with $r<1$. It needs $y[n-1]$. Multiply top and bottom by something so that the denominator has only $z^{-2}$ and $z^{-4}$. Where are the new poles? Are they stable?
+. **Langkah 1: faktornya.** Pakai penyebut yang sama dengan tanda dari $z^{-1}$ dibalik, $1+2r\cos\theta\,z^{-1}+r^2z^{-2}$. Dengan $(A-B)(A+B)=A^2-B^2$: ¦ **Step 1: the factor.** Use the same denominator with the sign of $z^{-1}$ reversed, $1+2r\cos\theta\,z^{-1}+r^2z^{-2}$. With $(A-B)(A+B)=A^2-B^2$:
+= (1+r^2z^{-2})^2-4r^2\cos^2\theta\,z^{-2}=1-2r^2\cos2\theta\,z^{-2}+r^4z^{-4}
+. **Langkah 2: kutubnya.** Kutub yang baru adalah $-re^{\pm j\theta}$. Mereka juga berjarak $r$ dari pusat, jadi stabil. $\blacksquare$ ¦ **Step 2: the poles.** The new poles are $-re^{\pm j\theta}$. They too lie at distance $r$ from the centre, so they are stable. $\blacksquare$
+. **Hati-hati.** Kalau kamu hanya memasukkan persamaannya sekali ke dalam dirinya sendiri, kutub tambahannya ada di $-2r\cos\theta$. Itu bisa di **luar** lingkaran satuan. ¦ **Careful.** If you merely insert the equation once into itself, the extra pole is at $-2r\cos\theta$. That can lie **outside** the unit circle.
 }
-{ (Jebakannya hilang) Buktikan: kalau $ay$ dipotong **ke arah nol**, keluaran tanpa masukan selalu sampai ke 0. Apa harganya? ¦ (The trap is gone) Prove: if $ay$ is cut off **towards zero**, the output without input always reaches 0. What does it cost?
-. $|Q(ay)|\le|a||y|<|y|$ untuk $y\ne0$. Besarnya bilangan bulat yang terus turun, jadi sampai di 0 ✓. ¦ $|Q(ay)|\le|a||y|<|y|$ for $y\ne0$. The size is a whole number that keeps falling, so it reaches 0 ✓.
-. Harganya: galat rms-nya dua kali lipat ($\sqrt{\frac13}$, bukan $\sqrt{\frac1{12}}$), dan arahnya tergantung tanda sinyalnya. $\blacksquare$ ¦ The price: twice the rms error ($\sqrt{\frac13}$ instead of $\sqrt{\frac1{12}}$), and it leans with the sign of the signal. $\blacksquare$
+{ **Menghapus siklusnya.** Buktikan: kalau $ay$ selalu dipotong **ke arah nol**, keluarannya tanpa masukan selalu mencapai 0. Apa harganya? ¦ **Removing the cycle.** Prove: if $ay$ is always cut off **towards zero**, the output without input always reaches 0. What is the price?
+. **Buktinya.** Dengan memotong ke arah nol besarnya tidak pernah bertambah: besar dari hasilnya paling banyak $\lvert a\rvert\lvert y\rvert$, dan itu kurang dari $\lvert y\rvert$ kalau $y\ne0$. Besarnya sebuah bilangan bulat yang selalu turun, jadi ia mencapai 0. $\blacksquare$ ¦ **The proof.** Cutting towards zero never increases the size: the size of the result is at most $\lvert a\rvert\lvert y\rvert$, and that is less than $\lvert y\rvert$ if $y\ne0$. The size is a whole number that always falls, so it reaches 0. $\blacksquare$
+. **Harganya.** Kesalahan rms-nya dua kali lebih besar, $\sqrt{\frac13}$ sebagai ganti $\sqrt{\frac1{12}}$. Dan arahnya bergantung pada tanda dari sinyalnya. ¦ **The price.** The rms error is twice as large, $\sqrt{\frac13}$ instead of $\sqrt{\frac1{12}}$. And its direction depends on the sign of the signal.
 }
-{ (Look-ahead yang hemat) Untuk $M=2^q$, tunjukkan $\sum_{k=0}^{M-1}a^kz^{-k}$ bisa dibuat dengan $q$ pengali, bukan $M-1$. ¦ (Frugal look-ahead) For $M=2^q$ show that $\sum_{k=0}^{M-1}a^kz^{-k}$ takes $q$ multipliers instead of $M-1$.
+{ **Look-ahead yang hemat.** Untuk $M=2^q$, tunjukkan bahwa jumlah $\sum_{k=0}^{M-1}a^kz^{-k}$ bisa dibuat dengan $q$ pengali, sebagai ganti $M-1$. ¦ **Cheap look-ahead.** For $M=2^q$, show that the sum $\sum_{k=0}^{M-1}a^kz^{-k}$ can be made with $q$ multipliers, instead of $M-1$.
+. **Sebuah hasil kali.** ¦ **A product.** It can be written as
 = \sum_{k=0}^{2^q-1}a^kz^{-k}=\prod_{i=0}^{q-1}\left(1+a^{2^i}z^{-2^i}\right)
-. Tiap $k$ punya tepat satu tulisan biner, jadi tiap suku muncul sekali ✓. Delapan kali lebih cepat: $3+1$ pengali. $\blacksquare$ ¦ Each $k$ has exactly one binary form, so each term appears once ✓. Eight times faster: $3+1$ multipliers. $\blacksquare$
+. **Kenapa itu benar.** Uraikan hasil kalinya. Dari setiap faktor kita memilih 1 atau suku yang lain. Itu tepat sama dengan memilih bit dari $k$. Setiap $k$ punya tepat satu tulisan biner, jadi setiap suku muncul tepat sekali. $\blacksquare$ ¦ **Why that is right.** Expand the product. From every factor we choose 1 or the other term. That is exactly the same as choosing the bits of $k$. Every $k$ has exactly one binary form, so every term appears exactly once. $\blacksquare$
+. **Artinya.** Untuk $M=8$ cukup $3+1$ pengali, termasuk yang ada di putarannya. ¦ **What it means.** For $M=8$ it takes $3+1$ multipliers, including the one in the loop.
 }
-? Pengali 4 ns dan penjumlah 2 ns di putaran dengan satu register. Clock tercepat? ¦ A 4 ns multiplier and a 2 ns adder in a loop with one register. The fastest clock?
+? Sebuah putaran punya satu register, sebuah pengali dengan 4 ns, dan sebuah penjumlah dengan 2 ns. Berapa clock tercepatnya? ¦ A loop has one register, a multiplier of 4 ns and an adder of 2 ns. What is its fastest clock?
 + 167 MHz
 - 250 MHz
 - 500 MHz
 - 83 MHz
-^ $\frac1{6\text{ ns}}$.
-? Look-ahead $M=4$ untuk $a=0.9$. Koefisien di putarannya? ¦ Look-ahead with $M=4$ for $a=0.9$. The coefficient in the loop?
+^ $\frac1{6\text{ ns}}=167$ MHz. ¦ $\frac1{4\text{ ns}+2\text{ ns}}=167$ MHz.
+? Kita memakai look-ahead dengan $M=4$ untuk $a=0.9$. Berapa koefisien di putarannya? ¦ We use look-ahead with $M=4$ for $a=0.9$. What is the coefficient in the loop?
 + 0.6561
 - 0.9
 - 3.6
 - 0.225
-^ $a^4$.
-? Menambah satu register di putaran IIR tanpa mengubah apa pun yang lain? ¦ Adding one register to an IIR loop and changing nothing else?
-+ Jadi filter yang berbeda ¦ It becomes another filter
-- Cuma menambah latensi ¦ It only adds latency
-- Lebih teliti ¦ It gets more exact
-- Selalu nggak stabil ¦ It is always unstable
-^ $z^{-1}$ jadi $z^{-2}$. ¦ $z^{-1}$ becomes $z^{-2}$.
-? $a=0.99$, dibulatkan ke bilangan bulat. Batas jebakannya? ¦ $a=0.99$, rounded to whole numbers. The bound of the trap?
+^ $a^M=0.9^4$. ¦ $a^M=0.9^4=0.6561$.
+? Satu register ditambahkan di putaran dari sebuah filter IIR, dan tidak ada lagi yang diubah. Apa yang terjadi? ¦ One register is added to the loop of an IIR filter, and nothing else is changed. What happens?
++ Ia menjadi sebuah filter yang lain ¦ It becomes a different filter
+- Hanya latensinya yang bertambah ¦ Only its latency grows
+- Ia menjadi lebih teliti ¦ It becomes more exact
+- Ia selalu menjadi tidak stabil ¦ It always becomes unstable
+^ $z^{-1}$ di penyebutnya menjadi $z^{-2}$. ¦ $z^{-1}$ in its denominator becomes $z^{-2}$.
+? Diketahui $a=0.99$, dan $ay$ dibulatkan ke bilangan bulat. Berapa batas dari siklusnya? ¦ Given is $a=0.99$, and $ay$ is rounded to whole numbers. What is the limit of the cycle?
 + 50
 - 5
 - 100
 - 0.5
-^ $\frac1{2\cdot0.01}$.
-? Satu filter IIR dengan putaran 3 clock untuk 3 kanal bebas. Perlu look-ahead? ¦ One IIR filter with a 3-clock loop for 3 independent channels. Is look-ahead needed?
-+ Nggak, kanalnya bergiliran ¦ No, the channels take turns
-- Ya, $M=3$ ¦ Yes, $M=3$
-- Ya, $M=9$ ¦ Yes, $M=9$
-- Nggak mungkin ¦ It is impossible
-^ Hasil kanal itu baru dibutuhkan 3 clock lagi. ¦ That channel's result is needed only 3 clocks later.
-? Kenapa FIR nggak punya masalah ini? ¦ Why do FIR filters not have this problem?
-+ Nggak ada putaran ¦ They have no loop
-- Koefisiennya kecil ¦ Their coefficients are small
-- Pengalinya lebih cepat ¦ Their multipliers are faster
-- Mereka simetris ¦ They are symmetric
-^ Register boleh ditambah sesukanya. ¦ Registers can be added at will.
+^ $\frac1{2(1-0.99)}=\frac1{0.02}$. ¦ $\frac1{2(1-0.99)}=\frac1{0.02}=50$.
+? Sebuah filter IIR memerlukan 3 clock untuk putarannya, dan melayani 3 saluran yang saling bebas. Apakah look-ahead diperlukan? ¦ An IIR filter needs 3 clocks for its loop, and serves 3 independent channels. Is look-ahead needed?
++ Tidak, karena saluran-salurannya bisa bergiliran ¦ No, because the channels can take turns
+- Ya, dengan $M=3$ ¦ Yes, with $M=3$
+- Ya, dengan $M=9$ ¦ Yes, with $M=9$
+- Itu sama sekali tidak mungkin ¦ It is not possible at all
+^ Hasil dari satu saluran baru diperlukan lagi 3 clock kemudian. ¦ The result of one channel is needed again only 3 clocks later.
+? Kenapa sebuah filter FIR tidak punya masalah ini? ¦ Why does an FIR filter not have this problem?
++ Karena ia tidak punya putaran ¦ Because it has no loop
+- Karena koefisiennya kecil ¦ Because its coefficients are small
+- Karena pengalinya lebih cepat ¦ Because its multipliers are faster
+- Karena koefisiennya simetris ¦ Because its coefficients are symmetric
+^ Tanpa putaran register bisa ditambahkan sebanyak yang diperlukan. ¦ Without a loop registers can be added as needed.
 `),
 
-lesson('dh-cordic', 'dh-angka', 'CORDIC', 'Sinus, sudut, dan panjang vektor, cuma dengan menggeser dan menjumlah. ¦ Sines, angles and lengths with nothing but shifts and additions.', String.raw`
-. Memutar vektor dengan sudut $\varphi$ butuh empat perkalian. Tapi kalau $\tan\varphi=2^{-i}$, perkaliannya jadi geseran: ¦ Turning a vector by an angle $\varphi$ takes four multiplications. But if $\tan\varphi=2^{-i}$ they become shifts:
-= x'=x\mp2^{-i}y,\qquad y'=y\pm2^{-i}x
-. Jadi susun sudut apa pun dari $\pm\arctan1,\ \pm\arctan\frac12,\ \pm\arctan\frac14,\dots$ Nggak pernah melewatkan satu langkah pun, hanya memilih arahnya. ¦ So build any angle from $\pm\arctan1,\ \pm\arctan\frac12,\ \pm\arctan\frac14,\dots$ Never skip a step, only choose its direction.
-# Kenapa itu selalu sampai ¦ Why it always arrives
-{! Dengan $\alpha_i=\arctan2^{-i}$, dan selalu memutar ke arah sisa sudutnya, sisa setelah langkah ke-$n$ ($i=0$ sampai $n$) paling banyak $\alpha_n$, untuk semua sudut dengan $|\theta|\le\sum_{i=0}^n\alpha_i+\alpha_n$. ¦ With $\alpha_i=\arctan2^{-i}$, and always turning towards the angle that is left, the rest after step $n$ ($i=0$ to $n$) is at most $\alpha_n$, for every angle with $|\theta|\le\sum_{i=0}^n\alpha_i+\alpha_n$.
-. **Asumsi:** aritmetika tepat. ¦ **Assumption:** exact arithmetic.
-. Pertama, $\alpha_i\le2\alpha_{i+1}$: karena $\tan2\alpha_{i+1}=\frac{2t}{1-t^2}\ge2t=\tan\alpha_i$ dengan $t=2^{-i-1}$ ✓. Diulang: $\alpha_i\le\sum_{k=i+1}^n\alpha_k+\alpha_n$. ¦ First, $\alpha_i\le2\alpha_{i+1}$: since $\tan2\alpha_{i+1}=\frac{2t}{1-t^2}\ge2t=\tan\alpha_i$ with $t=2^{-i-1}$ ✓. Repeated: $\alpha_i\le\sum_{k=i+1}^n\alpha_k+\alpha_n$.
-. Induksi: sebelum langkah $i$, misalkan sisanya $|z|\le S_i=\sum_{k=i}^n\alpha_k+\alpha_n$. Setelahnya $\big||z|-\alpha_i\big|$, yang paling banyak $\max(S_i-\alpha_i,\ \alpha_i)\le S_{i+1}$ ✓. Di akhir $S_{n+1}=\alpha_n$. $\blacksquare$ ¦ Induction: before step $i$ let the rest be $|z|\le S_i=\sum_{k=i}^n\alpha_k+\alpha_n$. Afterwards it is $\big||z|-\alpha_i\big|$, at most $\max(S_i-\alpha_i,\ \alpha_i)\le S_{i+1}$ ✓. At the end $S_{n+1}=\alpha_n$. $\blacksquare$
-. **Batas berlakunya:** $\sum\alpha_i=99.9°$. Sudut di atas 90° dikurangi setengah putaran dulu, dengan membalik tanda $x$ dan $y$. ¦ **Where it stops:** $\sum\alpha_i=99.9°$. Angles beyond 90° first lose half a turn, by flipping the signs of $x$ and $y$.
+lesson('dh-cordic', 'dh-angka', 'CORDIC', 'Bab ini menjelaskan cara menghitung sinus, sudut, dan panjang sebuah vektor hanya dengan geseran dan penjumlahan, dan membuktikan bahwa cara itu selalu sampai ke jawabannya. ¦ This chapter explains how to compute sines, angles and lengths of vectors with only shifts and additions, and proves that the method always arrives at the answer.', String.raw`
+. Pada tahun 1956 Jack Volder harus mengganti komputer navigasi analog di sebuah pesawat dengan yang digital. Ia memerlukan sinus dan sudut dalam waktu nyata, tetapi pengali terlalu besar. Ia menemukan sebuah cara tanpa pengali. Cara itu masih dipakai di kalkulator, radio, dan kartu jaringan. ¦ In 1956 Jack Volder had to replace the analogue navigation computer of an aircraft by a digital one. He needed sines and angles in real time, but multipliers were too large. He found a way without multipliers. It is still used in calculators, radios and network cards.
+# Memutar tanpa mengalikan ¦ Turning without multiplying
+. Untuk memutar sebuah vektor $(x,y)$ dengan sudut $\varphi$ kita memakai ¦ To turn a vector $(x,y)$ by an angle $\varphi$ we use
+= x'=\cos\varphi\,(x-y\tan\varphi),\qquad y'=\cos\varphi\,(y+x\tan\varphi)
+. Sekarang pilih sudut yang istimewa, dengan $\tan\varphi=2^{-i}$. Mengalikan dengan $2^{-i}$ hanyalah menggeser $i$ bit, dan sebuah geseran yang tetap hanyalah kabel. Faktor $\cos\varphi$ di depan kita tinggalkan dulu, dan kita perbaiki nanti. ¦ Now choose a special angle, with $\tan\varphi=2^{-i}$. Multiplying by $2^{-i}$ is only a shift by $i$ bits, and a fixed shift is only wiring. We leave out the factor $\cos\varphi$ in front for now, and repair that later.
+: Langkah CORDIC ¦ CORDIC step :: Langkah ke-$i$ memutar vektornya sebesar $\alpha_i=\arctan2^{-i}$ ke kiri atau ke kanan: $x'=x\mp2^{-i}y$, $y'=y\pm2^{-i}x$. ¦ Step number $i$ turns the vector by $\alpha_i=\arctan2^{-i}$ to the left or to the right: $x'=x\mp2^{-i}y$, $y'=y\pm2^{-i}x$.
+. Untuk mencapai sebuah sudut $\theta$ kita menyimpan di $z$ sudut yang masih **tersisa**. Kalau $z\ge0$, kita berputar ke kiri dan mengurangi $z$ dengan $\alpha_i$. Kalau tidak, kita berputar ke kanan dan menambahkannya. Tidak ada langkah yang dilewati. Yang dipilih hanya arahnya. ¦ To reach an angle $\theta$ we keep in $z$ the angle that is still **left**. If $z\ge0$, we turn left and subtract $\alpha_i$ from $z$. If not, we turn right and add it. No step is ever skipped. Only its direction is chosen.
+# Kenapa ia selalu sampai ¦ Why it always arrives
+. Sudut-sudutnya adalah 45°, 26.6°, 14.0°, 7.1°, dan seterusnya. Bisakah setiap sudut dibuat dengan menjumlahkan atau mengurangkan semuanya? Apakah kita tidak pernah tersangkut dengan sisa yang terlalu besar? ¦ The angles are 45°, 26.6°, 14.0°, 7.1°, and so on. Can every angle be made by adding or subtracting all of them? Do we never get stuck with a remainder that is too large?
+{! **Sisanya mengecil.** Setelah langkah 0 sampai $n$ sudut yang tersisa paling banyak $\alpha_n$, untuk setiap sudut $\theta$ dengan $\lvert\theta\rvert\le\sum_{i=0}^n\alpha_i+\alpha_n$. ¦ **The rest shrinks.** After steps 0 to $n$ the angle left is at most $\alpha_n$, for every angle $\theta$ with $\lvert\theta\rvert\le\sum_{i=0}^n\alpha_i+\alpha_n$.
+. **Asumsi:** kita menghitung dengan tepat, tanpa pembulatan. ¦ **Assumption:** we compute exactly, without rounding.
+. **Langkah 1: setiap sudut paling banyak dua kali yang berikutnya.** Dengan $t=2^{-i-1}$ berlaku $\tan2\alpha_{i+1}=\frac{2t}{1-t^2}\ge2t=\tan\alpha_i$. Jadi $\alpha_i\le2\alpha_{i+1}$. Kalau ini dipakai berulang kali, didapat ¦ **Step 1: every angle is at most twice the next.** With $t=2^{-i-1}$ we have $\tan2\alpha_{i+1}=\frac{2t}{1-t^2}\ge2t=\tan\alpha_i$. So $\alpha_i\le2\alpha_{i+1}$. Using this again and again gives
+= \alpha_i\le\sum_{k=i+1}^n\alpha_k+\alpha_n
+. Dengan kata lain, semua langkah berikutnya bersama selalu bisa membatalkan langkah ini. ¦ In other words, all later steps together can always undo this step.
+. **Langkah 2: induksi.** Sebut $S_i=\sum_{k=i}^n\alpha_k+\alpha_n$. Misalkan sebelum langkah ke-$i$ berlaku $\lvert z\rvert\le S_i$. Setelahnya sisanya $\big\lvert\lvert z\rvert-\alpha_i\big\rvert$. Itu paling banyak $S_i-\alpha_i=S_{i+1}$ (kalau $\lvert z\rvert$ besar), atau $\alpha_i\le S_{i+1}$ (kalau $\lvert z\rvert$ kecil, menurut Langkah 1). ¦ **Step 2: induction.** Call $S_i=\sum_{k=i}^n\alpha_k+\alpha_n$. Suppose $\lvert z\rvert\le S_i$ before step $i$. After it the rest is $\big\lvert\lvert z\rvert-\alpha_i\big\rvert$. That is at most $S_i-\alpha_i=S_{i+1}$ (if $\lvert z\rvert$ is large), or $\alpha_i\le S_{i+1}$ (if $\lvert z\rvert$ is small, by Step 1).
+. **Langkah 3: di akhir** tersisa $S_{n+1}=\alpha_n$. $\blacksquare$ ¦ **Step 3: at the end** what is left is $S_{n+1}=\alpha_n$. $\blacksquare$
+. **Artinya.** $\alpha_n$ kira-kira $2^{-n}$. Jadi setiap langkah menambah kira-kira satu bit ketelitian. ¦ **What it means.** $\alpha_n$ is about $2^{-n}$. So every step adds about one bit of accuracy.
+. **Batas berlakunya:** semua sudut bersama hanya 99.9°. Untuk sudut di atas 90° kita dulu mengambil setengah putaran, dengan membalik tanda dari $x$ dan $y$. ¦ **Where it stops:** all angles together are only 99.9°. For angles above 90° we first take off half a turn, by reversing the signs of $x$ and $y$.
 }
 & dh-putar Sisa sudut (derajat) di tiap langkah, dan batasnya. Penggeser: sudut yang dituju. ¦ The angle left (degrees) after each step, and its bound. Slider: the target angle.
-{! Tiap langkah juga memanjangkan vektornya, dan panjang totalnya **sama untuk semua sudut**: ¦ Each step also stretches the vector, and the total stretch is **the same for every angle**:
-= K=\prod_{i=0}^{n}\sqrt{1+4^{-i}}\to1.64676
-. **Asumsi:** semua langkah selalu dijalankan, ke kiri atau ke kanan. ¦ **Assumption:** every step is always taken, left or right.
-. $x'^2+y'^2=(1+4^{-i})(x^2+y^2)$ untuk kedua tanda: suku silangnya saling menghapus ✓. Hasil kalinya konvergen karena $\sum4^{-i}$ konvergen ✓. $\blacksquare$ ¦ $x'^2+y'^2=(1+4^{-i})(x^2+y^2)$ for either sign: the cross terms cancel ✓. The product converges because $\sum4^{-i}$ does ✓. $\blacksquare$
-. Jadi mulai dari $x_0=\frac1K=0.60725$ dan panjangnya tepat 1 di akhir. **Batas berlakunya:** kalau langkah boleh dilewati, $K$ jadi tergantung sudutnya dan keuntungannya hilang. ¦ So start from $x_0=\frac1K=0.60725$ and the final length is exactly 1. **Where it stops:** if steps could be skipped, $K$ would depend on the angle and the gain would be lost.
+# Faktor yang kita tinggalkan ¦ The factor we left out
+{! **Pemanjangannya selalu sama.** Setiap langkah juga membuat vektornya sedikit lebih panjang. Setelah semua langkah pemanjangannya **sama untuk setiap sudut**: ¦ **The stretch is always the same.** Every step also makes the vector a little longer. After all steps the stretch is **the same for every angle**:
+= K=\prod_{i=0}^n\sqrt{1+4^{-i}}\;\to\;1.64676
+. **Asumsi:** setiap langkah dikerjakan, ke kiri atau ke kanan. ¦ **Assumption:** every step is done, to the left or to the right.
+. **Buktinya.** Hitung $x'^2+y'^2$ dari langkahnya. Suku $\mp2\cdot2^{-i}xy$ dan $\pm2\cdot2^{-i}xy$ saling menghapus untuk kedua arah. Yang tersisa $(1+4^{-i})(x^2+y^2)$. Jadi setiap langkah memanjangkan dengan $\sqrt{1+4^{-i}}$, ke arah mana pun. $\blacksquare$ ¦ **The proof.** Compute $x'^2+y'^2$ from the step. The terms $\mp2\cdot2^{-i}xy$ and $\pm2\cdot2^{-i}xy$ cancel for both directions. What is left is $(1+4^{-i})(x^2+y^2)$. So every step stretches by $\sqrt{1+4^{-i}}$, in whichever direction. $\blacksquare$
+. **Artinya.** $K$ sudah diketahui sebelumnya. Mulai dengan $x_0=\frac1K=0.60725$ dan $y_0=0$, dan panjangnya tepat 1 di akhir. Lalu $x=\cos\theta$ dan $y=\sin\theta$. ¦ **What it means.** $K$ is known beforehand. Start with $x_0=\frac1K=0.60725$ and $y_0=0$, and the length is exactly 1 at the end. Then $x=\cos\theta$ and $y=\sin\theta$.
+. **Batas berlakunya:** kalau langkah yang tidak perlu dilewati, $K$ bergantung pada sudutnya, dan semuanya menjadi sulit lagi. ¦ **Where it stops:** if unnecessary steps were skipped, $K$ would depend on the angle, and everything would be hard again.
 }
+. Di kode berikut setiap langkah adalah satu tahap [pipeline](#/chips/lessons/fifo-pipeline). Jadi setiap clock keluar satu hasil. Sudutnya disimpan sebagai bagian dari satu putaran penuh, jadi 360° adalah $2^{18}$. ¦ In the next code every step is one [pipeline](#/chips/lessons/fifo-pipeline) stage. So every clock one result comes out. Angles are stored as a part of a full turn, so 360° is $2^{18}$.
 $ dsp/cordic.sv
 > cordic
-{= Galat 0.007682 setelah 8 langkah dan 0.000144 setelah 16. Dari mana? ¦ Errors of 0.007682 after 8 steps and 0.000144 after 16. Where from?
-. 8 langkah: batasnya $\arctan2^{-7}=0.00781$ ✓. 16 langkah: batas sudutnya $3.05\cdot10^{-5}$, tapi yang terukur hampir lima kali lipat: sekarang **pembulatan** yang menang. Tiap geseran membuang kurang dari $2^{-16}$, dan ada 16. ¦ 8 steps: the bound is $\arctan2^{-7}=0.00781$ ✓. 16 steps: the angle bound is $3.05\cdot10^{-5}$, yet the measured error is nearly five times that: now **rounding** wins. Each shift drops less than $2^{-16}$, and there are 16 of them.
-. Aturan praktis: untuk $b$ bit yang benar pakai $b$ langkah dan $\log_2b$ bit cadangan di bawahnya. ¦ A rule of thumb: for $b$ correct bits use $b$ steps and $\log_2b$ spare bits below them.
+{= **Dari mana kesalahannya?** Kesalahan terbesar dari sinusnya 0.007682 setelah 8 langkah, dan 0.000144 setelah 16. Bandingkan dengan teorinya. ¦ **Where do the errors come from?** The largest error of the sine is 0.007682 after 8 steps, and 0.000144 after 16. Compare with the theory.
+. **8 langkah.** Yang terakhir punya $i=7$, jadi batasnya $\arctan2^{-7}=0.00781$. Itu cocok. ¦ **8 steps.** The last has $i=7$, so the limit is $\arctan2^{-7}=0.00781$. That fits.
+. **16 langkah.** Batasnya $\arctan2^{-15}=3.05\cdot10^{-5}$, tetapi yang diukur hampir lima kali lebih besar. Sekarang **pembulatannya** yang menentukan. Setiap geseran membuang sampai $2^{-16}$, dan ada 16 geseran. ¦ **16 steps.** The limit is $\arctan2^{-15}=3.05\cdot10^{-5}$, but what is measured is almost five times larger. Now the **rounding** decides. Every shift drops up to $2^{-16}$, and there are 16 shifts.
+. **Aturan praktis.** Untuk $b$ bit yang benar pakai $b$ langkah, dan $\log_2b$ bit tambahan di bawahnya. ¦ **A rule of thumb.** For $b$ correct bits use $b$ steps, and $\log_2b$ extra bits below them.
 }
-# Dibalik: mencari sudut ¦ In reverse: finding angles
-. Ubah aturannya: putar supaya $y$ mendekati nol. Di akhir $x=K\sqrt{x_0^2+y_0^2}$, dan $z$ berisi sudut yang ditempuh. Panjang dan sudut dari satu rangkaian, tanpa akar dan tanpa pembagian. ¦ Change the rule: turn so that $y$ approaches zero. At the end $x=K\sqrt{x_0^2+y_0^2}$, and $z$ holds the angle travelled. Length and angle from one circuit, with no square root and no division.
-{= Radio memberi $I=300$, $Q=-400$, lalu di sampel berikutnya $I=500$, $Q=0$. Apa yang didengar penerima AM dan FM? ¦ A radio gives $I=300$, $Q=-400$, and in the next sample $I=500$, $Q=0$. What do an AM and an FM receiver hear?
-. AM: panjangnya 500 dan 500: diam. FM: sudutnya dari $-53.13°$ ke 0: berputar $53.13°$ per sampel. Di 200 ribu sampel per detik itu $\frac{53.13}{360}\cdot200=29.5$ kHz di atas pembawa. ¦ AM: the lengths are 500 and 500: silence. FM: the angle goes from $-53.13°$ to 0: $53.13°$ per sample. At 200 thousand samples per second that is $\frac{53.13}{360}\cdot200=29.5$ kHz above the carrier.
+# Dibalik: mencari sudutnya ¦ In reverse: finding the angle
+. Rangkaian yang sama juga bisa menjawab pertanyaan sebaliknya: berapa sudut dan panjang dari sebuah vektor? Ubah aturan untuk arahnya. Sekarang kita selalu berputar supaya $y$ mendekati nol. ¦ The same circuit can also answer the opposite question: what are the angle and the length of a vector? Change the rule for the direction. Now we always turn so that $y$ approaches zero.
+. Di akhir vektornya ada di sumbu $x$, jadi $x=K\sqrt{x_0^2+y_0^2}$. Di $z$ ada seluruh sudut yang sudah ditempuh. Jadi kita mendapat panjang dan sudutnya tanpa akar dan tanpa pembagian. ¦ At the end the vector lies on the $x$ axis, so $x=K\sqrt{x_0^2+y_0^2}$. In $z$ is the whole angle travelled. So we get the length and the angle without a root and without a division.
+{= **Dua macam radio.** Sebuah penerima memberi sebuah sinyal sebagai [dua bilangan](#/signals/lessons/modulasi) $I$ dan $Q$, komponen dari sebuah vektor. Di satu sampel $I=300$ dan $Q=-400$. Di sampel berikutnya $I=500$ dan $Q=0$. Ada 200 000 sampel per detik. Pada AM suaranya ada di panjang vektor itu, dan pada FM di kecepatan putarannya. Apa yang didengar kedua macam radio? ¦ **Two kinds of radio.** A receiver gives a signal as [two numbers](#/signals/lessons/modulasi) $I$ and $Q$, the components of a vector. In one sample $I=300$ and $Q=-400$. In the next sample $I=500$ and $Q=0$. There are 200,000 samples per second. In AM the sound is in the length of that vector, and in FM in the speed of its turning. What do the two kinds of radio hear?
+. **AM.** Panjangnya $\sqrt{300^2+400^2}=500$, dan lalu 500 lagi. Tidak ada yang berubah, jadi tidak ada suara. ¦ **AM.** The length is $\sqrt{300^2+400^2}=500$, and then 500 again. Nothing changes, so there is no sound.
+. **FM.** Sudutnya berubah dari $-53.13°$ ke 0, jadi $53.13°$ per sampel. Itu $\frac{53.13}{360}\cdot200\,000=29.5$ kHz di atas frekuensi pembawanya. ¦ **FM.** The angle changes from $-53.13°$ to 0, so $53.13°$ per sample. That is $\frac{53.13}{360}\cdot200\,000=29.5$ kHz above the carrier frequency.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Langkah ke-$i$ ¦ Step number $i$ | Putar sebesar $\arctan2^{-i}$, hanya dengan geseran ¦ Turn by $\arctan2^{-i}$, with shifts only |
+| Ketelitian ¦ Accuracy | Kira-kira satu bit per langkah ¦ About one bit per step |
+| Pemanjangan ¦ Stretch | $K=1.64676$, sama untuk setiap sudut ¦ $K=1.64676$, the same for every angle |
+| Mode putar ¦ Turning mode | $z\to0$, memberi $\cos\theta$ dan $\sin\theta$ ¦ $z\to0$, gives $\cos\theta$ and $\sin\theta$ |
+| Mode sudut ¦ Angle mode | $y\to0$, memberi panjang dan sudut ¦ $y\to0$, gives length and angle |
 # Tantangan ¦ Challenges
-{ (Separuh langkahnya bisa dihemat) Setelah $m$ langkah pertama sisanya $\theta$ kecil. Tunjukkan bahwa satu perkalian, $x'=x-\theta y$, $y'=y+\theta x$, menggantikan semua langkah lainnya dengan galat relatif sekitar $\frac{\theta^2}2$. Untuk 16 bit cukup $m$ berapa? ¦ (Half of the steps can go) After the first $m$ steps the rest $\theta$ is small. Show that one multiplication, $x'=x-\theta y$, $y'=y+\theta x$, replaces all remaining steps with a relative error of about $\frac{\theta^2}2$. For 16 bits, which $m$ will do?
-. $\cos\theta=1-\frac{\theta^2}2+\dots$ dan $\sin\theta=\theta-\frac{\theta^3}6+\dots$ ✓. ¦ $\cos\theta=1-\frac{\theta^2}2+\dots$ and $\sin\theta=\theta-\frac{\theta^3}6+\dots$ ✓.
-. $|\theta|\le2^{-(m-1)}$, jadi $\frac{\theta^2}2\le2^{-2m+1}\le2^{-17}$: $m=9$. Di FPGA yang punya blok DSP, separuh pipeline-nya hilang. $\blacksquare$ ¦ $|\theta|\le2^{-(m-1)}$, so $\frac{\theta^2}2\le2^{-2m+1}\le2^{-17}$: $m=9$. On an FPGA with DSP blocks, half of the pipeline disappears. $\blacksquare$
+{ **Menghemat separuh langkahnya.** Setelah $m$ langkah pertama sudut yang tersisa $\theta$ sudah kecil. Tunjukkan bahwa satu kali $x'=x-\theta y$, $y'=y+\theta x$ bisa menggantikan semua langkah yang tersisa, dengan kesalahan relatif kira-kira $\frac{\theta^2}2$. Berapa $m$ yang cukup untuk ketelitian $2^{-17}$? ¦ **Saving half of the steps.** After the first $m$ steps the angle left, $\theta$, is already small. Show that a single $x'=x-\theta y$, $y'=y+\theta x$ can replace all remaining steps, with a relative error of about $\frac{\theta^2}2$. Which $m$ is enough for an accuracy of $2^{-17}$?
+. **Langkah 1: sudut yang kecil.** Untuk sudut yang kecil $\cos\theta=1-\frac{\theta^2}2+\dots$ dan $\sin\theta=\theta-\frac{\theta^3}6+\dots$. Rumus di soal memakai 1 dan $\theta$. Kesalahan terbesarnya $\frac{\theta^2}2$. ¦ **Step 1: small angles.** For small angles $\cos\theta=1-\frac{\theta^2}2+\dots$ and $\sin\theta=\theta-\frac{\theta^3}6+\dots$. The formula of the problem uses 1 and $\theta$. Its largest error is $\frac{\theta^2}2$.
+. **Langkah 2: berapa $m$.** Setelah langkah 0 sampai $m-1$ berlaku $\lvert\theta\rvert\le2^{-(m-1)}$. Jadi $\frac{\theta^2}2\le2^{-2m+1}$, dan itu paling banyak $2^{-17}$ untuk $m=9$. $\blacksquare$ ¦ **Step 2: which $m$.** After steps 0 to $m-1$ we have $\lvert\theta\rvert\le2^{-(m-1)}$. So $\frac{\theta^2}2\le2^{-2m+1}$, and that is at most $2^{-17}$ for $m=9$. $\blacksquare$
+. **Artinya.** Di sebuah FPGA dengan blok DSP separuh dari pipeline-nya bisa dihapus. ¦ **What it means.** On an FPGA with DSP blocks half of the pipeline can be removed.
 }
-{ (Hiperbolik, dengan jebakan) Untuk $\sinh$, $\cosh$, akar, dan logaritma, langkahnya $x'=x\pm2^{-i}y$, $y'=y\pm2^{-i}x$ dengan sudut $\operatorname{artanh}2^{-i}$, $i\ge1$. Tunjukkan syarat bukti pertama **gagal**, dan bahwa mengulang beberapa langkah memperbaikinya. ¦ (Hyperbolic, with a trap) For $\sinh$, $\cosh$, roots and logarithms the steps are $x'=x\pm2^{-i}y$, $y'=y\pm2^{-i}x$ with angles $\operatorname{artanh}2^{-i}$, $i\ge1$. Show that the condition of the first proof **fails**, and that repeating some steps repairs it.
-. $\tanh2\beta_{i+1}=\frac{2t}{1+t^2}<2t=\tanh\beta_i$: jadi $\beta_i>2\beta_{i+1}$. Kekurangannya sekitar $2^{-3i}$ kali $\frac14$, dan menumpuk: sisanya bisa lebih besar daripada yang bisa ditempuh langkah berikutnya. ¦ $\tanh2\beta_{i+1}=\frac{2t}{1+t^2}<2t=\tanh\beta_i$: so $\beta_i>2\beta_{i+1}$. The shortfall is about $\frac14$ of $2^{-3i}$, and it adds up: the rest can exceed what later steps can cover.
-. Mengulang langkah $j$ menambah $\beta_j\approx2^{-j}$. Kekurangan mulai langkah $i$ berjumlah sekitar $2^{-3i}\cdot\frac27$, jadi cukup mengulang di $j\approx3i+1$: 4, 13, 40, ... ✓. $\blacksquare$ ¦ Repeating step $j$ adds $\beta_j\approx2^{-j}$. The shortfall from step $i$ on sums to about $2^{-3i}\cdot\frac27$, so it is enough to repeat at $j\approx3i+1$: 4, 13, 40, ... ✓. $\blacksquare$
+{ **Versi hiperbolik.** Untuk $\sinh$, $\cosh$, akar, dan logaritma dipakai langkah $x'=x\pm2^{-i}y$, $y'=y\pm2^{-i}x$, dengan sudut $\beta_i=\operatorname{artanh}2^{-i}$ dan $i\ge1$. Tunjukkan bahwa Langkah 1 dari bukti pertama sekarang **gagal**. Tunjukkan juga bahwa mengulang beberapa langkah memperbaikinya. ¦ **The hyperbolic version.** For $\sinh$, $\cosh$, roots and logarithms one uses the steps $x'=x\pm2^{-i}y$, $y'=y\pm2^{-i}x$, with the angles $\beta_i=\operatorname{artanh}2^{-i}$ and $i\ge1$. Show that Step 1 of the first proof now **fails**. Show also that repeating some steps repairs it.
+. **Langkah 1: yang gagal.** Dengan $t=2^{-i-1}$ berlaku $\tanh2\beta_{i+1}=\frac{2t}{1+t^2}<2t=\tanh\beta_i$. Tandanya sekarang $+$ di penyebut. Jadi $\beta_i>2\beta_{i+1}$, dan langkah-langkah berikutnya tidak lagi cukup untuk membatalkan langkah ini. ¦ **Step 1: what fails.** With $t=2^{-i-1}$ we have $\tanh2\beta_{i+1}=\frac{2t}{1+t^2}<2t=\tanh\beta_i$. The sign in the denominator is now $+$. So $\beta_i>2\beta_{i+1}$, and the later steps are no longer enough to undo this step.
+. **Langkah 2: berapa kurangnya.** Selisih $\beta_i-2\beta_{i+1}$ kira-kira $\frac14\cdot2^{-3i}$. Dijumlahkan untuk semua langkah mulai dari $i$ itu kira-kira $\frac27\cdot2^{-3i}$. ¦ **Step 2: how much is missing.** The difference $\beta_i-2\beta_{i+1}$ is about $\frac14\cdot2^{-3i}$. Added up over all steps from $i$ on that is about $\frac27\cdot2^{-3i}$.
+. **Langkah 3: perbaikannya.** Mengulang langkah ke-$j$ menambah $\beta_j\approx2^{-j}$. Itu cukup kalau $j\approx3i+1$. Jadi kita mengulang langkah 4, 13, 40, dan seterusnya. $\blacksquare$ ¦ **Step 3: the repair.** Repeating step $j$ adds $\beta_j\approx2^{-j}$. That is enough if $j\approx3i+1$. So we repeat steps 4, 13, 40, and so on. $\blacksquare$
 }
-{ (Membagi dengan rangkaian yang sama) Pertahankan $x$, dan ganti sudutnya dengan $2^{-i}$: $y'=y\mp2^{-i}x$, $z'=z\pm2^{-i}$. Buktikan $z\to\frac yx$ untuk $|y|\le2|x|$. ¦ (Dividing with the same circuit) Keep $x$ fixed and replace the angles by $2^{-i}$: $y'=y\mp2^{-i}x$, $z'=z\pm2^{-i}$. Prove $z\to\frac yx$ for $|y|\le2|x|$.
-. $\frac yx+z$ nggak berubah di tiap langkah. Kalau tandanya selalu dipilih supaya $y$ mendekati nol, bukti pertama berlaku kata demi kata dengan $\alpha_i=2^{-i}=2\alpha_{i+1}$ ✓. $\blacksquare$ ¦ $\frac yx+z$ does not change in any step. If the sign is always chosen to bring $y$ closer to zero, the first proof holds word for word with $\alpha_i=2^{-i}=2\alpha_{i+1}$ ✓. $\blacksquare$
+{ **Membagi dengan rangkaian yang sama.** Biarkan $x$ tetap, dan ganti sudut-sudutnya dengan $2^{-i}$: $y'=y\mp2^{-i}x$ dan $z'=z\pm2^{-i}$. Mulai dengan $z=0$. Buktikan bahwa $z\to\frac yx$ untuk $\lvert y\rvert\le2\lvert x\rvert$. ¦ **Dividing with the same circuit.** Leave $x$ fixed, and replace the angles by $2^{-i}$: $y'=y\mp2^{-i}x$ and $z'=z\pm2^{-i}$. Start with $z=0$. Prove that $z\to\frac yx$ for $\lvert y\rvert\le2\lvert x\rvert$.
+. **Langkah 1: sebuah invarian.** Di setiap langkah $\frac yx$ turun tepat sebanyak $z$ naik. Jadi $\frac yx+z$ tidak pernah berubah. ¦ **Step 1: an invariant.** At every step $\frac yx$ falls by exactly as much as $z$ rises. So $\frac yx+z$ never changes.
+. **Langkah 2: $y\to0$.** Pilih tandanya supaya $y$ mendekati nol. Bukti pertama lalu berlaku kata demi kata, dengan $\alpha_i=2^{-i}$, karena $2^{-i}=2\cdot2^{-i-1}$. Semua langkah bersama mencapai 2, dan dari sana datang syarat di soal. $\blacksquare$ ¦ **Step 2: $y\to0$.** Choose the signs so that $y$ approaches zero. The first proof then holds word for word, with $\alpha_i=2^{-i}$, because $2^{-i}=2\cdot2^{-i-1}$. All steps together reach 2, and that is where the condition of the problem comes from. $\blacksquare$
 }
-? CORDIC berlangkah 12, satu per clock. Laju hasilnya di 250 MHz? ¦ A 12-step CORDIC, one step per clock. Its rate of results at 250 MHz?
-+ 250 juta per detik ¦ 250 million per second
-- 20.8 juta per detik ¦ 20.8 million per second
-- 3 miliar per detik ¦ 3 billion per second
-- 12 juta per detik ¦ 12 million per second
-^ Itu pipeline: latensinya 12 clock, lajunya satu per clock. ¦ It is a pipeline: 12 clocks of latency, one result per clock.
-? Tiap langkah tambahan menambah kira-kira? ¦ Each extra step adds about?
+? Sebuah CORDIC punya 12 langkah, dan setiap langkah adalah satu tahap pipeline. Berapa hasil per detik yang diberikannya dengan 250 MHz? ¦ A CORDIC has 12 steps, and every step is one pipeline stage. How many results per second does it give at 250 MHz?
++ 250 juta ¦ 250 million
+- 20.8 juta ¦ 20.8 million
+- 3 miliar ¦ 3 billion
+- 12 juta ¦ 12 million
+^ Latensinya 12 clock, tetapi setiap clock keluar satu hasil. ¦ Its latency is 12 clocks, but every clock one result comes out.
+? Kira-kira berapa yang ditambahkan oleh setiap langkah CORDIC lagi? ¦ Roughly what does every further CORDIC step add?
 + 1 bit ketelitian ¦ 1 bit of accuracy
 - 2 bit ketelitian ¦ 2 bits of accuracy
 - 6 bit ketelitian ¦ 6 bits of accuracy
-- Nggak ada ¦ Nothing
-^ $\alpha_{i+1}\approx\frac{\alpha_i}2$.
-? Kenapa mulai dari $x_0=0.607$? ¦ Why start from $x_0=0.607$?
+- Tidak ada ¦ Nothing
+^ $\alpha_{i+1}$ kira-kira separuh dari $\alpha_i$. ¦ $\alpha_{i+1}$ is about half of $\alpha_i$.
+? Kenapa kita mulai dengan $x_0=0.607$? ¦ Why do we start with $x_0=0.607$?
 + Untuk menghapus pemanjangan $K$ ¦ To cancel the stretch $K$
-- Itu $\cos45°$ ¦ It is $\cos45°$
-- Supaya nggak meluap ¦ To avoid overflow
-- Kebetulan ¦ By chance
-^ $0.60725\cdot1.64676=1$.
-? $x_0=30$, $y_0=40$ di mode mencari sudut. $x$ di akhir? ¦ $x_0=30$, $y_0=40$ in angle-finding mode. $x$ at the end?
+- Karena itu $\cos45°$ ¦ Because that is $\cos45°$
+- Untuk mencegah semua luapan ¦ To prevent any overflow
+- Tidak ada alasan khusus ¦ There is no special reason
+^ $0.60725\cdot1.64676=1$. ¦ $0.60725\cdot1.64676=1$, so the final length is 1.
+? Kita mulai dengan $x_0=30$ dan $y_0=40$ di mode yang mencari sudut. Berapa $x$ di akhir? ¦ We start with $x_0=30$ and $y_0=40$ in the mode that finds the angle. What is $x$ at the end?
 + 82.3
 - 50
 - 70
 - 30.4
-^ $1.64676\cdot50$.
-? Sudut 120° diminta. Yang pertama dilakukan? ¦ An angle of 120° is requested. What comes first?
-+ Balik tanda $x,y$ dan tuju $-60°$ ¦ Flip the signs of $x,y$ and aim for $-60°$
-- Tambah satu langkah ¦ Add a step
-- Mulai dari $i=1$ ¦ Start at $i=1$
-- Nggak ada, langsung jalan ¦ Nothing, just go
-^ 120° lebih dari 99.9°. ¦ 120° exceeds 99.9°.
-? Yang nggak dipakai rangkaian CORDIC dasar? ¦ What does a basic CORDIC circuit not use?
+^ Panjangnya 50, dan pemanjangannya $K$: $1.64676\cdot50$. ¦ The length is 50, and the stretch is $K$: $1.64676\cdot50$.
+? Kita ingin berputar sebesar 120°. Apa yang harus dilakukan lebih dulu? ¦ We want to turn by 120°. What must be done first?
++ Membalik tanda dari $x$ dan $y$, dan menuju $-60°$ ¦ Reverse the signs of $x$ and $y$, and aim for $-60°$
+- Menambah satu langkah di akhir ¦ Add one step at the end
+- Mulai dengan $i=1$ ¦ Start with $i=1$
+- Tidak ada yang khusus ¦ Nothing special
+^ Semua langkah bersama hanya mencapai 99.9°. ¦ All steps together reach only 99.9°.
+? Apa yang **tidak** dipakai di sebuah rangkaian CORDIC dasar? ¦ What does a basic CORDIC circuit **not** use?
 + Pengali ¦ Multipliers
 - Penjumlah ¦ Adders
-- Tabel sudut ¦ A table of angles
+- Sebuah tabel dari sudut-sudutnya ¦ A table of the angles
 - Register ¦ Registers
-^ Geseran tetap cuma kabel. ¦ A fixed shift is just wiring.
+^ Mengalikan dengan $2^{-i}$ hanyalah sebuah geseran, dan geseran yang tetap hanyalah kabel. ¦ Multiplying by $2^{-i}$ is only a shift, and a fixed shift is only wiring.
 `),
 ];
