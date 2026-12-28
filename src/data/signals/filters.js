@@ -2,347 +2,440 @@
 import { lesson } from '../notation.js';
 
 export const FILTERS = [
-lesson('kuantisasi', 'dsp', 'ADC, DAC, dan kuantisasi ¦ ADCs, DACs and quantisation', 'Tiap bit bernilai 6 dB. Dari mana angka itu, dan kapan ia bohong. ¦ Every bit is worth 6 dB. Where that number comes from, and when it lies.', String.raw`
-. Sampling membuat waktu diskrit tanpa kehilangan apa pun, asal sinyalnya terbatas pita. Komputer juga butuh **nilai** yang diskrit, dan di sini selalu ada yang hilang. Pembulat dengan $B$ bit dan rentang $\pm X_m$ punya langkah ¦ Sampling makes time discrete without losing anything, provided the signal is band-limited. A computer also needs discrete **values**, and here something is always lost. A rounder with $B$ bits and range $\pm X_m$ has the step
-= \Delta = \frac{2X_m}{2^B}, \qquad \hat x[n] = Q(x[n]) = x[n] + e[n], \qquad -\frac\Delta2 < e[n] \le \frac\Delta2
-. Pembulatan itu nggak linear. Tapi kalau sinyalnya cukup sibuk, galat $e[n]$ berperilaku seperti derau yang ditambahkan, dan semua alat linear bisa dipakai lagi. ¦ Rounding is nonlinear. But if the signal is busy enough, the error $e[n]$ behaves like added noise, and all the linear tools work again.
+lesson('kuantisasi', 'dsp', 'ADC, DAC, dan kuantisasi ¦ ADCs, DACs and quantisation', 'Bab ini menjelaskan apa yang hilang ketika nilai sinyal dibulatkan, dari mana aturan 6 dB per bit berasal, dan kapan aturan itu salah. ¦ This chapter explains what is lost when signal values are rounded, where the rule of 6 dB per bit comes from, and when that rule is wrong.', String.raw`
+. Sampling membuat **waktu** menjadi diskrit tanpa kehilangan apa pun, asalkan sinyalnya terbatas pita. Itu isi [teorema sampling](#/signals/lessons/sampling). Tetapi komputer juga menyimpan setiap **nilai** dengan banyaknya angka yang terbatas. Seperti penggaris yang hanya punya garis milimeter, ia harus membulatkan, dan di sini selalu ada yang hilang. ¦ Sampling makes **time** discrete without losing anything, provided the signal is band-limited. That is the content of the [sampling theorem](#/signals/lessons/sampling). But a computer also stores every **value** with a limited number of digits. Like a ruler that has only millimetre marks, it must round, and here something is always lost.
+: ADC ¦ ADC :: Analog-to-digital converter, rangkaian yang mengukur tegangan dan mengeluarkan bilangan $B$ bit. ¦ Analogue-to-digital converter, a circuit that measures a voltage and puts out a number of $B$ bits.
+: DAC ¦ DAC :: Digital-to-analog converter, kebalikannya: dari bilangan ke tegangan. ¦ Digital-to-analogue converter, the reverse: from a number to a voltage.
+: Skala penuh $\pm X_m$ ¦ Full scale $\pm X_m$ :: Rentang tegangan yang bisa diukur ADC. Sinyal yang lebih besar **terpotong**. ¦ The range of voltages the ADC can measure. A larger signal is **clipped**.
+: Langkah $\Delta$ ¦ Step $\Delta$ :: Jarak antara dua nilai yang bisa dikeluarkan, $\Delta = \frac{2X_m}{2^B}$. ¦ The distance between two values that can be put out, $\Delta = \frac{2X_m}{2^B}$.
+: Galat kuantisasi $e[n]$ ¦ Quantisation error $e[n]$ :: Selisih antara nilai yang dibulatkan dan nilai aslinya, $e[n] = Q(x[n]) - x[n]$, yang besarnya paling banyak $\frac\Delta2$. ¦ The difference between the rounded value and the true value, $e[n] = Q(x[n]) - x[n]$, at most $\frac\Delta2$ in size.
+. Pembulatan $Q$ bukan sistem linear, jadi semua alat kita sebenarnya tidak berlaku. Tetapi kalau sinyalnya cukup ramai, galat $e[n]$ tampak acak. Kita boleh memperlakukannya sebagai derau yang **ditambahkan** pada sinyal, dan alat linear bisa dipakai lagi. ¦ Rounding, $Q$, is not a linear system, so strictly none of our tools apply. But if the signal is busy enough, the error $e[n]$ looks random. We may treat it as noise that is **added** to the signal, and the linear tools work again.
 # Enam desibel per bit ¦ Six decibels per bit
+: SNR ¦ SNR :: Signal-to-noise ratio, daya sinyal dibagi daya derau, biasanya dalam desibel: $10\log_{10}\frac{P_x}{P_e}$. ¦ Signal-to-noise ratio, the signal power divided by the noise power, usually in decibels: $10\log_{10}\frac{P_x}{P_e}$.
 {! Daya galat kuantisasi adalah $\Delta^2/12$, dan sinus skala penuh punya $\mathrm{SNR} = 6.02B + 1.76$ dB. ¦ The power of the quantisation error is $\Delta^2/12$, and a full-scale sine has $\mathrm{SNR} = 6.02B + 1.76$ dB.
-. **Asumsi:** $e[n]$ tersebar seragam di $(-\frac\Delta2, \frac\Delta2]$, nggak berkorelasi dengan $x$, dan sinyalnya nggak terpotong. ¦ **Assumption:** $e[n]$ is uniform on $(-\frac\Delta2, \frac\Delta2]$, uncorrelated with $x$, and the signal is never clipped.
+. **Asumsi:** $e[n]$ tersebar seragam antara $-\frac\Delta2$ dan $\frac\Delta2$, artinya semua nilai di selang itu sama mungkinnya. Galatnya tidak berkorelasi dengan $x$, dan sinyalnya tidak terpotong. ¦ **Assumptions:** $e[n]$ is uniform between $-\frac\Delta2$ and $\frac\Delta2$, meaning that all values in that interval are equally likely. The error is uncorrelated with $x$, and the signal is not clipped.
+. **Langkah 1: daya galatnya.** Dayanya adalah rata-rata dari $e^2$. Untuk sebaran seragam rapat peluangnya $\frac1\Delta$: ¦ **Step 1: the error power.** The power is the mean of $e^2$. For a uniform distribution the probability density is $\frac1\Delta$:
 = \sigma_e^2 = \int_{-\Delta/2}^{\Delta/2}\frac{e^2}{\Delta}\,de = \frac{1}{\Delta}\cdot\frac{2}{3}\left(\frac\Delta2\right)^3 = \frac{\Delta^2}{12}
-. Sinus beramplitudo $X_m$ punya daya $\frac{X_m^2}{2}$, dan $\Delta^2 = \frac{4X_m^2}{2^{2B}}$: ¦ A sine of amplitude $X_m$ has power $\frac{X_m^2}{2}$, and $\Delta^2 = \frac{4X_m^2}{2^{2B}}$:
+. **Langkah 2: bandingkan dengan sinyalnya.** Sinus beramplitudo $X_m$ punya daya $\frac{X_m^2}{2}$, dan $\Delta^2 = \frac{4X_m^2}{2^{2B}}$: ¦ **Step 2: compare with the signal.** A sine of amplitude $X_m$ has power $\frac{X_m^2}{2}$, and $\Delta^2 = \frac{4X_m^2}{2^{2B}}$:
 = \mathrm{SNR} = \frac{X_m^2/2}{\Delta^2/12} = \frac32\cdot2^{2B} \quad\Rightarrow\quad 10\log_{10}\frac32 + 20B\log_{10}2 = 1.76 + 6.02B \qquad\blacksquare
-. **Batas berlakunya:** sinyal konstan, sinyal yang lebih kecil dari $\Delta$, atau sinus yang periodenya bilangan bulat sampel melanggar asumsinya. Galatnya lalu berulang dan muncul sebagai **harmonik**, bukan derau. ¦ **Where it stops:** constant signals, signals smaller than $\Delta$, or sines with a whole-number period break the assumption. The error then repeats and shows up as **harmonics**, not noise.
+. **Artinya.** Setiap bit tambahan membuat langkahnya setengah kali, daya galatnya seperempat kali, dan SNR-nya naik 6 dB. ¦ **What it means.** Each extra bit halves the step, quarters the error power, and raises the SNR by 6 dB.
+. **Batas berlakunya:** sinyal yang konstan, sinyal yang lebih kecil dari $\Delta$, atau sinus yang periodenya tepat bilangan bulat sampel melanggar asumsinya. Galatnya lalu berulang secara teratur dan muncul sebagai **harmonik**, bukan sebagai derau. ¦ **Where it stops:** a constant signal, a signal smaller than $\Delta$, or a sine whose period is a whole number of samples breaks the assumption. The error then repeats regularly and shows up as **harmonics**, not as noise.
 }
-{= Musik butuh ruang: anggap simpangan bakunya $\sigma_x = X_m/4$. Berapa SNR di 16 bit, dan berapa bit supaya 100 dB? ¦ Music needs headroom: take its standard deviation as $\sigma_x = X_m/4$. What is the SNR at 16 bits, and how many bits give 100 dB?
+{= Musik butuh ruang kosong untuk bagian yang keras. Misalkan simpangan bakunya $\sigma_x = X_m/4$. Berapa SNR-nya di 16 bit, dan berapa bit yang diperlukan untuk 100 dB? ¦ Music needs headroom for loud passages. Let its standard deviation be $\sigma_x = X_m/4$. What is the SNR at 16 bits, and how many bits are needed for 100 dB?
+. **Rumus umumnya.** Daya sinyalnya $\sigma_x^2$, jadi ¦ **The general formula.** The signal power is $\sigma_x^2$, so
 = \mathrm{SNR} = \frac{12\sigma_x^2}{\Delta^2} = 3\cdot2^{2B}\left(\frac{\sigma_x}{X_m}\right)^2 \;\Rightarrow\; 6.02B + 4.77 - 20\log_{10}\frac{X_m}{\sigma_x}
-. Dengan rasio 4: $96.3 + 4.8 - 12.0 = 89.1$ dB. Untuk 100 dB: $B \ge \frac{100 + 7.27}{6.02} = 17.8$, jadi 18 bit. Ruang kosong 12 dB memakan dua bit. ¦ With a ratio of 4: $96.3 + 4.8 - 12.0 = 89.1$ dB. For 100 dB: $B \ge \frac{100 + 7.27}{6.02} = 17.8$, so 18 bits. The 12 dB of headroom costs two bits.
+. **Masukkan angkanya.** Rasio 4 sama dengan 12.0 dB, jadi di 16 bit didapat $96.3 + 4.8 - 12.0 = 89.1$ dB. ¦ **Insert the numbers.** A ratio of 4 equals 12.0 dB, so at 16 bits we get $96.3 + 4.8 - 12.0 = 89.1$ dB.
+. **Untuk 100 dB.** $B \ge \frac{100 + 7.27}{6.02} = 17.8$, jadi 18 bit. Ruang kosong sebesar 12 dB itu memakan dua bit. ¦ **For 100 dB.** $B \ge \frac{100 + 7.27}{6.02} = 17.8$, so 18 bits. That headroom of 12 dB costs two bits.
 }
 # Derau yang sengaja ditambahkan ¦ Noise added on purpose
-. Program ini mengukur SNR sungguhan. Bagian akhirnya menunjukkan sesuatu yang aneh: sinus yang lebih kecil dari setengah langkah hilang total, lalu **muncul lagi** setelah ditambah derau. ¦ This program measures real SNRs. The end shows something strange: a sine smaller than half a step vanishes completely, then **reappears** once noise is added.
+. Program di bawah mengukur SNR yang sungguhan untuk beberapa $B$ dan membandingkannya dengan rumus. Bagian akhirnya menunjukkan sesuatu yang aneh. Sebuah sinus yang lebih kecil dari setengah langkah selalu dibulatkan ke nol, jadi hilang sama sekali. Setelah derau ditambahkan, sinus itu **muncul lagi**. ¦ The program below measures real SNRs for several $B$ and compares them with the formula. Its end shows something strange. A sine smaller than half a step is always rounded to zero, so it vanishes completely. Once noise is added, the sine **reappears**.
 $ kuantisasi.py
 > kuantisasi
-{! Kalau derau $d$ yang seragam di $(-\frac\Delta2, \frac\Delta2)$ ditambahkan sebelum pembulatan, rata-rata keluarannya tepat $x$: $E[Q(x + d)] = x$. ¦ If noise $d$, uniform on $(-\frac\Delta2, \frac\Delta2)$, is added before rounding, the mean output is exactly $x$: $E[Q(x + d)] = x$.
-. **Asumsi:** $d$ bebas dari $x$, dan nggak ada pemotongan. ¦ **Assumption:** $d$ is independent of $x$, and nothing clips.
-. Tulis $x = (m + f)\Delta$ dengan $m$ bulat dan $0 \le f < 1$. $Q(x+d)$ hanya bisa $m\Delta$ atau $(m+1)\Delta$. Ia naik kalau $f\Delta + d \ge \frac\Delta2$, yaitu $d \ge (\frac12 - f)\Delta$. Peluangnya panjang selang $\left[(\frac12-f)\Delta, \frac\Delta2\right]$ dibagi $\Delta$, tepat $f$. ¦ Write $x = (m + f)\Delta$ with $m$ a whole number and $0 \le f < 1$. $Q(x+d)$ can only be $m\Delta$ or $(m+1)\Delta$. It rounds up if $f\Delta + d \ge \frac\Delta2$, that is, $d \ge (\frac12 - f)\Delta$. The probability is the length of $\left[(\frac12-f)\Delta, \frac\Delta2\right]$ divided by $\Delta$, exactly $f$.
+: Dither ¦ Dither :: Derau kecil yang sengaja ditambahkan pada sinyal sebelum dibulatkan. ¦ A small noise deliberately added to a signal before rounding.
+{! Kalau dither $d$ yang seragam di $(-\frac\Delta2, \frac\Delta2)$ ditambahkan sebelum pembulatan, rata-rata keluarannya tepat $x$: $E[Q(x + d)] = x$. ¦ If dither $d$, uniform on $(-\frac\Delta2, \frac\Delta2)$, is added before rounding, the mean output is exactly $x$: $E[Q(x + d)] = x$.
+. **Asumsi:** $d$ tidak bergantung pada $x$, dan tidak ada yang terpotong. Lambang $E[\cdot]$ berarti rata-rata atas semua kemungkinan $d$. ¦ **Assumptions:** $d$ does not depend on $x$, and nothing clips. The symbol $E[\cdot]$ means the average over all possible $d$.
+. **Langkah 1: hanya ada dua kemungkinan.** Tulis $x = (m + f)\Delta$ dengan $m$ bilangan bulat dan $0 \le f < 1$. Maka $Q(x+d)$ hanya bisa $m\Delta$ atau $(m+1)\Delta$. ¦ **Step 1: there are only two outcomes.** Write $x = (m + f)\Delta$ with $m$ a whole number and $0 \le f < 1$. Then $Q(x+d)$ can only be $m\Delta$ or $(m+1)\Delta$.
+. **Langkah 2: peluang dibulatkan ke atas.** Itu terjadi kalau $f\Delta + d \ge \frac\Delta2$, yaitu $d \ge (\frac12 - f)\Delta$. Peluangnya panjang selang dari $(\frac12-f)\Delta$ sampai $\frac\Delta2$ dibagi $\Delta$, yaitu tepat $f$. ¦ **Step 2: the probability of rounding up.** That happens if $f\Delta + d \ge \frac\Delta2$, that is, $d \ge (\frac12 - f)\Delta$. The probability is the length of the interval from $(\frac12-f)\Delta$ to $\frac\Delta2$ divided by $\Delta$, which is exactly $f$.
+. **Langkah 3: rata-ratanya.** ¦ **Step 3: take the mean.**
 = E[Q(x+d)] = (1-f)\,m\Delta + f\,(m+1)\Delta = (m+f)\Delta = x \qquad\blacksquare
-. **Batas berlakunya:** rata-ratanya benar, tapi **variansinya** $f(1-f)\Delta^2$ masih bergantung pada $x$, dan telinga mendengarnya sebagai derau yang naik turun. Derau segitiga (jumlah dua derau seragam, seperti di program) membuat variansinya tetap juga. ¦ **Where it stops:** the mean is right, but the **variance** $f(1-f)\Delta^2$ still depends on $x$, and the ear hears that as noise that pulses. Triangular noise (the sum of two uniform ones, as in the program) makes the variance constant too.
+. **Artinya.** Nilai di antara dua langkah dinyatakan lewat seberapa **sering** ADC memilih yang atas. Kalau dirata-rata, informasinya kembali. ¦ **What it means.** A value between two steps is expressed by how **often** the ADC picks the upper one. On averaging, the information returns.
+. **Batas berlakunya:** rata-ratanya benar, tetapi **variansinya** $f(1-f)\Delta^2$ masih bergantung pada $x$, dan telinga mendengarnya sebagai derau yang naik turun. Dither segitiga, yaitu jumlah dua derau seragam seperti di program, membuat variansinya tetap juga. ¦ **Where it stops:** the mean is right, but the **variance** $f(1-f)\Delta^2$ still depends on $x$, and the ear hears that as noise that pulses. Triangular dither, the sum of two uniform noises as in the program, makes the variance constant too.
 }
 # Batas dari jam ¦ The limit set by the clock
-{= ADC 12 bit dipakai untuk sinus 10 MHz. Seberapa tepat waktunya harus dijaga supaya getaran jam nggak merusak SNR? ¦ A 12-bit ADC digitises a 10 MHz sine. How precise must its timing be so that clock jitter does not spoil the SNR?
-. Galat waktu $\delta$ memberi galat nilai $x'(t)\,\delta$. Untuk $A\sin2\pi ft$ dayanya $\frac{(2\pi fA)^2}{2}\sigma_t^2$. Bagi dengan daya sinyal $\frac{A^2}{2}$: ¦ A timing error $\delta$ gives a value error $x'(t)\,\delta$. For $A\sin2\pi ft$ its power is $\frac{(2\pi fA)^2}{2}\sigma_t^2$. Divide by the signal power $\frac{A^2}{2}$:
+. Kesalahan nilai bukan satu-satunya. ADC juga harus mengukur pada **saat** yang tepat, dan saat itu ditentukan oleh sebuah jam. ¦ An error in value is not the only one. An ADC must also measure at the right **moment**, and that moment is set by a clock.
+: Jitter ¦ Jitter :: Kesalahan acak pada saat pengambilan sampel, dengan simpangan baku $\sigma_t$ detik. ¦ Random error in the sampling moment, with standard deviation $\sigma_t$ seconds.
+{= Sebuah ADC 12 bit dipakai untuk sinus 10 MHz. Seberapa kecil jitternya harus dijaga supaya SNR tetap 74 dB? ¦ A 12-bit ADC digitises a 10 MHz sine. How small must its jitter be kept for the SNR to stay at 74 dB?
+. **Dari waktu ke nilai.** Kesalahan waktu $\delta$ memberi kesalahan nilai sebesar kemiringan kali $\delta$, yaitu $x'(t)\,\delta$. Untuk $x = A\sin2\pi ft$ kemiringannya $2\pi fA\cos2\pi ft$, jadi daya galatnya $\frac{(2\pi fA)^2}{2}\sigma_t^2$. ¦ **From time to value.** A timing error $\delta$ gives a value error of slope times $\delta$, that is, $x'(t)\,\delta$. For $x = A\sin2\pi ft$ the slope is $2\pi fA\cos2\pi ft$, so the error power is $\frac{(2\pi fA)^2}{2}\sigma_t^2$.
+. **SNR-nya.** Bandingkan dengan daya sinyal $\frac{A^2}{2}$: ¦ **The SNR.** Compare with the signal power $\frac{A^2}{2}$:
 = \mathrm{SNR}_{\text{jitter}} = -20\log_{10}(2\pi f\sigma_t)
-. Untuk 74 dB: $\sigma_t = \frac{10^{-3.7}}{2\pi\cdot10^7} = 3.2$ ps. Cahaya hanya bergerak 1 mm dalam waktu itu. Perhatikan bahwa jumlah bit nggak muncul: di frekuensi tinggi, jamnya yang menentukan. ¦ For 74 dB: $\sigma_t = \frac{10^{-3.7}}{2\pi\cdot10^7} = 3.2$ ps. Light travels only 1 mm in that time. Note that the number of bits does not appear: at high frequency the clock decides.
+. **Masukkan angkanya.** Untuk 74 dB $\sigma_t = \frac{10^{-3.7}}{2\pi\cdot10^7} = 3.2$ ps. Cahaya hanya bergerak 1 mm dalam waktu itu. Banyaknya bit tidak muncul di rumus ini: pada frekuensi tinggi jamnya yang menentukan. ¦ **Insert the numbers.** For 74 dB $\sigma_t = \frac{10^{-3.7}}{2\pi\cdot10^7} = 3.2$ ps. Light travels only 1 mm in that time. The number of bits does not appear in this formula: at high frequency it is the clock that decides.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Arti ¦ Meaning |
+| $\Delta = \frac{2X_m}{2^B}$ | Besar satu langkah ¦ The size of one step |
+| $\sigma_e^2 = \frac{\Delta^2}{12}$ | Daya galat pembulatan ¦ The power of the rounding error |
+| $6.02B + 1.76$ dB ¦ $6.02B + 1.76$ dB SNR | SNR sinus skala penuh ¦ For a full-scale sine |
+| Dither ¦ With dither | Rata-ratanya menjadi tepat, dengan tambahan derau ¦ The mean becomes exact, at the price of extra noise |
+| $-20\log_{10}(2\pi f\sigma_t)$ | SNR yang dibatasi jitter ¦ The SNR limited by jitter |
 # Tantangan ¦ Challenges
-{ Berapa kali lebih cepat harus menyampel supaya ADC 12 bit setara 16 bit, hanya dengan low-pass setelahnya? ¦ How much faster must you sample for a 12-bit ADC to match 16 bits, using only a low-pass afterwards?
-. Daya galat total tetap $\frac{\Delta^2}{12}$, tapi tersebar rata di $0$ sampai $\frac{f_s}{2}$. Kalau lajunya $M$ kali lebih tinggi, low-pass digital membuang $1 - \frac1M$ bagiannya: SNR naik $10\log_{10}M$. ¦ The total error power stays $\frac{\Delta^2}{12}$, but is spread evenly over $0$ to $\frac{f_s}{2}$. At $M$ times the rate, a digital low-pass removes a fraction $1 - \frac1M$: the SNR rises by $10\log_{10}M$.
-. Satu bit adalah 6.02 dB, jadi $M = 4$ per bit. Empat bit perlu $4^4 = 256$ kali. Terlalu mahal kalau cuma begini. Karena itu ADC audio membentuk deraunya dulu (sigma-delta), yang memindahkan derau ke frekuensi tinggi. ¦ One bit is 6.02 dB, so $M = 4$ per bit. Four bits need a factor $4^4 = 256$. Too expensive on its own. That is why audio ADCs shape the noise first (sigma-delta), pushing it to high frequencies.
+{ **Bit dari kecepatan.** Berapa kali lebih cepat kita harus menyampel supaya ADC 12 bit setara dengan 16 bit, kalau setelahnya hanya ada low-pass digital? ¦ **Bits from speed.** How many times faster must we sample for a 12-bit ADC to equal 16 bits, if only a digital low-pass follows?
+. **Langkah 1: ke mana deraunya pergi.** Daya galat total tetap $\frac{\Delta^2}{12}$, tetapi tersebar rata dari 0 sampai $\frac{f_s}{2}$. Pada laju $M$ kali lebih tinggi, low-pass digital membuang bagian $1 - \frac1M$. Jadi SNR-nya naik $10\log_{10}M$. ¦ **Step 1: where the noise goes.** The total error power stays $\frac{\Delta^2}{12}$, but it is spread evenly from 0 to $\frac{f_s}{2}$. At $M$ times the rate, a digital low-pass removes the fraction $1 - \frac1M$. So the SNR rises by $10\log_{10}M$.
+. **Langkah 2: berapa $M$.** Satu bit sama dengan 6.02 dB, jadi perlu $M = 4$ untuk setiap bit. Empat bit perlu $4^4 = 256$ kali. ¦ **Step 2: how large is $M$.** One bit equals 6.02 dB, so $M = 4$ is needed for each bit. Four bits need $4^4 = 256$ times.
+. **Artinya.** Cara ini sendirian terlalu mahal. ADC audio karena itu membentuk deraunya dulu, sehingga sebagian besar pindah ke frekuensi tinggi. Itu cara kerja [ADC sigma-delta](#/electronics/lessons/ms-sigma-delta). ¦ **What it means.** On its own this is too expensive. Audio ADCs therefore shape the noise first, so that most of it moves to high frequencies. That is how a [sigma-delta ADC](#/electronics/lessons/ms-sigma-delta) works.
 }
-{ Filter $y[n] = ay[n-1] + x[n]$ membulatkan hasil kalinya tiap langkah. Berapa bit yang hilang untuk $a = 0.99$? ¦ The filter $y[n] = ay[n-1] + x[n]$ rounds its product at every step. How many bits are lost for $a = 0.99$?
-. Pembulatan menambah derau $e[n]$ tepat di tempat masukan, jadi ia melewati filter yang sama: $\sigma^2 = \frac{\Delta^2}{12}\sum h^2 = \frac{\Delta^2}{12}\cdot\frac{1}{1-a^2}$. ¦ Rounding adds noise $e[n]$ exactly where the input enters, so it passes through the same filter: $\sigma^2 = \frac{\Delta^2}{12}\sum h^2 = \frac{\Delta^2}{12}\cdot\frac{1}{1-a^2}$.
-. $\frac{1}{1-0.9801} = 50.3$, yaitu 17.0 dB atau **2.8 bit**. Kutub yang makin dekat ke lingkaran satuan makin memperkuat deraunya sendiri. ¦ $\frac{1}{1-0.9801} = 50.3$, that is, 17.0 dB or **2.8 bits**. The closer a pole is to the unit circle, the more it amplifies its own noise.
+{ **Pembulatan di dalam filter.** Filter $y[n] = ay[n-1] + x[n]$ membulatkan hasil kalinya di setiap langkah. Berapa bit yang hilang untuk $a = 0.99$? ¦ **Rounding inside a filter.** The filter $y[n] = ay[n-1] + x[n]$ rounds its product at every step. How many bits are lost for $a = 0.99$?
+. **Langkah 1: jalan deraunya.** Pembulatan menambahkan derau $e[n]$ tepat di tempat masukannya masuk, jadi derau itu melewati filter yang sama. Dengan $h[n] = a^nu[n]$ dayanya menjadi $\sigma^2 = \frac{\Delta^2}{12}\sum h^2 = \frac{\Delta^2}{12}\cdot\frac{1}{1-a^2}$. ¦ **Step 1: the path of the noise.** Rounding adds noise $e[n]$ exactly where the input enters, so that noise passes through the same filter. With $h[n] = a^nu[n]$ its power becomes $\sigma^2 = \frac{\Delta^2}{12}\sum h^2 = \frac{\Delta^2}{12}\cdot\frac{1}{1-a^2}$.
+. **Langkah 2: angkanya.** $\frac{1}{1-0.9801} = 50.3$, yaitu 17.0 dB atau **2.8 bit**. Makin dekat kutubnya ke lingkaran satuan, makin kuat filter itu memperkuat deraunya sendiri. ¦ **Step 2: the number.** $\frac{1}{1-0.9801} = 50.3$, that is, 17.0 dB or **2.8 bits**. The closer the pole is to the unit circle, the more the filter amplifies its own noise.
 }
-{ Sinus skala penuh dengan $f = f_s/4$ dan fase $45°$ dikuantisasi. Tunjukkan bahwa rumus SNR-nya bisa salah tak terhingga jauh. ¦ A full-scale sine with $f = f_s/4$ and phase $45°$ is quantised. Show that the SNR formula can be wrong by an unlimited amount.
-. Sampelnya hanya $\pm\frac{X_m}{\sqrt2}$, dua nilai. Galatnya selalu $\pm e_0$, dengan $e_0$ satu angka tetap. Kalau amplitudonya diubah sedikit sehingga $\frac{X_m}{\sqrt2}$ jatuh tepat di kelipatan $\Delta$, $e_0 = 0$ dan SNR-nya tak hingga. Kalau jatuh di tengah, $e_0 = \frac\Delta2$ dan daya galatnya $\frac{\Delta^2}{4}$, 4.8 dB lebih buruk dari ramalan. ¦ Its samples are only $\pm\frac{X_m}{\sqrt2}$, two values. The error is always $\pm e_0$ with one fixed number $e_0$. If the amplitude is changed slightly so that $\frac{X_m}{\sqrt2}$ lands on a multiple of $\Delta$, $e_0 = 0$ and the SNR is infinite. If it lands halfway, $e_0 = \frac\Delta2$ and the error power is $\frac{\Delta^2}{4}$, 4.8 dB worse than predicted.
-. Karena itu ADC diuji dengan frekuensi yang nggak sekutu dengan $f_s$, supaya semua tingkat dikunjungi. ¦ That is why ADCs are tested at frequencies with no common factor with $f_s$, so that every level gets visited.
+{ **Kapan rumusnya salah besar.** Sebuah sinus skala penuh dengan $f = f_s/4$ dan fase $45°$ dikuantisasi. Tunjukkan bahwa rumus SNR bisa meleset jauh tanpa batas. ¦ **When the formula is badly wrong.** A full-scale sine with $f = f_s/4$ and phase $45°$ is quantised. Show that the SNR formula can be off by an unlimited amount.
+. **Langkah 1: lihat sampelnya.** Nilainya hanya $\pm\frac{X_m}{\sqrt2}$, jadi cuma ada dua. Galatnya selalu $\pm e_0$, dengan $e_0$ sebuah angka tetap. ¦ **Step 1: look at the samples.** Their values are only $\pm\frac{X_m}{\sqrt2}$, so there are just two. The error is always $\pm e_0$, with $e_0$ a fixed number.
+. **Langkah 2: dua keadaan ekstrem.** Ubah amplitudonya sedikit, sehingga nilai itu jatuh tepat di kelipatan $\Delta$. Maka $e_0 = 0$ dan SNR-nya tak hingga. Kalau nilai itu jatuh di tengah dua langkah, $e_0 = \frac\Delta2$ dan daya galatnya $\frac{\Delta^2}{4}$, 4.8 dB lebih buruk dari ramalan. ¦ **Step 2: two extreme cases.** Change the amplitude slightly, so that the value lands exactly on a multiple of $\Delta$. Then $e_0 = 0$ and the SNR is infinite. If the value lands midway between two steps, $e_0 = \frac\Delta2$ and the error power is $\frac{\Delta^2}{4}$, 4.8 dB worse than predicted.
+. **Artinya.** ADC karena itu diuji dengan frekuensi yang tidak punya faktor sekutu dengan $f_s$, supaya semua langkahnya dikunjungi. ¦ **What it means.** ADCs are therefore tested at frequencies that share no common factor with $f_s$, so that every step is visited.
 }
-? ADC 10 bit, sinus skala penuh. SNR idealnya? ¦ A 10-bit ADC with a full-scale sine. The ideal SNR?
+? Berapa SNR ideal sebuah ADC 10 bit untuk sinus skala penuh? ¦ What is the ideal SNR of a 10-bit ADC for a full-scale sine?
 + 62 dB
 - 60 dB
 - 50 dB
 - 100 dB
-^ $60.2 + 1.76$.
-? Amplitudo sinusnya diturunkan jadi sepersepuluh skala penuh. SNR berubah... ¦ The sine's amplitude is reduced to a tenth of full scale. The SNR changes by...
-+ $-20$ dB
-- $-10$ dB
-- $0$ dB
-- $-6$ dB
-^ Derau kuantisasi nggak ikut turun, sinyalnya turun 20 dB. ¦ The quantisation noise does not shrink, the signal drops 20 dB.
+^ $6.02 \times 10 + 1.76 = 60.2 + 1.76$ dB.
+? Amplitudo sebuah sinus diturunkan menjadi sepersepuluh skala penuh. Bagaimana SNR-nya berubah? ¦ The amplitude of a sine is reduced to a tenth of full scale. How does its SNR change?
++ Turun 20 dB ¦ It falls by 20 dB
+- Turun 10 dB ¦ It falls by 10 dB
+- Tidak berubah ¦ It does not change
+- Turun 6 dB ¦ It falls by 6 dB
+^ Derau kuantisasinya tetap sama besar, sedangkan daya sinyalnya turun 100 kali. ¦ The quantisation noise stays the same size, while the signal power falls 100 times.
 ? Apa yang dilakukan dither? ¦ What does dither do?
-+ Menukar distorsi dengan derau yang nggak bergantung pada sinyal ¦ Trades distortion for noise that does not depend on the signal
-- Menurunkan daya galat total ¦ Lowers the total error power
-- Menambah jumlah bit ADC ¦ Adds bits to the ADC
-- Mencegah aliasing ¦ Prevents aliasing
-^ Daya galatnya justru naik sedikit. ¦ The error power actually rises a little.
-? Oversampling 16 kali, lalu low-pass digital. Dapat berapa bit? ¦ 16 times oversampling, then a digital low-pass. How many bits gained?
++ Menukar distorsi dengan derau yang tidak bergantung pada sinyal ¦ It trades distortion for noise that does not depend on the signal
+- Menurunkan daya galat total ¦ It lowers the total error power
+- Menambah banyaknya bit ADC ¦ It adds bits to the ADC
+- Mencegah aliasing ¦ It prevents aliasing
+^ Daya galatnya justru naik sedikit, tetapi galat itu tidak lagi mengikuti sinyalnya. ¦ The error power actually rises a little, but the error no longer follows the signal.
+? Sebuah sinyal disampel 16 kali lebih cepat, lalu dilewatkan low-pass digital. Berapa bit yang didapat? ¦ A signal is sampled 16 times faster and then passed through a digital low-pass. How many bits are gained?
 + 2
 - 4
 - 16
 - 1
-^ $10\log_{10}16 = 12$ dB.
-? Frekuensi masukan dinaikkan 10 kali. SNR yang dibatasi jitter... ¦ The input frequency rises 10 times. The jitter-limited SNR...
-+ Turun 20 dB ¦ Falls by 20 dB
-- Tetap ¦ Stays the same
-- Turun 10 dB ¦ Falls by 10 dB
-- Naik 20 dB ¦ Rises by 20 dB
-^ Kemiringan sinus sebanding dengan $f$. ¦ The slope of a sine is proportional to $f$.
-? Rentang $\pm2$ V, 8 bit. Besar satu langkah? ¦ Range $\pm2$ V, 8 bits. The size of one step?
+^ $10\log_{10}16 = 12$ dB, dan setiap bit bernilai 6 dB. ¦ $10\log_{10}16 = 12$ dB, and each bit is worth 6 dB.
+? Frekuensi masukan dinaikkan 10 kali. Bagaimana SNR yang dibatasi jitter berubah? ¦ The input frequency is raised 10 times. How does the jitter-limited SNR change?
++ Turun 20 dB ¦ It falls by 20 dB
+- Tidak berubah ¦ It does not change
+- Turun 10 dB ¦ It falls by 10 dB
+- Naik 20 dB ¦ It rises by 20 dB
+^ Kemiringan sebuah sinus sebanding dengan $f$, jadi kesalahan waktu yang sama memberi galat 10 kali lebih besar. ¦ The slope of a sine is proportional to $f$, so the same timing error gives a 10 times larger error.
+? Sebuah ADC 8 bit punya rentang $\pm2$ V. Berapa besar satu langkahnya? ¦ An 8-bit ADC has a range of $\pm2$ V. How large is one step?
 + 15.6 mV
 - 7.8 mV
 - 31.3 mV
 - 4 mV
-^ $\frac{4}{256}$ V.
+^ $\Delta = \frac{4}{2^8} = \frac{4}{256}$ V.
 `),
 
-lesson('ubah-laju', 'dsp', 'Mengubah laju sampling ¦ Changing the sampling rate', 'Dari 44.1 ke 48 kHz tanpa kembali ke analog. ¦ From 44.1 to 48 kHz without going back to analogue.', String.raw`
-. CD memakai 44.1 kHz, video memakai 48 kHz. Menyatukannya butuh dua operasi sederhana dan satu filter. **Desimasi** membuang: $x_d[n] = x[Mn]$. **Ekspansi** menyisipkan nol: $x_e[n] = x[n/L]$ kalau $L$ membagi $n$, selain itu 0. Keduanya linear tapi berubah terhadap waktu, jadi nggak punya respons frekuensi. Spektrumnya masih bisa dihitung. ¦ CDs use 44.1 kHz, video uses 48 kHz. Joining them takes two simple operations and one filter. **Decimation** throws away: $x_d[n] = x[Mn]$. **Expansion** inserts zeros: $x_e[n] = x[n/L]$ if $L$ divides $n$, otherwise 0. Both are linear but time-varying, so they have no frequency response. Their spectra can still be worked out.
+lesson('ubah-laju', 'dsp', 'Mengubah laju sampling ¦ Changing the sampling rate', 'Bab ini menjelaskan cara mengubah laju sebuah sinyal digital, misalnya dari 44.1 ke 48 kHz, tanpa kembali ke bentuk analog. ¦ This chapter explains how to change the rate of a digital signal, from 44.1 to 48 kHz for example, without going back to analogue form.', String.raw`
+. CD menyimpan 44 100 sampel setiap detik, dan video memakai 48 000. Untuk memasang lagu dari CD di sebuah video, lajunya harus diubah. Kita bisa mengubahnya kembali menjadi tegangan lalu menyampel ulang, tetapi itu menambah derau. Semuanya bisa dilakukan langsung pada bilangannya. ¦ A CD stores 44 100 samples per second, and video uses 48 000. To put a song from a CD into a video, the rate must be changed. We could turn it back into a voltage and sample again, but that adds noise. Everything can be done directly on the numbers.
+. Kita butuh dua operasi sederhana dan satu filter: ¦ We need two simple operations and one filter:
+: Desimasi $M$ ¦ Decimation by $M$ :: Menyimpan satu dari setiap $M$ sampel dan membuang sisanya: $x_d[n] = x[Mn]$. ¦ Keeping one of every $M$ samples and throwing the rest away: $x_d[n] = x[Mn]$.
+: Ekspansi $L$ ¦ Expansion by $L$ :: Menyisipkan $L-1$ nol di antara dua sampel: $x_e[n] = x[n/L]$ kalau $L$ membagi $n$, dan 0 kalau tidak. ¦ Inserting $L-1$ zeros between two samples: $x_e[n] = x[n/L]$ if $L$ divides $n$, and 0 otherwise.
+. Keduanya linear, tetapi berubah terhadap waktu: kalau masukannya digeser satu sampel, keluarannya bukan sekadar bergeser. Karena itu keduanya tidak punya respons frekuensi. Spektrum keluarannya masih bisa dihitung, dan itulah yang akan kita lakukan. ¦ Both are linear, but time-varying: if the input is shifted by one sample, the output is not merely shifted. So neither has a frequency response. The spectrum of the output can still be computed, and that is what we shall do.
 # Membuang sampel ¦ Throwing samples away
 {! Spektrum setelah desimasi adalah rata-rata $M$ salinan yang direntangkan: $X_d(e^{j\omega}) = \frac1M\sum_{k=0}^{M-1}X\!\left(e^{j(\omega-2\pi k)/M}\right)$. ¦ The spectrum after decimation is the average of $M$ stretched copies: $X_d(e^{j\omega}) = \frac1M\sum_{k=0}^{M-1}X\!\left(e^{j(\omega-2\pi k)/M}\right)$.
-. **Asumsi:** DTFT dari $x$ ada. ¦ **Assumption:** the DTFT of $x$ exists.
-. Kuncinya saringan akar satuan: $\frac1M\sum_{k=0}^{M-1}e^{j2\pi km/M}$ bernilai 1 kalau $M$ membagi $m$ dan 0 kalau nggak (deret geometri). Jadi ¦ The key is the roots-of-unity sieve: $\frac1M\sum_{k=0}^{M-1}e^{j2\pi km/M}$ is 1 if $M$ divides $m$ and 0 otherwise (a geometric series). So
+. **Asumsi:** [DTFT](#/signals/lessons/fourier-diskrit) dari $x$ ada. ¦ **Assumption:** the [DTFT](#/signals/lessons/fourier-diskrit) of $x$ exists.
+. **Langkah 1: sebuah saringan.** Jumlah $\frac1M\sum_{k=0}^{M-1}e^{j2\pi km/M}$ bernilai 1 kalau $M$ membagi $m$, karena semua sukunya 1. Kalau tidak, ia jumlah geometri yang nilainya 0. Jadi jumlah ini memilih sampel yang disimpan. ¦ **Step 1: a sieve.** The sum $\frac1M\sum_{k=0}^{M-1}e^{j2\pi km/M}$ equals 1 if $M$ divides $m$, because all its terms are 1. Otherwise it is a geometric sum with value 0. So this sum selects the samples that are kept.
+. **Langkah 2: masukkan ke DTFT.** Dengan $m = Mn$: ¦ **Step 2: insert it into the DTFT.** With $m = Mn$:
 = X_d(e^{j\omega}) = \sum_nx[Mn]e^{-j\omega n} = \sum_mx[m]\left(\frac1M\sum_{k=0}^{M-1}e^{j2\pi km/M}\right)e^{-j\omega m/M}
-= = \frac1M\sum_{k=0}^{M-1}\sum_mx[m]\,e^{-jm(\omega-2\pi k)/M} \qquad\blacksquare
-. **Batas berlakunya:** salinannya nggak tumpang tindih hanya kalau $X(e^{j\omega}) = 0$ untuk $|\omega| \ge \frac\pi M$. Kalau nggak, saring dulu. Aliasing setelah desimasi nggak bisa diperbaiki. ¦ **Where it stops:** the copies stay apart only if $X(e^{j\omega}) = 0$ for $|\omega| \ge \frac\pi M$. Otherwise filter first. Aliasing after decimation cannot be repaired.
+. **Langkah 3: tukar urutan jumlahnya.** ¦ **Step 3: swap the order of summation.**
+= X_d(e^{j\omega}) = \frac1M\sum_{k=0}^{M-1}\sum_mx[m]\,e^{-jm(\omega-2\pi k)/M} \qquad\blacksquare
+. **Artinya.** Sumbu frekuensinya merentang $M$ kali, karena sinyal yang sama kini diwakili lebih sedikit sampel. Salinan-salinannya menjaga supaya hasilnya tetap berperiode $2\pi$. ¦ **What it means.** The frequency axis is stretched $M$ times, because the same signal is now represented by fewer samples. The copies ensure that the result still has period $2\pi$.
+. **Batas berlakunya:** salinannya tidak bertumpuk hanya kalau $X(e^{j\omega}) = 0$ untuk $\lvert\omega\rvert \ge \frac\pi M$. Kalau tidak, sinyalnya harus disaring **dulu**. Aliasing yang terjadi saat desimasi tidak bisa diperbaiki. ¦ **Where it stops:** the copies stay apart only if $X(e^{j\omega}) = 0$ for $\lvert\omega\rvert \ge \frac\pi M$. Otherwise the signal must be filtered **first**. Aliasing that occurs in decimation cannot be repaired.
 }
-& desimasi Spektrum segitiga sebelum dan sesudah desimasi. Selama $M \cdot$ lebar pita di bawah $\pi$, bentuknya hanya merentang. Setelah itu salinannya bertumpuk. ¦ A triangular spectrum before and after decimation. While $M \cdot$ bandwidth stays below $\pi$ the shape only stretches. Beyond that the copies pile up.
+& desimasi Sebuah spektrum segitiga sebelum dan sesudah desimasi. Selama $M$ kali lebar pitanya di bawah $\pi$, bentuknya hanya merentang. Setelah itu salinannya bertumpuk. ¦ A triangular spectrum before and after decimation. As long as $M$ times its bandwidth stays below $\pi$, the shape only stretches. Beyond that the copies overlap.
 # Menyisipkan sampel ¦ Putting samples in
-{! Ekspansi memampatkan spektrum, $X_e(e^{j\omega}) = X(e^{j\omega L})$, dan low-pass dengan penguatan $L$ di $\frac\pi L$ mengubahnya jadi interpolasi sinc yang tepat. ¦ Expansion compresses the spectrum, $X_e(e^{j\omega}) = X(e^{j\omega L})$, and a low-pass with gain $L$ and cutoff $\frac\pi L$ turns it into exact sinc interpolation.
-. **Asumsi:** $x[n] = x_c(nT)$, tanpa aliasing. ¦ **Assumption:** $x[n] = x_c(nT)$, without aliasing.
+{! Ekspansi memampatkan spektrum, $X_e(e^{j\omega}) = X(e^{j\omega L})$, dan low-pass dengan penguatan $L$ dan batas $\frac\pi L$ mengubahnya menjadi interpolasi sinc yang tepat. ¦ Expansion compresses the spectrum, $X_e(e^{j\omega}) = X(e^{j\omega L})$, and a low-pass with gain $L$ and cut-off $\frac\pi L$ turns it into exact sinc interpolation.
+. **Asumsi:** $x[n] = x_c(nT)$ diambil dari sinyal kontinu $x_c$ tanpa aliasing. ¦ **Assumption:** $x[n] = x_c(nT)$ was taken from a continuous signal $x_c$ without aliasing.
+. **Langkah 1: spektrumnya.** Hanya sampel di $n = Lk$ yang bukan nol: ¦ **Step 1: the spectrum.** Only the samples at $n = Lk$ are nonzero:
 = X_e(e^{j\omega}) = \sum_nx_e[n]e^{-j\omega n} = \sum_kx[k]\,e^{-j\omega Lk} = X(e^{j\omega L})
-. Di $-\pi$ sampai $\pi$ sekarang ada $L$ salinan: yang asli di $|\omega| < \frac\pi L$ dan $L-1$ **bayangan**. Low-pass membuang bayangannya. Respons impulsnya $L\cdot\frac{\sin(\pi n/L)}{\pi n} = \frac{\sin(\pi n/L)}{\pi n/L}$, jadi ¦ Between $-\pi$ and $\pi$ there are now $L$ copies: the original in $|\omega| < \frac\pi L$ and $L-1$ **images**. The low-pass removes the images. Its impulse response is $L\cdot\frac{\sin(\pi n/L)}{\pi n} = \frac{\sin(\pi n/L)}{\pi n/L}$, so
-= x_i[n] = \sum_kx[k]\,\frac{\sin\left(\pi(n-kL)/L\right)}{\pi(n-kL)/L} = x_c\!\left(\frac{nT}{L}\right)
-. menurut rumus rekonstruksi di teorema sampling. $\blacksquare$ ¦ by the reconstruction formula of the sampling theorem. $\blacksquare$
-. **Batas berlakunya:** filter yang sungguhan punya pita transisi, jadi sedikit bayangan tersisa. Interpolasi garis lurus juga bagian dari kerangka ini: filternya segitiga, yang bayangannya hanya turun seperti $\mathrm{sinc}^2$. ¦ **Where it stops:** a real filter has a transition band, so a little of the images remains. Straight-line interpolation fits the same frame: its filter is a triangle, which suppresses images only like $\mathrm{sinc}^2$.
+. **Langkah 2: buang bayangannya.** Antara $-\pi$ dan $\pi$ sekarang ada $L$ salinan. Yang asli ada di $\lvert\omega\rvert < \frac\pi L$, dan $L-1$ yang lain disebut **bayangan**. Low-pass membuangnya. ¦ **Step 2: remove the images.** Between $-\pi$ and $\pi$ there are now $L$ copies. The original lies in $\lvert\omega\rvert < \frac\pi L$, and the $L-1$ others are called **images**. The low-pass removes them.
+. **Langkah 3: lihat hasilnya di waktu.** Respons impuls low-pass itu $L\cdot\frac{\sin(\pi n/L)}{\pi n} = \frac{\sin(\pi n/L)}{\pi n/L}$, jadi menurut [rumus rekonstruksi](#/signals/lessons/rekonstruksi) ¦ **Step 3: see the result in time.** The impulse response of that low-pass is $L\cdot\frac{\sin(\pi n/L)}{\pi n} = \frac{\sin(\pi n/L)}{\pi n/L}$, so by the [reconstruction formula](#/signals/lessons/rekonstruksi)
+= x_i[n] = \sum_kx[k]\,\frac{\sin\left(\pi(n-kL)/L\right)}{\pi(n-kL)/L} = x_c\!\left(\frac{nT}{L}\right) \qquad\blacksquare
+. **Artinya.** Keluarannya sama persis dengan sampel yang akan kita dapat kalau sinyal kontinunya dari awal disampel $L$ kali lebih cepat. ¦ **What it means.** The output is exactly the samples we would have got if the continuous signal had been sampled $L$ times faster from the start.
+. **Batas berlakunya:** filter yang sungguhan punya pita transisi, jadi sedikit bayangan tersisa. Interpolasi dengan garis lurus juga termasuk kerangka ini. Filternya berbentuk segitiga, yang menekan bayangan hanya seperti $\mathrm{sinc}^2$. ¦ **Where it stops:** a real filter has a transition band, so a little of the images remains. Interpolation with straight lines fits this frame too. Its filter is a triangle, which suppresses images only like $\mathrm{sinc}^2$.
 }
 # Rasio pecahan ¦ Fractional ratios
-. Untuk faktor $\frac LM$: ekspansi $L$, saring sekali, desimasi $M$. Dua low-pass yang berurutan disatukan jadi satu, dengan $\omega_c = \min\left(\frac\pi L, \frac\pi M\right)$ dan penguatan $L$. Ekspansi harus **duluan**, supaya nggak ada yang terbuang sebelum perlu. ¦ For a factor $\frac LM$: expand by $L$, filter once, decimate by $M$. The two low-passes in a row merge into one, with $\omega_c = \min\left(\frac\pi L, \frac\pi M\right)$ and gain $L$. Expansion must come **first**, so that nothing is thrown away before it has to be.
-{= Ubah 48 kHz jadi 32 kHz. Apa $L$, $M$, dan filternya? Apa yang terjadi pada nada 18 kHz? ¦ Turn 48 kHz into 32 kHz. What are $L$, $M$ and the filter? What happens to an 18 kHz tone?
-. $\frac{32}{48} = \frac23$: $L = 2$, $M = 3$, laju antara 96 kHz. $\omega_c = \min(\frac\pi2, \frac\pi3) = \frac\pi3$, yaitu 16 kHz di laju antara. Penguatan 2. ¦ $\frac{32}{48} = \frac23$: $L = 2$, $M = 3$, intermediate rate 96 kHz. $\omega_c = \min(\frac\pi2, \frac\pi3) = \frac\pi3$, that is, 16 kHz at the intermediate rate. Gain 2.
-. Nada 18 kHz di atas 16 kHz, jadi dibuang filternya. Tanpa filter ia terlipat ke $|18 - 32| = 14$ kHz dan terdengar sumbang. ¦ The 18 kHz tone is above 16 kHz, so the filter removes it. Without the filter it would fold to $|18 - 32| = 14$ kHz and sound out of tune.
+. Untuk mengubah laju dengan faktor $\frac LM$ kita melakukan ekspansi $L$, menyaring sekali, lalu desimasi $M$. Sebenarnya ada dua low-pass yang berurutan: satu untuk membuang bayangan dan satu untuk mencegah aliasing. Yang lebih sempit sudah cukup, jadi $\omega_c = \min\left(\frac\pi L, \frac\pi M\right)$ dengan penguatan $L$. ¦ To change the rate by the factor $\frac LM$ we expand by $L$, filter once, then decimate by $M$. Strictly there are two low-passes in a row: one to remove images and one to prevent aliasing. The narrower one is enough, so $\omega_c = \min\left(\frac\pi L, \frac\pi M\right)$ with gain $L$.
+. Ekspansinya harus **lebih dulu**. Kalau desimasi dilakukan dulu, bagian sinyal yang sebenarnya masih muat di laju akhir sudah terlanjur dibuang. ¦ The expansion must come **first**. If we decimated first, parts of the signal that would still fit in the final rate would already be gone.
+{= Ubah 48 kHz menjadi 32 kHz. Berapa $L$ dan $M$, dan seperti apa filternya? Apa yang terjadi pada nada 18 kHz? ¦ Turn 48 kHz into 32 kHz. What are $L$ and $M$, and what is the filter? What happens to an 18 kHz tone?
+. **Faktornya.** $\frac{32}{48} = \frac23$, jadi $L = 2$ dan $M = 3$, dengan laju antara 96 kHz. ¦ **The factors.** $\frac{32}{48} = \frac23$, so $L = 2$ and $M = 3$, with an intermediate rate of 96 kHz.
+. **Filternya.** $\omega_c = \min(\frac\pi2, \frac\pi3) = \frac\pi3$. Di laju antara $\pi$ berarti 48 kHz, jadi batasnya 16 kHz. Penguatannya 2. ¦ **The filter.** $\omega_c = \min(\frac\pi2, \frac\pi3) = \frac\pi3$. At the intermediate rate $\pi$ means 48 kHz, so the cut-off is 16 kHz. The gain is 2.
+. **Nada 18 kHz.** Nada itu di atas 16 kHz, jadi dibuang filternya. Tanpa filter ia akan terlipat ke $\lvert18 - 32\rvert = 14$ kHz dan terdengar sumbang. ¦ **The 18 kHz tone.** It lies above 16 kHz, so the filter removes it. Without the filter it would fold to $\lvert18 - 32\rvert = 14$ kHz and sound out of tune.
 }
-{= Ubah 44.1 kHz jadi 48 kHz dengan pita lolos sampai 20 kHz dan redaman 80 dB. Berapa panjang filternya, dan berapa perkalian per sampel keluaran? ¦ Turn 44.1 kHz into 48 kHz with a passband up to 20 kHz and 80 dB of attenuation. How long is the filter, and how many multiplications per output sample?
-. $\frac{48}{44.1} = \frac{160}{147}$. Laju antaranya $44.1\times160 = 7056$ kHz. Pita transisi 20 sampai 22.05 kHz: $\Delta\omega = 2\pi\frac{2.05}{7056} = 0.001825$. Rumus Kaiser (materi jendela) memberi ¦ $\frac{48}{44.1} = \frac{160}{147}$. The intermediate rate is $44.1\times160 = 7056$ kHz. Transition band from 20 to 22.05 kHz: $\Delta\omega = 2\pi\frac{2.05}{7056} = 0.001825$. Kaiser's formula (window lesson) gives
+{= Ubah 44.1 kHz menjadi 48 kHz dengan pita lolos sampai 20 kHz dan redaman 80 dB. Berapa panjang filternya, dan berapa perkalian untuk setiap sampel keluaran? ¦ Turn 44.1 kHz into 48 kHz with a passband up to 20 kHz and 80 dB of attenuation. How long is the filter, and how many multiplications does each output sample take?
+. **Faktornya.** $\frac{48}{44.1} = \frac{160}{147}$, jadi laju antaranya $44.1\times160 = 7056$ kHz. ¦ **The factors.** $\frac{48}{44.1} = \frac{160}{147}$, so the intermediate rate is $44.1\times160 = 7056$ kHz.
+. **Panjang filternya.** Pita transisinya dari 20 sampai 22.05 kHz, jadi lebarnya $\Delta\omega = 2\pi\frac{2.05}{7056} = 0.001825$ radian. Rumus Kaiser dari [bab jendela](#/signals/lessons/fir-jendela) menghubungkan redaman $A$ dalam desibel dengan panjangnya: ¦ **The filter length.** The transition band runs from 20 to 22.05 kHz, so its width is $\Delta\omega = 2\pi\frac{2.05}{7056} = 0.001825$ radian. Kaiser’s formula from the [chapter on windows](#/signals/lessons/fir-jendela) links the attenuation $A$ in decibels to the length:
 = M_{\text{FIR}} = \frac{A - 8}{2.285\,\Delta\omega} = \frac{72}{0.004171} \approx 17\,260
-. Kedengarannya gila. Tapi dari 160 masukan filter hanya satu yang bukan nol, jadi tiap keluaran hanya butuh $\frac{17260}{160} \approx 108$ perkalian. Sampel yang akan dibuang nggak perlu dihitung sama sekali. ¦ That sounds insane. But only one in 160 filter inputs is nonzero, so each output needs just $\frac{17260}{160} \approx 108$ multiplications. Samples that will be thrown away need not be computed at all.
+. **Hitungannya.** Itu terdengar tidak masuk akal. Tetapi hanya satu dari setiap 160 masukan filter yang bukan nol, jadi setiap keluaran hanya butuh $\frac{17260}{160} \approx 108$ perkalian. Dan sampel yang akan dibuang tidak perlu dihitung sama sekali. ¦ **The work.** That sounds absurd. But only one of every 160 filter inputs is nonzero, so each output needs just $\frac{17260}{160} \approx 108$ multiplications. And samples that will be thrown away need not be computed at all.
 }
+# Ringkasan ¦ Summary
+| Operasi ¦ Operation | Akibat di spektrum ¦ Effect on the spectrum |
+| Desimasi $M$ ¦ Decimation by $M$ | Merentang $M$ kali, salinannya bisa bertumpuk ¦ Stretches $M$ times, and copies may overlap |
+| Low-pass $\frac\pi M$ sebelum desimasi ¦ Low-pass $\frac\pi M$ before decimation | Mencegah aliasing ¦ Prevents aliasing |
+| Ekspansi $L$ ¦ Expansion by $L$ | Memampat $L$ kali dan memberi $L-1$ bayangan ¦ Compresses $L$ times and gives $L-1$ images |
+| Low-pass $\frac\pi L$, penguatan $L$ ¦ Low-pass $\frac\pi L$ with gain $L$ | Membuang bayangan, jadi interpolasi ¦ Removes the images, which is interpolation |
+| Rasio $\frac LM$ ¦ The ratio $\frac LM$ | Ekspansi, satu filter $\min(\frac\pi L,\frac\pi M)$, desimasi ¦ Expand, one filter $\min(\frac\pi L,\frac\pi M)$, decimate |
 # Tantangan ¦ Challenges
-{ Kapan ekspansi $L$ dan desimasi $M$ boleh ditukar urutannya? Buktikan. ¦ When may expansion by $L$ and decimation by $M$ be swapped? Prove it.
-. **Ekspansi dulu:** $v[n] = x_e[Mn]$, yaitu $x[Mn/L]$ kalau $L \mid Mn$, selain itu 0. **Desimasi dulu:** $w[n] = x[Mn/L]$ kalau $L \mid n$, selain itu 0. ¦ **Expand first:** $v[n] = x_e[Mn]$, which is $x[Mn/L]$ if $L \mid Mn$, otherwise 0. **Decimate first:** $w[n] = x[Mn/L]$ if $L \mid n$, otherwise 0.
-. Keduanya sama persis kalau "$L \mid Mn$" setara dengan "$L \mid n$" untuk semua $n$. Itu benar kalau $\gcd(L, M) = 1$. Kalau $g = \gcd(L,M) > 1$, ambil $n = L/g$: $L \mid Mn$ tapi $L \nmid n$. Jadi syaratnya: **relatif prima**. $\blacksquare$ ¦ They agree exactly if "$L \mid Mn$" is equivalent to "$L \mid n$" for all $n$. That holds if $\gcd(L, M) = 1$. If $g = \gcd(L,M) > 1$, take $n = L/g$: $L \mid Mn$ but $L \nmid n$. So the condition is: **coprime**. $\blacksquare$
+{ **Menukar urutan.** Kapan ekspansi $L$ dan desimasi $M$ boleh ditukar urutannya? Buktikan jawabanmu. ¦ **Swapping the order.** When may expansion by $L$ and decimation by $M$ be swapped? Prove your answer.
+. **Langkah 1: tulis keduanya.** Kalau ekspansi dulu, $v[n] = x_e[Mn]$, yaitu $x[Mn/L]$ kalau $L$ membagi $Mn$, dan 0 kalau tidak. Kalau desimasi dulu, $w[n] = x[Mn/L]$ kalau $L$ membagi $n$, dan 0 kalau tidak. ¦ **Step 1: write both.** Expanding first gives $v[n] = x_e[Mn]$, which is $x[Mn/L]$ if $L$ divides $Mn$, and 0 otherwise. Decimating first gives $w[n] = x[Mn/L]$ if $L$ divides $n$, and 0 otherwise.
+. **Langkah 2: bandingkan syaratnya.** Keduanya sama kalau "$L$ membagi $Mn$" setara dengan "$L$ membagi $n$" untuk semua $n$. Itu benar kalau faktor sekutu terbesarnya $\gcd(L, M) = 1$. Kalau $g = \gcd(L,M) > 1$, ambil $n = L/g$: $L$ membagi $Mn$ tetapi tidak membagi $n$. Jadi syaratnya $L$ dan $M$ **relatif prima**. $\blacksquare$ ¦ **Step 2: compare the conditions.** They agree if "$L$ divides $Mn$" is equivalent to "$L$ divides $n$" for all $n$. That is true if the greatest common divisor $\gcd(L, M) = 1$. If $g = \gcd(L,M) > 1$, take $n = L/g$: $L$ divides $Mn$ but not $n$. So the condition is that $L$ and $M$ are **coprime**. $\blacksquare$
 }
-{ Low-pass setengah pita memenuhi $H(e^{j\omega}) + H(e^{j(\pi-\omega)}) = 1$ dengan $h$ real genap. Buktikan bahwa hampir separuh koefisiennya nol. ¦ A half-band low-pass satisfies $H(e^{j\omega}) + H(e^{j(\pi-\omega)}) = 1$ with $h$ real and even. Prove that nearly half its coefficients are zero.
-. $H$ genap, jadi $H(e^{j(\pi-\omega)}) = H(e^{j(\omega-\pi)})$, yang merupakan transformasi $(-1)^nh[n]$. Syaratnya di waktu: $h[n]\left(1 + (-1)^n\right) = \delta[n]$. ¦ $H$ is even, so $H(e^{j(\pi-\omega)}) = H(e^{j(\omega-\pi)})$, which is the transform of $(-1)^nh[n]$. In time the condition reads $h[n]\left(1 + (-1)^n\right) = \delta[n]$.
-. Untuk $n$ genap: $2h[n] = \delta[n]$, jadi $h[0] = \tfrac12$ dan $h[\pm2] = h[\pm4] = \dots = 0$. $\blacksquare$ Karena itu mengubah laju dengan faktor 2 hampir separuh harga, dan orang suka menyusun $M = 2^k$ dari tahap-tahap setengah pita. ¦ For even $n$: $2h[n] = \delta[n]$, so $h[0] = \tfrac12$ and $h[\pm2] = h[\pm4] = \dots = 0$. $\blacksquare$ That is why changing the rate by 2 costs nearly half, and why people build $M = 2^k$ from half-band stages.
+{ **Filter setengah pita.** Sebuah low-pass setengah pita memenuhi $H(e^{j\omega}) + H(e^{j(\pi-\omega)}) = 1$ dengan $h$ real dan genap. Buktikan bahwa hampir separuh koefisiennya nol. ¦ **The half-band filter.** A half-band low-pass satisfies $H(e^{j\omega}) + H(e^{j(\pi-\omega)}) = 1$ with $h$ real and even. Prove that nearly half its coefficients are zero.
+. **Langkah 1: pindah ke waktu.** $H$ genap, jadi $H(e^{j(\pi-\omega)}) = H(e^{j(\omega-\pi)})$, dan itu transformasi dari $(-1)^nh[n]$. Syaratnya menjadi $h[n]\left(1 + (-1)^n\right) = \delta[n]$. ¦ **Step 1: move to time.** $H$ is even, so $H(e^{j(\pi-\omega)}) = H(e^{j(\omega-\pi)})$, which is the transform of $(-1)^nh[n]$. The condition becomes $h[n]\left(1 + (-1)^n\right) = \delta[n]$.
+. **Langkah 2: lihat $n$ genap.** Di sana $2h[n] = \delta[n]$, jadi $h[0] = \tfrac12$ dan $h[\pm2] = h[\pm4] = \dots = 0$. $\blacksquare$ ¦ **Step 2: look at even $n$.** There $2h[n] = \delta[n]$, so $h[0] = \tfrac12$ and $h[\pm2] = h[\pm4] = \dots = 0$. $\blacksquare$
+. **Artinya.** Mengubah laju dengan faktor 2 hampir separuh harganya. Karena itu $M = 2^k$ biasanya disusun dari $k$ tahap setengah pita. ¦ **What it means.** Changing the rate by a factor of 2 costs nearly half as much. That is why $M = 2^k$ is usually built from $k$ half-band stages.
 }
-{ $x[n] = \cos(0.7\pi n)$ didesimasi 3 tanpa filter. Frekuensi keluarannya? Lalu cari masukan lain yang memberi keluaran persis sama. ¦ $x[n] = \cos(0.7\pi n)$ is decimated by 3 without a filter. What is the output frequency? Then find another input with exactly the same output.
-. $x[3n] = \cos(2.1\pi n) = \cos(0.1\pi n)$. Nada tinggi jadi nada yang sangat rendah. ¦ $x[3n] = \cos(2.1\pi n) = \cos(0.1\pi n)$. A high tone becomes a very low one.
-. Yang memberi keluaran sama: $3\omega = \pm0.1\pi + 2\pi k$, jadi $\omega = \frac{0.1\pi}{3}$, $\frac{1.9\pi}{3} = 0.633\pi$, dan $0.7\pi$. Tiga frekuensi untuk $M = 3$, persis tiga salinan di rumusnya. ¦ Those with the same output satisfy $3\omega = \pm0.1\pi + 2\pi k$, so $\omega = \frac{0.1\pi}{3}$, $\frac{1.9\pi}{3} = 0.633\pi$ and $0.7\pi$. Three frequencies for $M = 3$, exactly the three copies in the formula.
+{ **Tiga nada yang sama.** $x[n] = \cos(0.7\pi n)$ didesimasi 3 tanpa filter. Berapa frekuensi keluarannya? Lalu cari masukan lain yang memberi keluaran persis sama. ¦ **Three equal tones.** $x[n] = \cos(0.7\pi n)$ is decimated by 3 without a filter. What is the output frequency? Then find other inputs with exactly the same output.
+. **Langkah 1: masukkan $3n$.** $x[3n] = \cos(2.1\pi n) = \cos(0.1\pi n)$, karena $2\pi n$ boleh dibuang. Nada yang tinggi menjadi nada yang sangat rendah. ¦ **Step 1: insert $3n$.** $x[3n] = \cos(2.1\pi n) = \cos(0.1\pi n)$, because $2\pi n$ may be dropped. A high tone becomes a very low one.
+. **Langkah 2: cari yang lain.** Keluarannya sama kalau $3\omega = \pm0.1\pi + 2\pi k$. Di antara 0 dan $\pi$ itu memberi $\omega = \frac{0.1\pi}{3}$, $\frac{1.9\pi}{3} = 0.633\pi$ dan $0.7\pi$. Ada tiga frekuensi untuk $M = 3$, persis seperti tiga salinan di rumusnya. ¦ **Step 2: find the others.** The output is the same if $3\omega = \pm0.1\pi + 2\pi k$. Between 0 and $\pi$ that gives $\omega = \frac{0.1\pi}{3}$, $\frac{1.9\pi}{3} = 0.633\pi$ and $0.7\pi$. There are three frequencies for $M = 3$, just like the three copies in the formula.
 }
-? $x$ terbatas pita di $\frac\pi5$. Desimasi terbesar tanpa aliasing? ¦ $x$ is band-limited to $\frac\pi5$. The largest decimation without aliasing?
+? Sebuah sinyal terbatas pita di $\frac\pi5$. Berapa faktor desimasi terbesar yang tidak menimbulkan aliasing? ¦ A signal is band-limited to $\frac\pi5$. What is the largest decimation factor that causes no aliasing?
 + 5
 - 10
 - 2
 - 4
-^ $M\cdot\frac\pi5 \le \pi$.
-? Setelah ekspansi $L = 4$, berapa bayangan yang harus dibuang di $(-\pi, \pi]$? ¦ After expansion by $L = 4$, how many images must be removed in $(-\pi, \pi]$?
+^ Setelah merentang pitanya harus tetap muat: $M\cdot\frac\pi5 \le \pi$. ¦ After stretching the band must still fit: $M\cdot\frac\pi5 \le \pi$.
+? Sebuah sinyal diekspansi dengan $L = 4$. Berapa bayangan antara $-\pi$ dan $\pi$ yang harus dibuang? ¦ A signal is expanded by $L = 4$. How many images between $-\pi$ and $\pi$ must be removed?
 + 3
 - 4
 - 1
 - 8
-^ $L$ salinan, satu di antaranya yang asli. ¦ $L$ copies, one of which is the original.
-? Dari 32 kHz ke 48 kHz: $L/M$? ¦ From 32 kHz to 48 kHz: $L/M$?
+^ Ada $L = 4$ salinan, dan salah satunya yang asli. ¦ There are $L = 4$ copies, and one of them is the original.
+? Berapa $L/M$ untuk mengubah 32 kHz menjadi 48 kHz? ¦ What is $L/M$ for turning 32 kHz into 48 kHz?
 + $3/2$
 - $2/3$
 - $4/3$
 - $3/4$
-^ $\frac{48}{32}$.
-? Kenapa ekspansi dilakukan sebelum desimasi? ¦ Why does expansion come before decimation?
-+ Supaya pita sinyal nggak terpotong lebih dari yang perlu ¦ So that the band is not cut more than necessary
-- Supaya lebih sedikit hitungan ¦ To save computation
-- Karena desimasi nggak linear ¦ Because decimation is nonlinear
-- Urutannya bebas dengan filter di mana pun ¦ The order is free wherever the filter is
-^ Kalau desimasi duluan, pitanya sudah dibatasi $\frac\pi M$ walaupun laju akhirnya lebih tinggi. ¦ Decimating first already limits the band to $\frac\pi M$ even when the final rate is higher.
-? Penguatan filter interpolasi harus $L$ karena... ¦ The interpolation filter needs gain $L$ because...
-+ Hanya satu dari $L$ sampel yang bukan nol ¦ Only one sample in $L$ is nonzero
+^ $\frac{48}{32} = \frac32$, jadi ekspansi 3 dan desimasi 2. ¦ $\frac{48}{32} = \frac32$, so expand by 3 and decimate by 2.
+? Mengapa ekspansi dilakukan sebelum desimasi? ¦ Why does expansion come before decimation?
++ Supaya pita sinyalnya tidak dipotong lebih dari yang perlu ¦ So that the signal band is not cut more than necessary
+- Supaya hitungannya lebih sedikit ¦ To need less computation
+- Karena desimasi tidak linear ¦ Because decimation is not linear
+- Urutannya bebas, di mana pun filternya ¦ The order is free, wherever the filter is
+^ Kalau desimasi dulu, pitanya sudah dibatasi $\frac\pi M$, padahal laju akhirnya mungkin sanggup memuat lebih. ¦ Decimating first already limits the band to $\frac\pi M$, although the final rate might hold more.
+? Mengapa filter interpolasi butuh penguatan $L$? ¦ Why does the interpolation filter need a gain of $L$?
++ Hanya satu dari setiap $L$ sampel yang bukan nol ¦ Only one of every $L$ samples is nonzero
 - Filternya punya $L$ koefisien ¦ The filter has $L$ coefficients
-- Spektrumnya jadi $L$ kali lebih lebar ¦ The spectrum becomes $L$ times wider
-- Supaya stabil ¦ For stability
-^ Rata-rata sinyal turun $L$ kali saat nol disisipkan. ¦ Inserting zeros lowers the mean of the signal $L$ times.
-? $x[2n]$ dan $x[2n+1]$ sama-sama diketahui. Apa $x$ bisa dipulihkan? ¦ Both $x[2n]$ and $x[2n+1]$ are known. Can $x$ be recovered?
-+ Ya, tepat, walaupun masing-masing mengalami aliasing ¦ Yes, exactly, even though each one is aliased
-- Nggak, keduanya kena aliasing ¦ No, both are aliased
+- Spektrumnya menjadi $L$ kali lebih lebar ¦ The spectrum becomes $L$ times wider
+- Supaya filternya stabil ¦ To make the filter stable
+^ Menyisipkan nol menurunkan rata-rata sinyalnya $L$ kali, dan penguatan itu mengembalikannya. ¦ Inserting zeros lowers the mean of the signal $L$ times, and the gain restores it.
+? Barisan $x[2n]$ dan $x[2n+1]$ keduanya diketahui. Apakah $x$ bisa dipulihkan? ¦ The sequences $x[2n]$ and $x[2n+1]$ are both known. Can $x$ be recovered?
++ Ya, dengan tepat, walaupun masing-masing mengalami aliasing ¦ Yes, exactly, even though each of them is aliased
+- Tidak, karena keduanya mengalami aliasing ¦ No, because both are aliased
 - Hanya kalau $x$ terbatas pita ¦ Only if $x$ is band-limited
 - Hanya bagian genapnya ¦ Only its even part
-^ Aliasing-nya saling hapus. Ini dasar bank filter dan FFT. ¦ The aliasing cancels. This is the basis of filter banks and the FFT.
+^ Keduanya bersama memuat semua sampel, dan aliasing-nya saling menghapus. Ini dasar dari bank filter dan FFT. ¦ Together they contain all samples, and their aliasing cancels. This is the basis of filter banks and the FFT.
 `),
 
-lesson('tunda-grup', 'dsp', 'Fase dan tunda grup ¦ Phase and group delay', 'Dua filter dengan besar yang sama persis bisa terdengar berbeda. ¦ Two filters with exactly the same magnitude can sound different.', String.raw`
-. Besar $|H|$ mengatakan seberapa kuat tiap frekuensi keluar. Fase mengatakan **kapan**. Fase yang lurus, $-\omega n_0$, hanya menunda semuanya sebanyak $n_0$. Kemiringan fase di satu frekuensi disebut tunda grup: ¦ The magnitude $|H|$ says how strongly each frequency comes out. The phase says **when**. A straight-line phase, $-\omega n_0$, merely delays everything by $n_0$. The slope of the phase at one frequency is the group delay:
-= \tau(\omega) = -\frac{d}{d\omega}\angle H(e^{j\omega})
-{! Paket $x[n] = s[n]\cos\omega_0n$ dengan selubung $s$ yang lambat keluar sebagai $|H(e^{j\omega_0})|\,s[n - \tau(\omega_0)]\cos(\omega_0n + \phi_0)$: selubungnya tertunda sebesar tunda grup. ¦ A packet $x[n] = s[n]\cos\omega_0n$ with a slow envelope $s$ comes out as $|H(e^{j\omega_0})|\,s[n - \tau(\omega_0)]\cos(\omega_0n + \phi_0)$: its envelope is delayed by the group delay.
-. **Asumsi:** spektrum $s$ begitu sempit sehingga $|H|$ konstan dan fasenya lurus di sekitar $\omega_0$; $h$ real. ¦ **Assumption:** the spectrum of $s$ is so narrow that $|H|$ is constant and the phase straight around $\omega_0$; $h$ is real.
-. Di dekat $\omega_0$: $\angle H \approx \phi_0 - \tau(\omega - \omega_0)$. Bagian $\tfrac12s[n]e^{j\omega_0n}$ punya spektrum $\tfrac12S(e^{j(\omega-\omega_0)})$, jadi keluarannya ¦ Near $\omega_0$: $\angle H \approx \phi_0 - \tau(\omega - \omega_0)$. The part $\tfrac12s[n]e^{j\omega_0n}$ has spectrum $\tfrac12S(e^{j(\omega-\omega_0)})$, so its output is
-= \tfrac12|H|\,e^{j\phi_0}\,S(e^{j(\omega-\omega_0)})\,e^{-j\tau(\omega-\omega_0)} \;\longleftrightarrow\; \tfrac12|H|\,e^{j\phi_0}\,s[n-\tau]\,e^{j\omega_0n}
-. karena faktor $e^{-j\tau\nu}$ dengan $\nu = \omega - \omega_0$ menunda $s$. Tambahkan konjugatnya. $\blacksquare$ ¦ since the factor $e^{-j\tau\nu}$ with $\nu = \omega - \omega_0$ delays $s$. Add the conjugate. $\blacksquare$
-. **Batas berlakunya:** untuk sinyal lebar pita, $\tau$ berbeda di tiap frekuensi dan bentuknya **menyebar**. $\tau$ bahkan boleh negatif di frekuensi yang diredam kuat. Itu nggak melanggar kausalitas, karena paketnya dibentuk ulang, bukan dikirim lebih awal. ¦ **Where it stops:** for wideband signals $\tau$ differs between frequencies and the shape **spreads**. $\tau$ may even be negative where the filter attenuates strongly. That does not violate causality: the packet is reshaped, not sent early.
+lesson('tunda-grup', 'dsp', 'Fase dan tunda grup ¦ Phase and group delay', 'Bab ini menjelaskan apa yang dilakukan fase sebuah filter pada waktu tiba sinyal, dan mengapa dua filter dengan besar yang sama bisa terdengar berbeda. ¦ This chapter explains what the phase of a filter does to the arrival time of a signal, and why two filters with the same magnitude can sound different.', String.raw`
+. Bayangkan sebuah orkes yang direkam dengan sempurna, tetapi semua suara rendahnya terlambat sepersepuluh detik. Kuat setiap nadanya benar, tetapi pukulan drumnya terdengar kabur. Kesalahan seperti itu tidak terlihat di $\lvert H\rvert$. Ia tersembunyi di fasenya. ¦ Imagine an orchestra recorded perfectly, except that all low sounds arrive a tenth of a second late. The strength of every note is right, but the drum beats sound smeared. An error like that cannot be seen in $\lvert H\rvert$. It hides in the phase.
+. Besar $\lvert H\rvert$ mengatakan seberapa **kuat** setiap frekuensi keluar. Fase $\angle H$ mengatakan **kapan** ia keluar. Fase yang lurus, $\angle H = -\omega n_0$, menunda semua frekuensi sebanyak $n_0$ sampel, jadi bentuk sinyalnya tidak berubah. Untuk fase yang tidak lurus kita melihat kemiringannya di setiap frekuensi. ¦ The magnitude $\lvert H\rvert$ says how **strongly** each frequency comes out. The phase $\angle H$ says **when** it comes out. A straight phase, $\angle H = -\omega n_0$, delays all frequencies by $n_0$ samples, so the shape of the signal does not change. For a phase that is not straight we look at its slope at each frequency.
+: Tunda grup $\tau(\omega)$ ¦ Group delay $\tau(\omega)$ :: $\tau(\omega) = -\frac{d}{d\omega}\angle H(e^{j\omega})$, dalam sampel. ¦ $\tau(\omega) = -\frac{d}{d\omega}\angle H(e^{j\omega})$, in samples.
+: Paket ¦ Packet :: Sinyal $s[n]\cos\omega_0n$, yaitu ayunan **pembawa** berfrekuensi $\omega_0$ yang kuatnya diatur sebuah **selubung** $s[n]$ yang berubah lambat. ¦ A signal $s[n]\cos\omega_0n$, that is, a **carrier** oscillation of frequency $\omega_0$ whose strength follows a slowly changing **envelope** $s[n]$.
+{! Paket $x[n] = s[n]\cos\omega_0n$ dengan selubung $s$ yang lambat keluar sebagai $\lvert H(e^{j\omega_0})\rvert\,s[n - \tau(\omega_0)]\cos(\omega_0n + \phi_0)$: selubungnya tertunda sebesar tunda grup. ¦ A packet $x[n] = s[n]\cos\omega_0n$ with a slow envelope $s$ comes out as $\lvert H(e^{j\omega_0})\rvert\,s[n - \tau(\omega_0)]\cos(\omega_0n + \phi_0)$: its envelope is delayed by the group delay.
+. **Asumsi:** $h$ real, dan spektrum $s$ begitu sempit sehingga di sekitar $\omega_0$ besarnya $\lvert H\rvert$ konstan dan fasenya lurus. Sudut $\phi_0$ adalah fase $H$ di $\omega_0$. ¦ **Assumptions:** $h$ is real, and the spectrum of $s$ is so narrow that around $\omega_0$ the magnitude $\lvert H\rvert$ is constant and the phase is straight. The angle $\phi_0$ is the phase of $H$ at $\omega_0$.
+. **Langkah 1: garis singgung fasenya.** Di dekat $\omega_0$ berlaku $\angle H \approx \phi_0 - \tau(\omega - \omega_0)$. ¦ **Step 1: the tangent to the phase.** Near $\omega_0$ we have $\angle H \approx \phi_0 - \tau(\omega - \omega_0)$.
+. **Langkah 2: separuh dari paketnya.** Tulis kosinusnya sebagai dua eksponensial. Bagian $\tfrac12s[n]e^{j\omega_0n}$ punya spektrum $\tfrac12S(e^{j(\omega-\omega_0)})$, jadi keluarannya ¦ **Step 2: one half of the packet.** Write the cosine as two exponentials. The part $\tfrac12s[n]e^{j\omega_0n}$ has the spectrum $\tfrac12S(e^{j(\omega-\omega_0)})$, so its output is
+= \tfrac12\lvert H\rvert\,e^{j\phi_0}\,S(e^{j(\omega-\omega_0)})\,e^{-j\tau(\omega-\omega_0)} \;\longleftrightarrow\; \tfrac12\lvert H\rvert\,e^{j\phi_0}\,s[n-\tau]\,e^{j\omega_0n}
+. Faktor $e^{-j\tau\nu}$ dengan $\nu = \omega - \omega_0$ menunda $s$ sebanyak $\tau$. ¦ The factor $e^{-j\tau\nu}$ with $\nu = \omega - \omega_0$ delays $s$ by $\tau$.
+. **Langkah 3: tambahkan konjugatnya.** Separuh yang lain adalah konjugat dari yang ini, karena $h$ real. Jumlahnya memberi kosinus. $\blacksquare$ ¦ **Step 3: add the conjugate.** The other half is the conjugate of this one, because $h$ is real. Their sum gives the cosine. $\blacksquare$
+. **Artinya.** Tunda grup adalah waktu tiba sebuah paket. Konstanta di dalam fase hanya memutar pembawanya. ¦ **What it means.** The group delay is the arrival time of a packet. A constant in the phase merely rotates the carrier.
+. **Batas berlakunya:** untuk sinyal dengan pita yang lebar $\tau$ berbeda di setiap frekuensi, dan bentuknya **menyebar**. $\tau$ bahkan bisa negatif di frekuensi yang diredam kuat. Itu tidak melanggar kausalitas. Paketnya dibentuk ulang, bukan dikirim lebih awal. ¦ **Where it stops:** for a signal with a wide band $\tau$ differs from one frequency to another, and the shape **spreads**. $\tau$ can even be negative at strongly attenuated frequencies. That does not violate causality. The packet is reshaped, not sent earlier.
 }
 # All-pass: hanya menggeser waktu ¦ All-pass: shifting time only
-. All-pass $\frac{z^{-1}-a^*}{1-az^{-1}}$ punya $|H| = 1$, dibuktikan di materi Z. Fasenya sama sekali nggak datar. ¦ The all-pass $\frac{z^{-1}-a^*}{1-az^{-1}}$ has $|H| = 1$, as shown in the Z lesson. Its phase is anything but flat.
-{! All-pass stabil selalu punya tunda grup positif: untuk $a = re^{j\theta}$, $\tau(\omega) = \frac{1-r^2}{|1-re^{j\theta}e^{-j\omega}|^2} > 0$. ¦ A stable all-pass always has positive group delay: for $a = re^{j\theta}$, $\tau(\omega) = \frac{1-r^2}{|1-re^{j\theta}e^{-j\omega}|^2} > 0$.
-. **Asumsi:** orde satu dengan $r < 1$. Orde lebih tinggi adalah hasil kali, dan tundanya menjumlah. ¦ **Assumption:** first order with $r < 1$. Higher orders are products, and their delays add.
-. Tulis $D = 1 - re^{-ju}$ dengan $u = \omega - \theta$. Di lingkaran satuan pembilangnya $e^{-j\omega}\overline{D}$, jadi $\angle H = -\omega - 2\angle D$. ¦ Write $D = 1 - re^{-ju}$ with $u = \omega - \theta$. On the unit circle the numerator is $e^{-j\omega}\overline{D}$, so $\angle H = -\omega - 2\angle D$.
-= \frac{d\angle D}{d\omega} = \mathrm{Im}\left\{\frac{D'}{D}\right\} = \mathrm{Im}\left\{\frac{jre^{-ju}}{1-re^{-ju}}\right\} = \frac{r\cos u - r^2}{|D|^2}
+: Filter all-pass ¦ All-pass filter :: Filter dengan $\lvert H(e^{j\omega})\rvert = 1$ di semua frekuensi. Bentuk orde satunya $\frac{z^{-1}-a^*}{1-az^{-1}}$. ¦ A filter with $\lvert H(e^{j\omega})\rvert = 1$ at all frequencies. Its first-order form is $\frac{z^{-1}-a^*}{1-az^{-1}}$.
+. Bahwa besarnya 1 sudah dibuktikan di [bab transformasi Z](#/signals/lessons/transformasi-z). Tetapi fasenya sama sekali tidak datar, dan sekarang kita bisa menghitung tundanya. ¦ That its magnitude is 1 was proved in the [chapter on the Z-transform](#/signals/lessons/transformasi-z). But its phase is anything but flat, and now we can compute its delay.
+{! All-pass yang stabil selalu punya tunda grup positif: untuk $a = re^{j\theta}$, $\tau(\omega) = \frac{1-r^2}{\lvert1-re^{j\theta}e^{-j\omega}\rvert^2} > 0$. ¦ A stable all-pass always has a positive group delay: for $a = re^{j\theta}$, $\tau(\omega) = \frac{1-r^2}{\lvert1-re^{j\theta}e^{-j\omega}\rvert^2} > 0$.
+. **Asumsi:** orde satu dengan $r < 1$. Orde yang lebih tinggi adalah hasil kali dari yang orde satu, dan tundanya menjumlah. ¦ **Assumption:** first order with $r < 1$. Higher orders are products of first-order ones, and their delays add.
+. **Langkah 1: fasenya.** Tulis $D = 1 - re^{-ju}$ dengan $u = \omega - \theta$. Di lingkaran satuan pembilangnya $e^{-j\omega}\overline{D}$, dan penyebutnya $D$. Jadi $\angle H = -\omega - 2\angle D$. ¦ **Step 1: the phase.** Write $D = 1 - re^{-ju}$ with $u = \omega - \theta$. On the unit circle the numerator is $e^{-j\omega}\overline{D}$, and the denominator $D$. So $\angle H = -\omega - 2\angle D$.
+. **Langkah 2: turunan sudut $D$.** Sudut sebuah bilangan adalah bagian imajiner dari logaritmanya: ¦ **Step 2: the derivative of the angle of $D$.** The angle of a number is the imaginary part of its logarithm:
+= \frac{d\angle D}{d\omega} = \mathrm{Im}\left\{\frac{D'}{D}\right\} = \mathrm{Im}\left\{\frac{jre^{-ju}}{1-re^{-ju}}\right\} = \frac{r\cos u - r^2}{\lvert D\rvert^2}
+. **Langkah 3: gabungkan.** ¦ **Step 3: combine.**
 = \tau = 1 + 2\,\frac{r\cos u - r^2}{1-2r\cos u+r^2} = \frac{1-r^2}{1-2r\cos u+r^2} > 0 \qquad\blacksquare
-. **Batas berlakunya:** rumus ini juga berkata bahwa menambah all-pass hanya bisa **menambah** tunda. Jadi fase minimum benar-benar tunda minimum di antara filter kausal stabil dengan $|H|$ yang sama. ¦ **Where it stops:** the formula also says that adding an all-pass can only **add** delay. So minimum phase really is minimum delay among causal stable filters with the same $|H|$.
+. **Artinya.** Tundanya paling besar di frekuensi kutubnya, dan makin besar kalau kutub itu makin dekat ke lingkaran satuan. ¦ **What it means.** The delay is largest at the frequency of the pole, and grows as that pole gets closer to the unit circle.
+. **Batas berlakunya:** menambahkan all-pass hanya bisa **menambah** tunda, tidak pernah menguranginya. Jadi di antara semua filter kausal dan stabil dengan $\lvert H\rvert$ yang sama, yang berfase minimum punya tunda yang paling kecil. ¦ **Where it stops:** adding an all-pass can only **add** delay, never reduce it. So among all causal, stable filters with the same $\lvert H\rvert$, the minimum-phase one has the smallest delay.
 }
-& tunda-grup Tunda grup all-pass orde dua dengan kutub $re^{\pm j\pi/4}$. Luas di bawah kurvanya dari 0 sampai $\pi$ selalu $2\pi$: makin tajam puncaknya, makin sempit. ¦ Group delay of a second-order all-pass with poles $re^{\pm j\pi/4}$. The area under the curve from 0 to $\pi$ is always $2\pi$: the taller the peak, the narrower it is.
+& tunda-grup Tunda grup sebuah all-pass orde dua dengan kutub $re^{\pm j\pi/4}$. Luas di bawah kurvanya dari 0 sampai $\pi$ selalu $2\pi$, jadi makin tinggi puncaknya, makin sempit. ¦ The group delay of a second-order all-pass with poles $re^{\pm j\pi/4}$. The area under the curve from 0 to $\pi$ is always $2\pi$, so the taller the peak, the narrower it is.
 # Energi yang datang paling cepat ¦ Energy that arrives soonest
-{! Di antara semua filter kausal stabil dengan $|H|$ yang sama, yang berfase minimum mengumpulkan energi paling cepat: $\sum_{m=0}^{n}|h_{min}[m]|^2 \ge \sum_{m=0}^{n}|h[m]|^2$ untuk setiap $n$. ¦ Among all causal stable filters with the same $|H|$, the minimum-phase one gathers energy fastest: $\sum_{m=0}^{n}|h_{min}[m]|^2 \ge \sum_{m=0}^{n}|h[m]|^2$ for every $n$.
-. **Asumsi:** $H$ rasional. Cukup buktikan untuk satu nol yang dipindah, lalu ulangi. ¦ **Assumption:** $H$ rational. It is enough to move one zero, then repeat.
-. Tulis $H = Q(z)(z^{-1} - a^*)$ dan $H_{min} = Q(z)(1 - az^{-1})$ dengan $|a| < 1$. Di waktu: $h[m] = q[m-1] - a^*q[m]$ dan $h_{min}[m] = q[m] - aq[m-1]$. ¦ Write $H = Q(z)(z^{-1} - a^*)$ and $H_{min} = Q(z)(1 - az^{-1})$ with $|a| < 1$. In time: $h[m] = q[m-1] - a^*q[m]$ and $h_{min}[m] = q[m] - aq[m-1]$.
-. Uraikan kuadratnya. Suku silangnya sama, $-2\mathrm{Re}\{a\,q[m-1]\overline{q[m]}\}$, dan saling hapus: ¦ Expand the squares. The cross terms are equal, $-2\mathrm{Re}\{a\,q[m-1]\overline{q[m]}\}$, and cancel:
-= |h_{min}[m]|^2 - |h[m]|^2 = (1-|a|^2)\left(|q[m]|^2 - |q[m-1]|^2\right)
-. Jumlahkan dari 0 sampai $n$. Deretnya teleskopik dan $q[-1] = 0$: selisihnya $(1-|a|^2)|q[n]|^2 \ge 0$. $\blacksquare$ ¦ Sum from 0 to $n$. The series telescopes and $q[-1] = 0$: the difference is $(1-|a|^2)|q[n]|^2 \ge 0$. $\blacksquare$
-. **Batas berlakunya:** energi **total** keduanya sama, menurut Parseval. Yang berbeda hanya kapan datangnya. ¦ **Where it stops:** the **total** energies are equal, by Parseval. Only the time of arrival differs.
+. Ingat dari bab transformasi Z bahwa filter **fase minimum** punya semua nol dan kutubnya di dalam lingkaran satuan. Nama itu punya arti yang nyata di waktu: energinya datang secepat mungkin. ¦ Recall from the chapter on the Z-transform that a **minimum-phase** filter has all its zeros and poles inside the unit circle. The name has a real meaning in time: its energy arrives as early as possible.
+{! Di antara semua filter kausal dan stabil dengan $\lvert H\rvert$ yang sama, yang berfase minimum mengumpulkan energi paling cepat: $\sum_{m=0}^{n}\lvert h_{min}[m]\rvert^2 \ge \sum_{m=0}^{n}\lvert h[m]\rvert^2$ untuk setiap $n$. ¦ Among all causal, stable filters with the same $\lvert H\rvert$, the minimum-phase one gathers energy fastest: $\sum_{m=0}^{n}\lvert h_{min}[m]\rvert^2 \ge \sum_{m=0}^{n}\lvert h[m]\rvert^2$ for every $n$.
+. **Asumsi:** $H$ rasional. Cukup kita bandingkan dua filter yang hanya berbeda pada satu nol. Untuk nol yang lain langkahnya diulang. ¦ **Assumption:** $H$ is rational. It is enough to compare two filters that differ in only one zero. For the other zeros the step is repeated.
+. **Langkah 1: tulis keduanya.** $H = Q(z)(z^{-1} - a^*)$ punya nol di luar, dan $H_{min} = Q(z)(1 - az^{-1})$ punya nol di dalam, dengan $\lvert a\rvert < 1$. Di waktu: $h[m] = q[m-1] - a^*q[m]$ dan $h_{min}[m] = q[m] - aq[m-1]$. ¦ **Step 1: write both.** $H = Q(z)(z^{-1} - a^*)$ has its zero outside, and $H_{min} = Q(z)(1 - az^{-1})$ has it inside, with $\lvert a\rvert < 1$. In time: $h[m] = q[m-1] - a^*q[m]$ and $h_{min}[m] = q[m] - aq[m-1]$.
+. **Langkah 2: kurangkan kuadratnya.** Suku silang keduanya sama, $-2\mathrm{Re}\{a\,q[m-1]\overline{q[m]}\}$, jadi saling menghapus: ¦ **Step 2: subtract the squares.** Their cross terms are equal, $-2\mathrm{Re}\{a\,q[m-1]\overline{q[m]}\}$, so they cancel:
+= \lvert h_{min}[m]\rvert^2 - \lvert h[m]\rvert^2 = (1-\lvert a\rvert^2)\left(\lvert q[m]\rvert^2 - \lvert q[m-1]\rvert^2\right)
+. **Langkah 3: jumlahkan dari 0 sampai $n$.** Suku yang berurutan saling menghapus, dan $q[-1] = 0$. Yang tersisa $(1-\lvert a\rvert^2)\lvert q[n]\rvert^2 \ge 0$. $\blacksquare$ ¦ **Step 3: sum from 0 to $n$.** Consecutive terms cancel, and $q[-1] = 0$. What remains is $(1-\lvert a\rvert^2)\lvert q[n]\rvert^2 \ge 0$. $\blacksquare$
+. **Artinya.** Respons impuls fase minimum menumpuk di awal. ¦ **What it means.** A minimum-phase impulse response piles up at the start.
+. **Batas berlakunya:** energi **total** keduanya sama, menurut rumus Parseval. Yang berbeda hanya kapan energi itu datang. ¦ **Where it stops:** the **total** energies are equal, by Parseval’s formula. Only the time at which the energy arrives differs.
 }
-{= Kanal $H(z) = (1 - 2z^{-1})(1 + \tfrac12z^{-1})$. Uraikan jadi fase minimum kali all-pass, lalu rancang ekualiser kausal stabil terbaik. ¦ A channel $H(z) = (1 - 2z^{-1})(1 + \tfrac12z^{-1})$. Split it into minimum phase times all-pass, then design the best causal stable equaliser.
-. Nol di $z = 2$ ada di luar. Cerminnya $\tfrac12$: $1 - 2z^{-1} = -2(z^{-1} - \tfrac12) = 2(1-\tfrac12z^{-1})\cdot\left[-\frac{z^{-1}-\frac12}{1-\frac12z^{-1}}\right]$. ¦ The zero at $z = 2$ is outside. Its mirror is $\tfrac12$: $1 - 2z^{-1} = -2(z^{-1} - \tfrac12) = 2(1-\tfrac12z^{-1})\cdot\left[-\frac{z^{-1}-\frac12}{1-\frac12z^{-1}}\right]$.
+{= Sebuah kanal punya $H(z) = (1 - 2z^{-1})(1 + \tfrac12z^{-1})$. Uraikan menjadi fase minimum kali all-pass, lalu rancang ekualiser terbaik yang kausal dan stabil. ¦ A channel has $H(z) = (1 - 2z^{-1})(1 + \tfrac12z^{-1})$. Split it into minimum phase times all-pass, then design the best causal, stable equaliser.
+. **Pindahkan nol yang di luar.** Nol di $z = 2$ ada di luar, dan cerminnya $\tfrac12$: $1 - 2z^{-1} = -2(z^{-1} - \tfrac12) = 2(1-\tfrac12z^{-1})\cdot\left[-\frac{z^{-1}-\frac12}{1-\frac12z^{-1}}\right]$. Kurung sikunya all-pass. ¦ **Move the outside zero.** The zero at $z = 2$ is outside, and its mirror is $\tfrac12$: $1 - 2z^{-1} = -2(z^{-1} - \tfrac12) = 2(1-\tfrac12z^{-1})\cdot\left[-\frac{z^{-1}-\frac12}{1-\frac12z^{-1}}\right]$. The square bracket is all-pass.
+. **Balikkan bagian fase minimumnya.** ¦ **Invert the minimum-phase part.**
 = H_{min} = 2(1-\tfrac12z^{-1})(1+\tfrac12z^{-1}) = 2 - \tfrac12z^{-2}, \qquad G = \frac{1}{H_{min}} = \frac{\frac12}{1-\frac14z^{-2}}
-. Cek energi: $h = \{1, -\tfrac32, -1\}$ dengan jumlah kuadrat $4.25$, dan $h_{min} = \{2, 0, -\tfrac12\}$ juga $4.25$ ✓. Setelah ekualiser, besarnya datar dan yang tersisa hanya all-pass, dengan tunda $\frac{1-0.25}{(1-0.5)^2} = 3$ sampel di DC dan $\frac13$ di $\pi$. ¦ Energy check: $h = \{1, -\tfrac32, -1\}$ has sum of squares $4.25$, and $h_{min} = \{2, 0, -\tfrac12\}$ also $4.25$ ✓. After the equaliser the magnitude is flat and only the all-pass remains, with delay $\frac{1-0.25}{(1-0.5)^2} = 3$ samples at DC and $\frac13$ at $\pi$.
+. **Periksa energinya.** $h = \{1, -\tfrac32, -1\}$ punya jumlah kuadrat $4.25$, dan $h_{min} = \{2, 0, -\tfrac12\}$ juga $4.25$ ✓. ¦ **Check the energy.** $h = \{1, -\tfrac32, -1\}$ has the sum of squares $4.25$, and $h_{min} = \{2, 0, -\tfrac12\}$ also $4.25$ ✓.
+. **Yang tersisa.** Setelah ekualiser besarnya datar, dan yang tinggal hanya all-pass-nya. Tundanya $\frac{1-0.25}{(1-0.5)^2} = 3$ sampel di frekuensi nol dan $\frac13$ sampel di $\pi$. ¦ **What remains.** After the equaliser the magnitude is flat, and only the all-pass is left. Its delay is $\frac{1-0.25}{(1-0.5)^2} = 3$ samples at zero frequency and $\frac13$ sample at $\pi$.
 }
-{= Rekaman sudah lengkap di disk. Buat filter IIR tanpa distorsi fase sama sekali. ¦ A recording is already complete on disk. Build an IIR filter with no phase distortion at all.
-. Saring maju dengan $H$, balik urutannya, saring lagi dengan $H$, balik lagi. Membalik waktu mengonjugasi spektrum (sinyal real), jadi ¦ Filter forwards with $H$, reverse the order, filter with $H$ again, reverse again. Reversing time conjugates the spectrum (real signals), so
-= Y = \overline{H\,\overline{(HX)}} = \overline{H}\,H\,X = |H|^2X
-. Fasenya tepat nol. Harganya: redamannya jadi dua kali lipat dalam dB, jadi titik $-3$ dB menjadi $-6$ dB, dan hasilnya nggak kausal. Ini yang dilakukan fungsi bernama ‹filtfilt›. ¦ The phase is exactly zero. The price: attenuation doubles in dB, so the $-3$ dB point becomes $-6$ dB, and the result is not causal. This is what the function called ‹filtfilt› does.
+{= Sebuah rekaman sudah lengkap di disk. Buat filter IIR yang sama sekali tidak merusak fase. ¦ A recording is already complete on disk. Build an IIR filter that does no damage to the phase at all.
+. **Caranya.** Saring maju dengan $H$, balik urutan sampelnya, saring lagi dengan $H$, lalu balik lagi. Untuk sinyal real, membalik waktu mengonjugasi spektrumnya. ¦ **The method.** Filter forwards with $H$, reverse the order of the samples, filter with $H$ again, then reverse again. For a real signal, reversing time conjugates the spectrum.
+= Y = \overline{H\,\overline{(HX)}} = \overline{H}\,H\,X = \lvert H\rvert^2X
+. **Hasilnya.** $\lvert H\rvert^2$ real dan positif, jadi fasenya tepat nol. Harganya ada dua. Redamannya menjadi dua kali dalam dB, jadi titik $-3$ dB menjadi $-6$ dB. Dan filternya tidak kausal. Inilah yang dilakukan fungsi bernama ‹filtfilt›. ¦ **The result.** $\lvert H\rvert^2$ is real and positive, so the phase is exactly zero. The price is twofold. The attenuation doubles in dB, so the $-3$ dB point becomes $-6$ dB. And the filter is not causal. This is what the function called ‹filtfilt› does.
 }
+# Ringkasan ¦ Summary
+| Istilah atau hasil ¦ Term or result | Arti ¦ Meaning |
+| $\tau = -\frac{d\angle H}{d\omega}$ | Tunda grup, waktu tiba sebuah paket ¦ Group delay, the arrival time of a packet |
+| Fase lurus ¦ Linear phase | Semua frekuensi tertunda sama, bentuknya utuh ¦ All frequencies delayed equally, shape intact |
+| All-pass ¦ All-pass filter | Hanya mengubah fase, dan $\tau > 0$ ¦ Changes only the phase, and $\tau > 0$ |
+| Fase minimum ¦ Minimum phase | Tundanya paling kecil dan energinya paling awal ¦ The smallest delay and the earliest energy |
+| Maju lalu mundur ¦ Forwards then backwards | $\lvert H\rvert^2$ dengan fase nol, tidak kausal ¦ $\lvert H\rvert^2$ with zero phase, not causal |
 # Tantangan ¦ Challenges
-{ Buktikan luas tunda grup all-pass orde $N$ dari 0 sampai $2\pi$ adalah $2\pi N$. ¦ Prove that the group delay of an $N$th-order all-pass has area $2\pi N$ from 0 to $2\pi$.
-. Untuk satu faktor: $\frac{1-r^2}{1-2r\cos u+r^2} = \sum_{k=-\infty}^{\infty}r^{|k|}e^{jku}$ (jumlahkan dua deret geometri). Integral satu periode hanya menyisakan $k = 0$: $2\pi$. Kalikan $N$ faktor, tundanya menjumlah: $2\pi N$. $\blacksquare$ ¦ For one factor: $\frac{1-r^2}{1-2r\cos u+r^2} = \sum_{k=-\infty}^{\infty}r^{|k|}e^{jku}$ (add two geometric series). Integrating over a period leaves only $k = 0$: $2\pi$. Multiply $N$ factors and the delays add: $2\pi N$. $\blacksquare$
-. Artinya fase total all-pass selalu turun $2\pi N$. Kamu bisa memindahkan tunda antar frekuensi, tapi nggak bisa menghapusnya. ¦ So the total phase of an all-pass always falls by $2\pi N$. You can move delay between frequencies, but not remove it.
+{ **Tunda yang tidak bisa hilang.** Buktikan bahwa luas di bawah tunda grup sebuah all-pass orde $N$, dari 0 sampai $2\pi$, adalah $2\pi N$. ¦ **Delay that cannot vanish.** Prove that the area under the group delay of an $N$th-order all-pass, from 0 to $2\pi$, is $2\pi N$.
+. **Langkah 1: satu faktor.** Dengan menjumlahkan dua deret geometri didapat $\frac{1-r^2}{1-2r\cos u+r^2} = \sum_{k=-\infty}^{\infty}r^{\lvert k\rvert}e^{jku}$. Integral satu periode hanya menyisakan suku $k = 0$, yaitu $2\pi$. ¦ **Step 1: one factor.** Adding two geometric series gives $\frac{1-r^2}{1-2r\cos u+r^2} = \sum_{k=-\infty}^{\infty}r^{\lvert k\rvert}e^{jku}$. Integrating over one period leaves only the term $k = 0$, which is $2\pi$.
+. **Langkah 2: $N$ faktor.** Tundanya menjumlah, jadi luasnya $2\pi N$. $\blacksquare$ ¦ **Step 2: $N$ factors.** Their delays add, so the area is $2\pi N$. $\blacksquare$
+. **Artinya.** Fase total sebuah all-pass selalu turun $2\pi N$. Tunda bisa dipindahkan dari satu frekuensi ke frekuensi lain, tetapi tidak bisa dihapus. ¦ **What it means.** The total phase of an all-pass always falls by $2\pi N$. Delay can be moved from one frequency to another, but not removed.
 }
-{ Hanya $|H|^2$ yang diketahui. Filternya FIR real dengan nol di $\tfrac12$, $-\tfrac13$, dan $0.8e^{\pm j\pi/3}$. Ada berapa $h$ real kausal berbeda (dengan panjang sama, tanpa tunda tambahan, tanda diabaikan) yang cocok? ¦ Only $|H|^2$ is known. The filter is a real FIR with zeros at $\tfrac12$, $-\tfrac13$ and $0.8e^{\pm j\pi/3}$. How many different real causal $h$ fit (same length, no extra delay, sign ignored)?
-. Tiap nol boleh dicerminkan ke $1/z_0^*$ tanpa mengubah $|H|$. Supaya $h$ real, pasangan konjugat harus dicerminkan bersama. Jadi ada tiga pilihan biner: $2^3 = 8$. ¦ Each zero may be mirrored to $1/z_0^*$ without changing $|H|$. For $h$ to stay real, a conjugate pair must be mirrored together. That makes three binary choices: $2^3 = 8$.
-. Hanya satu yang berfase minimum (semua di dalam) dan satu yang berfase maksimum, yaitu versi terbalik waktunya. ¦ Only one is minimum phase (all inside) and one maximum phase, which is its time reversal.
+{ **Menebak filter dari besarnya.** Hanya $\lvert H\rvert^2$ yang diketahui. Filternya FIR real dengan nol di $\tfrac12$, $-\tfrac13$ dan $0.8e^{\pm j\pi/3}$. Ada berapa $h$ real dan kausal yang cocok, dengan panjang yang sama, tanpa tunda tambahan, dan dengan tanda diabaikan? ¦ **Guessing a filter from its magnitude.** Only $\lvert H\rvert^2$ is known. The filter is a real FIR with zeros at $\tfrac12$, $-\tfrac13$ and $0.8e^{\pm j\pi/3}$. How many real, causal $h$ fit, with the same length, no extra delay, and the sign ignored?
+. **Langkah 1: apa yang boleh diubah.** Setiap nol $z_0$ boleh dicerminkan ke $1/z_0^*$ tanpa mengubah $\lvert H\rvert$. Supaya $h$ tetap real, pasangan konjugat harus dicerminkan bersama. ¦ **Step 1: what may be changed.** Each zero $z_0$ may be mirrored to $1/z_0^*$ without changing $\lvert H\rvert$. For $h$ to stay real, a conjugate pair must be mirrored together.
+. **Langkah 2: hitung pilihannya.** Ada tiga pilihan yang masing-masing ya atau tidak, jadi $2^3 = 8$ filter. ¦ **Step 2: count the choices.** There are three yes-or-no choices, so $2^3 = 8$ filters.
+. **Artinya.** Hanya satu yang berfase minimum, dengan semua nol di dalam. Satu lagi berfase maksimum, yaitu versi pertama yang dibalik waktunya. ¦ **What it means.** Only one is minimum phase, with all zeros inside. One other is maximum phase, which is the first one reversed in time.
 }
-{ Tunjukkan bahwa FIR dengan fase lurus (lebih dari satu koefisien, nggak ada nol di lingkaran satuan) nggak pernah berfase minimum. ¦ Show that a linear-phase FIR (more than one coefficient, no zeros on the unit circle) is never minimum phase.
-. Simetri $h[n] = \pm h[M-n]$ memberi $H(z) = \pm z^{-M}H(1/z)$. Jadi kalau $z_0$ nol, $1/z_0$ juga nol. Salah satunya di luar lingkaran satuan. $\blacksquare$ ¦ The symmetry $h[n] = \pm h[M-n]$ gives $H(z) = \pm z^{-M}H(1/z)$. So if $z_0$ is a zero, $1/z_0$ is too. One of them lies outside the unit circle. $\blacksquare$
-. Fase lurus dibayar dengan tunda: $\frac M2$ sampel. Untuk monitor panggung yang langsung didengar pemusiknya, orang sering memilih fase minimum. ¦ Linear phase is paid for in delay: $\frac M2$ samples. For stage monitors that musicians hear live, people often choose minimum phase.
+{ **Tidak bisa dua-duanya.** Tunjukkan bahwa filter FIR dengan fase lurus, yang punya lebih dari satu koefisien dan tidak punya nol di lingkaran satuan, tidak pernah berfase minimum. ¦ **Not both at once.** Show that a linear-phase FIR filter with more than one coefficient and no zeros on the unit circle is never minimum phase.
+. **Langkah 1: pakai simetrinya.** Fase lurus berarti $h[n] = \pm h[M-n]$, jadi $H(z) = \pm z^{-M}H(1/z)$. Kalau $z_0$ sebuah nol, $1/z_0$ juga nol. Salah satunya ada di luar lingkaran satuan. $\blacksquare$ ¦ **Step 1: use the symmetry.** Linear phase means $h[n] = \pm h[M-n]$, so $H(z) = \pm z^{-M}H(1/z)$. If $z_0$ is a zero, $1/z_0$ is one too. One of them lies outside the unit circle. $\blacksquare$
+. **Artinya.** Fase lurus dibayar dengan tunda sebesar $\frac M2$ sampel. Untuk monitor panggung, yang langsung didengar pemusiknya, orang sering memilih fase minimum. ¦ **What it means.** Linear phase is paid for with a delay of $\frac M2$ samples. For stage monitors, which the musicians hear live, people often choose minimum phase.
 }
-? $h$ simetris dengan 31 koefisien. Tunda grupnya? ¦ $h$ is symmetric with 31 coefficients. Its group delay?
+? Respons impuls $h$ simetris dengan 31 koefisien. Berapa tunda grupnya? ¦ An impulse response $h$ is symmetric with 31 coefficients. What is its group delay?
 + 15 sampel ¦ 15 samples
 - 31 sampel ¦ 31 samples
 - 30 sampel ¦ 30 samples
-- Bergantung frekuensi ¦ Depends on frequency
-^ $\frac{M}{2}$ dengan $M = 30$. ¦ $\frac{M}{2}$ with $M = 30$.
-? Apa yang diubah all-pass? ¦ What does an all-pass change?
-+ Hanya fase ¦ Only the phase
+- Bergantung pada frekuensinya ¦ It depends on the frequency
+^ Respons yang simetris punya fase lurus dengan tunda $\frac{M}{2}$, dan di sini $M = 30$. ¦ A symmetric response has linear phase with delay $\frac{M}{2}$, and here $M = 30$.
+? Apa yang diubah oleh filter all-pass? ¦ What does an all-pass filter change?
++ Hanya fasenya ¦ Only the phase
 - Hanya besarnya ¦ Only the magnitude
 - Energi totalnya ¦ The total energy
-- Nggak ada ¦ Nothing
-^ $|H| = 1$, jadi menurut Parseval energinya juga tetap. ¦ $|H| = 1$, so by Parseval the energy stays the same too.
-? Mana yang berfase minimum? ¦ Which one is minimum phase?
+- Tidak ada yang berubah ¦ Nothing changes
+^ $\lvert H\rvert = 1$, jadi menurut Parseval energinya juga tetap. ¦ $\lvert H\rvert = 1$, so by Parseval the energy stays the same too.
+? Filter mana yang berfase minimum? ¦ Which filter is minimum phase?
 + $1 + 0.5z^{-1}$
 - $0.5 + z^{-1}$
 - $1 - 3z^{-1}$
 - $1 + 2.5z^{-1} + z^{-2}$
-^ Nolnya di $-0.5$. Yang terakhir punya nol di $-0.5$ dan $-2$. ¦ Its zero is at $-0.5$. The last one has zeros at $-0.5$ and $-2$.
-? Tunda grup all-pass dengan $a = 0.8$ di DC? ¦ The group delay at DC of an all-pass with $a = 0.8$?
+^ Nolnya di $-0.5$, di dalam lingkaran satuan. Filter yang terakhir punya nol di $-0.5$ dan $-2$. ¦ Its zero is at $-0.5$, inside the unit circle. The last filter has zeros at $-0.5$ and $-2$.
+? Berapa tunda grup di frekuensi nol dari all-pass orde satu dengan $a = 0.8$? ¦ What is the group delay at zero frequency of a first-order all-pass with $a = 0.8$?
 + 9
 - 5
 - 1
 - 0.11
-^ $\frac{1-0.64}{(0.2)^2} = \frac{1.8}{0.2} = 9$. ¦ $\frac{1-0.64}{(0.2)^2} = \frac{1.8}{0.2} = 9$.
-? Fase $\angle H = -3\omega + 0.4$. Tunda grupnya? ¦ The phase is $\angle H = -3\omega + 0.4$. The group delay?
+^ $\frac{1-0.64}{(1-0.8)^2} = \frac{0.36}{0.04} = 9$ sampel. ¦ $\frac{1-0.64}{(1-0.8)^2} = \frac{0.36}{0.04} = 9$ samples.
+? Fase sebuah filter adalah $\angle H = -3\omega + 0.4$. Berapa tunda grupnya? ¦ The phase of a filter is $\angle H = -3\omega + 0.4$. What is its group delay?
 + 3
 - $3 - 0.4/\omega$
 - 0.4
 - $-3$
-^ Konstanta nggak menggeser selubung, hanya memutar pembawanya. ¦ A constant does not move the envelope, it only rotates the carrier.
-? Menyaring maju lalu mundur dengan Butterworth orde 3 setara dengan... ¦ Filtering forwards then backwards with a third-order Butterworth equals...
-+ $|H|^2$ dengan fase nol ¦ $|H|^2$ with zero phase
-- Butterworth orde 6 ¦ A sixth-order Butterworth
-- $|H|$ dengan fase nol ¦ $|H|$ with zero phase
-- All-pass ¦ An all-pass
-^ Bukan Butterworth orde 6: di $\omega_c$ nilainya $-6$ dB. ¦ Not a sixth-order Butterworth: at $\omega_c$ it is $-6$ dB.
+^ Konstanta 0.4 hilang saat diturunkan. Ia tidak menggeser selubung, hanya memutar pembawanya. ¦ The constant 0.4 vanishes on differentiation. It does not move the envelope, it only rotates the carrier.
+? Sebuah sinyal disaring maju lalu mundur dengan Butterworth orde 3. Apa filter totalnya? ¦ A signal is filtered forwards then backwards with a third-order Butterworth. What is the total filter?
++ $\lvert H\rvert^2$ dengan fase nol ¦ $\lvert H\rvert^2$ with zero phase
+- Sebuah Butterworth orde 6 ¦ A sixth-order Butterworth
+- $\lvert H\rvert$ dengan fase nol ¦ $\lvert H\rvert$ with zero phase
+- Sebuah all-pass ¦ An all-pass
+^ Ini bukan Butterworth orde 6, karena di $\omega_c$ nilainya $-6$ dB dan bukan $-3$ dB. ¦ This is not a sixth-order Butterworth, because at $\omega_c$ it gives $-6$ dB and not $-3$ dB.
 `),
 
-lesson('struktur-filter', 'dsp', 'Struktur filter ¦ Filter structures', 'Fungsi sistemnya sama, tapi satu susunan jalan dan yang lain meledak karena pembulatan. ¦ Same system function, yet one arrangement works and another explodes from rounding.', String.raw`
-. $H(z)$ hanya mengatakan apa yang keluar kalau semua angka tepat. Di komputer dan chip, koefisien dan hasil kali dibulatkan. Susunan yang secara matematika setara jadi sangat berbeda. Pilihan utamanya: ¦ $H(z)$ only says what comes out if every number is exact. In computers and chips, coefficients and products are rounded. Arrangements that are mathematically equivalent become very different. The main choices:
-| Susunan ¦ Structure | Penunda ¦ Delays | Perkalian ¦ Multiplications | Kepekaan ¦ Sensitivity
-| Langsung I ¦ Direct I | $2N$ | $2N + 1$ | Buruk ¦ Poor
-| Langsung II ¦ Direct II | $N$ | $2N + 1$ | Buruk ¦ Poor
-| Kaskade orde dua ¦ Second-order cascade | $N$ | $\approx 2.5N$ | Baik ¦ Good
-| Paralel ¦ Parallel | $N$ | $2N + 1$ | Kutub baik, nol buruk ¦ Poles good, zeros poor
-| FIR simetris ¦ Symmetric FIR | $M$ | $\frac M2 + 1$ | Baik, fase tetap lurus ¦ Good, phase stays linear
+lesson('struktur-filter', 'dsp', 'Struktur filter ¦ Filter structures', 'Bab ini menjelaskan mengapa dua susunan dengan fungsi sistem yang sama bisa berperilaku sangat berbeda begitu bilangannya dibulatkan. ¦ This chapter explains why two arrangements with the same system function can behave very differently once their numbers are rounded.', String.raw`
+. Secara matematika $(a+b)c$ dan $ac+bc$ sama. Di dalam chip keduanya berbeda: yang pertama butuh satu pengali dan yang kedua dua, dan pembulatannya terjadi di tempat yang lain. Hal yang sama berlaku untuk filter. ¦ In mathematics $(a+b)c$ and $ac+bc$ are equal. Inside a chip they differ: the first needs one multiplier and the second two, and rounding happens in different places. The same holds for filters.
+. Fungsi sistem $H(z)$ hanya mengatakan apa yang keluar kalau semua bilangan tepat. Di komputer dan chip, koefisien dan hasil kalinya dibulatkan. Susunan yang secara matematika setara lalu menjadi sangat berbeda. ¦ The system function $H(z)$ only says what comes out if all numbers are exact. In computers and chips, the coefficients and products are rounded. Arrangements that are mathematically equivalent then become very different.
+: Diagram alir ¦ Flow graph :: Gambar sebuah filter dari tiga bahan: penunda $z^{-1}$, pengali dengan sebuah koefisien, dan penjumlah. ¦ A picture of a filter made of three ingredients: delays $z^{-1}$, multipliers by a coefficient, and adders.
+: Bentuk langsung I ¦ Direct form I :: [Persamaan beda](#/signals/lessons/persamaan-lti)-nya dibaca begitu saja: masukan lama dan keluaran lama masing-masing disimpan di penunda sendiri. ¦ The [difference equation](#/signals/lessons/persamaan-lti) read literally: old inputs and old outputs are each stored in their own delays.
+: Bentuk langsung II ¦ Direct form II :: Bagian kutub dikerjakan dulu, lalu bagian nolnya, sehingga keduanya bisa memakai penunda yang sama. ¦ The pole part is done first and then the zero part, so that both can share the same delays.
+: Kaskade ¦ Cascade :: $H$ difaktorkan menjadi bagian-bagian orde dua yang dirangkai berurutan. ¦ $H$ is factored into second-order sections connected one after another.
+: Paralel ¦ Parallel :: $H$ dipecah menjadi pecahan parsial, dan keluaran bagian-bagiannya dijumlahkan. ¦ $H$ is split into partial fractions, and the outputs of the parts are added.
+. Tabel ini membandingkan semuanya untuk filter orde $N$, dan untuk FIR dengan $M+1$ koefisien. "Kepekaan" berarti seberapa banyak respons berubah kalau koefisiennya dibulatkan. ¦ This table compares them all for a filter of order $N$, and for an FIR with $M+1$ coefficients. "Sensitivity" means how much the response changes when the coefficients are rounded.
+| Susunan ¦ Structure | Penunda ¦ Delays | Perkalian ¦ Multiplications | Kepekaan ¦ Sensitivity |
+| Langsung I ¦ Direct I | $2N$ | $2N + 1$ | Buruk ¦ Poor |
+| Langsung II ¦ Direct II | $N$ | $2N + 1$ | Buruk ¦ Poor |
+| Kaskade orde dua ¦ Second-order cascade | $N$ | $\approx 2.5N$ | Baik ¦ Good |
+| Paralel ¦ Parallel form | $N$ | $2N + 1$ | Kutub baik, nol buruk ¦ Poles good, zeros poor |
+| FIR simetris ¦ Symmetric FIR | $M$ | $\frac M2 + 1$ | Baik, fasenya tetap lurus ¦ Good, the phase stays linear |
 # Transposisi ¦ Transposition
-{! Balik semua panah di diagram alir, tukar masukan dengan keluaran, dan ubah tiap percabangan jadi penjumlah: $H(z)$ nggak berubah. ¦ Reverse every arrow in a flow graph, swap input and output, and turn branches into adders: $H(z)$ does not change.
-. **Asumsi:** satu masukan, satu keluaran, dan setiap lingkaran memuat penunda. ¦ **Assumption:** one input, one output, and every loop contains a delay.
-. Beri nama keluaran penunda sebagai keadaan $\mathbf s[n]$. Diagram apa pun menjadi ¦ Call the outputs of the delays the state $\mathbf s[n]$. Any graph becomes
+. Ada cara yang murah untuk mendapat susunan baru dari susunan lama. ¦ There is a cheap way to get a new arrangement from an old one.
+{! Balik semua panah di diagram alir, tukar masukan dengan keluaran, dan ubah setiap percabangan menjadi penjumlah: $H(z)$ tidak berubah. ¦ Reverse every arrow in a flow graph, swap input and output, and turn each branch point into an adder: $H(z)$ does not change.
+. **Asumsi:** satu masukan dan satu keluaran, dan setiap lingkaran di diagram memuat sebuah penunda. ¦ **Assumptions:** one input and one output, and every loop in the graph contains a delay.
+. **Langkah 1: tulis diagramnya dengan matriks.** Kumpulkan keluaran semua penunda dalam satu vektor $\mathbf s[n]$, yang disebut **keadaan**. Diagram mana pun menjadi ¦ **Step 1: write the graph with matrices.** Collect the outputs of all delays in one vector $\mathbf s[n]$, called the **state**. Any graph becomes
 = \mathbf s[n+1] = A\,\mathbf s[n] + \mathbf b\,x[n], \qquad y[n] = \mathbf c^T\mathbf s[n] + d\,x[n]
+. Bilangan $A_{ij}$ adalah penguatan dari keadaan $j$ ke $i$, $\mathbf b$ dari masukan ke keadaan, $\mathbf c$ dari keadaan ke keluaran, dan $d$ langsung dari masukan ke keluaran. Transformasi Z memberi ¦ The number $A_{ij}$ is the gain from state $j$ to $i$, $\mathbf b$ from the input to the states, $\mathbf c$ from the states to the output, and $d$ straight from input to output. The Z-transform gives
 = H(z) = \mathbf c^T(zI - A)^{-1}\mathbf b + d
-. Membalik semua panah menukar "dari keadaan $j$ ke $i$" jadi "dari $i$ ke $j$": $A \to A^T$, dan $\mathbf b \leftrightarrow \mathbf c$. $H$ adalah satu bilangan, jadi sama dengan transposnya: ¦ Reversing every arrow turns "from state $j$ to $i$" into "from $i$ to $j$": $A \to A^T$, and $\mathbf b \leftrightarrow \mathbf c$. $H$ is a single number, so it equals its own transpose:
+. **Langkah 2: balik panahnya.** "Dari keadaan $j$ ke $i$" menjadi "dari $i$ ke $j$", jadi $A$ menjadi $A^T$, dan $\mathbf b$ bertukar tempat dengan $\mathbf c$. ¦ **Step 2: reverse the arrows.** "From state $j$ to $i$" becomes "from $i$ to $j$", so $A$ becomes $A^T$, and $\mathbf b$ trades places with $\mathbf c$.
+. **Langkah 3: sebuah bilangan sama dengan transposnya.** ¦ **Step 3: a single number equals its own transpose.**
 = \mathbf c^T(zI-A)^{-1}\mathbf b = \left(\mathbf c^T(zI-A)^{-1}\mathbf b\right)^T = \mathbf b^T(zI-A^T)^{-1}\mathbf c \qquad\blacksquare
-. **Batas berlakunya:** derau pembulatan dan nilai puncak di dalam **berubah**, karena dulu titik penjumlah, sekarang titik cabang. Itu justru alasan orang memakai bentuk transpos. FIR transpos juga punya jalur kombinasional satu pengali dan satu penjumlah saja, jadi cepat di FPGA. ¦ **Where it stops:** round-off noise and internal peaks **do** change, because what was an adder is now a branch point. That is exactly why people use transposed forms. A transposed FIR also has a combinational path of just one multiplier and one adder, so it is fast in an FPGA.
+. **Artinya.** Setiap susunan punya kembaran yang jawabannya sama. ¦ **What it means.** Every arrangement has a twin with the same answer.
+. **Batas berlakunya:** derau pembulatan dan nilai puncak di dalamnya **berubah**, karena yang dulu penjumlah kini titik cabang. Justru itulah alasan bentuk transpos dipakai. FIR transpos misalnya hanya punya satu pengali dan satu penjumlah di antara dua register, jadi bisa bekerja cepat di FPGA. ¦ **Where it stops:** the rounding noise and the internal peaks **do** change, because what was an adder is now a branch point. That is precisely why transposed forms are used. A transposed FIR, for example, has only one multiplier and one adder between two registers, so it can run fast in an FPGA.
 }
 # Kutub yang gelisah ¦ Restless poles
+. Mengapa kepekaan bentuk langsung begitu buruk? Karena koefisiennya bukan kutubnya. Kutubnya adalah akar polinom, dan akar yang berdekatan sangat peka. ¦ Why is the sensitivity of the direct form so poor? Because its coefficients are not its poles. The poles are the roots of a polynomial, and roots that lie close together are very sensitive.
 {! Kalau koefisien $a_k$ dari $D(z) = z^N + \sum_{k=1}^{N}a_kz^{N-k} = \prod(z-p_i)$ berubah sedikit, kutubnya bergeser $\frac{\partial p_i}{\partial a_k} = -\frac{p_i^{N-k}}{\prod_{j\ne i}(p_i-p_j)}$. ¦ If the coefficient $a_k$ of $D(z) = z^N + \sum_{k=1}^{N}a_kz^{N-k} = \prod(z-p_i)$ changes slightly, the pole moves by $\frac{\partial p_i}{\partial a_k} = -\frac{p_i^{N-k}}{\prod_{j\ne i}(p_i-p_j)}$.
-. **Asumsi:** kutub $p_i$ sederhana (nggak kembar), perubahannya kecil. ¦ **Assumption:** the pole $p_i$ is simple (not repeated), and the change is small.
-. $D(p_i; a) = 0$ berlaku untuk semua $a$. Turunkan terhadap $a_k$: $D'(p_i)\frac{\partial p_i}{\partial a_k} + p_i^{N-k} = 0$. Dan $D'(p_i) = \prod_{j\ne i}(p_i-p_j)$. $\blacksquare$ ¦ $D(p_i; a) = 0$ holds for all $a$. Differentiate with respect to $a_k$: $D'(p_i)\frac{\partial p_i}{\partial a_k} + p_i^{N-k} = 0$. And $D'(p_i) = \prod_{j\ne i}(p_i-p_j)$. $\blacksquare$
-. **Batas berlakunya:** penyebutnya adalah jarak ke kutub **lain**. Filter pita sempit punya kutub yang berdesakan di dekat $z = 1$, jadi pergeserannya besar, dan makin besar dengan orde. Di kaskade tiap bagian hanya punya dua kutub yang saling konjugat, dan tetangganya nggak ikut campur. ¦ **Where it stops:** the denominator is the distance to the **other** poles. Narrow-band filters have poles crowded near $z = 1$, so the shift is large and grows with the order. In a cascade each section has only its own conjugate pair, and the neighbours do not interfere.
+. **Asumsi:** kutub $p_i$ tidak kembar dengan kutub lain, dan perubahannya kecil. ¦ **Assumptions:** the pole $p_i$ does not coincide with another pole, and the change is small.
+. **Langkah 1: turunkan persamaan akarnya.** $D(p_i) = 0$ berlaku untuk nilai $a_k$ berapa pun. Turunkan terhadap $a_k$, dengan ingat bahwa $p_i$ ikut berubah: $D'(p_i)\frac{\partial p_i}{\partial a_k} + p_i^{N-k} = 0$. ¦ **Step 1: differentiate the root equation.** $D(p_i) = 0$ holds for any value of $a_k$. Differentiate with respect to $a_k$, remembering that $p_i$ changes too: $D'(p_i)\frac{\partial p_i}{\partial a_k} + p_i^{N-k} = 0$.
+. **Langkah 2: hitung $D'(p_i)$.** Dari bentuk hasil kali didapat $D'(p_i) = \prod_{j\ne i}(p_i-p_j)$. $\blacksquare$ ¦ **Step 2: compute $D'(p_i)$.** The product form gives $D'(p_i) = \prod_{j\ne i}(p_i-p_j)$. $\blacksquare$
+. **Artinya.** Penyebutnya adalah hasil kali jarak ke kutub-kutub **lain**. Filter dengan pita sempit punya kutub yang berdesakan di dekat $z = 1$, jadi pergeserannya besar, dan makin besar dengan ordenya. ¦ **What it means.** The denominator is the product of the distances to the **other** poles. A narrow-band filter has poles crowded near $z = 1$, so the shift is large, and it grows with the order.
+. **Batas berlakunya:** di kaskade setiap bagian hanya punya dua kutub yang saling konjugat. Kutub bagian lain tidak ikut dalam rumusnya. Itulah sebabnya kaskade jauh lebih baik. ¦ **Where it stops:** in a cascade each section has only its own conjugate pair. The poles of other sections do not enter the formula. That is why a cascade is far better.
 }
-{= Dua kutub real di $0.98$ dan $0.97$ dipasang dalam bentuk langsung dengan 9 bit di belakang koma. Apa yang bisa terjadi? ¦ Two real poles at $0.98$ and $0.97$ are built in direct form with 9 fractional bits. What can happen?
-. $D(z) = z^2 - 1.95z + 0.9506$, dan $D(1) = 0.0006$. Langkahnya $2^{-9} = 0.00195$, galat pembulatan sampai $0.00098$. ¦ $D(z) = z^2 - 1.95z + 0.9506$, and $D(1) = 0.0006$. The step is $2^{-9} = 0.00195$, the rounding error up to $0.00098$.
-. $1.95\cdot512 = 998.4 \to 998$ dan $0.9506\cdot512 = 486.7 \to 487$. $D(1) = \frac{512 - 998 + 487}{512} = \frac{1}{512}$: masih stabil, tapi kutubnya jadi $\frac{998 \pm \sqrt{998^2 - 4\cdot512\cdot487}}{1024} = 0.975 \pm j0.036$. Dua kutub real berubah jadi pasangan kompleks. ¦ $1.95\cdot512 = 998.4 \to 998$ and $0.9506\cdot512 = 486.7 \to 487$. $D(1) = \frac{512 - 998 + 487}{512} = \frac{1}{512}$: still stable, but the poles become $\frac{998 \pm \sqrt{998^2 - 4\cdot512\cdot487}}{1024} = 0.975 \pm j0.036$. Two real poles have turned into a complex pair.
-. Penguatan DC-nya seharusnya $\frac{1}{0.0006} = 1667$, sekarang $512$. Di kaskade, $0.98 \to \frac{502}{512}$ dan $0.97 \to \frac{497}{512}$: penguatan $\frac{512}{10}\cdot\frac{512}{15} = 1748$. Bit yang sama, galat 5% dibanding 69%. ¦ The DC gain should be $\frac{1}{0.0006} = 1667$, and is now $512$. In a cascade, $0.98 \to \frac{502}{512}$ and $0.97 \to \frac{497}{512}$: gain $\frac{512}{10}\cdot\frac{512}{15} = 1748$. The same bits, an error of 5% instead of 69%.
+{= Dua kutub real di $0.98$ dan $0.97$ dipasang dalam bentuk langsung, dengan koefisien yang punya 9 bit di belakang koma. Apa yang terjadi? ¦ Two real poles at $0.98$ and $0.97$ are built in direct form, with coefficients that have 9 fractional bits. What happens?
+. **Koefisien yang tepat.** $D(z) = z^2 - 1.95z + 0.9506$, dan $D(1) = 0.0006$. Penguatan di frekuensi nol $\frac{1}{0.0006} = 1667$. Satu langkah koefisien $2^{-9} = 0.00195$, jadi galat pembulatannya sampai $0.00098$, lebih besar dari $D(1)$ sendiri. ¦ **Exact coefficients.** $D(z) = z^2 - 1.95z + 0.9506$, and $D(1) = 0.0006$. The gain at zero frequency is $\frac{1}{0.0006} = 1667$. One coefficient step is $2^{-9} = 0.00195$, so the rounding error is up to $0.00098$, larger than $D(1)$ itself.
+. **Setelah dibulatkan.** $1.95\cdot512 = 998.4 \to 998$ dan $0.9506\cdot512 = 486.7 \to 487$. Maka $D(1) = \frac{512 - 998 + 487}{512} = \frac{1}{512}$. Filternya masih stabil, tetapi kutubnya menjadi $\frac{998 \pm \sqrt{998^2 - 4\cdot512\cdot487}}{1024} = 0.975 \pm j0.036$. Dua kutub real berubah menjadi pasangan kompleks. ¦ **After rounding.** $1.95\cdot512 = 998.4 \to 998$ and $0.9506\cdot512 = 486.7 \to 487$. Then $D(1) = \frac{512 - 998 + 487}{512} = \frac{1}{512}$. The filter is still stable, but its poles become $\frac{998 \pm \sqrt{998^2 - 4\cdot512\cdot487}}{1024} = 0.975 \pm j0.036$. Two real poles have turned into a complex pair.
+. **Bandingkan dengan kaskade.** Penguatan bentuk langsung sekarang 512, meleset 69%. Di kaskade $0.98 \to \frac{502}{512}$ dan $0.97 \to \frac{497}{512}$, jadi penguatannya $\frac{512}{10}\cdot\frac{512}{15} = 1748$. Dengan banyaknya bit yang sama galatnya hanya 5%. ¦ **Compare with a cascade.** The gain of the direct form is now 512, off by 69%. In a cascade $0.98 \to \frac{502}{512}$ and $0.97 \to \frac{497}{512}$, so the gain is $\frac{512}{10}\cdot\frac{512}{15} = 1748$. With the same number of bits the error is only 5%.
 }
-& koefisien-bulat Butterworth orde 4 dengan $\omega_c = 0.1\pi$, koefisiennya dibulatkan. Bentuk langsung menyimpang jauh lebih dulu daripada kaskade. ¦ A fourth-order Butterworth with $\omega_c = 0.1\pi$ and rounded coefficients. The direct form goes astray long before the cascade.
+& koefisien-bulat Sebuah Butterworth orde 4 dengan $\omega_c = 0.1\pi$ dan koefisien yang dibulatkan. Bentuk langsung menyimpang jauh lebih dulu daripada kaskade. ¦ A fourth-order Butterworth with $\omega_c = 0.1\pi$ and rounded coefficients. The direct form goes astray long before the cascade does.
 # Siklus batas ¦ Limit cycles
-{= $y[n] = \mathrm{round}(0.9\,y[n-1])$ dalam bilangan bulat, mulai dari 10, tanpa masukan. Ke mana perginya? ¦ $y[n] = \mathrm{round}(0.9\,y[n-1])$ in whole numbers, starting at 10, with no input. Where does it go?
-. $10 \to 9 \to 8.1 \to 8 \to 7.2 \to 7 \to 6.3 \to 6 \to 5.4 \to 5 \to 4.5 \to 5 \to 5 \dots$ (setengah dibulatkan ke atas). Filter yang "stabil" ini berhenti di 5 selamanya. ¦ $10 \to 9 \to 8.1 \to 8 \to 7.2 \to 7 \to 6.3 \to 6 \to 5.4 \to 5 \to 4.5 \to 5 \to 5 \dots$ (halves round up). This "stable" filter stops at 5 for ever.
-. Umumnya nilai $y$ macet kalau $|y| - a|y| \le \tfrac12$, yaitu $|y| \le \frac{0.5}{1-a}$. Untuk $a = 0.9$ batasnya 5 ✓, dan untuk $a = 0.99$ sudah 50 langkah. Dengan $a < 0$ macetnya berganti tanda dan terdengar sebagai nada di $\frac{f_s}{2}$. ¦ In general $y$ gets stuck if $|y| - a|y| \le \tfrac12$, that is, $|y| \le \frac{0.5}{1-a}$. For $a = 0.9$ the limit is 5 ✓, and for $a = 0.99$ already 50 steps. With $a < 0$ the stuck value alternates in sign and is heard as a tone at $\frac{f_s}{2}$.
+. Pembulatan hasil kali di setiap langkah juga bisa membuat filter yang stabil tidak pernah diam. ¦ Rounding the products at every step can also keep a stable filter from ever coming to rest.
+: Siklus batas ¦ Limit cycle :: Keluaran yang tetap bernilai bukan nol, atau terus berayun, padahal masukannya sudah nol. Penyebabnya pembulatan. ¦ An output that stays nonzero, or keeps oscillating, although the input is already zero. The cause is rounding.
+{= Sebuah filter menghitung $y[n] = \mathrm{round}(0.9\,y[n-1])$ dalam bilangan bulat, mulai dari 10, tanpa masukan. Ke mana keluarannya pergi? ¦ A filter computes $y[n] = \mathrm{round}(0.9\,y[n-1])$ in whole numbers, starting at 10, with no input. Where does the output go?
+. **Ikuti nilainya.** $10 \to 9$. Lalu $8.1 \to 8$, $7.2 \to 7$, $6.3 \to 6$, $5.4 \to 5$, dan $4.5 \to 5$ karena setengah dibulatkan ke atas. Sesudah itu nilainya 5 selamanya. ¦ **Follow the values.** $10 \to 9$. Then $8.1 \to 8$, $7.2 \to 7$, $6.3 \to 6$, $5.4 \to 5$, and $4.5 \to 5$ because halves round up. After that the value is 5 for ever.
+. **Aturan umumnya.** Nilai $y$ macet kalau penurunannya tidak lebih dari setengah langkah: $\lvert y\rvert - a\lvert y\rvert \le \tfrac12$, yaitu $\lvert y\rvert \le \frac{0.5}{1-a}$. Untuk $a = 0.9$ batasnya 5 ✓, dan untuk $a = 0.99$ sudah 50 langkah. ¦ **The general rule.** A value $y$ gets stuck if its decrease is no more than half a step: $\lvert y\rvert - a\lvert y\rvert \le \tfrac12$, that is, $\lvert y\rvert \le \frac{0.5}{1-a}$. For $a = 0.9$ the limit is 5 ✓, and for $a = 0.99$ already 50 steps.
+. **Kalau $a < 0$.** Nilai yang macet itu berganti tanda di setiap sampel, dan terdengar sebagai nada di $\frac{f_s}{2}$. ¦ **If $a < 0$.** The stuck value changes sign at every sample, and is heard as a tone at $\frac{f_s}{2}$.
 }
+# Ringkasan ¦ Summary
+| Pertanyaan ¦ Question | Jawaban ¦ Answer |
+| Susunan mana untuk IIR orde tinggi? ¦ Which structure for a high-order IIR? | Kaskade bagian orde dua ¦ A cascade of second-order sections |
+| Apa yang dilakukan transposisi? ¦ What does transposition do? | $H(z)$ tetap, derau dan jalur terpanjang berubah ¦ $H(z)$ stays, noise and longest path change |
+| Kapan kutub paling peka? ¦ When are poles most sensitive? | Kalau berdekatan dengan kutub lain ¦ When they lie close to other poles |
+| Kapan keluaran macet? ¦ When does the output get stuck? | Kalau $\lvert y\rvert \le \frac{0.5}{1-a}$ langkah ¦ When $\lvert y\rvert \le \frac{0.5}{1-a}$ steps |
+| Apakah FIR bisa punya siklus batas? ¦ Can an FIR have limit cycles? | Tidak, karena tidak ada umpan balik ¦ No, because it has no feedback |
 # Tantangan ¦ Challenges
-{ Bentuk terkopel memakai matriks keadaan $\begin{pmatrix}\sigma & -\nu\\\nu & \sigma\end{pmatrix}$ untuk kutub $\sigma \pm j\nu$. Tunjukkan bahwa kutubnya tersebar rata setelah pembulatan, sedangkan di bentuk langsung nggak. ¦ The coupled form uses the state matrix $\begin{pmatrix}\sigma & -\nu\\\nu & \sigma\end{pmatrix}$ for poles $\sigma \pm j\nu$. Show that its poles form an even grid after rounding, while those of the direct form do not.
-. Nilai eigennya $\sigma \pm j\nu$, dan $\sigma$, $\nu$ sendiri yang dibulatkan: kisi persegi dengan jarak $\Delta$ di mana-mana. ¦ Its eigenvalues are $\sigma \pm j\nu$, and it is $\sigma$ and $\nu$ themselves that are rounded: a square grid of spacing $\Delta$ everywhere.
-. Bentuk langsung menyimpan $2r\cos\theta$ dan $r^2$. Kutubnya ada di perpotongan garis tegak dengan lingkaran $r = \sqrt{k\Delta}$. Jarak tegak antar titik kira-kira $\frac{\Delta}{2r\sin\theta}$, yang meledak saat $\theta \to 0$. Jadi hampir nggak ada kutub yang tersedia di dekat $z = \pm1$, tepat di tempat filter frekuensi rendah membutuhkannya. ¦ The direct form stores $2r\cos\theta$ and $r^2$. Its poles lie where vertical lines meet circles $r = \sqrt{k\Delta}$. The vertical distance between points is about $\frac{\Delta}{2r\sin\theta}$, which blows up as $\theta \to 0$. So hardly any poles are available near $z = \pm1$, exactly where low-frequency filters need them.
-. Harganya empat perkalian, bukan dua. ¦ The price is four multiplications instead of two.
+{ **Bentuk terkopel.** Bentuk ini memakai matriks keadaan $\begin{pmatrix}\sigma & -\nu\\\nu & \sigma\end{pmatrix}$ untuk kutub $\sigma \pm j\nu$. Tunjukkan bahwa setelah pembulatan kutub yang mungkin tersebar rata, sedangkan di bentuk langsung tidak. ¦ **The coupled form.** This form uses the state matrix $\begin{pmatrix}\sigma & -\nu\\\nu & \sigma\end{pmatrix}$ for poles $\sigma \pm j\nu$. Show that after rounding its possible poles are spread evenly, while those of the direct form are not.
+. **Langkah 1: bentuk terkopel.** Nilai eigen matriks itu $\sigma \pm j\nu$, dan yang dibulatkan adalah $\sigma$ dan $\nu$ sendiri. Kutub yang mungkin membentuk kisi persegi dengan jarak $\Delta$ di mana-mana. ¦ **Step 1: the coupled form.** The eigenvalues of that matrix are $\sigma \pm j\nu$, and it is $\sigma$ and $\nu$ themselves that are rounded. The possible poles form a square grid with spacing $\Delta$ everywhere.
+. **Langkah 2: bentuk langsung.** Yang disimpan adalah $2r\cos\theta$ dan $r^2$. Kutubnya ada di perpotongan garis tegak dengan lingkaran berjari-jari $r = \sqrt{k\Delta}$. Jarak tegak antara dua titik kira-kira $\frac{\Delta}{2r\sin\theta}$, yang menjadi sangat besar untuk $\theta \to 0$. ¦ **Step 2: the direct form.** What is stored is $2r\cos\theta$ and $r^2$. The poles lie where vertical lines meet circles of radius $r = \sqrt{k\Delta}$. The vertical distance between two points is about $\frac{\Delta}{2r\sin\theta}$, which becomes very large as $\theta \to 0$.
+. **Artinya.** Di bentuk langsung hampir tidak ada kutub yang tersedia di dekat $z = \pm1$, tepat di tempat filter frekuensi rendah membutuhkannya. Harga bentuk terkopel adalah empat perkalian, bukan dua. ¦ **What it means.** In direct form hardly any poles are available near $z = \pm1$, exactly where low-frequency filters need them. The price of the coupled form is four multiplications instead of two.
 }
-{ Kaskade orde 6 punya 3 pasang kutub dan 3 pasang nol. Ada berapa susunan, dan aturan praktis mana yang memilihnya? ¦ A sixth-order cascade has 3 pole pairs and 3 zero pairs. How many arrangements are there, and what rule of thumb picks one?
-. Pasangkan nol dengan kutub: $3!$ cara. Urutkan bagiannya: $3!$ cara. Totalnya $36$, semuanya dengan $H(z)$ yang sama. ¦ Pair zeros with poles: $3!$ ways. Order the sections: $3!$ ways. In total $36$, all with the same $H(z)$.
-. Pasangkan kutub yang paling dekat ke lingkaran satuan dengan nol **terdekatnya**, supaya puncaknya langsung diredam. Ulangi untuk sisanya. Lalu urutkan menurut kedekatan ke lingkaran: yang paling tajam ditaruh terakhir kalau takut meluap, atau pertama kalau yang penting deraunya kecil. ¦ Pair the pole closest to the unit circle with its **nearest** zero, so its peak is tamed at once. Repeat for the rest. Then order by closeness to the circle: the sharpest goes last if you fear overflow, or first if low noise matters most.
+{ **Menyusun kaskade.** Kaskade orde 6 punya 3 pasang kutub dan 3 pasang nol. Ada berapa susunan, dan aturan praktis apa yang dipakai untuk memilih? ¦ **Arranging a cascade.** A sixth-order cascade has 3 pole pairs and 3 zero pairs. How many arrangements are there, and what rule of thumb is used to choose?
+. **Langkah 1: hitung.** Memasangkan nol dengan kutub bisa dengan $3! = 6$ cara. Mengurutkan bagiannya juga $6$ cara. Totalnya $36$, semuanya dengan $H(z)$ yang sama. ¦ **Step 1: count.** Pairing zeros with poles can be done in $3! = 6$ ways. Ordering the sections also in $6$ ways. In total $36$, all with the same $H(z)$.
+. **Langkah 2: pasangkan.** Ambil kutub yang paling dekat ke lingkaran satuan dan pasangkan dengan nol yang **terdekat**, supaya puncaknya langsung diredam. Ulangi untuk sisanya. ¦ **Step 2: pair them.** Take the pole closest to the unit circle and pair it with the **nearest** zero, so that its peak is tamed at once. Repeat for the rest.
+. **Langkah 3: urutkan.** Bagian yang paling tajam ditaruh terakhir kalau yang dikhawatirkan luapan, atau pertama kalau yang penting derau yang kecil. ¦ **Step 3: order them.** The sharpest section goes last if overflow is the worry, or first if low noise is what matters.
 }
-{ Komplemen dua yang meluap membungkus $+1$ ke $-1$. Buktikan bahwa untuk $y[n] = a_1y[n-1] + a_2y[n-2]$ ayunan meluap nggak mungkin kalau $|a_1| + |a_2| < 1$. ¦ Two's-complement overflow wraps $+1$ to $-1$. Prove that for $y[n] = a_1y[n-1] + a_2y[n-2]$ overflow oscillation is impossible if $|a_1| + |a_2| < 1$.
-. Misalkan dua nilai terakhir ada di $[-1, 1)$. Maka $|a_1y[n-1] + a_2y[n-2]| \le |a_1| + |a_2| < 1$: jumlahnya nggak pernah meluap, jadi filternya linear dan meluruh. $\blacksquare$ ¦ Suppose the last two values lie in $[-1, 1)$. Then $|a_1y[n-1] + a_2y[n-2]| \le |a_1| + |a_2| < 1$: the sum never overflows, so the filter is linear and decays. $\blacksquare$
-. Syaratnya ketat: kebanyakan filter berguna punya $|a_1| > 1$. Karena itu perangkat keras DSP memakai **saturasi** (berhenti di $\pm1$), yang mencegah ayunan ini untuk semua filter orde dua yang stabil. ¦ The condition is strict: most useful filters have $|a_1| > 1$. That is why DSP hardware uses **saturation** (stopping at $\pm1$), which prevents this oscillation for every stable second-order filter.
+{ **Luapan yang berayun.** Dalam komplemen dua, bilangan yang melewati $+1$ terbungkus ke $-1$. Buktikan bahwa untuk $y[n] = a_1y[n-1] + a_2y[n-2]$ ayunan karena luapan tidak mungkin terjadi kalau $\lvert a_1\rvert + \lvert a_2\rvert < 1$. ¦ **Overflow that oscillates.** In two’s complement, a number that passes $+1$ wraps around to $-1$. Prove that for $y[n] = a_1y[n-1] + a_2y[n-2]$ overflow oscillation cannot occur if $\lvert a_1\rvert + \lvert a_2\rvert < 1$.
+. **Langkah 1: batasi jumlahnya.** Misalkan dua nilai terakhir ada di antara $-1$ dan $1$. Maka $\lvert a_1y[n-1] + a_2y[n-2]\rvert \le \lvert a_1\rvert + \lvert a_2\rvert < 1$. Jumlahnya tidak pernah meluap, jadi filternya tetap linear dan meluruh. $\blacksquare$ ¦ **Step 1: bound the sum.** Suppose the last two values lie between $-1$ and $1$. Then $\lvert a_1y[n-1] + a_2y[n-2]\rvert \le \lvert a_1\rvert + \lvert a_2\rvert < 1$. The sum never overflows, so the filter stays linear and decays. $\blacksquare$
+. **Artinya.** Syarat ini ketat, karena kebanyakan filter yang berguna punya $\lvert a_1\rvert > 1$. Perangkat keras DSP karena itu memakai **saturasi**, yaitu berhenti di $\pm1$. Cara itu mencegah ayunan ini untuk semua filter orde dua yang stabil. ¦ **What it means.** This condition is strict, because most useful filters have $\lvert a_1\rvert > 1$. DSP hardware therefore uses **saturation**, which means stopping at $\pm1$. That prevents this oscillation for every stable second-order filter.
 }
-? FIR simetris dengan 65 koefisien butuh berapa perkalian per sampel? ¦ How many multiplications per sample does a symmetric FIR with 65 coefficients need?
+? Berapa perkalian per sampel yang dibutuhkan FIR simetris dengan 65 koefisien? ¦ How many multiplications per sample does a symmetric FIR with 65 coefficients need?
 + 33
 - 65
 - 64
 - 32
-^ Jumlahkan dulu pasangan yang koefisiennya sama: 32 pasang dan satu di tengah. ¦ First add the pairs that share a coefficient: 32 pairs and one in the middle.
-? Kenapa filter IIR orde tinggi dibuat dari bagian orde dua? ¦ Why are high-order IIR filters built from second-order sections?
+^ Jumlahkan dulu setiap pasangan sampel yang koefisiennya sama. Ada 32 pasang dan satu koefisien di tengah. ¦ First add each pair of samples that share a coefficient. There are 32 pairs and one coefficient in the middle.
+? Mengapa filter IIR orde tinggi dibuat dari bagian orde dua? ¦ Why are high-order IIR filters built from second-order sections?
 + Pergeseran kutub akibat pembulatan jauh lebih kecil ¦ Rounding shifts the poles far less
-- Perkaliannya jauh lebih sedikit ¦ Far fewer multiplications
-- $H(z)$-nya lebih baik ¦ $H(z)$ is better
+- Perkaliannya jauh lebih sedikit ¦ It needs far fewer multiplications
+- Fungsi sistemnya menjadi lebih baik ¦ The system function becomes better
 - Supaya fasenya lurus ¦ To make the phase linear
-^ Perkaliannya bahkan sedikit lebih banyak. ¦ It even needs slightly more multiplications.
-? $\mathrm{round}(0.95\,y)$ macet di nilai terbesar berapa? ¦ What is the largest value at which $\mathrm{round}(0.95\,y)$ gets stuck?
+^ Perkaliannya bahkan sedikit lebih banyak, dan $H(z)$ yang ideal tetap sama. ¦ It even needs slightly more multiplications, and the ideal $H(z)$ is the same.
+? Di nilai terbesar berapa $\mathrm{round}(0.95\,y)$ macet? ¦ What is the largest value at which $\mathrm{round}(0.95\,y)$ gets stuck?
 + 10
 - 5
 - 20
 - 1
-^ $\frac{0.5}{0.05} = 10$.
-? Apa yang **nggak** berubah oleh transposisi? ¦ What does transposition **not** change?
-+ $H(z)$
-- Derau pembulatan ¦ Round-off noise
-- Nilai puncak di dalam ¦ Internal peak values
+^ $\frac{0.5}{1-a} = \frac{0.5}{0.05} = 10$.
+? Apa yang **tidak** berubah oleh transposisi? ¦ What does transposition **not** change?
++ Fungsi sistem $H(z)$ ¦ The system function $H(z)$
+- Derau pembulatan ¦ The rounding noise
+- Nilai puncak di dalam ¦ The internal peak values
 - Jalur kombinasional terpanjang ¦ The longest combinational path
-^ Hanya hubungan masukan ke keluaran yang dijamin sama. ¦ Only the input-output relation is guaranteed to stay the same.
-? Bentuk langsung II orde 8 butuh berapa penunda? ¦ How many delays does an eighth-order direct form II need?
+^ Hanya hubungan dari masukan ke keluaran yang dijamin sama. ¦ Only the relation from input to output is guaranteed to stay the same.
+? Berapa penunda yang dibutuhkan bentuk langsung II orde 8? ¦ How many delays does an eighth-order direct form II need?
 + 8
 - 16
 - 4
 - 9
-^ Jumlah paling kecil yang mungkin untuk orde 8. ¦ The smallest number possible for order 8.
-? FIR punya siklus batas? ¦ Can an FIR filter have limit cycles?
-+ Nggak, karena nggak ada umpan balik ¦ No, because there is no feedback
+^ Itu jumlah paling kecil yang mungkin untuk orde 8. ¦ That is the smallest number possible for order 8.
+? Bisakah sebuah filter FIR punya siklus batas? ¦ Can an FIR filter have limit cycles?
++ Tidak, karena tidak ada umpan balik ¦ No, because there is no feedback
 - Ya, selalu ¦ Yes, always
 - Hanya kalau panjangnya genap ¦ Only if its length is even
-- Hanya di titik tetap ¦ Only in fixed point
-^ Setelah masukan berhenti, keluarannya nol dalam $M$ sampel. ¦ Once the input stops, the output is zero within $M$ samples.
+- Hanya di aritmetika titik tetap ¦ Only in fixed-point arithmetic
+^ Setelah masukannya berhenti, keluarannya nol dalam $M$ sampel. ¦ Once the input stops, the output is zero within $M$ samples.
 `),
+
 
 lesson('desain-iir', 'dsp', 'Desain IIR ¦ IIR design', 'Butterworth, Chebyshev, dan band-pass digital dari spesifikasi. ¦ Butterworth, Chebyshev and digital band-pass filters from a specification.', String.raw`
 . Alurnya sudah kamu kenal dari materi Butterworth: lengkungkan tepi pita, rancang di $s$, ganti $s = \frac{1-z^{-1}}{1+z^{-1}}$. Yang bisa diperbaiki adalah tahap tengahnya. Butterworth menghabiskan semua ketelitiannya di $\omega = 0$. Kalau riak kecil dibolehkan di **seluruh** pita lolos, ordenya turun. ¦ You know the route from the Butterworth lesson: prewarp the band edges, design in $s$, substitute $s = \frac{1-z^{-1}}{1+z^{-1}}$. What can be improved is the middle step. Butterworth spends all its precision at $\omega = 0$. If a small ripple is allowed over the **whole** passband, the order drops.
