@@ -220,263 +220,320 @@ lesson('pr-bayes', 'pr-awal', 'Peluang bersyarat dan Bayes ¦ Conditional probab
 ^ Karena itu bobot di rumus peluang total berbeda untuk kedua pengobatan. ¦ That is why the weights in the total probability formula differ between the treatments.
 `),
 
-lesson('pr-bebas', 'pr-awal', 'Kebebasan dan pencacahan ¦ Independence and counting', 'Kapan peluang boleh dikalikan, dan cara menghitung tanpa mendaftar. ¦ When probabilities may be multiplied, and how to count without listing.', String.raw`
-. Mengalikan peluang itu mudah dan sering dilakukan tanpa izin. Satu perkalian yang nggak sah bisa memenjarakan orang atau menjatuhkan bank. Jadi mulai dari definisinya. ¦ Multiplying probabilities is easy and often done without permission. One illegal multiplication can put people in prison or bring down a bank. So start from the definition.
+lesson('pr-bebas', 'pr-awal', 'Kebebasan dan pencacahan ¦ Independence and counting', 'Bab ini menjelaskan kapan peluang boleh dikalikan, dan bagaimana banyaknya hasil dihitung tanpa mendaftarnya satu per satu. ¦ This chapter explains when probabilities may be multiplied, and how the number of outcomes is counted without listing them one by one.', String.raw`
+. Mengalikan peluang itu mudah, dan karena itu sering dilakukan tanpa memeriksa apakah boleh. Satu perkalian yang tidak sah pernah ikut membuat orang yang tidak bersalah dihukum, dan pernah membuat risiko pinjaman bank terlihat jauh lebih kecil daripada yang sebenarnya. Jadi kita mulai dari syaratnya. ¦ Multiplying probabilities is easy, and so it is often done without checking whether it is allowed. One illegal multiplication has helped to convict innocent people, and has made the risk of bank loans look far smaller than it really was. So we start with the condition.
 # Bebas ¦ Independent
-= P(AB)=P(A)P(B)
-. Kalau $P(B)>0$ itu sama dengan $P(A\mid B)=P(A)$: tahu $B$ nggak mengubah apa-apa soal $A$. Bebas **bukan** terpisah. Kejadian yang terpisah justru sangat bergantung: kalau yang satu terjadi, yang lain pasti nggak. ¦ If $P(B)>0$ this is the same as $P(A\mid B)=P(A)$: knowing $B$ changes nothing about $A$. Independent is **not** disjoint. Disjoint events depend on each other strongly: if one happens, the other certainly does not.
-{! Kalau $A$ dan $B$ bebas, maka $A$ dan $B^c$ juga bebas. ¦ If $A$ and $B$ are independent, so are $A$ and $B^c$.
+: Kejadian bebas ¦ Independent events :: $A$ dan $B$ saling bebas kalau $P(AB)=P(A)P(B)$. Kalau $P(B)>0$ itu sama dengan $P(A\mid B)=P(A)$: mengetahui bahwa $B$ terjadi tidak mengubah peluang $A$. ¦ $A$ and $B$ are independent if $P(AB)=P(A)P(B)$. If $P(B)>0$ this is the same as $P(A\mid B)=P(A)$: knowing that $B$ has happened does not change the probability of $A$.
+. Jangan mencampurkan "bebas" dengan "[terpisah](#/math/lessons/pr-aksioma)". Dua kejadian yang terpisah justru sangat bergantung: kalau yang satu terjadi, yang lain pasti tidak terjadi. ¦ Do not mix up "independent" with "[disjoint](#/math/lessons/pr-aksioma)". Two disjoint events in fact depend on each other strongly: if one happens, the other certainly does not.
+{! Kalau $A$ dan $B$ saling bebas, maka $A$ dan $B^c$ juga saling bebas. ¦ If $A$ and $B$ are independent, then $A$ and $B^c$ are independent as well.
 . **Asumsi:** $P(AB)=P(A)P(B)$. ¦ **Assumption:** $P(AB)=P(A)P(B)$.
-. $P(AB^c)=P(A)-P(AB)=P(A)\big(1-P(B)\big)=P(A)P(B^c)$ ✓. $\blacksquare$ ¦ $P(AB^c)=P(A)-P(AB)=P(A)\big(1-P(B)\big)=P(A)P(B^c)$ ✓. $\blacksquare$
+. **Satu langkah.** $A$ terdiri dari $AB$ dan $AB^c$, yang terpisah. Jadi $P(AB^c)=P(A)-P(A)P(B)=P(A)\big(1-P(B)\big)=P(A)P(B^c)$. $\blacksquare$ ¦ **One step.** $A$ consists of $AB$ and $AB^c$, which are disjoint. So $P(AB^c)=P(A)-P(A)P(B)=P(A)\big(1-P(B)\big)=P(A)P(B^c)$. $\blacksquare$
+. **Artinya.** Kalau bagian-bagian sebuah alat **bekerja** secara bebas, mereka juga **rusak** secara bebas. ¦ **What it means.** If the parts of a device **work** independently, they also **fail** independently.
+. **Batas berlakunya:** ini tentang dua kejadian. Untuk tiga atau lebih kita perlu definisi yang lebih kuat, yang sekarang menyusul. ¦ **Where it stops:** this is about two events. For three or more we need a stronger definition, which follows now.
 }
-. Untuk lebih dari dua kejadian, "bebas" berarti rumus perkaliannya berlaku untuk **tiap** pilihan dari mereka. Berpasangan saja nggak cukup. ¦ For more than two events, "independent" means that the product formula holds for **every** selection of them. Pairs are not enough.
-{! (Bebas berpasangan belum tentu bebas) Dua bit acak yang adil $X,Y$, dan $Z=X\oplus Y$. Tiap pasangan bebas, tapi ketiganya nggak. ¦ (Pairwise is not enough) Two fair random bits $X,Y$, and $Z=X\oplus Y$. Each pair is independent, the three are not.
-. **Asumsi:** keempat nilai $(X,Y)$ sama mungkin. ¦ **Assumption:** the four values of $(X,Y)$ are equally likely.
-. $P(X=1,Z=1)=P(X=1,Y=0)=\frac14=\frac12\cdot\frac12$, dan nilai lainnya sama caranya ✓. Begitu juga $Y$ dan $Z$. ¦ $P(X=1,Z=1)=P(X=1,Y=0)=\frac14=\frac12\cdot\frac12$, and the other values likewise ✓. The same for $Y$ and $Z$.
-. Tapi $P(X=Y=Z=1)=0$, bukan $\frac18$: dua yang pertama menentukan yang ketiga ✓. $\blacksquare$ ¦ But $P(X=Y=Z=1)=0$, not $\frac18$: the first two determine the third ✓. $\blacksquare$
-. **Batas berlakunya:** untuk **variansi** jumlah, berpasangan sudah cukup. [Materi berikutnya](#/math/lessons/pr-gabungan) memakainya. Itulah juga cara kerja bit paritas di [RAID](#/chips/lessons/al-andal). ¦ **Where it stops:** for the **variance** of a sum, pairs are enough. [A later lesson](#/math/lessons/pr-gabungan) uses that. It is also how parity works in [RAID](#/chips/lessons/al-andal).
+. Untuk lebih dari dua kejadian, "saling bebas" berarti bahwa rumus perkaliannya berlaku untuk **setiap** pilihan dari mereka: untuk setiap pasangan, setiap tiga kejadian, dan seterusnya. Memeriksa pasangan saja tidak cukup. ¦ For more than two events, "independent" means that the product formula holds for **every** selection of them: for every pair, every three events, and so on. Checking pairs alone is not enough.
+{! Ada tiga peubah yang bebas berpasangan tetapi tidak saling bebas. Contohnya dua bit acak yang adil $X$ dan $Y$, dan $Z=X\oplus Y$. ¦ There are three variables that are pairwise independent but not independent. An example is two fair random bits $X$ and $Y$, and $Z=X\oplus Y$.
+. **Asumsi:** keempat nilai $(X,Y)$ sama mungkin. $\oplus$ adalah XOR: $Z=1$ kalau $X$ dan $Y$ berbeda, dan $Z=0$ kalau sama. ¦ **Assumption:** the four values of $(X,Y)$ are equally likely. $\oplus$ is XOR: $Z=1$ if $X$ and $Y$ differ, and $Z=0$ if they agree.
+. **Langkah 1: pasangan.** $X=1$ dan $Z=1$ berarti $X=1$ dan $Y=0$, dengan peluang $\frac14=\frac12\cdot\frac12$. Nilai yang lain sama, dan juga pasangan $Y$ dengan $Z$. ¦ **Step 1: pairs.** $X=1$ and $Z=1$ means $X=1$ and $Y=0$, with probability $\frac14=\frac12\cdot\frac12$. The other values go the same way, and so does the pair $Y$ with $Z$.
+. **Langkah 2: ketiganya.** $P(X=Y=Z=1)=0$, bukan $\frac18$, karena dua yang pertama sudah menentukan yang ketiga. $\blacksquare$ ¦ **Step 2: all three.** $P(X=Y=Z=1)=0$, not $\frac18$, because the first two already fix the third. $\blacksquare$
+. **Artinya.** Inilah cara kerja bit paritas di [RAID](#/chips/lessons/al-andal): dua cakram mana pun tampak tidak berhubungan, tetapi dari dua cakram yang ketiga bisa dihitung. ¦ **What it means.** This is how the parity bit works in [RAID](#/chips/lessons/al-andal): any two discs look unrelated, but from two discs the third can be computed.
+. **Batas berlakunya:** untuk **variansi** sebuah jumlah bebas berpasangan sudah cukup. Lihat [bab tentang beberapa peubah](#/math/lessons/pr-gabungan). ¦ **Where it stops:** for the **variance** of a sum pairwise independence is enough. See the [chapter on several variables](#/math/lessons/pr-gabungan).
 }
-{= Sinyal harus lewat A, lalu salah satu dari B1 atau B2, lalu C. Tiap bagian bekerja dengan peluang 0.9, 0.8, 0.8, 0.95, saling bebas. ¦ A signal must pass A, then one of B1 or B2, then C. The parts work with probability 0.9, 0.8, 0.8, 0.95, independently.
-. Yang paralel: gagal kalau keduanya gagal, $1-0.2^2=0.96$. Seluruhnya $0.9\cdot0.96\cdot0.95=0.8208$ ✓. ¦ In parallel: fails if both fail, $1-0.2^2=0.96$. In all $0.9\cdot0.96\cdot0.95=0.8208$ ✓.
-. Kalau B1 dan B2 mati oleh satu lonjakan listrik yang sama, angka 0.96 itu bohong. ¦ If B1 and B2 die from the same power surge, the 0.96 is a lie.
+{= Sebuah sinyal harus melewati bagian A, lalu salah satu dari B1 atau B2, lalu C. Bagian-bagian itu bekerja dengan peluang 0.9, 0.8, 0.8 dan 0.95, dan saling bebas. Berapa peluang bahwa sinyalnya sampai? ¦ A signal must pass part A, then one of B1 or B2, then C. These parts work with probabilities 0.9, 0.8, 0.8 and 0.95, independently. What is the probability that the signal arrives?
+. **Bagian yang paralel.** Ia gagal hanya kalau B1 dan B2 keduanya gagal, dengan peluang $0.2^2$. Jadi ia bekerja dengan peluang $1-0.2^2=0.96$. ¦ **The parallel part.** It fails only if B1 and B2 both fail, with probability $0.2^2$. So it works with probability $1-0.2^2=0.96$.
+. **Seluruhnya.** Bagian yang berurutan harus semuanya bekerja: $0.9\cdot0.96\cdot0.95=0.8208$. ¦ **The whole.** Parts in sequence must all work: $0.9\cdot0.96\cdot0.95=0.8208$.
+. **Hati-hati.** Kalau B1 dan B2 bisa rusak karena satu lonjakan listrik yang sama, mereka tidak bebas, dan angka 0.96 itu terlalu bagus. ¦ **Be careful.** If B1 and B2 can fail from the same power surge, they are not independent, and the figure 0.96 is too good.
 }
 # Menghitung tanpa mendaftar ¦ Counting without listing
-. Kalau semua hasil sama mungkin, peluang adalah pembagian dua hitungan. Alatnya: urutan $n!$, pilihan $\binom nk=\frac{n!}{k!(n-k)!}$, dan pembagian ke beberapa kelompok $\frac{n!}{n_1!\,n_2!\cdots}$. ¦ If all outcomes are equally likely, a probability is a ratio of two counts. The tools: orders $n!$, choices $\binom nk=\frac{n!}{k!(n-k)!}$, and divisions into groups $\frac{n!}{n_1!\,n_2!\cdots}$.
-{! (Binomial) Dalam $n$ percobaan yang saling bebas, masing-masing berhasil dengan peluang $p$, $P(k\text{ berhasil})=\binom nkp^k(1-p)^{n-k}$. Nilai yang paling mungkin adalah $\lfloor(n+1)p\rfloor$. ¦ (Binomial) In $n$ independent trials that each succeed with probability $p$, $P(k\text{ successes})=\binom nkp^k(1-p)^{n-k}$. The most likely value is $\lfloor(n+1)p\rfloor$.
-. **Asumsi:** $p$ sama di tiap percobaan, dan semuanya bebas. ¦ **Assumption:** the same $p$ in every trial, and all independent.
-. Satu urutan tertentu dengan $k$ berhasil punya peluang $p^k(1-p)^{n-k}$. Ada $\binom nk$ urutan seperti itu, dan mereka terpisah ✓. ¦ One given sequence with $k$ successes has probability $p^k(1-p)^{n-k}$. There are $\binom nk$ such sequences, and they are disjoint ✓.
-. Nisbah berurutan: $\frac{P(k)}{P(k-1)}=\frac{(n-k+1)p}{k(1-p)}$, yang $\ge1$ persis kalau $k\le(n+1)p$. Jadi naik sampai situ, lalu turun ✓. $\blacksquare$ ¦ Neighbouring ratios: $\frac{P(k)}{P(k-1)}=\frac{(n-k+1)p}{k(1-p)}$, which is $\ge1$ exactly if $k\le(n+1)p$. So it rises up to there, then falls ✓. $\blacksquare$
-. **Batas berlakunya:** kalau kamu mengambil **tanpa** mengembalikan, percobaannya nggak bebas, dan peluangnya $\binom Kk\binom{N-K}{n-k}/\binom Nn$ (hipergeometrik). ¦ **Where it stops:** if you draw **without** putting back, the trials are not independent, and the probability is $\binom Kk\binom{N-K}{n-k}/\binom Nn$ (hypergeometric).
+. Kalau semua hasil sama mungkin, peluang sebuah kejadian adalah banyaknya hasil di dalamnya dibagi banyaknya semua hasil. Lalu semuanya menjadi soal menghitung. Tiga rumus menyelesaikan hampir semua kasus. ¦ If all outcomes are equally likely, the probability of an event is the number of outcomes in it divided by the number of all outcomes. Everything then becomes a matter of counting. Three formulas cover almost every case.
+* **Urutan:** $n$ benda yang berbeda bisa disusun dengan $n!=n(n-1)\cdots1$ cara. Untuk tempat pertama ada $n$ pilihan, untuk yang kedua $n-1$, dan seterusnya. ¦ **Orders:** $n$ different objects can be arranged in $n!=n(n-1)\cdots1$ ways. There are $n$ choices for the first place, $n-1$ for the second, and so on.
+* **Pilihan:** $k$ dari $n$ benda bisa dipilih dengan $\binom nk=\frac{n!}{k!(n-k)!}$ cara, kalau urutannya tidak penting. Kita membagi dengan $k!$ dan $(n-k)!$, karena urutan di dalam kedua kelompok tidak dihitung. ¦ **Choices:** $k$ out of $n$ objects can be chosen in $\binom nk=\frac{n!}{k!(n-k)!}$ ways, if the order does not matter. We divide by $k!$ and $(n-k)!$, because the order within the two groups does not count.
+* **Pembagian:** $n$ benda bisa dibagi ke kelompok dengan $n_1,n_2,\dots$ benda dengan $\frac{n!}{n_1!\,n_2!\cdots}$ cara. ¦ **Divisions:** $n$ objects can be divided into groups of $n_1,n_2,\dots$ objects in $\frac{n!}{n_1!\,n_2!\cdots}$ ways.
+{! (Binomial) Dalam $n$ percobaan yang saling bebas, masing-masing berhasil dengan peluang $p$, berlaku $P(k\text{ berhasil})=\binom nkp^k(1-p)^{n-k}$. Nilai yang paling mungkin adalah bilangan bulat terbesar yang tidak melebihi $(n+1)p$. ¦ (Binomial) In $n$ independent trials that each succeed with probability $p$, $P(k\text{ successes})=\binom nkp^k(1-p)^{n-k}$. The most likely value is the largest whole number not above $(n+1)p$.
+. **Asumsi:** $p$ sama di setiap percobaan, dan semua percobaan saling bebas. ¦ **Assumption:** $p$ is the same in every trial, and all trials are independent.
+. **Langkah 1: satu urutan tertentu.** Urutan dengan $k$ keberhasilan punya peluang $p^k(1-p)^{n-k}$, karena bebas. Ada $\binom nk$ urutan seperti itu, dan mereka terpisah. Jumlahkan. ¦ **Step 1: one given sequence.** A sequence with $k$ successes has probability $p^k(1-p)^{n-k}$, by independence. There are $\binom nk$ such sequences, and they are disjoint. Add them.
+. **Langkah 2: puncaknya.** Bandingkan dua nilai berurutan: $\frac{P(k)}{P(k-1)}=\frac{(n-k+1)p}{k(1-p)}$. Itu paling sedikit 1 tepat kalau $k\le(n+1)p$. Jadi peluangnya naik sampai di situ, dan sesudahnya turun. $\blacksquare$ ¦ **Step 2: the peak.** Compare two neighbouring values: $\frac{P(k)}{P(k-1)}=\frac{(n-k+1)p}{k(1-p)}$. This is at least 1 exactly when $k\le(n+1)p$. So the probabilities rise up to there, and fall afterwards. $\blacksquare$
+. **Batas berlakunya:** kalau kita mengambil $n$ benda **tanpa** mengembalikan, dari $N$ benda yang $K$ di antaranya bertanda, percobaannya tidak bebas. Peluangnya $\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$, dan sebaran ini disebut hipergeometrik. ¦ **Where it stops:** if we draw $n$ objects **without** putting them back, from $N$ objects of which $K$ are marked, the trials are not independent. The probability is $\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$, and this distribution is called hypergeometric.
 }
 & pr-binom Peluang binomial. Geser $p$, dan lihat puncaknya pindah. ¦ Binomial probabilities. Move $p$ and watch the peak travel.
-{= Kanal membalik tiap bit dengan peluang 0.01. Kode memperbaiki satu kesalahan per 15 bit. Peluang sebuah blok tetap rusak? ¦ A channel flips each bit with probability 0.01. A code corrects one error per 15 bits. The probability that a block stays broken?
-. $1-0.99^{15}-15\cdot0.01\cdot0.99^{14}=1-0.8601-0.1303=0.0096$. ¦ $1-0.99^{15}-15\cdot0.01\cdot0.99^{14}=1-0.8601-0.1303=0.0096$.
-. Tanpa kode: $1-0.99^{11}=0.105$ untuk 11 bit isinya. Sebelas kali lebih baik ✓. ¦ Without a code: $1-0.99^{11}=0.105$ for its 11 data bits. Eleven times better ✓.
+{= Sebuah kanal membalik setiap bit dengan peluang 0.01, dan semua bit saling bebas. Sebuah kode mengirim 11 bit data dalam blok 15 bit dan bisa memperbaiki satu kesalahan per blok. Berapa peluang bahwa sebuah blok tetap salah? ¦ A channel flips every bit with probability 0.01, all bits independently. A code sends 11 data bits in blocks of 15 bits and can correct one error per block. What is the probability that a block remains wrong?
+. **Dengan kode.** Bloknya salah kalau ada dua kesalahan atau lebih. Peluangnya $1-0.99^{15}-15\cdot0.01\cdot0.99^{14}=1-0.8601-0.1303=0.0096$. ¦ **With the code.** The block is wrong if there are two errors or more. The probability is $1-0.99^{15}-15\cdot0.01\cdot0.99^{14}=1-0.8601-0.1303=0.0096$.
+. **Tanpa kode.** Dari 11 bit paling sedikit satu salah dengan peluang $1-0.99^{11}=0.105$. Kode itu sebelas kali lebih baik. ¦ **Without a code.** Of 11 bits at least one is wrong with probability $1-0.99^{11}=0.105$. The code is eleven times better.
 }
-{= Sepuluh paket disebar acak ke 3 jalur. Peluang terbagi 4, 3, 3? ¦ Ten packets are spread at random over 3 routes. The probability of a split into 4, 3, 3?
-. Untuk jalur tertentu yang mendapat 4: $\frac{10!}{4!\,3!\,3!}\cdot3^{-10}=\frac{4200}{59049}$. Tiga pilihan: $0.2134$ ✓. ¦ For a given route with 4: $\frac{10!}{4!\,3!\,3!}\cdot3^{-10}=\frac{4200}{59049}$. Three choices: $0.2134$ ✓.
-. Pembagian yang paling rata pun cuma terjadi sekali dari lima. ¦ Even the most equal split happens only once in five times.
+{= Sepuluh paket data disebar secara acak ke 3 jalur. Setiap paket memilih jalurnya merata dan bebas dari yang lain. Berapa peluang bahwa pembagiannya 4, 3 dan 3? ¦ Ten data packets are spread at random over 3 routes. Every packet chooses its route uniformly and independently of the others. What is the probability that they split into 4, 3 and 3?
+. **Hitung.** Kalau jalur yang mendapat 4 sudah ditentukan, ada $\frac{10!}{4!\,3!\,3!}=4200$ pembagian dari $3^{10}=59049$. Jalur itu bisa dipilih dengan 3 cara, jadi peluangnya $\frac{3\cdot4200}{59049}=0.2134$. ¦ **Count.** If the route with 4 is given, there are $\frac{10!}{4!\,3!\,3!}=4200$ divisions out of $3^{10}=59049$. That route can be chosen in 3 ways, so the probability is $\frac{3\cdot4200}{59049}=0.2134$.
+. **Artinya.** Pembagian yang paling rata pun hanya terjadi kira-kira satu kali dari lima. ¦ **What it means.** Even the most equal split happens only about once in five times.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $P(AB)=P(A)P(B)$ | $A$ dan $B$ saling bebas ¦ $A$ and $B$ are independent |
+| $1-(1-p_1)(1-p_2)$ | Paling sedikit satu dari dua bagian yang bebas bekerja ¦ At least one of two independent parts works |
+| $n!$ | Banyaknya urutan $n$ benda ¦ Number of orders of $n$ objects |
+| $\binom nk$ | Banyaknya pilihan $k$ dari $n$ ¦ Number of choices of $k$ out of $n$ |
+| $\binom nkp^k(1-p)^{n-k}$ | Peluang binomial ¦ Binomial probability |
 # Tantangan ¦ Challenges
-{ (Ulang tahun) Berapa orang supaya peluang ada dua yang berulang tahun sama lebih dari $\frac12$? Beri rumus taksiran untuk $N$ hari. ¦ (Birthdays) How many people make it more likely than not that two share a birthday? Give an estimate for $N$ days.
-. Semua berbeda: $\prod_{i=0}^{n-1}\left(1-\frac iN\right)\approx e^{-n(n-1)/2N}$ (pakai $1-x\approx e^{-x}$). Sama dengan $\frac12$ di $n\approx1.18\sqrt N$. ¦ All different: $\prod_{i=0}^{n-1}\left(1-\frac iN\right)\approx e^{-n(n-1)/2N}$ (using $1-x\approx e^{-x}$). It equals $\frac12$ at $n\approx1.18\sqrt N$.
-. Untuk 365: 22 orang memberi 0.4757, dan 23 orang 0.5073. Hash 64 bit mulai bertabrakan di sekitar $5\cdot10^9$ kunci, bukan $10^{19}$. $\blacksquare$ ¦ For 365: 22 people give 0.4757 and 23 people 0.5073. A 64-bit hash starts to collide around $5\cdot10^9$ keys, not $10^{19}$. $\blacksquare$
+{ **Soal ulang tahun.** Berapa orang yang dibutuhkan supaya peluang ada dua orang dengan hari ulang tahun yang sama lebih dari $\frac12$? Beri juga sebuah rumus taksiran untuk $N$ hari yang sama mungkin. ¦ **The birthday problem.** How many people are needed for the probability that two share a birthday to exceed $\frac12$? Also give an estimate for $N$ equally likely days.
+. **Peluang bahwa semuanya berbeda.** Orang ke-$(i+1)$ harus menghindari $i$ hari, jadi peluangnya $\prod_{i=0}^{n-1}\left(1-\frac iN\right)$. Dengan $1-x\approx e^{-x}$ itu kira-kira $e^{-n(n-1)/2N}$. Ini sama dengan $\frac12$ di $n\approx1.18\sqrt N$. ¦ **The probability that all differ.** Person $i+1$ must avoid $i$ days, so the probability is $\prod_{i=0}^{n-1}\left(1-\frac iN\right)$. With $1-x\approx e^{-x}$ this is about $e^{-n(n-1)/2N}$. It equals $\frac12$ at $n\approx1.18\sqrt N$.
+. **Untuk 365 hari** 22 orang memberi peluang 0.4757, dan 23 orang memberi 0.5073. ¦ **For 365 days** 22 people give a probability of 0.4757, and 23 people give 0.5073.
+. **Artinya.** Yang dihitung adalah banyaknya **pasangan**, dan itu tumbuh seperti $n^2$. Kunci hash 64 bit karena itu mulai bertabrakan di sekitar $5\cdot10^9$ kunci, bukan di sekitar $10^{19}$. $\blacksquare$ ¦ **What it means.** What counts is the number of **pairs**, and that grows like $n^2$. This is why 64-bit hash keys start to collide around $5\cdot10^9$ keys, not around $10^{19}$. $\blacksquare$
 }
-{ (Olimpiade) Pilih acak $k$ bilangan berbeda dari $\{1,\dots,k+a\}$ sebagai $X$, dan terpisah dari itu $n$ bilangan berbeda dari $\{1,\dots,k+n+a\}$ sebagai $Y$. Buktikan $P(\min Y>\max X)$ nggak bergantung pada $a$. ¦ (Olympiad) Choose $k$ different numbers from $\{1,\dots,k+a\}$ at random as $X$ and, separately, $n$ different numbers from $\{1,\dots,k+n+a\}$ as $Y$. Prove that $P(\min Y>\max X)$ does not depend on $a$.
-. Sumber: [IMC 2021, soal 2](https://www.imc-math.org.uk/imc2021/imc2021-day1-questions.pdf), ditulis ulang. ¦ Source: [IMC 2021, problem 2](https://www.imc-math.org.uk/imc2021/imc2021-day1-questions.pdf), rewritten.
-. Hitung pasangan yang bagus. Sebuah pasangan bagus adalah $n+k$ bilangan berbeda dari $\{1,\dots,k+n+a\}$, dengan $k$ yang terkecil jadi $X$. Yang terkecil itu otomatis $\le k+a$, karena $n$ bilangan di atasnya. Jadi ada $\binom{k+n+a}{n+k}$. ¦ Count the good pairs. A good pair is a set of $n+k$ different numbers from $\{1,\dots,k+n+a\}$ whose $k$ smallest form $X$. Those are automatically $\le k+a$, since $n$ numbers lie above. So there are $\binom{k+n+a}{n+k}$.
-. $P=\frac{\binom{k+n+a}{n+k}}{\binom{k+a}k\binom{k+n+a}n}=\frac{(k+n+a)!}{(n+k)!\,a!}\cdot\frac{k!\,a!}{(k+a)!}\cdot\frac{n!\,(k+a)!}{(k+n+a)!}=\frac{n!\,k!}{(n+k)!}$. Semua $a$ hilang. $\blacksquare$ ¦ $P=\frac{\binom{k+n+a}{n+k}}{\binom{k+a}k\binom{k+n+a}n}=\frac{(k+n+a)!}{(n+k)!\,a!}\cdot\frac{k!\,a!}{(k+a)!}\cdot\frac{n!\,(k+a)!}{(k+n+a)!}=\frac{n!\,k!}{(n+k)!}$. Every $a$ is gone. $\blacksquare$
+{ **Olimpiade: dua pilihan acak.** $k$ dan $n$ bilangan bulat positif, dan $a\ge0$ bulat. Dari $\{1,2,\dots,k+a\}$ dipilih secara acak sebuah himpunan $X$ dengan $k$ anggota. Bebas dari itu, dari $\{1,2,\dots,k+n+a\}$ dipilih secara acak sebuah himpunan $Y$ dengan $n$ anggota. Semua pilihan sama mungkin. Buktikan bahwa peluang anggota terkecil $Y$ lebih besar daripada anggota terbesar $X$ tidak bergantung pada $a$. ¦ **Olympiad: two random choices.** $k$ and $n$ are positive whole numbers, and $a\ge0$ is whole. From $\{1,2,\dots,k+a\}$ a set $X$ with $k$ members is chosen at random. Independently, from $\{1,2,\dots,k+n+a\}$ a set $Y$ with $n$ members is chosen at random. All choices are equally likely. Prove that the probability that the smallest member of $Y$ exceeds the largest member of $X$ does not depend on $a$.
+. Sumber: [IMC 2021, soal 2](https://www.imc-math.org.uk/imc2021/imc2021-day1-questions.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [IMC 2021, problem 2](https://www.imc-math.org.uk/imc2021/imc2021-day1-questions.pdf), written in our own words.
+. **Hitung pasangan yang baik.** Pada sebuah pasangan yang baik $X$ dan $Y$ bersama membentuk $n+k$ bilangan berbeda dari $\{1,\dots,k+n+a\}$, dan $X$ terdiri dari $k$ yang terkecil. Sebaliknya, ambil $n+k$ bilangan seperti itu dan sebut $k$ yang terkecil $X$. Di atasnya masih ada $n$ bilangan, jadi semua anggota $X$ otomatis paling besar $k+a$. Jadi ada $\binom{k+n+a}{n+k}$ pasangan yang baik. ¦ **Count the good pairs.** In a good pair $X$ and $Y$ together form $n+k$ different numbers from $\{1,\dots,k+n+a\}$, and $X$ consists of the $k$ smallest. Conversely, take any $n+k$ such numbers and call the $k$ smallest $X$. There are still $n$ numbers above them, so all members of $X$ are automatically at most $k+a$. So there are $\binom{k+n+a}{n+k}$ good pairs.
+. **Bagi dengan semua pasangan.** Tulis semua binomialnya dengan faktorial: ¦ **Divide by all pairs.** Write all the binomials with factorials:
+= \frac{\binom{k+n+a}{n+k}}{\binom{k+a}k\binom{k+n+a}n}=\frac{(k+n+a)!}{(n+k)!\,a!}\cdot\frac{k!\,a!}{(k+a)!}\cdot\frac{n!\,(k+a)!}{(k+n+a)!}=\frac{n!\,k!}{(n+k)!}
+. Semua faktor dengan $a$ saling menghapus. $\blacksquare$ ¦ All factors with $a$ cancel. $\blacksquare$
 }
-{ (Olimpiade) $n\ge4$ titik acak di lingkaran membentuk segi-$n$ cembung. Buktikan peluang paling sedikit satu sudutnya lancip adalah $\frac{n(n-2)}{2^{n-1}}$. ¦ (Olympiad) $n\ge4$ random points on a circle form a convex $n$-gon. Prove that at least one angle is acute with probability $\frac{n(n-2)}{2^{n-1}}$.
-. Sumber: [Putnam 2005 A6](https://kskedlaya.org/putnam-archive/2005.pdf), ditulis ulang. ¦ Source: [Putnam 2005 A6](https://kskedlaya.org/putnam-archive/2005.pdf), rewritten.
-. Sudut di $P$ lancip persis kalau semua titik lain ada di sebuah busur kurang dari setengah lingkaran yang nggak memuat $P$ (sudut keliling). Pilih dulu $n$ **garis tengah** acak, lalu untuk tiap garis pilih salah satu ujungnya: $2^n$ pilihan yang sama mungkin. ¦ The angle at $P$ is acute exactly if all other points lie in an arc shorter than half the circle that does not contain $P$ (inscribed angles). First choose $n$ random **diameters**, then one end of each: $2^n$ equally likely choices.
-. Pilihan "setengah": $n$ ujung yang berurutan. Ada $2n$, dan dua titik di tepinya bersudut lancip. Pilihan bagus yang lain: ambil pilihan setengah, dan pindahkan satu titik yang **bukan** di tepi ke ujung seberangnya. Ada $2n(n-2)$ cara. ¦ "Half" choices: $n$ consecutive ends. There are $2n$ of them, and the two points at the edge have acute angles. The other good choices: take a half choice and move one point that is **not** at the edge to the opposite end. There are $2n(n-2)$ ways.
-. Memindahkan titik kedua dari $q_1,q_2,\dots,q_n$ memberi hasil yang sama dengan memindahkan titik kedua dari belakang di $q_3,\dots,q_n,-q_1,-q_2$. Itu satu-satunya pengulangan, sebanyak $2n$. Jadi $2n+2n(n-2)-2n=2n(n-2)$ pilihan bagus dari $2^n$. $\blacksquare$ ¦ Moving the second point of $q_1,q_2,\dots,q_n$ gives the same result as moving the last but one of $q_3,\dots,q_n,-q_1,-q_2$. That is the only repetition, $2n$ times. So $2n+2n(n-2)-2n=2n(n-2)$ good choices out of $2^n$. $\blacksquare$
+{ **Olimpiade: sudut lancip di sebuah segi banyak.** $n\ge4$ titik dipilih di sebuah lingkaran, masing-masing merata dan saling bebas. Dihubungkan menurut urutannya, mereka menjadi titik sudut sebuah segi-$n$ yang cembung. Tentukan peluang bahwa paling sedikit satu sudut segi-$n$ itu lancip (kurang dari $90°$). ¦ **Olympiad: acute angles in a polygon.** $n\ge4$ points are chosen on a circle, each uniformly and independently. Joined in order, they become the corners of a convex $n$-gon. Find the probability that at least one angle of this $n$-gon is acute (less than $90°$).
+. Sumber: [Putnam 2005, soal A6](https://kskedlaya.org/putnam-archive/2005.pdf), ditulis dengan kata-kata kita sendiri. Jawabannya $\frac{n(n-2)}{2^{n-1}}$. ¦ Source: [Putnam 2005, problem A6](https://kskedlaya.org/putnam-archive/2005.pdf), written in our own words. The answer is $\frac{n(n-2)}{2^{n-1}}$.
+. **Kapan sebuah sudut lancip?** Menurut teorema sudut keliling, sudut di titik $P$ lancip tepat kalau semua titik lain terletak di sebuah busur yang lebih pendek daripada setengah lingkaran dan tidak memuat $P$. ¦ **When is an angle acute?** By the inscribed angle theorem, the angle at the point $P$ is acute exactly if all other points lie in an arc that is shorter than half the circle and does not contain $P$.
+. **Ubah cara memilihnya.** Pilih dulu $n$ **garis tengah** secara acak, lalu untuk setiap garis tengah salah satu dari kedua ujungnya. Itu memberi sebaran yang sama. Untuk garis tengah yang sudah dipilih ada $2^n$ pilihan ujung yang sama mungkin. Kita hitung yang baik. ¦ **Change the way of choosing.** First choose $n$ random **diameters**, then for each diameter one of its two ends. This gives the same distribution. For given diameters there are $2^n$ equally likely choices of ends. We count the good ones.
+. **Jenis pertama:** $n$ ujung yang berurutan, jadi semuanya di satu setengah lingkaran. Ada $2n$ pilihan seperti itu, dan kedua titik di tepinya punya sudut lancip. ¦ **The first kind:** $n$ consecutive ends, so all in one half circle. There are $2n$ such choices, and the two points at the edge have acute angles.
+. **Jenis kedua:** ambil sebuah pilihan jenis pertama, $q_1,\dots,q_n$, dan pindahkan satu titik yang **tidak** di tepi ke ujung seberangnya. Titik yang dipindahkan itu lalu punya sudut lancip. Itu memberi $2n(n-2)$ cara. ¦ **The second kind:** take a choice of the first kind, $q_1,\dots,q_n$, and move one point that is **not** at the edge to the opposite end. The moved point then has an acute angle. That gives $2n(n-2)$ ways.
+. **Jangan menghitung dua kali.** Memindahkan titik kedua dari $q_1,q_2,\dots,q_n$ memberi pilihan yang sama dengan memindahkan titik kedua dari belakang di $q_3,\dots,q_n,-q_1,-q_2$, dengan $-q$ ujung di seberang $q$. Itu satu-satunya pengulangan, dan terjadi $2n$ kali. ¦ **Do not count twice.** Moving the second point of $q_1,q_2,\dots,q_n$ gives the same choice as moving the last but one of $q_3,\dots,q_n,-q_1,-q_2$, with $-q$ the end opposite $q$. That is the only repetition, and it occurs $2n$ times.
+. **Jumlahnya.** $2n+2n(n-2)-2n=2n(n-2)$ pilihan yang baik dari $2^n$, jadi peluangnya $\frac{n(n-2)}{2^{n-1}}$. $\blacksquare$ ¦ **The sum.** $2n+2n(n-2)-2n=2n(n-2)$ good choices out of $2^n$, so the probability is $\frac{n(n-2)}{2^{n-1}}$. $\blacksquare$
 }
-? $A$ dan $B$ terpisah, keduanya berpeluang positif. Apakah mereka bebas? ¦ $A$ and $B$ are disjoint, both with positive probability. Are they independent?
-+ Nggak pernah ¦ Never
+? $A$ dan $B$ terpisah, dan keduanya punya peluang yang positif. Apakah mereka saling bebas? ¦ $A$ and $B$ are disjoint, and both have positive probability. Are they independent?
++ Tidak pernah ¦ Never
 - Selalu ¦ Always
-- Cuma kalau $P(A)=P(B)$ ¦ Only if $P(A)=P(B)$
-- Tergantung ruang sampelnya ¦ It depends on the sample space
-^ $P(AB)=0\ne P(A)P(B)$. ¦ $P(AB)=0\ne P(A)P(B)$.
-? Peluang paling sedikit satu 6 dari 4 lemparan dadu? ¦ The probability of at least one 6 in 4 throws of a die?
+- Hanya kalau $P(A)=P(B)$ ¦ Only if $P(A)=P(B)$
+- Itu bergantung pada ruang sampelnya ¦ That depends on the sample space
+^ $P(AB)=0$, sedangkan $P(A)P(B)>0$. ¦ $P(AB)=0$, whereas $P(A)P(B)>0$.
+? Berapa peluang paling sedikit satu angka 6 dalam 4 lemparan dadu? ¦ What is the probability of at least one 6 in 4 throws of a die?
 + 0.518
 - 0.667
 - 0.482
 - 0.386
-^ $1-\left(\frac56\right)^4$. ¦ $1-\left(\frac56\right)^4$.
-? Berapa susunan huruf dari kata KATAK? ¦ How many arrangements do the letters of KATAK have?
+^ Hitung lewat komplemennya: $1-\left(\frac56\right)^4$. ¦ Compute it through the complement: $1-\left(\frac56\right)^4$.
+? Berapa susunan yang berbeda dari huruf-huruf kata KATAK? ¦ How many different arrangements do the letters of the word KATAK have?
 + 30
 - 120
 - 60
 - 20
-^ $\frac{5!}{2!\,2!}$. ¦ $\frac{5!}{2!\,2!}$.
-? $n=19$, $p=0.35$. Banyaknya berhasil yang paling mungkin? ¦ $n=19$, $p=0.35$. The most likely number of successes?
-+ 7 (dan 6 sama mungkinnya) ¦ 7 (and 6 is equally likely)
+^ Ada 5 huruf dengan dua K dan dua A, jadi $\frac{5!}{2!\,2!}$. ¦ There are 5 letters with two Ks and two As, so $\frac{5!}{2!\,2!}$.
+? $n=19$ percobaan dengan $p=0.35$. Berapa banyaknya keberhasilan yang paling mungkin? ¦ $n=19$ trials with $p=0.35$. What is the most likely number of successes?
++ 7, dan 6 sama mungkinnya ¦ 7, and 6 is equally likely
 - 6.65
 - 8
 - 9
-^ $(n+1)p=7$ bulat, jadi nisbahnya persis 1. ¦ $(n+1)p=7$ is whole, so the ratio is exactly 1.
-? Dua tes otomatis masing-masing melewatkan sebuah bug dengan peluang 0.1. Kapan peluang keduanya melewatkan 0.01? ¦ Two automatic tests each miss a bug with probability 0.1. When is the probability that both miss it 0.01?
-+ Kalau mereka gagal secara bebas ¦ If they fail independently
+^ $(n+1)p=7$ bulat, jadi perbandingan $P(7)$ dengan $P(6)$ tepat 1. ¦ $(n+1)p=7$ is whole, so the ratio of $P(7)$ to $P(6)$ is exactly 1.
+? Dua tes otomatis masing-masing melewatkan sebuah bug dengan peluang 0.1. Kapan peluang bahwa keduanya melewatkannya 0.01? ¦ Two automatic tests each miss a bug with probability 0.1. When is the probability that both miss it 0.01?
++ Kalau keduanya gagal secara saling bebas ¦ If the two fail independently
 - Selalu ¦ Always
-- Kalau mereka memeriksa hal yang sama ¦ If they check the same thing
-- Kalau bugnya satu ¦ If there is one bug
-^ Dua tes dengan titik buta yang sama tetap 0.1. ¦ Two tests with the same blind spot stay at 0.1.
-? Dari 5 insinyur dan 4 dokter dipilih 3 orang. Peluang semuanya insinyur? ¦ From 5 engineers and 4 doctors 3 people are chosen. The probability that all are engineers?
+- Kalau keduanya memeriksa hal yang sama ¦ If both check the same thing
+- Kalau hanya ada satu bug ¦ If there is only one bug
+^ Dua tes dengan titik buta yang sama tetap punya peluang 0.1 bersama-sama. ¦ Two tests with the same blind spot still have probability 0.1 together.
+? Dari 5 insinyur dan 4 dokter dipilih 3 orang secara acak. Berapa peluang bahwa ketiganya insinyur? ¦ From 5 engineers and 4 doctors 3 people are chosen at random. What is the probability that all three are engineers?
 + $\frac5{42}$
 - $\frac{125}{729}$
 - $\frac59$
 - $\frac1{12}$
-^ $\binom53/\binom93=\frac{10}{84}$. ¦ $\binom53/\binom93=\frac{10}{84}$.
+^ Bagi $\binom53=10$ dengan $\binom93=84$. ¦ Divide $\binom53=10$ by $\binom93=84$.
 `),
-lesson('pr-diskrit', 'pr-awal', 'Peubah acak diskrit ¦ Discrete random variables', 'Harapan selalu boleh dijumlahkan, bebas atau nggak. Satu kalimat itu menyelesaikan soal yang kelihatannya mustahil. ¦ Expectations may always be added, independent or not. That one sentence solves problems that look impossible.', String.raw`
-. Peubah acak adalah **angka** yang ditentukan oleh hasil percobaan: fungsi $X:\Omega\to\mathbb R$. Kalau nilainya bisa didaftar, semuanya ada di tabel $p_X(x)=P(X=x)$, fungsi massa peluang (PMF). ¦ A random variable is a **number** fixed by the outcome of the experiment: a function $X:\Omega\to\mathbb R$. If its values can be listed, everything is in the table $p_X(x)=P(X=x)$, the probability mass function (PMF).
+lesson('pr-diskrit', 'pr-awal', 'Peubah acak diskrit ¦ Discrete random variables', 'Bab ini menjelaskan apa itu peubah acak, harapan dan variansinya, dan mengapa harapan selalu boleh dijumlahkan. ¦ This chapter explains what a random variable is, its expectation and variance, and why expectations may always be added.', String.raw`
+. Sampai sekarang kita menghitung peluang sebuah kejadian. Sering kita lebih tertarik pada sebuah **bilangan** yang bergantung pada kebetulan: berapa kali harus melempar, berapa paket yang hilang, berapa untungnya. ¦ So far we computed the probability of an event. Often we are more interested in a **number** that depends on chance: how many throws are needed, how many packets are lost, how large the profit is.
+: Peubah acak ¦ Random variable :: sebuah fungsi $X$ yang memberi setiap hasil $\omega$ di [ruang sampel](#/math/lessons/pr-aksioma) sebuah bilangan $X(\omega)$. Ia **diskrit** kalau nilai-nilainya bisa didaftar satu per satu. ¦ a function $X$ that gives every outcome $\omega$ in the [sample space](#/math/lessons/pr-aksioma) a number $X(\omega)$. It is **discrete** if its values can be listed one by one.
+: Fungsi massa peluang ¦ Probability mass function :: tabel $p_X(x)=P(X=x)$ dari peluang setiap nilai, disingkat PMF. Semua peluang di tabel itu berjumlah 1. ¦ the table $p_X(x)=P(X=x)$ of the probability of every value, PMF for short. All the probabilities in that table add up to 1.
 # Harapan ¦ Expectation
-= E[X]=\sum_xx\,p_X(x),\qquad \operatorname{Var}X=E\big[(X-E[X])^2\big]=E[X^2]-E[X]^2
-{! (Linearitas) $E[aX+bY]=aE[X]+bE[Y]$, **tanpa syarat apa pun** soal hubungan $X$ dan $Y$. ¦ (Linearity) $E[aX+bY]=aE[X]+bE[Y]$, with **no condition** on how $X$ and $Y$ are related.
-. **Asumsi:** $\Omega$ bisa didaftar, dan $E|X|$, $E|Y|$ berhingga (supaya urutan penjumlahan boleh diubah). ¦ **Assumption:** $\Omega$ can be listed, and $E|X|$, $E|Y|$ are finite (so that the order of summation may be changed).
-. Jumlahkan per hasil, bukan per nilai: $E[X]=\sum_{\omega}X(\omega)P(\omega)$, karena semua $\omega$ dengan $X(\omega)=x$ bersama menyumbang $x\,p_X(x)$ ✓. ¦ Add over outcomes, not over values: $E[X]=\sum_{\omega}X(\omega)P(\omega)$, because all $\omega$ with $X(\omega)=x$ together give $x\,p_X(x)$ ✓.
-. $\sum_\omega\big(aX(\omega)+bY(\omega)\big)P(\omega)=a\sum X(\omega)P(\omega)+b\sum Y(\omega)P(\omega)$ ✓. $\blacksquare$ ¦ $\sum_\omega\big(aX(\omega)+bY(\omega)\big)P(\omega)=a\sum X(\omega)P(\omega)+b\sum Y(\omega)P(\omega)$ ✓. $\blacksquare$
-. **Batas berlakunya:** untuk **perkalian** nggak begitu. $E[X\cdot X]\ne E[X]^2$, dan selisihnya persis variansi. ¦ **Where it stops:** this fails for **products**. $E[X\cdot X]\ne E[X]^2$, and the difference is precisely the variance.
+. Kalau sebuah permainan dimainkan sangat sering, berapa rata-rata hasilnya? Nilai $x$ muncul di bagian $p_X(x)$ dari semua permainan, jadi kita menimbang setiap nilai dengan peluangnya. ¦ If a game is played very often, what is the average result? The value $x$ appears in a share $p_X(x)$ of all games, so we weight every value by its probability.
+: Harapan ¦ Expectation :: $E[X]=\sum_xx\,p_X(x)$, rata-rata $X$ yang ditimbang dengan peluang. Nama lainnya nilai harapan atau rata-rata. ¦ $E[X]=\sum_xx\,p_X(x)$, the average of $X$ weighted by probability. It is also called the expected value or the mean.
+: Variansi ¦ Variance :: $\operatorname{Var}X=E\big[(X-E[X])^2\big]=E[X^2]-E[X]^2$, rata-rata kuadrat jarak dari harapannya. Akarnya disebut **simpangan baku**, dan ia punya satuan yang sama dengan $X$. ¦ $\operatorname{Var}X=E\big[(X-E[X])^2\big]=E[X^2]-E[X]^2$, the mean squared distance from the expectation. Its root is called the **standard deviation**, and it has the same unit as $X$.
+{! (Linearitas) $E[aX+bY]=aE[X]+bE[Y]$ untuk konstanta $a$ dan $b$, **tanpa syarat apa pun** tentang hubungan $X$ dengan $Y$. ¦ (Linearity) $E[aX+bY]=aE[X]+bE[Y]$ for constants $a$ and $b$, with **no condition at all** on how $X$ and $Y$ are related.
+. **Asumsi:** $\Omega$ bisa didaftar, dan $E|X|$ dan $E|Y|$ berhingga. Maka urutan penjumlahannya boleh diubah. ¦ **Assumption:** $\Omega$ can be listed, and $E|X|$ and $E|Y|$ are finite. Then the order of summation may be changed.
+. **Langkah 1: jumlahkan per hasil.** $E[X]=\sum_\omega X(\omega)P(\omega)$, karena semua $\omega$ dengan $X(\omega)=x$ bersama memberi $x\,p_X(x)$. ¦ **Step 1: sum over outcomes.** $E[X]=\sum_\omega X(\omega)P(\omega)$, because all $\omega$ with $X(\omega)=x$ together give $x\,p_X(x)$.
+. **Langkah 2: pisahkan jumlahnya.** $\sum_\omega\big(aX(\omega)+bY(\omega)\big)P(\omega)=a\sum_\omega X(\omega)P(\omega)+b\sum_\omega Y(\omega)P(\omega)$. $\blacksquare$ ¦ **Step 2: split the sum.** $\sum_\omega\big(aX(\omega)+bY(\omega)\big)P(\omega)=a\sum_\omega X(\omega)P(\omega)+b\sum_\omega Y(\omega)P(\omega)$. $\blacksquare$
+. **Artinya.** Untuk harapan sebuah jumlah kita tidak perlu tahu apakah bagian-bagiannya saling bebas. Satu kalimat itu menyelesaikan soal yang kelihatannya mustahil. ¦ **What it means.** For the expectation of a sum we need not know whether the parts are independent. That one sentence solves problems that look impossible.
+. **Batas berlakunya:** untuk **hasil kali** ini tidak berlaku. $E[X\cdot X]$ berbeda dari $E[X]^2$, dan selisihnya tepat variansinya. ¦ **Where it stops:** for **products** this does not hold. $E[X\cdot X]$ differs from $E[X]^2$, and the difference is exactly the variance.
 }
-. Resep yang kuat: pecah $X$ jadi jumlah **indikator**, peubah yang bernilai 1 kalau sesuatu terjadi dan 0 kalau nggak. $E$ dari indikator adalah peluangnya. ¦ A powerful recipe: split $X$ into a sum of **indicators**, variables that are 1 if something happens and 0 if not. The $E$ of an indicator is its probability.
-{= $n$ orang mengambil topi secara acak. Rata-rata berapa yang mendapat topinya sendiri, dan berapa variansinya? ¦ $n$ people take hats at random. On average how many get their own, and with what variance?
-. $E=\sum\frac1n=1$, untuk **tiap** $n$, padahal indikatornya saling bergantung. ¦ $E=\sum\frac1n=1$, for **every** $n$, although the indicators depend on each other.
-. $E[X^2]=\sum_iE[I_i]+\sum_{i\ne j}E[I_iI_j]=1+n(n-1)\frac1{n(n-1)}=2$, jadi variansinya $2-1=1$ untuk $n\ge2$ ✓. ¦ $E[X^2]=\sum_iE[I_i]+\sum_{i\ne j}E[I_iI_j]=1+n(n-1)\frac1{n(n-1)}=2$, so the variance is $2-1=1$ for $n\ge2$ ✓.
+: Indikator ¦ Indicator :: peubah $I$ yang bernilai 1 kalau sebuah kejadian terjadi dan 0 kalau tidak. Harapannya sama dengan peluang kejadian itu. ¦ a variable $I$ that is 1 if an event happens and 0 if not. Its expectation equals the probability of that event.
+. Ini memberi resep yang kuat. Pecah $X$ menjadi jumlah indikator, cari peluang masing-masing, dan jumlahkan. ¦ This gives a powerful recipe. Split $X$ into a sum of indicators, find the probability of each, and add.
+{= $n\ge2$ orang mengambil topi mereka kembali secara acak. Berapa rata-rata banyaknya orang yang mendapat topinya sendiri, dan berapa variansinya? ¦ $n\ge2$ people take their hats back at random. How many people get their own hat on average, and what is the variance?
+. **Harapannya.** Ambil $I_i=1$ kalau orang ke-$i$ mendapat topinya. $E[I_i]=\frac1n$, jadi $E[X]=n\cdot\frac1n=1$ untuk **setiap** $n$. Padahal indikator-indikator itu saling bergantung. ¦ **The expectation.** Take $I_i=1$ if person $i$ gets their own hat. $E[I_i]=\frac1n$, so $E[X]=n\cdot\frac1n=1$ for **every** $n$. Yet these indicators depend on one another.
+. **Kuadratnya.** $X^2=\sum_iI_i^2+\sum_{i\ne j}I_iI_j$, dan $I_i^2=I_i$. Dua orang tertentu keduanya mendapat topinya dengan peluang $\frac1{n(n-1)}$. Jadi $E[X^2]=1+n(n-1)\cdot\frac1{n(n-1)}=2$. ¦ **The square.** $X^2=\sum_iI_i^2+\sum_{i\ne j}I_iI_j$, and $I_i^2=I_i$. Two given people both get their own hats with probability $\frac1{n(n-1)}$. So $E[X^2]=1+n(n-1)\cdot\frac1{n(n-1)}=2$.
+. **Variansinya** $2-1^2=1$, juga untuk setiap $n\ge2$. ¦ **The variance** is $2-1^2=1$, again for every $n\ge2$.
 }
 # Menunggu ¦ Waiting
-{! (Jumlah ekor) Kalau $X$ bernilai $0,1,2,\dots$, maka $E[X]=\sum_{k\ge1}P(X\ge k)$. Untuk menunggu keberhasilan pertama dengan peluang $p$: $E=\frac1p$ dan $\operatorname{Var}=\frac{1-p}{p^2}$. ¦ (Sum of tails) If $X$ takes values $0,1,2,\dots$, then $E[X]=\sum_{k\ge1}P(X\ge k)$. Waiting for the first success of probability $p$: $E=\frac1p$ and $\operatorname{Var}=\frac{1-p}{p^2}$.
-. **Asumsi:** nilainya bulat dan nggak negatif. Percobaannya saling bebas dengan $p>0$ yang sama. ¦ **Assumption:** whole, non-negative values. The trials are independent with the same $p>0$.
-. $X=\sum_{k\ge1}\mathbf 1[X\ge k]$, karena tepat $X$ dari indikator itu bernilai 1. Ambil harapannya ✓. ¦ $X=\sum_{k\ge1}\mathbf 1[X\ge k]$, because exactly $X$ of these indicators are 1. Take expectations ✓.
-. Menunggu sampai percobaan ke-$k$ berarti $k-1$ kegagalan: $E[X]=\sum(1-p)^{k-1}=\frac1p$ ✓. ¦ Waiting until trial $k$ or later means $k-1$ failures: $E[X]=\sum(1-p)^{k-1}=\frac1p$ ✓.
-. Untuk $m=E[X^2]$: sesudah percobaan pertama, dengan peluang $1-p$ kamu mulai lagi dengan satu langkah terbuang. $m=p+(1-p)E[(1+X)^2]=1+(1-p)\left(\frac2p+m\right)$, jadi $m=\frac{2-p}{p^2}$, dan $m-\frac1{p^2}=\frac{1-p}{p^2}$ ✓. $\blacksquare$ ¦ For $m=E[X^2]$: after the first trial, with probability $1-p$ you start again having lost one step. $m=p+(1-p)E[(1+X)^2]=1+(1-p)\left(\frac2p+m\right)$, so $m=\frac{2-p}{p^2}$, and $m-\frac1{p^2}=\frac{1-p}{p^2}$ ✓. $\blacksquare$
+{! Kalau $X$ bernilai $0,1,2,\dots$, maka $E[X]=\sum_{k\ge1}P(X\ge k)$. Untuk banyaknya percobaan sampai keberhasilan pertama dengan peluang $p$ didapat $E=\frac1p$ dan $\operatorname{Var}=\frac{1-p}{p^2}$. ¦ If $X$ takes the values $0,1,2,\dots$, then $E[X]=\sum_{k\ge1}P(X\ge k)$. For the number of trials until the first success of probability $p$ this gives $E=\frac1p$ and $\operatorname{Var}=\frac{1-p}{p^2}$.
+. **Asumsi:** nilainya bulat dan tidak negatif. Percobaannya saling bebas, dengan $p>0$ yang sama. ¦ **Assumption:** the values are whole and not negative. The trials are independent, with the same $p>0$.
+. **Langkah 1: jumlah ekor.** Pandang indikator dari $X\ge1$, $X\ge2$, dan seterusnya. Tepat $X$ dari mereka bernilai 1, jadi jumlahnya $X$. Ambil harapannya. ¦ **Step 1: the sum of tails.** Look at the indicators of $X\ge1$, $X\ge2$, and so on. Exactly $X$ of them are 1, so their sum is $X$. Take the expectation.
+. **Langkah 2: menunggu.** $X\ge k$ berarti $k-1$ percobaan yang pertama gagal. Jadi $E[X]=\sum_{k\ge1}(1-p)^{k-1}=\frac1p$. ¦ **Step 2: waiting.** $X\ge k$ means that the first $k-1$ trials failed. So $E[X]=\sum_{k\ge1}(1-p)^{k-1}=\frac1p$.
+. **Langkah 3: kuadratnya.** Sebut $m=E[X^2]$. Dengan peluang $p$ kita selesai dalam satu langkah. Kalau tidak, kita mulai lagi dengan satu langkah terbuang. Jadi $m=p+(1-p)E[(1+X)^2]=1+(1-p)\left(\frac2p+m\right)$, dan $m=\frac{2-p}{p^2}$. Variansinya $m-\frac1{p^2}=\frac{1-p}{p^2}$. $\blacksquare$ ¦ **Step 3: the square.** Call $m=E[X^2]$. With probability $p$ we are done in one step. Otherwise we start again with one step lost. So $m=p+(1-p)E[(1+X)^2]=1+(1-p)\left(\frac2p+m\right)$, and $m=\frac{2-p}{p^2}$. The variance is $m-\frac1{p^2}=\frac{1-p}{p^2}$. $\blacksquare$
+. **Artinya.** Sesuatu dengan peluang 1 dari 100 rata-rata harus ditunggu 100 kali. Sebaran ini disebut **geometrik**. ¦ **What it means.** Something with a chance of 1 in 100 takes 100 trials on average. This distribution is called **geometric**.
+. **Batas berlakunya:** percobaannya harus bebas. Mencoba kunci satu per satu tanpa mengulang lebih cepat, karena yang salah tidak dicoba lagi. ¦ **Where it stops:** the trials must be independent. Trying keys one by one without repeating is faster, because the wrong ones are not tried again.
 }
-{= (Pengumpul kupon) Tiap bungkus berisi satu dari $n$ kartu, sama mungkin. Rata-rata berapa bungkus sampai lengkap? ¦ (Coupon collector) Each packet holds one of $n$ cards, equally likely. How many packets on average until the set is complete?
-. Kalau sudah punya $i$ jenis, bungkus berikutnya baru dengan peluang $\frac{n-i}n$. Menunggunya rata-rata $\frac n{n-i}$. ¦ Holding $i$ kinds, the next packet is new with probability $\frac{n-i}n$. The wait averages $\frac n{n-i}$.
-. $E=n\left(1+\frac12+\dots+\frac1n\right)$. Untuk dadu ($n=6$): 14.7 lemparan sampai semua angka pernah muncul ✓. Kartu terakhir saja butuh 6. ¦ $E=n\left(1+\frac12+\dots+\frac1n\right)$. For a die ($n=6$): 14.7 throws until every number has come up ✓. The last one alone takes 6.
-. Ini juga alasan [coverage](#/chips/lessons/coverage) di verifikasi acak cepat naik ke 90% lalu macet. ¦ It is also why [coverage](#/chips/lessons/coverage) in random verification quickly rises to 90% and then stalls.
+{= (Pengumpul kupon) Setiap bungkus berisi satu dari $n$ jenis kartu, dan semuanya sama mungkin. Rata-rata berapa bungkus yang dibutuhkan sampai semua jenis lengkap? ¦ (The coupon collector) Every packet holds one of $n$ kinds of card, all equally likely. How many packets are needed on average until all kinds are complete?
+. **Pecah menjadi masa tunggu.** Kalau sudah ada $i$ jenis, bungkus berikutnya memberi jenis baru dengan peluang $\frac{n-i}n$. Jadi masa tunggunya rata-rata $\frac n{n-i}$. ¦ **Split into waiting times.** If there are $i$ kinds already, the next packet gives a new kind with probability $\frac{n-i}n$. So the wait is $\frac n{n-i}$ on average.
+. **Jumlahkan.** $E=n\left(1+\frac12+\dots+\frac1n\right)$. Untuk sebuah dadu, dengan $n=6$, dibutuhkan 14.7 lemparan sampai semua angka pernah muncul. Angka yang terakhir saja butuh 6. ¦ **Add up.** $E=n\left(1+\frac12+\dots+\frac1n\right)$. For a die, with $n=6$, it takes 14.7 throws until every number has come up. The last number alone takes 6.
+. **Artinya.** Karena alasan yang sama [coverage](#/chips/lessons/coverage) di verifikasi acak cepat naik sampai 90%, dan sesudah itu macet. ¦ **What it means.** For the same reason [coverage](#/chips/lessons/coverage) in random verification rises quickly to 90%, and then stalls.
 }
 & pr-kupon Peluang koleksinya sudah lengkap terhadap banyaknya bungkus. Garis putus-putus: bagian jenis yang rata-rata sudah dipunyai. ¦ The probability that the set is complete against the number of packets. Dashed: the average share of kinds already found.
 # Harapan yang menipu ¦ Expectations that deceive
-. Harapan nggak harus nilai yang mungkin, dan nggak harus nilai yang wajar. Permainan: lempar koin sampai gambar, dan terima $2^n$ rupiah kalau itu terjadi di lemparan ke-$n$. $E=\sum2^{-n}2^n=\infty$, tapi separuh dari pemain cuma mendapat 2. ¦ An expectation need not be a possible value, nor a typical one. A game: toss a coin until heads and receive $2^n$ if that happens on toss $n$. $E=\sum2^{-n}2^n=\infty$, but half of all players get only 2.
-! Rata-rata menjawab pertanyaan "berapa per permainan kalau dimainkan sangat sering". Untuk sesuatu yang cuma terjadi sekali, lihat juga sebarannya. ¦ The mean answers "how much per game if played very often". For something that happens once, look at the spread too.
+. Harapan tidak harus sebuah nilai yang mungkin: satu lemparan dadu punya harapan 3.5. Ia juga tidak harus sebuah nilai yang wajar. Ambil permainan ini: lempar sebuah koin sampai muncul gambar, dan terima $2^n$ rupiah kalau itu terjadi di lemparan ke-$n$. Maka $E=\sum2^{-n}2^n=1+1+1+\dots=\infty$. Namun setengah dari semua pemain hanya mendapat 2 rupiah. ¦ An expectation need not be a possible value: one throw of a die has expectation 3.5. Nor need it be a typical value. Take this game: toss a coin until heads comes up, and receive $2^n$ rupiah if that happens on toss $n$. Then $E=\sum2^{-n}2^n=1+1+1+\dots=\infty$. Yet half of all players get only 2 rupiah.
+! Harapan menjawab pertanyaan "berapa hasilnya per permainan, kalau dimainkan sangat sering?". Untuk sesuatu yang hanya terjadi sekali, lihat juga seluruh sebarannya. ¦ The expectation answers the question "how much per game, if it is played very often?". For something that happens only once, look at the whole distribution too.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $p_X(x)$ | Peluang bahwa $X=x$ ¦ Probability that $X=x$ |
+| $E[X]$ | Harapan: rata-rata yang ditimbang ¦ Expectation: the weighted average |
+| $\operatorname{Var}X=E[X^2]-E[X]^2$ | Variansi: ukuran sebarannya ¦ Variance: a measure of the spread |
+| $E[aX+bY]=aE[X]+bE[Y]$ | Selalu berlaku ¦ Always valid |
+| $\operatorname{Var}(aX+c)=a^2\operatorname{Var}X$ | Geseran tidak berpengaruh, faktor dikuadratkan ¦ Shifts have no effect, factors are squared |
+| $E=\frac1p$ | Masa tunggu sampai keberhasilan pertama ¦ Waiting time until the first success |
 # Tantangan ¦ Challenges
-{ (Olimpiade) Urutan acak dari $1,\dots,n$ ($n\ge2$). Sebuah tempat adalah puncak kalau angkanya lebih besar dari semua tetangganya (di ujung cuma ada satu tetangga). Rata-rata berapa puncak? ¦ (Olympiad) A random order of $1,\dots,n$ ($n\ge2$). A place is a peak if its number exceeds all its neighbours (an end has just one). How many peaks on average?
-. Sumber: [Putnam 2006 A4](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), ditulis ulang. ¦ Source: [Putnam 2006 A4](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), rewritten.
-. Tempat di dalam: yang terbesar dari tiga angka sama mungkin di mana saja, $\frac13$. Di ujung: $\frac12$. Linearitas: $\frac{n-2}3+2\cdot\frac12=\frac{n+1}3$. ¦ An inner place: the largest of three numbers is equally likely anywhere, $\frac13$. An end: $\frac12$. Linearity: $\frac{n-2}3+2\cdot\frac12=\frac{n+1}3$.
-. Mencari **sebaran** banyaknya puncak jauh lebih sulit. Harapannya dua baris. $\blacksquare$ ¦ Finding the **distribution** of the number of peaks is far harder. Its expectation takes two lines. $\blacksquare$
+{ **Olimpiade: puncak di urutan acak.** Bilangan $1,2,\dots,n$ dengan $n\ge2$ disusun dalam sebuah baris, dan semua $n!$ susunan sama mungkin. Sebuah tempat disebut puncak kalau bilangan di sana lebih besar daripada bilangan di setiap tempat di sebelahnya. Tempat di ujung hanya punya satu tetangga. Berapa rata-rata banyaknya puncak? ¦ **Olympiad: peaks in a random order.** The numbers $1,2,\dots,n$ with $n\ge2$ are arranged in a row, and all $n!$ arrangements are equally likely. A place is called a peak if the number there is larger than the number in every place next to it. A place at an end has only one neighbour. What is the mean number of peaks?
+. Sumber: [Putnam 2006, soal A4](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2006, problem A4](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), written in our own words.
+. **Pakai indikator.** Untuk sebuah tempat di dalam, bilangan yang terbesar dari tiga bilangan sama mungkin di ketiga tempat. Jadi ia puncak dengan peluang $\frac13$. Untuk sebuah ujung peluangnya $\frac12$. ¦ **Use indicators.** For an inner place, the largest of three numbers is equally likely in all three places. So it is a peak with probability $\frac13$. For an end the probability is $\frac12$.
+. **Jumlahkan.** $\frac{n-2}3+2\cdot\frac12=\frac{n+1}3$. $\blacksquare$ ¦ **Add up.** $\frac{n-2}3+2\cdot\frac12=\frac{n+1}3$. $\blacksquare$
+. Mencari **sebaran** banyaknya puncak jauh lebih sulit, karena tempat-tempat yang bersebelahan saling bergantung. ¦ Finding the **distribution** of the number of peaks is far harder, because neighbouring places depend on one another.
 }
-{ (Olimpiade) $X$ bernilai bulat $\ge0$ dengan $E[X]=1$, $E[X^2]=2$, $E[X^3]=5$. Nilai terkecil $P(X=0)$? ¦ (Olympiad) $X$ takes whole values $\ge0$ with $E[X]=1$, $E[X^2]=2$, $E[X^3]=5$. The smallest possible $P(X=0)$?
-. Sumber: [Putnam 2014 A4](https://kskedlaya.org/putnam-archive/2014.pdf), ditulis ulang. ¦ Source: [Putnam 2014 A4](https://kskedlaya.org/putnam-archive/2014.pdf), rewritten.
-. Cari polinom derajat 3 yang bernilai 1 di 0 dan $\le0$ di semua bilangan bulat positif: $f(x)=-\frac{(x-1)(x-2)(x-3)}6=1-x+\frac{x(x-1)}2-\frac{x(x-1)(x-2)}6$. Jadi $\mathbf 1[X=0]\ge f(X)$. ¦ Look for a cubic that is 1 at 0 and $\le0$ at all positive whole numbers: $f(x)=-\frac{(x-1)(x-2)(x-3)}6=1-x+\frac{x(x-1)}2-\frac{x(x-1)(x-2)}6$. So $\mathbf 1[X=0]\ge f(X)$.
-. $E[X(X-1)]=1$ dan $E[X(X-1)(X-2)]=5-6+2=1$. Maka $P(X=0)\ge1-1+\frac12-\frac16=\frac13$. ¦ $E[X(X-1)]=1$ and $E[X(X-1)(X-2)]=5-6+2=1$. So $P(X=0)\ge1-1+\frac12-\frac16=\frac13$.
-. Tercapai kalau $X$ cuma bernilai $0,1,3$ dengan peluang $\frac13,\frac12,\frac16$. Cek: $\frac12+\frac36=1$, $\frac12+\frac96=2$, $\frac12+\frac{27}6=5$ ✓. $\blacksquare$ ¦ Reached if $X$ is $0,1,3$ with probabilities $\frac13,\frac12,\frac16$. Check: $\frac12+\frac36=1$, $\frac12+\frac96=2$, $\frac12+\frac{27}6=5$ ✓. $\blacksquare$
+{ **Olimpiade: peluang nol yang terkecil.** $X$ sebuah peubah acak yang bernilai bulat dan tidak negatif, dengan $E[X]=1$, $E[X^2]=2$ dan $E[X^3]=5$. Berapa nilai terkecil yang mungkin untuk $P(X=0)$? ¦ **Olympiad: the smallest probability of zero.** $X$ is a random variable with whole values that are not negative, with $E[X]=1$, $E[X^2]=2$ and $E[X^3]=5$. What is the smallest possible value of $P(X=0)$?
+. Sumber: [Putnam 2014, soal A4](https://kskedlaya.org/putnam-archive/2014.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2014, problem A4](https://kskedlaya.org/putnam-archive/2014.pdf), written in our own words.
+. **Cari polinom yang tepat.** Kita tahu harapan setiap polinom berderajat 3 dalam $X$. Kita cari satu yang bernilai 1 di 0 dan tidak positif di setiap bilangan bulat positif. Yang cocok adalah ¦ **Find the right polynomial.** We know the expectation of every polynomial of degree 3 in $X$. We look for one that is 1 at 0 and not positive at every positive whole number. The one that fits is
+= f(x)=-\frac{(x-1)(x-2)(x-3)}6=1-x+\frac{x(x-1)}2-\frac{x(x-1)(x-2)}6
+. **Ambil harapannya.** Indikator dari $X=0$ paling sedikit $f(X)$, jadi $P(X=0)\ge E[f(X)]$. Dari datanya $E[X(X-1)]=2-1=1$ dan $E[X(X-1)(X-2)]=5-6+2=1$. Jadi $P(X=0)\ge1-1+\frac12-\frac16=\frac13$. ¦ **Take the expectation.** The indicator of $X=0$ is at least $f(X)$, so $P(X=0)\ge E[f(X)]$. From the data $E[X(X-1)]=2-1=1$ and $E[X(X-1)(X-2)]=5-6+2=1$. So $P(X=0)\ge1-1+\frac12-\frac16=\frac13$.
+. **Nilai itu tercapai** kalau $X$ hanya bernilai $0$, $1$ dan $3$, dengan peluang $\frac13$, $\frac12$ dan $\frac16$. Memang $\frac12+\frac36=1$, $\frac12+\frac96=2$ dan $\frac12+\frac{27}6=5$. Jawabannya $\frac13$. $\blacksquare$ ¦ **That value is reached** if $X$ takes only the values $0$, $1$ and $3$, with probabilities $\frac13$, $\frac12$ and $\frac16$. Indeed $\frac12+\frac36=1$, $\frac12+\frac96=2$ and $\frac12+\frac{27}6=5$. The answer is $\frac13$. $\blacksquare$
 }
-{ (Pola) Koin adil dilempar sampai muncul pola tertentu. Kenapa rata-rata menunggu GG 6 lemparan, tapi GA cuma 4? (G gambar, A angka.) ¦ (Patterns) A fair coin is tossed until a given pattern appears. Why does HH take 6 tosses on average but HT only 4?
-. GA: tunggu G pertama (2), lalu tunggu A pertama (2). Sesudah G, lemparan yang gagal tetap memberi G. Jadi 4. ¦ HT: wait for the first H (2), then for the first T (2). After an H, a failed toss still leaves an H. So 4.
-. GG: misalkan $a$ dari awal dan $b$ sesudah satu G. $a=1+\frac b2+\frac a2$, $b=1+\frac a2$. Selesaikan: $a=6$. Kegagalan sesudah G membuang semuanya. ¦ HH: let $a$ be from the start and $b$ after one H. $a=1+\frac b2+\frac a2$, $b=1+\frac a2$. Solve: $a=6$. A failure after H loses everything.
-. Di tempat **tertentu** keduanya sama mungkin, $\frac14$. GG datang bergerombol, jadi jarak antar gerombolnya harus lebih besar. $\blacksquare$ ¦ At any **given** place both are equally likely, $\frac14$. HH comes in clusters, so the gaps between clusters must be larger. $\blacksquare$
+{ **Menunggu sebuah pola.** Sebuah koin yang adil dilempar sampai sebuah pola tertentu muncul. Tulis G untuk gambar dan A untuk angka. Mengapa rata-rata dibutuhkan 6 lemparan sampai GG muncul, tetapi hanya 4 sampai GA muncul? ¦ **Waiting for a pattern.** A fair coin is tossed until a given pattern appears. Write H for heads and T for tails. Why does it take 6 tosses on average until HH appears, but only 4 until HT appears?
+. **Pola GA.** Tunggu G yang pertama, rata-rata 2 lemparan. Sesudah itu tunggu A yang pertama, juga 2. Lemparan yang gagal sesudah G tetap memberi sebuah G. Jumlahnya 4. ¦ **The pattern HT.** Wait for the first H, 2 tosses on average. After that wait for the first T, again 2. A failed toss after an H still leaves an H. The sum is 4.
+. **Pola GG.** Sebut $a$ rata-rata dari awal, dan $b$ rata-rata sesudah satu G. Maka $a=1+\frac b2+\frac a2$ dan $b=1+\frac a2$. Selesaikan: $a=6$. Di sini kegagalan sesudah G membuang semuanya. ¦ **The pattern HH.** Call $a$ the mean from the start, and $b$ the mean after one H. Then $a=1+\frac b2+\frac a2$ and $b=1+\frac a2$. Solve: $a=6$. Here a failure after an H loses everything.
+. **Bagaimana keduanya bisa cocok?** Di tempat yang **tertentu** kedua pola sama mungkin, dengan peluang $\frac14$. Namun GG datang bergerombol, misalnya dua kali di dalam GGG. Jadi jarak antar gerombolnya harus lebih besar. $\blacksquare$ ¦ **How can both be true?** At a **given** place the two patterns are equally likely, with probability $\frac14$. But HH comes in clusters, for example twice inside HHH. So the gaps between the clusters must be larger. $\blacksquare$
 }
-? $E[X]=3$, $\operatorname{Var}X=4$. Berapa $E[X^2]$? ¦ $E[X]=3$, $\operatorname{Var}X=4$. What is $E[X^2]$?
+? $E[X]=3$ dan $\operatorname{Var}X=4$. Berapa $E[X^2]$? ¦ $E[X]=3$ and $\operatorname{Var}X=4$. What is $E[X^2]$?
 + 13
 - 7
 - 25
 - 5
-^ $4+9$. ¦ $4+9$.
-? $\operatorname{Var}(5-2X)$ kalau $\operatorname{Var}X=3$? ¦ $\operatorname{Var}(5-2X)$ if $\operatorname{Var}X=3$?
+^ $E[X^2]=\operatorname{Var}X+E[X]^2=4+9$.
+? $\operatorname{Var}X=3$. Berapa $\operatorname{Var}(5-2X)$? ¦ $\operatorname{Var}X=3$. What is $\operatorname{Var}(5-2X)$?
 + 12
 - $-6$
 - $-1$
 - 17
-^ Geseran hilang, faktor dikuadratkan. ¦ Shifts vanish, factors are squared.
-? 20 orang masuk ke 5 kamar secara acak. Rata-rata berapa kamar kosong? ¦ 20 people enter 5 rooms at random. How many rooms are empty on average?
+^ Geseran 5 tidak berpengaruh, dan faktor $-2$ dikuadratkan. ¦ The shift 5 has no effect, and the factor $-2$ is squared.
+? 20 orang masing-masing masuk ke salah satu dari 5 kamar secara acak. Rata-rata berapa kamar yang kosong? ¦ 20 people each enter one of 5 rooms at random. How many rooms are empty on average?
 + 0.058
 - 1
 - 0.012
 - 0.25
-^ $5\cdot0.8^{20}$. ¦ $5\cdot0.8^{20}$.
-? Dadu dilempar sampai muncul 5 atau 6. Rata-rata berapa kali? ¦ A die is thrown until a 5 or 6 comes. How many throws on average?
+^ Sebuah kamar kosong dengan peluang $0.8^{20}$, dan ada 5 kamar. ¦ A room is empty with probability $0.8^{20}$, and there are 5 rooms.
+? Sebuah dadu dilempar sampai muncul 5 atau 6. Rata-rata berapa lemparan? ¦ A die is thrown until a 5 or a 6 comes up. How many throws on average?
 + 3
 - 6
 - 2
 - 1.5
-^ $\frac1{1/3}$. ¦ $\frac1{1/3}$.
-? Kalau 10 lemparan pertama gagal, rata-rata berapa **lagi**? ($p=\frac13$) ¦ If the first 10 throws fail, how many **more** on average? ($p=\frac13$)
+^ Peluang berhasil $\frac13$, jadi masa tunggunya $\frac1{1/3}$. ¦ The probability of success is $\frac13$, so the waiting time is $\frac1{1/3}$.
+? Untuk $p=\frac13$, sepuluh lemparan yang pertama gagal. Rata-rata berapa lemparan **lagi** yang dibutuhkan? ¦ For $p=\frac13$, the first ten throws fail. How many **more** throws are needed on average?
 + 3
 - 0
 - 13
 - 1
-^ Percobaannya bebas, jadi nggak ada ingatan. ¦ The trials are independent, so there is no memory.
-? Kapan $E[XY]=E[X]E[Y]$ pasti benar? ¦ When is $E[XY]=E[X]E[Y]$ certain to hold?
-+ Kalau $X$ dan $Y$ bebas ¦ If $X$ and $Y$ are independent
-- Selalu, karena linearitas ¦ Always, by linearity
+^ Percobaannya saling bebas, jadi kegagalan yang lalu tidak berpengaruh. ¦ The trials are independent, so past failures have no effect.
+? Kapan $E[XY]=E[X]E[Y]$ pasti benar? ¦ When is $E[XY]=E[X]E[Y]$ certainly true?
++ Kalau $X$ dan $Y$ saling bebas ¦ If $X$ and $Y$ are independent
+- Selalu, karena linearitas ¦ Always, because of linearity
 - Kalau $X=Y$ ¦ If $X=Y$
 - Kalau keduanya positif ¦ If both are positive
-^ Linearitas cuma soal penjumlahan. ¦ Linearity is about sums only.
+^ Linearitas hanya tentang penjumlahan, bukan tentang perkalian. ¦ Linearity is only about sums, not about products.
 `),
-lesson('pr-gabungan', 'pr-awal', 'Beberapa peubah sekaligus ¦ Several variables at once', 'Tabel bersama, variansi jumlah, dan harapan yang dihitung lewat langkah pertama. ¦ Joint tables, the variance of a sum, and expectations computed from the first step.', String.raw`
-. Satu tabel $p_{X,Y}(x,y)=P(X=x,Y=y)$ memuat semuanya. Jumlahkan barisnya, dan kamu dapat $p_X$. Sebaliknya nggak bisa: dari $p_X$ dan $p_Y$ saja kamu nggak tahu bagaimana mereka berhubungan. ¦ One table $p_{X,Y}(x,y)=P(X=x,Y=y)$ holds everything. Add its rows and you get $p_X$. Not the other way round: from $p_X$ and $p_Y$ alone you cannot tell how they are related.
+lesson('pr-gabungan', 'pr-awal', 'Beberapa peubah sekaligus ¦ Several variables at once', 'Bab ini menjelaskan bagaimana dua atau lebih peubah acak dipelajari bersama, berapa variansi jumlahnya, dan bagaimana harapan dihitung dengan bersyarat pada langkah pertama. ¦ This chapter explains how two or more random variables are studied together, what the variance of their sum is, and how an expectation is computed by conditioning on the first step.', String.raw`
+. Tinggi dan berat badan seseorang keduanya acak, tetapi keduanya berhubungan. Kalau kita hanya punya tabel tinggi badan dan tabel berat badan, hubungan itu hilang. Untuk menyimpannya kita perlu satu tabel untuk keduanya sekaligus. ¦ A person’s height and weight are both random, but they are related. If we have only a table of heights and a table of weights, that relation is lost. To keep it we need one table for both at once.
+: PMF gabungan ¦ Joint PMF :: tabel $p_{X,Y}(x,y)=P(X=x,Y=y)$ dari peluang setiap pasangan nilai. Jumlah di sepanjang satu baris, untuk semua $y$, memberi $p_X(x)$. ¦ the table $p_{X,Y}(x,y)=P(X=x,Y=y)$ of the probability of every pair of values. The sum along one row, over all $y$, gives $p_X(x)$.
+. Ke arah sebaliknya itu tidak mungkin. Dari $p_X$ dan $p_Y$ saja kita tidak tahu bagaimana keduanya berhubungan. ¦ The other way round is impossible. From $p_X$ and $p_Y$ alone we do not know how the two are related.
 # Bebas, dan variansi jumlah ¦ Independence, and the variance of a sum
-. $X$ dan $Y$ bebas kalau $p_{X,Y}(x,y)=p_X(x)p_Y(y)$ untuk **tiap** pasangan nilai. ¦ $X$ and $Y$ are independent if $p_{X,Y}(x,y)=p_X(x)p_Y(y)$ for **every** pair of values.
-{! Kalau $X,Y$ bebas, maka $E[XY]=E[X]E[Y]$. Kalau $X_1,\dots,X_n$ bebas berpasangan, $\operatorname{Var}\sum X_i=\sum\operatorname{Var}X_i$. ¦ If $X,Y$ are independent, then $E[XY]=E[X]E[Y]$. If $X_1,\dots,X_n$ are pairwise independent, $\operatorname{Var}\sum X_i=\sum\operatorname{Var}X_i$.
+: Peubah yang saling bebas ¦ Independent variables :: $p_{X,Y}(x,y)=p_X(x)\,p_Y(y)$ untuk **setiap** pasangan nilai $x,y$. ¦ $p_{X,Y}(x,y)=p_X(x)\,p_Y(y)$ for **every** pair of values $x,y$.
+: Kovariansi ¦ Covariance :: $\operatorname{Cov}(X,Y)=E\big[(X-E[X])(Y-E[Y])\big]=E[XY]-E[X]E[Y]$. Ia positif kalau $X$ dan $Y$ cenderung besar bersama-sama. Kalau ia nol, $X$ dan $Y$ disebut **tidak berkorelasi**. ¦ $\operatorname{Cov}(X,Y)=E\big[(X-E[X])(Y-E[Y])\big]=E[XY]-E[X]E[Y]$. It is positive if $X$ and $Y$ tend to be large together. If it is zero, $X$ and $Y$ are called **uncorrelated**.
+{! Kalau $X$ dan $Y$ saling bebas, maka $E[XY]=E[X]E[Y]$. Kalau $X_1,\dots,X_n$ bebas berpasangan, maka $\operatorname{Var}\sum X_i=\sum\operatorname{Var}X_i$. ¦ If $X$ and $Y$ are independent, then $E[XY]=E[X]E[Y]$. If $X_1,\dots,X_n$ are pairwise independent, then $\operatorname{Var}\sum X_i=\sum\operatorname{Var}X_i$.
 . **Asumsi:** semua variansinya berhingga. ¦ **Assumption:** all variances are finite.
-. $E[XY]=\sum_{x,y}xy\,p_X(x)p_Y(y)=\Big(\sum_xx\,p_X(x)\Big)\Big(\sum_yy\,p_Y(y)\Big)$ ✓. ¦ $E[XY]=\sum_{x,y}xy\,p_X(x)p_Y(y)=\Big(\sum_xx\,p_X(x)\Big)\Big(\sum_yy\,p_Y(y)\Big)$ ✓.
-. Kurangi rata-ratanya dulu, jadi semua $E[X_i]=0$. Lalu $E\big[(\sum X_i)^2\big]=\sum_iE[X_i^2]+\sum_{i\ne j}E[X_iX_j]$, dan tiap suku campuran $E[X_i]E[X_j]=0$ ✓. $\blacksquare$ ¦ Subtract the means first, so all $E[X_i]=0$. Then $E\big[(\sum X_i)^2\big]=\sum_iE[X_i^2]+\sum_{i\ne j}E[X_iX_j]$, and each mixed term is $E[X_i]E[X_j]=0$ ✓. $\blacksquare$
-. **Batas berlakunya:** yang dipakai cuma $E[X_iX_j]=E[X_i]E[X_j]$, "nggak berkorelasi". Kalau berkorelasi, tambahkan $2\sum_{i<j}\operatorname{Cov}(X_i,X_j)$. ¦ **Where it stops:** all it uses is $E[X_iX_j]=E[X_i]E[X_j]$, "uncorrelated". If they are correlated, add $2\sum_{i<j}\operatorname{Cov}(X_i,X_j)$.
+. **Langkah 1: hasil kali.** $E[XY]=\sum_{x,y}xy\,p_X(x)p_Y(y)$. Jumlah ganda ini terpisah menjadi $\big(\sum_xx\,p_X(x)\big)\big(\sum_yy\,p_Y(y)\big)$. ¦ **Step 1: the product.** $E[XY]=\sum_{x,y}xy\,p_X(x)p_Y(y)$. This double sum splits into $\big(\sum_xx\,p_X(x)\big)\big(\sum_yy\,p_Y(y)\big)$.
+. **Langkah 2: kurangkan harapannya.** Itu tidak mengubah variansi. Jadi kita boleh menganggap semua $E[X_i]=0$. ¦ **Step 2: subtract the expectations.** That does not change the variances. So we may take all $E[X_i]=0$.
+. **Langkah 3: uraikan kuadratnya.** $E\big[(\sum X_i)^2\big]=\sum_iE[X_i^2]+\sum_{i\ne j}E[X_iX_j]$. Menurut langkah 1 setiap suku campuran $E[X_i]E[X_j]=0$. $\blacksquare$ ¦ **Step 3: expand the square.** $E\big[(\sum X_i)^2\big]=\sum_iE[X_i^2]+\sum_{i\ne j}E[X_iX_j]$. By step 1 every mixed term is $E[X_i]E[X_j]=0$. $\blacksquare$
+. **Artinya.** Yang dijumlahkan adalah variansi, bukan simpangan baku. Jumlah $n$ peubah yang sama punya simpangan baku yang tumbuh seperti $\sqrt n$, lebih lambat daripada $n$. Karena itu rata-rata banyak pengukuran lebih teliti daripada satu pengukuran. ¦ **What it means.** It is the variances that add, not the standard deviations. The sum of $n$ equal variables has a standard deviation that grows like $\sqrt n$, slower than $n$. That is why the mean of many measurements is more precise than one measurement.
+. **Batas berlakunya:** yang dipakai hanya bahwa kovariansinya nol. Kalau tidak, tambahkan $2\sum_{i<j}\operatorname{Cov}(X_i,X_j)$. ¦ **Where it stops:** all we used is that the covariances are zero. If they are not, add $2\sum_{i<j}\operatorname{Cov}(X_i,X_j)$.
 }
-. Binomial jadi langsung: jumlah $n$ indikator bebas, jadi $E=np$ dan $\operatorname{Var}=np(1-p)$. Simpangan bakunya tumbuh seperti $\sqrt n$, lebih lambat dari $n$. ¦ The binomial is immediate: a sum of $n$ independent indicators, so $E=np$ and $\operatorname{Var}=np(1-p)$. The standard deviation grows like $\sqrt n$, slower than $n$.
+. Contoh yang penting adalah [binomial](#/math/lessons/pr-bebas). Banyaknya keberhasilan adalah jumlah $n$ indikator yang saling bebas, masing-masing dengan harapan $p$ dan variansi $p-p^2=p(1-p)$. Jadi $E=np$ dan $\operatorname{Var}=np(1-p)$. ¦ An important example is the [binomial](#/math/lessons/pr-bebas). The number of successes is a sum of $n$ independent indicators, each with expectation $p$ and variance $p-p^2=p(1-p)$. So $E=np$ and $\operatorname{Var}=np(1-p)$.
 & pr-dadu Jumlah beberapa dadu. Dengan 1 datar, dengan 2 segitiga, dan sesudah itu cepat sekali menyerupai lonceng. ¦ The sum of several dice. Flat with 1, a triangle with 2, and very soon after that it resembles a bell.
-{! (Tanpa pengembalian) Dari $N$ benda, $K$ di antaranya bertanda, diambil $n$. Banyaknya yang bertanda punya $E=np$ dan $\operatorname{Var}=np(1-p)\frac{N-n}{N-1}$ dengan $p=\frac KN$. ¦ (Without replacement) From $N$ objects, $K$ of them marked, $n$ are drawn. The number of marked ones has $E=np$ and $\operatorname{Var}=np(1-p)\frac{N-n}{N-1}$ with $p=\frac KN$.
-. **Asumsi:** tiap himpunan $n$ benda sama mungkin. ¦ **Assumption:** every set of $n$ objects is equally likely.
-. $I_i$: pengambilan ke-$i$ bertanda. Tiap $E[I_i]=p$ karena simetri ✓. Karena simetri juga, semua $\operatorname{Cov}(I_i,I_j)$ sama, sebut $c$. ¦ $I_i$: draw $i$ is marked. Each $E[I_i]=p$ by symmetry ✓. By symmetry too, all $\operatorname{Cov}(I_i,I_j)$ are equal, say $c$.
-. Ambil **semuanya** ($n=N$): jumlahnya pasti $K$, jadi variansinya 0: $Np(1-p)+N(N-1)c=0$, $c=-\frac{p(1-p)}{N-1}$ ✓. ¦ Draw **everything** ($n=N$): the sum is certainly $K$, so its variance is 0: $Np(1-p)+N(N-1)c=0$, $c=-\frac{p(1-p)}{N-1}$ ✓.
-. Untuk $n$ sembarang: $np(1-p)+n(n-1)c=np(1-p)\left(1-\frac{n-1}{N-1}\right)$ ✓. $\blacksquare$ ¦ For any $n$: $np(1-p)+n(n-1)c=np(1-p)\left(1-\frac{n-1}{N-1}\right)$ ✓. $\blacksquare$
-. **Batas berlakunya:** kalau $n\ll N$ faktor itu hampir 1. Jadi ketelitian survei bergantung pada banyaknya orang yang **ditanya**, hampir nggak pada besarnya negara. ¦ **Where it stops:** for $n\ll N$ the factor is almost 1. So a survey's precision depends on how many are **asked**, hardly on the size of the country.
+{! (Tanpa pengembalian) Dari $N$ benda, $K$ di antaranya bertanda, diambil $n$ tanpa dikembalikan. Banyaknya yang bertanda punya $E=np$ dan $\operatorname{Var}=np(1-p)\frac{N-n}{N-1}$, dengan $p=\frac KN$. ¦ (Without replacement) From $N$ objects, $K$ of them marked, $n$ are drawn without putting them back. The number of marked ones has $E=np$ and $\operatorname{Var}=np(1-p)\frac{N-n}{N-1}$, with $p=\frac KN$.
+. **Asumsi:** setiap himpunan $n$ benda sama mungkin. ¦ **Assumption:** every set of $n$ objects is equally likely.
+. **Langkah 1: indikator.** $I_i=1$ kalau pengambilan ke-$i$ bertanda. Karena simetri $E[I_i]=p$ untuk setiap $i$, dan semua $\operatorname{Cov}(I_i,I_j)$ dengan $i\ne j$ sama. Sebut nilainya $c$. ¦ **Step 1: indicators.** $I_i=1$ if draw $i$ is marked. By symmetry $E[I_i]=p$ for every $i$, and all $\operatorname{Cov}(I_i,I_j)$ with $i\ne j$ are equal. Call their value $c$.
+. **Langkah 2: cari $c$ dengan sebuah trik.** Ambil **semua** benda, $n=N$. Banyaknya yang bertanda pasti $K$, jadi variansinya 0: $Np(1-p)+N(N-1)c=0$. Jadi $c=-\frac{p(1-p)}{N-1}$. ¦ **Step 2: find $c$ with a trick.** Draw **all** objects, $n=N$. The number of marked ones is certainly $K$, so its variance is 0: $Np(1-p)+N(N-1)c=0$. So $c=-\frac{p(1-p)}{N-1}$.
+. **Langkah 3: untuk $n$ sembarang** variansinya $np(1-p)+n(n-1)c=np(1-p)\left(1-\frac{n-1}{N-1}\right)$. $\blacksquare$ ¦ **Step 3: for any $n$** the variance is $np(1-p)+n(n-1)c=np(1-p)\left(1-\frac{n-1}{N-1}\right)$. $\blacksquare$
+. **Artinya.** Kalau $n$ jauh lebih kecil daripada $N$, faktor terakhir hampir 1. Ketelitian sebuah survei bergantung pada banyaknya orang yang **ditanya**, dan hampir tidak pada besarnya negara. ¦ **What it means.** If $n$ is much smaller than $N$, the last factor is almost 1. The precision of a survey depends on how many people are **asked**, and hardly on the size of the country.
+. **Batas berlakunya:** orang yang ditanya harus dipilih secara acak. Kalau tidak, menanyai lebih banyak orang tidak menolong. ¦ **Where it stops:** the people asked must be chosen at random. If not, asking more people does not help.
 }
 # Harapan bersyarat ¦ Conditional expectation
+. Rumus [peluang total](#/math/lessons/pr-bayes) juga berlaku untuk harapan. Hitung harapan $X$ untuk setiap nilai $Y$, dan rata-ratakan hasilnya: ¦ The formula of [total probability](#/math/lessons/pr-bayes) also holds for expectations. Compute the expectation of $X$ for every value of $Y$, and average the results:
 = E[X]=\sum_yE[X\mid Y=y]\,p_Y(y)
-. Ini peluang total untuk rata-rata. Trik yang memakainya: bersyarat pada **langkah pertama**. ¦ This is total probability for means. The trick that uses it: condition on the **first step**.
-{= Tikus di labirin memilih satu dari tiga pintu, tiap kali acak. Pintu 1 keluar sesudah 3 menit. Pintu 2 dan 3 mengembalikannya sesudah 5 dan 7 menit, dan ia nggak ingat apa-apa. Rata-rata berapa lama sampai keluar? ¦ A mouse in a maze picks one of three doors, at random every time. Door 1 leads out after 3 minutes. Doors 2 and 3 bring it back after 5 and 7 minutes, and it remembers nothing. How long on average until it is out?
-. $T=\frac13\cdot3+\frac13(5+T)+\frac13(7+T)$, jadi $\frac T3=5$ dan $T=15$ menit ✓. ¦ $T=\frac13\cdot3+\frac13(5+T)+\frac13(7+T)$, so $\frac T3=5$ and $T=15$ minutes ✓.
-. Kalau ia ingat pintu yang salah: $3+\frac12\cdot5+\frac12\cdot7=9$. (Tiap pintu salah dicoba sebelum pintu 1 dengan peluang $\frac12$.) ¦ If it remembers wrong doors: $3+\frac12\cdot5+\frac12\cdot7=9$. (Each wrong door is tried before door 1 with probability $\frac12$.)
+. Di sini $E[X\mid Y=y]$, harapan **bersyarat**, dihitung dengan peluang $P(X=x\mid Y=y)$. Cara yang paling berguna adalah memilih sebagai $Y$ **langkah pertama** dari sebuah proses. Sesudah langkah itu kita sering kembali ke keadaan awal, dan kita mendapat sebuah persamaan untuk harapannya. ¦ Here $E[X\mid Y=y]$, the **conditional** expectation, is computed with the probabilities $P(X=x\mid Y=y)$. The most useful way is to choose for $Y$ the **first step** of a process. After that step we are often back at the start, and we get an equation for the expectation.
+{= Seekor tikus di sebuah labirin memilih secara acak salah satu dari tiga pintu. Pintu 1 membawanya keluar dalam 3 menit. Pintu 2 dan pintu 3 mengembalikannya ke tempat semula sesudah 5 dan 7 menit. Tikus itu tidak mengingat apa pun, jadi setiap kali ia memilih lagi secara acak. Rata-rata berapa lama sampai ia keluar? ¦ A mouse in a maze picks one of three doors at random. Door 1 leads it out in 3 minutes. Doors 2 and 3 bring it back to where it was after 5 and 7 minutes. The mouse remembers nothing, so it chooses at random again every time. How long does it take on average until it is out?
+. **Persamaannya.** Sebut $T$ rata-rata itu, dan bersyaratlah pada pintu yang pertama: $T=\frac13\cdot3+\frac13(5+T)+\frac13(7+T)$. ¦ **The equation.** Call that mean $T$, and condition on the first door: $T=\frac13\cdot3+\frac13(5+T)+\frac13(7+T)$.
+. **Selesaikan.** $\frac T3=5$, jadi $T=15$ menit. ¦ **Solve.** $\frac T3=5$, so $T=15$ minutes.
+. **Kalau ia bisa mengingat** pintu yang salah, setiap pintu yang salah dicoba sebelum pintu 1 dengan peluang $\frac12$. Rata-ratanya $3+\frac12\cdot5+\frac12\cdot7=9$ menit. ¦ **If it could remember** the wrong doors, every wrong door is tried before door 1 with probability $\frac12$. The mean is $3+\frac12\cdot5+\frac12\cdot7=9$ minutes.
 }
-{= Dua dadu. Berapa rata-rata yang terbesar, $M$? ¦ Two dice. What is the mean of the larger, $M$?
-. $P(M\ge k)=1-\left(\frac{k-1}6\right)^2$. [Jumlah ekor](#/math/lessons/pr-diskrit): $6-\frac{0+1+4+9+16+25}{36}=\frac{161}{36}=4.472$ ✓. ¦ $P(M\ge k)=1-\left(\frac{k-1}6\right)^2$. The [sum of tails](#/math/lessons/pr-diskrit): $6-\frac{0+1+4+9+16+25}{36}=\frac{161}{36}=4.472$ ✓.
-. Yang terkecil: $7-4.472=2.528$, karena yang besar dan yang kecil berjumlah sama dengan dua dadu. ¦ The smaller: $7-4.472=2.528$, because the larger and the smaller add up to the two dice.
+{= Dua dadu dilempar. Berapa rata-rata angka yang terbesar, $M$? Dan yang terkecil? ¦ Two dice are thrown. What is the mean of the larger number, $M$? And of the smaller?
+. **Yang terbesar.** $M\ge k$ berarti tidak keduanya di bawah $k$, jadi $P(M\ge k)=1-\left(\frac{k-1}6\right)^2$. Dengan [jumlah ekor](#/math/lessons/pr-diskrit) didapat $E[M]=6-\frac{0+1+4+9+16+25}{36}=\frac{161}{36}=4.472$. ¦ **The larger.** $M\ge k$ means that not both are below $k$, so $P(M\ge k)=1-\left(\frac{k-1}6\right)^2$. The [sum of tails](#/math/lessons/pr-diskrit) gives $E[M]=6-\frac{0+1+4+9+16+25}{36}=\frac{161}{36}=4.472$.
+. **Yang terkecil.** Yang terbesar dan yang terkecil bersama sama dengan jumlah kedua dadu, yang rata-ratanya 7. Jadi yang terkecil rata-rata $7-4.472=2.528$. ¦ **The smaller.** The larger and the smaller together equal the sum of the two dice, whose mean is 7. So the smaller has mean $7-4.472=2.528$.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $p_{X,Y}(x,y)$ | Peluang bahwa $X=x$ dan $Y=y$ ¦ Probability that $X=x$ and $Y=y$ |
+| $\operatorname{Cov}(X,Y)$ | $E[XY]-E[X]E[Y]$, nol kalau bebas ¦ $E[XY]-E[X]E[Y]$, zero if independent |
+| $\operatorname{Var}\sum X_i=\sum\operatorname{Var}X_i$ | Untuk peubah yang tidak berkorelasi ¦ For uncorrelated variables |
+| $np$, $np(1-p)$ | Harapan dan variansi binomial ¦ Expectation and variance of the binomial |
+| $E[X]=\sum_yE[X\mid Y=y]\,p_Y(y)$ | Bersyarat, misalnya pada langkah pertama ¦ Conditioning, for example on the first step |
 # Tantangan ¦ Challenges
-{ (Olimpiade) $X_i$ saling bebas, bernilai $1$ dan $-1$ dengan peluang $p$ masing-masing, dan $0$ dengan $1-2p$. Untuk $p$ mana berlaku $P(\sum a_iX_i=b)\le P(\sum a_iX_i=0)$ untuk semua bilangan bulat $a_i,b$? ¦ (Olympiad) The $X_i$ are independent, $1$ and $-1$ with probability $p$ each and $0$ with $1-2p$. For which $p$ does $P(\sum a_iX_i=b)\le P(\sum a_iX_i=0)$ hold for all whole numbers $a_i,b$?
-. Sumber: [Putnam 2022 B5](https://kskedlaya.org/putnam-archive/2022.pdf), ditulis ulang. ¦ Source: [Putnam 2022 B5](https://kskedlaya.org/putnam-archive/2022.pdf), rewritten.
-. Misalkan $S=\sum a_iX_i$ dan $\phi(t)=E[\cos tS]=\prod\big(1-2p+2p\cos a_it\big)$ (hasil kali karena bebas dan simetris). Rata-ratakan atas satu putaran: $P(S=b)=\frac1{2\pi}\int_{-\pi}^{\pi}\phi(t)\cos bt\,dt$. ¦ Let $S=\sum a_iX_i$ and $\phi(t)=E[\cos tS]=\prod\big(1-2p+2p\cos a_it\big)$ (a product by independence and symmetry). Average over one turn: $P(S=b)=\frac1{2\pi}\int_{-\pi}^{\pi}\phi(t)\cos bt\,dt$.
-. Kalau $p\le\frac14$, tiap faktor $\ge1-4p\ge0$. Jadi $\phi\ge0$, dan mengganti $\cos bt$ dengan 1 cuma membesarkan: $P(S=b)\le P(S=0)$ ✓. ¦ If $p\le\frac14$, each factor is $\ge1-4p\ge0$. So $\phi\ge0$, and replacing $\cos bt$ by 1 only increases it: $P(S=b)\le P(S=0)$ ✓.
-. Kalau $\frac14<p<\frac12$, ambil $a_i=2^{i-1}$. $S=0$ cuma kalau semua $X_i=0$. Untuk $S=1$: $X_1=\pm1$, dan sisanya berjumlah 0 atau 2. Nisbah $r_n=\frac{P(S=1)}{P(S=0)}$ memenuhi $r_n=q(1+r_{n-1})$ dengan $q=\frac p{1-2p}>\frac12$. Ia menuju $\frac q{1-q}>1$ (atau tak hingga kalau $q\ge1$). Gagal. Untuk $p=\frac12$, $S=X_1$ sudah gagal. Jadi $0\le p\le\frac14$. $\blacksquare$ ¦ If $\frac14<p<\frac12$, take $a_i=2^{i-1}$. $S=0$ only if all $X_i=0$. For $S=1$: $X_1=\pm1$, and the rest adds up to 0 or 2. The ratio $r_n=\frac{P(S=1)}{P(S=0)}$ obeys $r_n=q(1+r_{n-1})$ with $q=\frac p{1-2p}>\frac12$. It tends to $\frac q{1-q}>1$ (or infinity if $q\ge1$). It fails. For $p=\frac12$ already $S=X_1$ fails. So $0\le p\le\frac14$. $\blacksquare$
+{ **Olimpiade: jumlah yang paling mungkin nol.** Untuk sebuah bilangan $p$ dengan $0\le p\le\frac12$ peubah $X_1,X_2,\dots$ saling bebas, dan masing-masing bernilai $1$ dengan peluang $p$, $-1$ dengan peluang $p$, dan $0$ dengan peluang $1-2p$. Untuk nilai $p$ yang mana berlaku $P\big(\sum a_iX_i=b\big)\le P\big(\sum a_iX_i=0\big)$ untuk setiap $n$ dan semua bilangan bulat positif $a_1,\dots,a_n$ dan bilangan bulat $b$? ¦ **Olympiad: a sum that is most likely zero.** For a number $p$ with $0\le p\le\frac12$ the variables $X_1,X_2,\dots$ are independent, and each is $1$ with probability $p$, $-1$ with probability $p$, and $0$ with probability $1-2p$. For which $p$ does $P\big(\sum a_iX_i=b\big)\le P\big(\sum a_iX_i=0\big)$ hold for every $n$ and all positive whole numbers $a_1,\dots,a_n$ and whole numbers $b$?
+. Sumber: [Putnam 2022, soal B5](https://kskedlaya.org/putnam-archive/2022.pdf), ditulis dengan kata-kata kita sendiri. Jawabannya $0\le p\le\frac14$. ¦ Source: [Putnam 2022, problem B5](https://kskedlaya.org/putnam-archive/2022.pdf), written in our own words. The answer is $0\le p\le\frac14$.
+. **Sebuah fungsi yang memuat semua peluang.** Tulis $S=\sum a_iX_i$ dan $\phi(t)=E[\cos tS]$. Karena sebaran setiap $X_i$ simetris dan mereka saling bebas, $\phi(t)=\prod_i\big(1-2p+2p\cos a_it\big)$. Rata-rata $\cos(tS)\cos(bt)$ selama satu putaran memilih suku dengan $S=\pm b$, jadi ¦ **A function that holds all probabilities.** Write $S=\sum a_iX_i$ and $\phi(t)=E[\cos tS]$. Since the distribution of every $X_i$ is symmetric and they are independent, $\phi(t)=\prod_i\big(1-2p+2p\cos a_it\big)$. The mean of $\cos(tS)\cos(bt)$ over one turn picks out the terms with $S=\pm b$, so
+= P(S=b)=\frac1{2\pi}\int_{-\pi}^{\pi}\phi(t)\cos bt\,dt
+. **Untuk $p\le\frac14$** setiap faktor paling sedikit $1-4p\ge0$, jadi $\phi\ge0$. Mengganti $\cos bt$ dengan 1 hanya bisa memperbesar integral itu, jadi $P(S=b)\le P(S=0)$. ¦ **For $p\le\frac14$** every factor is at least $1-4p\ge0$, so $\phi\ge0$. Replacing $\cos bt$ by 1 can only increase the integral, so $P(S=b)\le P(S=0)$.
+. **Untuk $\frac14<p<\frac12$** ambil $a_i=2^{i-1}$, yaitu $1,2,4,\dots,2^{n-1}$. $S=0$ hanya terjadi kalau semua $X_i=0$. Untuk $S=1$ harus $X_1=\pm1$, dan sisanya berjumlah 0 atau 2. Dibagi 2 sisa itu soal yang sama dengan $n-1$ peubah. Jadi perbandingan $r_n=\frac{P(S=1)}{P(S=0)}$ memenuhi $r_n=q(1+r_{n-1})$ dengan $q=\frac p{1-2p}>\frac12$. ¦ **For $\frac14<p<\frac12$** take $a_i=2^{i-1}$, that is $1,2,4,\dots,2^{n-1}$. $S=0$ happens only if all $X_i=0$. For $S=1$ we need $X_1=\pm1$, with the rest adding up to 0 or 2. Divided by 2, that rest is the same problem with $n-1$ variables. So the ratio $r_n=\frac{P(S=1)}{P(S=0)}$ obeys $r_n=q(1+r_{n-1})$ with $q=\frac p{1-2p}>\frac12$.
+. **Perbandingan itu melewati 1.** Ia menuju $\frac q{1-q}>1$, atau tak hingga kalau $q\ge1$. Jadi untuk $n$ yang cukup besar syaratnya gagal. Untuk $p=\frac12$ sudah $S=X_1$ yang gagal, karena ia tidak pernah 0. $\blacksquare$ ¦ **That ratio passes 1.** It tends to $\frac q{1-q}>1$, or to infinity if $q\ge1$. So for large enough $n$ the condition fails. For $p=\frac12$ already $S=X_1$ fails, because it is never 0. $\blacksquare$
 }
-{ (Olimpiade) $A$ matriks $2n\times2n$ yang isinya 0 atau 1, masing-masing dengan peluang $\frac12$, saling bebas. Berapa $E[\det(A-A^T)]$? ¦ (Olympiad) $A$ is a $2n\times2n$ matrix with independent entries 0 or 1, each with probability $\frac12$. What is $E[\det(A-A^T)]$?
-. Sumber: [Putnam 2016 B4](https://kskedlaya.org/putnam-archive/2016.pdf), ditulis ulang. ¦ Source: [Putnam 2016 B4](https://kskedlaya.org/putnam-archive/2016.pdf), rewritten.
-. $m_{ij}=a_{ij}-a_{ji}$ bernilai $\pm1$ dengan peluang $\frac14$ masing-masing: $E[m]=0$, $E[m^2]=\frac12$, dan $m_{ji}=-m_{ij}$. Pasangan $\{i,j\}$ yang berbeda saling bebas. ¦ $m_{ij}=a_{ij}-a_{ji}$ is $\pm1$ with probability $\frac14$ each: $E[m]=0$, $E[m^2]=\frac12$, and $m_{ji}=-m_{ij}$. Different pairs $\{i,j\}$ are independent.
-. $\det=\sum_\sigma\operatorname{sgn}\sigma\prod m_{i\sigma(i)}$. Suku yang memuat sebuah $m_{ij}$ sendirian punya harapan 0. Yang tersisa: $\sigma$ yang seluruhnya terdiri dari $n$ pertukaran pasangan. ¦ $\det=\sum_\sigma\operatorname{sgn}\sigma\prod m_{i\sigma(i)}$. A term with a lone $m_{ij}$ has expectation 0. What is left: $\sigma$ made up entirely of $n$ swaps of pairs.
-. Tandanya $(-1)^n$, dan hasil kalinya $\prod(-m_{ij}^2)$, juga $(-1)^n$. Tiap $\sigma$ menyumbang $2^{-n}$, dan ada $(2n-1)(2n-3)\cdots1$ cara memasangkan. Jawabannya $\frac{(2n-1)!!}{2^n}=\frac{(2n)!}{4^nn!}$. $\blacksquare$ ¦ Its sign is $(-1)^n$, and the product is $\prod(-m_{ij}^2)$, also $(-1)^n$. Each $\sigma$ gives $2^{-n}$, and there are $(2n-1)(2n-3)\cdots1$ ways to pair up. The answer is $\frac{(2n-1)!!}{2^n}=\frac{(2n)!}{4^nn!}$. $\blacksquare$
+{ **Olimpiade: determinan yang acak.** $A$ sebuah matriks $2n\times2n$. Setiap elemennya dipilih 0 atau 1, masing-masing dengan peluang $\frac12$, dan semuanya saling bebas. $A^T$ adalah transposnya. Berapa harapan $\det(A-A^T)$, sebagai fungsi dari $n$? ¦ **Olympiad: a random determinant.** $A$ is a $2n\times2n$ matrix. Every entry is chosen to be 0 or 1, each with probability $\frac12$, and all are independent. $A^T$ is its transpose. What is the expectation of $\det(A-A^T)$, as a function of $n$?
+. Sumber: [Putnam 2016, soal B4](https://kskedlaya.org/putnam-archive/2016.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2016, problem B4](https://kskedlaya.org/putnam-archive/2016.pdf), written in our own words.
+. **Elemen selisihnya.** $m_{ij}=a_{ij}-a_{ji}$ bernilai $1$ atau $-1$ dengan peluang masing-masing $\frac14$, dan 0 kalau tidak. Jadi $E[m_{ij}]=0$ dan $E[m_{ij}^2]=\frac12$ untuk $i\ne j$. Selain itu $m_{ji}=-m_{ij}$ dan $m_{ii}=0$, dan pasangan $\{i,j\}$ yang berbeda saling bebas. ¦ **The entries of the difference.** $m_{ij}=a_{ij}-a_{ji}$ is $1$ or $-1$ with probability $\frac14$ each, and 0 otherwise. So $E[m_{ij}]=0$ and $E[m_{ij}^2]=\frac12$ for $i\ne j$. Moreover $m_{ji}=-m_{ij}$ and $m_{ii}=0$, and different pairs $\{i,j\}$ are independent.
+. **Suku yang bertahan.** [Determinan](#/math/lessons/la-determinan) adalah jumlah atas semua permutasi $\sigma$ dari $\operatorname{sgn}\sigma\prod_im_{i\sigma(i)}$. Kalau sebuah pasangan $\{i,j\}$ hanya muncul sekali di hasil kalinya, harapan suku itu 0. Yang bertahan hanya permutasi yang terdiri dari $n$ pertukaran pasangan. ¦ **The terms that survive.** A [determinant](#/math/lessons/la-determinan) is the sum over all permutations $\sigma$ of $\operatorname{sgn}\sigma\prod_im_{i\sigma(i)}$. If a pair $\{i,j\}$ appears only once in the product, the expectation of that term is 0. Only the permutations made up of $n$ swaps of pairs survive.
+. **Besar setiap suku.** Tandanya $(-1)^n$, dan hasil kalinya $\prod(-m_{ij}^2)$ memberi sekali lagi $(-1)^n$ dan harapan $2^{-n}$. Jadi setiap suku menyumbang $+2^{-n}$. ¦ **The size of each term.** Its sign is $(-1)^n$, and the product $\prod(-m_{ij}^2)$ gives another $(-1)^n$ and the expectation $2^{-n}$. So every term contributes $+2^{-n}$.
+. **Hitung pasangannya.** $2n$ indeks bisa dipasangkan dengan $(2n-1)(2n-3)\cdots3\cdot1$ cara. Jadi harapannya $\frac{(2n-1)(2n-3)\cdots1}{2^n}=\frac{(2n)!}{4^nn!}$. $\blacksquare$ ¦ **Count the pairings.** $2n$ indices can be paired up in $(2n-1)(2n-3)\cdots3\cdot1$ ways. So the expectation is $\frac{(2n-1)(2n-3)\cdots1}{2^n}=\frac{(2n)!}{4^nn!}$. $\blacksquare$
 }
-{ (Pasangan terbalik) Urutan acak dari $1,\dots,n$. Banyaknya pasangan yang terbalik adalah kerja [insertion sort](#/math/lessons/py-cari). Rata-rata dan variansinya? ¦ (Inversions) A random order of $1,\dots,n$. The number of pairs in the wrong order is the work of an [insertion sort](#/math/lessons/py-cari). Its mean and variance?
-. Bangun urutannya dengan menyisipkan $1,2,\dots,n$ satu per satu di tempat acak. Saat $k$ disisipkan, ia melewati $Y_k$ angka yang lebih kecil, dengan $Y_k$ merata di $0,\dots,k-1$. Semua $Y_k$ saling bebas. ¦ Build the order by inserting $1,2,\dots,n$ one at a time at random places. When $k$ goes in, it passes $Y_k$ smaller numbers, with $Y_k$ uniform on $0,\dots,k-1$. All $Y_k$ are independent.
-. $E[Y_k]=\frac{k-1}2$ dan $\operatorname{Var}Y_k=\frac{k^2-1}{12}$. Jumlahnya: rata-rata $\frac{n(n-1)}4$, variansi $\frac{n(n-1)(2n+5)}{72}$. $\blacksquare$ ¦ $E[Y_k]=\frac{k-1}2$ and $\operatorname{Var}Y_k=\frac{k^2-1}{12}$. Add up: mean $\frac{n(n-1)}4$, variance $\frac{n(n-1)(2n+5)}{72}$. $\blacksquare$
+{ **Pasangan yang terbalik.** Bilangan $1,\dots,n$ disusun secara acak. Dua bilangan disebut terbalik kalau yang lebih besar berdiri di depan yang lebih kecil. Banyaknya pasangan yang terbalik sama dengan banyaknya langkah di sebuah [insertion sort](#/math/lessons/py-cari). Cari harapan dan variansinya. ¦ **Pairs in the wrong order.** The numbers $1,\dots,n$ are arranged at random. Two numbers are in the wrong order if the larger stands before the smaller. The number of such pairs equals the number of moves in an [insertion sort](#/math/lessons/py-cari). Find its expectation and variance.
+. **Bangun susunannya selangkah demi selangkah.** Sisipkan $1,2,\dots,n$ satu per satu di tempat yang acak. Saat $k$ disisipkan, ia berdiri di depan $Y_k$ bilangan yang lebih kecil. $Y_k$ merata di $0,1,\dots,k-1$, dan semua $Y_k$ saling bebas. ¦ **Build the arrangement step by step.** Insert $1,2,\dots,n$ one at a time at random places. When $k$ goes in, it stands before $Y_k$ smaller numbers. $Y_k$ is uniform on $0,1,\dots,k-1$, and all $Y_k$ are independent.
+. **Jumlahkan.** $E[Y_k]=\frac{k-1}2$ dan $\operatorname{Var}Y_k=\frac{k^2-1}{12}$. Jadi harapannya $\frac{n(n-1)}4$ dan variansinya $\frac{n(n-1)(2n+5)}{72}$. $\blacksquare$ ¦ **Add up.** $E[Y_k]=\frac{k-1}2$ and $\operatorname{Var}Y_k=\frac{k^2-1}{12}$. So the expectation is $\frac{n(n-1)}4$ and the variance $\frac{n(n-1)(2n+5)}{72}$. $\blacksquare$
 }
-? $X$ merata di $\{-1,0,1\}$ dan $Y=X^2$. Apa yang benar? ¦ $X$ is uniform on $\{-1,0,1\}$ and $Y=X^2$. Which is true?
-+ Nggak berkorelasi, tapi nggak bebas ¦ Uncorrelated but not independent
-- Bebas ¦ Independent
-- Berkorelasi positif ¦ Positively correlated
-- Berkorelasi negatif ¦ Negatively correlated
-^ $E[XY]=E[X^3]=0$, padahal $X$ menentukan $Y$. ¦ $E[XY]=E[X^3]=0$, yet $X$ determines $Y$.
-? 100 lemparan koin adil. Simpangan baku banyaknya gambar? ¦ 100 tosses of a fair coin. The standard deviation of the number of heads?
+? $X$ merata di $\{-1,0,1\}$, dan $Y=X^2$. Pernyataan mana yang benar? ¦ $X$ is uniform on $\{-1,0,1\}$, and $Y=X^2$. Which statement is true?
++ Mereka tidak berkorelasi, tetapi tidak bebas ¦ They are uncorrelated, but not independent
+- Mereka saling bebas ¦ They are independent
+- Mereka berkorelasi positif ¦ They are positively correlated
+- Mereka berkorelasi negatif ¦ They are negatively correlated
+^ $E[XY]=E[X^3]=0$ dan $E[X]=0$, padahal $X$ menentukan $Y$. ¦ $E[XY]=E[X^3]=0$ and $E[X]=0$, yet $X$ determines $Y$.
+? Sebuah koin yang adil dilempar 100 kali. Berapa simpangan baku banyaknya gambar? ¦ A fair coin is tossed 100 times. What is the standard deviation of the number of heads?
 + 5
 - 25
 - 10
 - 50
-^ $\sqrt{100\cdot\frac14}$. ¦ $\sqrt{100\cdot\frac14}$.
-? $\operatorname{Var}(X-Y)$ untuk $X,Y$ bebas dengan variansi 9 dan 16? ¦ $\operatorname{Var}(X-Y)$ for independent $X,Y$ with variances 9 and 16?
+^ $\sqrt{np(1-p)}=\sqrt{100\cdot\frac14}$.
+? $X$ dan $Y$ saling bebas dengan variansi 9 dan 16. Berapa $\operatorname{Var}(X-Y)$? ¦ $X$ and $Y$ are independent with variances 9 and 16. What is $\operatorname{Var}(X-Y)$?
 + 25
 - $-7$
 - 7
 - 5
-^ Variansi menambah, juga untuk selisih. ¦ Variances add, for differences too.
-? Survei 1000 orang di kota berpenduduk sejuta, dan di negara berpenduduk 280 juta. Mana yang lebih teliti? ¦ A survey of 1000 people in a city of a million, and in a country of 280 million. Which is more precise?
-+ Hampir sama ¦ Almost the same
-- Yang di kota, 280 kali ¦ The city, by 280 times
-- Yang di negara ¦ The country
-- Yang di kota, 17 kali ¦ The city, by 17 times
-^ Faktor $\frac{N-n}{N-1}$ hampir 1 di keduanya. ¦ The factor $\frac{N-n}{N-1}$ is almost 1 in both.
-? Koin dengan $P=\frac14$ dilempar sampai berhasil, dan tiap percobaan memakan 3 detik. Rata-rata lamanya? ¦ A coin with $P=\frac14$ is tossed until it succeeds, each trial taking 3 seconds. The mean duration?
-+ 12
-- 4
-- 0.75
-- 48
-^ $3\cdot\frac1{1/4}$ detik. ¦ $3\cdot\frac1{1/4}$ seconds.
-? Diketahui $p_X$ dan $p_Y$. Kapan $p_{X,Y}$ bisa ditentukan? ¦ You know $p_X$ and $p_Y$. When can $p_{X,Y}$ be determined?
-+ Kalau diketahui bahwa keduanya bebas ¦ If you know that they are independent
+^ Variansi dijumlahkan, juga untuk sebuah selisih, karena $(-1)^2=1$. ¦ Variances add, for a difference too, because $(-1)^2=1$.
+? Sebuah survei menanyai 1000 orang di sebuah kota dengan sejuta penduduk, dan survei lain 1000 orang di sebuah negara dengan 280 juta penduduk. Mana yang lebih teliti? ¦ One survey asks 1000 people in a city of a million, and another asks 1000 people in a country of 280 million. Which is more precise?
++ Keduanya hampir sama teliti ¦ Both are almost equally precise
+- Yang di kota, 280 kali lebih teliti ¦ The one in the city, 280 times more precise
+- Yang di negara ¦ The one in the country
+- Yang di kota, 17 kali lebih teliti ¦ The one in the city, 17 times more precise
+^ Faktor $\frac{N-n}{N-1}$ hampir 1 untuk keduanya. ¦ The factor $\frac{N-n}{N-1}$ is almost 1 for both.
+? Sebuah percobaan berhasil dengan peluang $\frac14$ dan memakan waktu 3 detik. Ia diulang sampai berhasil. Berapa lama itu rata-rata? ¦ A trial succeeds with probability $\frac14$ and takes 3 seconds. It is repeated until it succeeds. How long does that take on average?
++ 12 detik ¦ 12 seconds
+- 4 detik ¦ 4 seconds
+- 0.75 detik ¦ 0.75 seconds
+- 48 detik ¦ 48 seconds
+^ Rata-rata dibutuhkan 4 percobaan, masing-masing 3 detik. ¦ It takes 4 trials on average, of 3 seconds each.
+? Diketahui $p_X$ dan $p_Y$. Kapan $p_{X,Y}$ bisa ditentukan dari keduanya? ¦ $p_X$ and $p_Y$ are given. When can $p_{X,Y}$ be determined from them?
++ Kalau juga diketahui bahwa $X$ dan $Y$ saling bebas ¦ If it is also known that $X$ and $Y$ are independent
 - Selalu ¦ Always
-- Kalau rata-ratanya sama ¦ If the means agree
-- Nggak pernah ¦ Never
-^ Kebebasan memberi hasil kalinya. ¦ Independence gives the product.
+- Kalau harapan keduanya sama ¦ If their expectations are equal
+- Tidak pernah ¦ Never
+^ Kalau saling bebas, tabel gabungannya adalah hasil kali $p_X(x)\,p_Y(y)$. ¦ If they are independent, the joint table is the product $p_X(x)\,p_Y(y)$.
 `),
 ];
