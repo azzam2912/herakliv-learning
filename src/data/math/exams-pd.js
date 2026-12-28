@@ -3,130 +3,559 @@ import { exam, part, r } from '../circuits/exam.js';
 
 const { PI, acos, acosh, atan, atan2, cos, cosh, exp, log, sin, sinh, sqrt, tan } = Math;
 const D = PI / 180;
-const same = (s) => [s, s];
 const putnam = (year) => ({ source: { name: `Putnam ${year}`, url: `https://kskedlaya.org/putnam-archive/${year}.pdf` } });
 const V = 0.4 ** (2 / 3); // where the salt in the draining tank peaks, as a fraction of the full tank
 const agm = (k) => { let [a, b] = [1, sqrt(1 - k * k)]; for (let i = 0; i < 8; i++) [a, b] = [(a + b) / 2, sqrt(a * b)]; return 1 / a; }; // period of a pendulum over that of small swings
 
 const FIRST = [
   exam('pd-x-arah', 'pd-arah', 35, ['Pagar, cabang, dan ledakan', 'Fences, branches and blow-ups'],
-    [r`Beberapa persamaan pendek. Bagian yang satu nggak bergantung pada yang lain.`, r`Some short equations. The parts do not depend on each other.`], {},
-    [r`Untuk $y'=y-x^2$ coba polinom derajat dua. Untuk $3y^{2/3}$ ingat solusi yang diam dulu.`, r`For $y'=y-x^2$ try a polynomial of degree two. For $3y^{2/3}$ remember the solutions that wait first.`],
-    part([r`$y'=y-x^2$ punya satu solusi berupa polinom. Nilainya di $x=1$?`, r`$y'=y-x^2$ has one solution that is a polynomial. Its value at $x=1$?`], '', 5, [r`$y=x^2+2x+2$. Cek: $2x+2=y-x^2$ ✓.`, r`$y=x^2+2x+2$. Check: $2x+2=y-x^2$ ✓.`], 0),
-    part([r`Persamaan yang sama dengan $y(0)=1$. $y(2)$?`, r`The same equation with $y(0)=1$. $y(2)$?`], '', 10 - exp(2), [r`$y=x^2+2x+2-e^x$. Sedikit di bawah pagar polinom, jadi akhirnya jatuh ke $-\infty$.`, r`$y=x^2+2x+2-e^x$. Slightly below the polynomial fence, so it finally falls to $-\infty$.`]),
-    part([r`$y'=3y^{2/3}$, $y(0)=0$, dan $y(5)=8$. Sampai $x$ berapa solusinya diam di 0?`, r`$y'=3y^{2/3}$, $y(0)=0$ and $y(5)=8$. Up to which $x$ does the solution rest at 0?`], '', 3, [r`$(5-c)^3=8$. Syarat awalnya nggak menentukan $c$, jadi dibutuhkan syarat kedua.`, r`$(5-c)^3=8$. The initial value does not fix $c$, so a second condition is needed.`], 0),
-    part([r`$y'=1+y^2$, $y(0)=1$. Di $x$ berapa ia meledak?`, r`$y'=1+y^2$, $y(0)=1$. At which $x$ does it blow up?`], '', PI / 4, [r`$y=\tan\left(x+\frac\pi4\right)$.`, r`$y=\tan\left(x+\frac\pi4\right)$.`]),
-    part([r`$f$ Lipschitz dengan $L=3$. Dua titik awal berselisih $10^{-4}$. Batas Grönwall untuk selisihnya setelah 2 satuan?`, r`$f$ is Lipschitz with $L=3$. Two starts differ by $10^{-4}$. Grönwall's bound on their difference after 2 units?`], '', 1e-4 * exp(6), [r`$10^{-4}e^6$.`, r`$10^{-4}e^6$.`]),
-    part([r`Iterasi Picard untuk $y'=y$, $y(0)=1$, mulai dari $y_0=1$. $y_3(1)$?`, r`Picard's iteration for $y'=y$, $y(0)=1$, starting from $y_0=1$. $y_3(1)$?`], '', 8 / 3, [r`$1+1+\frac12+\frac16$.`, r`$1+1+\frac12+\frac16$.`])),
+    [r`Sebuah **persamaan diferensial** orde satu, $y'=f(x,y)$, memberi kemiringan solusinya di setiap titik bidang. **Syarat awal** $y(x_0)=y_0$ memilih satu solusi, tetapi hanya kalau $f$ cukup mulus.
+
+Teorema keberadaan dan ketunggalan memerlukan bahwa $f$ **Lipschitz** dalam $y$: ada bilangan $L$ dengan $\lvert f(x,y_1)-f(x,y_2)\rvert\le L\lvert y_1-y_2\rvert$. Maka solusinya ada dan hanya satu. Selisih dua solusi lalu tumbuh paling cepat dengan faktor $e^{L\lvert x-x_0\rvert}$. Itulah batas Grönwall.
+
+Bukti teorema itu memakai **iterasi Picard**. Kita mulai dari $y_0(x)=y(x_0)$, lalu menghitung
+
+$$y_{n+1}(x)=y(x_0)+\int_{x_0}^xf\left(s,y_n(s)\right)ds$$
+
+berulang kali. Bagian (a) dan (b) memakai persamaan yang sama, dan yang lain berdiri sendiri.`, r`A first order **differential equation**, $y'=f(x,y)$, gives the slope of its solution at every point of the plane. An **initial condition** $y(x_0)=y_0$ picks one solution, but only if $f$ is smooth enough.
+
+The theorem of existence and uniqueness needs $f$ to be **Lipschitz** in $y$: there is a number $L$ with $\lvert f(x,y_1)-f(x,y_2)\rvert\le L\lvert y_1-y_2\rvert$. Then there is one solution and only one. The difference of two solutions then grows at most by the factor $e^{L\lvert x-x_0\rvert}$. That is Grönwall's bound.
+
+The proof of that theorem uses **Picard's iteration**. We start from $y_0(x)=y(x_0)$, and compute
+
+$$y_{n+1}(x)=y(x_0)+\int_{x_0}^xf\left(s,y_n(s)\right)ds$$
+
+again and again. Parts (a) and (b) use the same equation, and the others stand on their own.`], {},
+    [r`Untuk (a), coba polinom berderajat dua dengan koefisien yang belum diketahui. Untuk (c), ingat bahwa solusinya boleh diam di 0 dulu.`, r`For (a), try a polynomial of degree two with unknown coefficients. For (c), remember that the solution may rest at 0 first.`],
+    part([r`Persamaan $y'=y-x^2$ punya tepat satu solusi yang berupa polinom. Berapa nilainya di $x=1$?`, r`The equation $y'=y-x^2$ has exactly one solution that is a polynomial. What is its value at $x=1$?`], '', 5, [r`Coba $y=ax^2+bx+c$. Maka $2ax+b=(a-1)x^2+bx+c$, jadi $a=1$, $b=2a=2$, dan $c=b=2$. Solusinya $y=x^2+2x+2$, dan $y(1)=5$.`, r`Try $y=ax^2+bx+c$. Then $2ax+b=(a-1)x^2+bx+c$, so $a=1$, $b=2a=2$ and $c=b=2$. The solution is $y=x^2+2x+2$, and $y(1)=5$.`], 0),
+    part([r`Berapa $y(2)$ untuk solusi persamaan yang sama dengan $y(0)=1$?`, r`What is $y(2)$ for the solution of the same equation with $y(0)=1$?`], '', 10 - exp(2), [r`Semua solusi adalah $y=x^2+2x+2+Ce^x$, karena selisih dua solusi memenuhi $u'=u$. Dari $y(0)=1$ kita dapat $C=-1$. Jadi $y(2)=10-e^2=2.61$.
+
+Solusi ini mulai sedikit di bawah polinomnya, dan karena itu akhirnya jatuh ke $-\infty$. Polinom itu bekerja seperti pagar di antara dua jenis solusi.`, r`All solutions are $y=x^2+2x+2+Ce^x$, because the difference of two solutions satisfies $u'=u$. From $y(0)=1$ we get $C=-1$. So $y(2)=10-e^2=2.61$.
+
+This solution starts a little below the polynomial, and therefore falls to $-\infty$ in the end. The polynomial acts like a fence between two kinds of solutions.`]),
+    part([r`Sebuah solusi dari $y'=3y^{2/3}$ memenuhi $y(0)=0$ dan $y(5)=8$. Sampai nilai $x$ yang mana ia tetap di 0?`, r`A solution of $y'=3y^{2/3}$ satisfies $y(0)=0$ and $y(5)=8$. Up to which value of $x$ does it stay at 0?`], '', 3, [r`Solusi yang tidak nol adalah $y=(x-c)^3$. Karena $y=0$ juga sebuah solusi, keduanya boleh disambung di $x=c$. Dari $(5-c)^3=8$ kita dapat $c=3$.
+
+Syarat $y(0)=0$ saja tidak menentukan $c$. Ketunggalannya gagal karena $y^{2/3}$ tidak Lipschitz di $y=0$.`, r`The nonzero solutions are $y=(x-c)^3$. Because $y=0$ is a solution as well, the two may be joined at $x=c$. From $(5-c)^3=8$ we get $c=3$.
+
+The condition $y(0)=0$ alone does not fix $c$. Uniqueness fails because $y^{2/3}$ is not Lipschitz at $y=0$.`], 0),
+    part([r`Solusi dari $y'=1+y^2$ dengan $y(0)=1$ menjadi tak hingga di sebuah nilai $x>0$. Yang mana?`, r`The solution of $y'=1+y^2$ with $y(0)=1$ becomes infinite at some $x>0$. Which one?`], '', PI / 4, [r`Pisahkan peubahnya: $\frac{dy}{1+y^2}=dx$, jadi $\arctan y=x+\frac\pi4$, dan $y=\tan\left(x+\frac\pi4\right)$. Tangen itu meledak saat $x+\frac\pi4=\frac\pi2$, jadi di $x=\frac\pi4=0.785$.`, r`Separate the variables: $\frac{dy}{1+y^2}=dx$, so $\arctan y=x+\frac\pi4$, and $y=\tan\left(x+\frac\pi4\right)$. That tangent blows up when $x+\frac\pi4=\frac\pi2$, so at $x=\frac\pi4=0.785$.`]),
+    part([r`Fungsi $f$ Lipschitz dengan $L=3$. Dua solusi mulai dari nilai yang berselisih $10^{-4}$. Berapa batas Grönwall untuk selisihnya setelah $x$ bertambah 2?`, r`The function $f$ is Lipschitz with $L=3$. Two solutions start from values that differ by $10^{-4}$. What is Grönwall's bound on their difference after $x$ has grown by 2?`], '', 1e-4 * exp(6), [r`$10^{-4}\cdot e^{3\cdot2}=10^{-4}e^6=0.0403$. Jadi kesalahan kecil di awal bisa tumbuh 400 kali, tetapi tidak lebih.`, r`$10^{-4}\cdot e^{3\cdot2}=10^{-4}e^6=0.0403$. So a small initial error can grow 400 times, but no more.`]),
+    part([r`Kita pakai iterasi Picard untuk $y'=y$ dengan $y(0)=1$, mulai dari $y_0=1$. Berapa $y_3(1)$?`, r`We use Picard's iteration for $y'=y$ with $y(0)=1$, starting from $y_0=1$. What is $y_3(1)$?`], '', 8 / 3, [r`Setiap langkah mengintegralkan yang sebelumnya dan menambahkan 1: $y_1=1+x$, $y_2=1+x+\frac{x^2}2$, dan $y_3=1+x+\frac{x^2}2+\frac{x^3}6$. Di $x=1$ itu $1+1+\frac12+\frac16=\frac83$.
+
+Iterasinya membangun deret Taylor dari $e^x$, satu suku setiap langkah.`, r`Every step integrates the previous one and adds 1: $y_1=1+x$, $y_2=1+x+\frac{x^2}2$ and $y_3=1+x+\frac{x^2}2+\frac{x^3}6$. At $x=1$ that is $1+1+\frac12+\frac16=\frac83$.
+
+The iteration builds the Taylor series of $e^x$, one term per step.`])),
+
   exam('pd-x-numerik', 'pd-numerik', 35, ['Tiga metode, satu persamaan', 'Three methods, one equation'],
-    [r`$y'=-2ty$, $y(0)=1$ untuk tiga bagian pertama. Hitung dengan tangan.`, r`$y'=-2ty$, $y(0)=1$ for the first three parts. Work by hand.`], {},
-    [r`Jangan lupa menggeser $t$ juga di $k_2,k_3,k_4$. Solusinya $e^{-t^2}$.`, r`Do not forget to move $t$ as well in $k_2,k_3,k_4$. The solution is $e^{-t^2}$.`],
-    part([r`Euler, dua langkah $h=0.25$: $y(0.5)\approx$?`, r`Euler, two steps of $h=0.25$: $y(0.5)\approx$?`], '', 0.875, [r`$y_1=1$ (kemiringan awal 0), $y_2=1-0.25\cdot2\cdot0.25$.`, r`$y_1=1$ (initial slope 0), $y_2=1-0.25\cdot2\cdot0.25$.`], 0),
-    part([r`Titik tengah, satu langkah $h=0.5$?`, r`Midpoint, one step of $h=0.5$?`], '', 0.75, [r`$k_1=0$, $k_2=-2\cdot0.25\cdot1=-0.5$. Yang benar 0.7788.`, r`$k_1=0$, $k_2=-2\cdot0.25\cdot1=-0.5$. The truth is 0.7788.`], 0),
-    part([r`Berapa **galat** RK4 dengan satu langkah $h=0.5$ (nilai mutlak)?`, r`What is the **error** of RK4 with one step of $h=0.5$ (absolute value)?`], '', exp(-0.25) - (1 - 2.65625 / 12), [r`$k=0,\,-0.5,\,-0.4375,\,-0.78125$. $y=1-\frac{2.65625}{12}=0.778646$, dan $e^{-0.25}=0.778801$.`, r`$k=0,\,-0.5,\,-0.4375,\,-0.78125$. $y=1-\frac{2.65625}{12}=0.778646$, and $e^{-0.25}=0.778801$.`], 0.004),
-    part([r`$y'=-400(y-\cos t)$ dengan RK4. Langkah terbesar yang stabil?`, r`$y'=-400(y-\cos t)$ with RK4. The largest stable step?`], 's', 2.785293563 / 400, [r`$R(z)=1$ di $z=-2.785$.`, r`$R(z)=1$ at $z=-2.785$.`]),
-    part([r`Sebuah metode punya galat $3.2\cdot10^{-3}$ dengan $h=0.1$ dan $2.0\cdot10^{-4}$ dengan $h=0.05$. Ordenya?`, r`A method has an error of $3.2\cdot10^{-3}$ with $h=0.1$ and $2.0\cdot10^{-4}$ with $h=0.05$. Its order?`], '', 4, [r`$\log_216$.`, r`$\log_216$.`], 0),
-    part([r`Lompat katak untuk $x''=-\omega^2x$ dengan $\omega h=1$. Frekuensi hasil dibagi $\omega$?`, r`Leapfrog for $x''=-\omega^2x$ with $\omega h=1$. The resulting frequency divided by $\omega$?`], '', PI / 3, [r`$2\arcsin\frac12$. Urutannya berulang tiap 6 langkah: $1,\frac12,-\frac12,-1,\dots$`, r`$2\arcsin\frac12$. The sequence repeats every 6 steps: $1,\frac12,-\frac12,-1,\dots$`])),
+    [r`Kebanyakan persamaan diferensial $y'=f(t,y)$ tidak punya solusi dengan rumus. Komputer lalu maju dalam langkah kecil $h$. Tiga metode dari babnya:
+
+**Euler** memakai kemiringan di awal langkah: $y_{n+1}=y_n+h\,f(t_n,y_n)$.
+
+**Titik tengah** memakai $k_1=f(t_n,y_n)$ untuk menaksir titik di tengah, lalu melangkah dengan kemiringan di sana: $k_2=f\left(t_n+\frac h2,\,y_n+\frac h2k_1\right)$ dan $y_{n+1}=y_n+hk_2$.
+
+**RK4** memakai empat kemiringan. $k_1$ dan $k_2$ seperti di atas, $k_3=f\left(t_n+\frac h2,\,y_n+\frac h2k_2\right)$, $k_4=f(t_n+h,\,y_n+hk_3)$, dan
+
+$$y_{n+1}=y_n+\frac h6(k_1+2k_2+2k_3+k_4)$$
+
+Sebuah metode punya **orde** $p$ kalau galatnya sebanding dengan $h^p$. Bagian (a) sampai (c) memakai $y'=-2ty$ dengan $y(0)=1$, yang solusi tepatnya $y=e^{-t^2}$. Yang lain berdiri sendiri.`, r`Most differential equations $y'=f(t,y)$ have no solution by formula. A computer then moves forward in small steps $h$. Three methods from the chapter:
+
+**Euler** uses the slope at the start of the step: $y_{n+1}=y_n+h\,f(t_n,y_n)$.
+
+**Midpoint** uses $k_1=f(t_n,y_n)$ to estimate the point in the middle, and then steps with the slope there: $k_2=f\left(t_n+\frac h2,\,y_n+\frac h2k_1\right)$ and $y_{n+1}=y_n+hk_2$.
+
+**RK4** uses four slopes. $k_1$ and $k_2$ are as above, $k_3=f\left(t_n+\frac h2,\,y_n+\frac h2k_2\right)$, $k_4=f(t_n+h,\,y_n+hk_3)$, and
+
+$$y_{n+1}=y_n+\frac h6(k_1+2k_2+2k_3+k_4)$$
+
+A method has **order** $p$ if its error is proportional to $h^p$. Parts (a) to (c) use $y'=-2ty$ with $y(0)=1$, whose exact solution is $y=e^{-t^2}$. The others stand on their own.`], {},
+    [r`Di $k_2$, $k_3$, dan $k_4$ bukan hanya $y$ yang berubah, tetapi juga $t$.`, r`In $k_2$, $k_3$ and $k_4$ not only $y$ changes, but $t$ as well.`],
+    part([r`Berapa taksiran untuk $y(0.5)$ dengan dua langkah Euler sebesar $h=0.25$?`, r`What is the estimate of $y(0.5)$ after two Euler steps of $h=0.25$?`], '', 0.875, [r`Di $t=0$ kemiringannya 0, jadi $y_1=1$. Di $t=0.25$ kemiringannya $-2\cdot0.25\cdot1=-0.5$, jadi $y_2=1-0.25\cdot0.5=0.875$. Nilai yang tepat $e^{-0.25}=0.7788$.`, r`At $t=0$ the slope is 0, so $y_1=1$. At $t=0.25$ the slope is $-2\cdot0.25\cdot1=-0.5$, so $y_2=1-0.25\cdot0.5=0.875$. The exact value is $e^{-0.25}=0.7788$.`], 0),
+    part([r`Berapa taksiran untuk $y(0.5)$ dengan satu langkah titik tengah sebesar $h=0.5$?`, r`What is the estimate of $y(0.5)$ after one midpoint step of $h=0.5$?`], '', 0.75, [r`$k_1=0$, dan $k_2=-2\cdot0.25\cdot1=-0.5$. Jadi $y=1-0.5\cdot0.5=0.75$. Ini memakai dua kemiringan, sama seperti Euler di bagian (a), tetapi hasilnya lebih dekat.`, r`$k_1=0$, and $k_2=-2\cdot0.25\cdot1=-0.5$. So $y=1-0.5\cdot0.5=0.75$. This uses two slopes, just like Euler in part (a), but the result is closer.`], 0),
+    part([r`Berapa nilai mutlak dari **galat** di $y(0.5)$ dengan satu langkah RK4 sebesar $h=0.5$?`, r`What is the absolute value of the **error** in $y(0.5)$ after one RK4 step of $h=0.5$?`], '', exp(-0.25) - (1 - 2.65625 / 12), [r`Keempat kemiringannya:
+
+$$k_1=0,\quad k_2=-0.5,\quad k_3=-2\cdot0.25\cdot0.875=-0.4375,\quad k_4=-2\cdot0.5\cdot0.78125=-0.78125$$
+
+Jadi $y=1-\frac{0.5}6\cdot2.65625=0.778646$. Nilai yang tepat $0.778801$, dan galatnya hanya $1.55\cdot10^{-4}$.`, r`The four slopes are
+
+$$k_1=0,\quad k_2=-0.5,\quad k_3=-2\cdot0.25\cdot0.875=-0.4375,\quad k_4=-2\cdot0.5\cdot0.78125=-0.78125$$
+
+So $y=1-\frac{0.5}6\cdot2.65625=0.778646$. The exact value is $0.778801$, and the error is only $1.55\cdot10^{-4}$.`], 0.004),
+    part([r`Untuk $y'=\lambda y$ satu langkah RK4 mengalikan $y$ dengan $R(z)=1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}$, dengan $z=\lambda h$. Metodenya **stabil** kalau $\lvert R(z)\rvert\le1$. Berapa langkah terbesar yang stabil untuk $y'=-400(y-\cos t)$?`, r`For $y'=\lambda y$ one RK4 step multiplies $y$ by $R(z)=1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}$, with $z=\lambda h$. The method is **stable** if $\lvert R(z)\rvert\le1$. What is the largest stable step for $y'=-400(y-\cos t)$?`], 's', 2.785293563 / 400, [r`Selisih ke solusi yang lambat memenuhi $u'=-400u$, jadi $\lambda=-400$. Untuk $z$ negatif $R(z)=1$ tercapai di $z=-2.785$, dan di luar itu galatnya tumbuh. Jadi $h=\frac{2.785}{400}=6.96$ ms.
+
+Solusinya sendiri mengikuti $\cos t$ yang lambat. Langkahnya tetap harus sekecil ini, dan persamaan seperti itu disebut **kaku**.`, r`The difference from the slow solution satisfies $u'=-400u$, so $\lambda=-400$. For negative $z$, $R(z)=1$ is reached at $z=-2.785$, and beyond it the error grows. So $h=\frac{2.785}{400}=6.96$ ms.
+
+The solution itself follows the slow $\cos t$. The step must still be this small, and such an equation is called **stiff**.`]),
+    part([r`Sebuah metode punya galat $3.2\cdot10^{-3}$ dengan $h=0.1$, dan $2.0\cdot10^{-4}$ dengan $h=0.05$. Berapa ordenya?`, r`A method has an error of $3.2\cdot10^{-3}$ with $h=0.1$, and $2.0\cdot10^{-4}$ with $h=0.05$. What is its order?`], '', 4, [r`Setengah langkah membuat galatnya 16 kali lebih kecil. Dengan galat sebanding $h^p$ berlaku $2^p=16$, jadi $p=4$.`, r`Half the step makes the error 16 times smaller. With an error proportional to $h^p$ we have $2^p=16$, so $p=4$.`], 0),
+    part([r`Metode **lompat katak** untuk getaran $x''=-\omega^2x$ adalah $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$. Ia memberi getaran dengan frekuensi yang sedikit salah. Berapa frekuensi hasilnya dibagi $\omega$, kalau $\omega h=1$?`, r`The **leapfrog** method for the vibration $x''=-\omega^2x$ is $x_{n+1}-2x_n+x_{n-1}=-\omega^2h^2x_n$. It gives a vibration with a slightly wrong frequency. What is the resulting frequency divided by $\omega$, if $\omega h=1$?`], '', PI / 3, [r`Masukkan $x_n=\cos(\omega'hn)$. Karena $x_{n+1}+x_{n-1}=2\cos(\omega'h)\,x_n$, kita dapat $2\cos(\omega'h)-2=-\omega^2h^2=-1$, jadi $\cos(\omega'h)=\frac12$ dan $\omega'h=\frac\pi3$.
+
+Frekuensinya 1.047 kali terlalu besar. Urutannya $1,\frac12,-\frac12,-1,\dots$ berulang setiap enam langkah, dan amplitudonya tidak pernah tumbuh atau meluruh.`, r`Insert $x_n=\cos(\omega'hn)$. Because $x_{n+1}+x_{n-1}=2\cos(\omega'h)\,x_n$, we get $2\cos(\omega'h)-2=-\omega^2h^2=-1$, so $\cos(\omega'h)=\frac12$ and $\omega'h=\frac\pi3$.
+
+The frequency is too high by a factor of 1.047. The sequence $1,\frac12,-\frac12,-1,\dots$ repeats every six steps, and its amplitude never grows or decays.`])),
+
   exam('pd-x-linear', 'pd-linear', 40, ['Tangki yang dikuras', 'A draining tank'],
-    [r`Tangki 200 L berisi air murni. Air garam 20 g/L masuk 3 L/menit, campurannya keluar 5 L/menit, jadi tangkinya kosong setelah 100 menit. Tiga bagian terakhir berdiri sendiri.`, r`A 200 L tank holds pure water. Brine of 20 g/L flows in at 3 L/min, the mixture flows out at 5 L/min, so the tank is empty after 100 minutes. The last three parts stand alone.`], {},
-    [r`$V=200-2t$ dan $y'+\frac{5}{V}y=60$. $y=20V$ adalah solusi khusus.`, r`$V=200-2t$ and $y'+\frac{5}{V}y=60$. $y=20V$ is a particular solution.`],
-    part([r`Berapa gram garam di menit ke-50?`, r`How many grams of salt at minute 50?`], '', 20 * (100 - 200 * 0.5 ** 2.5), [r`$y=20\left(V-200\left(\frac V{200}\right)^{5/2}\right)$ di $V=100$.`, r`$y=20\left(V-200\left(\frac V{200}\right)^{5/2}\right)$ at $V=100$.`]),
-    part([r`Di menit berapa garamnya paling banyak?`, r`At which minute is there most salt?`], '', 100 * (1 - V), [r`$\frac{dy}{dV}=0$: $\left(\frac V{200}\right)^{3/2}=\frac25$, $V=108.6$ L.`, r`$\frac{dy}{dV}=0$: $\left(\frac V{200}\right)^{3/2}=\frac25$, $V=108.6$ L.`]),
-    part([r`$ty'+2y=4t^2$, $y(1)=2$. $y(2)$?`, r`$ty'+2y=4t^2$, $y(1)=2$. $y(2)$?`], '', 4.25, [r`$(t^2y)'=4t^3$, $t^2y=t^4+1$.`, r`$(t^2y)'=4t^3$, $t^2y=t^4+1$.`], 0),
-    part([r`Benda 37 °C ditinggal di ruang 21 °C. Jam 23.00 suhunya 30 °C, jam 24.00 28 °C. Berapa jam sebelum 23.00 ia ditinggal?`, r`An object at 37 °C is left in a room at 21 °C. At 23:00 it is at 30 °C, at 24:00 at 28 °C. How many hours before 23:00 was it left?`], '', log(16 / 9) / log(9 / 7), [r`Selisihnya 16, 9, 7. $k=\ln\frac97$ per jam, $t=\frac{\ln(16/9)}k$.`, r`The differences are 16, 9, 7. $k=\ln\frac97$ per hour, $t=\frac{\ln(16/9)}k$.`]),
-    part([r`$y'-2y=-10\cos t$ punya tepat satu solusi yang terbatas untuk $t\ge0$. $y(0)$-nya?`, r`$y'-2y=-10\cos t$ has exactly one solution that is bounded for $t\ge0$. Its $y(0)$?`], '', 4, [r`Semua yang lain memuat $e^{2t}$. $\operatorname{Re}\frac{-10e^{it}}{i-2}=4\cos t-2\sin t$.`, r`All others contain $e^{2t}$. $\operatorname{Re}\frac{-10e^{it}}{i-2}=4\cos t-2\sin t$.`])),
+    [r`Persamaan linear orde satu, $y'+p(t)\,y=q(t)$, diselesaikan dengan **faktor integrasi** $\mu=e^{\int p\,dt}$. Setelah dikalikan dengan $\mu$ ruas kirinya menjadi satu turunan, $(\mu y)'=\mu q$. Cara lain: solusi umumnya adalah satu solusi khusus ditambah kelipatan dari solusi untuk $q=0$.
+
+**Untuk bagian (a) dan (b).** Sebuah tangki berisi 200 L air murni. Mulai dari $t=0$ air garam dengan 20 g garam per liter masuk dengan 3 L/menit. Isinya selalu tercampur rata, dan campurannya keluar dengan 5 L/menit. Jadi volumenya $V=200-2t$, dan tangkinya kosong setelah 100 menit. $y(t)$ adalah massa garam di dalam tangki, dalam gram, dan $t$ dalam menit.
+
+Bagian (c), (d), dan (e) berdiri sendiri.`, r`The linear equation of first order, $y'+p(t)\,y=q(t)$, is solved with the **integrating factor** $\mu=e^{\int p\,dt}$. After multiplying by $\mu$ the left side becomes a single derivative, $(\mu y)'=\mu q$. Another way: the general solution is one particular solution plus a multiple of the solution for $q=0$.
+
+**For parts (a) and (b).** A tank holds 200 L of pure water. From $t=0$ on, brine with 20 g of salt per litre flows in at 3 L/min. The contents are always well mixed, and the mixture flows out at 5 L/min. So the volume is $V=200-2t$, and the tank is empty after 100 minutes. $y(t)$ is the mass of salt in the tank, in grams, and $t$ is in minutes.
+
+Parts (c), (d) and (e) stand on their own.`], {},
+    [r`Garam yang keluar per menit adalah 5 L kali konsentrasinya, $\frac yV$. Tangki dengan konsentrasi 20 g/L akan tetap seperti itu, jadi $y=20V$ adalah solusi khusus.`, r`The salt that leaves per minute is 5 L times the concentration, $\frac yV$. A tank with the concentration 20 g/L would keep it, so $y=20V$ is a particular solution.`],
+    part([r`Berapa gram garam yang ada di dalam tangki setelah 50 menit?`, r`How many grams of salt are in the tank after 50 minutes?`], '', 20 * (100 - 200 * 0.5 ** 2.5), [r`Persamaannya $y'=60-\frac{5y}V$. Tulis sebagai fungsi dari $V$, dengan $\frac{dV}{dt}=-2$. Persamaan tanpa ruas kanan menjadi $\frac{dy}{dV}=\frac{5y}{2V}$, dengan solusi $V^{5/2}$. Jadi
+
+$$y=20V+CV^{5/2}$$
+
+Dari $y=0$ di $V=200$ kita dapat
+
+$$y=20\left(V-200\left(\frac V{200}\right)^{5/2}\right)$$
+
+Setelah 50 menit $V=100$, dan $y=20(100-35.36)=1293$ g.`, r`The equation is $y'=60-\frac{5y}V$. Write it as a function of $V$, with $\frac{dV}{dt}=-2$. The equation without a right-hand side becomes $\frac{dy}{dV}=\frac{5y}{2V}$, with the solution $V^{5/2}$. So
+
+$$y=20V+CV^{5/2}$$
+
+From $y=0$ at $V=200$ we get
+
+$$y=20\left(V-200\left(\frac V{200}\right)^{5/2}\right)$$
+
+After 50 minutes $V=100$, and $y=20(100-35.36)=1293$ g.`]),
+    part([r`Setelah berapa menit garam di dalam tangki paling banyak?`, r`After how many minutes is there most salt in the tank?`], '', 100 * (1 - V), [r`$\frac{dy}{dV}=20\left(1-\frac52\left(\frac V{200}\right)^{3/2}\right)=0$ memberi $\left(\frac V{200}\right)^{3/2}=\frac25$, jadi $V=108.6$ L. Itu terjadi di $t=\frac{200-108.6}2=45.7$ menit.`, r`$\frac{dy}{dV}=20\left(1-\frac52\left(\frac V{200}\right)^{3/2}\right)=0$ gives $\left(\frac V{200}\right)^{3/2}=\frac25$, so $V=108.6$ L. That happens at $t=\frac{200-108.6}2=45.7$ minutes.`]),
+    part([r`Berapa $y(2)$ kalau $ty'+2y=4t^2$ dan $y(1)=2$?`, r`What is $y(2)$ if $ty'+2y=4t^2$ and $y(1)=2$?`], '', 4.25, [r`Bagi dengan $t$: $y'+\frac2ty=4t$. Faktor integrasinya $t^2$, jadi $(t^2y)'=4t^3$ dan $t^2y=t^4+C$. Dari $y(1)=2$ kita dapat $C=1$. Jadi $y(2)=\frac{16+1}4=4.25$.`, r`Divide by $t$: $y'+\frac2ty=4t$. The integrating factor is $t^2$, so $(t^2y)'=4t^3$ and $t^2y=t^4+C$. From $y(1)=2$ we get $C=1$. So $y(2)=\frac{16+1}4=4.25$.`], 0),
+    part([r`Sebuah benda dengan suhu 37 °C ditinggalkan di ruangan dengan suhu 21 °C. Menurut hukum pendinginan Newton laju pendinginannya sebanding dengan selisih suhu ke ruangan. Jam 23.00 suhunya 30 °C, dan jam 24.00 suhunya 28 °C. Berapa jam sebelum 23.00 benda itu ditinggalkan?`, r`An object at 37 °C is left in a room at 21 °C. By Newton's law of cooling, the rate of cooling is proportional to the temperature difference to the room. At 23:00 its temperature is 30 °C, and at 24:00 it is 28 °C. How many hours before 23:00 was the object left there?`], '', log(16 / 9) / log(9 / 7), [r`Selisihnya meluruh seperti $e^{-kt}$. Di antara 23.00 dan 24.00 ia turun dari 9 ke 7, jadi $k=\ln\frac97=0.251$ per jam. Untuk turun dari 16 ke 9 perlu
+
+$$t=\frac{\ln(16/9)}k=2.29\text{ jam}$$`, r`The difference decays like $e^{-kt}$. Between 23:00 and 24:00 it falls from 9 to 7, so $k=\ln\frac97=0.251$ per hour. Falling from 16 to 9 takes
+
+$$t=\frac{\ln(16/9)}k=2.29\text{ hours}$$`]),
+    part([r`Persamaan $y'-2y=-10\cos t$ punya tepat satu solusi yang tetap terbatas untuk semua $t\ge0$. Berapa $y(0)$ untuk solusi itu?`, r`The equation $y'-2y=-10\cos t$ has exactly one solution that stays bounded for all $t\ge0$. What is $y(0)$ for that solution?`], '', 4, [r`Solusi umumnya memuat $Ce^{2t}$, yang tumbuh tanpa batas kecuali kalau $C=0$. Yang tersisa adalah solusi yang berayun. Dengan $\cos t=\operatorname{Re}e^{it}$
+
+$$\operatorname{Re}\frac{-10e^{it}}{i-2}=\operatorname{Re}\left((4+2i)e^{it}\right)=4\cos t-2\sin t$$
+
+Jadi $y(0)=4$.`, r`The general solution contains $Ce^{2t}$, which grows without bound unless $C=0$. What is left is the oscillating solution. With $\cos t=\operatorname{Re}e^{it}$
+
+$$\operatorname{Re}\frac{-10e^{it}}{i-2}=\operatorname{Re}\left((4+2i)e^{it}\right)=4\cos t-2\sin t$$
+
+So $y(0)=4$.`])),
+
   exam('pd-x-fasor', 'pd-fasor', 30, ['Pakai satu pembagian', 'Use one division'],
-    [r`Semua bagian selesai dalam satu atau dua baris kalau ditulis sebagai eksponensial.`, r`Every part takes one or two lines when written with exponentials.`], {},
-    [r`$\operatorname{Re}$ dari yang kompleks. Untuk jumlah fasor pakai deret geometri.`, r`$\operatorname{Re}$ of something complex. For a sum of phasors use the geometric series.`],
-    part([r`Waktu maksimum pertama $8\cos t+15\sin t$ untuk $t>0$?`, r`The first maximum of $8\cos t+15\sin t$ for $t>0$?`], '', atan(15 / 8), [r`$17\cos(t-\phi)$, $\phi=\arctan\frac{15}8$.`, r`$17\cos(t-\phi)$, $\phi=\arctan\frac{15}8$.`]),
-    part([r`Amplitudo tunak $y'+3y=13\cos2t$?`, r`The steady amplitude of $y'+3y=13\cos2t$?`], '', sqrt(13), [r`$\frac{13}{|3+2i|}$.`, r`$\frac{13}{|3+2i|}$.`]),
-    part(same(r`$\int_0^\infty e^{-2t}\cos3t\,dt$?`), '', 2 / 13, [r`$\operatorname{Re}\frac1{2-3i}$.`, r`$\operatorname{Re}\frac1{2-3i}$.`]),
-    part(same(r`$1+\frac1{4!}+\frac1{8!}+\frac1{12!}+\dots$?`), '', (cosh(1) + cos(1)) / 2, [r`$y''''=y$: rata-rata $e^{t},e^{it},e^{-t},e^{-it}$, yaitu $\frac12(\cosh t+\cos t)$.`, r`$y''''=y$: the mean of $e^{t},e^{it},e^{-t},e^{-it}$, that is $\frac12(\cosh t+\cos t)$.`], 0.001),
-    part([r`Lima antena memancarkan $\cos(\omega t-30°k)$, $k=0,\dots,4$. Amplitudo jumlahnya?`, r`Five antennas send $\cos(\omega t-30°k)$, $k=0,\dots,4$. The amplitude of the sum?`], '', sin(75 * D) / sin(15 * D), [r`$\left|\frac{1-e^{-150°i}}{1-e^{-30°i}}\right|=\frac{\sin75°}{\sin15°}$.`, r`$\left|\frac{1-e^{-150°i}}{1-e^{-30°i}}\right|=\frac{\sin75°}{\sin15°}$.`])),
+    [r`Menurut rumus Euler $e^{i\theta}=\cos\theta+i\sin\theta$. Jadi setiap getaran $A\cos(\omega t-\phi)$ adalah bagian real dari $Ae^{-i\phi}e^{i\omega t}$. Bilangan kompleks $Ae^{-i\phi}$ disebut **fasor**, dan ia memuat amplitudo serta fasenya sekaligus.
+
+Keuntungannya: turunan dari $e^{i\omega t}$ hanyalah perkalian dengan $i\omega$. Persamaan diferensial untuk getaran yang tunak lalu menjadi satu pembagian bilangan kompleks. **Tunak** berarti setelah pengaruh keadaan awalnya hilang.
+
+Kelima bagian berdiri sendiri. Masing-masing selesai dalam beberapa baris kalau ditulis dengan eksponensial.`, r`By Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$. So every oscillation $A\cos(\omega t-\phi)$ is the real part of $Ae^{-i\phi}e^{i\omega t}$. The complex number $Ae^{-i\phi}$ is called a **phasor**, and it holds the amplitude and the phase at once.
+
+The gain: the derivative of $e^{i\omega t}$ is just a multiplication by $i\omega$. The differential equation for a steady oscillation then becomes one division of complex numbers. **Steady** means after the influence of the initial state has died out.
+
+The five parts stand on their own. Each takes a few lines when written with exponentials.`], {},
+    [r`Tulis setiap jawaban sebagai bagian real dari sesuatu yang kompleks. Untuk jumlah beberapa fasor pakai deret geometri.`, r`Write every answer as the real part of something complex. For a sum of several phasors use the geometric series.`],
+    part([r`Di $t>0$ yang mana $8\cos t+15\sin t$ mencapai maksimumnya untuk pertama kali?`, r`At which $t>0$ does $8\cos t+15\sin t$ reach its maximum for the first time?`], '', atan(15 / 8), [r`$8\cos t+15\sin t=\operatorname{Re}\left((8-15i)e^{it}\right)=17\cos(t-\phi)$ dengan $\tan\phi=\frac{15}8$. Maksimumnya, 17, tercapai di $t=\phi=\arctan\frac{15}8=1.08$.`, r`$8\cos t+15\sin t=\operatorname{Re}\left((8-15i)e^{it}\right)=17\cos(t-\phi)$ with $\tan\phi=\frac{15}8$. The maximum, 17, is reached at $t=\phi=\arctan\frac{15}8=1.08$.`]),
+    part([r`Berapa amplitudo dari solusi tunak $y'+3y=13\cos2t$?`, r`What is the amplitude of the steady solution of $y'+3y=13\cos2t$?`], '', sqrt(13), [r`Dengan $y=\operatorname{Re}Ye^{2it}$ persamaannya menjadi $(2i+3)Y=13$. Jadi $\lvert Y\rvert=\frac{13}{\lvert3+2i\rvert}=\frac{13}{\sqrt{13}}=\sqrt{13}=3.61$.`, r`With $y=\operatorname{Re}Ye^{2it}$ the equation becomes $(2i+3)Y=13$. So $\lvert Y\rvert=\frac{13}{\lvert3+2i\rvert}=\frac{13}{\sqrt{13}}=\sqrt{13}=3.61$.`]),
+    part([r`Hitung $\int_0^\infty e^{-2t}\cos3t\,dt$ tanpa integral parsial.`, r`Compute $\int_0^\infty e^{-2t}\cos3t\,dt$ without integration by parts.`], '', 2 / 13, [r`Integralnya bagian real dari $\int_0^\infty e^{(-2+3i)t}\,dt=\frac1{2-3i}=\frac{2+3i}{13}$. Jadi hasilnya $\frac2{13}=0.154$.`, r`The integral is the real part of $\int_0^\infty e^{(-2+3i)t}\,dt=\frac1{2-3i}=\frac{2+3i}{13}$. So the result is $\frac2{13}=0.154$.`]),
+    part([r`Berapa jumlah deret $1+\frac1{4!}+\frac1{8!}+\frac1{12!}+\dots$?`, r`What is the sum of the series $1+\frac1{4!}+\frac1{8!}+\frac1{12!}+\dots$?`], '', (cosh(1) + cos(1)) / 2, [r`Rata-rata dari $e^t$, $e^{it}$, $e^{-t}$, dan $e^{-it}$ hanya menyimpan suku dengan pangkat kelipatan empat, karena $1+i^k+(-1)^k+(-i)^k$ nol untuk $k$ yang lain. Rata-rata itu $\frac12(\cosh t+\cos t)$, dan di $t=1$ nilainya 1.0417.`, r`The mean of $e^t$, $e^{it}$, $e^{-t}$ and $e^{-it}$ keeps only the terms whose power is a multiple of four, because $1+i^k+(-1)^k+(-i)^k$ is zero for any other $k$. That mean is $\frac12(\cosh t+\cos t)$, and at $t=1$ its value is 1.0417.`], 0.001),
+    part([r`Lima antena memancarkan sinyal yang sama kuat dengan fase yang bergeser: $\cos(\omega t-30°k)$ untuk $k=0,1,2,3,4$. Berapa amplitudo dari jumlahnya?`, r`Five antennas send signals of equal strength with shifted phases: $\cos(\omega t-30°k)$ for $k=0,1,2,3,4$. What is the amplitude of their sum?`], '', sin(75 * D) / sin(15 * D), [r`Jumlah fasornya deret geometri dengan pembanding $e^{-30°i}$:
+
+$$\left\lvert\frac{1-e^{-150°i}}{1-e^{-30°i}}\right\rvert=\frac{\sin75°}{\sin15°}=3.73,$$
+
+karena $\lvert1-e^{-i\alpha}\rvert=2\sin\frac\alpha2$. Kalau semua fasenya sama, amplitudonya 5.`, r`The sum of the phasors is a geometric series with ratio $e^{-30°i}$:
+
+$$\left\lvert\frac{1-e^{-150°i}}{1-e^{-30°i}}\right\rvert=\frac{\sin75°}{\sin15°}=3.73,$$
+
+because $\lvert1-e^{-i\alpha}\rvert=2\sin\frac\alpha2$. If all phases were equal, the amplitude would be 5.`])),
+
   exam('pd-x-otonom', 'pd-otonom', 40, ['Danau yang dipancing', 'A lake that is fished'],
-    [r`Ikan di danau: $y'=0.8y\left(1-\frac y{500}\right)-h$, waktu dalam tahun. Bagian terakhir tentang penerjun, $g=9.8$ m/s².`, r`Fish in a lake: $y'=0.8y\left(1-\frac y{500}\right)-h$, time in years. The last part is about a skydiver, $g=9.8$ m/s².`], {},
-    [r`Tulis $f(y)=-\frac{r}{K}(y-p)(y-q)$. Kalau nggak ada akar, lengkapi kuadratnya dan pakai $\arctan$.`, r`Write $f(y)=-\frac{r}{K}(y-p)(y-q)$. If there are no roots, complete the square and use $\arctan$.`],
-    part([r`$h$ terbesar yang masih punya setimbang?`, r`The largest $h$ that still has an equilibrium?`], '', 100, [r`$\frac{rK}4$.`, r`$\frac{rK}4$.`], 0),
-    part([r`$h=64$. Setimbang stabilnya?`, r`$h=64$. The stable equilibrium?`], '', 400, [r`$y^2-500y+40000=0$: 100 dan 400. $f'(400)<0$.`, r`$y^2-500y+40000=0$: 100 and 400. $f'(400)<0$.`], 0),
-    part([r`$h=64$, mulai dari 250 ekor. Berapa tahun sampai 370?`, r`$h=64$, starting from 250 fish. How many years until 370?`], '', log(9) / 0.48, [r`$z=\frac{y-100}{400-y}$ naik dari 1 ke 9 dengan laju $\frac{0.8\cdot300}{500}=0.48$.`, r`$z=\frac{y-100}{400-y}$ rises from 1 to 9 at the rate $\frac{0.8\cdot300}{500}=0.48$.`]),
-    part([r`$h=125$, mulai dari 500 ekor. Berapa tahun sampai habis?`, r`$h=125$, starting from 500 fish. How many years until none are left?`], '', 10 * atan(2), [r`$u=y-250$: $u'=-(0.0016u^2+25)$. $T=\frac{2}{0.2}\arctan\left(250\sqrt{\frac{0.0016}{25}}\right)$.`, r`$u=y-250$: $u'=-(0.0016u^2+25)$. $T=\frac{2}{0.2}\arctan\left(250\sqrt{\frac{0.0016}{25}}\right)$.`]),
-    part([r`Penerjun membuka parasut di 50 m/s. Kecepatan akhir dengan parasut 5 m/s, hambatannya $\propto v^2$. Berapa detik sampai 6 m/s?`, r`A skydiver opens the parachute at 50 m/s. The terminal speed with it is 5 m/s and drag is $\propto v^2$. How many seconds until 6 m/s?`], '', (5 / 9.8) * 0.5 * (log(11) - log(11 / 9)), [r`$v=5\coth\left(\frac{gt}5+c\right)$. $\operatorname{arcoth}x=\frac12\ln\frac{x+1}{x-1}$: $\frac5{9.8}(1.199-0.100)$. Hampir seluruh kecepatannya hilang dalam setengah detik.`, r`$v=5\coth\left(\frac{gt}5+c\right)$. $\operatorname{arcoth}x=\frac12\ln\frac{x+1}{x-1}$: $\frac5{9.8}(1.199-0.100)$. Nearly all of the speed is gone in half a second.`])),
+    [r`Persamaan $y'=f(y)$ disebut **otonom**, karena waktu tidak muncul di ruas kanannya. Titik dengan $f(y)=0$ disebut **setimbang**: populasi yang mulai di sana tetap di sana. Setimbang itu **stabil** kalau $f'(y)<0$, karena populasi di dekatnya lalu kembali ke sana.
+
+Banyaknya ikan $y$ di sebuah danau memenuhi
+
+$$y'=0.8y\left(1-\frac y{500}\right)-h,$$
+
+dengan waktu dalam tahun. Suku yang pertama adalah pertumbuhan **logistik**. Untuk $y$ yang kecil ikannya bertambah 80% per tahun, dan danaunya cukup untuk 500 ekor. Bilangan $h$ adalah banyaknya ikan yang diambil per tahun.
+
+Bagian (a) sampai (d) tentang danau ini. Bagian (e) tentang seorang penerjun, dengan $g=9.8$ m/s².`, r`An equation $y'=f(y)$ is called **autonomous**, because time does not appear on its right-hand side. A point with $f(y)=0$ is an **equilibrium**: a population that starts there stays there. The equilibrium is **stable** if $f'(y)<0$, because populations near it then return to it.
+
+The number $y$ of fish in a lake satisfies
+
+$$y'=0.8y\left(1-\frac y{500}\right)-h,$$
+
+with time in years. The first term is **logistic** growth. For small $y$ the fish increase by 80% per year, and the lake has room for 500 of them. The number $h$ is how many fish are taken out per year.
+
+Parts (a) to (d) are about this lake. Part (e) is about a skydiver, with $g=9.8$ m/s².`], {},
+    [r`Kalau ada dua setimbang $p$ dan $q$, tulis $f(y)=-\frac{0.8}{500}(y-p)(y-q)$ dan pakai pecahan parsial. Kalau tidak ada, lengkapi kuadratnya, dan integralnya menjadi $\arctan$.`, r`If there are two equilibria $p$ and $q$, write $f(y)=-\frac{0.8}{500}(y-p)(y-q)$ and use partial fractions. If there is none, complete the square, and the integral becomes an $\arctan$.`],
+    part([r`Berapa $h$ terbesar yang masih memungkinkan sebuah setimbang?`, r`What is the largest $h$ that still allows an equilibrium?`], '', 100, [r`Pertumbuhan logistiknya paling besar di $y=250$, dengan nilai $0.8\cdot250\cdot\frac12=100$ ekor per tahun. Kalau lebih dari itu diambil, $y'$ negatif untuk semua $y$, dan ikannya pasti habis.`, r`The logistic growth is largest at $y=250$, with the value $0.8\cdot250\cdot\frac12=100$ fish per year. If more is taken, $y'$ is negative for every $y$, and the fish are sure to run out.`], 0),
+    part([r`Untuk $h=64$, berapa ikan di setimbang yang stabil?`, r`For $h=64$, how many fish are there in the stable equilibrium?`], '', 400, [r`$f(y)=0$ menjadi $y^2-500y+40\,000=0$, dengan akar 100 dan 400. Di 400 berlaku $f'(y)=0.8\left(1-\frac{2y}{500}\right)=-0.48<0$, jadi setimbang ini stabil. Setimbang di 100 tidak stabil: di bawahnya ikannya habis.`, r`$f(y)=0$ becomes $y^2-500y+40\,000=0$, with the roots 100 and 400. At 400 we have $f'(y)=0.8\left(1-\frac{2y}{500}\right)=-0.48<0$, so this equilibrium is stable. The one at 100 is unstable: below it the fish die out.`], 0),
+    part([r`Untuk $h=64$ danaunya mulai dengan 250 ekor. Berapa tahun sampai ada 370 ekor?`, r`For $h=64$ the lake starts with 250 fish. How many years until there are 370?`], '', log(9) / 0.48, [r`Pecahan parsial memberi bahwa $z=\frac{y-100}{400-y}$ tumbuh secara eksponensial dengan laju $\frac{0.8}{500}\cdot(400-100)=0.48$ per tahun.
+
+Di awal $z=\frac{150}{150}=1$, dan di akhir $z=\frac{270}{30}=9$. Jadi $t=\frac{\ln9}{0.48}=4.58$ tahun.`, r`Partial fractions show that $z=\frac{y-100}{400-y}$ grows exponentially at the rate $\frac{0.8}{500}\cdot(400-100)=0.48$ per year.
+
+At the start $z=\frac{150}{150}=1$, and at the end $z=\frac{270}{30}=9$. So $t=\frac{\ln9}{0.48}=4.58$ years.`]),
+    part([r`Untuk $h=125$ danaunya mulai dengan 500 ekor. Berapa tahun sampai ikannya habis?`, r`For $h=125$ the lake starts with 500 fish. How many years until there are none left?`], '', 10 * atan(2), [r`Dengan $u=y-250$ persamaannya menjadi $u'=-(0.0016u^2+25)$, dan $u$ turun dari 250 ke $-250$. Jadi
+
+$$T=\int_{-250}^{250}\frac{du}{0.0016u^2+25}=\frac2{\sqrt{0.0016\cdot25}}\arctan\left(250\sqrt{\frac{0.0016}{25}}\right)=10\arctan2=11.1$$
+
+Penurunannya paling lambat di dekat 250 ekor, dan itu mudah terlihat seperti sebuah setimbang.`, r`With $u=y-250$ the equation becomes $u'=-(0.0016u^2+25)$, and $u$ falls from 250 to $-250$. So
+
+$$T=\int_{-250}^{250}\frac{du}{0.0016u^2+25}=\frac2{\sqrt{0.0016\cdot25}}\arctan\left(250\sqrt{\frac{0.0016}{25}}\right)=10\arctan2=11.1$$
+
+The decline is slowest near 250 fish, and there it is easily mistaken for an equilibrium.`]),
+    part([r`Seorang penerjun membuka parasutnya saat kecepatannya 50 m/s. Gaya hambatnya sebanding dengan $v^2$, dan dengan parasut kecepatan akhirnya 5 m/s. Berapa detik sampai kecepatannya turun ke 6 m/s?`, r`A skydiver opens the parachute at a speed of 50 m/s. The drag force is proportional to $v^2$, and with the parachute the terminal speed is 5 m/s. How many seconds until the speed has fallen to 6 m/s?`], '', (5 / 9.8) * 0.5 * (log(11) - log(11 / 9)), [r`Persamaannya $v'=g\left(1-\frac{v^2}{25}\right)$, karena gayanya seimbang di $v=5$. Dengan $x=\frac v5$ pecahan parsial memberi
+
+$$t=\frac5g\cdot\frac12\left[\ln\frac{x+1}{x-1}\right]_{x=10}^{x=1.2}=0.510\cdot\frac12\left(\ln11-\ln\frac{11}9\right)=0.561$$
+
+Hampir seluruh kecepatannya hilang dalam setengah detik. Karena itu parasut sungguhan dibuat supaya membuka perlahan.`, r`The equation is $v'=g\left(1-\frac{v^2}{25}\right)$, because the forces balance at $v=5$. With $x=\frac v5$ partial fractions give
+
+$$t=\frac5g\cdot\frac12\left[\ln\frac{x+1}{x-1}\right]_{x=10}^{x=1.2}=0.510\cdot\frac12\left(\ln11-\ln\frac{11}9\right)=0.561$$
+
+Nearly all of the speed is gone in half a second. That is why real parachutes are made to open slowly.`])),
 ];
+
 
 const SECOND = [
   exam('pd-x-homogen', 'pd-homogen', 35, ['Suspensi mobil', 'A car suspension'],
-    [r`Seperempat mobil: 300 kg di pegas 30 000 N/m. Tiga bagian terakhir berdiri sendiri.`, r`A quarter of a car: 300 kg on a spring of 30,000 N/m. The last three parts stand alone.`], {},
-    [r`$\omega_0=10$ rad/s. Setelah dilepas diam, puncak berikutnya terjadi setengah putaran $\omega_d$ kemudian.`, r`$\omega_0=10$ rad/s. After release from rest, the next peak comes half a turn of $\omega_d$ later.`],
-    part([r`Redaman kritisnya dalam N·s/m?`, r`The critical damping in N·s/m?`], '', 6000, [r`$2\sqrt{km}$.`, r`$2\sqrt{km}$.`], 0),
-    part([r`Dengan redaman 3600 N·s/m, dilepas diam dari 5 cm. Sejauh berapa cm ia melewati titik setimbang?`, r`With damping 3600 N·s/m, released at rest from 5 cm. How many cm does it overshoot the equilibrium?`], '', 5 * exp((-6 * PI) / 8), [r`$\zeta=0.6$, $\omega_d=8$. $5e^{-6\cdot\pi/8}$.`, r`$\zeta=0.6$, $\omega_d=8$. $5e^{-6\cdot\pi/8}$.`]),
-    part(same(r`$y''+5y'+6y=0$, $y(0)=1$, $y'(0)=0$. $y(1)$?`), '', 3 * exp(-2) - 2 * exp(-3), [r`$3e^{-2t}-2e^{-3t}$.`, r`$3e^{-2t}-2e^{-3t}$.`]),
-    part([r`$y''+2y'+y=0$, $y(0)=1$, $y'(0)=-3$. Kapan ia melewati nol?`, r`$y''+2y'+y=0$, $y(0)=1$, $y'(0)=-3$. When does it pass zero?`], '', 0.5, [r`$(1-2t)e^{-t}$. Sekali, dan nggak pernah lagi.`, r`$(1-2t)e^{-t}$. Once, and never again.`], 0),
-    part(same(r`$t^2y''-2ty'+2y=0$, $y(1)=1$, $y'(1)=4$. $y(2)$?`), '', 8, [r`$s^2-3s+2=0$: $y=3t^2-2t$.`, r`$s^2-3s+2=0$: $y=3t^2-2t$.`], 0)),
+    [r`Persamaan orde dua dengan koefisien tetap, $my''+cy'+ky=0$, menggambarkan massa $m$ di sebuah pegas dengan konstanta $k$ dan peredam dengan konstanta $c$. Masukkan $y=e^{st}$, dan kita dapat **persamaan karakteristik** $ms^2+cs+k=0$. Akar-akarnya menentukan bentuk geraknya.
+
+Tulis $\omega_0=\sqrt{\frac km}$ untuk frekuensi sudut tanpa redaman, dan $\zeta=\frac c{2\sqrt{km}}$ untuk **rasio redaman**. Untuk $\zeta<1$ massanya berayun dengan $\omega_d=\omega_0\sqrt{1-\zeta^2}$ sambil meluruh seperti $e^{-\zeta\omega_0t}$. Untuk $\zeta=1$ redamannya **kritis**, dan untuk $\zeta>1$ massanya merayap kembali tanpa berayun.
+
+**Untuk bagian (a) dan (b).** Seperempat dari sebuah mobil punya massa 300 kg, dan bertumpu di sebuah pegas dengan $k=30\,000$ N/m. $y$ diukur dari titik setimbangnya. Bagian (c), (d), dan (e) berdiri sendiri.`, r`The second order equation with constant coefficients, $my''+cy'+ky=0$, describes a mass $m$ on a spring of constant $k$ and a damper of constant $c$. Insert $y=e^{st}$, and we get the **characteristic equation** $ms^2+cs+k=0$. Its roots decide the shape of the motion.
+
+Write $\omega_0=\sqrt{\frac km}$ for the angular frequency without damping, and $\zeta=\frac c{2\sqrt{km}}$ for the **damping ratio**. For $\zeta<1$ the mass oscillates with $\omega_d=\omega_0\sqrt{1-\zeta^2}$ while decaying like $e^{-\zeta\omega_0t}$. For $\zeta=1$ the damping is **critical**, and for $\zeta>1$ the mass creeps back without oscillating.
+
+**For parts (a) and (b).** A quarter of a car has a mass of 300 kg, and rests on a spring with $k=30\,000$ N/m. $y$ is measured from its equilibrium. Parts (c), (d) and (e) stand on their own.`], {},
+    [r`$\omega_0=10$ rad/s. Setelah dilepas dari keadaan diam, simpangan terbesar di sisi yang lain terjadi setengah putaran $\omega_d$ kemudian.`, r`$\omega_0=10$ rad/s. After a release from rest, the largest displacement on the other side comes half a turn of $\omega_d$ later.`],
+    part([r`Berapa konstanta peredam $c$ untuk redaman yang kritis, dalam N·s/m?`, r`What is the damper constant $c$ for critical damping, in N·s/m?`], '', 6000, [r`$\zeta=1$ berarti $c=2\sqrt{km}=2\sqrt{30\,000\cdot300}=6000$.`, r`$\zeta=1$ means $c=2\sqrt{km}=2\sqrt{30\,000\cdot300}=6000$.`], 0),
+    part([r`Peredamnya sekarang $c=3600$ N·s/m. Mobilnya ditekan 5 cm dan dilepas dari keadaan diam. Sejauh berapa cm ia melewati titik setimbangnya ke sisi yang lain?`, r`The damper now has $c=3600$ N·s/m. The car is pushed down by 5 cm and released from rest. By how many cm does it swing past its equilibrium to the other side?`], '', 5 * exp((-6 * PI) / 8), [r`$\zeta=\frac{3600}{6000}=0.6$, jadi $\zeta\omega_0=6$ per detik dan $\omega_d=10\cdot0.8=8$ rad/s.
+
+Kecepatannya nol lagi setelah setengah putaran, di $t=\frac\pi8$. Simpangannya saat itu $5e^{-6\pi/8}=0.474$ cm. Orang di dalam mobil hampir tidak merasakannya.`, r`$\zeta=\frac{3600}{6000}=0.6$, so $\zeta\omega_0=6$ per second and $\omega_d=10\cdot0.8=8$ rad/s.
+
+The speed is zero again after half a turn, at $t=\frac\pi8$. The displacement is then $5e^{-6\pi/8}=0.474$ cm. The people in the car hardly feel it.`]),
+    part([r`Berapa $y(1)$ kalau $y''+5y'+6y=0$, $y(0)=1$, dan $y'(0)=0$?`, r`What is $y(1)$ if $y''+5y'+6y=0$, $y(0)=1$ and $y'(0)=0$?`], '', 3 * exp(-2) - 2 * exp(-3), [r`Akar dari $s^2+5s+6$ adalah $-2$ dan $-3$, jadi $y=Ae^{-2t}+Be^{-3t}$. Syarat awalnya memberi $A+B=1$ dan $2A+3B=0$, jadi $A=3$ dan $B=-2$. Maka $y(1)=3e^{-2}-2e^{-3}=0.306$.`, r`The roots of $s^2+5s+6$ are $-2$ and $-3$, so $y=Ae^{-2t}+Be^{-3t}$. The initial conditions give $A+B=1$ and $2A+3B=0$, so $A=3$ and $B=-2$. Hence $y(1)=3e^{-2}-2e^{-3}=0.306$.`]),
+    part([r`Sebuah sistem dengan redaman kritis memenuhi $y''+2y'+y=0$, $y(0)=1$, dan $y'(0)=-3$. Pada $t$ berapa ia melewati nol?`, r`A critically damped system satisfies $y''+2y'+y=0$, $y(0)=1$ and $y'(0)=-3$. At which $t$ does it pass zero?`], '', 0.5, [r`Akarnya $-1$, dua kali, jadi $y=(A+Bt)e^{-t}$. Dari $y(0)=1$ kita dapat $A=1$, dan dari $y'(0)=B-A=-3$ kita dapat $B=-2$. Faktor $1-2t$ nol di $t=\frac12$, sekali saja.`, r`The root is $-1$, twice, so $y=(A+Bt)e^{-t}$. From $y(0)=1$ we get $A=1$, and from $y'(0)=B-A=-3$ we get $B=-2$. The factor $1-2t$ is zero at $t=\frac12$, only once.`], 0),
+    part([r`Koefisien persamaan $t^2y''-2ty'+2y=0$ tidak tetap, tetapi pangkat dari $t$ menyelesaikannya. Berapa $y(2)$ kalau $y(1)=1$ dan $y'(1)=4$?`, r`The coefficients of $t^2y''-2ty'+2y=0$ are not constant, but powers of $t$ solve it. What is $y(2)$ if $y(1)=1$ and $y'(1)=4$?`], '', 8, [r`Masukkan $y=t^s$: $s(s-1)-2s+2=s^2-3s+2=0$, jadi $s=1$ dan $s=2$. Dengan $y=At^2+Bt$ syaratnya $A+B=1$ dan $2A+B=4$, jadi $A=3$ dan $B=-2$. Maka $y(2)=12-4=8$.`, r`Insert $y=t^s$: $s(s-1)-2s+2=s^2-3s+2=0$, so $s=1$ and $s=2$. With $y=At^2+Bt$ the conditions are $A+B=1$ and $2A+B=4$, so $A=3$ and $B=-2$. Hence $y(2)=12-4=8$.`], 0)),
+
   exam('pd-x-resonansi', 'pd-resonansi', 40, ['Meja getar', 'A shaking table'],
-    [r`Massa 2 kg, redaman 4 N·s/m, pegas 200 N/m, digetarkan gaya $20\cos\omega t$ N. Dua bagian terakhir berdiri sendiri.`, r`A mass of 2 kg, damping 4 N·s/m, a spring of 200 N/m, driven by a force $20\cos\omega t$ N. The last two parts stand alone.`], {},
-    [r`$P(i\omega)=200-2\omega^2+4i\omega$. Keterlambatan fasenya adalah sudut $P$, dan bisa lewat $90°$.`, r`$P(i\omega)=200-2\omega^2+4i\omega$. The phase lag is the angle of $P$, and it can exceed $90°$.`],
-    part([r`Amplitudo di $\omega=10$ rad/s, dalam meter?`, r`The amplitude at $\omega=10$ rad/s, in metres?`], '', 0.5, [r`$\frac{20}{40}$, lima kali simpangan statis 0.1 m: $Q=5$.`, r`$\frac{20}{40}$, five times the static displacement of 0.1 m: $Q=5$.`]),
-    part([r`Frekuensi dengan amplitudo terbesar (rad/s)?`, r`The frequency with the largest amplitude (rad/s)?`], '', 10 * sqrt(0.98), [r`$\zeta=0.1$: $\omega_0\sqrt{1-2\zeta^2}$.`, r`$\zeta=0.1$: $\omega_0\sqrt{1-2\zeta^2}$.`], 0.001),
-    part([r`Di $\omega=12$ rad/s, berapa derajat ia terlambat dari gayanya?`, r`At $\omega=12$ rad/s, by how many degrees does it lag the force?`], '°', atan2(48, -88) / D, [r`$P=-88+48i$, di kuadran kedua.`, r`$P=-88+48i$, in the second quadrant.`]),
-    part([r`$y''+4y=\cos2t$ dari diam. $y\left(\frac{9\pi}4\right)$?`, r`$y''+4y=\cos2t$ from rest. $y\left(\frac{9\pi}4\right)$?`], '', (9 * PI) / 16, [r`$y=\frac t4\sin2t$.`, r`$y=\frac t4\sin2t$.`]),
-    part([r`Mesin bergetar di 50 rad/s. Peredamnya massa 0.4 kg yang digantung di pegas. Konstanta pegasnya (N/m) supaya mesinnya diam?`, r`A machine shakes at 50 rad/s. Its absorber is a mass of 0.4 kg hung on a spring. Which spring constant (N/m) makes the machine stand still?`], '', 1000, [r`$k_2=m_2\omega^2$.`, r`$k_2=m_2\omega^2$.`], 0)),
+    [r`Sebuah meja getar menguji apakah alat elektronik tahan guncangan. Massanya $m=2$ kg, peredamnya $c=4$ N·s/m, pegasnya $k=200$ N/m, dan ia didorong oleh gaya $20\cos\omega t$ N. Jadi simpangannya $y$ memenuhi
+
+$$2y''+4y'+200y=20\cos\omega t$$
+
+Setelah lama ia berayun dengan frekuensi gayanya. Masukkan $y=\operatorname{Re}Ye^{i\omega t}$, dan persamaannya menjadi $P(i\omega)\,Y=20$ dengan
+
+$$P(i\omega)=200-2\omega^2+4i\omega$$
+
+$\lvert Y\rvert$ adalah amplitudonya, dan sudut dari $P$ adalah keterlambatan fasenya di belakang gaya. **Resonansi** terjadi kalau $\omega$ dekat ke $\omega_0=\sqrt{\frac km}=10$ rad/s. Bagian (d) dan (e) berdiri sendiri.`, r`A shaking table tests whether electronic devices survive shocks. Its mass is $m=2$ kg, its damper $c=4$ N·s/m, its spring $k=200$ N/m, and it is driven by a force $20\cos\omega t$ N. So its displacement $y$ satisfies
+
+$$2y''+4y'+200y=20\cos\omega t$$
+
+After a long time it oscillates at the frequency of the force. Insert $y=\operatorname{Re}Ye^{i\omega t}$, and the equation becomes $P(i\omega)\,Y=20$ with
+
+$$P(i\omega)=200-2\omega^2+4i\omega$$
+
+$\lvert Y\rvert$ is the amplitude, and the angle of $P$ is the phase lag behind the force. **Resonance** happens if $\omega$ is near $\omega_0=\sqrt{\frac km}=10$ rad/s. Parts (d) and (e) stand on their own.`], {},
+    [r`Rasio redamannya $\zeta=0.1$. Keterlambatan fasenya bisa lebih dari $90°$: perhatikan tanda dari bagian real $P$.`, r`The damping ratio is $\zeta=0.1$. The phase lag can exceed $90°$: watch the sign of the real part of $P$.`],
+    part([r`Berapa amplitudonya di $\omega=10$ rad/s, dalam meter?`, r`What is the amplitude at $\omega=10$ rad/s, in metres?`], '', 0.5, [r`Di sana bagian real $P$ nol, dan $P=40i$. Jadi $\lvert Y\rvert=\frac{20}{40}=0.5$ m. Gaya tetap sebesar 20 N hanya memberi simpangan $\frac{20}{200}=0.1$ m, jadi resonansi memperbesarnya lima kali.`, r`There the real part of $P$ is zero, and $P=40i$. So $\lvert Y\rvert=\frac{20}{40}=0.5$ m. A constant force of 20 N gives a displacement of only $\frac{20}{200}=0.1$ m, so resonance magnifies it five times.`]),
+    part([r`Pada $\omega$ yang mana amplitudonya paling besar, dalam rad/s?`, r`At which $\omega$ is the amplitude largest, in rad/s?`], '', 10 * sqrt(0.98), [r`Kita cari minimum dari $\lvert P\rvert^2=(200-2\omega^2)^2+16\omega^2$. Turunannya terhadap $\omega^2$ nol saat $-4(200-2\omega^2)+16=0$, jadi $\omega^2=98$ dan $\omega=9.90$.
+
+Secara umum puncaknya di $\omega_0\sqrt{1-2\zeta^2}$, sedikit di bawah $\omega_0$.`, r`We look for the minimum of $\lvert P\rvert^2=(200-2\omega^2)^2+16\omega^2$. Its derivative with respect to $\omega^2$ is zero when $-4(200-2\omega^2)+16=0$, so $\omega^2=98$ and $\omega=9.90$.
+
+In general the peak is at $\omega_0\sqrt{1-2\zeta^2}$, a little below $\omega_0$.`], 0.001),
+    part([r`Berapa derajat mejanya terlambat di belakang gaya, kalau $\omega=12$ rad/s?`, r`By how many degrees does the table lag behind the force, if $\omega=12$ rad/s?`], '°', atan2(48, -88) / D, [r`$P=200-288+48i=-88+48i$, di kuadran kedua. Sudutnya $180°-\arctan\frac{48}{88}=151°$.
+
+Jauh di atas resonansi mejanya hampir berlawanan arah dengan gaya, karena massanya yang menentukan dan bukan pegasnya.`, r`$P=200-288+48i=-88+48i$, in the second quadrant. Its angle is $180°-\arctan\frac{48}{88}=151°$.
+
+Far above resonance the table moves almost opposite to the force, because the mass decides and not the spring.`]),
+    part([r`Sebuah sistem tanpa redaman mulai dari diam dan didorong tepat di resonansinya: $y''+4y=\cos2t$. Berapa $y$ di $t=\frac{9\pi}4$?`, r`A system without damping starts from rest and is driven exactly at its resonance: $y''+4y=\cos2t$. What is $y$ at $t=\frac{9\pi}4$?`], '', (9 * PI) / 16, [r`Di resonansi solusinya $y=\frac t4\sin2t$: turunkan dua kali untuk memeriksanya. Amplitudonya tumbuh sebanding dengan waktu. Di $t=\frac{9\pi}4$ sinusnya $\sin\frac{9\pi}2=1$, jadi $y=\frac{9\pi}{16}=1.77$.`, r`At resonance the solution is $y=\frac t4\sin2t$: differentiate twice to check it. The amplitude grows in proportion to time. At $t=\frac{9\pi}4$ the sine is $\sin\frac{9\pi}2=1$, so $y=\frac{9\pi}{16}=1.77$.`]),
+    part([r`Sebuah mesin bergetar dengan 50 rad/s. Di mesin itu kita gantungkan massa kecil 0.4 kg dengan sebuah pegas, tanpa redaman. Konstanta pegas yang mana, dalam N/m, membuat mesinnya sendiri berhenti bergetar?`, r`A machine vibrates at 50 rad/s. To the machine we attach a small mass of 0.4 kg by a spring, without damping. Which spring constant, in N/m, makes the machine itself stop vibrating?`], '', 1000, [r`Kalau mesinnya diam, massa kecil itu berayun sendiri di pegasnya dengan frekuensi $\sqrt{\frac{k_2}{m_2}}$. Itu harus sama dengan frekuensi gayanya, jadi $k_2=m_2\omega^2=0.4\cdot2500=1000$.
+
+Pegasnya lalu selalu menarik mesin dengan gaya yang tepat berlawanan dengan gaya yang menggetarkannya. Peredam seperti ini dipakai di gedung tinggi.`, r`If the machine stands still, the small mass oscillates on its spring alone at the frequency $\sqrt{\frac{k_2}{m_2}}$. That must equal the frequency of the force, so $k_2=m_2\omega^2=0.4\cdot2500=1000$.
+
+The spring then always pulls on the machine with a force exactly opposite to the one that shakes it. Absorbers like this are used in tall buildings.`], 0)),
+
   exam('pd-x-deret', 'pd-deret', 40, ['Harmonik, besi, dan senar', 'Harmonics, iron and strings'],
-    [r`$\operatorname{sq}(t)$ adalah gelombang kotak $\pm1$ berperiode $2\pi$. Batang besinya sepanjang 1 m, ujungnya dijaga 0 °C, dengan $u_t=\alpha u_{xx}$ dan $\alpha=10^{-4}$ m²/s.`, r`$\operatorname{sq}(t)$ is the $\pm1$ square wave of period $2\pi$. The iron bar is 1 m long with its ends held at 0 °C, and $u_t=\alpha u_{xx}$ with $\alpha=10^{-4}$ m²/s.`], {},
-    [r`Tiap harmonik sendiri-sendiri. Untuk batang sepanjang $L$, mode pertama meluruh dengan laju $\frac{\alpha\pi^2}{L^2}$.`, r`Each harmonic on its own. For a bar of length $L$ the first mode decays at the rate $\frac{\alpha\pi^2}{L^2}$.`],
-    part([r`$x''+24x=\operatorname{sq}(t)$. Amplitudo harmonik terbesar di solusi periodiknya?`, r`$x''+24x=\operatorname{sq}(t)$. The amplitude of the largest harmonic in the periodic solution?`], '', 4 / (5 * PI), [r`$n=5$: $\frac4{5\pi}\cdot\frac1{|24-25|}$. $n=1$ cuma $\frac4{23\pi}=0.055$.`, r`$n=5$: $\frac4{5\pi}\cdot\frac1{|24-25|}$. $n=1$ gives only $\frac4{23\pi}=0.055$.`]),
-    part([r`Seluruh batang mulai dari 100 °C. Berapa detik sampai tengahnya 10 °C?`, r`The whole bar starts at 100 °C. How many seconds until its middle is at 10 °C?`], '', log(40 / PI) / (1e-4 * PI * PI), [r`$\frac{400}\pi e^{-\alpha\pi^2t}=10$. Suku ketiga sudah $10^{-9}$ kali lebih kecil.`, r`$\frac{400}\pi e^{-\alpha\pi^2t}=10$. The third term is already $10^{-9}$ times smaller.`]),
-    part([r`Batang dengan bahan sama sepanjang 0.5 m. Berapa kali lebih cepat?`, r`A bar of the same material, 0.5 m long. How many times faster?`], '', 4, [r`Waktunya $\propto L^2$.`, r`The time is $\propto L^2$.`], 0),
-    part([r`$|\sin t|=\frac{a_0}2+\sum a_n\cos nt$. $a_2$?`, r`$|\sin t|=\frac{a_0}2+\sum a_n\cos nt$. $a_2$?`], '', -4 / (3 * PI), [r`$\frac2\pi\int_0^\pi\sin t\cos2t\,dt=-\frac4{3\pi}$. Ini riak yang harus dibuang penyearah gelombang penuh.`, r`$\frac2\pi\int_0^\pi\sin t\cos2t\,dt=-\frac4{3\pi}$. This is the ripple a full-wave rectifier must remove.`]),
-    part([r`Integralkan $\operatorname{sq}$ dua kali untuk mencari $1-\frac1{3^3}+\frac1{5^3}-\dots$`, r`Integrate $\operatorname{sq}$ twice to find $1-\frac1{3^3}+\frac1{5^3}-\dots$`], '', PI ** 3 / 32, [r`$\frac4\pi\sum\frac{\sin nt}{n^3}=\frac{t(\pi-t)}2$ untuk $0\le t\le\pi$. Di $t=\frac\pi2$: $\frac{\pi^2}8$.`, r`$\frac4\pi\sum\frac{\sin nt}{n^3}=\frac{t(\pi-t)}2$ for $0\le t\le\pi$. At $t=\frac\pi2$: $\frac{\pi^2}8$.`], 0.001),
-    part([r`Senar dipetik di $\frac15$ panjangnya. Harmonik pertama yang hilang?`, r`A string is plucked at $\frac15$ of its length. The first missing harmonic?`], '', 5, [r`$\sin\frac{n\pi}5=0$.`, r`$\sin\frac{n\pi}5=0$.`], 0)),
+    [r`**Deret Fourier** menulis sebuah fungsi berkala sebagai jumlah kosinus dan sinus, yang disebut harmoniknya. Untuk persamaan linear kita selesaikan setiap harmonik sendiri-sendiri dan menjumlahkan hasilnya.
+
+**Gelombang kotak** $\operatorname{sq}(t)$ bernilai 1 untuk $0<t<\pi$ dan $-1$ untuk $\pi<t<2\pi$, lalu berulang. Deretnya
+
+$$\operatorname{sq}(t)=\frac4\pi\left(\sin t+\frac{\sin3t}3+\frac{\sin5t}5+\dots\right)$$
+
+**Persamaan panas** $u_t=\alpha u_{xx}$ menggambarkan suhu $u(x,t)$ di sebuah batang, dengan indeks bawah untuk turunan parsial. Untuk besi di soal ini $\alpha=10^{-4}$ m²/s. Kalau ujung batang sepanjang $L$ dijaga di 0 °C, solusinya adalah jumlah dari $\sin\frac{n\pi x}L\,e^{-\alpha n^2\pi^2t/L^2}$.
+
+Bagian (b) dan (c) berpasangan, dan yang lain berdiri sendiri.`, r`A **Fourier series** writes a periodic function as a sum of cosines and sines, called its harmonics. For a linear equation we solve every harmonic on its own and add up the results.
+
+The **square wave** $\operatorname{sq}(t)$ is 1 for $0<t<\pi$ and $-1$ for $\pi<t<2\pi$, and then repeats. Its series is
+
+$$\operatorname{sq}(t)=\frac4\pi\left(\sin t+\frac{\sin3t}3+\frac{\sin5t}5+\dots\right)$$
+
+The **heat equation** $u_t=\alpha u_{xx}$ describes the temperature $u(x,t)$ in a bar, with subscripts for partial derivatives. For the iron in this problem $\alpha=10^{-4}$ m²/s. If the ends of a bar of length $L$ are held at 0 °C, the solution is a sum of $\sin\frac{n\pi x}L\,e^{-\alpha n^2\pi^2t/L^2}$.
+
+Parts (b) and (c) belong together, and the others stand on their own.`], {},
+    [r`Harmonik yang paling besar di jawaban (a) tidak harus yang paling besar di gelombang kotaknya. Yang penting adalah seberapa dekat ia ke resonansi.`, r`The largest harmonic in the answer to (a) need not be the largest in the square wave. What matters is how close it is to resonance.`],
+    part([r`Sebuah getaran memenuhi $x''+24x=\operatorname{sq}(t)$. Berapa amplitudo dari harmonik yang paling besar di solusi berkalanya?`, r`A vibration satisfies $x''+24x=\operatorname{sq}(t)$. What is the amplitude of the largest harmonic in its periodic solution?`], '', 4 / (5 * PI), [r`Harmonik ke-$n$ dari $\operatorname{sq}$ punya amplitudo $\frac4{n\pi}$, dan persamaannya membaginya dengan $24-n^2$. Untuk $n=5$ penyebutnya $-1$, jadi amplitudonya $\frac4{5\pi}=0.255$.
+
+Untuk $n=1$ hanya $\frac4{23\pi}=0.055$. Harmonik kelima menang karena ia hampir di resonansi, $\sqrt{24}\approx4.9$.`, r`Harmonic $n$ of $\operatorname{sq}$ has the amplitude $\frac4{n\pi}$, and the equation divides it by $24-n^2$. For $n=5$ the denominator is $-1$, so the amplitude is $\frac4{5\pi}=0.255$.
+
+For $n=1$ it is only $\frac4{23\pi}=0.055$. The fifth harmonic wins because it is almost at resonance, $\sqrt{24}\approx4.9$.`]),
+    part([r`Sebuah batang besi sepanjang 1 m mulai di 100 °C seluruhnya. Mulai dari $t=0$ kedua ujungnya dijaga di 0 °C, dan sisi-sisinya terisolasi. Berapa detik sampai titik tengahnya 10 °C?`, r`An iron bar of length 1 m starts at 100 °C throughout. From $t=0$ on both its ends are held at 0 °C, and its sides are insulated. How many seconds until its middle is at 10 °C?`], '', log(40 / PI) / (1e-4 * PI * PI), [r`Deret sinus dari suhu awal yang tetap punya koefisien $\frac{400}{n\pi}$ untuk $n$ ganjil. Setelah beberapa waktu hanya suku yang pertama yang penting:
+
+$$\frac{400}\pi e^{-\alpha\pi^2t}=10,\qquad t=\frac{\ln(40/\pi)}{\alpha\pi^2}=2578$$
+
+Itu sekitar 43 menit. Suku dengan $n=3$ meluruh sembilan kali lebih cepat, dan saat itu sudah sekitar $10^{-9}$ kali lebih kecil.`, r`The sine series of a constant initial temperature has the coefficients $\frac{400}{n\pi}$ for odd $n$. After some time only the first term matters:
+
+$$\frac{400}\pi e^{-\alpha\pi^2t}=10,\qquad t=\frac{\ln(40/\pi)}{\alpha\pi^2}=2578$$
+
+That is about 43 minutes. The term with $n=3$ decays nine times as fast, and is by then about $10^{-9}$ times smaller.`]),
+    part([r`Batang dari bahan yang sama panjangnya 0.5 m. Berapa kali lebih cepat ia mendingin dengan cara yang sama?`, r`A bar of the same material is 0.5 m long. How many times faster does it cool in the same way?`], '', 4, [r`Laju peluruhannya $\frac{\alpha\pi^2}{L^2}$, jadi waktunya sebanding dengan $L^2$. Setengah panjang berarti seperempat waktu.`, r`The rate of decay is $\frac{\alpha\pi^2}{L^2}$, so the time is proportional to $L^2$. Half the length means a quarter of the time.`], 0),
+    part([r`Penyearah gelombang penuh mengubah $\sin t$ menjadi $\lvert\sin t\rvert=\frac{a_0}2+\sum_{n\ge1}a_n\cos nt$. Berapa $a_2$?`, r`A full-wave rectifier turns $\sin t$ into $\lvert\sin t\rvert=\frac{a_0}2+\sum_{n\ge1}a_n\cos nt$. What is $a_2$?`], '', -4 / (3 * PI), [r`$$a_2=\frac2\pi\int_0^\pi\sin t\cos2t\,dt=\frac1\pi\int_0^\pi(\sin3t-\sin t)\,dt=\frac1\pi\left(\frac23-2\right)=-\frac4{3\pi}$$
+
+Itu $-0.424$. Riak inilah yang harus dihilangkan oleh kapasitor di belakang penyearah.`, r`$$a_2=\frac2\pi\int_0^\pi\sin t\cos2t\,dt=\frac1\pi\int_0^\pi(\sin3t-\sin t)\,dt=\frac1\pi\left(\frac23-2\right)=-\frac4{3\pi}$$
+
+That is $-0.424$. This is the ripple that the capacitor behind the rectifier must remove.`]),
+    part([r`Berapa jumlah deret $1-\frac1{3^3}+\frac1{5^3}-\frac1{7^3}+\dots$? Pakai deret yang didapat dengan mengintegralkan $\operatorname{sq}(t)$ dua kali.`, r`What is the sum of the series $1-\frac1{3^3}+\frac1{5^3}-\frac1{7^3}+\dots$? Use the series obtained by integrating $\operatorname{sq}(t)$ twice.`], '', PI ** 3 / 32, [r`Fungsi dengan $f''=-\operatorname{sq}$ dan $f(0)=f(\pi)=0$ adalah $\frac{t(\pi-t)}2$ untuk $0\le t\le\pi$. Integrasi suku demi suku membagi setiap suku dengan $n^2$:
+
+$$\frac4\pi\sum_{n=1,3,5,\dots}\frac{\sin nt}{n^3}=\frac{t(\pi-t)}2$$
+
+Di $t=\frac\pi2$ sinusnya berganti-ganti 1 dan $-1$, dan ruas kanannya $\frac{\pi^2}8$. Jadi jumlahnya $\frac\pi4\cdot\frac{\pi^2}8=\frac{\pi^3}{32}=0.969$.`, r`The function with $f''=-\operatorname{sq}$ and $f(0)=f(\pi)=0$ is $\frac{t(\pi-t)}2$ for $0\le t\le\pi$. Integrating term by term divides every term by $n^2$:
+
+$$\frac4\pi\sum_{n=1,3,5,\dots}\frac{\sin nt}{n^3}=\frac{t(\pi-t)}2$$
+
+At $t=\frac\pi2$ the sines alternate between 1 and $-1$, and the right-hand side is $\frac{\pi^2}8$. So the sum is $\frac\pi4\cdot\frac{\pi^2}8=\frac{\pi^3}{32}=0.969$.`], 0.001),
+    part([r`Sebuah senar dipetik di $\frac15$ dari panjangnya, jadi bentuk awalnya segitiga dengan puncak di sana. Koefisien harmonik ke-$n$ sebanding dengan $\frac1{n^2}\sin\frac{n\pi}5$. Harmonik ke berapa yang pertama kali tidak berbunyi?`, r`A string is plucked at $\frac15$ of its length, so its initial shape is a triangle with its peak there. The coefficient of harmonic $n$ is proportional to $\frac1{n^2}\sin\frac{n\pi}5$. Which is the first harmonic that does not sound?`], '', 5, [r`$\sin\frac{n\pi}5=0$ untuk pertama kali di $n=5$. Harmonik kelima punya titik diam tepat di tempat senarnya dipetik, jadi petikan itu tidak bisa membangkitkannya.`, r`$\sin\frac{n\pi}5=0$ for the first time at $n=5$. The fifth harmonic has a point at rest exactly where the string is plucked, so that pluck cannot excite it.`], 0)),
+
   exam('pd-x-impuls', 'pd-impuls', 35, ['Pukulan dan suntikan', 'Blows and injections'],
-    [r`Semua sistem mulai dari diam. Obatnya: 200 mg tiap 6 jam, dibuang dengan laju 0.15 per jam.`, r`All systems start at rest. The medicine: 200 mg every 6 hours, removed at a rate of 0.15 per hour.`], {},
-    [r`Pukulan mengubah $y'$ sebesar $\frac Am$. Suntikan mengubah $y$ sendiri.`, r`A blow changes $y'$ by $\frac Am$. An injection changes $y$ itself.`],
-    part(same(r`$\int_{-\infty}^\infty\delta(t-1)(t^2+3t)\,dt$?`), '', 4, [r`Nilai di 1.`, r`The value at 1.`], 0),
-    part([r`Massa 2 kg di pegas 50 N/m dipukul 4 N·s. Amplitudonya, dalam meter?`, r`A mass of 2 kg on a spring of 50 N/m is struck with 4 N·s. The amplitude, in metres?`], '', 0.4, [r`$\frac{A}{m\omega_0}=\frac4{2\cdot5}$.`, r`$\frac{A}{m\omega_0}=\frac4{2\cdot5}$.`]),
-    part([r`Setelah lama, berapa mg obat yang tersisa tepat **sebelum** suntikan?`, r`In the long run, how many mg are left just **before** an injection?`], '', (200 * exp(-0.9)) / (1 - exp(-0.9)), [r`$\frac{200q}{1-q}$, $q=e^{-0.9}$.`, r`$\frac{200q}{1-q}$, $q=e^{-0.9}$.`]),
-    part([r`Suntikan ke berapa yang pertama kali membawa puncaknya di atas 90% dari puncak jangka panjang?`, r`Which injection is the first to bring the peak above 90% of the long-run peak?`], '', 3, [r`$1-q^n>0.9$: $n>\frac{\ln10}{0.9}=2.56$. Laju buang yang menentukan, bukan dosisnya.`, r`$1-q^n>0.9$: $n>\frac{\ln10}{0.9}=2.56$. The removal rate decides, not the dose.`], 0),
-    part([r`Pulsa berluas 1 selama $\epsilon$ pada $y''+\omega^2y$, dengan $\omega\epsilon=1$. Amplitudonya dibagi amplitudo dari delta?`, r`A pulse of area 1 lasting $\epsilon$ on $y''+\omega^2y$, with $\omega\epsilon=1$. Its amplitude over that from a delta?`], '', 2 * sin(0.5), [r`$\frac{\sin(1/2)}{1/2}$: cuma 4% lebih kecil.`, r`$\frac{\sin(1/2)}{1/2}$: only 4% smaller.`]),
-    part([r`$y''+4y=\delta(t)+\delta\left(t-\frac\pi3\right)$. Amplitudo sesudahnya?`, r`$y''+4y=\delta(t)+\delta\left(t-\frac\pi3\right)$. The amplitude afterwards?`], '', 0.5, [r`$\frac12\left|1+e^{-2i\pi/3}\right|=\cos\frac\pi3$.`, r`$\frac12\left|1+e^{-2i\pi/3}\right|=\cos\frac\pi3$.`])),
+    [r`Pukulan yang sangat singkat ditulis dengan **delta Dirac** $\delta(t)$: ia nol di mana-mana kecuali di $t=0$, dan luasnya 1. Untuk setiap fungsi $f$ yang kontinu $\int f(t)\,\delta(t-a)\,dt=f(a)$.
+
+Gaya $A\,\delta(t)$ di sebuah massa $m$ memberi momentum $A$. Kecepatannya langsung melompat dengan $\frac Am$, tetapi posisinya tidak. Pada persamaan orde satu $y'+ay=A\,\delta(t)$ yang melompat adalah $y$ sendiri.
+
+Semua sistem di sini diam sebelum pukulan yang pertama. Untuk bagian (c) dan (d) seorang pasien mendapat suntikan 200 mg setiap 6 jam, dan tubuhnya membuang obat itu dengan laju 0.15 per jam. Jadi di antara dua suntikan jumlahnya meluruh seperti $e^{-0.15t}$, dengan $t$ dalam jam.`, r`A very short blow is written with the **Dirac delta** $\delta(t)$: it is zero everywhere except at $t=0$, and its area is 1. For every continuous function $f$, $\int f(t)\,\delta(t-a)\,dt=f(a)$.
+
+A force $A\,\delta(t)$ on a mass $m$ gives it the momentum $A$. Its speed jumps at once by $\frac Am$, but its position does not. In a first order equation $y'+ay=A\,\delta(t)$ it is $y$ itself that jumps.
+
+All systems here are at rest before the first blow. For parts (c) and (d) a patient gets an injection of 200 mg every 6 hours, and the body removes that medicine at a rate of 0.15 per hour. So between two injections the amount decays like $e^{-0.15t}$, with $t$ in hours.`], {},
+    [r`Di antara dua suntikan jumlah obatnya dikalikan dengan $q=e^{-0.9}$. Setelah banyak suntikan kita dapat deret geometri.`, r`Between two injections the amount is multiplied by $q=e^{-0.9}$. After many injections we get a geometric series.`],
+    part([r`Hitung $\int_{-\infty}^\infty\delta(t-1)\,(t^2+3t)\,dt$.`, r`Compute $\int_{-\infty}^\infty\delta(t-1)\,(t^2+3t)\,dt$.`], '', 4, [r`Delta itu memilih nilai fungsinya di $t=1$: $1+3=4$.`, r`The delta picks out the value of the function at $t=1$: $1+3=4$.`], 0),
+    part([r`Sebuah massa 2 kg di sebuah pegas dengan $k=50$ N/m dipukul dengan momentum 4 N·s. Tidak ada redaman. Berapa amplitudo ayunannya, dalam meter?`, r`A mass of 2 kg on a spring with $k=50$ N/m is struck with a momentum of 4 N·s. There is no damping. What is the amplitude of its oscillation, in metres?`], '', 0.4, [r`Pukulannya memberi kecepatan $\frac42=2$ m/s. Dengan $\omega_0=\sqrt{\frac{50}2}=5$ rad/s geraknya $\frac25\sin5t$, jadi amplitudonya 0.4 m.`, r`The blow gives the speed $\frac42=2$ m/s. With $\omega_0=\sqrt{\frac{50}2}=5$ rad/s the motion is $\frac25\sin5t$, so the amplitude is 0.4 m.`]),
+    part([r`Setelah banyak suntikan jumlah obatnya berulang setiap 6 jam. Berapa mg yang tersisa tepat **sebelum** sebuah suntikan?`, r`After many injections the amount repeats every 6 hours. How many mg are left just **before** an injection?`], '', (200 * exp(-0.9)) / (1 - exp(-0.9)), [r`Sisa dari semua suntikan yang lalu adalah $200(q+q^2+q^3+\dots)$ dengan $q=e^{-0.9}=0.4066$:
+
+$$\frac{200q}{1-q}=137$$
+
+Tepat setelah suntikan jumlahnya 337 mg.`, r`What is left of all past injections is $200(q+q^2+q^3+\dots)$ with $q=e^{-0.9}=0.4066$:
+
+$$\frac{200q}{1-q}=137$$
+
+Just after the injection it is 337 mg.`]),
+    part([r`Tepat setelah setiap suntikan jumlah obatnya mencapai sebuah puncak, dan puncak itu naik ke nilai jangka panjangnya. Suntikan ke berapa yang pertama kali membawa puncaknya di atas 90% dari nilai itu?`, r`Just after every injection the amount reaches a peak, and that peak rises to its long-run value. Which injection is the first to bring the peak above 90% of that value?`], '', 3, [r`Puncak setelah suntikan ke-$n$ adalah $200\frac{1-q^n}{1-q}$, yaitu $1-q^n$ kali nilai jangka panjangnya. Syaratnya $q^n<0.1$, jadi $n>\frac{\ln10}{0.9}=2.56$. Yang pertama adalah suntikan ke-3.
+
+Dosisnya tidak muncul. Yang menentukan hanyalah laju pembuangannya.`, r`The peak after injection $n$ is $200\frac{1-q^n}{1-q}$, which is $1-q^n$ times the long-run value. The condition is $q^n<0.1$, so $n>\frac{\ln10}{0.9}=2.56$. The first is injection 3.
+
+The dose does not appear. Only the rate of removal decides.`], 0),
+    part([r`Pukulan yang sungguhan berlangsung sebentar. Sistem $y''+\omega^2y=f(t)$ mendapat gaya tetap $\frac1\epsilon$ selama waktu $\epsilon$, dengan $\omega\epsilon=1$. Berapa amplitudonya sesudahnya, dibagi dengan amplitudo dari $\delta(t)$?`, r`A real blow lasts a short while. The system $y''+\omega^2y=f(t)$ gets the constant force $\frac1\epsilon$ for the time $\epsilon$, with $\omega\epsilon=1$. What is its amplitude afterwards, divided by the amplitude from $\delta(t)$?`], '', 2 * sin(0.5), [r`Pulsa itu adalah banyak pukulan kecil berturut-turut. Fasornya dijumlahkan: $\frac1\epsilon\int_0^\epsilon e^{-i\omega s}\,ds$, dengan nilai mutlak
+
+$$\frac{\sin(\omega\epsilon/2)}{\omega\epsilon/2}=\frac{\sin0.5}{0.5}=0.959$$
+
+Pulsanya berlangsung hampir seperenam periode, dan hasilnya tetap hanya 4% lebih kecil. Jadi delta adalah hampiran yang baik.`, r`The pulse is many small blows one after another. Their phasors add up: $\frac1\epsilon\int_0^\epsilon e^{-i\omega s}\,ds$, with the absolute value
+
+$$\frac{\sin(\omega\epsilon/2)}{\omega\epsilon/2}=\frac{\sin0.5}{0.5}=0.959$$
+
+The pulse lasts almost a sixth of a period, and the result is still only 4% smaller. So the delta is a good approximation.`]),
+    part([r`Sebuah sistem dipukul dua kali: $y''+4y=\delta(t)+\delta\left(t-\frac\pi3\right)$. Berapa amplitudonya setelah pukulan yang kedua?`, r`A system is struck twice: $y''+4y=\delta(t)+\delta\left(t-\frac\pi3\right)$. What is its amplitude after the second blow?`], '', 0.5, [r`Setiap pukulan memberi ayunan dengan amplitudo $\frac12$, karena $\omega=2$. Ayunan yang kedua terlambat dengan fase $2\cdot\frac\pi3$. Jumlahnya punya amplitudo
+
+$$\frac12\left\lvert1+e^{-2\pi i/3}\right\rvert=\cos\frac\pi3=\frac12$$
+
+Kalau pukulan yang kedua datang di $t=\frac\pi2$, sistemnya akan berhenti seluruhnya.`, r`Every blow gives an oscillation of amplitude $\frac12$, because $\omega=2$. The second one lags by the phase $2\cdot\frac\pi3$. Their sum has the amplitude
+
+$$\frac12\left\lvert1+e^{-2\pi i/3}\right\rvert=\cos\frac\pi3=\frac12$$
+
+If the second blow came at $t=\frac\pi2$, the system would stop altogether.`])),
+
   exam('pd-x-konvolusi', 'pd-konvolusi', 40, ['Akibat dari semua masa lalu', 'The effect of the whole past'],
-    [r`$*$ adalah konvolusi di $t\ge0$.`, r`$*$ is convolution on $t\ge0$.`], {},
-    [r`$\frac{t^m}{m!}*\frac{t^n}{n!}=\frac{t^{m+n+1}}{(m+n+1)!}$. Untuk Abel, konvolusikan sekali lagi dengan $\frac1{\sqrt t}$.`, r`$\frac{t^m}{m!}*\frac{t^n}{n!}=\frac{t^{m+n+1}}{(m+n+1)!}$. For Abel, convolve once more with $\frac1{\sqrt t}$.`],
-    part([r`$t^2*t^3$ di $t=2$?`, r`$t^2*t^3$ at $t=2$?`], '', 64 / 60, [r`$\frac{2!\,3!}{6!}t^6=\frac{t^6}{60}$.`, r`$\frac{2!\,3!}{6!}t^6=\frac{t^6}{60}$.`]),
-    part([r`A meluruh jadi B dengan laju 0.5 per jam, B hilang dengan 0.2 per jam. Setelah berapa jam B terbanyak?`, r`A decays into B at 0.5 per hour, B disappears at 0.2 per hour. After how many hours is there most B?`], '', log(2.5) / 0.3, [r`$\frac{\ln(a/b)}{a-b}$.`, r`$\frac{\ln(a/b)}{a-b}$.`]),
-    part([r`Berapa bagian dari A semula yang ada sebagai B saat itu?`, r`What fraction of the original A exists as B at that time?`], '', 0.4 ** (2 / 3), [r`Di puncak $bB=aA$, jadi $B=\frac abe^{-at}=\left(\frac ba\right)^{b/(a-b)}$.`, r`At the peak $bB=aA$, so $B=\frac abe^{-at}=\left(\frac ba\right)^{b/(a-b)}$.`]),
-    part([r`$y''+4y=f$ dari diam, $|f|\le1$. Nilai terbesar yang mungkin untuk $y(\pi)$?`, r`$y''+4y=f$ from rest, $|f|\le1$. The largest possible $y(\pi)$?`], '', 1, [r`$\int_0^\pi\frac{|\sin2t|}2dt=1$, dengan $f=\operatorname{sign}\sin2(\pi-s)$. Gaya konstan memberi 0 di sana.`, r`$\int_0^\pi\frac{|\sin2t|}2dt=1$, with $f=\operatorname{sign}\sin2(\pi-s)$. A constant force gives 0 there.`]),
-    part([r`$\int_0^t\frac{y(s)}{\sqrt{t-s}}ds=t^2$. $y(1)$?`, r`$\int_0^t\frac{y(s)}{\sqrt{t-s}}ds=t^2$. $y(1)$?`], '', 8 / (3 * PI), [r`$\pi\int_0^ty=\int_0^t\frac{s^2}{\sqrt{t-s}}ds=\frac{16}{15}t^{5/2}$, jadi $y=\frac8{3\pi}t^{3/2}$.`, r`$\pi\int_0^ty=\int_0^t\frac{s^2}{\sqrt{t-s}}ds=\frac{16}{15}t^{5/2}$, so $y=\frac8{3\pi}t^{3/2}$.`])),
+    [r`Kalau sebuah sistem linear menjawab $\delta(t)$ dengan **respons impuls** $w(t)$, jawabannya untuk masukan $f$ adalah **konvolusi**
+
+$$(w*f)(t)=\int_0^tw(t-s)\,f(s)\,ds$$
+
+Artinya masukan di setiap saat $s$ di masa lalu masih terasa sekarang, dengan bobot $w(t-s)$. Di soal ini semua fungsi nol untuk $t<0$, dan semua sistem mulai dari diam. Konvolusi boleh ditukar urutannya, $f*g=g*f$, dan dikelompokkan sesuka kita.
+
+Untuk pangkat berlaku $\frac{t^m}{m!}*\frac{t^n}{n!}=\frac{t^{m+n+1}}{(m+n+1)!}$. Bagian (b) dan (c) tentang peluruhan yang sama, dan yang lain berdiri sendiri.`, r`If a linear system answers $\delta(t)$ with the **impulse response** $w(t)$, its answer to an input $f$ is the **convolution**
+
+$$(w*f)(t)=\int_0^tw(t-s)\,f(s)\,ds$$
+
+This says that the input at every past moment $s$ is still felt now, with the weight $w(t-s)$. In this problem all functions are zero for $t<0$, and all systems start from rest. A convolution may be swapped, $f*g=g*f$, and grouped as we like.
+
+For powers $\frac{t^m}{m!}*\frac{t^n}{n!}=\frac{t^{m+n+1}}{(m+n+1)!}$. Parts (b) and (c) are about the same decay, and the others stand on their own.`], {},
+    [r`Untuk (d), pilih $f$ supaya setiap bagian dari integralnya positif. Untuk (e), konvolusikan kedua ruas sekali lagi dengan $\frac1{\sqrt t}$, dan pakai $\frac1{\sqrt t}*\frac1{\sqrt t}=\pi$.`, r`For (d), choose $f$ so that every part of the integral is positive. For (e), convolve both sides once more with $\frac1{\sqrt t}$, and use $\frac1{\sqrt t}*\frac1{\sqrt t}=\pi$.`],
+    part([r`Berapa nilai konvolusi dari $t^2$ dan $t^3$ di $t=2$?`, r`What is the value of the convolution of $t^2$ and $t^3$ at $t=2$?`], '', 64 / 60, [r`Dengan rumus pangkatnya $t^2*t^3=\frac{2!\,3!}{6!}t^6=\frac{t^6}{60}$. Di $t=2$ itu $\frac{64}{60}=1.07$.`, r`By the formula for powers $t^2*t^3=\frac{2!\,3!}{6!}t^6=\frac{t^6}{60}$. At $t=2$ that is $\frac{64}{60}=1.07$.`]),
+    part([r`Zat A meluruh menjadi zat B dengan laju $a=0.5$ per jam, dan B hilang dengan laju $b=0.2$ per jam. Di awal hanya ada A. Setelah berapa jam zat B paling banyak?`, r`Substance A decays into substance B at the rate $a=0.5$ per hour, and B disappears at the rate $b=0.2$ per hour. At the start there is only A. After how many hours is there most B?`], '', log(2.5) / 0.3, [r`Untuk satu satuan A, zat B dibuat dengan laju $ae^{-at}$, dan setiap bagiannya meluruh seperti $e^{-bt}$. Konvolusinya
+
+$$B(t)=ae^{-at}*e^{-bt}=\frac a{a-b}\left(e^{-bt}-e^{-at}\right)$$
+
+Turunannya nol saat $ae^{-at}=be^{-bt}$, jadi $t=\frac{\ln(a/b)}{a-b}=\frac{\ln2.5}{0.3}=3.05$ jam.`, r`For one unit of A, substance B is made at the rate $ae^{-at}$, and every bit of it decays like $e^{-bt}$. The convolution is
+
+$$B(t)=ae^{-at}*e^{-bt}=\frac a{a-b}\left(e^{-bt}-e^{-at}\right)$$
+
+Its derivative is zero when $ae^{-at}=be^{-bt}$, so $t=\frac{\ln(a/b)}{a-b}=\frac{\ln2.5}{0.3}=3.05$ hours.`]),
+    part([r`Berapa bagian dari A yang semula ada sebagai B pada saat itu?`, r`What fraction of the original A exists as B at that moment?`], '', 0.4 ** (2 / 3), [r`Di puncaknya $B$ tidak berubah, jadi yang dibuat sama dengan yang hilang: $bB=ae^{-at}$. Dengan $e^{-t}=\left(\frac ba\right)^{1/(a-b)}$ itu menjadi
+
+$$B=\left(\frac ba\right)^{b/(a-b)}=0.4^{2/3}=0.543$$`, r`At its peak $B$ does not change, so what is made equals what disappears: $bB=ae^{-at}$. With $e^{-t}=\left(\frac ba\right)^{1/(a-b)}$ this becomes
+
+$$B=\left(\frac ba\right)^{b/(a-b)}=0.4^{2/3}=0.543$$`]),
+    part([r`Sistem $y''+4y=f(t)$ mulai dari diam, dan gayanya tidak pernah lebih besar dari 1: $\lvert f(t)\rvert\le1$. Berapa nilai terbesar yang mungkin untuk $y(\pi)$?`, r`The system $y''+4y=f(t)$ starts from rest, and its force is never larger than 1: $\lvert f(t)\rvert\le1$. What is the largest possible value of $y(\pi)$?`], '', 1, [r`Respons impulsnya $w(t)=\frac12\sin2t$, jadi $y(\pi)=\int_0^\pi\frac12\sin2(\pi-s)\,f(s)\,ds$. Yang terbesar didapat kalau $f$ selalu punya tanda yang sama dengan $w(\pi-s)$:
+
+$$\int_0^\pi\frac{\lvert\sin2u\rvert}2\,du=1$$
+
+Gaya yang tetap 1 memberi 0 di saat itu. Gaya yang berganti tanda mengikuti ayunannya, seperti orang mendorong ayunan.`, r`The impulse response is $w(t)=\frac12\sin2t$, so $y(\pi)=\int_0^\pi\frac12\sin2(\pi-s)\,f(s)\,ds$. The largest value comes when $f$ always has the same sign as $w(\pi-s)$:
+
+$$\int_0^\pi\frac{\lvert\sin2u\rvert}2\,du=1$$
+
+A constant force of 1 gives 0 at that moment. The best force switches its sign along with the oscillation, like someone pushing a swing.`]),
+    part([r`Fungsi $y$ memenuhi persamaan integral Abel $\int_0^t\frac{y(s)}{\sqrt{t-s}}\,ds=t^2$. Berapa $y(1)$?`, r`The function $y$ satisfies Abel's integral equation $\int_0^t\frac{y(s)}{\sqrt{t-s}}\,ds=t^2$. What is $y(1)$?`], '', 8 / (3 * PI), [r`Persamaannya $\frac1{\sqrt t}*y=t^2$. Konvolusikan dengan $\frac1{\sqrt t}$ sekali lagi. Di ruas kiri $\frac1{\sqrt t}*\frac1{\sqrt t}=\pi$, jadi
+
+$$\pi\int_0^ty(s)\,ds=\int_0^t\frac{s^2}{\sqrt{t-s}}\,ds=\frac{16}{15}t^{5/2}$$
+
+Turunkan kedua ruas: $y=\frac8{3\pi}t^{3/2}$, dan $y(1)=0.849$.`, r`The equation is $\frac1{\sqrt t}*y=t^2$. Convolve with $\frac1{\sqrt t}$ once more. On the left $\frac1{\sqrt t}*\frac1{\sqrt t}=\pi$, so
+
+$$\pi\int_0^ty(s)\,ds=\int_0^t\frac{s^2}{\sqrt{t-s}}\,ds=\frac{16}{15}t^{5/2}$$
+
+Differentiate both sides: $y=\frac8{3\pi}t^{3/2}$, and $y(1)=0.849$.`])),
+
   exam('pd-x-laplace', 'pd-laplace', 35, ['Bolak-balik ke bidang s', 'To the s plane and back'],
-    [r`Semua sistem mulai dari diam kalau nggak disebut lain.`, r`All systems start at rest unless stated otherwise.`], {},
-    [r`Tutup faktornya untuk pecahan parsial. $\int_0^\infty\frac ft\,dt=\int_0^\infty F\,ds$ dan $\mathcal L\{tf\}=-F'$.`, r`Cover up factors for the partial fractions. $\int_0^\infty\frac ft\,dt=\int_0^\infty F\,ds$ and $\mathcal L\{tf\}=-F'$.`],
-    part([r`$F=\frac{s+7}{(s+1)(s+3)}$. $f(0.5)$?`, r`$F=\frac{s+7}{(s+1)(s+3)}$. $f(0.5)$?`], '', 3 * exp(-0.5) - 2 * exp(-1.5), [r`$3e^{-t}-2e^{-3t}$.`, r`$3e^{-t}-2e^{-3t}$.`]),
-    part(same(r`$y'+2y=6u(t-1)$. $y(2)$?`), '', 3 * (1 - exp(-2)), [r`$3\left(1-e^{-2(t-1)}\right)$.`, r`$3\left(1-e^{-2(t-1)}\right)$.`]),
-    part(same(r`$y(t)=t+\int_0^t(t-s)\,y(s)\,ds$. $y(1)$?`), '', sinh(1), [r`$Y=\frac{1}{s^2}+\frac Y{s^2}$, $Y=\frac1{s^2-1}$.`, r`$Y=\frac{1}{s^2}+\frac Y{s^2}$, $Y=\frac1{s^2-1}$.`]),
-    part(same(r`$\int_0^\infty\frac{e^{-2t}-e^{-5t}}t\,dt$?`), '', log(2.5), [r`$\int_0^\infty\left(\frac1{s+2}-\frac1{s+5}\right)ds=\ln\frac52$.`, r`$\int_0^\infty\left(\frac1{s+2}-\frac1{s+5}\right)ds=\ln\frac52$.`]),
-    part(same(r`$\int_0^\infty te^{-3t}\sin t\,dt$?`), '', 0.06, [r`$-\frac d{ds}\frac1{s^2+1}=\frac{2s}{(s^2+1)^2}$ di $s=3$.`, r`$-\frac d{ds}\frac1{s^2+1}=\frac{2s}{(s^2+1)^2}$ at $s=3$.`]),
-    part([r`$Y=\frac{4}{s(s^2+2s+8)}$. $y(\infty)$?`, r`$Y=\frac{4}{s(s^2+2s+8)}$. $y(\infty)$?`], '', 0.5, [r`Kutub lainnya di $-1\pm i\sqrt7$, jadi teorema nilai akhir berlaku: $\frac48$.`, r`The other poles are at $-1\pm i\sqrt7$, so the final value theorem applies: $\frac48$.`])),
+    [r`**Transformasi Laplace** mengubah fungsi waktu menjadi fungsi dari $s$:
+
+$$F(s)=\mathcal L\{f\}=\int_0^\infty f(t)\,e^{-st}\,dt$$
+
+Turunan lalu menjadi perkalian: $\mathcal L\{f'\}=sF-f(0)$. Persamaan diferensial jadi persamaan aljabar, yang diselesaikan dengan pecahan parsial dan dibaca kembali dari sebuah tabel. Yang diperlukan di sini:
+
+| $f(t)$ | $F(s)$ |
+| 1 | $\frac1s$ |
+| $t$ | $\frac1{s^2}$ |
+| $e^{-at}$ | $\frac1{s+a}$ |
+| $\sin\omega t$ | $\frac\omega{s^2+\omega^2}$ |
+| $\sinh t$ | $\frac1{s^2-1}$ |
+| $t\,f(t)$ | $-F'(s)$ |
+| $(f*g)(t)$ | $F(s)\,G(s)$ |
+
+Fungsi tangga $u(t-a)$ bernilai 0 sebelum $t=a$ dan 1 sesudahnya. Menggeser sebuah fungsi dengan $a$ mengalikan transformasinya dengan $e^{-as}$. Semua sistem mulai dari diam, dan keenam bagian berdiri sendiri.`, r`The **Laplace transform** turns a function of time into a function of $s$:
+
+$$F(s)=\mathcal L\{f\}=\int_0^\infty f(t)\,e^{-st}\,dt$$
+
+Derivatives then become multiplications: $\mathcal L\{f'\}=sF-f(0)$. A differential equation becomes an algebraic one, which is solved with partial fractions and read back from a table. What is needed here:
+
+| $f(t)$ | $F(s)$ |
+| 1 | $\frac1s$ |
+| $t$ | $\frac1{s^2}$ |
+| $e^{-at}$ | $\frac1{s+a}$ |
+| $\sin\omega t$ | $\frac\omega{s^2+\omega^2}$ |
+| $\sinh t$ | $\frac1{s^2-1}$ |
+| $t\,f(t)$ | $-F'(s)$ |
+| $(f*g)(t)$ | $F(s)\,G(s)$ |
+
+The step function $u(t-a)$ is 0 before $t=a$ and 1 after it. Shifting a function by $a$ multiplies its transform by $e^{-as}$. All systems start from rest, and the six parts stand on their own.`], {},
+    [r`Untuk (d), pakai $\int_0^\infty\frac{f(t)}t\,dt=\int_0^\infty F(s)\,ds$. Untuk (f), periksa dulu apakah nilai akhirnya ada.`, r`For (d), use $\int_0^\infty\frac{f(t)}t\,dt=\int_0^\infty F(s)\,ds$. For (f), first check whether the final value exists.`],
+    part([r`Sebuah fungsi punya transformasi $F=\frac{s+7}{(s+1)(s+3)}$. Berapa $f(0.5)$?`, r`A function has the transform $F=\frac{s+7}{(s+1)(s+3)}$. What is $f(0.5)$?`], '', 3 * exp(-0.5) - 2 * exp(-1.5), [r`Pecahan parsial: di $s=-1$ koefisiennya $\frac{6}{2}=3$, dan di $s=-3$ koefisiennya $\frac4{-2}=-2$. Jadi $f=3e^{-t}-2e^{-3t}$, dan $f(0.5)=1.37$.`, r`Partial fractions: at $s=-1$ the coefficient is $\frac{6}{2}=3$, and at $s=-3$ it is $\frac4{-2}=-2$. So $f=3e^{-t}-2e^{-3t}$, and $f(0.5)=1.37$.`]),
+    part([r`Berapa $y(2)$ kalau $y'+2y=6\,u(t-1)$?`, r`What is $y(2)$ if $y'+2y=6\,u(t-1)$?`], '', 3 * (1 - exp(-2)), [r`$Y=\frac{6e^{-s}}{s(s+2)}=3e^{-s}\left(\frac1s-\frac1{s+2}\right)$. Jadi untuk $t>1$ solusinya $3\left(1-e^{-2(t-1)}\right)$, dan $y(2)=3(1-e^{-2})=2.59$.`, r`$Y=\frac{6e^{-s}}{s(s+2)}=3e^{-s}\left(\frac1s-\frac1{s+2}\right)$. So for $t>1$ the solution is $3\left(1-e^{-2(t-1)}\right)$, and $y(2)=3(1-e^{-2})=2.59$.`]),
+    part([r`Berapa $y(1)$ kalau $y$ memenuhi persamaan integral $y(t)=t+\int_0^t(t-s)\,y(s)\,ds$?`, r`What is $y(1)$ if $y$ satisfies the integral equation $y(t)=t+\int_0^t(t-s)\,y(s)\,ds$?`], '', sinh(1), [r`Integralnya adalah konvolusi dari $t$ dan $y$, jadi $Y=\frac1{s^2}+\frac Y{s^2}$. Maka $Y=\frac1{s^2-1}$, yaitu transformasi dari $\sinh t$. Jadi $y(1)=\sinh1=1.18$.`, r`The integral is the convolution of $t$ and $y$, so $Y=\frac1{s^2}+\frac Y{s^2}$. Hence $Y=\frac1{s^2-1}$, the transform of $\sinh t$. So $y(1)=\sinh1=1.18$.`]),
+    part([r`Hitung $\int_0^\infty\frac{e^{-2t}-e^{-5t}}t\,dt$.`, r`Compute $\int_0^\infty\frac{e^{-2t}-e^{-5t}}t\,dt$.`], '', log(2.5), [r`Dengan rumus di petunjuk
+
+$$\int_0^\infty\left(\frac1{s+2}-\frac1{s+5}\right)ds=\left[\ln\frac{s+2}{s+5}\right]_0^\infty=0-\ln\frac25=\ln\frac52=0.916$$`, r`By the formula in the hint
+
+$$\int_0^\infty\left(\frac1{s+2}-\frac1{s+5}\right)ds=\left[\ln\frac{s+2}{s+5}\right]_0^\infty=0-\ln\frac25=\ln\frac52=0.916$$`]),
+    part([r`Hitung $\int_0^\infty te^{-3t}\sin t\,dt$.`, r`Compute $\int_0^\infty te^{-3t}\sin t\,dt$.`], '', 0.06, [r`Ini adalah transformasi dari $t\sin t$ di $s=3$:
+
+$$-\frac d{ds}\frac1{s^2+1}=\frac{2s}{(s^2+1)^2}=\frac6{100}=0.06$$`, r`This is the transform of $t\sin t$ at $s=3$:
+
+$$-\frac d{ds}\frac1{s^2+1}=\frac{2s}{(s^2+1)^2}=\frac6{100}=0.06$$`]),
+    part([r`Sebuah sistem punya $Y=\frac4{s(s^2+2s+8)}$. Ke nilai mana $y(t)$ menuju untuk $t\to\infty$?`, r`A system has $Y=\frac4{s(s^2+2s+8)}$. To which value does $y(t)$ tend for $t\to\infty$?`], '', 0.5, [r`**Teorema nilai akhir** berkata bahwa nilai itu $\lim_{s\to0}sY$, asalkan semua kutub yang lain punya bagian real negatif. Kutub itu ada di $-1\pm i\sqrt7$, jadi syaratnya terpenuhi, dan hasilnya $\frac48=0.5$.`, r`The **final value theorem** says that this value is $\lim_{s\to0}sY$, provided all other poles have a negative real part. Those poles are at $-1\pm i\sqrt7$, so the condition holds, and the result is $\frac48=0.5$.`])),
 ];
 
 const SYSTEM = [
   exam('pd-x-matriks', 'pd-matriks', 40, ['Dua tangki, dua massa', 'Two tanks, two masses'],
-    [r`Dua tangki bertukar cairan: $x'=-3x+y$, $y'=x-3y$, mulai dari $(2,0)$. Sisanya berdiri sendiri.`, r`Two tanks exchange liquid: $x'=-3x+y$, $y'=x-3y$, starting from $(2,0)$. The rest stand alone.`], {},
-    [r`Jumlah dan selisih memisahkan sistem yang simetris.`, r`Sums and differences separate a symmetric system.`],
-    part(same(r`$x(0.5)$?`), '', exp(-1) + exp(-2), [r`$x+y=2e^{-2t}$, $x-y=2e^{-4t}$.`, r`$x+y=2e^{-2t}$, $x-y=2e^{-4t}$.`]),
-    part([r`$\det e^{At}$ di $t=0.5$ untuk matriks tangkinya?`, r`$\det e^{At}$ at $t=0.5$ for the tank matrix?`], '', exp(-3), [r`$e^{t\operatorname{tr}A}$ dengan $\operatorname{tr}A=-6$.`, r`$e^{t\operatorname{tr}A}$ with $\operatorname{tr}A=-6$.`]),
-    part([r`$A=\begin{pmatrix}-1&1\\0&-1\end{pmatrix}$. Isi kanan atas $e^{2A}$?`, r`$A=\begin{pmatrix}-1&1\\0&-1\end{pmatrix}$. The upper right entry of $e^{2A}$?`], '', 2 * exp(-2), [r`$te^{-t}$ di $t=2$.`, r`$te^{-t}$ at $t=2$.`]),
-    part([r`Dua massa 1 kg, masing-masing di pegas 4 N/m, terhubung pegas 0.25 N/m. Massa pertama dilepas. Berapa detik sampai geraknya hampir seluruhnya pindah ke massa kedua untuk pertama kali?`, r`Two masses of 1 kg, each on a spring of 4 N/m, are joined by a spring of 0.25 N/m. The first is released. After how many seconds has nearly all the motion first moved to the second?`], '', PI / (sqrt(4.5) - 2), [r`Mode 2 dan $\sqrt{4+0.5}$ rad/s. Selisih fasenya $\pi$.`, r`Modes of 2 and $\sqrt{4+0.5}$ rad/s. Their phases differ by $\pi$.`]),
-    part([r`$x'=-2x+30y$, $y'=-3y$, mulai dari $(0,1)$. Nilai terbesar $x$?`, r`$x'=-2x+30y$, $y'=-3y$, starting from $(0,1)$. The largest $x$?`], '', 40 / 9, [r`$30\left(e^{-2t}-e^{-3t}\right)$, puncaknya di $e^{t}=\frac32$: $30\left(\frac49-\frac8{27}\right)$.`, r`$30\left(e^{-2t}-e^{-3t}\right)$, with its peak at $e^{t}=\frac32$: $30\left(\frac49-\frac8{27}\right)$.`]),
-    part([r`$A=\begin{pmatrix}a&2\\-3&-1\end{pmatrix}$ stabil untuk semua $a$ di bawah berapa?`, r`$A=\begin{pmatrix}a&2\\-3&-1\end{pmatrix}$ is stable for all $a$ below which value?`], '', 1, [r`$\operatorname{tr}=a-1<0$ dan $\det=6-a>0$. Yang pertama lebih ketat.`, r`$\operatorname{tr}=a-1<0$ and $\det=6-a>0$. The first is stricter.`], 0)),
+    [r`Beberapa persamaan linear yang saling terkait ditulis sebagai satu persamaan untuk sebuah vektor: $\vec x'=A\vec x$. Kalau $\vec v$ adalah vektor eigen dari $A$ dengan nilai eigen $\lambda$, maka $\vec v\,e^{\lambda t}$ adalah solusi, dan solusi yang lain adalah jumlah dari yang seperti itu. Solusi itu disebut **mode** dari sistemnya.
+
+Solusi dengan syarat awal apa pun bisa ditulis $\vec x(t)=e^{At}\vec x(0)$, dengan $e^{At}=I+At+\frac{(At)^2}{2!}+\dots$. Sistemnya **stabil** kalau semua nilai eigennya punya bagian real negatif.
+
+**Untuk bagian (a) dan (b).** Dua tangki bertukar cairan dan juga kehilangan sebagian ke luar. Banyaknya zat terlarut di dalamnya memenuhi $x'=-3x+y$ dan $y'=x-3y$, dengan $x(0)=2$ dan $y(0)=0$. Bagian yang lain berdiri sendiri.`, r`Several linear equations that depend on each other are written as one equation for a vector: $\vec x'=A\vec x$. If $\vec v$ is an eigenvector of $A$ with eigenvalue $\lambda$, then $\vec v\,e^{\lambda t}$ is a solution, and the other solutions are sums of such ones. These solutions are called the **modes** of the system.
+
+The solution for any initial condition can be written $\vec x(t)=e^{At}\vec x(0)$, with $e^{At}=I+At+\frac{(At)^2}{2!}+\dots$. The system is **stable** if all eigenvalues have a negative real part.
+
+**For parts (a) and (b).** Two tanks exchange liquid and also lose some to the outside. The amounts of dissolved substance in them satisfy $x'=-3x+y$ and $y'=x-3y$, with $x(0)=2$ and $y(0)=0$. The other parts stand on their own.`], {},
+    [r`Kalau kedua bagian sistemnya sama, jumlah dan selisihnya masing-masing memenuhi persamaan sendiri.`, r`If the two halves of a system are alike, their sum and their difference each satisfy an equation of their own.`],
+    part([r`Berapa $x(0.5)$ di tangki yang pertama?`, r`What is $x(0.5)$ in the first tank?`], '', exp(-1) + exp(-2), [r`Jumlahkan kedua persamaannya: $(x+y)'=-2(x+y)$. Kurangkan: $(x-y)'=-4(x-y)$. Di awal keduanya 2, jadi $x+y=2e^{-2t}$ dan $x-y=2e^{-4t}$. Maka $x=e^{-2t}+e^{-4t}$, dan $x(0.5)=e^{-1}+e^{-2}=0.503$.`, r`Add the two equations: $(x+y)'=-2(x+y)$. Subtract them: $(x-y)'=-4(x-y)$. Both start at 2, so $x+y=2e^{-2t}$ and $x-y=2e^{-4t}$. Hence $x=e^{-2t}+e^{-4t}$, and $x(0.5)=e^{-1}+e^{-2}=0.503$.`]),
+    part([r`$A$ adalah matriks dari kedua tangki itu. Berapa $\det e^{At}$ di $t=0.5$?`, r`$A$ is the matrix of those two tanks. What is $\det e^{At}$ at $t=0.5$?`], '', exp(-3), [r`Determinannya adalah hasil kali nilai eigen dari $e^{At}$, jadi $e^{\lambda_1t}e^{\lambda_2t}=e^{t\operatorname{tr}A}$. Trace-nya $-6$, jadi hasilnya $e^{-3}=0.0498$.
+
+Artinya sebuah daerah keadaan awal menyusut ke 5% dari luasnya dalam setengah satuan waktu.`, r`The determinant is the product of the eigenvalues of $e^{At}$, so $e^{\lambda_1t}e^{\lambda_2t}=e^{t\operatorname{tr}A}$. The trace is $-6$, so the result is $e^{-3}=0.0498$.
+
+This means that a region of initial states shrinks to 5% of its area in half a unit of time.`]),
+    part([r`Misalkan $A=\begin{pmatrix}-1&1\\0&-1\end{pmatrix}$. Berapa isi kanan atas dari $e^{2A}$?`, r`Let $A=\begin{pmatrix}-1&1\\0&-1\end{pmatrix}$. What is the upper right entry of $e^{2A}$?`], '', 2 * exp(-2), [r`Tulis $A=-I+N$ dengan $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ dan $N^2=0$. Maka $e^{At}=e^{-t}(I+Nt)$, dan isi kanan atasnya $te^{-t}$. Di $t=2$ itu $2e^{-2}=0.271$.
+
+Matriks ini hanya punya satu arah eigen, dan karena itu muncul faktor $t$.`, r`Write $A=-I+N$ with $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and $N^2=0$. Then $e^{At}=e^{-t}(I+Nt)$, and its upper right entry is $te^{-t}$. At $t=2$ that is $2e^{-2}=0.271$.
+
+This matrix has only one eigendirection, and that is why the factor $t$ appears.`]),
+    part([r`Dua massa 1 kg masing-masing ada di pegasnya sendiri dengan 4 N/m, dan dihubungkan oleh sebuah pegas lemah dengan 0.25 N/m. Massa yang pertama disimpangkan dan dilepas, sedangkan yang kedua diam. Berapa detik sampai gerakannya untuk pertama kali hampir seluruhnya berpindah ke massa yang kedua?`, r`Two masses of 1 kg are each on a spring of their own with 4 N/m, and are joined by a weak spring of 0.25 N/m. The first mass is displaced and released, while the second is at rest. After how many seconds has the motion for the first time moved almost entirely to the second mass?`], '', PI / (sqrt(4.5) - 2), [r`**Dua mode.** Kalau keduanya bergerak bersama, pegas lemahnya tidak meregang, dan $\omega_1=\sqrt4=2$ rad/s. Kalau mereka berlawanan arah, pegas itu meregang dua kali lipat, dan $\omega_2=\sqrt{4+2\cdot0.25}=2.121$ rad/s.
+
+**Perpindahan.** Di awal kedua modenya sama kuat dan sefase, sehingga massa yang kedua diam. Setelah selisih fasenya $\pi$ peran kedua massa tertukar:
+
+$$t=\frac\pi{\sqrt{4.5}-2}=25.9$$`, r`**Two modes.** If both move together, the weak spring is not stretched, and $\omega_1=\sqrt4=2$ rad/s. If they move in opposite directions, that spring is stretched twice as much, and $\omega_2=\sqrt{4+2\cdot0.25}=2.121$ rad/s.
+
+**The transfer.** At the start both modes are equally strong and in phase, so that the second mass is at rest. Once their phases differ by $\pi$, the two masses have swapped roles:
+
+$$t=\frac\pi{\sqrt{4.5}-2}=25.9$$`]),
+    part([r`Sebuah sistem memenuhi $x'=-2x+30y$ dan $y'=-3y$, dengan $x(0)=0$ dan $y(0)=1$. Berapa nilai terbesar yang dicapai $x$?`, r`A system satisfies $x'=-2x+30y$ and $y'=-3y$, with $x(0)=0$ and $y(0)=1$. What is the largest value that $x$ reaches?`], '', 40 / 9, [r`$y=e^{-3t}$, dan $x=30\left(e^{-2t}-e^{-3t}\right)$. Turunannya nol saat $2e^{-2t}=3e^{-3t}$, jadi $e^t=\frac32$. Di sana $x=30\left(\frac49-\frac8{27}\right)=\frac{40}9=4.44$.
+
+Kedua nilai eigennya negatif, jadi semuanya akhirnya meluruh. Tetapi sebelum itu $x$ tumbuh sampai lebih dari empat kali keadaan awalnya. Nilai eigen hanya memberi tahu apa yang terjadi setelah lama.`, r`$y=e^{-3t}$, and $x=30\left(e^{-2t}-e^{-3t}\right)$. The derivative is zero when $2e^{-2t}=3e^{-3t}$, so $e^t=\frac32$. There $x=30\left(\frac49-\frac8{27}\right)=\frac{40}9=4.44$.
+
+Both eigenvalues are negative, so everything decays in the end. But before that $x$ grows to more than four times the initial state. Eigenvalues only tell what happens after a long time.`]),
+    part([r`Sistem dengan matriks $A=\begin{pmatrix}a&2\\-3&-1\end{pmatrix}$ stabil untuk semua $a$ di bawah sebuah nilai. Nilai yang mana?`, r`The system with the matrix $A=\begin{pmatrix}a&2\\-3&-1\end{pmatrix}$ is stable for all $a$ below some value. Which value?`], '', 1, [r`Sebuah matriks $2\times2$ yang real stabil tepat kalau trace-nya negatif dan determinannya positif. Di sini $\operatorname{tr}A=a-1<0$ dan $\det A=-a+6>0$. Syarat yang pertama lebih ketat: $a<1$.`, r`A real $2\times2$ matrix is stable exactly if its trace is negative and its determinant positive. Here $\operatorname{tr}A=a-1<0$ and $\det A=-a+6>0$. The first condition is stricter: $a<1$.`], 0)),
+
   exam('pd-x-nonlinear', 'pd-nonlinear', 45, ['Pemangsa, bandul, osilator', 'Predators, pendulums, oscillators'],
-    [r`Pemangsa dan mangsa di padang terbatas: $x'=x(4-x-y)$, $y'=y(x-2)$. Bandulnya $\theta''=-\sin\theta$.`, r`Predator and prey on a limited meadow: $x'=x(4-x-y)$, $y'=y(x-2)$. The pendulum is $\theta''=-\sin\theta$.`], {},
-    [r`Linearisasi di setimbang yang keduanya positif. Untuk bandul pakai energi.`, r`Linearise at the equilibrium where both are positive. For the pendulum use energy.`],
-    part([r`$y$ di setimbang dengan $x,y>0$?`, r`$y$ at the equilibrium with $x,y>0$?`], '', 2, [r`$x=2$, $y=4-2$.`, r`$x=2$, $y=4-2$.`], 0),
-    part([r`Di dekatnya populasinya berputar sambil meluruh. Frekuensi sudutnya?`, r`Near it the populations circle while decaying. The angular frequency?`], '', sqrt(3), [r`$J=\begin{pmatrix}-2&-2\\2&0\end{pmatrix}$, $\lambda=-1\pm i\sqrt3$.`, r`$J=\begin{pmatrix}-2&-2\\2&0\end{pmatrix}$, $\lambda=-1\pm i\sqrt3$.`]),
-    part([r`Tanpa batas padang: $x'=x(0.6-0.02y)$, $y'=y(-0.5+0.01x)$. Keduanya ditangkap dengan laju 0.1. Rata-rata $x$ yang baru?`, r`Without the limit: $x'=x(0.6-0.02y)$, $y'=y(-0.5+0.01x)$. Both are caught at the rate 0.1. The new mean of $x$?`], '', 60, [r`$\bar x=\frac{0.5+0.1}{0.01}$, naik dari 50.`, r`$\bar x=\frac{0.5+0.1}{0.01}$, up from 50.`]),
-    part([r`Bandul dengan simpangan $120°$. Periodenya berapa kali periode simpangan kecil?`, r`A pendulum with an amplitude of $120°$. Its period is how many times that of small swings?`], '', agm(sin(60 * D)), [r`$\frac2\pi\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-\frac34\sin^2\phi}}=1.373$.`, r`$\frac2\pi\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-\frac34\sin^2\phi}}=1.373$.`]),
-    part([r`Bandul lewat titik bawah dengan $\theta'=1.5$. Simpangan terbesarnya, dalam derajat?`, r`A pendulum passes the bottom with $\theta'=1.5$. Its largest angle, in degrees?`], '°', acos(-0.125) / D, [r`$1-\cos\theta=\frac{1.5^2}2$.`, r`$1-\cos\theta=\frac{1.5^2}2$.`]),
-    part([r`$x''-\mu(4-x^2)x'+x=0$ dengan $\mu$ sangat kecil. Amplitudo siklus batasnya?`, r`$x''-\mu(4-x^2)x'+x=0$ with very small $\mu$. The amplitude of its limit cycle?`], '', 4, [r`$\int(4-x^2)x'^2dt=4\pi a^2-\frac{\pi a^4}4=0$.`, r`$\int(4-x^2)x'^2dt=4\pi a^2-\frac{\pi a^4}4=0$.`], 0)),
+    [r`Sistem yang tidak linear jarang punya solusi dengan rumus. Di dekat sebuah setimbang kita bisa **melinearkannya**: ganti sistemnya dengan matriks **Jacobian** $J$, yang berisi semua turunan parsialnya di titik itu. Nilai eigen $J$ menunjukkan apakah solusi di dekatnya mendekat, menjauh, atau berputar.
+
+**Untuk bagian (a) dan (b).** Di sebuah padang yang terbatas hidup $x$ mangsa dan $y$ pemangsa, dalam satuan yang sesuai:
+
+$$x'=x(4-x-y),\qquad y'=y(x-2)$$
+
+**Untuk bagian (d) dan (e).** Sebuah bandul tanpa gesekan memenuhi $\theta''=-\sin\theta$, dengan waktu dalam satuan $\sqrt{\frac Lg}$. Energinya $\frac12\theta'^2+1-\cos\theta$ tetap. Untuk simpangan kecil periodenya $2\pi$.
+
+Bagian (f) mencari **siklus batas**: sebuah gerak berkala yang didekati oleh gerak di sekitarnya, dari dalam maupun dari luar.`, r`A nonlinear system rarely has a solution by formula. Near an equilibrium we can **linearise** it: replace the system by the **Jacobian** matrix $J$, which holds all its partial derivatives at that point. The eigenvalues of $J$ show whether nearby solutions approach, leave or circle.
+
+**For parts (a) and (b).** On a limited meadow live $x$ prey and $y$ predators, in suitable units:
+
+$$x'=x(4-x-y),\qquad y'=y(x-2)$$
+
+**For parts (d) and (e).** A pendulum without friction satisfies $\theta''=-\sin\theta$, with time in units of $\sqrt{\frac Lg}$. Its energy $\frac12\theta'^2+1-\cos\theta$ is constant. For small swings its period is $2\pi$.
+
+Part (f) looks for a **limit cycle**: a periodic motion that nearby motions approach, from inside as well as from outside.`], {},
+    [r`Untuk (c), rata-rata $x$ di satu putaran sama dengan nilai $x$ di setimbangnya. Untuk (f), di siklus batas energi yang diterima dan yang hilang dalam satu putaran sama besar.`, r`For (c), the average of $x$ over one round equals the value of $x$ at the equilibrium. For (f), on a limit cycle the energy gained and lost in one round are equal.`],
+    part([r`Berapa banyak pemangsa $y$ di setimbang dengan $x>0$ dan $y>0$?`, r`How many predators $y$ are there at the equilibrium with $x>0$ and $y>0$?`], '', 2, [r`$y'=0$ dengan $y>0$ memberi $x=2$. Lalu $x'=0$ memberi $y=4-x=2$.`, r`$y'=0$ with $y>0$ gives $x=2$. Then $x'=0$ gives $y=4-x=2$.`], 0),
+    part([r`Di dekat setimbang itu kedua populasinya berputar sambil mendekat. Berapa frekuensi sudutnya?`, r`Near that equilibrium the two populations circle while coming closer. What is the angular frequency?`], '', sqrt(3), [r`Jacobian-nya
+
+$$J=\begin{pmatrix}4-2x-y&-x\\y&x-2\end{pmatrix}=\begin{pmatrix}-2&-2\\2&0\end{pmatrix}$$
+
+dengan $\lambda^2+2\lambda+4=0$, jadi $\lambda=-1\pm i\sqrt3$. Bagian imajinernya adalah frekuensi sudutnya, $\sqrt3=1.73$, dan bagian realnya $-1$ membuat putarannya mengecil.`, r`The Jacobian is
+
+$$J=\begin{pmatrix}4-2x-y&-x\\y&x-2\end{pmatrix}=\begin{pmatrix}-2&-2\\2&0\end{pmatrix}$$
+
+with $\lambda^2+2\lambda+4=0$, so $\lambda=-1\pm i\sqrt3$. The imaginary part is the angular frequency, $\sqrt3=1.73$, and the real part $-1$ makes the circles shrink.`]),
+    part([r`Di sistem Lotka-Volterra yang asli padangnya tidak terbatas: $x'=x(0.6-0.02y)$ dan $y'=y(-0.5+0.01x)$. Sekarang manusia menangkap keduanya, masing-masing dengan laju 0.1 dari banyaknya. Berapa rata-rata $x$ yang baru?`, r`In the original Lotka-Volterra system the meadow has no limit: $x'=x(0.6-0.02y)$ and $y'=y(-0.5+0.01x)$. Now people catch both, each at the rate 0.1 of its number. What is the new average of $x$?`], '', 60, [r`Persamaan pemangsanya menjadi $y'=y(-0.6+0.01x)$. Bagi dengan $y$ dan rata-ratakan untuk satu putaran: rata-rata dari $\frac{y'}y=(\ln y)'$ nol, jadi $\bar x=\frac{0.6}{0.01}=60$.
+
+Sebelumnya rata-ratanya 50. Jadi menangkap keduanya malah menambah banyaknya mangsa, dan pemangsanya yang berkurang. Volterra menemukan ini dari data ikan di Laut Adriatik.`, r`The equation for the predators becomes $y'=y(-0.6+0.01x)$. Divide by $y$ and average over one round: the mean of $\frac{y'}y=(\ln y)'$ is zero, so $\bar x=\frac{0.6}{0.01}=60$.
+
+Before, the average was 50. So catching both in fact increases the number of prey, and it is the predators that become fewer. Volterra found this from data on fish in the Adriatic Sea.`]),
+    part([r`Sebuah bandul berayun dengan simpangan terbesar $120°$. Berapa kali periodenya lebih panjang daripada untuk simpangan yang kecil?`, r`A pendulum swings with a largest angle of $120°$. How many times longer is its period than for small swings?`], '', agm(sin(60 * D)), [r`Dari energinya $\theta'=\sqrt{2(\cos\theta-\cos\theta_0)}$. Dengan $\sin\frac\theta2=k\sin\phi$ dan $k=\sin\frac{\theta_0}2=\sin60°$ periodenya, dibagi $2\pi$, menjadi
+
+$$\frac2\pi\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-k^2\sin^2\phi}}=1.373,\qquad k^2=\frac34$$
+
+Integral ini tidak punya rumus sederhana. Ia dihitung cepat dengan rata-rata aritmetika-geometri: hasilnya $\frac1{M(1,\cos60°)}$, dengan $M$ rata-rata itu.`, r`From the energy $\theta'=\sqrt{2(\cos\theta-\cos\theta_0)}$. With $\sin\frac\theta2=k\sin\phi$ and $k=\sin\frac{\theta_0}2=\sin60°$ the period, divided by $2\pi$, becomes
+
+$$\frac2\pi\int_0^{\pi/2}\frac{d\phi}{\sqrt{1-k^2\sin^2\phi}}=1.373,\qquad k^2=\frac34$$
+
+This integral has no simple formula. It is computed fast with the arithmetic-geometric mean: the result is $\frac1{M(1,\cos60°)}$, with $M$ that mean.`]),
+    part([r`Sebuah bandul lewat titik terendahnya dengan $\theta'=1.5$. Berapa derajat simpangan terbesarnya?`, r`A pendulum passes its lowest point with $\theta'=1.5$. What is its largest angle, in degrees?`], '°', acos(-0.125) / D, [r`Di titik balik seluruh energinya potensial: $1-\cos\theta=\frac{1.5^2}2=1.125$. Jadi $\cos\theta=-0.125$ dan $\theta=97.2°$. Untuk berputar penuh diperlukan $\theta'>2$ di titik terendah.`, r`At the turning point all the energy is potential: $1-\cos\theta=\frac{1.5^2}2=1.125$. So $\cos\theta=-0.125$ and $\theta=97.2°$. To go all the way round, $\theta'>2$ is needed at the lowest point.`]),
+    part([r`Osilator van der Pol yang diskalakan memenuhi $x''-\mu(4-x^2)x'+x=0$, dengan $\mu>0$ sangat kecil. Berapa amplitudo siklus batasnya?`, r`A scaled van der Pol oscillator satisfies $x''-\mu(4-x^2)x'+x=0$, with $\mu>0$ very small. What is the amplitude of its limit cycle?`], '', 4, [r`Untuk $\mu$ kecil geraknya hampir $x=a\cos t$. Suku dengan $x'$ menambah energi dengan daya $\mu(4-x^2)x'^2$. Dalam satu putaran jumlahnya harus nol:
+
+$$\int_0^{2\pi}(4-a^2\cos^2t)\,a^2\sin^2t\,dt=4\pi a^2-\frac{\pi a^4}4=0$$
+
+Jadi $a^2=16$ dan $a=4$. Untuk $a$ yang lebih kecil energinya bertambah, dan untuk yang lebih besar berkurang, jadi siklus ini stabil.`, r`For small $\mu$ the motion is almost $x=a\cos t$. The term with $x'$ adds energy at the power $\mu(4-x^2)x'^2$. Over one round this must add up to zero:
+
+$$\int_0^{2\pi}(4-a^2\cos^2t)\,a^2\sin^2t\,dt=4\pi a^2-\frac{\pi a^4}4=0$$
+
+So $a^2=16$ and $a=4$. For smaller $a$ the energy grows, and for larger $a$ it falls, so this cycle is stable.`], 0)),
 ];
+
 
 const K60 = (tan(60 * D) / cos(60 * D)) ** (1 / 6) / 2 ** (1 / 12);
 const OLYMPIAD = [
