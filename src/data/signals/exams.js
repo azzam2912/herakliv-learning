@@ -317,98 +317,407 @@ At $\omega=1.5$ this is $2\pi e^{-1.5} = 1.402$.`])),
 
 
   exam('ss-trapesium', 'sifat-fourier', 30, ['Pulsa trapesium', 'A trapezoidal pulse'],
-    [r`$x(t)$ genap: tinggi 1 untuk $|t| \le 1$ s, turun lurus ke 0 di $|t| = 2$ s. Pulsa clock sungguhan berbentuk begini.`, r`$x(t)$ is even: height 1 for $|t| \le 1$ s, falling in a straight line to 0 at $|t| = 2$ s. Real clock pulses look like this.`], {},
-    [r`Trapesium adalah konvolusi dua pulsa dengan lebar 3 dan 1.`, r`A trapezoid is the convolution of two pulses of widths 3 and 1.`],
-    part([r`$X(0)$?`, r`$X(0)$?`], '', 3, [r`Luasnya: $2 + 1 = 3$.`, r`Its area: $2 + 1 = 3$.`]),
-    part([r`Frekuensi nol pertamanya, dalam hertz?`, r`The first zero, in hertz?`], 'Hz', 1 / 3, [r`$X = \frac{\sin3\pi f}{\pi f}\cdot\frac{\sin\pi f}{\pi f}$. Pulsa yang lebar habis lebih dulu, di $f = \tfrac13$ Hz.`, r`$X = \frac{\sin3\pi f}{\pi f}\cdot\frac{\sin\pi f}{\pi f}$. The wide pulse vanishes first, at $f = \tfrac13$ Hz.`]),
-    part([r`$|X|$ di 0.5 Hz?`, r`$|X|$ at 0.5 Hz?`], '', 4 / PI ** 2, [r`$\left|\frac{\sin1.5\pi}{\pi/2}\right|\cdot\frac{\sin(\pi/2)}{\pi/2} = \frac{4}{\pi^2} = 0.405$.`, r`$\left|\frac{\sin1.5\pi}{\pi/2}\right|\cdot\frac{\sin(\pi/2)}{\pi/2} = \frac{4}{\pi^2} = 0.405$.`]),
-    part([r`$\displaystyle\int_{-\infty}^{\infty}\omega^2|X(j\omega)|^2d\omega$?`, r`$\displaystyle\int_{-\infty}^{\infty}\omega^2|X(j\omega)|^2d\omega$?`], '', 4 * PI, [r`$j\omega X$ adalah transformasi $x'$, yang bernilai $\pm1$ di dua selang sepanjang 1. Parseval: $2\pi\cdot2 = 4\pi$. Untuk pulsa kotak integral ini tak hingga: sisi tegak itu yang mahal.`, r`$j\omega X$ is the transform of $x'$, which is $\pm1$ on two intervals of length 1. Parseval: $2\pi\cdot2 = 4\pi$. For a rectangular pulse this integral is infinite: vertical edges are what cost bandwidth.`]),
-    part([r`$y(t) = x(t)\cos(10\pi t)$. Berapa $Y$ di 5 Hz?`, r`$y(t) = x(t)\cos(10\pi t)$. What is $Y$ at 5 Hz?`], '', 1.5, [r`$Y(f) = \tfrac12X(f-5) + \tfrac12X(f+5)$. Di 5 Hz: $\tfrac12X(0) + \tfrac12X(10)$, dan $X(10) = 0$. Hasilnya 1.5.`, r`$Y(f) = \tfrac12X(f-5) + \tfrac12X(f+5)$. At 5 Hz: $\tfrac12X(0) + \tfrac12X(10)$, and $X(10) = 0$. The result is 1.5.`])),
+    [r`Pulsa clock di sebuah chip tidak pernah benar-benar kotak, karena tegangannya butuh waktu untuk naik dan turun. Bentuknya lebih mirip trapesium.
+
+Pulsa $x(t)$ di soal ini genap, $x(-t)=x(t)$. Tingginya 1 untuk $|t| \le 1$ s, lalu turun menurut garis lurus sampai 0 di $|t| = 2$ s, dan tetap 0 sesudahnya. Tingginya tidak bersatuan.
+
+Transformasi Fouriernya kita tulis sebagai fungsi frekuensi sudut $\omega$ atau frekuensi biasa $f$, dengan $\omega = 2\pi f$: $X = \int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}dt$. Pulsa kotak setinggi 1 dan selebar $W$ yang berpusat di 0 punya transformasi $\frac{\sin\pi fW}{\pi f}$.`, r`A clock pulse in a chip is never truly rectangular, because its voltage needs time to rise and fall. Its shape is closer to a trapezoid.
+
+The pulse $x(t)$ in this problem is even, $x(-t)=x(t)$. Its height is 1 for $|t| \le 1$ s, then it falls along a straight line to 0 at $|t| = 2$ s, and stays 0 afterwards. The height has no unit.
+
+We write its Fourier transform as a function of the angular frequency $\omega$ or the ordinary frequency $f$, with $\omega = 2\pi f$: $X = \int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}dt$. A rectangular pulse of height 1 and width $W$ centred at 0 has the transform $\frac{\sin\pi fW}{\pi f}$.`], {},
+    [r`Trapesium itu adalah konvolusi dua pulsa kotak setinggi 1, dengan lebar 3 s dan 1 s.`, r`The trapezoid is the convolution of two rectangular pulses of height 1, with widths 3 s and 1 s.`],
+    part([r`Hitung $X$ di frekuensi nol.`, r`Compute $X$ at frequency zero.`], '', 3, [r`Di $f=0$ eksponensialnya 1, jadi $X(0)$ adalah luas pulsanya: bagian datarnya 2, dan kedua segitiganya masing-masing $\tfrac12$. Jumlahnya 3.`, r`At $f=0$ the exponential is 1, so $X(0)$ is the area of the pulse: the flat part is 2, and the two triangles are $\tfrac12$ each. The sum is 3.`]),
+    part([r`Pada frekuensi positif terkecil berapa hertz $X$ menjadi nol?`, r`At what smallest positive frequency, in hertz, does $X$ become zero?`], 'Hz', 1 / 3, [r`Konvolusi di waktu menjadi perkalian di frekuensi: $X = \frac{\sin3\pi f}{\pi f}\cdot\frac{\sin\pi f}{\pi f}$.
+
+Faktor pertama nol kalau $3f$ bilangan bulat, dan faktor kedua kalau $f$ bilangan bulat. Yang paling kecil adalah $f = \tfrac13$ Hz, dari pulsa yang lebih lebar.`, r`Convolution in time becomes multiplication in frequency: $X = \frac{\sin3\pi f}{\pi f}\cdot\frac{\sin\pi f}{\pi f}$.
+
+The first factor is zero when $3f$ is an integer, and the second when $f$ is an integer. The smallest is $f = \tfrac13$ Hz, from the wider pulse.`]),
+    part([r`Hitung $|X|$ di $f = 0.5$ Hz.`, r`Compute $|X|$ at $f = 0.5$ Hz.`], '', 4 / PI ** 2, [r`$|X| = \left|\frac{\sin1.5\pi}{\pi/2}\right|\cdot\frac{\sin(\pi/2)}{\pi/2} = \frac2\pi\cdot\frac2\pi = \frac{4}{\pi^2} = 0.405$.`, r`$|X| = \left|\frac{\sin1.5\pi}{\pi/2}\right|\cdot\frac{\sin(\pi/2)}{\pi/2} = \frac2\pi\cdot\frac2\pi = \frac{4}{\pi^2} = 0.405$.`]),
+    part([r`Hitung $\displaystyle\int_{-\infty}^{\infty}\omega^2|X(j\omega)|^2d\omega$ tanpa mengintegralkan fungsi sinus.`, r`Compute $\displaystyle\int_{-\infty}^{\infty}\omega^2|X(j\omega)|^2d\omega$ without integrating any sine functions.`], '', 4 * PI, [r`$j\omega X$ adalah transformasi dari turunan $x'(t)$. Turunan itu bernilai $+1$ selama satu detik saat pulsanya naik, $-1$ selama satu detik saat pulsanya turun, dan 0 di tempat lain.
+
+Menurut Parseval integralnya $2\pi\int x'(t)^2dt = 2\pi\cdot2 = 4\pi$.
+
+Untuk pulsa kotak yang sempurna integral ini tak hingga. Sisi yang tegak itulah yang membutuhkan pita frekuensi yang lebar.`, r`$j\omega X$ is the transform of the derivative $x'(t)$. That derivative is $+1$ for one second while the pulse rises, $-1$ for one second while it falls, and 0 elsewhere.
+
+By Parseval the integral is $2\pi\int x'(t)^2dt = 2\pi\cdot2 = 4\pi$.
+
+For a perfect rectangular pulse this integral is infinite. It is the vertical edges that need a wide band of frequencies.`]),
+    part([r`Pulsa itu dikalikan dengan sebuah kosinus 5 Hz: $y(t) = x(t)\cos(10\pi t)$. Hitung transformasinya $Y$ di $f = 5$ Hz.`, r`The pulse is multiplied by a 5 Hz cosine: $y(t) = x(t)\cos(10\pi t)$. Compute its transform $Y$ at $f = 5$ Hz.`], '', 1.5, [r`Kosinus itu jumlah dua eksponensial, jadi spektrumnya digeser ke atas dan ke bawah: $Y(f) = \tfrac12X(f-5) + \tfrac12X(f+5)$.
+
+Di 5 Hz itu $\tfrac12X(0) + \tfrac12X(10)$. Karena 10 bilangan bulat, $X(10)=0$. Hasilnya $\tfrac32 = 1.5$.`, r`The cosine is a sum of two exponentials, so the spectrum is shifted up and down: $Y(f) = \tfrac12X(f-5) + \tfrac12X(f+5)$.
+
+At 5 Hz this is $\tfrac12X(0) + \tfrac12X(10)$. Because 10 is an integer, $X(10)=0$. The result is $\tfrac32 = 1.5$.`])),
 
   exam('ss-rata-rata', 'fourier-diskrit', 25, ['Rata-rata lima titik', 'The five-point average'],
-    [r`$y[n] = \tfrac15\left(x[n] + x[n-1] + \dots + x[n-4]\right)$.`, r`$y[n] = \tfrac15\left(x[n] + x[n-1] + \dots + x[n-4]\right)$.`], {},
-    [r`$H(e^{j\omega}) = e^{-j2\omega}\,\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$.`, r`$H(e^{j\omega}) = e^{-j2\omega}\,\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$.`],
-    part([r`Frekuensi positif terkecil yang dihapus total?`, r`The lowest positive frequency removed completely?`], 'rad', 2 * PI / 5, [r`$\frac{5\omega}{2} = \pi$, jadi $\omega = \frac{2\pi}{5} = 1.257$ rad/sampel: satu periode tepat lima sampel, dan rata-ratanya nol.`, r`$\frac{5\omega}{2} = \pi$, so $\omega = \frac{2\pi}{5} = 1.257$ rad/sample: exactly one period in five samples, with mean zero.`]),
-    part([r`$|H|$ di $\omega = \pi$?`, r`$|H|$ at $\omega = \pi$?`], '', 0.2, [r`$\tfrac15|1 - 1 + 1 - 1 + 1| = \tfrac15$. Rata-rata bergerak adalah low-pass yang buruk.`, r`$\tfrac15|1 - 1 + 1 - 1 + 1| = \tfrac15$. A moving average is a poor low-pass.`]),
-    part([r`Berapa sampel tundanya untuk semua frekuensi di pita lolos?`, r`By how many samples does it delay every passband frequency?`], '', 2, [r`Fasenya $-2\omega$: lurus, jadi tundanya 2 sampel. Itu akibat simetri $h$ di sekitar $n = 2$.`, r`Its phase is $-2\omega$: a straight line, so the delay is 2 samples. This follows from the symmetry of $h$ about $n = 2$.`]),
-    part([r`Masukan $\cos(\pi n/4)$. Amplitudo keluarannya?`, r`Input $\cos(\pi n/4)$. The output amplitude?`], '', sin(5 * PI / 8) / (5 * sin(PI / 8)), [r`$\frac{\sin(5\pi/8)}{5\sin(\pi/8)} = \frac{0.9239}{1.9134} = 0.483$.`, r`$\frac{\sin(5\pi/8)}{5\sin(\pi/8)} = \frac{0.9239}{1.9134} = 0.483$.`]),
-    part([r`Masukan derau putih dengan daya 3. Daya keluarannya?`, r`Input: white noise of power 3. The output power?`], '', 0.6, [r`$3\cdot\frac{1}{2\pi}\int|H|^2d\omega = 3\sum h^2 = 3\cdot5\cdot\tfrac{1}{25} = 0.6$. Merata-ratakan $N$ sampel menurunkan daya derau $N$ kali.`, r`$3\cdot\frac{1}{2\pi}\int|H|^2d\omega = 3\sum h^2 = 3\cdot5\cdot\tfrac{1}{25} = 0.6$. Averaging $N$ samples cuts noise power by a factor $N$.`])),
+    [r`Data suhu yang berderau sering dihaluskan dengan rata-rata bergerak. Setiap keluarannya adalah rata-rata dari lima masukan terakhir:
+
+$$y[n] = \tfrac15\left(x[n] + x[n-1] + x[n-2] + x[n-3] + x[n-4]\right)$$
+
+Ini sebuah sistem LTI waktu diskrit. Respons impulsnya $h[n]=\tfrac15$ untuk $n=0,\dots,4$, dan 0 di tempat lain. Respons frekuensinya $H(e^{j\omega}) = \sum_nh[n]e^{-j\omega n}$. Untuk masukan $\cos\omega n$ keluarannya kosinus dengan frekuensi yang sama, yang amplitudonya dikalikan $|H(e^{j\omega})|$.
+
+Frekuensi $\omega$ di sini dalam radian per sampel, dan cukup diambil dari 0 sampai $\pi$. Kosinus dengan $\omega=\pi$ berganti tanda di setiap sampel.`, r`Noisy temperature data is often smoothed with a moving average. Every output is the mean of the last five inputs:
+
+$$y[n] = \tfrac15\left(x[n] + x[n-1] + x[n-2] + x[n-3] + x[n-4]\right)$$
+
+This is a discrete-time LTI system. Its impulse response is $h[n]=\tfrac15$ for $n=0,\dots,4$, and 0 elsewhere. Its frequency response is $H(e^{j\omega}) = \sum_nh[n]e^{-j\omega n}$. For the input $\cos\omega n$ the output is a cosine of the same frequency, whose amplitude is multiplied by $|H(e^{j\omega})|$.
+
+The frequency $\omega$ is in radians per sample here, and it is enough to take it from 0 to $\pi$. A cosine with $\omega=\pi$ changes sign at every sample.`], {},
+    [r`Deret geometrinya memberi $H(e^{j\omega}) = e^{-j2\omega}\,\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$.`, r`The geometric series gives $H(e^{j\omega}) = e^{-j2\omega}\,\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$.`],
+    part([r`Berapa frekuensi positif terkecil, dalam radian per sampel, yang dihapus seluruhnya oleh filter ini?`, r`What is the smallest positive frequency, in radians per sample, that this filter removes completely?`], 'rad', 2 * PI / 5, [r`Pembilangnya pertama kali nol di $\frac{5\omega}{2} = \pi$, jadi $\omega = \frac{2\pi}{5} = 1.257$ rad per sampel.
+
+Pada frekuensi itu satu periode kosinusnya tepat lima sampel, dan rata-rata satu periode penuh adalah nol.`, r`The numerator is first zero at $\frac{5\omega}{2} = \pi$, so $\omega = \frac{2\pi}{5} = 1.257$ rad per sample.
+
+At that frequency one period of the cosine is exactly five samples, and the mean over one full period is zero.`]),
+    part([r`Berapa $|H|$ di frekuensi tertinggi, $\omega = \pi$?`, r`What is $|H|$ at the highest frequency, $\omega = \pi$?`], '', 0.2, [r`Di $\omega=\pi$ setiap suku berganti tanda: $\tfrac15|1 - 1 + 1 - 1 + 1| = \tfrac15$.
+
+Frekuensi tertinggi itu hanya turun 14 dB. Rata-rata bergerak karena itu bukan filter lolos rendah yang baik.`, r`At $\omega=\pi$ every term changes sign: $\tfrac15|1 - 1 + 1 - 1 + 1| = \tfrac15$.
+
+The highest frequency falls by only 14 dB. A moving average is therefore not a good low-pass filter.`]),
+    part([r`Berapa sampel filter ini menunda setiap frekuensi di bawah nol yang pertama?`, r`By how many samples does this filter delay every frequency below the first zero?`], '', 2, [r`Di sana faktor $\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$ positif, jadi fasenya hanya berasal dari $e^{-j2\omega}$, yaitu $-2\omega$.
+
+Fase yang sebanding dengan frekuensi berarti tunda yang sama untuk semua frekuensi, di sini 2 sampel. Penyebabnya adalah simetri $h$ terhadap $n = 2$.`, r`There the factor $\frac{\sin(5\omega/2)}{5\sin(\omega/2)}$ is positive, so the phase comes only from $e^{-j2\omega}$, which is $-2\omega$.
+
+A phase proportional to frequency means the same delay for all frequencies, here 2 samples. The cause is the symmetry of $h$ about $n = 2$.`]),
+    part([r`Masukannya $x[n] = \cos(\pi n/4)$. Berapa amplitudo keluarannya?`, r`The input is $x[n] = \cos(\pi n/4)$. What is the amplitude of the output?`], '', sin(5 * PI / 8) / (5 * sin(PI / 8)), [r`Masukkan $\omega=\frac\pi4$: $|H| = \frac{\sin(5\pi/8)}{5\sin(\pi/8)} = \frac{0.9239}{1.9134} = 0.483$.`, r`Insert $\omega=\frac\pi4$: $|H| = \frac{\sin(5\pi/8)}{5\sin(\pi/8)} = \frac{0.9239}{1.9134} = 0.483$.`]),
+    part([r`Masukannya derau putih: sampel-sampelnya acak, berrata-rata nol, tidak saling berkorelasi, dan bervariansi 3. Berapa variansi keluarannya?`, r`The input is white noise: its samples are random, have mean zero, are uncorrelated, and have variance 3. What is the variance of the output?`], '', 0.6, [r`Untuk sampel yang tidak berkorelasi variansi keluarannya $\sigma^2\sum h^2 = 3\cdot5\cdot\tfrac{1}{25} = 0.6$.
+
+Rata-rata atas $N$ sampel menurunkan variansi derau putih $N$ kali.`, r`For uncorrelated samples the output variance is $\sigma^2\sum h^2 = 3\cdot5\cdot\tfrac{1}{25} = 0.6$.
+
+An average over $N$ samples lowers the variance of white noise by a factor $N$.`])),
 ];
 
 const APPLIED = [
   exam('ss-tangga-ideal', 'filter-ideal', 30, ['Harga ketajaman', 'The price of sharpness'],
-    [r`Tangga 5 V masuk ke low-pass ideal (fase nol) dengan $f_c = 1$ kHz. $\mathrm{Si}(\pi) = 1.8519$.`, r`A 5 V step enters an ideal zero-phase low-pass with $f_c = 1$ kHz. $\mathrm{Si}(\pi) = 1.8519$.`], {},
-    [r`Respons tangganya $\tfrac12 + \tfrac1\pi\mathrm{Si}(\omega_ct)$. Lebar pita derau: $\int_0^\infty|H(f)|^2df$.`, r`The step response is $\tfrac12 + \tfrac1\pi\mathrm{Si}(\omega_ct)$. Noise bandwidth: $\int_0^\infty|H(f)|^2df$.`],
-    part([r`Tegangan puncak keluarannya?`, r`The peak output voltage?`], 'V', 5 * (0.5 + Si(PI) / PI), [r`$\mathrm{Si}$ terbesar di $\pi$: $5\left(0.5 + \frac{1.8519}{\pi}\right) = 5.447$ V. Lonjakan 8.9% ini nggak bergantung pada $f_c$.`, r`$\mathrm{Si}$ is largest at $\pi$: $5\left(0.5 + \frac{1.8519}{\pi}\right) = 5.447$ V. This 8.9% overshoot does not depend on $f_c$.`]),
-    part([r`Berapa lama setelah tangganya puncak itu terjadi?`, r`How long after the step does that peak occur?`], 's', 0.5e-3, [r`$\omega_ct = \pi$, jadi $t = \frac{1}{2f_c} = 0.5$ ms.`, r`$\omega_ct = \pi$, so $t = \frac{1}{2f_c} = 0.5$ ms.`]),
-    part([r`Berapa keluarannya 0.5 ms **sebelum** tangganya datang?`, r`What is the output 0.5 ms **before** the step arrives?`], 'V', 5 * (0.5 - Si(PI) / PI), [r`$5\left(0.5 - \frac{1.8519}{\pi}\right) = -0.447$ V. Keluarannya bereaksi sebelum ada masukan, jadi filternya nggak kausal.`, r`$5\left(0.5 - \frac{1.8519}{\pi}\right) = -0.447$ V. The output reacts before there is any input, so the filter is not causal.`]),
-    part([r`Filter RC orde satu dengan $f_c = 1$ kHz meloloskan derau putih sebanyak filter ideal selebar berapa?`, r`A first-order RC filter with $f_c = 1$ kHz passes as much white noise as an ideal filter of what width?`], 'Hz', 500 * PI, [r`$\int_0^\infty\frac{df}{1+(f/f_c)^2} = \frac\pi2f_c = 1571$ Hz.`, r`$\int_0^\infty\frac{df}{1+(f/f_c)^2} = \frac\pi2f_c = 1571$ Hz.`]),
-    part([r`Dan Butterworth orde dua dengan $f_c$ yang sama?`, r`And a second-order Butterworth with the same $f_c$?`], 'Hz', 1000 * PI / (2 * sqrt(2)), [r`$\int_0^\infty\frac{df}{1+(f/f_c)^{4}} = \frac{\pi/4}{\sin(\pi/4)}f_c = 1111$ Hz. Satu orde lagi sudah memotong kelebihan derau dari 57% jadi 11%.`, r`$\int_0^\infty\frac{df}{1+(f/f_c)^{4}} = \frac{\pi/4}{\sin(\pi/4)}f_c = 1111$ Hz. One more order already cuts the excess noise from 57% to 11%.`])),
+    [r`Filter lolos rendah yang ideal meneruskan semua frekuensi di bawah frekuensi potong $f_c$ tanpa perubahan, dan menghapus semua frekuensi di atasnya: $H(f)=1$ untuk $|f|<f_c$, dan 0 di tempat lain. Di sini $f_c = 1$ kHz. Kita ingin tahu berapa harga dari batas yang setajam itu.
+
+Masukannya sebuah tangga: tegangan yang naik mendadak dari 0 ke 5 V di $t=0$. Untuk tangga satuan keluaran filter ideal adalah
+
+$$s(t) = \tfrac12 + \tfrac1\pi\,\mathrm{Si}(2\pi f_ct),\qquad \mathrm{Si}(x) = \int_0^x\frac{\sin v}v\,dv$$
+
+$\mathrm{Si}$ disebut integral sinus. Fungsi ini ganjil, dan nilai terbesarnya $\mathrm{Si}(\pi) = 1.8519$.
+
+Untuk dua bagian terakhir kita membutuhkan **lebar pita derau** $B = \int_0^\infty|H(f)|^2df$ dari filter dengan $H(0)=1$. Itu adalah lebar filter ideal yang meneruskan derau putih sama banyaknya.`, r`The ideal low-pass filter passes all frequencies below the cutoff frequency $f_c$ unchanged, and removes all frequencies above it: $H(f)=1$ for $|f|<f_c$, and 0 elsewhere. Here $f_c = 1$ kHz. We want to know the price of so sharp an edge.
+
+The input is a step: a voltage that jumps from 0 to 5 V at $t=0$. For a unit step the output of the ideal filter is
+
+$$s(t) = \tfrac12 + \tfrac1\pi\,\mathrm{Si}(2\pi f_ct),\qquad \mathrm{Si}(x) = \int_0^x\frac{\sin v}v\,dv$$
+
+$\mathrm{Si}$ is called the sine integral. It is an odd function, and its largest value is $\mathrm{Si}(\pi) = 1.8519$.
+
+For the last two parts we need the **noise bandwidth** $B = \int_0^\infty|H(f)|^2df$ of a filter with $H(0)=1$. It is the width of the ideal filter that passes the same amount of white noise.`], {},
+    [r`Untuk filter Butterworth orde $N$ berlaku $|H|^2 = \frac1{1+(f/f_c)^{2N}}$, dan $\int_0^\infty\frac{dv}{1+v^{m}} = \frac{\pi/m}{\sin(\pi/m)}$.`, r`For a Butterworth filter of order $N$ we have $|H|^2 = \frac1{1+(f/f_c)^{2N}}$, and $\int_0^\infty\frac{dv}{1+v^{m}} = \frac{\pi/m}{\sin(\pi/m)}$.`],
+    part([r`Berapa tegangan tertinggi yang dicapai keluarannya?`, r`What is the highest voltage reached by the output?`], 'V', 5 * (0.5 + Si(PI) / PI), [r`$s$ paling besar di tempat $\mathrm{Si}$ paling besar: $5\left(0.5 + \frac{1.8519}{\pi}\right) = 5.447$ V.
+
+Itu 8.9% di atas nilai akhirnya. Lonjakan itu tidak bergantung pada $f_c$, dan disebut gejala Gibbs.`, r`$s$ is largest where $\mathrm{Si}$ is largest: $5\left(0.5 + \frac{1.8519}{\pi}\right) = 5.447$ V.
+
+That is 8.9% above the final value. This overshoot does not depend on $f_c$, and it is called the Gibbs phenomenon.`]),
+    part([r`Berapa lama setelah tangga masukannya puncak itu terjadi?`, r`How long after the input step does that peak occur?`], 's', 0.5e-3, [r`Puncaknya di $2\pi f_ct = \pi$, jadi $t = \frac{1}{2f_c} = 0.5$ ms.`, r`The peak is at $2\pi f_ct = \pi$, so $t = \frac{1}{2f_c} = 0.5$ ms.`]),
+    part([r`Berapa tegangan keluarannya 0.5 ms **sebelum** tangganya datang, yaitu di $t=-0.5$ ms?`, r`What is the output voltage 0.5 ms **before** the step arrives, that is at $t=-0.5$ ms?`], 'V', 5 * (0.5 - Si(PI) / PI), [r`$\mathrm{Si}$ ganjil, jadi keluarannya $5\left(0.5 - \frac{1.8519}{\pi}\right) = -0.447$ V.
+
+Keluarannya bereaksi sebelum ada masukan. Filter ideal itu jadi tidak kausal, dan tidak bisa dibuat untuk sinyal yang datang saat itu juga.`, r`$\mathrm{Si}$ is odd, so the output is $5\left(0.5 - \frac{1.8519}{\pi}\right) = -0.447$ V.
+
+The output reacts before there is any input. The ideal filter is therefore not causal, and it cannot be built for a signal arriving in real time.`]),
+    part([r`Filter RC orde satu punya $|H|^2 = \frac1{1+(f/f_c)^2}$ dengan $f_c = 1$ kHz. Berapa lebar pita deraunya?`, r`A first-order RC filter has $|H|^2 = \frac1{1+(f/f_c)^2}$ with $f_c = 1$ kHz. What is its noise bandwidth?`], 'Hz', 500 * PI, [r`$B = \int_0^\infty\frac{df}{1+(f/f_c)^2} = f_c\left[\arctan v\right]_0^\infty = \frac\pi2f_c = 1571$ Hz.
+
+Filter RC meneruskan 57% lebih banyak daya derau daripada filter ideal dengan $f_c$ yang sama.`, r`$B = \int_0^\infty\frac{df}{1+(f/f_c)^2} = f_c\left[\arctan v\right]_0^\infty = \frac\pi2f_c = 1571$ Hz.
+
+The RC filter passes 57% more noise power than the ideal filter with the same $f_c$.`]),
+    part([r`Berapa lebar pita derau filter Butterworth orde dua dengan $f_c$ yang sama?`, r`What is the noise bandwidth of a second-order Butterworth filter with the same $f_c$?`], 'Hz', 1000 * PI / (2 * sqrt(2)), [r`Sekarang $|H|^2 = \frac1{1+(f/f_c)^4}$, dan rumus di petunjuk dengan $m=4$ memberi $B = \frac{\pi/4}{\sin(\pi/4)}f_c = 1111$ Hz.
+
+Satu orde tambahan sudah menurunkan kelebihan deraunya dari 57% menjadi 11%.`, r`Now $|H|^2 = \frac1{1+(f/f_c)^4}$, and the formula in the hint with $m=4$ gives $B = \frac{\pi/4}{\sin(\pi/4)}f_c = 1111$ Hz.
+
+One extra order already lowers the excess noise from 57% to 11%.`])),
 
   exam('ss-pemancar', 'modulasi', 30, ['Pemancar AM', 'An AM transmitter'],
-    [r`$s(t) = 10\,(1 + 0.8\cos2\pi f_mt)\cos2\pi f_ct$ V pada beban 50 Ω, dengan $f_m = 2$ kHz dan $f_c = 100$ kHz.`, r`$s(t) = 10\,(1 + 0.8\cos2\pi f_mt)\cos2\pi f_ct$ V across 50 Ω, with $f_m = 2$ kHz and $f_c = 100$ kHz.`], {},
-    [r`Uraikan jadi tiga sinus: pembawa dan dua pita sisi.`, r`Split it into three sinusoids: the carrier and two sidebands.`],
-    part([r`Amplitudo komponen 102 kHz?`, r`The amplitude of the 102 kHz component?`], 'V', 4, [r`$10\cdot0.8\cdot\tfrac12 = 4$ V, sama dengan yang di 98 kHz.`, r`$10\cdot0.8\cdot\tfrac12 = 4$ V, the same as at 98 kHz.`]),
-    part([r`Daya rata-rata total di beban?`, r`Total average power in the load?`], 'W', 1.32, [r`$\frac{1}{2\cdot50}(10^2 + 4^2 + 4^2) = 1.32$ W.`, r`$\frac{1}{2\cdot50}(10^2 + 4^2 + 4^2) = 1.32$ W.`]),
-    part([r`Berapa persen yang membawa informasi?`, r`What percentage carries information?`], '%', 3200 / 132, [r`$\frac{32}{132} = 24.2\%$. Bahkan di $m = 1$ paling banyak sepertiga.`, r`$\frac{32}{132} = 24.2\%$. Even at $m = 1$ it is at most a third.`]),
-    part([r`Penerima sinkron mengalikan dengan $2\cos(2\pi f_ct + 30°)$ lalu low-pass. Berapa amplitudo nada 2 kHz-nya?`, r`A synchronous receiver multiplies by $2\cos(2\pi f_ct + 30°)$ and low-passes. What is the amplitude of the 2 kHz tone?`], 'V', 8 * cos(30 * deg), [r`Galat fase mengalikan dengan $\cos30°$: $8\cdot0.866 = 6.93$ V.`, r`The phase error multiplies by $\cos30°$: $8\cdot0.866 = 6.93$ V.`]),
-    part([r`Pemancar lain mengirim DSB tanpa pembawa. Osilator penerima meleset 50 Hz, dan awalnya sefase. Kapan suaranya hilang pertama kali?`, r`Another transmitter sends DSB without a carrier. The receiver's oscillator is off by 50 Hz and starts in phase. When does the sound first vanish?`], 's', 5e-3, [r`Keluarannya dikalikan $\cos(2\pi\cdot50t)$, yang nol di $t = \frac{1}{4\cdot50} = 5$ ms. Suaranya bergetar 100 kali per detik.`, r`The output is multiplied by $\cos(2\pi\cdot50t)$, which is zero at $t = \frac{1}{4\cdot50} = 5$ ms. The sound flutters 100 times a second.`])),
+    [r`Sebuah pemancar radio AM mengirim sebuah nada $f_m = 2$ kHz dengan pembawa $f_c = 100$ kHz. Tegangan pada antenanya, yang berlaku seperti beban 50 Ω, adalah
+
+$$s(t) = 10\,(1 + 0.8\cos2\pi f_mt)\cos2\pi f_ct\ \text{volt}$$
+
+Bilangan $m=0.8$ disebut kedalaman modulasi. Suku 1 di dalam kurung adalah pembawanya, yang selalu ada dan tidak memuat keterangan apa pun. Keterangannya ada di dua **pita sisi**, yaitu komponen di $f_c+f_m$ dan $f_c-f_m$.
+
+Daya rata-rata sebuah sinus beramplitudo $A$ di beban $R$ adalah $\frac{A^2}{2R}$. Untuk sinus-sinus dengan frekuensi yang berbeda dayanya dijumlahkan.
+
+**Penerima sinkron** mengalikan sinyal yang diterima dengan $2\cos(2\pi f_ct+\phi)$, lalu membuang semua frekuensi di dekat $2f_c$ dengan filter lolos rendah. $\phi$ adalah galat fase osilatornya.`, r`An AM radio transmitter sends a tone of $f_m = 2$ kHz on a carrier of $f_c = 100$ kHz. The voltage at its antenna, which behaves like a load of 50 Ω, is
+
+$$s(t) = 10\,(1 + 0.8\cos2\pi f_mt)\cos2\pi f_ct\ \text{volts}$$
+
+The number $m=0.8$ is called the modulation depth. The term 1 in the brackets is the carrier, which is always present and holds no information. The information is in the two **sidebands**, the components at $f_c+f_m$ and $f_c-f_m$.
+
+The average power of a sinusoid of amplitude $A$ in a load $R$ is $\frac{A^2}{2R}$. For sinusoids of different frequencies the powers add up.
+
+A **synchronous receiver** multiplies the received signal by $2\cos(2\pi f_ct+\phi)$ and then removes all frequencies near $2f_c$ with a low-pass filter. $\phi$ is the phase error of its oscillator.`], {},
+    [r`Uraikan $s(t)$ menjadi tiga sinus dengan $\cos a\cos b = \tfrac12\cos(a-b)+\tfrac12\cos(a+b)$.`, r`Split $s(t)$ into three sinusoids with $\cos a\cos b = \tfrac12\cos(a-b)+\tfrac12\cos(a+b)$.`],
+    part([r`Berapa amplitudo komponen 102 kHz di $s(t)$?`, r`What is the amplitude of the 102 kHz component of $s(t)$?`], 'V', 4, [r`Hasil kali kedua kosinus memberi $10\cdot0.8\cdot\tfrac12 = 4$ V di $f_c+f_m = 102$ kHz, dan sama besarnya di 98 kHz.`, r`The product of the two cosines gives $10\cdot0.8\cdot\tfrac12 = 4$ V at $f_c+f_m = 102$ kHz, and the same at 98 kHz.`]),
+    part([r`Berapa daya rata-rata total di beban 50 Ω?`, r`What is the total average power in the 50 Ω load?`], 'W', 1.32, [r`Jumlahkan daya pembawa dan kedua pita sisi: $\frac{1}{2\cdot50}(10^2 + 4^2 + 4^2) = 1.32$ W.`, r`Add the powers of the carrier and the two sidebands: $\frac{1}{2\cdot50}(10^2 + 4^2 + 4^2) = 1.32$ W.`]),
+    part([r`Berapa persen dari daya itu berada di pita sisi, yang membawa keterangannya?`, r`What percentage of that power is in the sidebands, which carry the information?`], '%', 3200 / 132, [r`$\frac{4^2+4^2}{10^2+4^2+4^2} = \frac{32}{132} = 24.2\%$.
+
+Bahkan dengan $m = 1$ bagian itu paling banyak sepertiga. Itulah harga supaya radionya bisa dibuat sederhana.`, r`$\frac{4^2+4^2}{10^2+4^2+4^2} = \frac{32}{132} = 24.2\%$.
+
+Even with $m = 1$ this share is at most one third. That is the price for keeping the radio receiver simple.`]),
+    part([r`Sebuah penerima sinkron punya galat fase $\phi = 30°$. Berapa amplitudo nada 2 kHz di keluarannya?`, r`A synchronous receiver has a phase error of $\phi = 30°$. What is the amplitude of the 2 kHz tone at its output?`], 'V', 8 * cos(30 * deg), [r`$2\cos(2\pi f_ct)\cos(2\pi f_ct+\phi) = \cos\phi + \cos(4\pi f_ct+\phi)$. Suku kedua dibuang filternya.
+
+Yang tersisa $10(1+0.8\cos2\pi f_mt)\cos\phi$, jadi amplitudo nadanya $8\cos30° = 6.93$ V. Untuk $\phi=90°$ nada itu akan hilang.`, r`$2\cos(2\pi f_ct)\cos(2\pi f_ct+\phi) = \cos\phi + \cos(4\pi f_ct+\phi)$. The filter removes the second term.
+
+What remains is $10(1+0.8\cos2\pi f_mt)\cos\phi$, so the amplitude of the tone is $8\cos30° = 6.93$ V. For $\phi=90°$ the tone would vanish.`]),
+    part([r`Pemancar lain mengirim kedua pita sisinya tanpa pembawa (disebut DSB). Osilator penerima meleset 50 Hz dari $f_c$, dan sefase dengan pembawa di $t=0$. Pada saat berapa suaranya hilang untuk pertama kali?`, r`Another transmitter sends the two sidebands without a carrier (called DSB). The oscillator of the receiver is off from $f_c$ by 50 Hz, and is in phase with the carrier at $t=0$. At what time does the sound first vanish?`], 's', 5e-3, [r`Selisih frekuensi 50 Hz berarti galat fasenya tumbuh, $\phi(t) = 2\pi\cdot50t$. Keluarannya dikalikan $\cos\phi(t)$.
+
+Itu pertama kali nol di $2\pi\cdot50t = \frac\pi2$, jadi $t = \frac{1}{4\cdot50} = 5$ ms. Sesudah itu suaranya hilang 100 kali setiap detik.`, r`A frequency difference of 50 Hz means that the phase error grows, $\phi(t) = 2\pi\cdot50t$. The output is multiplied by $\cos\phi(t)$.
+
+That is first zero at $2\pi\cdot50t = \frac\pi2$, so $t = \frac{1}{4\cdot50} = 5$ ms. After that the sound vanishes 100 times every second.`])),
 
   exam('ss-lipatan', 'sampling', 30, ['Dua nada, satu alias', 'Two tones, one alias'],
-    [r`$x(t) = 2\cos(2\pi\cdot3000t) + \cos(2\pi\cdot13000t + 60°)$.`, r`$x(t) = 2\cos(2\pi\cdot3000t) + \cos(2\pi\cdot13000t + 60°)$.`], {},
-    [r`Untuk sinyal pita, $f_s$ yang sah memenuhi $\frac{2f_H}{n} \le f_s \le \frac{2f_L}{n-1}$.`, r`For a band-pass signal, valid $f_s$ satisfy $\frac{2f_H}{n} \le f_s \le \frac{2f_L}{n-1}$.`],
-    part([r`Laju sampling yang harus dilampaui supaya $x$ bisa dipulihkan?`, r`What sampling rate must be exceeded to recover $x$?`], 'Hz', 26000, [r`Dua kali frekuensi tertinggi: 26 kHz.`, r`Twice the highest frequency: 26 kHz.`]),
-    part([r`Disampel di 10 kHz. Nada 13 kHz muncul di frekuensi berapa?`, r`Sampled at 10 kHz. Where does the 13 kHz tone show up?`], 'Hz', 3000, [r`$13 - 10 = 3$ kHz.`, r`$13 - 10 = 3$ kHz.`]),
-    part([r`Setelah rekonstruksi ideal, berapa amplitudo nada 3 kHz-nya?`, r`After ideal reconstruction, what is the amplitude of the 3 kHz tone?`], '', sqrt(7), [r`Aliasnya ikut membawa fase: $|2 + e^{j60°}| = \sqrt{4 + 2 + 1} = \sqrt7 = 2.65$. Nggak ada filter yang bisa memisahkannya lagi.`, r`The alias keeps its phase: $|2 + e^{j60°}| = \sqrt{4 + 2 + 1} = \sqrt7 = 2.65$. No filter can separate them again.`]),
-    part([r`Filter RC orde satu dengan $f_c = 4$ kHz dipasang sebelum sampler. Berapa dB penguatannya di 13 kHz?`, r`A first-order RC filter with $f_c = 4$ kHz is placed before the sampler. What is its gain in dB at 13 kHz?`], 'dB', -10 * log10(1 + (13 / 4) ** 2), [r`$-10\log_{10}(1 + 3.25^2) = -10.6$ dB. Masih jauh dari cukup, jadi orang memilih $f_s$ lebih tinggi.`, r`$-10\log_{10}(1 + 3.25^2) = -10.6$ dB. Far from enough, which is why people choose a higher $f_s$.`]),
-    part([r`Sinyal lain hanya mengisi 22 sampai 27 kHz. Laju sampling terkecil tanpa aliasing?`, r`Another signal occupies only 22 to 27 kHz. The lowest sampling rate without aliasing?`], 'Hz', 10800, [r`$n = \lfloor f_H/B\rfloor = \lfloor5.4\rfloor = 5$, jadi $f_s = \frac{2\cdot27}{5} = 10.8$ kHz. Batas atas $\frac{44}{4} = 11$ kHz, jadi jendelanya sempit.`, r`$n = \lfloor f_H/B\rfloor = \lfloor5.4\rfloor = 5$, so $f_s = \frac{2\cdot27}{5} = 10.8$ kHz. The upper limit is $\frac{44}{4} = 11$ kHz, so the window is narrow.`])),
+    [r`Sebuah mikrofon menangkap dua nada, satu yang terdengar dan satu di dekat batas pendengaran:
+
+$$x(t) = 2\cos(2\pi\cdot3000t) + \cos(2\pi\cdot13000t + 60°)$$
+
+$t$ dalam detik, dan amplitudonya tidak bersatuan. Sinyal itu disampel $f_s$ kali per detik.
+
+Menurut teorema sampling sebuah sinyal bisa dipulihkan dari sampelnya kalau $f_s$ lebih besar dari dua kali frekuensi tertingginya. Kalau tidak, komponen di frekuensi $f$ tidak bisa dibedakan dari komponen di $|f - kf_s|$, dengan $k$ bilangan bulat. Komponen yang salah tempat itu disebut **alias**. Rekonstruksi yang ideal menganggap semua komponen terletak di antara 0 dan $\frac{f_s}2$.
+
+Kalau sebuah sinyal hanya mengisi pita dari $f_L$ sampai $f_H$, laju yang lebih rendah pun bisa tanpa alias. Lajunya harus memenuhi $\frac{2f_H}{n} \le f_s \le \frac{2f_L}{n-1}$ untuk suatu bilangan bulat $n\ge1$.`, r`A microphone picks up two tones, one audible and one near the limit of hearing:
+
+$$x(t) = 2\cos(2\pi\cdot3000t) + \cos(2\pi\cdot13000t + 60°)$$
+
+$t$ is in seconds, and the amplitudes have no unit. The signal is sampled $f_s$ times per second.
+
+By the sampling theorem a signal can be recovered from its samples if $f_s$ is larger than twice its highest frequency. If not, a component at frequency $f$ cannot be told apart from one at $|f - kf_s|$, with $k$ an integer. The misplaced component is called an **alias**. Ideal reconstruction assumes that all components lie between 0 and $\frac{f_s}2$.
+
+If a signal occupies only the band from $f_L$ to $f_H$, a lower rate can also be free of aliases. The rate must satisfy $\frac{2f_H}{n} \le f_s \le \frac{2f_L}{n-1}$ for some integer $n\ge1$.`], {},
+    [r`Dua nada dengan frekuensi yang sama dijumlahkan sebagai bilangan kompleks, dengan amplitudo dan fasenya.`, r`Two tones of the same frequency are added as complex numbers, with their amplitudes and phases.`],
+    part([r`Laju sampling berapa yang harus dilampaui supaya $x(t)$ bisa dipulihkan dari sampelnya?`, r`What sampling rate must be exceeded so that $x(t)$ can be recovered from its samples?`], 'Hz', 26000, [r`Frekuensi tertingginya 13 kHz, jadi batasnya $2\cdot13 = 26$ kHz.`, r`The highest frequency is 13 kHz, so the limit is $2\cdot13 = 26$ kHz.`]),
+    part([r`Sinyal itu disampel dengan $f_s=10$ kHz. Di frekuensi berapa nada 13 kHz muncul setelah rekonstruksi?`, r`The signal is sampled at $f_s=10$ kHz. At what frequency does the 13 kHz tone appear after reconstruction?`], 'Hz', 3000, [r`Cari alias yang terletak di antara 0 dan 5 kHz: $13 - 10 = 3$ kHz.`, r`Look for the alias that lies between 0 and 5 kHz: $13 - 10 = 3$ kHz.`]),
+    part([r`Kedua nada itu sekarang ada di 3 kHz. Berapa amplitudo nada 3 kHz setelah rekonstruksi yang ideal?`, r`Both tones are now at 3 kHz. What is the amplitude of the 3 kHz tone after ideal reconstruction?`], '', sqrt(7), [r`Aliasnya digeser sebesar kelipatan $f_s$ tanpa dibalik, jadi fasenya tetap 60°. Jumlahnya $|2 + e^{j60°}| = \sqrt{(2+\tfrac12)^2 + \tfrac34} = \sqrt7 = 2.65$.
+
+Setelah sampling, tidak ada filter yang bisa memisahkan keduanya lagi.`, r`The alias is shifted by a multiple of $f_s$ without being reversed, so its phase stays 60°. The sum is $|2 + e^{j60°}| = \sqrt{(2+\tfrac12)^2 + \tfrac34} = \sqrt7 = 2.65$.
+
+After sampling, no filter can separate the two again.`]),
+    part([r`Untuk mencegah alias, sebuah filter RC orde satu dengan frekuensi potong $f_c = 4$ kHz dipasang sebelum sampler. Penguatannya $\frac1{\sqrt{1+(f/f_c)^2}}$. Berapa penguatan itu di 13 kHz, dalam dB?`, r`To prevent the alias, a first-order RC filter with cutoff frequency $f_c = 4$ kHz is placed before the sampler. Its gain is $\frac1{\sqrt{1+(f/f_c)^2}}$. What is that gain at 13 kHz, in dB?`], 'dB', -10 * log10(1 + (13 / 4) ** 2), [r`$20\log_{10}\frac1{\sqrt{1+3.25^2}} = -10\log_{10}(1 + 3.25^2) = -10.6$ dB.
+
+Amplitudo aliasnya hanya turun menjadi 29%. Karena filter analog yang tajam mahal, orang biasanya memilih $f_s$ yang jauh lebih tinggi.`, r`$20\log_{10}\frac1{\sqrt{1+3.25^2}} = -10\log_{10}(1 + 3.25^2) = -10.6$ dB.
+
+The amplitude of the alias falls only to 29%. Because sharp analogue filters are expensive, a much higher $f_s$ is usually chosen.`]),
+    part([r`Sinyal yang lain hanya mengisi pita dari 22 kHz sampai 27 kHz. Berapa laju sampling terkecil yang tidak menimbulkan alias?`, r`Another signal occupies only the band from 22 kHz to 27 kHz. What is the lowest sampling rate that causes no aliasing?`], 'Hz', 10800, [r`Lajunya paling kecil untuk $n$ yang paling besar. Syaratnya $\frac{2f_H}n\le\frac{2f_L}{n-1}$, jadi $n \le \frac{f_H}{f_H-f_L} = \frac{27}5 = 5.4$, dan $n=5$.
+
+Maka $f_s = \frac{2\cdot27}{5} = 10.8$ kHz. Batas atasnya $\frac{2\cdot22}{4} = 11$ kHz, jadi pilihannya sempit.`, r`The rate is lowest for the largest $n$. The condition is $\frac{2f_H}n\le\frac{2f_L}{n-1}$, so $n \le \frac{f_H}{f_H-f_L} = \frac{27}5 = 5.4$, and $n=5$.
+
+Hence $f_s = \frac{2\cdot27}{5} = 10.8$ kHz. The upper limit is $\frac{2\cdot22}{4} = 11$ kHz, so the choice is narrow.`])),
 
   exam('ss-dac', 'rekonstruksi', 30, ['Dari sampel ke suara', 'From samples to sound'],
-    [r`Sistem audio dengan $f_s = 8$ kHz. DAC-nya menahan tiap nilai selama satu periode sampel (zero-order hold).`, r`An audio system with $f_s = 8$ kHz. Its DAC holds each value for one sample period (zero-order hold).`], {},
-    [r`Penguatan hold: $\left|\frac{\sin(\pi f/f_s)}{\pi f/f_s}\right|$. Tunda $\Delta$ sampel punya $h[n] = \frac{\sin\pi(n-\Delta)}{\pi(n-\Delta)}$.`, r`Gain of the hold: $\left|\frac{\sin(\pi f/f_s)}{\pi f/f_s}\right|$. A delay of $\Delta$ samples has $h[n] = \frac{\sin\pi(n-\Delta)}{\pi(n-\Delta)}$.`],
-    part([r`Berapa dB penguatan hold di 3 kHz?`, r`What is the gain of the hold at 3 kHz, in dB?`], 'dB', 20 * log10(sin(3 * PI / 8) / (3 * PI / 8)), [r`$20\log_{10}\frac{\sin(0.375\pi)}{0.375\pi} = 20\log_{10}0.784 = -2.11$ dB.`, r`$20\log_{10}\frac{\sin(0.375\pi)}{0.375\pi} = 20\log_{10}0.784 = -2.11$ dB.`]),
-    part([r`Nada 3 kHz juga menghasilkan bayangan di 5 kHz. Berapa amplitudonya dibanding nada 3 kHz di keluaran DAC?`, r`The 3 kHz tone also produces an image at 5 kHz. What is its amplitude relative to the 3 kHz tone at the DAC output?`], '', 0.6, [r`$\sin\frac{5\pi}{8} = \sin\frac{3\pi}{8}$, jadi yang tersisa hanya penyebutnya: $\frac35$. Karena itu DAC butuh filter setelahnya.`, r`$\sin\frac{5\pi}{8} = \sin\frac{3\pi}{8}$, so only the denominators differ: $\frac35$. That is why a DAC needs a filter after it.`]),
-    part([r`Kamu butuh tunda setengah sampel. Berapa $h[2]$ filter idealnya?`, r`You need a delay of half a sample. What is $h[2]$ of the ideal filter?`], '', -2 / (3 * PI), [r`$\frac{\sin1.5\pi}{1.5\pi} = -\frac{2}{3\pi} = -0.212$. Panjangnya tak hingga walaupun cuma menunda 62.5 µs.`, r`$\frac{\sin1.5\pi}{1.5\pi} = -\frac{2}{3\pi} = -0.212$. It is infinitely long even though it delays by only 62.5 µs.`]),
-    part([r`$y[n] = \tfrac12(x[n] + x[n-1])$ dipakai di antara ADC dan DAC ideal. Di berapa hertz penguatannya $-3$ dB?`, r`$y[n] = \tfrac12(x[n] + x[n-1])$ sits between an ideal ADC and DAC. At how many hertz is its gain $-3$ dB?`], 'Hz', 2000, [r`$|H| = \cos(\omega/2) = \frac{1}{\sqrt2}$ di $\omega = \frac\pi2$, yaitu $\frac{f_s}{4} = 2$ kHz. Ganti $f_s$ dan filter analognya ikut bergeser.`, r`$|H| = \cos(\omega/2) = \frac{1}{\sqrt2}$ at $\omega = \frac\pi2$, that is, $\frac{f_s}{4} = 2$ kHz. Change $f_s$ and the analogue filter moves with it.`]),
-    part([r`Turunan dihitung dengan $\frac{x[n+1]-x[n-1]}{2T}$. Untuk nada 1 kHz, berapa hasilnya dibanding turunan yang benar?`, r`A derivative is computed as $\frac{x[n+1]-x[n-1]}{2T}$. For a 1 kHz tone, how does the result compare with the true derivative (as a ratio)?`], '', sin(PI / 4) / (PI / 4), [r`$\frac{j\sin\omega/T}{j\omega/T} = \frac{\sin(\pi/4)}{\pi/4} = 0.900$. Di 4 kHz hasilnya nol.`, r`$\frac{j\sin\omega/T}{j\omega/T} = \frac{\sin(\pi/4)}{\pi/4} = 0.900$. At 4 kHz the result is zero.`])),
+    [r`Sebuah alat audio menyampel suara dengan $f_s = 8$ kHz, mengolahnya secara digital, lalu mengubahnya kembali menjadi tegangan. $T=\frac1{f_s}$ adalah jarak antarsampel.
+
+Pengubah digital ke analog (DAC) di alat itu menahan setiap nilai selama satu periode sampel, sehingga keluarannya berbentuk tangga. Ini disebut penahan orde nol (zero-order hold). Dibandingkan rekonstruksi yang ideal, penahan ini mengalikan setiap frekuensi $f$ dengan
+
+$$\left|\frac{\sin(\pi f/f_s)}{\pi f/f_s}\right|$$
+
+Sebuah nada di $f$ juga menghasilkan **bayangan** di $f_s-f$, yang dikalikan dengan rumus yang sama di frekuensinya sendiri.
+
+Filter digital ideal yang menunda sinyal sebesar $\Delta$ sampel punya respons impuls $h[n] = \frac{\sin\pi(n-\Delta)}{\pi(n-\Delta)}$, juga untuk $\Delta$ yang bukan bilangan bulat. Frekuensi digital $\omega$ (radian per sampel) dan frekuensi analog dihubungkan oleh $\omega = 2\pi\frac f{f_s}$.`, r`An audio device samples sound at $f_s = 8$ kHz, processes it digitally, and turns it back into a voltage. $T=\frac1{f_s}$ is the distance between samples.
+
+The digital-to-analogue converter (DAC) in the device holds every value for one sample period, so its output is a staircase. This is called a zero-order hold. Compared with ideal reconstruction, the hold multiplies every frequency $f$ by
+
+$$\left|\frac{\sin(\pi f/f_s)}{\pi f/f_s}\right|$$
+
+A tone at $f$ also produces an **image** at $f_s-f$, which is multiplied by the same formula at its own frequency.
+
+The ideal digital filter that delays a signal by $\Delta$ samples has the impulse response $h[n] = \frac{\sin\pi(n-\Delta)}{\pi(n-\Delta)}$, also when $\Delta$ is not an integer. The digital frequency $\omega$ (radians per sample) and the analogue frequency are linked by $\omega = 2\pi\frac f{f_s}$.`], {},
+    [r`Untuk filter digital, hitung dulu $\omega$ dari frekuensi dalam hertz, lalu respons frekuensinya dengan $x[n]=e^{j\omega n}$.`, r`For a digital filter, first compute $\omega$ from the frequency in hertz, and then its frequency response with $x[n]=e^{j\omega n}$.`],
+    part([r`Berapa penguatan penahan itu di 3 kHz, dalam dB?`, r`What is the gain of the hold at 3 kHz, in dB?`], 'dB', 20 * log10(sin(3 * PI / 8) / (3 * PI / 8)), [r`$\frac{f}{f_s}=0.375$, jadi $20\log_{10}\frac{\sin(0.375\pi)}{0.375\pi} = 20\log_{10}0.784 = -2.11$ dB. Nada tinggi terdengar sedikit lebih pelan.`, r`$\frac{f}{f_s}=0.375$, so $20\log_{10}\frac{\sin(0.375\pi)}{0.375\pi} = 20\log_{10}0.784 = -2.11$ dB. High tones sound a little softer.`]),
+    part([r`Nada 3 kHz itu menghasilkan bayangan di 5 kHz. Berapa perbandingan amplitudo bayangan itu terhadap nada 3 kHz, keduanya di keluaran DAC?`, r`That 3 kHz tone produces an image at 5 kHz. What is the ratio of the amplitude of the image to that of the 3 kHz tone, both at the DAC output?`], '', 0.6, [r`$\sin\frac{5\pi}{8} = \sin\frac{3\pi}{8}$, jadi hanya penyebutnya yang berbeda. Perbandingannya $\frac{3}{5} = 0.6$.
+
+Bayangan sebesar itu terdengar jelas. Karena itu di belakang DAC selalu ada filter lolos rendah analog.`, r`$\sin\frac{5\pi}{8} = \sin\frac{3\pi}{8}$, so only the denominators differ. The ratio is $\frac{3}{5} = 0.6$.
+
+An image of that size is clearly audible. That is why a DAC is always followed by an analogue low-pass filter.`]),
+    part([r`Sinyalnya harus ditunda setengah sampel, $\Delta=\tfrac12$. Berapa koefisien $h[2]$ dari filter idealnya?`, r`The signal must be delayed by half a sample, $\Delta=\tfrac12$. What is the coefficient $h[2]$ of the ideal filter?`], '', -2 / (3 * PI), [r`$h[2] = \frac{\sin1.5\pi}{1.5\pi} = -\frac{2}{3\pi} = -0.212$.
+
+Semua koefisiennya tidak nol, jadi filter itu tak hingga panjangnya, walaupun tundanya hanya 62.5 µs.`, r`$h[2] = \frac{\sin1.5\pi}{1.5\pi} = -\frac{2}{3\pi} = -0.212$.
+
+All of its coefficients are nonzero, so the filter is infinitely long, although the delay is only 62.5 µs.`]),
+    part([r`Pengolahan digitalnya diganti dengan rata-rata dua titik, $y[n] = \tfrac12(x[n] + x[n-1])$. ADC dan DAC-nya dianggap ideal. Di frekuensi berapa hertz penguatannya $\frac1{\sqrt2}$ (yaitu $-3$ dB)?`, r`The digital processing is replaced by a two-point average, $y[n] = \tfrac12(x[n] + x[n-1])$. The ADC and DAC are taken as ideal. At what frequency in hertz is the gain $\frac1{\sqrt2}$ (that is, $-3$ dB)?`], 'Hz', 2000, [r`$H = \tfrac12(1+e^{-j\omega})$, jadi $|H| = \cos\frac\omega2$. Itu $\frac{1}{\sqrt2}$ di $\omega = \frac\pi2$, yaitu $f=\frac{f_s}{4} = 2$ kHz.
+
+Kalau $f_s$ diubah, frekuensi potongnya dalam hertz ikut bergeser.`, r`$H = \tfrac12(1+e^{-j\omega})$, so $|H| = \cos\frac\omega2$. That is $\frac{1}{\sqrt2}$ at $\omega = \frac\pi2$, which is $f=\frac{f_s}{4} = 2$ kHz.
+
+If $f_s$ is changed, the cutoff frequency in hertz moves with it.`]),
+    part([r`Turunan sinyal dihitung secara digital dengan $\frac{x[n+1]-x[n-1]}{2T}$. Untuk nada 1 kHz, berapa perbandingan hasilnya terhadap turunan yang sebenarnya?`, r`The derivative of a signal is computed digitally as $\frac{x[n+1]-x[n-1]}{2T}$. For a 1 kHz tone, what is the ratio of the result to the true derivative?`], '', sin(PI / 4) / (PI / 4), [r`Untuk $e^{j\omega n}$ rumus itu memberi $\frac{e^{j\omega}-e^{-j\omega}}{2T} = \frac{j\sin\omega}T$, sedangkan turunan yang sebenarnya $\frac{j\omega}T$.
+
+Di 1 kHz $\omega=\frac\pi4$, jadi perbandingannya $\frac{\sin(\pi/4)}{\pi/4} = 0.900$. Di 4 kHz hasilnya bahkan nol.`, r`For $e^{j\omega n}$ the formula gives $\frac{e^{j\omega}-e^{-j\omega}}{2T} = \frac{j\sin\omega}T$, whereas the true derivative is $\frac{j\omega}T$.
+
+At 1 kHz $\omega=\frac\pi4$, so the ratio is $\frac{\sin(\pi/4)}{\pi/4} = 0.900$. At 4 kHz the result is even zero.`])),
 ];
 
 const LAPLACE = [
   exam('ss-roc', 'laplace-dua-sisi', 30, ['Kausal atau stabil', 'Causal or stable'],
-    [r`$H(s) = \frac{s+4}{(s+1)(s-2)}$.`, r`$H(s) = \frac{s+4}{(s+1)(s-2)}$.`], {},
-    [r`Pecahan parsial sekali, lalu pilih arah tiap suku dari ROC-nya.`, r`Do partial fractions once, then pick each term's direction from the ROC.`],
-    part([r`Sistem **stabil**: $h(1)$?`, r`The **stable** system: $h(1)$?`], '', -exp(-1), [r`$H = \frac{-1}{s+1} + \frac{2}{s-2}$. ROC $-1 < \mathrm{Re}\{s\} < 2$: $h = -e^{-t}u(t) - 2e^{2t}u(-t)$. Di $t = 1$: $-e^{-1}$.`, r`$H = \frac{-1}{s+1} + \frac{2}{s-2}$. ROC $-1 < \mathrm{Re}\{s\} < 2$: $h = -e^{-t}u(t) - 2e^{2t}u(-t)$. At $t = 1$: $-e^{-1}$.`]),
-    part([r`Sistem stabil: $h(-1)$?`, r`The stable system: $h(-1)$?`], '', -2 * exp(-2), [r`$-2e^{-2} = -0.271$. Ada respons sebelum impulsnya.`, r`$-2e^{-2} = -0.271$. It responds before the impulse.`]),
-    part([r`Sistem **kausal**: $h(1)$?`, r`The **causal** system: $h(1)$?`], '', 2 * exp(2) - exp(-1), [r`$h = (2e^{2t} - e^{-t})u(t)$, di 1: 14.41.`, r`$h = (2e^{2t} - e^{-t})u(t)$, at 1: 14.41.`]),
-    part([r`Sistem stabil dengan masukan $u(t)$: berapa keluarannya setelah lama?`, r`The stable system with input $u(t)$: what is the output after a long time?`], '', -2, [r`$H(0) = \frac{4}{-2} = -2$. Cek: $\int h = -1 - 1 = -2$ ✓.`, r`$H(0) = \frac{4}{-2} = -2$. Check: $\int h = -1 - 1 = -2$ ✓.`]),
-    part([r`$|H(j2)|$?`, r`$|H(j2)|$?`], '', sqrt(0.5), [r`Jarak ke nol $\sqrt{20}$, ke kutub $\sqrt5$ dan $\sqrt8$: $\frac{\sqrt{20}}{\sqrt{40}} = 0.707$.`, r`Distance to the zero $\sqrt{20}$, to the poles $\sqrt5$ and $\sqrt8$: $\frac{\sqrt{20}}{\sqrt{40}} = 0.707$.`])),
+    [r`Transformasi Laplace dua sisi dari respons impuls $h(t)$ adalah $H(s) = \int_{-\infty}^{\infty}h(t)e^{-st}dt$. Integral itu hanya ada untuk $s$ di sebuah pita tegak bidang kompleks, **daerah konvergensi** (ROC). Rumus $H(s)$ yang sama bisa berasal dari beberapa $h(t)$, masing-masing dengan ROC-nya sendiri.
+
+Diberikan
+
+$$H(s) = \frac{s+4}{(s+1)(s-2)}$$
+
+ROC tidak memuat kutub. Untuk rumus ini kita bahas dua sistem. Yang pertama **stabil**, artinya $\int|h|dt$ berhingga, dan itu terjadi kalau ROC-nya memuat sumbu imajiner. Yang kedua **kausal**, artinya $h(t)=0$ untuk $t<0$, dan itu terjadi kalau ROC-nya terletak di kanan semua kutub.
+
+Setiap suku pecahan parsial $\frac1{s-a}$ punya dua kebalikan: $e^{at}u(t)$ kalau ROC-nya di kanan $a$, dan $-e^{at}u(-t)$ kalau di kirinya. $u(t)$ adalah fungsi tangga satuan, dan $t$ dalam detik.`, r`The two-sided Laplace transform of an impulse response $h(t)$ is $H(s) = \int_{-\infty}^{\infty}h(t)e^{-st}dt$. That integral exists only for $s$ in a vertical strip of the complex plane, the **region of convergence** (ROC). The same formula $H(s)$ can come from several $h(t)$, each with its own ROC.
+
+Given is
+
+$$H(s) = \frac{s+4}{(s+1)(s-2)}$$
+
+The ROC contains no poles. For this formula we study two systems. The first is **stable**, meaning that $\int|h|dt$ is finite, which happens when the ROC contains the imaginary axis. The second is **causal**, meaning that $h(t)=0$ for $t<0$, which happens when the ROC lies to the right of all poles.
+
+Every partial fraction $\frac1{s-a}$ has two inverses: $e^{at}u(t)$ if the ROC is to the right of $a$, and $-e^{at}u(-t)$ if it is to the left. $u(t)$ is the unit step, and $t$ is in seconds.`], {},
+    [r`Hitung pecahan parsialnya sekali saja, lalu pilih kebalikan setiap suku menurut ROC-nya.`, r`Do the partial fractions only once, and then choose the inverse of each term from the ROC.`],
+    part([r`Untuk sistem yang **stabil**, hitung $h(1)$.`, r`For the **stable** system, compute $h(1)$.`], '', -exp(-1), [r`Pecahan parsialnya $H = \frac{-1}{s+1} + \frac{2}{s-2}$.
+
+ROC yang memuat sumbu imajiner adalah $-1 < \mathrm{Re}\{s\} < 2$. Itu di kanan kutub $-1$ dan di kiri kutub 2, jadi $h = -e^{-t}u(t) - 2e^{2t}u(-t)$.
+
+Di $t = 1$ hanya suku pertama yang ada: $h(1) = -e^{-1} = -0.368$.`, r`The partial fractions are $H = \frac{-1}{s+1} + \frac{2}{s-2}$.
+
+The ROC that contains the imaginary axis is $-1 < \mathrm{Re}\{s\} < 2$. That is to the right of the pole $-1$ and to the left of the pole 2, so $h = -e^{-t}u(t) - 2e^{2t}u(-t)$.
+
+At $t = 1$ only the first term is present: $h(1) = -e^{-1} = -0.368$.`]),
+    part([r`Untuk sistem yang stabil itu juga, hitung $h(-1)$.`, r`For the same stable system, compute $h(-1)$.`], '', -2 * exp(-2), [r`Di $t=-1$ hanya suku kedua yang ada: $-2e^{-2} = -0.271$. Sistem ini jadi merespons sebelum impulsnya datang. Ia stabil, tetapi tidak kausal.`, r`At $t=-1$ only the second term is present: $-2e^{-2} = -0.271$. So this system responds before the impulse arrives. It is stable, but not causal.`]),
+    part([r`Untuk sistem yang **kausal**, hitung $h(1)$.`, r`For the **causal** system, compute $h(1)$.`], '', 2 * exp(2) - exp(-1), [r`ROC-nya $\mathrm{Re}\{s\}>2$, jadi kedua suku mengarah ke kanan: $h = (2e^{2t} - e^{-t})u(t)$.
+
+$h(1) = 2e^2 - e^{-1} = 14.41$. Respons ini tumbuh tanpa batas, jadi sistem yang kausal itu tidak stabil.`, r`The ROC is $\mathrm{Re}\{s\}>2$, so both terms point to the right: $h = (2e^{2t} - e^{-t})u(t)$.
+
+$h(1) = 2e^2 - e^{-1} = 14.41$. This response grows without bound, so the causal system is not stable.`]),
+    part([r`Sistem yang stabil diberi masukan $u(t)$. Ke nilai berapa keluarannya menuju setelah waktu yang lama?`, r`The stable system is given the input $u(t)$. To what value does its output tend after a long time?`], '', -2, [r`Setelah lama keluarannya $\int_{-\infty}^{\infty}h\,dt = H(0) = \frac{4}{1\cdot(-2)} = -2$.
+
+Dihitung langsung: suku pertama memberi $-1$, dan suku kedua juga $-1$, jadi jumlahnya $-2$ ✓.`, r`After a long time the output is $\int_{-\infty}^{\infty}h\,dt = H(0) = \frac{4}{1\cdot(-2)} = -2$.
+
+Computed directly: the first term gives $-1$, and the second gives $-1$ as well, so the sum is $-2$ ✓.`]),
+    part([r`Sistem yang stabil diberi masukan sinus dengan $\omega=2$ rad/s. Berapa penguatannya, $|H(j2)|$?`, r`The stable system is given a sinusoid with $\omega=2$ rad/s. What is its gain, $|H(j2)|$?`], '', sqrt(0.5), [r`$|H|$ adalah jarak dari $j2$ ke nol dibagi jarak-jarak ke kutub. Jarak ke nol $-4$ adalah $\sqrt{20}$, dan ke kutub $-1$ dan $2$ adalah $\sqrt5$ dan $\sqrt8$.
+
+$|H(j2)| = \frac{\sqrt{20}}{\sqrt{40}} = 0.707$.`, r`$|H|$ is the distance from $j2$ to the zero divided by the distances to the poles. The distance to the zero $-4$ is $\sqrt{20}$, and to the poles $-1$ and $2$ it is $\sqrt5$ and $\sqrt8$.
+
+$|H(j2)| = \frac{\sqrt{20}}{\sqrt{40}} = 0.707$.`])),
 
   exam('ss-resonator', 'transformasi-z', 35, ['Resonator digital', 'A digital resonator'],
-    [r`$y[n] = 0.9y[n-1] - 0.81y[n-2] + x[n]$, dengan $f_s = 8$ kHz.`, r`$y[n] = 0.9y[n-1] - 0.81y[n-2] + x[n]$, with $f_s = 8$ kHz.`], {},
-    [r`Kutubnya $0.9e^{\pm j\pi/3}$. Untuk energi, hitung residu $\frac{H(z)H(1/z)}{z}$ di dalam lingkaran satuan.`, r`The poles are $0.9e^{\pm j\pi/3}$. For the energy, take the residues of $\frac{H(z)H(1/z)}{z}$ inside the unit circle.`],
-    part([r`$h[10]$?`, r`$h[10]$?`], '', -(0.9 ** 10), [r`$h[n] = 0.9^n\frac{\sin((n+1)\pi/3)}{\sin(\pi/3)}$. $\sin\frac{11\pi}{3} = -\sin\frac\pi3$, jadi $-0.9^{10} = -0.349$.`, r`$h[n] = 0.9^n\frac{\sin((n+1)\pi/3)}{\sin(\pi/3)}$. $\sin\frac{11\pi}{3} = -\sin\frac\pi3$, so $-0.9^{10} = -0.349$.`]),
-    part([r`Penguatan di DC?`, r`The gain at DC?`], '', 1 / 0.91, [r`$H(1) = \frac{1}{1-0.9+0.81} = 1.10$.`, r`$H(1) = \frac{1}{1-0.9+0.81} = 1.10$.`]),
-    part([r`Penguatan di frekuensi sudut kutubnya, $\omega = \pi/3$?`, r`The gain at the pole angle, $\omega = \pi/3$?`], '', 10 / sqrt(2.71), [r`Jarak ke kutub dekat 0.1, ke konjugatnya $|1 - 0.9e^{-j2\pi/3}| = \sqrt{1+0.9+0.81} = 1.646$. $\frac{1}{0.1646} = 6.07$.`, r`Distance to the near pole 0.1, to its conjugate $|1 - 0.9e^{-j2\pi/3}| = \sqrt{1+0.9+0.81} = 1.646$. $\frac{1}{0.1646} = 6.07$.`]),
-    part([r`$\sum_n h^2[n]$?`, r`$\sum_n h^2[n]$?`], '', 1.81 / (0.19 * (1.81 ** 2 - 0.81)), [r`Untuk penyebut $1 + a_1z^{-1} + a_2z^{-2}$ residunya menjumlah jadi $\frac{1+a_2}{(1-a_2)\left((1+a_2)^2 - a_1^2\right)} = \frac{1.81}{0.19\cdot2.4661} = 3.86$. Ini penguatan daya derau pembulatan di filter.`, r`For the denominator $1 + a_1z^{-1} + a_2z^{-2}$ the residues add up to $\frac{1+a_2}{(1-a_2)\left((1+a_2)^2 - a_1^2\right)} = \frac{1.81}{0.19\cdot2.4661} = 3.86$. This is the power gain for round-off noise inside the filter.`]),
-    part([r`Berapa lama sampai selubung dengungnya turun jadi $1/e$?`, r`How long until the ringing envelope falls to $1/e$?`], 's', 1 / (8000 * log(1 / 0.9)), [r`$0.9^n = e^{-1}$ di $n = 9.49$ sampel, yaitu 1.19 ms.`, r`$0.9^n = e^{-1}$ at $n = 9.49$ samples, that is, 1.19 ms.`])),
+    [r`Sebuah synthesizer membuat bunyi lonceng dengan rekursi yang berdengung setelah dipukul satu kali:
+
+$$y[n] = 0.9y[n-1] - 0.81y[n-2] + x[n]$$
+
+Sistemnya kausal, dan bekerja dengan $f_s = 8$ kHz. Fungsi transfernya $H(z) = \sum_nh[n]z^{-n} = \frac1{1-0.9z^{-1}+0.81z^{-2}}$, dengan $h[n]$ respons impulsnya.
+
+Kutub $H$ adalah nilai $z$ yang membuat penyebutnya nol. Respons frekuensinya $H(e^{j\omega})$, yaitu $H$ di lingkaran satuan, dan besarnya adalah hasil kali kebalikan jarak dari $e^{j\omega}$ ke kedua kutub. $\omega$ dalam radian per sampel.`, r`A synthesiser makes the sound of a bell with a recursion that rings after a single stroke:
+
+$$y[n] = 0.9y[n-1] - 0.81y[n-2] + x[n]$$
+
+The system is causal and runs at $f_s = 8$ kHz. Its transfer function is $H(z) = \sum_nh[n]z^{-n} = \frac1{1-0.9z^{-1}+0.81z^{-2}}$, with $h[n]$ its impulse response.
+
+The poles of $H$ are the values of $z$ that make its denominator zero. The frequency response is $H(e^{j\omega})$, which is $H$ on the unit circle, and its size is the product of the reciprocals of the distances from $e^{j\omega}$ to the two poles. $\omega$ is in radians per sample.`], {},
+    [r`Kutubnya $0.9e^{\pm j\pi/3}$. Untuk energinya, hitung residu dari $\frac{H(z)H(1/z)}{z}$ di dalam lingkaran satuan.`, r`The poles are $0.9e^{\pm j\pi/3}$. For the energy, take the residues of $\frac{H(z)H(1/z)}{z}$ inside the unit circle.`],
+    part([r`Hitung $h[10]$.`, r`Compute $h[10]$.`], '', -(0.9 ** 10), [r`Untuk kutub $re^{\pm j\theta}$ berlaku $h[n] = r^n\frac{\sin((n+1)\theta)}{\sin\theta}$, di sini dengan $r=0.9$ dan $\theta=\frac\pi3$.
+
+Untuk $n=10$: $\sin\frac{11\pi}{3} = -\sin\frac\pi3$, jadi $h[10] = -0.9^{10} = -0.349$.`, r`For poles $re^{\pm j\theta}$ we have $h[n] = r^n\frac{\sin((n+1)\theta)}{\sin\theta}$, here with $r=0.9$ and $\theta=\frac\pi3$.
+
+For $n=10$: $\sin\frac{11\pi}{3} = -\sin\frac\pi3$, so $h[10] = -0.9^{10} = -0.349$.`]),
+    part([r`Berapa penguatan untuk masukan yang tetap ($\omega=0$)?`, r`What is the gain for a constant input ($\omega=0$)?`], '', 1 / 0.91, [r`Di $\omega=0$ berlaku $z=1$: $H(1) = \frac{1}{1-0.9+0.81} = \frac1{0.91} = 1.10$.`, r`At $\omega=0$ we have $z=1$: $H(1) = \frac{1}{1-0.9+0.81} = \frac1{0.91} = 1.10$.`]),
+    part([r`Berapa penguatan $|H|$ di sudut kutubnya, $\omega = \frac\pi3$?`, r`What is the gain $|H|$ at the angle of the pole, $\omega = \frac\pi3$?`], '', 10 / sqrt(2.71), [r`Jarak ke kutub yang dekat adalah $1-0.9=0.1$. Jarak ke pasangannya $|1 - 0.9e^{-j2\pi/3}| = \sqrt{1+0.9+0.81} = 1.646$.
+
+Jadi $|H| = \frac{1}{0.1\cdot1.646} = 6.07$. Frekuensi itu $\frac{\pi/3}{2\pi}\cdot8000 = 1333$ Hz, nada loncengnya.`, r`The distance to the near pole is $1-0.9=0.1$. The distance to its partner is $|1 - 0.9e^{-j2\pi/3}| = \sqrt{1+0.9+0.81} = 1.646$.
+
+So $|H| = \frac{1}{0.1\cdot1.646} = 6.07$. That frequency is $\frac{\pi/3}{2\pi}\cdot8000 = 1333$ Hz, the tone of the bell.`]),
+    part([r`Hitung energi respons impulsnya, $\sum_{n=0}^{\infty}h^2[n]$.`, r`Compute the energy of the impulse response, $\sum_{n=0}^{\infty}h^2[n]$.`], '', 1.81 / (0.19 * (1.81 ** 2 - 0.81)), [r`Tulis penyebutnya $1 + a_1z^{-1} + a_2z^{-2}$ dengan $a_1=-0.9$ dan $a_2=0.81$. Jumlah kedua residu di petunjuk memberi
+
+$$\sum h^2 = \frac{1+a_2}{(1-a_2)\left((1+a_2)^2 - a_1^2\right)} = \frac{1.81}{0.19\cdot2.4661} = 3.86$$
+
+Bilangan ini penting dalam praktik. Pembulatan di dalam rekursi berlaku seperti derau putih di masukan, dan dayanya dikalikan 3.86.`, r`Write the denominator as $1 + a_1z^{-1} + a_2z^{-2}$ with $a_1=-0.9$ and $a_2=0.81$. The sum of the two residues in the hint gives
+
+$$\sum h^2 = \frac{1+a_2}{(1-a_2)\left((1+a_2)^2 - a_1^2\right)} = \frac{1.81}{0.19\cdot2.4661} = 3.86$$
+
+This number matters in practice. Rounding inside the recursion acts like white noise at the input, and its power is multiplied by 3.86.`]),
+    part([r`Selubung dengungnya $0.9^n$. Berapa detik sampai selubung itu turun menjadi $\frac1e$ dari nilai awalnya?`, r`The envelope of the ringing is $0.9^n$. How many seconds does it take to fall to $\frac1e$ of its initial value?`], 's', 1 / (8000 * log(1 / 0.9)), [r`$0.9^n = e^{-1}$ memberi $n = \frac1{\ln(1/0.9)} = 9.49$ sampel. Setiap sampel 125 µs, jadi waktunya 1.19 ms.
+
+Untuk lonceng yang berdengung sedetik, kutubnya harus jauh lebih dekat ke lingkaran satuan.`, r`$0.9^n = e^{-1}$ gives $n = \frac1{\ln(1/0.9)} = 9.49$ samples. Every sample is 125 µs, so the time is 1.19 ms.
+
+For a bell that rings for a second, the poles must lie much closer to the unit circle.`])),
 
   exam('ss-spesifikasi', 'butterworth', 35, ['Dari spesifikasi ke orde', 'From specification to order'],
-    [r`Low-pass Butterworth: redaman paling besar 0.5 dB sampai 3 kHz, minimal 40 dB mulai 12 kHz.`, r`A Butterworth low-pass: at most 0.5 dB of loss up to 3 kHz, at least 40 dB from 12 kHz.`], {},
-    [r`Untuk versi digital, bandingkan $\tan(\pi f/f_s)$ kedua tepinya, bukan $f$.`, r`For the digital version, compare $\tan(\pi f/f_s)$ at the two edges, not $f$.`],
-    part([r`Orde analog terkecil?`, r`The lowest analogue order?`], '', 5, [r`$N \ge \frac{\ln\frac{10^4-1}{10^{0.05}-1}}{2\ln4} = \frac{11.31}{2.773} = 4.08$, jadi 5.`, r`$N \ge \frac{\ln\frac{10^4-1}{10^{0.05}-1}}{2\ln4} = \frac{11.31}{2.773} = 4.08$, so 5.`], 0),
-    part([r`$f_c$ kalau tepi pita lolosnya dipenuhi tepat?`, r`$f_c$ if the passband edge is met exactly?`], 'Hz', 3000 / (10 ** 0.05 - 1) ** 0.1, [r`$f_c = \frac{3000}{0.1220^{1/10}} = 3702$ Hz.`, r`$f_c = \frac{3000}{0.1220^{1/10}} = 3702$ Hz.`]),
-    part([r`Redaman yang didapat di 12 kHz, dalam dB?`, r`The attenuation obtained at 12 kHz, in dB?`], 'dB', 10 * log10(1 + 4 ** 10 * (10 ** 0.05 - 1)), [r`$10\log_{10}\left(1 + 0.1220\cdot4^{10}\right) = 51.1$ dB: kelonggaran 11 dB dari pembulatan orde.`, r`$10\log_{10}\left(1 + 0.1220\cdot4^{10}\right) = 51.1$ dB: 11 dB to spare from rounding up the order.`]),
-    part([r`$Q$ terbesar di antara bagian orde duanya?`, r`The largest $Q$ among its second-order sections?`], '', 1 / (2 * cos(72 * deg)), [r`Kutub di $180°$, $\pm144°$, $\pm108°$. Yang paling dekat sumbu: $\frac{1}{2\cos72°} = 1.618$. Rasio emas, kebetulan yang manis.`, r`Poles at $180°$, $\pm144°$, $\pm108°$. The one nearest the axis: $\frac{1}{2\cos72°} = 1.618$. The golden ratio, a sweet coincidence.`]),
-    part([r`Orde terkecil kalau dibuat digital dengan bilinear di $f_s = 32$ kHz?`, r`The lowest order if it is made digital with the bilinear transform at $f_s = 32$ kHz?`], '', 3, [r`$\tan\frac{3\pi}{32} = 0.3033$ dan $\tan\frac{12\pi}{32} = 2.414$: rasionya 7.96, bukan 4. $N \ge \frac{11.31}{2\ln7.96} = 2.73$, jadi 3. Pelengkungan frekuensi kali ini membantu.`, r`$\tan\frac{3\pi}{32} = 0.3033$ and $\tan\frac{12\pi}{32} = 2.414$: the ratio is 7.96, not 4. $N \ge \frac{11.31}{2\ln7.96} = 2.73$, so 3. This time warping helps.`], 0)),
+    [r`Sebuah filter lolos rendah harus memenuhi dua syarat. Sampai 3 kHz (tepi pita lolos) redamannya paling besar 0.5 dB. Mulai 12 kHz (tepi pita henti) redamannya paling kecil 40 dB. Redaman adalah $-20\log_{10}|H|$.
+
+Kita memakai filter Butterworth orde $N$ dengan frekuensi potong $f_c$:
+
+$$|H(f)|^2 = \frac1{1+(f/f_c)^{2N}}$$
+
+Kutub-kutubnya terletak di setengah lingkaran di kiri bidang $s$, dengan jarak sudut $\frac{180°}N$. Setiap pasangan kutub di sudut $180°\pm\alpha$ menjadi satu bagian orde dua dengan faktor kualitas $Q=\frac1{2\cos\alpha}$. $Q$ yang besar berarti bagian itu punya puncak resonansi dan peka terhadap toleransi komponennya.
+
+Bagian terakhir membuat filter yang sama secara digital dengan transformasi bilinear. Cara itu mengganti frekuensi analog dengan $\tan(\pi f/f_s)$, dengan $f_s$ laju samplingnya.`, r`A low-pass filter must meet two conditions. Up to 3 kHz (the passband edge) its loss is at most 0.5 dB. From 12 kHz on (the stopband edge) its loss is at least 40 dB. The loss is $-20\log_{10}|H|$.
+
+We use a Butterworth filter of order $N$ with cutoff frequency $f_c$:
+
+$$|H(f)|^2 = \frac1{1+(f/f_c)^{2N}}$$
+
+Its poles lie on a semicircle in the left half of the $s$ plane, spaced by the angle $\frac{180°}N$. Every pair of poles at the angles $180°\pm\alpha$ becomes one second-order section with quality factor $Q=\frac1{2\cos\alpha}$. A large $Q$ means that the section has a resonance peak and is sensitive to the tolerances of its components.
+
+The last part makes the same filter digitally with the bilinear transform. That method replaces the analogue frequency by $\tan(\pi f/f_s)$, with $f_s$ the sampling rate.`], {},
+    [r`Tulis kedua syaratnya sebagai batas untuk $(f/f_c)^{2N}$, lalu bagi yang satu dengan yang lain supaya $f_c$ hilang.`, r`Write both conditions as bounds on $(f/f_c)^{2N}$, and divide one by the other so that $f_c$ disappears.`],
+    part([r`Berapa orde $N$ terkecil untuk filter analognya?`, r`What is the lowest order $N$ of the analogue filter?`], '', 5, [r`Syarat 0.5 dB memberi $(3/f_c)^{2N}\le10^{0.05}-1 = 0.1220$. Syarat 40 dB memberi $(12/f_c)^{2N}\ge10^4-1$.
+
+Bagi: $4^{2N}\ge\frac{9999}{0.1220}$, jadi $N \ge \frac{\ln\frac{9999}{0.1220}}{2\ln4} = \frac{11.31}{2.773} = 4.08$. Orde harus bilangan bulat, jadi $N=5$.`, r`The 0.5 dB condition gives $(3/f_c)^{2N}\le10^{0.05}-1 = 0.1220$. The 40 dB condition gives $(12/f_c)^{2N}\ge10^4-1$.
+
+Divide: $4^{2N}\ge\frac{9999}{0.1220}$, so $N \ge \frac{\ln\frac{9999}{0.1220}}{2\ln4} = \frac{11.31}{2.773} = 4.08$. The order must be an integer, so $N=5$.`], 0),
+    part([r`Dengan $N=5$, berapa $f_c$ kalau redaman di 3 kHz tepat 0.5 dB?`, r`With $N=5$, what is $f_c$ if the loss at 3 kHz is exactly 0.5 dB?`], 'Hz', 3000 / (10 ** 0.05 - 1) ** 0.1, [r`$(3000/f_c)^{10} = 0.1220$, jadi $f_c = \frac{3000}{0.1220^{1/10}} = 3702$ Hz.`, r`$(3000/f_c)^{10} = 0.1220$, so $f_c = \frac{3000}{0.1220^{1/10}} = 3702$ Hz.`]),
+    part([r`Dengan pilihan itu, berapa redaman yang didapat di 12 kHz, dalam dB?`, r`With that choice, what loss is obtained at 12 kHz, in dB?`], 'dB', 10 * log10(1 + 4 ** 10 * (10 ** 0.05 - 1)), [r`$(12000/f_c)^{10} = 4^{10}\cdot0.1220$, jadi redamannya $10\log_{10}\left(1 + 0.1220\cdot4^{10}\right) = 51.1$ dB.
+
+Itu 11 dB lebih baik dari yang diminta, karena ordenya dibulatkan ke atas dari 4.08 ke 5.`, r`$(12000/f_c)^{10} = 4^{10}\cdot0.1220$, so the loss is $10\log_{10}\left(1 + 0.1220\cdot4^{10}\right) = 51.1$ dB.
+
+That is 11 dB better than required, because the order was rounded up from 4.08 to 5.`]),
+    part([r`Berapa $Q$ terbesar di antara bagian-bagian orde duanya?`, r`What is the largest $Q$ among its second-order sections?`], '', 1 / (2 * cos(72 * deg)), [r`Untuk $N=5$ jarak sudutnya $36°$, jadi kutubnya di $180°$, $180°\pm36°$ dan $180°\pm72°$.
+
+Pasangan yang paling dekat dengan sumbu imajiner punya $\alpha=72°$: $Q = \frac{1}{2\cos72°} = 1.618$. Kebetulan itu rasio emas.`, r`For $N=5$ the angular spacing is $36°$, so the poles are at $180°$, $180°\pm36°$ and $180°\pm72°$.
+
+The pair closest to the imaginary axis has $\alpha=72°$: $Q = \frac{1}{2\cos72°} = 1.618$. That happens to be the golden ratio.`]),
+    part([r`Filter dengan syarat yang sama dibuat secara digital dengan transformasi bilinear dan $f_s = 32$ kHz. Berapa orde terkecilnya?`, r`A filter meeting the same conditions is made digitally with the bilinear transform and $f_s = 32$ kHz. What is its lowest order?`], '', 3, [r`Tepi-tepinya menjadi $\tan\frac{3\pi}{32} = 0.3033$ dan $\tan\frac{12\pi}{32} = 2.414$. Perbandingannya 7.96, bukan 4.
+
+$N \ge \frac{11.31}{2\ln7.96} = 2.73$, jadi $N=3$. Pelengkungan frekuensi dari transformasi bilinear kali ini membantu, karena ia menjauhkan kedua tepinya.`, r`The edges become $\tan\frac{3\pi}{32} = 0.3033$ and $\tan\frac{12\pi}{32} = 2.414$. Their ratio is 7.96, not 4.
+
+$N \ge \frac{11.31}{2\ln7.96} = 2.73$, so $N=3$. The frequency warping of the bilinear transform helps this time, because it moves the two edges apart.`], 0)),
 
   exam('ss-motor', 'umpan-balik', 40, ['Pengatur posisi motor', 'A motor position controller'],
-    [r`Motor dengan $P(s) = \frac{10}{s(s+5)}$ dari tegangan ke sudut, umpan balik satuan, dan pengendali $K$.`, r`A motor with $P(s) = \frac{10}{s(s+5)}$ from voltage to angle, unity feedback, and controller $K$.`], {},
-    [r`Bandingkan penyebutnya dengan $s^2 + 2\zeta\omega_ns + \omega_n^2$. Tunda hanya menambah fase $-\omega T$.`, r`Match the denominator to $s^2 + 2\zeta\omega_ns + \omega_n^2$. A delay adds only the phase $-\omega T$.`],
-    part([r`$K$ yang memberi $\zeta = \frac{1}{\sqrt2}$?`, r`The $K$ that gives $\zeta = \frac{1}{\sqrt2}$?`], '', 1.25, [r`$s^2 + 5s + 10K$: $\omega_n = \frac{5}{\sqrt2}$, jadi $10K = 12.5$.`, r`$s^2 + 5s + 10K$: $\omega_n = \frac{5}{\sqrt2}$, so $10K = 12.5$.`]),
-    part([r`Dengan $K$ itu, berapa galat tunak saat mengikuti sudut yang naik 1 rad/s?`, r`With that $K$, what is the steady-state error when following an angle that rises at 1 rad/s?`], 'rad', 0.4, [r`$\lim sE = \lim\frac{s\cdot s^{-2}}{1+KP} = \frac{5}{10K} = 0.4$ rad. Untuk masukan tangga galatnya nol, karena $P$ sudah punya integrator.`, r`$\lim sE = \lim\frac{s\cdot s^{-2}}{1+KP} = \frac{5}{10K} = 0.4$ rad. For a step the error is zero, because $P$ already contains an integrator.`]),
-    part([r`$K$ dinaikkan ke 10. Berapa persen lonjakannya?`, r`$K$ is raised to 10. What is the overshoot in percent?`], '%', 100 * exp((-PI * 0.25) / sqrt(1 - 0.0625)), [r`$\omega_n = 10$, $\zeta = 0.25$, jadi $e^{-\pi\zeta/\sqrt{1-\zeta^2}} = 44.4\%$.`, r`$\omega_n = 10$, $\zeta = 0.25$, so $e^{-\pi\zeta/\sqrt{1-\zeta^2}} = 44.4\%$.`]),
-    part([r`Tetap $K = 10$, tapi tegangan motor juga dikurangi $K_t\theta'$. Berapa $K_t$ supaya $\zeta = \frac{1}{\sqrt2}$ lagi?`, r`Still $K = 10$, but the motor voltage is also reduced by $K_t\theta'$. What $K_t$ restores $\zeta = \frac{1}{\sqrt2}$?`], '', sqrt(2) - 0.5, [r`Penyebutnya $s^2 + (5+10K_t)s + 100$, jadi $5 + 10K_t = 10\sqrt2$ dan $K_t = 0.914$. Responsnya cepat dan lonjakannya kecil.`, r`The denominator is $s^2 + (5+10K_t)s + 100$, so $5 + 10K_t = 10\sqrt2$ and $K_t = 0.914$. The response is fast and the overshoot small.`]),
-    part([r`Kembali ke $K$ dari bagian pertama. Berapa tunda terbesar di sensornya sebelum rangkaiannya nggak stabil?`, r`Back to the $K$ of the first part. What is the largest sensor delay before the loop becomes unstable?`], 's', (() => { const w = sqrt((sqrt(1250) - 25) / 2); return (PI / 2 - atan(w / 5)) / w; })(), [r`$|KP| = 1$: $\omega^2(\omega^2+25) = 12.5^2$, jadi $\omega = 2.275$ rad/s. Margin fasenya $90° - \arctan\frac{2.275}{5} = 65.5° = 1.144$ rad. $T = \frac{1.144}{2.275} = 0.503$ s.`, r`$|KP| = 1$: $\omega^2(\omega^2+25) = 12.5^2$, so $\omega = 2.275$ rad/s. The phase margin is $90° - \arctan\frac{2.275}{5} = 65.5° = 1.144$ rad. $T = \frac{1.144}{2.275} = 0.503$ s.`])),
+    [r`Sebuah motor memutar antena. Tegangan masukannya $v$ (volt) dan sudut porosnya $\theta$ (radian). Hubungan keduanya diberikan oleh fungsi transfer
+
+$$P(s) = \frac{\Theta(s)}{V(s)} = \frac{10}{s(s+5)}$$
+
+Faktor $\frac1s$ muncul karena tegangan yang tetap membuat motornya berputar terus. Waktu dalam detik.
+
+Sudut porosnya diukur dan dikurangkan dari sudut yang diminta. Selisihnya, galat $e$, dikalikan dengan penguatan $K$ (volt per radian) dan diberikan ke motornya: $v = Ke$. Fungsi transfer lingkar tertutupnya $\frac{KP}{1+KP}$.
+
+Penyebut orde dua dibandingkan dengan bentuk baku $s^2 + 2\zeta\omega_ns + \omega_n^2$. $\omega_n$ adalah frekuensi alaminya, dan $\zeta$ rasio redamannya. Untuk $0<\zeta<1$ respons tangganya melonjak melewati nilai akhir sebesar $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ bagian.`, r`A motor turns an antenna. Its input voltage is $v$ (volts) and the angle of its shaft is $\theta$ (radians). The two are linked by the transfer function
+
+$$P(s) = \frac{\Theta(s)}{V(s)} = \frac{10}{s(s+5)}$$
+
+The factor $\frac1s$ appears because a constant voltage keeps the motor turning. Time is in seconds.
+
+The angle of the shaft is measured and subtracted from the requested angle. The difference, the error $e$, is multiplied by the gain $K$ (volts per radian) and applied to the motor: $v = Ke$. The closed-loop transfer function is $\frac{KP}{1+KP}$.
+
+A second-order denominator is compared with the standard form $s^2 + 2\zeta\omega_ns + \omega_n^2$. $\omega_n$ is the natural frequency, and $\zeta$ the damping ratio. For $0<\zeta<1$ the step response overshoots the final value by the fraction $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$.`], {},
+    [r`Penyebut lingkar tertutupnya $s^2+5s+10K$. Tunda $T$ mengalikan lingkarnya dengan $e^{-sT}$, yang hanya menambah fase $-\omega T$.`, r`The closed-loop denominator is $s^2+5s+10K$. A delay $T$ multiplies the loop by $e^{-sT}$, which adds only the phase $-\omega T$.`],
+    part([r`Berapa $K$ yang memberi rasio redaman $\zeta = \frac{1}{\sqrt2}$?`, r`Which $K$ gives the damping ratio $\zeta = \frac{1}{\sqrt2}$?`], '', 1.25, [r`Dari $s^2 + 5s + 10K$ didapat $2\zeta\omega_n=5$, jadi $\omega_n = \frac{5}{\sqrt2}$. Lalu $10K = \omega_n^2 = 12.5$ dan $K=1.25$.`, r`From $s^2 + 5s + 10K$ we get $2\zeta\omega_n=5$, so $\omega_n = \frac{5}{\sqrt2}$. Then $10K = \omega_n^2 = 12.5$ and $K=1.25$.`]),
+    part([r`Dengan $K$ itu antenanya harus mengikuti sudut yang naik 1 radian per detik. Berapa galatnya setelah waktu yang lama?`, r`With that $K$ the antenna must follow an angle that rises at 1 radian per second. What is the error after a long time?`], 'rad', 0.4, [r`Sudut yang diminta $t$, dengan transformasi $\frac1{s^2}$. Galatnya $E = \frac{1/s^2}{1+KP}$, dan teorema nilai akhir memberi
+
+$$\lim_{s\to0}sE = \lim_{s\to0}\frac{1}{s+sKP} = \frac{5}{10K} = 0.4\text{ rad}$$
+
+Untuk sudut yang tetap galatnya nol, karena $P$ sudah memuat faktor $\frac1s$.`, r`The requested angle is $t$, with transform $\frac1{s^2}$. The error is $E = \frac{1/s^2}{1+KP}$, and the final value theorem gives
+
+$$\lim_{s\to0}sE = \lim_{s\to0}\frac{1}{s+sKP} = \frac{5}{10K} = 0.4\text{ rad}$$
+
+For a constant angle the error is zero, because $P$ already contains the factor $\frac1s$.`]),
+    part([r`Untuk memperkecil galat itu, $K$ dinaikkan menjadi 10. Berapa persen lonjakan respons tangganya sekarang?`, r`To make that error smaller, $K$ is raised to 10. What is the overshoot of the step response now, in percent?`], '%', 100 * exp((-PI * 0.25) / sqrt(1 - 0.0625)), [r`$\omega_n = \sqrt{100} = 10$ dan $\zeta = \frac5{2\cdot10} = 0.25$. Lonjakannya $e^{-\pi\cdot0.25/\sqrt{1-0.0625}} = 44.4\%$. Galatnya kecil, tetapi antenanya berayun.`, r`$\omega_n = \sqrt{100} = 10$ and $\zeta = \frac5{2\cdot10} = 0.25$. The overshoot is $e^{-\pi\cdot0.25/\sqrt{1-0.0625}} = 44.4\%$. The error is small, but the antenna swings.`]),
+    part([r`$K$ tetap 10, tetapi kecepatan porosnya $\theta'$ juga diukur, dan tegangan motornya dikurangi $K_t\theta'$. Berapa $K_t$ (volt sekon per radian) yang mengembalikan $\zeta = \frac{1}{\sqrt2}$?`, r`$K$ stays 10, but the speed of the shaft $\theta'$ is measured as well, and the motor voltage is reduced by $K_t\theta'$. Which $K_t$ (volt seconds per radian) restores $\zeta = \frac{1}{\sqrt2}$?`], '', sqrt(2) - 0.5, [r`Persamaan motornya $\theta''+5\theta' = 10v$ dengan $v = Ke-K_t\theta'$. Penyebutnya menjadi $s^2 + (5+10K_t)s + 100$.
+
+$5 + 10K_t = 2\zeta\omega_n = 10\sqrt2$, jadi $K_t = 0.914$. Sekarang responsnya cepat dan lonjakannya kecil sekaligus.`, r`The motor equation is $\theta''+5\theta' = 10v$ with $v = Ke-K_t\theta'$. The denominator becomes $s^2 + (5+10K_t)s + 100$.
+
+$5 + 10K_t = 2\zeta\omega_n = 10\sqrt2$, so $K_t = 0.914$. Now the response is fast and the overshoot is small at the same time.`]),
+    part([r`Kembali ke pengendali yang pertama, dengan $K=1.25$ dan tanpa $K_t$. Sensor sudutnya ternyata terlambat $T$ detik. Berapa $T$ terbesar sebelum lingkarnya menjadi tidak stabil?`, r`Back to the first controller, with $K=1.25$ and without $K_t$. The angle sensor turns out to be late by $T$ seconds. What is the largest $T$ before the loop becomes unstable?`], 's', (() => { const w = sqrt((sqrt(1250) - 25) / 2); return (PI / 2 - atan(w / 5)) / w; })(), [r`Cari dulu frekuensi di mana $|KP| = 1$: $\omega\sqrt{\omega^2+25} = 12.5$, jadi $\omega^4+25\omega^2 = 156.25$ dan $\omega = 2.275$ rad/s.
+
+Fase $KP$ di sana $-90° - \arctan\frac{2.275}{5}$. Jaraknya ke $-180°$ adalah margin fasenya, $90° - 24.5° = 65.5° = 1.144$ rad.
+
+Tunda memakan fase $\omega T$. Batasnya tercapai di $T = \frac{1.144}{2.275} = 0.503$ s.`, r`First find the frequency where $|KP| = 1$: $\omega\sqrt{\omega^2+25} = 12.5$, so $\omega^4+25\omega^2 = 156.25$ and $\omega = 2.275$ rad/s.
+
+The phase of $KP$ there is $-90° - \arctan\frac{2.275}{5}$. Its distance to $-180°$ is the phase margin, $90° - 24.5° = 65.5° = 1.144$ rad.
+
+The delay uses up the phase $\omega T$. The limit is reached at $T = \frac{1.144}{2.275} = 0.503$ s.`])),
+
 ];
 
 const rootLC = sqrt(2e-3 * 5e-9);
