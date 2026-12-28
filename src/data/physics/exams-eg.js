@@ -205,38 +205,289 @@ const w200 = 2 * PI * 2e8; const tank = 1 / (w200 ** 2 * 0.5e-12); const on = w2
 const seen = [4e4 / (1 + on * on), w200 * tank - (4e4 * on) / (1 + on * on)]; // impedance of the matched read-out circuit
 const eddy = 0.5 * U0 * 3.5e7 * 1e-4 * 0.03 * 5e-3; // resistance per ω²
 const cell = sqrt(1e-4 * 1e-9); const step = 2 * asin((2 * PI * 5e5 * cell) / 2);
+const near = root((x) => sin(x) / x - 0.99, 1, 0.01); // half the phase step where the velocity has fallen by 1%
+
 const OLYMPIAD = [
-  exam('eg-o-elektron', 'eg-tl-frekuensi', 60, ['Melihat satu elektron dengan pantulan', 'Seeing one electron by reflection'],
-    [r`Transistor elektron-tunggal adalah titik logam kecil yang hanya bisa dimasuki satu elektron sekali jalan. Terbuka, resistansinya 40 kΩ. Tertutup, tak hingga. Kita ingin membacanya cepat dengan gelombang 200 MHz lewat kabel 50 Ω, tapi kabelnya hampir nggak melihat beda antara 40 kΩ dan tak hingga. Obatnya: pasang induktor $L$ seri, yang beresonansi dengan kapasitansi liar $C=0.5$ pF yang paralel dengan transistornya. $h=6.626\cdot10^{-34}$ J·s, $k_B=1.381\cdot10^{-23}$ J/K.`, r`A single-electron transistor is a tiny metal dot that electrons can enter only one at a time. Open, its resistance is 40 kΩ. Closed, it is infinite. We want to read it fast with a 200 MHz wave through a 50 Ω cable, but the cable hardly sees a difference between 40 kΩ and infinity. The cure: a series inductor $L$ that resonates with the stray capacitance $C=0.5$ pF in parallel with the transistor. $h=6.626\cdot10^{-34}$ J·s, $k_B=1.381\cdot10^{-23}$ J/K.`],
-    src('APhO 2019, T1', 'https://cpho.pku.edu.cn/assets/pdf/Q1-Solution.pdf'),
-    [r`Pilih $L$ supaya keadaan tertutup terlihat sebagai hubung singkat. Lalu hitung impedansi keadaan terbuka.`, r`Choose $L$ so that the closed state looks like a short circuit. Then find the impedance of the open state.`],
-    part([r`Kabelnya koaksial dengan $\varepsilon_r=2.9$. Perbandingan jari-jari $\frac ba$ untuk 50 Ω?`, r`The cable is coaxial with $\varepsilon_r=2.9$. Its ratio of radii $\frac ba$ for 50 Ω?`], '', Math.exp((50 * 2 * PI * sqrt(2.9)) / N0), [r`$Z_0=\frac{\eta_0}{2\pi\sqrt{\varepsilon_r}}\ln\frac ba$: $\ln\frac ba=1.42$, 4.14.`, r`$Z_0=\frac{\eta_0}{2\pi\sqrt{\varepsilon_r}}\ln\frac ba$: $\ln\frac ba=1.42$, 4.14.`]),
-    part([r`Kapasitansi titiknya 2 aF. Energi untuk memasukkan satu elektron, $\frac{e^2}{2C}$ (meV)?`, r`The dot has a capacitance of 2 aF. The energy to add one electron, $\frac{e^2}{2C}$ (meV)?`], '', (e / 4e-18) * 1000, [r`$\frac e{2C}=40.1$.`, r`$\frac e{2C}=40.1$.`]),
-    part([r`Di atas suhu berapa getaran panas $k_BT$ mengalahkannya (K)?`, r`Above which temperature does thermal motion $k_BT$ beat it (K)?`], '', (e * e) / (4e-18 * kB), [r`$T=\frac{e^2}{2Ck_B}=465$. Titik yang lebih besar, 1 fF, butuh di bawah 1 K.`, r`$T=\frac{e^2}{2Ck_B}=465$. A larger dot, 1 fF, needs less than 1 K.`]),
-    part([r`Tanpa $L$ dan tanpa $C$: selisih $|\Delta\Gamma|$ antara terbuka dan tertutup?`, r`Without $L$ and without $C$: the difference $|\Delta\Gamma|$ between open and closed?`], '', 100 / 40050, [r`$1-\frac{40000-50}{40000+50}=0.0025$.`, r`$1-\frac{40000-50}{40000+50}=0.0025$.`]),
-    part([r`$L$ yang dibutuhkan (µH)?`, r`The $L$ needed (µH)?`], '', tank * 1e6, [r`Tertutup: $j\omega L+\frac1{j\omega C}=0$, $L=\frac1{\omega^2C}=1.27$.`, r`Closed: $j\omega L+\frac1{j\omega C}=0$, $L=\frac1{\omega^2C}=1.27$.`]),
-    part([r`Bagian nyata impedansi saat transistornya terbuka?`, r`The real part of the impedance when the transistor is open?`], 'Ω', seen[0], [r`$\frac R{1+(\omega RC)^2}$ dengan $\omega RC=25.1$: 63.2. Bagian khayalnya hanya 2.5 Ω.`, r`$\frac R{1+(\omega RC)^2}$ with $\omega RC=25.1$: 63.2. The imaginary part is only 2.5 Ω.`]),
-    part([r`$|\Delta\Gamma|$ sekarang?`, r`$|\Delta\Gamma|$ now?`], '', (2 * hypot(...seen)) / hypot(seen[0] + 50, seen[1]), [r`$\Gamma$ tertutup $-1$, jadi $|\Delta\Gamma|=\left|\frac{2Z}{Z+50}\right|=1.12$: 450 kali lebih jelas. Komputer kuantum membaca qubit dengan cara ini.`, r`$\Gamma$ closed is $-1$, so $|\Delta\Gamma|=\left|\frac{2Z}{Z+50}\right|=1.12$: 450 times clearer. Quantum computers read qubits this way.`])),
+  exam('eg-o-elektron', 'eg-tl-frekuensi', 70, ['Melihat satu elektron dengan pantulan', 'Seeing one electron by reflection'],
+    [r`Soal ini membahas cara mengamati satu elektron dengan mengirim gelombang radio ke sebuah alat kecil dan memeriksa pantulannya.
 
-  exam('eg-o-silinder', 'eg-poynting', 50, ['Solenoida di atas pipa logam', 'A solenoid on a metal pipe'],
-    [r`Solenoida panjang superkonduktor, 5 mH, dililitkan pada pipa aluminium tipis: jari-jari 3 cm, tebal 0.1 mm, $\sigma=3.5\cdot10^7$ S/m. Arus bolak-balik di solenoida mengalirkan arus melingkar di pipanya. Anggap arus pipa itu belum cukup besar untuk mengubah medannya. $Q=\frac{\omega L}R$ untuk rangkaian $R$-$L$ seri.`, r`A long superconducting solenoid of 5 mH is wound on a thin aluminium pipe: radius 3 cm, thickness 0.1 mm, $\sigma=3.5\cdot10^7$ S/m. Alternating current in the solenoid drives a circulating current in the pipe. Assume that this current is still too small to change the field. $Q=\frac{\omega L}R$ for a series $R$-$L$ circuit.`],
-    src('USAPhO 2026, B3', 'https://www.aapt.org/physicsteam/2026/upload/2026-USAPhO-Solutions.pdf'),
-    [r`Medan listrik di dinding pipa $\frac12a\omega B$. Bandingkan ruginya dengan energi medannya.`, r`The electric field in the wall of the pipe is $\frac12a\omega B$. Compare its loss with the field energy.`],
-    part([r`$Q$ solenoida itu di 50 Hz, karena pipanya saja?`, r`The $Q$ of the solenoid at 50 Hz, owing to the pipe alone?`], '', 2 / (U0 * 3.5e7 * 1e-4 * 0.03 * 100 * PI), [r`Energi puncak $\frac{B^2}{2\mu_0}\pi a^2\ell$, rugi $\frac12\sigma\left(\frac{a\omega B}2\right)^22\pi at\ell$: $Q=\frac2{\mu_0\sigma ta\omega}=48.3$.`, r`Peak energy $\frac{B^2}{2\mu_0}\pi a^2\ell$, loss $\frac12\sigma\left(\frac{a\omega B}2\right)^22\pi at\ell$: $Q=\frac2{\mu_0\sigma ta\omega}=48.3$.`]),
-    part([r`Resistansi seri yang setara dengan pipanya di 50 Hz (mΩ)?`, r`The series resistance equivalent to the pipe at 50 Hz (mΩ)?`], '', eddy * (100 * PI) ** 2 * 1000, [r`$\frac{\omega L}Q=\frac12\mu_0\sigma taL\omega^2=32.6$.`, r`$\frac{\omega L}Q=\frac12\mu_0\sigma taL\omega^2=32.6$.`]),
-    part([r`Solenoida itu diseri dengan 0.2 Ω. $Q$ rangkaiannya di 50 Hz?`, r`The solenoid is put in series with 0.2 Ω. The $Q$ of the circuit at 50 Hz?`], '', (100 * PI * 5e-3) / (0.2 + eddy * (100 * PI) ** 2), [r`$\frac{1.571}{0.2+0.0326}=6.75$.`, r`$\frac{1.571}{0.2+0.0326}=6.75$.`]),
-    part([r`Frekuensi yang memberi $Q$ terbesar?`, r`The frequency with the greatest $Q$?`], 'Hz', sqrt(0.2 / eddy) / (2 * PI), [r`$\frac{\omega L}{R+k\omega^2}$ terbesar saat $k\omega^2=R$: $\omega=779$ rad/s, 124.`, r`$\frac{\omega L}{R+k\omega^2}$ peaks at $k\omega^2=R$: $\omega=779$ rad/s, 124.`]),
-    part([r`$Q$ terbesar itu?`, r`That greatest $Q$?`], '', (sqrt(0.2 / eddy) * 5e-3) / 0.4, [r`$\frac{\omega L}{2R}=9.73$. Bentuk yang sama membatasi induktor di chip: di bawah puncak oleh kawatnya, di atasnya oleh silikon di bawahnya.`, r`$\frac{\omega L}{2R}=9.73$. The same shape limits inductors on chips: by their wire below the peak, by the silicon under them above it.`])),
+**Kabelnya.** Gelombang dikirim lewat kabel koaksial: inti tembaga berjari-jari $a$, dikelilingi pelindung yang dibumikan dengan jari-jari dalam $b$. Di antara keduanya ada isolator dengan permitivitas relatif $\varepsilon_r$. Kerugian di kabel diabaikan. Perbandingan tegangan dan arus dari gelombang yang berjalan ke satu arah disebut **impedansi karakteristik** $Z_0$. Di sini $Z_0=50$ Ω. Kalau kabel berakhir di impedansi $Z$, sebagian gelombang dipantulkan. Perbandingan tegangan pantulan dan tegangan datang adalah **koefisien pantul** $\Gamma=\frac{Z-Z_0}{Z+Z_0}$.
 
-  exam('eg-o-kisi', 'eg-tl-waktu', 50, ['Kisi LC tanpa ujung', 'An endless LC grid'],
-    [r`Rantai tak hingga: tiap sel berisi induktor 0.1 mH seri dan kapasitor 1 nF ke tanah, dan panjangnya 1 cm. Gelombang sinus merambat, dan tegangan dua kapasitor bertetangga berbeda fase $\Phi$.`, r`An endless chain: every cell holds a 0.1 mH series inductor and a 1 nF capacitor to ground, and is 1 cm long. A sine wave travels along it, and the voltages of neighbouring capacitors differ in phase by $\Phi$.`],
-    src('IPhO 1987, no. 3', 'https://martin.hi.is/raunvis/ipho_problems/ipho_1987_T3-P.pdf'),
-    [r`Tulis hukum arus di satu kapasitor dengan $V_{n\pm1}=V_ne^{\mp j\Phi}$.`, r`Write the current law at one capacitor with $V_{n\pm1}=V_ne^{\mp j\Phi}$.`],
-    part([r`$\Phi$ di 500 kHz?`, r`$\Phi$ at 500 kHz?`], '°', step / D, [r`$2-2\cos\Phi=\omega^2LC$, jadi $\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2=0.497$: $59.6°$.`, r`$2-2\cos\Phi=\omega^2LC$, so $\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2=0.497$: $59.6°$.`]),
-    part([r`Kecepatan fasenya di 500 kHz (km/s)?`, r`Its phase velocity at 500 kHz (km/s)?`], '', (2 * PI * 5e5 * 0.01) / step / 1000, [r`$\frac{\omega A}\Phi=30.2$.`, r`$\frac{\omega A}\Phi=30.2$.`]),
-    part([r`Kecepatan di frekuensi yang sangat rendah (km/s)?`, r`The velocity at very low frequency (km/s)?`], '', 0.01 / cell / 1000, [r`$\frac A{\sqrt{LC}}=31.6$, sama untuk semua frekuensi rendah: di sana rantai ini saluran transmisi biasa.`, r`$\frac A{\sqrt{LC}}=31.6$, the same for all low frequencies: there the chain is an ordinary transmission line.`]),
-    part([r`Kecepatan grup di 500 kHz (km/s)?`, r`The group velocity at 500 kHz (km/s)?`], '', ((0.01 / cell) * cos(step / 2)) / 1000, [r`$\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$, $v_g=A\frac{d\omega}{d\Phi}=31.6\cos29.8°=27.4$.`, r`$\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$, $v_g=A\frac{d\omega}{d\Phi}=31.6\cos29.8°=27.4$.`]),
-    part([r`Frekuensi tertinggi yang masih merambat (MHz)?`, r`The highest frequency that still travels (MHz)?`], '', 1 / (PI * cell) / 1e6, [r`$\sin\frac\Phi2=1$: $f=\frac1{\pi\sqrt{LC}}=1.01$. Getaran atom di kristal punya batas atas dengan alasan yang sama persis.`, r`$\sin\frac\Phi2=1$: $f=\frac1{\pi\sqrt{LC}}=1.01$. Atomic vibrations in a crystal have an upper limit for exactly the same reason.`])),
+**Alatnya.** Sebuah **transistor elektron-tunggal** berisi titik logam yang sangat kecil. Kapasitansi titik itu terhadap sekelilingnya $C_g=2.0$ aF, dan $1$ aF $=10^{-18}$ F. Elektron bisa masuk dan keluar dengan menerobos dua isolator tipis. Untuk memasukkan satu elektron ke titik yang netral diperlukan energi. Kalau energi itu tidak tersedia, tidak ada arus yang lewat dan alatnya **tertutup**: hambatannya tak hingga. Dengan tegangan gerbang yang tepat alatnya **terbuka**, dan hambatannya $R=40$ kΩ. Muatan satu elektron di dekatnya cukup untuk mengubah alat itu dari terbuka ke tertutup.
+
+**Masalahnya.** 40 kΩ dan tak hingga sama-sama jauh lebih besar dari 50 Ω, jadi pantulannya hampir sama. Selain itu ada kapasitansi liar $C=0.50$ pF yang paralel dengan alatnya. Obatnya adalah sebuah induktor $L$ yang dipasang seri di antara kabel dan alat itu. Gelombangnya berfrekuensi 200 MHz.
+
+Pakai $e=1.602\times10^{-19}$ C, $k_B=1.381\times10^{-23}$ J/K, dan $\sqrt{\frac{\mu_0}{\varepsilon_0}}=376.7$ Ω.`, r`This problem treats a way to observe a single electron, by sending a radio wave to a tiny device and examining its reflection.
+
+**The cable.** The wave is sent through a coaxial cable: a copper core of radius $a$, surrounded by a grounded shield of inner radius $b$. Between them is an insulator with the relative permittivity $\varepsilon_r$. Losses in the cable are neglected. The ratio of voltage to current of a wave travelling in one direction is called the **characteristic impedance** $Z_0$. Here $Z_0=50$ Ω. If the cable ends in an impedance $Z$, part of the wave is reflected. The ratio of the reflected to the incoming voltage is the **reflection coefficient** $\Gamma=\frac{Z-Z_0}{Z+Z_0}$.
+
+**The device.** A **single-electron transistor** contains a very small metal dot. The capacitance of this dot to its surroundings is $C_g=2.0$ aF, and $1$ aF $=10^{-18}$ F. Electrons can enter and leave by tunnelling through two thin insulators. Putting one electron on the neutral dot takes energy. If this energy is not available, no current passes and the device is **closed**: its resistance is infinite. With the right gate voltage the device is **open**, and its resistance is $R=40$ kΩ. The charge of a single electron nearby is enough to change the device from open to closed.
+
+**The problem.** 40 kΩ and infinity are both much larger than 50 Ω, so the reflections are almost equal. There is also a stray capacitance $C=0.50$ pF in parallel with the device. The cure is an inductor $L$ placed in series between the cable and the device. The wave has the frequency 200 MHz.
+
+Use $e=1.602\times10^{-19}$ C, $k_B=1.381\times10^{-23}$ J/K and $\sqrt{\frac{\mu_0}{\varepsilon_0}}=376.7$ Ω.`],
+    src('APhO 2019, soal 1 (ditulis ulang, angka diganti; bagian tentang titik dengan satu elektrode tidak diambil)', 'https://cpho.pku.edu.cn/assets/pdf/Q1-Solution.pdf'),
+    [r`Untuk kabel: cari kapasitansi dan induktansi per meter, lalu pakai $Z_0=\sqrt{\frac{L_x}{C_x}}$. Untuk pembacaannya: pilih $L$ supaya alat yang tertutup terlihat sebagai hubung singkat. Lalu hitung impedansi untuk alat yang terbuka.`, r`For the cable: find the capacitance and the inductance per metre, then use $Z_0=\sqrt{\frac{L_x}{C_x}}$. For the readout: choose $L$ so that the closed device looks like a short circuit. Then calculate the impedance for the open device.`],
+    part([r`Isolator kabelnya punya $\varepsilon_r=2.9$ dan $\mu_r=1$. Cari kapasitansi $C_x$ dan induktansi $L_x$ per meter. Berapa perbandingan $\frac ba$ supaya $Z_0=50$ Ω?`, r`The insulator of the cable has $\varepsilon_r=2.9$ and $\mu_r=1$. Find the capacitance $C_x$ and the inductance $L_x$ per metre. Which ratio $\frac ba$ gives $Z_0=50$ Ω?`], '', Math.exp((50 * 2 * PI * sqrt(2.9)) / N0), [r`**Kapasitansinya.** Muatan $\Lambda$ per meter di inti membuat medan $E=\frac\Lambda{2\pi\varepsilon_0\varepsilon_rs}$ pada jarak $s$. Integralnya dari $a$ sampai $b$ adalah tegangannya, jadi $C_x=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(b/a)}$.
+
+**Induktansinya.** Arus $I$ membuat medan $B=\frac{\mu_0I}{2\pi s}$, dan fluks per meter di antara inti dan pelindung $\frac{\mu_0I}{2\pi}\ln\frac ba$. Jadi $L_x=\frac{\mu_0}{2\pi}\ln\frac ba$. Kecepatan gelombangnya $\frac1{\sqrt{L_xC_x}}=\frac c{\sqrt{\varepsilon_r}}$.
+
+**Impedansinya.** Sepotong pendek kabel $\Delta x$ adalah induktor seri $L_x\Delta x$ dan kapasitor paralel $C_x\Delta x$. Kabel yang tak berujung tidak berubah kalau ditambah satu potong lagi. Dari syarat itu, untuk $\Delta x\to0$, didapat $Z_0=\sqrt{\frac{L_x}{C_x}}$:
+
+$$Z_0=\frac{376.7}{2\pi\sqrt{\varepsilon_r}}\ln\frac ba=50\quad\Rightarrow\quad\ln\frac ba=1.42,\qquad\frac ba=4.14$$`, r`**The capacitance.** A charge $\Lambda$ per metre on the core makes the field $E=\frac\Lambda{2\pi\varepsilon_0\varepsilon_rs}$ at the distance $s$. Its integral from $a$ to $b$ is the voltage, so $C_x=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(b/a)}$.
+
+**The inductance.** A current $I$ makes the field $B=\frac{\mu_0I}{2\pi s}$, and the flux per metre between core and shield is $\frac{\mu_0I}{2\pi}\ln\frac ba$. So $L_x=\frac{\mu_0}{2\pi}\ln\frac ba$. The speed of the wave is $\frac1{\sqrt{L_xC_x}}=\frac c{\sqrt{\varepsilon_r}}$.
+
+**The impedance.** A short piece $\Delta x$ of the cable is a series inductor $L_x\Delta x$ and a parallel capacitor $C_x\Delta x$. An endless cable does not change if one more piece is added. From this condition, for $\Delta x\to0$, follows $Z_0=\sqrt{\frac{L_x}{C_x}}$:
+
+$$Z_0=\frac{376.7}{2\pi\sqrt{\varepsilon_r}}\ln\frac ba=50\quad\Rightarrow\quad\ln\frac ba=1.42,\qquad\frac ba=4.14$$`]),
+    part([r`Titik logamnya netral, dan tegangan gerbangnya nol. Berapa energi yang diperlukan untuk memasukkan satu elektron, dalam meV?`, r`The metal dot is neutral, and the gate voltage is zero. How much energy does it take to put in one electron, in meV?`], '', (e / 4e-18) * 1000, [r`Waktu titik itu sudah bermuatan $q$, potensialnya $\frac q{C_g}$. Usaha untuk memasukkan muatan dari 0 sampai $e$:
+
+$$E=\int_0^e\frac q{C_g}\,dq=\frac{e^2}{2C_g}$$
+
+Dibagi $e$ itu $\frac e{2C_g}=40.1$ mV, jadi energinya 40.1 meV. Dengan tegangan gerbang $V_g$ energi untuk elektron ke-$(n+1)$ menjadi $\frac{e^2}{C_g}\left(n+\frac12\right)-eV_g$. Jadi alatnya bisa dibuka dan ditutup dengan gerbang itu.`, r`When the dot already carries the charge $q$, its potential is $\frac q{C_g}$. The work of putting in charge from 0 to $e$ is
+
+$$E=\int_0^e\frac q{C_g}\,dq=\frac{e^2}{2C_g}$$
+
+Divided by $e$ this is $\frac e{2C_g}=40.1$ mV, so the energy is 40.1 meV. With a gate voltage $V_g$ the energy for the $(n+1)$-th electron becomes $\frac{e^2}{C_g}\left(n+\frac12\right)-eV_g$. So the device can be opened and closed with this gate.`]),
+    part([r`Kalau energi panas $k_BT$ sama besar dengan energi di (b), elektron bisa masuk secara acak, dan alatnya tidak bekerja. Pada suhu berapa itu terjadi, dalam K?`, r`If the thermal energy $k_BT$ is as large as the energy in (b), electrons can enter at random, and the device does not work. At which temperature does this happen, in K?`], '', (e * e) / (4e-18 * kB), [r`$$T=\frac{e^2}{2C_gk_B}=465\text{ K}$$
+
+Jadi titik sekecil ini bekerja pada suhu ruangan, walaupun $k_BT$ sebaiknya jauh lebih kecil dari energinya. Titik yang lebih besar, dengan 1 fF, harus didinginkan sampai di bawah 1 K.
+
+**Syarat kedua.** Elektron juga tidak boleh terlalu mudah lewat. Waktu penerobosannya kira-kira $RC_g$, dan menurut ketidakpastian energi dan waktu tingkatnya melebar sebesar $\frac h{RC_g}$. Supaya itu lebih kecil dari $\frac{e^2}{C_g}$ hambatannya harus lebih besar dari $\frac h{e^2}=25.8$ kΩ. Hambatan 40 kΩ memenuhinya.`, r`$$T=\frac{e^2}{2C_gk_B}=465\text{ K}$$
+
+So a dot this small works at room temperature, although $k_BT$ should really be much smaller than the energy. A larger dot, with 1 fF, must be cooled below 1 K.
+
+**A second condition.** Electrons must also not pass too easily. The tunnelling time is about $RC_g$, and by the uncertainty of energy and time the level broadens by $\frac h{RC_g}$. For this to be smaller than $\frac{e^2}{C_g}$ the resistance must exceed $\frac h{e^2}=25.8$ kΩ. A resistance of 40 kΩ meets this.`]),
+    part([r`Alatnya dipasang langsung di ujung kabel 50 Ω, tanpa $L$ dan tanpa kapasitansi liar. Berapa selisih koefisien pantulnya, $\lvert\Delta\Gamma\rvert$, antara terbuka dan tertutup?`, r`The device is attached directly to the end of the 50 Ω cable, without $L$ and without stray capacitance. What is the difference in the reflection coefficient, $\lvert\Delta\Gamma\rvert$, between open and closed?`], '', 100 / 40050, [r`Rumus $\Gamma$ berasal dari dua syarat di ujung kabel: tegangannya $V_i+V_r=V_t$, dan arusnya $\frac{V_i-V_r}{Z_0}=\frac{V_t}Z$. Untuk $Z\to\infty$ hasilnya $\Gamma=1$. Jadi
+
+$$\lvert\Delta\Gamma\rvert=1-\frac{40\,000-50}{40\,000+50}=0.0025$$
+
+Perubahan seperempat persen ini tenggelam di dalam derau.`, r`The formula of $\Gamma$ comes from two conditions at the end of the cable: the voltage is $V_i+V_r=V_t$, and the current $\frac{V_i-V_r}{Z_0}=\frac{V_t}Z$. For $Z\to\infty$ the result is $\Gamma=1$. So
+
+$$\lvert\Delta\Gamma\rvert=1-\frac{40\,000-50}{40\,000+50}=0.0025$$
+
+This change of a quarter of a percent drowns in the noise.`]),
+    part([r`Sekarang kapasitansi liar 0.50 pF ada, dan induktor $L$ dipasang. Berapa $L$ supaya alat yang tertutup terlihat dari kabel sebagai hubung singkat, dalam µH?`, r`Now the stray capacitance of 0.50 pF is present, and the inductor $L$ is added. Which $L$ makes the closed device look like a short circuit from the cable, in µH?`], '', tank * 1e6, [r`Kalau alatnya tertutup, yang tersisa hanya $L$ dan $C$ seri. Impedansinya nol di resonansi:
+
+$$j\omega L+\frac1{j\omega C}=0\quad\Rightarrow\quad L=\frac1{\omega^2C}=1.27\text{ µH}$$
+
+Lalu $\Gamma=-1$: gelombang dipantulkan seluruhnya, dengan fase yang terbalik.`, r`If the device is closed, only $L$ and $C$ in series are left. Their impedance is zero at resonance:
+
+$$j\omega L+\frac1{j\omega C}=0\quad\Rightarrow\quad L=\frac1{\omega^2C}=1.27\text{ µH}$$
+
+Then $\Gamma=-1$: the wave is completely reflected, with its phase reversed.`]),
+    part([r`Berapa bagian real impedansi yang dilihat kabel kalau alatnya terbuka?`, r`What is the real part of the impedance seen by the cable if the device is open?`], 'Ω', seen[0], [r`Hambatan $R$ paralel dengan $C$, lalu seri dengan $L$:
+
+$$Z=j\omega L+\frac R{1+j\omega RC}=\frac R{1+(\omega RC)^2}+j\left(\omega L-\frac{\omega R^2C}{1+(\omega RC)^2}\right)$$
+
+Dengan $\omega RC=25.1$ bagian realnya $\frac{40\,000}{1+25.1^2}=63.2$ Ω. Bagian imajinernya hanya 2.5 Ω. Jadi rangkaian ini mengubah 40 kΩ menjadi nilai yang dekat dengan 50 Ω, yang bisa dilihat oleh kabelnya.`, r`The resistance $R$ is in parallel with $C$, and then in series with $L$:
+
+$$Z=j\omega L+\frac R{1+j\omega RC}=\frac R{1+(\omega RC)^2}+j\left(\omega L-\frac{\omega R^2C}{1+(\omega RC)^2}\right)$$
+
+With $\omega RC=25.1$ the real part is $\frac{40\,000}{1+25.1^2}=63.2$ Ω. The imaginary part is only 2.5 Ω. So this circuit turns 40 kΩ into a value close to 50 Ω, which the cable can see.`]),
+    part([r`Berapa $\lvert\Delta\Gamma\rvert$ sekarang?`, r`What is $\lvert\Delta\Gamma\rvert$ now?`], '', (2 * hypot(...seen)) / hypot(seen[0] + 50, seen[1]), [r`Untuk alat yang tertutup $\Gamma=-1$, jadi
+
+$$\lvert\Delta\Gamma\rvert=\left\lvert\frac{Z-50}{Z+50}+1\right\rvert=\left\lvert\frac{2Z}{Z+50}\right\rvert=1.12$$
+
+Itu 450 kali lebih besar daripada di (d). Cara ini dipakai untuk membaca qubit di komputer kuantum dalam waktu kurang dari satu mikrodetik.`, r`For the closed device $\Gamma=-1$, so
+
+$$\lvert\Delta\Gamma\rvert=\left\lvert\frac{Z-50}{Z+50}+1\right\rvert=\left\lvert\frac{2Z}{Z+50}\right\rvert=1.12$$
+
+This is 450 times larger than in (d). The method is used to read qubits in quantum computers in less than a microsecond.`]),
+    part([r`Di atas chip sinyalnya mengalir lewat kawat tipis berjari-jari $a$, pada ketinggian $d=100a$ di atas bidang logam yang dibumikan. Semuanya terbenam di dalam silikon dengan $\varepsilon_r=11.7$. Berapa impedansi karakteristik saluran itu?`, r`On the chip the signal flows through a thin wire of radius $a$, at the height $d=100a$ above a grounded metal plane. All of it is embedded in silicon with $\varepsilon_r=11.7$. What is the characteristic impedance of this line?`], 'Ω', (N0 * log(200)) / (2 * PI * sqrt(11.7)), [r`Bidang logamnya bisa diganti dengan kawat bayangan bermuatan berlawanan pada kedalaman $d$ di bawah permukaan. Beda potensial antara kawat dan bidang lalu
+
+$$V=\frac\Lambda{2\pi\varepsilon_0\varepsilon_r}\ln\frac{2d}a$$
+
+Ini rumus kabel koaksial dengan $\frac ba$ diganti $\frac{2d}a$. Hal yang sama berlaku untuk induktansinya. Jadi
+
+$$Z=\frac{376.7}{2\pi\sqrt{\varepsilon_r}}\ln\frac{2d}a=\frac{376.7}{2\pi\sqrt{11.7}}\ln200=92.9\text{ Ω}$$`, r`The metal plane can be replaced by an image wire of opposite charge at the depth $d$ below the surface. The potential difference between wire and plane is then
+
+$$V=\frac\Lambda{2\pi\varepsilon_0\varepsilon_r}\ln\frac{2d}a$$
+
+This is the formula of the coaxial cable with $\frac ba$ replaced by $\frac{2d}a$. The same is true for the inductance. So
+
+$$Z=\frac{376.7}{2\pi\sqrt{\varepsilon_r}}\ln\frac{2d}a=\frac{376.7}{2\pi\sqrt{11.7}}\ln200=92.9\text{ Ω}$$`])),
+
+  exam('eg-o-silinder', 'eg-poynting', 60, ['Solenoida di atas pipa logam', 'A solenoid on a metal pipe'],
+    [r`**Faktor kualitas** $Q$ mengukur seberapa sedikit energi yang hilang di sebuah induktor. Definisinya
+
+$$Q=2\pi\cdot\frac{\text{energi terbesar yang tersimpan}}{\text{energi yang hilang per periode}}$$
+
+Arus di soal ini selalu $I(t)=I_0\cos\omega t$.
+
+Sebuah solenoida panjang dengan $N$ lilitan, panjang $\ell$, dan induktansi $L=5.0$ mH dililitkan pada pipa aluminium yang tipis. Pipa itu berjari-jari $a=3.0$ cm, dengan dinding setebal $\tau=0.10$ mm dan konduktivitas $\sigma=3.5\times10^7$ S/m. Kawat solenoidanya superkonduktor, jadi kawat itu sendiri tidak menghilangkan energi.
+
+Medan magnet yang berubah membuat medan listrik yang melingkar, dan medan itu mengalirkan arus melingkar di dinding pipanya. Arus itu memanaskan pipanya. Anggap arus itu belum cukup besar untuk mengubah medan magnetnya. Efek ujung solenoida dan efek kulit diabaikan.
+
+Mulai bagian (c) solenoida itu dihubungkan seri dengan sebuah hambatan $R=0.20$ Ω.`, r`The **quality factor** $Q$ measures how little energy is lost in an inductor. Its definition is
+
+$$Q=2\pi\cdot\frac{\text{largest energy stored}}{\text{energy lost per period}}$$
+
+The current in this problem is always $I(t)=I_0\cos\omega t$.
+
+A long solenoid with $N$ turns, the length $\ell$ and the inductance $L=5.0$ mH is wound on a thin aluminium pipe. The pipe has the radius $a=3.0$ cm, with a wall of thickness $\tau=0.10$ mm and the conductivity $\sigma=3.5\times10^7$ S/m. The wire of the solenoid is superconducting, so the wire itself loses no energy.
+
+The changing magnetic field makes a circulating electric field, and this field drives a current around the wall of the pipe. The current heats the pipe. Assume that this current is still too small to change the magnetic field. The end effects of the solenoid and the skin effect are neglected.
+
+From part (c) on, the solenoid is connected in series with a resistance $R=0.20$ Ω.`],
+    src('USAPhO 2026, soal B3 (ditulis ulang, dengan angka)', 'https://www.aapt.org/physicsteam/2026/upload/2026-USAPhO-Solutions.pdf'),
+    [r`Cari dahulu $Q$ untuk induktor dan hambatan yang seri. Lalu untuk pipanya: medan listrik di dindingnya punya amplitudo $\frac12a\omega B$. Bandingkan energi yang hilang di dinding dengan energi di dalam medan magnetnya.`, r`First find $Q$ for an inductor and a resistance in series. Then for the pipe: the electric field in its wall has the amplitude $\frac12a\omega B$. Compare the energy lost in the wall with the energy in the magnetic field.`],
+    part([r`Berapa $Q$ solenoida itu pada 50 Hz, kalau energi hanya hilang di pipanya?`, r`What is the $Q$ of this solenoid at 50 Hz, if energy is lost only in the pipe?`], '', 2 / (U0 * 3.5e7 * 1e-4 * 0.03 * 100 * PI), [r`Tulis $B$ untuk amplitudo medan di dalam solenoida.
+
+**Energi terbesar.** $\frac{B^2}{2\mu_0}\cdot\pi a^2\ell$.
+
+**Kerugiannya.** Menurut hukum Faraday $E\cdot2\pi a=\omega B\cdot\pi a^2$, jadi $E=\frac12a\omega B$. Daya rata-rata per volume di dinding $\frac12\sigma E^2$, dan volume dindingnya $2\pi a\tau\ell$:
+
+$$P=\frac12\sigma\left(\frac{a\omega B}2\right)^2\cdot2\pi a\tau\ell$$
+
+**Hasilnya.** Energi yang hilang per periode $P\cdot\frac{2\pi}\omega$, jadi
+
+$$Q=\frac{\omega\cdot\text{energi}}P=\frac2{\mu_0\sigma\tau a\,\omega}=48.3$$
+
+Jumlah lilitan dan panjang solenoidanya tidak berpengaruh.`, r`Write $B$ for the amplitude of the field inside the solenoid.
+
+**The largest energy.** $\frac{B^2}{2\mu_0}\cdot\pi a^2\ell$.
+
+**The loss.** By Faraday's law $E\cdot2\pi a=\omega B\cdot\pi a^2$, so $E=\frac12a\omega B$. The mean power per volume in the wall is $\frac12\sigma E^2$, and the volume of the wall is $2\pi a\tau\ell$:
+
+$$P=\frac12\sigma\left(\frac{a\omega B}2\right)^2\cdot2\pi a\tau\ell$$
+
+**The result.** The energy lost per period is $P\cdot\frac{2\pi}\omega$, so
+
+$$Q=\frac{\omega\cdot\text{energy}}P=\frac2{\mu_0\sigma\tau a\,\omega}=48.3$$
+
+The number of turns and the length of the solenoid do not matter.`]),
+    part([r`Pengaruh pipa bisa digambarkan sebagai sebuah hambatan seri $R_{\text{eff}}$ di rangkaian solenoidanya. Berapa hambatan itu pada 50 Hz, dalam mΩ?`, r`The effect of the pipe can be described as a series resistance $R_{\text{eff}}$ in the circuit of the solenoid. What is this resistance at 50 Hz, in mΩ?`], '', eddy * (100 * PI) ** 2 * 1000, [r`**Untuk hambatan seri.** Energi terbesar $\frac12LI_0^2$, dan energi yang hilang per periode $\frac12R_{\text{eff}}I_0^2\cdot\frac{2\pi}\omega$. Jadi $Q=\frac{\omega L}{R_{\text{eff}}}$.
+
+**Samakan dengan (a).**
+
+$$R_{\text{eff}}=\frac{\omega L}Q=\frac12\mu_0\sigma\tau aL\,\omega^2=32.6\text{ mΩ}$$
+
+Hambatan ini naik dengan kuadrat frekuensinya, karena medan listriknya sebanding dengan $\omega$ dan dayanya dengan kuadrat medan itu.`, r`**For a series resistance.** The largest energy is $\frac12LI_0^2$, and the energy lost per period is $\frac12R_{\text{eff}}I_0^2\cdot\frac{2\pi}\omega$. So $Q=\frac{\omega L}{R_{\text{eff}}}$.
+
+**Compare with (a).**
+
+$$R_{\text{eff}}=\frac{\omega L}Q=\frac12\mu_0\sigma\tau aL\,\omega^2=32.6\text{ mΩ}$$
+
+This resistance grows with the square of the frequency, because the electric field is proportional to $\omega$ and the power to the square of this field.`]),
+    part([r`Sekarang hambatan $R=0.20$ Ω dipasang seri. Berapa $Q$ seluruh rangkaian pada 50 Hz?`, r`Now the resistance $R=0.20$ Ω is put in series. What is the $Q$ of the whole circuit at 50 Hz?`], '', (100 * PI * 5e-3) / (0.2 + eddy * (100 * PI) ** 2), [r`Kedua hambatannya dijumlahkan:
+
+$$Q=\frac{\omega L}{R+R_{\text{eff}}}=\frac{1.571}{0.200+0.0326}=6.75$$`, r`The two resistances add up:
+
+$$Q=\frac{\omega L}{R+R_{\text{eff}}}=\frac{1.571}{0.200+0.0326}=6.75$$`]),
+    part([r`Pada frekuensi berapa $Q$ rangkaian itu paling besar?`, r`At which frequency is the $Q$ of this circuit largest?`], 'Hz', sqrt(0.2 / eddy) / (2 * PI), [r`Tulis $R_{\text{eff}}=\kappa\omega^2$. Maka $Q=\frac L{R/\omega+\kappa\omega}$. Penyebutnya paling kecil kalau kedua sukunya sama, karena hasil kalinya tetap:
+
+$$\kappa\omega^2=R\quad\Rightarrow\quad\omega=\sqrt{\frac R\kappa}=779\text{ rad/s}$$
+
+Itu 124 Hz.`, r`Write $R_{\text{eff}}=\kappa\omega^2$. Then $Q=\frac L{R/\omega+\kappa\omega}$. The denominator is smallest if its two terms are equal, because their product is constant:
+
+$$\kappa\omega^2=R\quad\Rightarrow\quad\omega=\sqrt{\frac R\kappa}=779\text{ rad/s}$$
+
+This is 124 Hz.`]),
+    part([r`Berapa $Q$ terbesar itu?`, r`What is this largest $Q$?`], '', (sqrt(0.2 / eddy) * 5e-3) / 0.4, [r`Di puncaknya kedua hambatan sama, jadi $Q=\frac{\omega L}{2R}=\frac{779\cdot0.0050}{0.40}=9.73$.`, r`At the peak the two resistances are equal, so $Q=\frac{\omega L}{2R}=\frac{779\cdot0.0050}{0.40}=9.73$.`]),
+    part([r`Bandingkan dengan solenoida yang sama **tanpa** pipa, seri dengan 0.20 Ω. Berapa $Q$-nya pada 300 Hz?`, r`Compare with the same solenoid **without** the pipe, in series with 0.20 Ω. What is its $Q$ at 300 Hz?`], '', (600 * PI * 5e-3) / 0.2, [r`$$Q=\frac{\omega L}R=\frac{2\pi\cdot300\cdot0.0050}{0.20}=47.1$$
+
+Tanpa pipa $Q$ terus naik sebanding dengan frekuensinya.`, r`$$Q=\frac{\omega L}R=\frac{2\pi\cdot300\cdot0.0050}{0.20}=47.1$$
+
+Without the pipe $Q$ keeps rising in proportion to the frequency.`]),
+    part([r`Berapa $Q$ pada 300 Hz **dengan** pipanya? Jelaskan dengan kata-kata kenapa $Q$ bergantung pada frekuensi dengan cara yang berbeda di kedua kasus itu.`, r`What is $Q$ at 300 Hz **with** the pipe? Explain in words why $Q$ depends on the frequency in different ways in the two cases.`], '', (600 * PI * 5e-3) / (0.2 + eddy * (600 * PI) ** 2), [r`Pada 300 Hz $R_{\text{eff}}=1.17$ Ω, jadi
+
+$$Q=\frac{9.42}{0.20+1.17}=6.87$$
+
+**Penjelasannya.** Pada frekuensi rendah hampir semua energi hilang di hambatan $R$. Kerugian per periode lalu turun seperti $\frac1\omega$, dan $Q$ naik sebanding dengan $\omega$. Pada frekuensi tinggi yang menentukan adalah arus di pipa. Dayanya naik seperti $\omega^2$, jadi kerugian per periodenya naik seperti $\omega$, dan $Q$ turun seperti $\frac1\omega$. Di antaranya ada puncak. Induktor di dalam chip dibatasi dengan cara yang sama: oleh kawatnya pada frekuensi rendah, dan oleh silikon di bawahnya pada frekuensi tinggi.`, r`At 300 Hz $R_{\text{eff}}=1.17$ Ω, so
+
+$$Q=\frac{9.42}{0.20+1.17}=6.87$$
+
+**The explanation.** At low frequency almost all energy is lost in the resistance $R$. The loss per period then falls like $\frac1\omega$, and $Q$ rises in proportion to $\omega$. At high frequency the current in the pipe decides. Its power grows like $\omega^2$, so its loss per period grows like $\omega$, and $Q$ falls like $\frac1\omega$. In between there is a peak. Inductors on chips are limited in the same way: by their wire at low frequency, and by the silicon under them at high frequency.`])),
+
+  exam('eg-o-kisi', 'eg-tl-waktu', 60, ['Rantai LC yang tak berujung', 'An endless LC chain'],
+    [r`Sebuah rantai yang tak berujung terdiri dari sel-sel yang sama. Setiap sel berisi sebuah induktor $L=0.10$ mH di jalur atas dan sebuah kapasitor $C=1.0$ nF dari jalur atas ke tanah. Komponennya ideal, tanpa hambatan. Panjang satu sel $A=1.0$ cm.
+
+Gelombang sinus dengan frekuensi sudut $\omega$ berjalan di sepanjang rantai itu. Tegangan di setiap kapasitor lalu punya amplitudo yang sama, tetapi tegangan di dua kapasitor yang bertetangga berbeda fase sebesar $\Phi$. Jadi kalau $V_n$ tegangan di kapasitor ke-$n$, berlaku $V_{n\pm1}=V_ne^{\mp j\Phi}$.
+
+Rumus berikut boleh dipakai: $1-\cos\Phi=2\sin^2\frac\Phi2$.`, r`An endless chain consists of equal cells. Each cell holds an inductor $L=0.10$ mH in the upper line and a capacitor $C=1.0$ nF from the upper line to ground. The components are ideal, without resistance. The length of one cell is $A=1.0$ cm.
+
+A sine wave with the angular frequency $\omega$ travels along this chain. The voltages of all capacitors then have the same amplitude, but the voltages of two neighbouring capacitors differ in phase by $\Phi$. So if $V_n$ is the voltage of the $n$-th capacitor, we have $V_{n\pm1}=V_ne^{\mp j\Phi}$.
+
+The following formula may be used: $1-\cos\Phi=2\sin^2\frac\Phi2$.`],
+    src('IPhO 1987, soal 3 (ditulis ulang, dengan angka; kecepatan grup dan frekuensi batas ditambahkan)', 'https://martin.hi.is/raunvis/ipho_problems/ipho_1987_T3-P.pdf'),
+    [r`Tulis hukum arus di simpul ke-$n$: arus dari induktor di kiri dikurangi arus ke induktor di kanan sama dengan arus ke kapasitornya.`, r`Write the current law at the $n$-th node: the current from the inductor on the left minus the current into the inductor on the right equals the current into the capacitor.`],
+    part([r`Cari hubungan antara $\Phi$ dan $\omega$, $L$, $C$. Berapa $\Phi$ pada 500 kHz, dalam derajat?`, r`Find the relation between $\Phi$ and $\omega$, $L$, $C$. What is $\Phi$ at 500 kHz, in degrees?`], '°', step / D, [r`Arus di induktor kiri $\frac{V_{n-1}-V_n}{j\omega L}$, di induktor kanan $\frac{V_n-V_{n+1}}{j\omega L}$, dan di kapasitor $j\omega CV_n$. Hukum arusnya
+
+$$\frac{V_{n-1}-2V_n+V_{n+1}}{j\omega L}=j\omega C\,V_n$$
+
+Masukkan $V_{n\pm1}=V_ne^{\mp j\Phi}$ dan pakai $e^{j\Phi}+e^{-j\Phi}=2\cos\Phi$:
+
+$$2-2\cos\Phi=\omega^2LC\quad\Rightarrow\quad\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2$$
+
+Pada 500 kHz ruas kanannya 0.497, jadi $\Phi=59.6°$.`, r`The current in the left inductor is $\frac{V_{n-1}-V_n}{j\omega L}$, in the right one $\frac{V_n-V_{n+1}}{j\omega L}$, and in the capacitor $j\omega CV_n$. The current law is
+
+$$\frac{V_{n-1}-2V_n+V_{n+1}}{j\omega L}=j\omega C\,V_n$$
+
+Insert $V_{n\pm1}=V_ne^{\mp j\Phi}$ and use $e^{j\Phi}+e^{-j\Phi}=2\cos\Phi$:
+
+$$2-2\cos\Phi=\omega^2LC\quad\Rightarrow\quad\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2$$
+
+At 500 kHz the right side is 0.497, so $\Phi=59.6°$.`]),
+    part([r`Berapa kecepatan gelombang itu (kecepatan fasenya) pada 500 kHz, dalam km/s?`, r`What is the velocity of this wave (its phase velocity) at 500 kHz, in km/s?`], '', (2 * PI * 5e5 * 0.01) / step / 1000, [r`Sebuah puncak gelombang berjalan satu sel, sepanjang $A$, selama waktu $\frac\Phi\omega$. Jadi
+
+$$v=\frac{\omega A}\Phi=\frac{\omega A}{2\arcsin\left(\frac12\omega\sqrt{LC}\right)}=30.2\text{ km/s}$$
+
+dengan $\Phi=1.041$ dalam radian.`, r`A crest of the wave travels one cell, of length $A$, in the time $\frac\Phi\omega$. So
+
+$$v=\frac{\omega A}\Phi=\frac{\omega A}{2\arcsin\left(\frac12\omega\sqrt{LC}\right)}=30.2\text{ km/s}$$
+
+with $\Phi=1.041$ in radians.`]),
+    part([r`Kapan kecepatannya hampir tidak bergantung pada $\omega$, dan berapa kecepatan itu, dalam km/s?`, r`When is the velocity almost independent of $\omega$, and what is it then, in km/s?`], '', 0.01 / cell / 1000, [r`Kalau $\omega\ll\frac2{\sqrt{LC}}$, sudut $\Phi$ kecil dan $\sin\frac\Phi2\approx\frac\Phi2$. Lalu $\Phi\approx\omega\sqrt{LC}$, dan
+
+$$v=\frac A{\sqrt{LC}}=31.6\text{ km/s}$$
+
+untuk semua frekuensi yang rendah. Panjang gelombangnya lalu jauh lebih besar dari satu sel, dan rantai ini berperilaku seperti saluran transmisi biasa dengan $\frac LA$ dan $\frac CA$ per meter.`, r`If $\omega\ll\frac2{\sqrt{LC}}$, the angle $\Phi$ is small and $\sin\frac\Phi2\approx\frac\Phi2$. Then $\Phi\approx\omega\sqrt{LC}$, and
+
+$$v=\frac A{\sqrt{LC}}=31.6\text{ km/s}$$
+
+for all low frequencies. The wavelength is then much longer than a cell, and the chain behaves like an ordinary transmission line with $\frac LA$ and $\frac CA$ per metre.`]),
+    part([r`Sebuah paket gelombang yang pendek bergerak dengan **kecepatan grup** $v_g=A\frac{d\omega}{d\Phi}$. Berapa itu pada 500 kHz, dalam km/s?`, r`A short wave packet moves with the **group velocity** $v_g=A\frac{d\omega}{d\Phi}$. What is it at 500 kHz, in km/s?`], '', ((0.01 / cell) * cos(step / 2)) / 1000, [r`Dari (a) $\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$. Turunkan:
+
+$$v_g=\frac A{\sqrt{LC}}\cos\frac\Phi2=31.6\cdot\cos29.8°=27.4\text{ km/s}$$
+
+Paketnya bergerak lebih lambat daripada puncak-puncak di dalamnya, jadi bentuknya berubah waktu berjalan.`, r`From (a) $\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$. Differentiate:
+
+$$v_g=\frac A{\sqrt{LC}}\cos\frac\Phi2=31.6\cdot\cos29.8°=27.4\text{ km/s}$$
+
+The packet moves more slowly than the crests inside it, so its shape changes as it travels.`]),
+    part([r`Berapa frekuensi tertinggi yang masih bisa berjalan di rantai ini, dalam MHz?`, r`What is the highest frequency that can still travel along this chain, in MHz?`], '', 1 / (PI * cell) / 1e6, [r`Sinus tidak bisa lebih besar dari 1. Batasnya di $\frac{\omega\sqrt{LC}}2=1$:
+
+$$f_{\max}=\frac1{\pi\sqrt{LC}}=1.01\text{ MHz}$$
+
+Di situ $\Phi=180°$, jadi kapasitor yang bertetangga berayun berlawanan. Di atasnya $\Phi$ tidak real lagi, dan tegangannya menurun secara eksponensial dari sel ke sel.`, r`A sine cannot be larger than 1. The limit is at $\frac{\omega\sqrt{LC}}2=1$:
+
+$$f_{\max}=\frac1{\pi\sqrt{LC}}=1.01\text{ MHz}$$
+
+There $\Phi=180°$, so neighbouring capacitors swing oppositely. Above it $\Phi$ is no longer real, and the voltage falls exponentially from cell to cell.`]),
+    part([r`Sampai frekuensi berapa kecepatan fasenya masih berbeda kurang dari 1% dari nilai di (c), dalam kHz?`, r`Up to which frequency does the phase velocity still differ by less than 1% from the value of (c), in kHz?`], '', sin(near) / (PI * cell) / 1000, [r`Dari (b) dan (c), dengan $\omega\sqrt{LC}=2\sin\frac\Phi2$:
+
+$$\frac v{A/\sqrt{LC}}=\frac{\sin(\Phi/2)}{\Phi/2}$$
+
+Untuk sudut kecil itu $1-\frac16\left(\frac\Phi2\right)^2$. Nilainya 0.99 di $\frac\Phi2=0.245$. Frekuensinya $f=f_{\max}\sin0.245=245$ kHz, kira-kira seperempat dari frekuensi batasnya.`, r`From (b) and (c), with $\omega\sqrt{LC}=2\sin\frac\Phi2$:
+
+$$\frac v{A/\sqrt{LC}}=\frac{\sin(\Phi/2)}{\Phi/2}$$
+
+For small angles this is $1-\frac16\left(\frac\Phi2\right)^2$. It is 0.99 at $\frac\Phi2=0.245$. The frequency is $f=f_{\max}\sin0.245=245$ kHz, about a quarter of the limiting frequency.`]),
+    part([r`Usulkan sebuah sistem mekanis yang mengikuti persamaan yang sama. Sebagai contoh, beban 10 g yang tersusun di satu garis dihubungkan oleh pegas dengan tetapan 100 N/m. Berapa frekuensi tertinggi yang bisa berjalan di sepanjang baris itu?`, r`Propose a mechanical system that follows the same equations. As an example, weights of 10 g arranged in a line are connected by springs with the constant 100 N/m. What is the highest frequency that can travel along this row?`], 'Hz', 100 / PI, [r`**Persamaannya.** Tulis $x_n$ untuk simpangan beban ke-$n$, dengan massa $m$ dan tetapan pegas $K$. Hukum Newton memberi
+
+$$m\ddot x_n=K\left(x_{n-1}-2x_n+x_{n+1}\right)$$
+
+Untuk gelombang sinus $\ddot x_n=-\omega^2x_n$. Di (a) kita punya $V_{n-1}-2V_n+V_{n+1}=-\omega^2LC\,V_n$. Kedua persamaan itu sama kalau $LC$ diganti dengan $\frac mK$. Jadi beban berperan seperti induktor, dan pegas seperti kapasitor.
+
+**Contohnya.** $\sqrt{\frac mK}=0.010$ s, jadi $f_{\max}=\frac1\pi\sqrt{\frac Km}=31.8$ Hz. Atom di sebuah kristal tersusun dengan cara ini. Karena itu getaran kristal juga punya frekuensi tertinggi.`, r`**The equations.** Write $x_n$ for the displacement of the $n$-th weight, with the mass $m$ and the spring constant $K$. Newton's law gives
+
+$$m\ddot x_n=K\left(x_{n-1}-2x_n+x_{n+1}\right)$$
+
+For a sine wave $\ddot x_n=-\omega^2x_n$. In (a) we had $V_{n-1}-2V_n+V_{n+1}=-\omega^2LC\,V_n$. The two equations are the same if $LC$ is replaced by $\frac mK$. So the weights play the part of the inductors, and the springs that of the capacitors.
+
+**The example.** $\sqrt{\frac mK}=0.010$ s, so $f_{\max}=\frac1\pi\sqrt{\frac Km}=31.8$ Hz. The atoms in a crystal are arranged in this way. That is why the vibrations of a crystal also have a highest frequency.`])),
 ];
 
 export const EG_EXAM_TOPICS = [

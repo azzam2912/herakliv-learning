@@ -267,14 +267,19 @@ checkExams({
       () => root((L) => dot(1e15, L)[1], 1e-7, 1e-5) * 1e6,
       () => dot(4e4, 1.26651e-6)[0],
       () => size(sub(mirror(dot(4e4, 1.26651e-6), 50), mirror(dot(1e15, 1.26651e-6), 50))),
+      () => { const V = area((x) => 1 / x + 1 / (200 - x), 1, 100) / (2 * PI); return (V * sqrt(U0 / E0)) / sqrt(11.7); }, // voltage and flux of the wire with its image, unit charge and current
     ],
     'eg-o-silinder': [
       () => quality(100 * PI, 0), () => pipe(100 * PI)[0] * 1000, () => quality(100 * PI, 0.2),
       () => top((w) => quality(w, 0.2), 100, 5000)[1] / (2 * PI), () => top((w) => quality(w, 0.2), 100, 5000)[0],
+      () => (PI * 5e-3) / area((t) => 0.2 * cos(600 * PI * t) ** 2, 0, 1 / 300),
+      () => { const w = 600 * PI; const l = 1; const n2 = 5e-3 / (U0 * PI * 9e-4); const wall = (t) => (((U0 * sqrt(n2) * PI * 9e-4 * w * sin(w * t)) ** 2) * 3.5e7 * 1e-4 * l) / (2 * PI * 0.03); return (PI * 5e-3) / area((t) => 0.2 * cos(w * t) ** 2 + wall(t), 0, 1 / 300); }, // heat in one period, 1 m of pipe
     ],
     'eg-o-kisi': [
       () => phase(5e5) / D, () => (2 * PI * 5e5 * 0.01) / phase(5e5) / 1000, () => (2 * PI * 1e3 * 0.01) / phase(1e3) / 1000,
       () => 0.01 / slope((f) => phase(f) / (2 * PI), 5e5, 10) / 1000, () => root((f) => (2 * PI * f) ** 2 * 1e-13 - 4, 1e5, 1e7) / 1e6,
+      () => root((f) => (2 * PI * f * 0.01) / phase(f) - 0.99 * 0.01 / sqrt(1e-13), 5e4, 9e5) / 1000,
+      () => { let x = Array.from({ length: 40 }, (_, i) => (i % 2 ? -1 : 1) * 1e-3); let v = x.map(() => 0); let t = 0; const h = 1e-6; while (x[0] > 0) { v = v.map((q, i) => q + (h * 100 * (x[(i + 39) % 40] - 2 * x[i] + x[(i + 1) % 40])) / 0.01); x = x.map((q, i) => q + h * v[i]); t += h; } return 1 / (4 * t); }, // neighbours swinging oppositely, for a quarter of a swing
     ],
   },
 });
