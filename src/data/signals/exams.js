@@ -14,71 +14,307 @@ const src = (name, url) => ({ source: { name, url } });
 
 const TIME = [
   exam('ss-energi', 'sinyal-dasar', 25, ['Anggaran energi', 'An energy budget'],
-    [r`Sinyal $x(t) = 3e^{-2t}u(t)$ (volt, pada resistor 1 Ω).`, r`The signal $x(t) = 3e^{-2t}u(t)$ (volts, across 1 Ω).`], {},
-    [r`Untuk bagian terakhir, jumlahkan dulu ekor dari semua periode sebelumnya di dalam satu periode.`, r`For the last part, first add up the tails of all earlier periods inside one period.`],
-    part([r`Berapa energi totalnya?`, r`What is its total energy?`], 'J', 9 / 4, [r`$\int_0^\infty 9e^{-4t}dt = \tfrac94$.`, r`$\int_0^\infty 9e^{-4t}dt = \tfrac94$.`]),
-    part([r`Berapa energi bagian genapnya?`, r`What is the energy of its even part?`], 'J', 9 / 8,
-      [r`$x_e(t) = \tfrac12(x(t) + x(-t))$. Kedua suku nggak pernah nyala bersamaan, jadi $E = \tfrac14(E_x + E_x) = \tfrac98$. Bagian ganjil punya separuh lainnya.`, r`$x_e(t) = \tfrac12(x(t) + x(-t))$. The two terms are never on at the same time, so $E = \tfrac14(E_x + E_x) = \tfrac98$. The odd part has the other half.`]),
-    part([r`Berapa energi $y(t) = 2x(5 - 3t)$?`, r`What is the energy of $y(t) = 2x(5 - 3t)$?`], 'J', 3,
-      [r`Amplitudo 2 kali memberi 4 kali, penyempitan 3 kali memberi $\tfrac13$, dan geser serta balik nggak berpengaruh: $\tfrac43\cdot\tfrac94 = 3$.`, r`Doubling the amplitude gives a factor 4, squeezing by 3 gives $\tfrac13$, and shift and reversal do nothing: $\tfrac43\cdot\tfrac94 = 3$.`]),
-    part([r`Dalam berapa lama 99% energinya sudah lewat?`, r`After how long has 99% of the energy passed?`], 's', log(100) / 4, [r`$1 - e^{-4T} = 0.99$, jadi $T = \tfrac14\ln100 = 1.151$ s.`, r`$1 - e^{-4T} = 0.99$, so $T = \tfrac14\ln100 = 1.151$ s.`]),
-    part([r`Sinyal ini diulang tiap detik: $\tilde x(t) = \sum_k x(t-k)$. Berapa daya rata-ratanya?`, r`The signal is repeated every second: $\tilde x(t) = \sum_k x(t-k)$. What is its average power?`], 'W', (9 / 4) * (1 + exp(-2)) / (1 - exp(-2)),
-      [r`Di $0 < t < 1$ ekor lama menumpuk: $\tilde x = 3e^{-2t}\sum_{k\ge0}e^{-2k} = \frac{3e^{-2t}}{1-e^{-2}}$. Jadi $P = \frac94\cdot\frac{1-e^{-4}}{(1-e^{-2})^2} = \frac94\cdot\frac{1+e^{-2}}{1-e^{-2}} = 2.954$ W. Lebih dari 2.25 karena ekornya saling menambah.`, r`In $0 < t < 1$ old tails pile up: $\tilde x = 3e^{-2t}\sum_{k\ge0}e^{-2k} = \frac{3e^{-2t}}{1-e^{-2}}$. So $P = \frac94\cdot\frac{1-e^{-4}}{(1-e^{-2})^2} = \frac94\cdot\frac{1+e^{-2}}{1-e^{-2}} = 2.954$ W. More than 2.25 because the tails reinforce each other.`])),
+    [r`Sebuah kapasitor yang bermuatan dikosongkan lewat sebuah resistor 1 Ω. Tegangan pada resistor itu adalah sinyal $x(t) = 3e^{-2t}u(t)$, dalam volt, dengan $t$ dalam detik. $u(t)$ adalah fungsi tangga satuan: nilainya 0 untuk $t<0$ dan 1 untuk $t>0$.
 
-  exam('ss-kotak-hitam', 'sifat-sistem', 30, ['Kotak hitam yang nggak kosong', 'A black box that is not empty'],
-    [r`Sebuah kotak memenuhi persamaan diferensial linear orde satu, tapi menyimpan energi awal yang sama di setiap percobaan. Masukan $u(t)$ memberi $y_1 = 4 - 3e^{-2t}$. Masukan $2u(t)$ memberi $y_2 = 8 - 7e^{-2t}$ (volt, $t > 0$).`, r`A box obeys a first-order linear differential equation, but holds the same initial energy in every experiment. Input $u(t)$ gives $y_1 = 4 - 3e^{-2t}$. Input $2u(t)$ gives $y_2 = 8 - 7e^{-2t}$ (volts, $t > 0$).`], {},
-    [r`Selisih dua keluaran hanya bergantung pada selisih masukannya. Itu sistem LTI yang sebenarnya.`, r`The difference of two outputs depends only on the difference of the inputs. That is the true LTI system.`],
-    part([r`Berapa keluaran di $t = 0.5$ s tanpa masukan sama sekali?`, r`What is the output at $t = 0.5$ s with no input at all?`], 'V', exp(-1), [r`Respons tangga murni: $s = y_2 - y_1 = 4 - 4e^{-2t}$. Respons masukan-nol: $y_1 - s = e^{-2t}$, di 0.5 s bernilai $e^{-1}$. Keluarannya nggak nol untuk masukan nol, jadi dari luar kotaknya **nggak linear**.`, r`Pure step response: $s = y_2 - y_1 = 4 - 4e^{-2t}$. Zero-input response: $y_1 - s = e^{-2t}$, which is $e^{-1}$ at 0.5 s. The output is not zero for zero input, so seen from outside the box is **not linear**.`]),
-    part([r`Masukannya pulsa $u(t) - u(t-1)$. Berapa $y(2)$?`, r`The input is the pulse $u(t) - u(t-1)$. What is $y(2)$?`], 'V', 4 * exp(-2) - 3 * exp(-4), [r`$y(2) = s(2) - s(1) + e^{-4} = (4-4e^{-4}) - (4-4e^{-2}) + e^{-4} = 4e^{-2} - 3e^{-4} = 0.486$ V.`, r`$y(2) = s(2) - s(1) + e^{-4} = (4-4e^{-4}) - (4-4e^{-2}) + e^{-4} = 4e^{-2} - 3e^{-4} = 0.486$ V.`]),
-    part([r`Masukannya $t\,u(t)$. Berapa $y(2)$?`, r`The input is $t\,u(t)$. What is $y(2)$?`], 'V', 8 - 2 * (1 - exp(-4)) + exp(-4), [r`Masukannya integral dari tangga, jadi keluarannya integral dari $s$: $\int_0^2(4-4e^{-2t})dt = 8 - 2(1-e^{-4}) = 6.037$. Tambah masukan-nol $e^{-4}$: 6.055 V. Yang diintegralkan hanya bagian LTI, bukan $y_1$.`, r`The input is the integral of a step, so the output is the integral of $s$: $\int_0^2(4-4e^{-2t})dt = 8 - 2(1-e^{-4}) = 6.037$. Add the zero-input part $e^{-4}$: 6.055 V. Only the LTI part is integrated, not $y_1$.`]),
-    part([r`Masukannya dibatasi $|x| \le 3$ V. Berapa batas atas $|y|$ setelah waktu yang lama?`, r`The input is limited to $|x| \le 3$ V. What is the upper bound on $|y|$ after a long time?`], 'V', 12, [r`$h = s' = 8e^{-2t}u(t)$ dan $\int|h| = 4$. Batasnya $3\cdot4 = 12$ V, dicapai oleh masukan konstan karena $h$ nggak pernah negatif.`, r`$h = s' = 8e^{-2t}u(t)$ and $\int|h| = 4$. The bound is $3\cdot4 = 12$ V, reached by a constant input because $h$ is never negative.`])),
+Energi sebuah sinyal didefinisikan sebagai $E = \int_{-\infty}^{\infty}|x(t)|^2dt$. Karena resistornya 1 Ω, bilangan itu sama dengan energi dalam joule yang diubah menjadi panas. Daya rata-rata sebuah sinyal periodik adalah energi dalam satu periode dibagi panjang periodenya.
+
+Bagian genap sebuah sinyal adalah $x_e(t) = \tfrac12\left(x(t) + x(-t)\right)$, dan bagian ganjilnya $x_o(t) = \tfrac12\left(x(t) - x(-t)\right)$. Jumlah keduanya adalah $x(t)$.`,
+     r`A charged capacitor is discharged through a 1 Ω resistor. The voltage across that resistor is the signal $x(t) = 3e^{-2t}u(t)$, in volts, with $t$ in seconds. $u(t)$ is the unit step: it is 0 for $t<0$ and 1 for $t>0$.
+
+The energy of a signal is defined as $E = \int_{-\infty}^{\infty}|x(t)|^2dt$. Because the resistor is 1 Ω, that number equals the energy in joules turned into heat. The average power of a periodic signal is the energy in one period divided by the length of the period.
+
+The even part of a signal is $x_e(t) = \tfrac12\left(x(t) + x(-t)\right)$, and its odd part is $x_o(t) = \tfrac12\left(x(t) - x(-t)\right)$. Their sum is $x(t)$.`], {},
+    [r`Untuk bagian terakhir, jumlahkan dulu ekor dari semua pulsa sebelumnya di dalam satu periode.`, r`For the last part, first add up the tails of all earlier pulses inside one period.`],
+    part([r`Hitung energi total $x(t)$.`, r`Compute the total energy of $x(t)$.`], 'J', 9 / 4, [r`Untuk $t<0$ sinyalnya nol, jadi integralnya mulai dari 0: $E = \int_0^\infty 9e^{-4t}dt = \tfrac94 = 2.25$ J.`, r`For $t<0$ the signal is zero, so the integral starts at 0: $E = \int_0^\infty 9e^{-4t}dt = \tfrac94 = 2.25$ J.`]),
+    part([r`Hitung energi bagian genap $x_e(t)$.`, r`Compute the energy of the even part $x_e(t)$.`], 'J', 9 / 8,
+      [r`$x(t)$ hanya tidak nol untuk $t>0$, dan $x(-t)$ hanya untuk $t<0$. Kedua suku itu tidak pernah bertumpuk, jadi suku silang $\int x(t)x(-t)\,dt$ sama dengan nol.
+
+Maka energinya $\tfrac14(E + E) = \tfrac E2 = \tfrac98 = 1.125$ J. Bagian ganjilnya memuat separuh yang lain.`, r`$x(t)$ is nonzero only for $t>0$, and $x(-t)$ only for $t<0$. The two terms never overlap, so the cross term $\int x(t)x(-t)\,dt$ is zero.
+
+The energy is therefore $\tfrac14(E + E) = \tfrac E2 = \tfrac98 = 1.125$ J. The odd part holds the other half.`]),
+    part([r`Sinyal lain dibuat dari $x$ dengan $y(t) = 2x(5 - 3t)$. Hitung energi $y$.`, r`Another signal is made from $x$ by $y(t) = 2x(5 - 3t)$. Compute the energy of $y$.`], 'J', 3,
+      [r`Ganti variabelnya: $s = 5 - 3t$, jadi $|dt| = \tfrac13|ds|$. Maka $\int|2x(5-3t)|^2dt = 4\cdot\tfrac13\int|x(s)|^2ds = \tfrac43E$.
+
+Dengan $E = \tfrac94$ hasilnya 3 J. Amplitudo dua kali memberi faktor 4, dan penyempitan tiga kali memberi faktor $\tfrac13$. Pergeseran dan pembalikan waktu tidak mengubah energinya.`, r`Change the variable: $s = 5 - 3t$, so $|dt| = \tfrac13|ds|$. Then $\int|2x(5-3t)|^2dt = 4\cdot\tfrac13\int|x(s)|^2ds = \tfrac43E$.
+
+With $E = \tfrac94$ this is 3 J. Doubling the amplitude gives a factor 4, and squeezing by three gives a factor $\tfrac13$. The shift and the reversal in time do not change the energy.`]),
+    part([r`Pada saat berapa 99% dari energi $x(t)$ sudah diubah menjadi panas?`, r`At what time has 99% of the energy of $x(t)$ been turned into heat?`], 's', log(100) / 4, [r`Energi sampai saat $T$ adalah $\int_0^T9e^{-4t}dt = \tfrac94\left(1 - e^{-4T}\right)$. Itu 99% dari $\tfrac94$ kalau $e^{-4T} = 0.01$, jadi $T = \tfrac14\ln100 = 1.151$ s.`, r`The energy up to time $T$ is $\int_0^T9e^{-4t}dt = \tfrac94\left(1 - e^{-4T}\right)$. That is 99% of $\tfrac94$ when $e^{-4T} = 0.01$, so $T = \tfrac14\ln100 = 1.151$ s.`]),
+    part([r`Pulsa ini sekarang diulang setiap detik, tanpa awal dan tanpa akhir: $\tilde x(t) = \sum_{k=-\infty}^{\infty}x(t-k)$. Hitung daya rata-rata $\tilde x(t)$ pada resistor 1 Ω.`, r`This pulse is now repeated every second, without beginning or end: $\tilde x(t) = \sum_{k=-\infty}^{\infty}x(t-k)$. Compute the average power of $\tilde x(t)$ in the 1 Ω resistor.`], 'W', (9 / 4) * (1 + exp(-2)) / (1 - exp(-2)),
+      [r`Ambil periode $0 < t < 1$. Di sana ekor dari semua pulsa sebelumnya masih ada, dan jumlahnya sebuah deret geometri:
+
+$$\tilde x(t) = 3e^{-2t}\sum_{k\ge0}e^{-2k} = \frac{3e^{-2t}}{1-e^{-2}}$$
+
+Periodenya 1 s, jadi dayanya sama dengan energi dalam satu periode:
+
+$$P = \frac{9}{(1-e^{-2})^2}\int_0^1e^{-4t}dt = \frac94\cdot\frac{1-e^{-4}}{(1-e^{-2})^2} = \frac94\cdot\frac{1+e^{-2}}{1-e^{-2}} = 2.954\text{ W}$$
+
+Itu lebih dari 2.25 W. Ekor sebuah pulsa menambah tegangan pulsa berikutnya, dan dayanya sebanding dengan kuadrat tegangan.`, r`Take the period $0 < t < 1$. There the tails of all earlier pulses are still present, and their sum is a geometric series:
+
+$$\tilde x(t) = 3e^{-2t}\sum_{k\ge0}e^{-2k} = \frac{3e^{-2t}}{1-e^{-2}}$$
+
+The period is 1 s, so the power equals the energy in one period:
+
+$$P = \frac{9}{(1-e^{-2})^2}\int_0^1e^{-4t}dt = \frac94\cdot\frac{1-e^{-4}}{(1-e^{-2})^2} = \frac94\cdot\frac{1+e^{-2}}{1-e^{-2}} = 2.954\text{ W}$$
+
+That is more than 2.25 W. The tail of one pulse adds to the voltage of the next, and the power is proportional to the square of the voltage.`])),
+
+  exam('ss-kotak-hitam', 'sifat-sistem', 30, ['Kotak hitam yang tidak kosong', 'A black box that is not empty'],
+    [r`Sebuah kotak punya satu masukan $x(t)$ dan satu keluaran $y(t)$, keduanya tegangan dalam volt. Di dalamnya ada rangkaian yang memenuhi persamaan diferensial linear orde satu dengan koefisien tetap. Tetapi rangkaian itu menyimpan energi, misalnya di sebuah kapasitor, dan energi awalnya sama di setiap percobaan.
+
+Keluarannya karena itu jumlah dua bagian. Bagian pertama adalah **respons masukan-nol**, yang hanya berasal dari energi awal dan selalu sama. Bagian kedua adalah **respons keadaan-nol**, yang hanya berasal dari masukan. Bagian kedua inilah yang bersifat linear dan tak berubah terhadap waktu (LTI).
+
+Dua percobaan dilakukan, dengan $u(t)$ fungsi tangga satuan dan $t$ dalam detik. Masukan $x = u(t)$ memberi $y_1 = 4 - 3e^{-2t}$. Masukan $x = 2u(t)$ memberi $y_2 = 8 - 7e^{-2t}$. Keduanya berlaku untuk $t > 0$.`, r`A box has one input $x(t)$ and one output $y(t)$, both voltages in volts. Inside is a circuit that obeys a first-order linear differential equation with constant coefficients. But the circuit stores energy, for example in a capacitor, and its initial energy is the same in every experiment.
+
+The output is therefore a sum of two parts. The first is the **zero-input response**, which comes only from the initial energy and is always the same. The second is the **zero-state response**, which comes only from the input. This second part is linear and time-invariant (LTI).
+
+Two experiments are made, with $u(t)$ the unit step and $t$ in seconds. The input $x = u(t)$ gives $y_1 = 4 - 3e^{-2t}$. The input $x = 2u(t)$ gives $y_2 = 8 - 7e^{-2t}$. Both hold for $t > 0$.`], {},
+    [r`Selisih dua keluaran hanya bergantung pada selisih masukannya, karena respons masukan-nolnya saling menghapus.`, r`The difference of two outputs depends only on the difference of the inputs, because the zero-input responses cancel.`],
+    part([r`Berapa keluarannya di $t = 0.5$ s kalau tidak ada masukan sama sekali?`, r`What is the output at $t = 0.5$ s if there is no input at all?`], 'V', exp(-1), [r`Selisih kedua percobaan adalah respons keadaan-nol untuk masukan $2u - u = u$, jadi inilah respons tangga bagian LTI-nya: $s(t) = y_2 - y_1 = 4 - 4e^{-2t}$.
+
+Respons masukan-nolnya $y_0(t) = y_1 - s = e^{-2t}$. Di $t=0.5$ s nilainya $e^{-1} = 0.368$ V.
+
+Keluarannya tidak nol untuk masukan nol. Dilihat dari luar, kotak itu karena itu **tidak linear**.`, r`The difference of the two experiments is the zero-state response to the input $2u - u = u$, so it is the step response of the LTI part: $s(t) = y_2 - y_1 = 4 - 4e^{-2t}$.
+
+The zero-input response is $y_0(t) = y_1 - s = e^{-2t}$. At $t=0.5$ s it is $e^{-1} = 0.368$ V.
+
+The output is not zero for zero input. Seen from outside, the box is therefore **not linear**.`]),
+    part([r`Masukannya sekarang sebuah pulsa selama satu detik, $x = u(t) - u(t-1)$. Hitung $y(2)$.`, r`The input is now a pulse of one second, $x = u(t) - u(t-1)$. Compute $y(2)$.`], 'V', 4 * exp(-2) - 3 * exp(-4), [r`Bagian LTI memberi $s(t) - s(t-1)$, karena ia linear dan tak berubah terhadap waktu. Respons masukan-nol ditambahkan sekali saja:
+
+$$y(2) = s(2) - s(1) + e^{-4} = (4-4e^{-4}) - (4-4e^{-2}) + e^{-4} = 4e^{-2} - 3e^{-4} = 0.486\text{ V}$$`, r`The LTI part gives $s(t) - s(t-1)$, because it is linear and time-invariant. The zero-input response is added only once:
+
+$$y(2) = s(2) - s(1) + e^{-4} = (4-4e^{-4}) - (4-4e^{-2}) + e^{-4} = 4e^{-2} - 3e^{-4} = 0.486\text{ V}$$`]),
+    part([r`Masukannya naik dengan laju tetap 1 volt per detik, $x = t\,u(t)$. Hitung $y(2)$.`, r`The input rises at a constant rate of 1 volt per second, $x = t\,u(t)$. Compute $y(2)$.`], 'V', 8 - 2 * (1 - exp(-4)) + exp(-4), [r`Masukan ini adalah integral dari fungsi tangga. Untuk sistem LTI keluarannya jadi integral dari respons tangga: $\int_0^2(4-4e^{-2t})dt = 8 - 2(1-e^{-4}) = 6.037$.
+
+Tambahkan respons masukan-nol $e^{-4} = 0.018$, jadi $y(2) = 6.055$ V. Yang boleh diintegralkan hanya $s$, bukan $y_1$, karena $y_1$ memuat energi awalnya.`, r`This input is the integral of the step. For an LTI system the output is then the integral of the step response: $\int_0^2(4-4e^{-2t})dt = 8 - 2(1-e^{-4}) = 6.037$.
+
+Add the zero-input response $e^{-4} = 0.018$, so $y(2) = 6.055$ V. Only $s$ may be integrated, not $y_1$, because $y_1$ contains the initial energy.`]),
+    part([r`Masukannya sembarang, tetapi besarnya selalu dibatasi $|x(t)| \le 3$ V. Berapa batas atas terkecil untuk $|y(t)|$ setelah waktu yang lama?`, r`The input is arbitrary, but its size is always limited to $|x(t)| \le 3$ V. What is the least upper bound of $|y(t)|$ after a long time?`], 'V', 12, [r`Setelah lama, respons masukan-nolnya hilang. Respons impuls bagian LTI adalah turunan respons tangganya: $h(t) = s'(t) = 8e^{-2t}u(t)$.
+
+Dari konvolusi didapat $|y(t)| \le \int|h(\tau)||x(t-\tau)|d\tau \le 3\int_0^\infty8e^{-2\tau}d\tau = 3\cdot4 = 12$ V.
+
+Batas itu dicapai oleh masukan tetap 3 V, karena $h$ tidak pernah negatif.`, r`After a long time the zero-input response has died out. The impulse response of the LTI part is the derivative of its step response: $h(t) = s'(t) = 8e^{-2t}u(t)$.
+
+The convolution gives $|y(t)| \le \int|h(\tau)||x(t-\tau)|d\tau \le 3\int_0^\infty8e^{-2\tau}d\tau = 3\cdot4 = 12$ V.
+
+The bound is reached by a constant input of 3 V, because $h$ is never negative.`])),
 
   exam('ss-gergaji', 'konvolusi', 25, ['Pulsa bertemu gigi gergaji', 'Pulse meets sawtooth'],
-    [r`$x(t) = u(t) - u(t-1)$ masuk ke sistem dengan $h(t) = t$ untuk $0 < t < 2$ dan nol di luarnya.`, r`$x(t) = u(t) - u(t-1)$ enters a system with $h(t) = t$ for $0 < t < 2$ and zero elsewhere.`], {},
-    [r`$y(t)$ adalah luas $h$ di jendela dari $t-1$ sampai $t$.`, r`$y(t)$ is the area of $h$ in the window from $t-1$ to $t$.`],
-    part([r`$y(1)$?`, r`$y(1)$?`], '', 0.5, [r`$\int_0^1\tau\,d\tau = \tfrac12$.`, r`$\int_0^1\tau\,d\tau = \tfrac12$.`]),
-    part([r`Nilai terbesar $y$?`, r`The largest value of $y$?`], '', 1.5, [r`Jendela paling untung ada di $1$ sampai $2$: $\int_1^2\tau\,d\tau = \tfrac32$, di $t = 2$.`, r`The best window is $1$ to $2$: $\int_1^2\tau\,d\tau = \tfrac32$, at $t = 2$.`]),
-    part([r`$y(2.5)$?`, r`$y(2.5)$?`], '', 0.875, [r`Jendelanya sudah keluar sebagian: $\int_{1.5}^{2}\tau\,d\tau = \tfrac12(4 - 2.25) = 0.875$.`, r`The window is already partly outside: $\int_{1.5}^{2}\tau\,d\tau = \tfrac12(4 - 2.25) = 0.875$.`]),
-    part([r`Luas $\int y\,dt$?`, r`The area $\int y\,dt$?`], '', 2, [r`Hasil kali luasnya: $1 \times 2 = 2$.`, r`The product of the areas: $1 \times 2 = 2$.`]),
-    part([r`Energi $\int y^2dt$?`, r`The energy $\int y^2dt$?`], '', 1 / 20 + 13 / 12 + (16 - 56 / 3 + 31 / 5) / 4,
-      [r`Tiga potongan: $\tfrac{t^2}{2}$, lalu $t - \tfrac12$, lalu $\tfrac12(4 - (t-1)^2)$. Energinya $\tfrac1{20} + \tfrac{13}{12} + \tfrac{53}{60} = \tfrac{121}{60} = 2.017$. Energi **nggak** punya aturan hasil kali seperti luas.`, r`Three pieces: $\tfrac{t^2}{2}$, then $t - \tfrac12$, then $\tfrac12(4 - (t-1)^2)$. Energies: $\tfrac1{20} + \tfrac{13}{12} + \tfrac{53}{60} = \tfrac{121}{60} = 2.017$. Energy has **no** product rule like the one for area.`])),
+    [r`Sebuah sistem LTI punya respons impuls berbentuk satu gigi gergaji: $h(t) = t$ untuk $0 < t < 2$, dan $h(t) = 0$ di tempat lain. Masukannya sebuah pulsa kotak setinggi 1 selama satu detik, $x(t) = u(t) - u(t-1)$, dengan $u(t)$ fungsi tangga satuan.
+
+Keluarannya adalah konvolusi
+
+$$y(t) = \int_{-\infty}^{\infty}h(\tau)\,x(t-\tau)\,d\tau$$
+
+Waktu $t$ dalam detik. Tinggi sinyalnya tidak bersatuan, jadi semua jawaban diberikan sebagai bilangan saja.`, r`An LTI system has an impulse response shaped like one tooth of a saw: $h(t) = t$ for $0 < t < 2$, and $h(t) = 0$ elsewhere. Its input is a rectangular pulse of height 1 lasting one second, $x(t) = u(t) - u(t-1)$, with $u(t)$ the unit step.
+
+The output is the convolution
+
+$$y(t) = \int_{-\infty}^{\infty}h(\tau)\,x(t-\tau)\,d\tau$$
+
+Time $t$ is in seconds. The heights of the signals have no unit, so all answers are plain numbers.`], {},
+    [r`$x(t-\tau)$ sama dengan 1 kalau $t-1 < \tau < t$. Jadi $y(t)$ adalah luas $h$ di dalam jendela dari $t-1$ sampai $t$.`, r`$x(t-\tau)$ equals 1 when $t-1 < \tau < t$. So $y(t)$ is the area of $h$ inside the window from $t-1$ to $t$.`],
+    part([r`Hitung $y(1)$.`, r`Compute $y(1)$.`], '', 0.5, [r`Jendelanya dari 0 sampai 1, jadi $y(1) = \int_0^1\tau\,d\tau = \tfrac12$.`, r`The window runs from 0 to 1, so $y(1) = \int_0^1\tau\,d\tau = \tfrac12$.`]),
+    part([r`Berapa nilai terbesar yang dicapai $y(t)$?`, r`What is the largest value reached by $y(t)$?`], '', 1.5, [r`$h$ paling besar di dekat $\tau=2$. Jendela selebar 1 yang luasnya terbesar jadi terletak dari 1 sampai 2, yaitu pada $t = 2$: $y(2) = \int_1^2\tau\,d\tau = \tfrac32$.`, r`$h$ is largest near $\tau=2$. The window of width 1 with the greatest area therefore lies from 1 to 2, which is at $t = 2$: $y(2) = \int_1^2\tau\,d\tau = \tfrac32$.`]),
+    part([r`Hitung $y(2.5)$.`, r`Compute $y(2.5)$.`], '', 0.875, [r`Jendelanya dari 1.5 sampai 2.5, tetapi $h$ sudah nol setelah 2: $y(2.5) = \int_{1.5}^{2}\tau\,d\tau = \tfrac12(4 - 2.25) = 0.875$.`, r`The window runs from 1.5 to 2.5, but $h$ is already zero after 2: $y(2.5) = \int_{1.5}^{2}\tau\,d\tau = \tfrac12(4 - 2.25) = 0.875$.`]),
+    part([r`Hitung luas keluarannya, $\int_{-\infty}^{\infty}y(t)\,dt$.`, r`Compute the area of the output, $\int_{-\infty}^{\infty}y(t)\,dt$.`], '', 2, [r`Luas sebuah konvolusi adalah hasil kali kedua luasnya. Luas $x$ adalah 1, dan luas $h$ adalah $\int_0^2t\,dt = 2$. Jadi luas $y$ adalah 2.`, r`The area of a convolution is the product of the two areas. The area of $x$ is 1, and the area of $h$ is $\int_0^2t\,dt = 2$. So the area of $y$ is 2.`]),
+    part([r`Hitung energi keluarannya, $\int_{-\infty}^{\infty}y(t)^2dt$.`, r`Compute the energy of the output, $\int_{-\infty}^{\infty}y(t)^2dt$.`], '', 1 / 20 + 13 / 12 + (16 - 56 / 3 + 31 / 5) / 4,
+      [r`Keluarannya terdiri dari tiga potongan. Untuk $0<t<1$ jendelanya baru masuk, dan $y = \tfrac{t^2}{2}$. Untuk $1<t<2$ jendelanya seluruhnya di dalam, dan $y = t - \tfrac12$. Untuk $2<t<3$ jendelanya mulai keluar, dan $y = \tfrac12\left(4 - (t-1)^2\right)$.
+
+Energi ketiga potongan itu $\tfrac1{20}$, $\tfrac{13}{12}$ dan $\tfrac{53}{60}$. Jumlahnya $\tfrac{121}{60} = 2.017$.
+
+Untuk energi **tidak** ada aturan hasil kali seperti untuk luas: energi $x$ adalah 1 dan energi $h$ adalah $\tfrac83$, tetapi hasil kalinya bukan energi $y$.`, r`The output consists of three pieces. For $0<t<1$ the window is entering, and $y = \tfrac{t^2}{2}$. For $1<t<2$ the window is completely inside, and $y = t - \tfrac12$. For $2<t<3$ the window is leaving, and $y = \tfrac12\left(4 - (t-1)^2\right)$.
+
+The energies of the three pieces are $\tfrac1{20}$, $\tfrac{13}{12}$ and $\tfrac{53}{60}$. Their sum is $\tfrac{121}{60} = 2.017$.
+
+Energy has **no** product rule like the one for area: the energy of $x$ is 1 and that of $h$ is $\tfrac83$, but their product is not the energy of $y$.`])),
 
   exam('ss-gema', 'sistem-lti', 30, ['Gema dan penghapusnya', 'An echo and its eraser'],
-    [r`Alat gema digital: $h[n] = \sum_{k\ge0}0.7^k\,\delta[n - kD]$ dengan $D = 2205$ sampel dan $f_s = 44.1$ kHz.`, r`A digital echo unit: $h[n] = \sum_{k\ge0}0.7^k\,\delta[n - kD]$ with $D = 2205$ samples and $f_s = 44.1$ kHz.`], {},
-    [r`Deret geometri di $h$ sama dengan rekursi satu suku. Balik rekursi itu untuk mendapat penghapusnya.`, r`The geometric series in $h$ equals a one-term recursion. Invert that recursion to get the eraser.`],
-    part([r`Masukan dibatasi $|x| \le 1$. Seberapa besar $|y|$ paling buruk?`, r`The input is limited to $|x| \le 1$. How large can $|y|$ get at worst?`], '', 1 / 0.3, [r`$\sum|h| = \frac{1}{1-0.7} = 3.33$. Jadi sediakan ruang 10.5 dB supaya nggak terpotong.`, r`$\sum|h| = \frac{1}{1-0.7} = 3.33$. So leave 10.5 dB of headroom to avoid clipping.`]),
-    part([r`Kapan gema pertama yang lebih lemah dari $-60$ dB terdengar setelah tepukan?`, r`How long after a clap does the first echo weaker than $-60$ dB arrive?`], 's', 1, [r`$0.7^k < 10^{-3}$ perlu $k > \frac{3}{-\log_{10}0.7} = 19.4$, jadi $k = 20$. Jaraknya $D/f_s = 50$ ms, totalnya 1.00 s.`, r`$0.7^k < 10^{-3}$ needs $k > \frac{3}{-\log_{10}0.7} = 19.4$, so $k = 20$. The spacing is $D/f_s = 50$ ms, in total 1.00 s.`]),
-    part([r`Berapa penguatan terburuk ($\sum|g|$) sistem penghapus gemanya?`, r`What is the worst-case gain ($\sum|g|$) of the system that removes the echo?`], '', 1.7, [r`$y[n] = x[n] + 0.7y[n-D]$, jadi $x[n] = y[n] - 0.7y[n-D]$: $g = \delta[n] - 0.7\delta[n-D]$. Hanya dua suku, jumlah mutlaknya 1.7.`, r`$y[n] = x[n] + 0.7y[n-D]$, so $x[n] = y[n] - 0.7y[n-D]$: $g = \delta[n] - 0.7\delta[n-D]$. Only two terms, with absolute sum 1.7.`]),
-    part([r`Penghapusnya salah disetel ke 0.65. Berapa jumlah mutlak semua gema yang tersisa?`, r`The eraser is wrongly set to 0.65. What is the absolute sum of all remaining echoes?`], '', 0.05 / 0.3, [r`$h * g$ di $kD$: $0.7^k - 0.65\cdot0.7^{k-1} = 0.05\cdot0.7^{k-1}$. Jumlahnya $\frac{0.05}{0.3} = 0.167$. Galat 7% di koefisien menyisakan gema, tapi nggak pernah meledak karena penghapusnya FIR.`, r`$h * g$ at $kD$: $0.7^k - 0.65\cdot0.7^{k-1} = 0.05\cdot0.7^{k-1}$. The sum is $\frac{0.05}{0.3} = 0.167$. A 7% error in the coefficient leaves some echo, but never explodes because the eraser is FIR.`]),
-    part([r`Masukannya derau putih dengan daya 1. Berapa daya keluaran alat gemanya?`, r`The input is white noise of power 1. What is the output power of the echo unit?`], '', 1 / 0.51, [r`Sampel derau putih nggak berkorelasi, jadi dayanya $\sum h^2 = \frac{1}{1-0.49} = 1.96$.`, r`White noise samples are uncorrelated, so the power is $\sum h^2 = \frac{1}{1-0.49} = 1.96$.`])),
+    [r`Sebuah alat gema digital mengulang suara yang masuk, setiap kali sedikit lebih pelan. Alat itu sebuah sistem LTI waktu diskrit dengan respons impuls
+
+$$h[n] = \sum_{k=0}^{\infty}0.7^k\,\delta[n - kD]$$
+
+$\delta[n]$ adalah impuls satuan: 1 untuk $n=0$ dan 0 untuk $n$ yang lain. $D = 2205$ adalah jarak antargema dalam sampel, dan laju samplingnya $f_s = 44\,100$ sampel per detik. Suku $k=0$ adalah suara aslinya, dan suku $k$ adalah gema yang ke-$k$.
+
+Besar sebuah gema dinyatakan dalam desibel terhadap suara aslinya: $20\log_{10}$ dari perbandingan amplitudonya. Jadi $-60$ dB berarti amplitudo $10^{-3}$ kali aslinya.
+
+Alat yang kedua, **penghapus gema**, dipasang di belakang alat gema itu. Respons impulsnya $g[n]$ dipilih supaya keluarannya sama dengan suara aslinya, yaitu $h*g = \delta$.`, r`A digital echo unit repeats the incoming sound, a little softer each time. It is a discrete-time LTI system with the impulse response
+
+$$h[n] = \sum_{k=0}^{\infty}0.7^k\,\delta[n - kD]$$
+
+$\delta[n]$ is the unit impulse: 1 for $n=0$ and 0 for all other $n$. $D = 2205$ is the distance between echoes in samples, and the sampling rate is $f_s = 44\,100$ samples per second. The term $k=0$ is the original sound, and term $k$ is echo number $k$.
+
+The size of an echo is given in decibels relative to the original sound: $20\log_{10}$ of the ratio of the amplitudes. So $-60$ dB means an amplitude of $10^{-3}$ times the original.
+
+A second unit, the **echo eraser**, is placed after the echo unit. Its impulse response $g[n]$ is chosen so that its output equals the original sound, that is $h*g = \delta$.`], {},
+    [r`Deret geometri di $h$ sama dengan sebuah rekursi dengan satu suku umpan balik. Balikkan rekursi itu untuk mendapat penghapusnya.`, r`The geometric series in $h$ equals a recursion with one feedback term. Invert that recursion to get the eraser.`],
+    part([r`Masukannya dibatasi $|x[n]| \le 1$. Berapa nilai $|y[n]|$ terbesar yang mungkin di keluaran alat gema?`, r`The input is limited to $|x[n]| \le 1$. What is the largest possible $|y[n]|$ at the output of the echo unit?`], '', 1 / 0.3, [r`Dari konvolusi $|y[n]| \le \sum_k|h[k]|\cdot1$, dan masukan tetap 1 mencapai batas itu. $\sum|h| = \sum_k0.7^k = \frac{1}{1-0.7} = 3.33$.
+
+Alat itu jadi harus menyediakan ruang $20\log_{10}3.33 = 10.5$ dB supaya suaranya tidak terpotong.`, r`The convolution gives $|y[n]| \le \sum_k|h[k]|\cdot1$, and a constant input of 1 reaches that bound. $\sum|h| = \sum_k0.7^k = \frac{1}{1-0.7} = 3.33$.
+
+The unit must therefore leave $20\log_{10}3.33 = 10.5$ dB of headroom so that the sound is not clipped.`]),
+    part([r`Seseorang bertepuk satu kali. Berapa lama setelah tepukan itu terdengar gema pertama yang lebih lemah dari $-60$ dB?`, r`Someone claps once. How long after the clap is the first echo heard that is weaker than $-60$ dB?`], 's', 1, [r`Kita membutuhkan $0.7^k < 10^{-3}$, yaitu $k > \frac{3}{-\log_{10}0.7} = 19.4$. Gema pertama yang memenuhi itu adalah $k = 20$.
+
+Jarak antargemanya $\frac D{f_s} = \frac{2205}{44\,100} = 50$ ms, jadi gema itu tiba setelah $20\cdot0.05 = 1.00$ s.`, r`We need $0.7^k < 10^{-3}$, that is $k > \frac{3}{-\log_{10}0.7} = 19.4$. The first echo that satisfies this is $k = 20$.
+
+The echoes are $\frac D{f_s} = \frac{2205}{44\,100} = 50$ ms apart, so that echo arrives after $20\cdot0.05 = 1.00$ s.`]),
+    part([r`Cari $g[n]$ dari penghapus gemanya, dan hitung penguatan terburuknya, $\sum_n|g[n]|$.`, r`Find $g[n]$ of the echo eraser, and compute its worst-case gain, $\sum_n|g[n]|$.`], '', 1.7, [r`Alat gema itu memenuhi rekursi $y[n] = x[n] + 0.7y[n-D]$, karena keluaran yang tertunda dan dikecilkan ditambahkan lagi ke masukannya.
+
+Selesaikan untuk $x$: $x[n] = y[n] - 0.7y[n-D]$. Jadi $g[n] = \delta[n] - 0.7\delta[n-D]$. Hanya ada dua suku, dan jumlah nilai mutlaknya $1 + 0.7 = 1.7$.`, r`The echo unit obeys the recursion $y[n] = x[n] + 0.7y[n-D]$, because its delayed and reduced output is added to the input again.
+
+Solve for $x$: $x[n] = y[n] - 0.7y[n-D]$. So $g[n] = \delta[n] - 0.7\delta[n-D]$. There are only two terms, and the sum of their absolute values is $1 + 0.7 = 1.7$.`]),
+    part([r`Penghapus itu salah disetel: koefisiennya 0.65, bukan 0.7. Berapa jumlah nilai mutlak semua gema yang tersisa untuk satu impuls di masukan?`, r`The eraser is set wrongly: its coefficient is 0.65 instead of 0.7. What is the sum of the absolute values of all remaining echoes for one impulse at the input?`], '', 0.05 / 0.3, [r`Sekarang $g = \delta[n] - 0.65\delta[n-D]$. Pada sampel $kD$ dengan $k\ge1$, $h*g$ bernilai $0.7^k - 0.65\cdot0.7^{k-1} = 0.05\cdot0.7^{k-1}$.
+
+Jumlahnya $0.05\sum_{k\ge1}0.7^{k-1} = \frac{0.05}{0.3} = 0.167$.
+
+Galat 7% di koefisiennya menyisakan gema yang masih terdengar. Tetapi penghapusnya tidak pernah menjadi tidak stabil, karena ia hanya punya dua suku (FIR).`, r`Now $g = \delta[n] - 0.65\delta[n-D]$. At sample $kD$ with $k\ge1$, $h*g$ equals $0.7^k - 0.65\cdot0.7^{k-1} = 0.05\cdot0.7^{k-1}$.
+
+The sum is $0.05\sum_{k\ge1}0.7^{k-1} = \frac{0.05}{0.3} = 0.167$.
+
+An error of 7% in the coefficient leaves an audible echo. But the eraser never becomes unstable, because it has only two terms (FIR).`]),
+    part([r`Masukan alat gema itu sekarang derau putih: setiap sampelnya acak, berrata-rata nol, bervariansi 1, dan tidak berkorelasi dengan sampel yang lain. Berapa daya keluarannya, $E[y[n]^2]$?`, r`The input of the echo unit is now white noise: every sample is random, has mean zero and variance 1, and is uncorrelated with the others. What is the output power, $E[y[n]^2]$?`], '', 1 / 0.51, [r`$y[n] = \sum_kh[k]x[n-k]$. Karena sampel-sampelnya tidak berkorelasi, semua suku silang berrata-rata nol, dan yang tersisa $E[y^2] = \sum_kh[k]^2$.
+
+$\sum_k0.7^{2k} = \frac{1}{1-0.49} = 1.96$. Untuk derau penguatannya jauh lebih kecil daripada $3.33^2 = 11.1$ dari masukan terburuk.`, r`$y[n] = \sum_kh[k]x[n-k]$. Because the samples are uncorrelated, all cross terms have mean zero, and what remains is $E[y^2] = \sum_kh[k]^2$.
+
+$\sum_k0.7^{2k} = \frac{1}{1-0.49} = 1.96$. For noise the gain in power is much smaller than the $3.33^2 = 11.1$ of the worst input.`])),
 
   exam('ss-rekursi', 'persamaan-lti', 30, ['Rekursi yang berayun', 'A swinging recursion'],
-    [r`Sistem kausal $y[n] - y[n-1] + \tfrac12y[n-2] = x[n]$.`, r`The causal system $y[n] - y[n-1] + \tfrac12y[n-2] = x[n]$.`], {},
-    [r`Akar karakteristiknya $\tfrac12(1 \pm j) = \frac{1}{\sqrt2}e^{\pm j\pi/4}$.`, r`The characteristic roots are $\tfrac12(1 \pm j) = \frac{1}{\sqrt2}e^{\pm j\pi/4}$.`],
-    part([r`$h[4]$?`, r`$h[4]$?`], '', -0.25, [r`$h[n] = \frac{2^{-n/2}\sin((n+1)\pi/4)}{\sin(\pi/4)}$. Di $n = 4$: $\tfrac14\cdot(-1) = -\tfrac14$. Rekursinya memberi $1, 1, \tfrac12, 0, -\tfrac14$. ✓`, r`$h[n] = \frac{2^{-n/2}\sin((n+1)\pi/4)}{\sin(\pi/4)}$. At $n = 4$: $\tfrac14\cdot(-1) = -\tfrac14$. The recursion gives $1, 1, \tfrac12, 0, -\tfrac14$. ✓`]),
-    part([r`Nilai akhir respons tangganya?`, r`The final value of the step response?`], '', 2, [r`Saat tenang $y - y + \tfrac12y = 1$, jadi $y = 2$.`, r`At rest $y - y + \tfrac12y = 1$, so $y = 2$.`]),
-    part([r`Lonjakan respons tangganya, dalam persen dari nilai akhir?`, r`The overshoot of the step response, in percent of the final value?`], '%', 25, [r`$s = 1, 2, 2.5, 2.5, 2.25, 2, \dots$ Puncaknya saat $h$ berganti tanda, di $n = 2$ dan $3$: $\frac{2.5}{2} - 1 = 25\%$.`, r`$s = 1, 2, 2.5, 2.5, 2.25, 2, \dots$ The peak is where $h$ changes sign, at $n = 2$ and $3$: $\frac{2.5}{2} - 1 = 25\%$.`]),
-    part([r`Tanpa masukan, dengan $y[-1] = 2$ dan $y[-2] = 0$. Berapa $y[12]$?`, r`No input, with $y[-1] = 2$ and $y[-2] = 0$. What is $y[12]$?`], '', -1 / 32, [r`$y[0] = 2$, $y[1] = 1$ menentukan $y[n] = 2\cdot2^{-n/2}\cos(n\pi/4)$. Di 12: $2\cdot\tfrac{1}{64}\cos3\pi = -\tfrac{1}{32}$.`, r`$y[0] = 2$, $y[1] = 1$ fix $y[n] = 2\cdot2^{-n/2}\cos(n\pi/4)$. At 12: $2\cdot\tfrac{1}{64}\cos3\pi = -\tfrac{1}{32}$.`]),
-    part([r`Amplitudo keluaran tunak untuk $x[n] = \cos(\pi n/4)$?`, r`Steady-state output amplitude for $x[n] = \cos(\pi n/4)$?`], '', 1 / sqrt((1 - sqrt(0.5)) ** 2 + (sqrt(0.5) - 0.5) ** 2), [r`$H = \frac{1}{1 - e^{-j\pi/4} + \frac12e^{-j\pi/2}} = \frac{1}{0.2929 + j0.2071}$, besarnya 2.79. Frekuensi ini dekat dengan frekuensi alaminya, jadi dikuatkan melebihi DC.`, r`$H = \frac{1}{1 - e^{-j\pi/4} + \frac12e^{-j\pi/2}} = \frac{1}{0.2929 + j0.2071}$, magnitude 2.79. This frequency is close to the natural one, so it is boosted above DC.`])),
+    [r`Sebuah sistem waktu diskrit menghitung keluarannya dari masukannya dan dari dua keluaran sebelumnya:
+
+$$y[n] - y[n-1] + \tfrac12y[n-2] = x[n]$$
+
+Sistemnya kausal, dan kecuali dinyatakan lain ia mulai dalam keadaan tenang: $y[n]=0$ sebelum masukannya datang. Sinyal-sinyalnya tidak bersatuan.
+
+Respons impuls $h[n]$ adalah keluaran untuk masukan $\delta[n]$ (1 di $n=0$, dan 0 di tempat lain). Respons tangga $s[n]$ adalah keluaran untuk masukan $u[n]$ (1 untuk semua $n\ge0$).
+
+**Persamaan karakteristik** sistem ini didapat dengan mencoba $y[n]=r^n$ tanpa masukan: $r^2 - r + \tfrac12 = 0$.`, r`A discrete-time system computes its output from its input and its two previous outputs:
+
+$$y[n] - y[n-1] + \tfrac12y[n-2] = x[n]$$
+
+The system is causal, and unless stated otherwise it starts at rest: $y[n]=0$ before the input arrives. The signals have no units.
+
+The impulse response $h[n]$ is the output for the input $\delta[n]$ (1 at $n=0$, and 0 elsewhere). The step response $s[n]$ is the output for the input $u[n]$ (1 for all $n\ge0$).
+
+The **characteristic equation** of this system is found by trying $y[n]=r^n$ without an input: $r^2 - r + \tfrac12 = 0$.`], {},
+    [r`Akar karakteristiknya $\tfrac12(1 \pm j) = \frac{1}{\sqrt2}e^{\pm j\pi/4}$. Besarnya memberi peluruhannya, dan sudutnya memberi frekuensi ayunannya.`, r`The characteristic roots are $\tfrac12(1 \pm j) = \frac{1}{\sqrt2}e^{\pm j\pi/4}$. Their size gives the decay, and their angle gives the frequency of the swing.`],
+    part([r`Hitung $h[4]$.`, r`Compute $h[4]$.`], '', -0.25, [r`Untuk sepasang akar $re^{\pm j\theta}$ respons impulsnya $h[n] = r^n\frac{\sin((n+1)\theta)}{\sin\theta}$. Di sini $r = \frac1{\sqrt2}$ dan $\theta=\frac\pi4$.
+
+Untuk $n = 4$: $r^4 = \tfrac14$ dan $\frac{\sin(5\pi/4)}{\sin(\pi/4)} = -1$, jadi $h[4] = -\tfrac14$.
+
+Rekursinya sendiri memberi $1,\ 1,\ \tfrac12,\ 0,\ -\tfrac14$, cocok ✓.`, r`For a pair of roots $re^{\pm j\theta}$ the impulse response is $h[n] = r^n\frac{\sin((n+1)\theta)}{\sin\theta}$. Here $r = \frac1{\sqrt2}$ and $\theta=\frac\pi4$.
+
+For $n = 4$: $r^4 = \tfrac14$ and $\frac{\sin(5\pi/4)}{\sin(\pi/4)} = -1$, so $h[4] = -\tfrac14$.
+
+The recursion itself gives $1,\ 1,\ \tfrac12,\ 0,\ -\tfrac14$, which matches ✓.`]),
+    part([r`Ke nilai berapa respons tangganya $s[n]$ menuju setelah waktu yang lama?`, r`To what value does the step response $s[n]$ tend after a long time?`], '', 2, [r`Setelah lama keluarannya tetap, jadi $y[n]=y[n-1]=y[n-2]=y$. Persamaannya menjadi $y - y + \tfrac12y = 1$, dan $y = 2$. Nilai akhir itu ada karena $|r|<1$.`, r`After a long time the output is constant, so $y[n]=y[n-1]=y[n-2]=y$. The equation becomes $y - y + \tfrac12y = 1$, and $y = 2$. This final value exists because $|r|<1$.`]),
+    part([r`Respons tangga itu naik melewati nilai akhirnya sebelum menetap. Berapa lonjakannya, yaitu nilai terbesar dikurangi nilai akhir, dalam persen dari nilai akhir?`, r`The step response rises above its final value before it settles. What is its overshoot, the largest value minus the final value, in percent of the final value?`], '%', 25, [r`Dari rekursi dengan $x=1$: $s = 1,\ 2,\ 2.5,\ 2.5,\ 2.25,\ 2,\dots$
+
+$s$ adalah jumlah berjalan dari $h$, jadi puncaknya terletak di tempat $h$ berganti tanda, yaitu di $n = 2$ dan $n=3$. Lonjakannya $\frac{2.5}{2} - 1 = 25\%$.`, r`From the recursion with $x=1$: $s = 1,\ 2,\ 2.5,\ 2.5,\ 2.25,\ 2,\dots$
+
+$s$ is the running sum of $h$, so its peak lies where $h$ changes sign, at $n = 2$ and $n=3$. The overshoot is $\frac{2.5}{2} - 1 = 25\%$.`]),
+    part([r`Sekarang tidak ada masukan, tetapi sistemnya tidak mulai dari keadaan tenang: $y[-1] = 2$ dan $y[-2] = 0$. Hitung $y[12]$.`, r`Now there is no input, but the system does not start at rest: $y[-1] = 2$ and $y[-2] = 0$. Compute $y[12]$.`], '', -1 / 32, [r`Rekursinya memberi $y[0] = 2 - 0 = 2$ dan $y[1] = 2 - \tfrac12\cdot2 = 1$.
+
+Penyelesaian umumnya $y[n] = 2^{-n/2}\left(A\cos\frac{n\pi}4 + B\sin\frac{n\pi}4\right)$. Dari $y[0]=2$ didapat $A=2$. Dari $y[1] = \frac{1}{\sqrt2}\cdot\frac{A+B}{\sqrt2} = 1$ didapat $B=0$.
+
+Jadi $y[12] = 2\cdot2^{-6}\cos3\pi = -\tfrac{1}{32}$.`, r`The recursion gives $y[0] = 2 - 0 = 2$ and $y[1] = 2 - \tfrac12\cdot2 = 1$.
+
+The general solution is $y[n] = 2^{-n/2}\left(A\cos\frac{n\pi}4 + B\sin\frac{n\pi}4\right)$. From $y[0]=2$ we get $A=2$. From $y[1] = \frac{1}{\sqrt2}\cdot\frac{A+B}{\sqrt2} = 1$ we get $B=0$.
+
+So $y[12] = 2\cdot2^{-6}\cos3\pi = -\tfrac{1}{32}$.`]),
+    part([r`Masukannya $x[n] = \cos(\pi n/4)$ yang sudah menyala sejak lama. Berapa amplitudo keluarannya?`, r`The input is $x[n] = \cos(\pi n/4)$, which has been on for a long time. What is the amplitude of the output?`], '', 1 / sqrt((1 - sqrt(0.5)) ** 2 + (sqrt(0.5) - 0.5) ** 2), [r`Untuk masukan $e^{j\omega n}$ keluarannya $H(e^{j\omega})e^{j\omega n}$ dengan $H = \frac{1}{1 - e^{-j\omega} + \frac12e^{-j2\omega}}$.
+
+Di $\omega=\frac\pi4$: $1 - e^{-j\pi/4} + \frac12e^{-j\pi/2} = 0.2929 + j0.2071$. Besarnya 0.3587, jadi amplitudo keluarannya $\frac1{0.3587} = 2.79$.
+
+Itu lebih besar dari penguatan 2 untuk masukan tetap, karena $\frac\pi4$ dekat dengan frekuensi alami sistemnya.`, r`For the input $e^{j\omega n}$ the output is $H(e^{j\omega})e^{j\omega n}$ with $H = \frac{1}{1 - e^{-j\omega} + \frac12e^{-j2\omega}}$.
+
+At $\omega=\frac\pi4$: $1 - e^{-j\pi/4} + \frac12e^{-j\pi/2} = 0.2929 + j0.2071$. Its size is 0.3587, so the amplitude of the output is $\frac1{0.3587} = 2.79$.
+
+That is more than the gain of 2 for a constant input, because $\frac\pi4$ is close to the natural frequency of the system.`])),
 ];
 
 const FOURIER = [
   exam('ss-penyearah', 'deret-fourier', 30, ['Penyearah gelombang penuh', 'A full-wave rectifier'],
-    [r`$v(t) = 10\,|\sin100\pi t|$ V, keluaran penyearah gelombang penuh dari listrik 50 Hz.`, r`$v(t) = 10\,|\sin100\pi t|$ V, the output of a full-wave rectifier on 50 Hz mains.`], {},
-    [r`Periodenya 10 ms, bukan 20 ms. $a_k = \frac{1}{\pi}\int_0^{\pi}10\sin\theta\,e^{-j2k\theta}d\theta$.`, r`The period is 10 ms, not 20 ms. $a_k = \frac{1}{\pi}\int_0^{\pi}10\sin\theta\,e^{-j2k\theta}d\theta$.`],
-    part([r`Komponen DC?`, r`The DC component?`], 'V', 20 / PI, [r`$a_0 = \frac{10}{\pi}\int_0^\pi\sin\theta\,d\theta = \frac{20}{\pi}$.`, r`$a_0 = \frac{10}{\pi}\int_0^\pi\sin\theta\,d\theta = \frac{20}{\pi}$.`]),
-    part([r`Amplitudo komponen 100 Hz?`, r`The amplitude of the 100 Hz component?`], 'V', 40 / (3 * PI), [r`$a_k = \frac{20}{\pi(1-4k^2)}$. Amplitudonya $2|a_1| = \frac{40}{3\pi} = 4.24$ V. Nggak ada komponen 50 Hz sama sekali.`, r`$a_k = \frac{20}{\pi(1-4k^2)}$. The amplitude is $2|a_1| = \frac{40}{3\pi} = 4.24$ V. There is no 50 Hz component at all.`]),
-    part([r`Berapa persen dayanya yang bukan DC?`, r`What percentage of its power is not DC?`], '%', 100 * (1 - 8 / PI ** 2), [r`Daya total $\frac{10^2}{2} = 50$, daya DC $\frac{400}{\pi^2} = 40.5$. Sisanya $1 - \frac{8}{\pi^2} = 18.9\%$, tanpa menjumlah satu harmonik pun.`, r`Total power $\frac{10^2}{2} = 50$, DC power $\frac{400}{\pi^2} = 40.5$. The rest is $1 - \frac{8}{\pi^2} = 18.9\%$, without summing a single harmonic.`]),
-    part([r`Setelah low-pass RC dengan $\tau = 20$ ms, berapa amplitudo riak 100 Hz?`, r`After an RC low-pass with $\tau = 20$ ms, what is the amplitude of the 100 Hz ripple?`], 'V', 40 / (3 * PI) / sqrt(1 + (4 * PI) ** 2), [r`$\omega\tau = 200\pi\cdot0.02 = 12.57$, jadi $\frac{4.244}{\sqrt{1+158}} = 0.337$ V.`, r`$\omega\tau = 200\pi\cdot0.02 = 12.57$, so $\frac{4.244}{\sqrt{1+158}} = 0.337$ V.`]),
-    part([r`Berapa kali lebih kecil riak 200 Hz dibanding riak 100 Hz di keluaran itu? (Jawab rasio $V_{200}/V_{100}$.)`, r`How does the 200 Hz ripple at that output compare with the 100 Hz ripple? (Give the ratio $V_{200}/V_{100}$.)`], '', 0.2 * sqrt((1 + (4 * PI) ** 2) / (1 + (8 * PI) ** 2)), [r`Di masukan $\frac{1/15}{1/3} = 0.2$. Filternya membagi dua lagi: 0.100. Karena itu hitungan riak cukup memakai harmonik pertama.`, r`At the input $\frac{1/15}{1/3} = 0.2$. The filter halves it again: 0.100. That is why ripple estimates need only the first harmonic.`])),
+    [r`Sebuah adaptor mengubah listrik bolak-balik menjadi listrik searah. Langkah pertamanya adalah penyearah gelombang penuh, yang membalik semua bagian negatif gelombangnya menjadi positif. Dari listrik 50 Hz dengan puncak 10 V ia membuat
+
+$$v(t) = 10\,|\sin100\pi t|\ \text{volt}$$
+
+dengan $t$ dalam detik. Dioda-diodanya dianggap ideal.
+
+Sinyal periodik dengan periode $T$ bisa ditulis sebagai deret Fourier $v(t) = \sum_ka_ke^{jk\omega_0t}$, dengan $\omega_0=\frac{2\pi}T$ dan $a_k = \frac1T\int_Tv(t)e^{-jk\omega_0t}dt$. Koefisien $a_0$ adalah nilai rata-ratanya, disebut komponen DC. Harmonik ke-$k$ punya amplitudo $2|a_k|$. Menurut teorema Parseval, rata-rata $v^2$ sama dengan $\sum_k|a_k|^2$.
+
+Langkah keduanya adalah filter lolos rendah RC, sebuah resistor yang diikuti kapasitor ke tanah, dengan konstanta waktu $\tau = RC = 20$ ms. Penguatannya di frekuensi sudut $\omega$ adalah $\frac1{\sqrt{1+(\omega\tau)^2}}$. Sisa ayunan di keluarannya disebut riak.`, r`An adapter turns alternating current into direct current. Its first stage is a full-wave rectifier, which flips every negative part of the wave to positive. From 50 Hz mains with a peak of 10 V it makes
+
+$$v(t) = 10\,|\sin100\pi t|\ \text{volts}$$
+
+with $t$ in seconds. The diodes are taken as ideal.
+
+A periodic signal of period $T$ can be written as a Fourier series $v(t) = \sum_ka_ke^{jk\omega_0t}$, with $\omega_0=\frac{2\pi}T$ and $a_k = \frac1T\int_Tv(t)e^{-jk\omega_0t}dt$. The coefficient $a_0$ is the mean, called the DC component. Harmonic number $k$ has the amplitude $2|a_k|$. By Parseval’s theorem the mean of $v^2$ equals $\sum_k|a_k|^2$.
+
+The second stage is an RC low-pass filter, a resistor followed by a capacitor to ground, with time constant $\tau = RC = 20$ ms. Its gain at angular frequency $\omega$ is $\frac1{\sqrt{1+(\omega\tau)^2}}$. The swing that remains at its output is called ripple.`], {},
+    [r`Periodenya 10 ms, bukan 20 ms, karena kedua setengah gelombangnya sekarang sama. Dengan $\theta=100\pi t$: $a_k = \frac{1}{\pi}\int_0^{\pi}10\sin\theta\,e^{-j2k\theta}d\theta$.`, r`The period is 10 ms, not 20 ms, because the two half waves are now equal. With $\theta=100\pi t$: $a_k = \frac{1}{\pi}\int_0^{\pi}10\sin\theta\,e^{-j2k\theta}d\theta$.`],
+    part([r`Hitung komponen DC dari $v(t)$.`, r`Compute the DC component of $v(t)$.`], 'V', 20 / PI, [r`$a_0 = \frac{10}{\pi}\int_0^\pi\sin\theta\,d\theta = \frac{10}\pi\cdot2 = \frac{20}{\pi} = 6.37$ V.`, r`$a_0 = \frac{10}{\pi}\int_0^\pi\sin\theta\,d\theta = \frac{10}\pi\cdot2 = \frac{20}{\pi} = 6.37$ V.`]),
+    part([r`Hitung amplitudo komponen 100 Hz dari $v(t)$.`, r`Compute the amplitude of the 100 Hz component of $v(t)$.`], 'V', 40 / (3 * PI), [r`Tulis $\sin\theta$ sebagai dua eksponensial dan integralkan. Hasilnya $a_k = \frac{20}{\pi(1-4k^2)}$.
+
+Frekuensi 100 Hz adalah harmonik pertama, $k=1$. Amplitudonya $2|a_1| = 2\cdot\frac{20}{3\pi} = \frac{40}{3\pi} = 4.24$ V. Komponen 50 Hz tidak ada sama sekali, karena periodenya 10 ms.`, r`Write $\sin\theta$ as two exponentials and integrate. The result is $a_k = \frac{20}{\pi(1-4k^2)}$.
+
+The frequency 100 Hz is the first harmonic, $k=1$. Its amplitude is $2|a_1| = 2\cdot\frac{20}{3\pi} = \frac{40}{3\pi} = 4.24$ V. There is no 50 Hz component at all, because the period is 10 ms.`]),
+    part([r`Berapa persen dari daya $v(t)$ yang tidak berada di komponen DC?`, r`What percentage of the power of $v(t)$ is not in the DC component?`], '%', 100 * (1 - 8 / PI ** 2), [r`Daya totalnya adalah rata-rata $v^2 = 100\sin^2$, yaitu 50. Daya komponen DC adalah $a_0^2 = \frac{400}{\pi^2} = 40.5$.
+
+Menurut teorema Parseval sisanya ada di harmonik-harmoniknya: $1 - \frac{400}{50\pi^2} = 1 - \frac8{\pi^2} = 18.9\%$. Kita tidak perlu menjumlahkan satu harmonik pun.`, r`The total power is the mean of $v^2 = 100\sin^2$, which is 50. The power of the DC component is $a_0^2 = \frac{400}{\pi^2} = 40.5$.
+
+By Parseval’s theorem the rest is in the harmonics: $1 - \frac{400}{50\pi^2} = 1 - \frac8{\pi^2} = 18.9\%$. We need not sum a single harmonic.`]),
+    part([r`$v(t)$ melewati filter RC. Hitung amplitudo riak 100 Hz di keluaran filter.`, r`$v(t)$ passes through the RC filter. Compute the amplitude of the 100 Hz ripple at the output of the filter.`], 'V', 40 / (3 * PI) / sqrt(1 + (4 * PI) ** 2), [r`Di 100 Hz $\omega\tau = 200\pi\cdot0.02 = 12.57$, jadi penguatannya $\frac{1}{\sqrt{1+158}} = 0.0793$.
+
+Riaknya $4.244\cdot0.0793 = 0.337$ V, di atas tegangan DC 6.37 V yang lewat tanpa berubah.`, r`At 100 Hz $\omega\tau = 200\pi\cdot0.02 = 12.57$, so the gain is $\frac{1}{\sqrt{1+158}} = 0.0793$.
+
+The ripple is $4.244\cdot0.0793 = 0.337$ V, on top of the DC voltage of 6.37 V that passes unchanged.`]),
+    part([r`Di keluaran filter juga ada riak 200 Hz. Berapa perbandingan amplitudonya terhadap riak 100 Hz, $\frac{V_{200}}{V_{100}}$?`, r`The output of the filter also contains ripple at 200 Hz. What is the ratio of its amplitude to that of the 100 Hz ripple, $\frac{V_{200}}{V_{100}}$?`], '', 0.2 * sqrt((1 + (4 * PI) ** 2) / (1 + (8 * PI) ** 2)), [r`Di masukan filter perbandingannya $\left|\frac{a_2}{a_1}\right| = \frac{1/15}{1/3} = 0.2$.
+
+Di frekuensi yang dua kali lebih tinggi penguatan filternya hampir separuh, jadi perbandingannya menjadi 0.100. Karena itu perkiraan riak cukup memakai harmonik yang pertama.`, r`At the input of the filter the ratio is $\left|\frac{a_2}{a_1}\right| = \frac{1/15}{1/3} = 0.2$.
+
+At twice the frequency the gain of the filter is almost halved, so the ratio becomes 0.100. That is why an estimate of the ripple needs only the first harmonic.`])),
 
   exam('ss-lorentz', 'transformasi-fourier', 35, ['Integral tanpa integral', 'Integrals without integrating'],
-    [r`$x(t) = e^{-|t|}$ punya $X(j\omega) = \frac{2}{1+\omega^2}$. Selesaikan semua bagian tanpa antiturunan yang rumit.`, r`$x(t) = e^{-|t|}$ has $X(j\omega) = \frac{2}{1+\omega^2}$. Solve every part without a difficult antiderivative.`], {},
-    [r`Parseval, konvolusi, dan dualitas. $(x*x)(t) = (1+|t|)e^{-|t|}$.`, r`Parseval, convolution and duality. $(x*x)(t) = (1+|t|)e^{-|t|}$.`],
-    part([r`Di frekuensi berapa $X$ tinggal 1% dari puncaknya?`, r`At what frequency has $X$ fallen to 1% of its peak?`], 'rad/s', sqrt(99), [r`$1 + \omega^2 = 100$, jadi $\omega = \sqrt{99} = 9.95$ rad/s.`, r`$1 + \omega^2 = 100$, so $\omega = \sqrt{99} = 9.95$ rad/s.`]),
-    part([r`$\displaystyle\int_{-\infty}^{\infty}\frac{d\omega}{(1+\omega^2)^2}$?`, r`$\displaystyle\int_{-\infty}^{\infty}\frac{d\omega}{(1+\omega^2)^2}$?`], '', PI / 2, [r`Parseval: $\int e^{-2|t|}dt = 1 = \frac{1}{2\pi}\int\frac{4}{(1+\omega^2)^2}d\omega$, jadi integralnya $\frac\pi2$.`, r`Parseval: $\int e^{-2|t|}dt = 1 = \frac{1}{2\pi}\int\frac{4}{(1+\omega^2)^2}d\omega$, so the integral is $\frac\pi2$.`]),
-    part([r`$\displaystyle\int_{-\infty}^{\infty}\frac{\cos2\omega}{(1+\omega^2)^2}d\omega$?`, r`$\displaystyle\int_{-\infty}^{\infty}\frac{\cos2\omega}{(1+\omega^2)^2}d\omega$?`], '', (3 * PI / 2) * exp(-2), [r`Ini transformasi balik $X^2$ di $t = 2$, kali $\frac{2\pi}{4}$. $X^2 \leftrightarrow x*x = (1+|t|)e^{-|t|}$, jadi $\frac\pi2\cdot3e^{-2} = 0.638$.`, r`This is the inverse transform of $X^2$ at $t = 2$, times $\frac{2\pi}{4}$. $X^2 \leftrightarrow x*x = (1+|t|)e^{-|t|}$, so $\frac\pi2\cdot3e^{-2} = 0.638$.`]),
-    part([r`Transformasi dari $\frac{2}{1+t^2}$ di $\omega = 1.5$ rad/s?`, r`The transform of $\frac{2}{1+t^2}$ at $\omega = 1.5$ rad/s?`], '', 2 * PI * exp(-1.5), [r`Dualitas: $X(jt) \leftrightarrow 2\pi x(-\omega) = 2\pi e^{-|\omega|}$, yaitu $2\pi e^{-1.5} = 1.402$.`, r`Duality: $X(jt) \leftrightarrow 2\pi x(-\omega) = 2\pi e^{-|\omega|}$, that is, $2\pi e^{-1.5} = 1.402$.`])),
+    [r`Transformasi Fourier dari $x(t)$ adalah $X(j\omega) = \int_{-\infty}^{\infty}x(t)e^{-j\omega t}dt$, dan kebalikannya $x(t) = \frac1{2\pi}\int_{-\infty}^{\infty}X(j\omega)e^{j\omega t}d\omega$. Tanda $\leftrightarrow$ menghubungkan sebuah sinyal dengan transformasinya.
+
+Di soal ini kita memakai pasangan $x(t) = e^{-|t|} \leftrightarrow X(j\omega) = \frac{2}{1+\omega^2}$. Bentuk $\frac2{1+\omega^2}$ disebut kurva Lorentz, dan ia muncul di setiap resonansi. $t$ dalam detik, dan $\omega$ dalam radian per detik.
+
+Integral yang memuat kurva Lorentz sering sulit dihitung dengan antiturunan. Selesaikan semua bagian berikut hanya dengan sifat-sifat transformasi Fourier:
+
+| Sifat | Rumus |
+| Parseval | $\int\lvert x\rvert^2dt = \frac1{2\pi}\int\lvert X\rvert^2d\omega$ |
+| Konvolusi | $x*y \leftrightarrow XY$ |
+| Dualitas | $X(jt) \leftrightarrow 2\pi x(-\omega)$ |`, r`The Fourier transform of $x(t)$ is $X(j\omega) = \int_{-\infty}^{\infty}x(t)e^{-j\omega t}dt$, and its inverse is $x(t) = \frac1{2\pi}\int_{-\infty}^{\infty}X(j\omega)e^{j\omega t}d\omega$. The sign $\leftrightarrow$ links a signal with its transform.
+
+In this problem we use the pair $x(t) = e^{-|t|} \leftrightarrow X(j\omega) = \frac{2}{1+\omega^2}$. The shape $\frac2{1+\omega^2}$ is called a Lorentz curve, and it appears in every resonance. $t$ is in seconds, and $\omega$ in radians per second.
+
+Integrals that contain a Lorentz curve are often hard to do with an antiderivative. Solve all of the following parts using only the properties of the Fourier transform:
+
+| Property | Formula |
+| Parseval | $\int\lvert x\rvert^2dt = \frac1{2\pi}\int\lvert X\rvert^2d\omega$ |
+| Convolution | $x*y \leftrightarrow XY$ |
+| Duality | $X(jt) \leftrightarrow 2\pi x(-\omega)$ |`], {},
+    [r`Untuk bagian ketiga, tunjukkan dulu bahwa $(x*x)(t) = (1+|t|)e^{-|t|}$.`, r`For the third part, first show that $(x*x)(t) = (1+|t|)e^{-|t|}$.`],
+    part([r`Di frekuensi $\omega>0$ berapa $X(j\omega)$ tinggal 1% dari nilai puncaknya?`, r`At what frequency $\omega>0$ has $X(j\omega)$ fallen to 1% of its peak value?`], 'rad/s', sqrt(99), [r`Puncaknya $X(0)=2$. Kita membutuhkan $\frac1{1+\omega^2} = 0.01$, jadi $1 + \omega^2 = 100$ dan $\omega = \sqrt{99} = 9.95$ rad/s.`, r`The peak is $X(0)=2$. We need $\frac1{1+\omega^2} = 0.01$, so $1 + \omega^2 = 100$ and $\omega = \sqrt{99} = 9.95$ rad/s.`]),
+    part([r`Hitung $\displaystyle\int_{-\infty}^{\infty}\frac{d\omega}{(1+\omega^2)^2}$.`, r`Compute $\displaystyle\int_{-\infty}^{\infty}\frac{d\omega}{(1+\omega^2)^2}$.`], '', PI / 2, [r`Energi $x$ mudah dihitung di waktu: $\int e^{-2|t|}dt = 1$. Menurut Parseval energi itu sama dengan $\frac{1}{2\pi}\int\frac{4}{(1+\omega^2)^2}d\omega$.
+
+Jadi integral yang dicari $\frac{2\pi}4 = \frac\pi2$.`, r`The energy of $x$ is easy to compute in time: $\int e^{-2|t|}dt = 1$. By Parseval that energy equals $\frac{1}{2\pi}\int\frac{4}{(1+\omega^2)^2}d\omega$.
+
+So the integral is $\frac{2\pi}4 = \frac\pi2$.`]),
+    part([r`Hitung $\displaystyle\int_{-\infty}^{\infty}\frac{\cos2\omega}{(1+\omega^2)^2}d\omega$.`, r`Compute $\displaystyle\int_{-\infty}^{\infty}\frac{\cos2\omega}{(1+\omega^2)^2}d\omega$.`], '', (3 * PI / 2) * exp(-2), [r`$X^2 = \frac4{(1+\omega^2)^2}$ adalah transformasi dari $x*x$. Untuk $t>0$ konvolusi itu $\int e^{-|\tau|}e^{-|t-\tau|}d\tau = te^{-t} + 2\cdot\tfrac12e^{-t}$, jadi $(x*x)(t) = (1+|t|)e^{-|t|}$.
+
+Transformasi baliknya di $t=2$: $\frac1{2\pi}\int X^2\cos2\omega\,d\omega = 3e^{-2}$. Bagian sinusnya nol, karena $X^2$ genap.
+
+Integral yang dicari jadi $\frac{2\pi}4\cdot3e^{-2} = \frac{3\pi}2e^{-2} = 0.638$.`, r`$X^2 = \frac4{(1+\omega^2)^2}$ is the transform of $x*x$. For $t>0$ that convolution is $\int e^{-|\tau|}e^{-|t-\tau|}d\tau = te^{-t} + 2\cdot\tfrac12e^{-t}$, so $(x*x)(t) = (1+|t|)e^{-|t|}$.
+
+Its inverse transform at $t=2$ is $\frac1{2\pi}\int X^2\cos2\omega\,d\omega = 3e^{-2}$. The sine part is zero, because $X^2$ is even.
+
+The integral is therefore $\frac{2\pi}4\cdot3e^{-2} = \frac{3\pi}2e^{-2} = 0.638$.`]),
+    part([r`Sekarang kurva Lorentz itu adalah sinyalnya sendiri, $y(t) = \frac{2}{1+t^2}$. Hitung transformasi Fouriernya di $\omega = 1.5$ rad/s.`, r`Now the Lorentz curve is the signal itself, $y(t) = \frac{2}{1+t^2}$. Compute its Fourier transform at $\omega = 1.5$ rad/s.`], '', 2 * PI * exp(-1.5), [r`$y(t) = X(jt)$. Menurut dualitas transformasinya $2\pi x(-\omega) = 2\pi e^{-|\omega|}$.
+
+Di $\omega=1.5$ nilainya $2\pi e^{-1.5} = 1.402$.`, r`$y(t) = X(jt)$. By duality its transform is $2\pi x(-\omega) = 2\pi e^{-|\omega|}$.
+
+At $\omega=1.5$ this is $2\pi e^{-1.5} = 1.402$.`])),
+
 
   exam('ss-trapesium', 'sifat-fourier', 30, ['Pulsa trapesium', 'A trapezoidal pulse'],
     [r`$x(t)$ genap: tinggi 1 untuk $|t| \le 1$ s, turun lurus ke 0 di $|t| = 2$ s. Pulsa clock sungguhan berbentuk begini.`, r`$x(t)$ is even: height 1 for $|t| \le 1$ s, falling in a straight line to 0 at $|t| = 2$ s. Real clock pulses look like this.`], {},
