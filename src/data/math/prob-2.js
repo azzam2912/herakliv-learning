@@ -2,180 +2,220 @@
 import { lesson } from '../notation.js';
 
 export const PROB_DENSITY = [
-lesson('pr-rapat', 'pr-sinambung', 'Peubah acak kontinu ¦ Continuous random variables', 'Tiap nilai berpeluang nol, tapi luas di bawah kurva nggak. Dari sini datang eksponensial dan Gauss. ¦ Every single value has probability zero, but the area under the curve does not. From here come the exponential and the Gaussian.', String.raw`
-. Waktu sampai sebuah komponen rusak bukan 1, 2, atau 3. Ia bisa berapa saja. Untuk peubah seperti itu tabelnya diganti kurva. ¦ The time until a component fails is not 1, 2 or 3. It can be anything. For such variables the table is replaced by a curve.
+lesson('pr-rapat', 'pr-sinambung', 'Peubah acak kontinu ¦ Continuous random variables', 'Bab ini menjelaskan peubah acak yang bisa bernilai berapa saja, bagaimana peluangnya dibaca sebagai luas di bawah sebuah kurva, dan dua sebaran yang paling penting: eksponensial dan Gauss. ¦ This chapter explains random variables that can take any value, how their probabilities are read as areas under a curve, and the two most important distributions: the exponential and the Gaussian.', String.raw`
+. Waktu sampai sebuah komponen rusak bukan 1, 2 atau 3 tahun tepat. Ia bisa 2.7183 tahun, atau bilangan positif apa pun. Untuk [peubah diskrit](#/math/lessons/pr-diskrit) kita menulis tabel dengan peluang setiap nilai. Di sini tabel itu tidak berguna, karena setiap nilai yang tepat punya peluang nol. Tabelnya kita ganti dengan sebuah kurva. ¦ The time until a component fails is not exactly 1, 2 or 3 years. It can be 2.7183 years, or any positive number. For [discrete variables](#/math/lessons/pr-diskrit) we wrote a table with the probability of every value. Here such a table is useless, because every exact value has probability zero. We replace the table by a curve.
 # Rapat dan CDF ¦ Density and CDF
-= F(x)=P(X\le x),\qquad P(a<X\le b)=\int_a^bf(x)\,dx=F(b)-F(a),\qquad f=F'
-. $f(x)$ **bukan** peluang. Ia boleh lebih dari 1, dan punya satuan (per detik, per volt). Yang peluang adalah $f(x)\,dx$. CDF $F$ selalu ada, juga untuk peubah diskrit dan campuran, jadi kalau ragu mulailah dari $F$. ¦ $f(x)$ is **not** a probability. It may exceed 1, and it has units (per second, per volt). The probability is $f(x)\,dx$. The CDF $F$ always exists, for discrete and mixed variables too, so when in doubt start from $F$.
-. Harapannya $E[g(X)]=\int g(x)f(x)\,dx$. Semua yang dibuktikan dengan jumlah di [materi diskrit](#/math/lessons/pr-diskrit) tetap berlaku dengan integral. ¦ The expectation is $E[g(X)]=\int g(x)f(x)\,dx$. Everything proved with sums in the [discrete lesson](#/math/lessons/pr-diskrit) holds with integrals.
-{! (Membuat peubah acak apa pun) Kalau $U$ merata di $(0,1)$ dan $F$ kontinu serta naik, maka $X=F^{-1}(U)$ punya CDF $F$. Sebaliknya $F(X)$ merata. ¦ (Making any random variable) If $U$ is uniform on $(0,1)$ and $F$ is continuous and increasing, then $X=F^{-1}(U)$ has CDF $F$. Conversely $F(X)$ is uniform.
-. **Asumsi:** $F$ naik tegas di tempat $0<F<1$, jadi $F^{-1}$ ada. ¦ **Assumption:** $F$ is strictly increasing where $0<F<1$, so $F^{-1}$ exists.
-. $P(X\le x)=P\big(F^{-1}(U)\le x\big)=P\big(U\le F(x)\big)=F(x)$ ✓. Arah sebaliknya: $P(F(X)\le u)=P(X\le F^{-1}(u))=u$ ✓. $\blacksquare$ ¦ $P(X\le x)=P\big(F^{-1}(U)\le x\big)=P\big(U\le F(x)\big)=F(x)$ ✓. The other way: $P(F(X)\le u)=P(X\le F^{-1}(u))=u$ ✓. $\blacksquare$
-. **Batas berlakunya:** kalau $F$ datar atau melompat, pakai $F^{-1}(u)=\min\{x:F(x)\ge u\}$. Kalimat pertama tetap benar, yang kedua nggak. ¦ **Where it stops:** if $F$ is flat somewhere or jumps, use $F^{-1}(u)=\min\{x:F(x)\ge u\}$. The first claim stays true, the second does not.
+: Fungsi distribusi kumulatif ¦ Cumulative distribution function :: $F(x)=P(X\le x)$, disingkat CDF. Ia naik dari 0 ke 1, dan ada untuk setiap peubah acak. ¦ $F(x)=P(X\le x)$, CDF for short. It rises from 0 to 1, and it exists for every random variable.
+: Rapat peluang ¦ Probability density :: $f(x)=F'(x)$. Luas di bawah $f$ di antara $a$ dan $b$ adalah peluang bahwa $X$ jatuh di sana. Luas seluruhnya 1. ¦ $f(x)=F'(x)$. The area under $f$ between $a$ and $b$ is the probability that $X$ falls there. The total area is 1.
+= P(a<X\le b)=\int_a^bf(x)\,dx=F(b)-F(a)
+. Perhatikan bahwa $f(x)$ sendiri **bukan** sebuah peluang. Yang merupakan peluang adalah $f(x)\,dx$, yaitu luas sebuah pita yang sempit. Karena itu $f$ boleh lebih dari 1, dan ia punya satuan: per detik untuk sebuah waktu, per volt untuk sebuah tegangan. ¦ Note that $f(x)$ itself is **not** a probability. What is a probability is $f(x)\,dx$, the area of a narrow strip. So $f$ may exceed 1, and it has a unit: per second for a time, per volt for a voltage.
+. Harapannya dihitung dengan integral sebagai ganti jumlah: $E[X]=\int x\,f(x)\,dx$, dan lebih umum $E[g(X)]=\int g(x)f(x)\,dx$. Aturan yang sudah kita buktikan untuk peubah diskrit, seperti linearitas, tetap berlaku. ¦ Its expectation is computed with an integral instead of a sum: $E[X]=\int x\,f(x)\,dx$, and more generally $E[g(X)]=\int g(x)f(x)\,dx$. The rules we proved for discrete variables, such as linearity, still hold.
+. Contoh yang paling sederhana adalah sebaran **merata** di $[a,b]$: $f=\frac1{b-a}$ di dalam dan 0 di luar. Harapannya $\frac{a+b}2$ dan variansinya $\frac{(b-a)^2}{12}$. ¦ The simplest example is the **uniform** distribution on $[a,b]$: $f=\frac1{b-a}$ inside and 0 outside. Its expectation is $\frac{a+b}2$ and its variance $\frac{(b-a)^2}{12}$.
+{! Kalau $U$ merata di $(0,1)$ dan $F$ kontinu dan naik, maka $X=F^{-1}(U)$ punya CDF $F$. Sebaliknya $F(X)$ merata di $(0,1)$. ¦ If $U$ is uniform on $(0,1)$ and $F$ is continuous and increasing, then $X=F^{-1}(U)$ has the CDF $F$. Conversely $F(X)$ is uniform on $(0,1)$.
+. **Asumsi:** $F$ naik tegas di tempat $0<F<1$, jadi fungsi baliknya $F^{-1}$ ada. ¦ **Assumption:** $F$ is strictly increasing where $0<F<1$, so its inverse $F^{-1}$ exists.
+. **Langkah 1.** $P(X\le x)=P\big(F^{-1}(U)\le x\big)=P\big(U\le F(x)\big)=F(x)$. Yang terakhir berlaku karena $U$ merata. ¦ **Step 1.** $P(X\le x)=P\big(F^{-1}(U)\le x\big)=P\big(U\le F(x)\big)=F(x)$. The last holds because $U$ is uniform.
+. **Langkah 2: sebaliknya.** $P\big(F(X)\le u\big)=P\big(X\le F^{-1}(u)\big)=u$. $\blacksquare$ ¦ **Step 2: the converse.** $P\big(F(X)\le u\big)=P\big(X\le F^{-1}(u)\big)=u$. $\blacksquare$
+. **Artinya.** Komputer memberi bilangan acak yang merata di $(0,1)$. Dengan teorema ini kita bisa mengubahnya menjadi peubah acak dengan sebaran apa pun. ¦ **What it means.** A computer supplies random numbers that are uniform on $(0,1)$. With this theorem we can turn them into random variables of any distribution.
+. **Batas berlakunya:** kalau $F$ punya bagian yang datar atau lompatan, pakai $F^{-1}(u)=\min\{x:F(x)\ge u\}$. Kalimat pertama lalu tetap benar, tetapi yang kedua tidak kalau ada lompatan. ¦ **Where it stops:** if $F$ has flat parts or jumps, use $F^{-1}(u)=\min\{x:F(x)\ge u\}$. The first sentence then stays true, but the second does not if there are jumps.
 }
 # Tanpa ingatan ¦ Without memory
-. Eksponensial: $f(x)=\lambda e^{-\lambda x}$ untuk $x\ge0$, jadi $P(X>x)=e^{-\lambda x}$, $E=\frac1\lambda$, $\operatorname{Var}=\frac1{\lambda^2}$. ¦ The exponential: $f(x)=\lambda e^{-\lambda x}$ for $x\ge0$, so $P(X>x)=e^{-\lambda x}$, $E=\frac1\lambda$, $\operatorname{Var}=\frac1{\lambda^2}$.
-{! Eksponensial memenuhi $P(X>s+t\mid X>s)=P(X>t)$, dan ia **satu-satunya** peubah kontinu di $[0,\infty)$ yang begitu. ¦ The exponential satisfies $P(X>s+t\mid X>s)=P(X>t)$, and it is the **only** continuous variable on $[0,\infty)$ that does.
+. Berapa lama kita menunggu peluruhan atom yang berikutnya? Atom tidak menua. Sudah menunggu satu jam tidak membuat peluruhannya lebih dekat. Sifat ini menentukan sebarannya sepenuhnya. ¦ How long do we wait for the next atom to decay? Atoms do not age. Having waited an hour already brings the decay no nearer. This property fixes the distribution completely.
+: Sebaran eksponensial ¦ Exponential distribution :: $f(x)=\lambda e^{-\lambda x}$ untuk $x\ge0$, dengan laju $\lambda>0$. Jadi $P(X>x)=e^{-\lambda x}$, dengan harapan $\frac1\lambda$ dan variansi $\frac1{\lambda^2}$. ¦ $f(x)=\lambda e^{-\lambda x}$ for $x\ge0$, with a rate $\lambda>0$. So $P(X>x)=e^{-\lambda x}$, with expectation $\frac1\lambda$ and variance $\frac1{\lambda^2}$.
+{! Sebaran eksponensial memenuhi $P(X>s+t\mid X>s)=P(X>t)$ untuk semua $s,t\ge0$, dan ia **satu-satunya** sebaran kontinu di $[0,\infty)$ dengan sifat itu. ¦ The exponential distribution satisfies $P(X>s+t\mid X>s)=P(X>t)$ for all $s,t\ge0$, and it is the **only** continuous distribution on $[0,\infty)$ with that property.
 . **Asumsi:** $G(t)=P(X>t)$ kontinu dan positif, dengan $G(0)=1$. ¦ **Assumption:** $G(t)=P(X>t)$ is continuous and positive, with $G(0)=1$.
-. $\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}$ ✓. ¦ $\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}$ ✓.
-. Sebaliknya syaratnya berbunyi $G(s+t)=G(s)G(t)$. Maka $G(m/n)=G(1)^{m/n}$ untuk tiap pecahan, dan karena kontinu $G(t)=G(1)^t$. Dengan $G(1)=e^{-\lambda}$ itu eksponensial ✓. $\blacksquare$ ¦ Conversely the condition reads $G(s+t)=G(s)G(t)$. Then $G(m/n)=G(1)^{m/n}$ for every fraction, and by continuity $G(t)=G(1)^t$. With $G(1)=e^{-\lambda}$ this is the exponential ✓. $\blacksquare$
-. **Batas berlakunya:** benda yang menua (bantalan, baterai, manusia) punya ingatan. Untuk mereka eksponensial cuma benar di usia tengah. ¦ **Where it stops:** things that wear out (bearings, batteries, people) have memory. For them the exponential is right in mid-life at best.
+. **Langkah 1: eksponensial memenuhinya.** $X>s+t$ sudah memuat $X>s$, jadi peluang bersyaratnya $\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}$. ¦ **Step 1: the exponential satisfies it.** $X>s+t$ already contains $X>s$, so the conditional probability is $\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}$.
+. **Langkah 2: tidak ada yang lain.** Syaratnya berbunyi $G(s+t)=G(s)G(t)$. Dengan mengulanginya didapat $G\left(\frac mn\right)=G(1)^{m/n}$ untuk setiap pecahan. Karena $G$ kontinu, $G(t)=G(1)^t$ untuk semua $t$. Tulis $G(1)=e^{-\lambda}$. $\blacksquare$ ¦ **Step 2: there is no other.** The condition reads $G(s+t)=G(s)G(t)$. Repeating it gives $G\left(\frac mn\right)=G(1)^{m/n}$ for every fraction. As $G$ is continuous, $G(t)=G(1)^t$ for all $t$. Write $G(1)=e^{-\lambda}$. $\blacksquare$
+. **Batas berlakunya:** benda yang menua, seperti bantalan, baterai dan manusia, punya ingatan. Untuk mereka eksponensial paling-paling cocok di usia tengah. ¦ **Where it stops:** things that age, such as bearings, batteries and people, do have memory. For them the exponential fits at best in mid-life.
 }
-{= Sebuah server rata-rata bertahan 5 tahun, eksponensial. Peluang bertahan 5 tahun? Dan 5 tahun lagi sesudah itu? ¦ A server lasts 5 years on average, exponentially. The probability that it survives 5 years? And 5 more after that?
-. $e^{-1}=0.368$, bukan $\frac12$. Dan 0.368 lagi untuk 5 tahun berikutnya ✓. ¦ $e^{-1}=0.368$, not $\frac12$. And 0.368 again for the next 5 years ✓.
-. Nilai tengahnya (separuh sudah rusak) $5\ln2=3.47$ tahun. Rata-rata dan nilai tengah berbeda kalau kurvanya miring. ¦ The median (half have failed) is $5\ln2=3.47$ years. Mean and median differ when the curve is lopsided.
+{= Umur sebuah server tersebar eksponensial dengan rata-rata 5 tahun. Berapa peluang bahwa ia bertahan 5 tahun? Dan kalau sudah bertahan, berapa peluang bahwa ia bertahan 5 tahun lagi? ¦ The life of a server is exponentially distributed with mean 5 years. What is the probability that it survives 5 years? And if it has, what is the probability that it survives 5 more?
+. **Peluangnya.** $\lambda=\frac15$, jadi $P(X>5)=e^{-1}=0.368$, dan bukan $\frac12$. Untuk 5 tahun berikutnya sekali lagi 0.368. ¦ **The probability.** $\lambda=\frac15$, so $P(X>5)=e^{-1}=0.368$, and not $\frac12$. For the next 5 years it is 0.368 once more.
+. **Nilai tengahnya,** yaitu saat setengah dari semua server sudah rusak, adalah $5\ln2=3.47$ tahun. Rata-rata dan nilai tengah berbeda kalau kurvanya tidak simetris. ¦ **The median,** the time at which half of all servers have failed, is $5\ln2=3.47$ years. Mean and median differ if the curve is not symmetric.
 }
 # Gauss ¦ The Gaussian
+. Tinggi badan, galat pengukuran dan derau di sebuah resistor semuanya berbentuk lonceng yang sama. Mengapa begitu akan dijelaskan di [bab tentang limit pusat](#/math/lessons/pr-pusat). Di sini kita berkenalan dengan kurvanya. ¦ Body height, measurement errors and the noise in a resistor all have the same bell shape. Why this is so is explained in the [chapter on the central limit](#/math/lessons/pr-pusat). Here we get to know the curve.
+: Sebaran Gauss ¦ Gaussian distribution :: juga disebut normal, ditulis $N(\mu,\sigma^2)$. Rapatnya di bawah ini, dengan rata-rata $\mu$ dan simpangan baku $\sigma$. Kalau $\mu=0$ dan $\sigma=1$ ia disebut **baku**, dan peubahnya ditulis $Z$. ¦ also called normal, written $N(\mu,\sigma^2)$. Its density is given below, with mean $\mu$ and standard deviation $\sigma$. If $\mu=0$ and $\sigma=1$ it is called **standard**, and the variable is written $Z$.
 = f(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{-(x-\mu)^2/2\sigma^2}
-{! Luasnya memang 1, rata-ratanya $\mu$, dan variansinya $\sigma^2$. ¦ Its area really is 1, its mean $\mu$ and its variance $\sigma^2$.
-. **Asumsi:** ganti ke $z=\frac{x-\mu}\sigma$, jadi cukup $\mu=0,\sigma=1$. ¦ **Assumption:** change to $z=\frac{x-\mu}\sigma$, so $\mu=0,\sigma=1$ is enough.
-. Misalkan $I=\int e^{-z^2/2}dz$. Kuadratnya adalah integral di bidang: $I^2=\iint e^{-(x^2+y^2)/2}dx\,dy=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}r\,dr\,d\theta=2\pi$ ✓. ¦ Let $I=\int e^{-z^2/2}dz$. Its square is an integral over the plane: $I^2=\iint e^{-(x^2+y^2)/2}dx\,dy=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}r\,dr\,d\theta=2\pi$ ✓.
-. Rata-ratanya 0 karena simetri ✓. Variansi, integral per bagian: $\int z\cdot ze^{-z^2/2}dz=\big[-ze^{-z^2/2}\big]+\int e^{-z^2/2}dz=I$, jadi variansinya $\frac II=1$ ✓. $\blacksquare$ ¦ The mean is 0 by symmetry ✓. Variance, by parts: $\int z\cdot ze^{-z^2/2}dz=\big[-ze^{-z^2/2}\big]+\int e^{-z^2/2}dz=I$, so it is $\frac II=1$ ✓. $\blacksquare$
+{! Luas di bawah kurva Gauss adalah 1, rata-ratanya $\mu$, dan variansinya $\sigma^2$. ¦ The area under the Gaussian curve is 1, its mean is $\mu$, and its variance is $\sigma^2$.
+. **Asumsi:** dengan $z=\frac{x-\mu}\sigma$ cukup kita periksa $\mu=0$ dan $\sigma=1$. ¦ **Assumption:** with $z=\frac{x-\mu}\sigma$ it is enough to check $\mu=0$ and $\sigma=1$.
+. **Langkah 1: luasnya.** Sebut $I=\int e^{-z^2/2}\,dz$. Kuadratnya adalah sebuah integral di bidang, dan di [koordinat kutub](#/math/lessons/mv-lipat) ia mudah: ¦ **Step 1: the area.** Call $I=\int e^{-z^2/2}\,dz$. Its square is an integral over the plane, and in [polar coordinates](#/math/lessons/mv-lipat) that is easy:
+= I^2=\iint e^{-(x^2+y^2)/2}\,dx\,dy=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}\,r\,dr\,d\theta=2\pi
+. Jadi $I=\sqrt{2\pi}$, dan itulah asal faktor di depan. ¦ So $I=\sqrt{2\pi}$, and that is where the factor in front comes from.
+. **Langkah 2: rata-ratanya** 0, karena kurvanya simetris. ¦ **Step 2: the mean** is 0, because the curve is symmetric.
+. **Langkah 3: variansinya.** Dengan integral per bagian $\int z\cdot ze^{-z^2/2}\,dz=\left[-ze^{-z^2/2}\right]+\int e^{-z^2/2}\,dz=I$. Sesudah dibagi $I$ hasilnya 1. $\blacksquare$ ¦ **Step 3: the variance.** By parts $\int z\cdot ze^{-z^2/2}\,dz=\left[-ze^{-z^2/2}\right]+\int e^{-z^2/2}\,dz=I$. Divided by $I$ this is 1. $\blacksquare$
+. **Batas berlakunya:** Gauss memberi peluang kecil untuk nilai sejauh apa pun, juga yang negatif. Untuk tinggi badan itu tidak masuk akal, tetapi peluangnya begitu kecil sehingga tidak mengganggu. ¦ **Where it stops:** the Gaussian gives a small probability to values however far away, negative ones too. For body height that makes no sense, but the probability is so small that it does no harm.
 }
 & pr-gauss Rapat Gauss dan CDF-nya. Lebar $\sigma$ mengubah tinggi puncaknya juga: luasnya tetap 1. ¦ The Gaussian density and its CDF. The width $\sigma$ changes the peak height too: the area stays 1.
-. $\Phi(z)=P(Z\le z)$ nggak punya rumus tertutup, tapi ada di tiap kalkulator. $P(|Z|<1)=0.6827$, $P(|Z|<2)=0.9545$, $P(|Z|<3)=0.9973$. ¦ $\Phi(z)=P(Z\le z)$ has no closed form, but every calculator has it. $P(|Z|<1)=0.6827$, $P(|Z|<2)=0.9545$, $P(|Z|<3)=0.9973$.
-{= Offset sebuah komparator Gauss dengan $\sigma=2$ mV. Chip-nya butuh 64 komparator, semuanya di bawah 6 mV. Berapa persen chip lolos? ¦ A comparator's offset is Gaussian with $\sigma=2$ mV. A chip needs 64 comparators, all below 6 mV in size. What percentage of chips pass?
-. Satu komparator: $P(|Z|<3)=0.9973$. Semua: $0.9973^{64}=0.841$ ✓. ¦ One comparator: $P(|Z|<3)=0.9973$. All: $0.9973^{64}=0.841$ ✓.
-. "Tiga sigma" terdengar aman, tapi 16% chip gagal. Karena itu perancang bicara soal 5 atau 6 sigma. ¦ "Three sigma" sounds safe, yet 16% of the chips fail. That is why designers talk about 5 or 6 sigma.
+. CDF Gauss baku ditulis $\Phi(z)=P(Z\le z)$. Untuknya tidak ada rumus dengan fungsi biasa, tetapi setiap kalkulator ilmiah bisa menghitungnya. Tiga nilai layak diingat: $P(|Z|<1)=0.6827$, $P(|Z|<2)=0.9545$ dan $P(|Z|<3)=0.9973$. ¦ The CDF of the standard Gaussian is written $\Phi(z)=P(Z\le z)$. There is no formula for it with ordinary functions, but every scientific calculator can compute it. Three values are worth remembering: $P(|Z|<1)=0.6827$, $P(|Z|<2)=0.9545$ and $P(|Z|<3)=0.9973$.
+{= Offset sebuah komparator, yaitu galat tegangan bandingnya, tersebar Gauss dengan rata-rata 0 dan $\sigma=2$ mV. Sebuah chip berisi 64 komparator yang saling bebas, dan hanya baik kalau semua offsetnya di antara $-6$ dan 6 mV. Berapa persen chip yang baik? ¦ The offset of a comparator, the error of its decision voltage, is Gaussian with mean 0 and $\sigma=2$ mV. A chip contains 64 independent comparators, and is good only if all offsets lie between $-6$ and 6 mV. What percentage of the chips is good?
+. **Satu komparator.** 6 mV adalah $3\sigma$, jadi peluangnya $P(|Z|<3)=0.9973$. ¦ **One comparator.** 6 mV is $3\sigma$, so the probability is $P(|Z|<3)=0.9973$.
+. **Semuanya.** $0.9973^{64}=0.841$. Kira-kira 84% dari chip itu baik. ¦ **All of them.** $0.9973^{64}=0.841$. About 84% of the chips are good.
+. **Artinya.** "Tiga sigma" terdengar aman, tetapi 16% dari chip gagal. Karena itu perancang memakai batas 5 atau 6 sigma. ¦ **What it means.** "Three sigma" sounds safe, yet 16% of the chips fail. That is why designers use limits of 5 or 6 sigma.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $F(x)=P(X\le x)$ | CDF, naik dari 0 ke 1 ¦ CDF, rises from 0 to 1 |
+| $f=F'$ | Rapat: luas di bawahnya adalah peluang ¦ Density: the area below it is probability |
+| $F^{-1}(U)$ | Membuat peubah acak dari bilangan merata ¦ Makes a random variable from a uniform number |
+| $\lambda e^{-\lambda x}$ | Eksponensial, rata-rata $\frac1\lambda$, tanpa ingatan ¦ Exponential, mean $\frac1\lambda$, without memory |
+| $N(\mu,\sigma^2)$ | Gauss dengan rata-rata $\mu$ dan variansi $\sigma^2$ ¦ Gaussian with mean $\mu$ and variance $\sigma^2$ |
+| $\Phi(z)$ | CDF Gauss baku ¦ CDF of the standard Gaussian |
 # Tantangan ¦ Challenges
-{ (Balapan) $X_1,\dots,X_n$ eksponensial, saling bebas, dengan laju $\lambda_i$. Tentukan sebaran yang tercepat, dan peluang nomor $k$ yang menang. ¦ (A race) $X_1,\dots,X_n$ are independent exponentials with rates $\lambda_i$. Find the distribution of the fastest, and the probability that number $k$ wins.
-. $P(\min>t)=\prod e^{-\lambda_it}=e^{-\Lambda t}$ dengan $\Lambda=\sum\lambda_i$: eksponensial lagi, dengan laju yang dijumlahkan. ¦ $P(\min>t)=\prod e^{-\lambda_it}=e^{-\Lambda t}$ with $\Lambda=\sum\lambda_i$: exponential again, and the rates add.
-. $P(k\text{ menang})=\int_0^\infty\lambda_ke^{-\lambda_kt}\prod_{i\ne k}e^{-\lambda_it}dt=\frac{\lambda_k}\Lambda$. $\blacksquare$ ¦ $P(k\text{ wins})=\int_0^\infty\lambda_ke^{-\lambda_kt}\prod_{i\ne k}e^{-\lambda_it}dt=\frac{\lambda_k}\Lambda$. $\blacksquare$
+{ **Balapan.** $X_1,\dots,X_n$ saling bebas dan tersebar eksponensial dengan laju $\lambda_1,\dots,\lambda_n$. Cari sebaran yang terkecil di antara mereka, dan peluang bahwa nomor $k$ yang terkecil. ¦ **A race.** $X_1,\dots,X_n$ are independent and exponentially distributed with rates $\lambda_1,\dots,\lambda_n$. Find the distribution of the smallest of them, and the probability that number $k$ is the smallest.
+. **Yang terkecil.** Ia lebih dari $t$ tepat kalau semuanya lebih dari $t$. Peluangnya $\prod e^{-\lambda_it}=e^{-\Lambda t}$ dengan $\Lambda=\sum\lambda_i$. Jadi ia eksponensial lagi, dan lajunya dijumlahkan. ¦ **The smallest.** It exceeds $t$ exactly if all of them do. The probability is $\prod e^{-\lambda_it}=e^{-\Lambda t}$ with $\Lambda=\sum\lambda_i$. So it is exponential again, and the rates add.
+. **Siapa yang menang?** Nomor $k$ selesai di sekitar $t$ dan yang lain belum: $\int_0^\infty\lambda_ke^{-\lambda_kt}\prod_{i\ne k}e^{-\lambda_it}\,dt=\frac{\lambda_k}\Lambda$. $\blacksquare$ ¦ **Who wins?** Number $k$ finishes around $t$ and the others have not: $\int_0^\infty\lambda_ke^{-\lambda_kt}\prod_{i\ne k}e^{-\lambda_it}\,dt=\frac{\lambda_k}\Lambda$. $\blacksquare$
 }
-{ (Ekor Gauss) Buktikan $\left(\frac1x-\frac1{x^3}\right)\varphi(x)<P(Z>x)<\frac{\varphi(x)}x$ untuk $x>0$, dengan $\varphi$ rapat Gauss baku. ¦ (The Gaussian tail) Prove $\left(\frac1x-\frac1{x^3}\right)\varphi(x)<P(Z>x)<\frac{\varphi(x)}x$ for $x>0$, with $\varphi$ the standard Gaussian density.
-. $\varphi'(t)=-t\varphi(t)$. Batas atas: $\int_x^\infty\varphi\,dt<\int_x^\infty\frac tx\varphi\,dt=\frac{\varphi(x)}x$. ¦ $\varphi'(t)=-t\varphi(t)$. The upper bound: $\int_x^\infty\varphi\,dt<\int_x^\infty\frac tx\varphi\,dt=\frac{\varphi(x)}x$.
-. Batas bawah: turunan $\left(\frac1t-\frac1{t^3}\right)\varphi(t)$ adalah $-\left(1-\frac3{t^4}\right)\varphi(t)$. Jadi $\left(\frac1x-\frac1{x^3}\right)\varphi(x)=\int_x^\infty\left(1-\frac3{t^4}\right)\varphi\,dt<\int_x^\infty\varphi\,dt$. ¦ The lower bound: the derivative of $\left(\frac1t-\frac1{t^3}\right)\varphi(t)$ is $-\left(1-\frac3{t^4}\right)\varphi(t)$. So $\left(\frac1x-\frac1{x^3}\right)\varphi(x)=\int_x^\infty\left(1-\frac3{t^4}\right)\varphi\,dt<\int_x^\infty\varphi\,dt$.
-. Di $x=6$: antara $9.84\cdot10^{-10}$ dan $1.01\cdot10^{-9}$. Itu laju kesalahan $10^{-9}$ yang dipakai di [link digital](#/signals/lessons/kd-galat). $\blacksquare$ ¦ At $x=6$: between $9.84\cdot10^{-10}$ and $1.01\cdot10^{-9}$. This is the $10^{-9}$ error rate used for [digital links](#/signals/lessons/kd-galat). $\blacksquare$
+{ **Ekor Gauss.** Tulis $\varphi$ untuk rapat Gauss baku. Buktikan $\left(\frac1x-\frac1{x^3}\right)\varphi(x)<P(Z>x)<\frac{\varphi(x)}x$ untuk $x>0$. ¦ **The Gaussian tail.** Write $\varphi$ for the standard Gaussian density. Prove $\left(\frac1x-\frac1{x^3}\right)\varphi(x)<P(Z>x)<\frac{\varphi(x)}x$ for $x>0$.
+. **Batas atas.** $\varphi'(t)=-t\varphi(t)$, dan di daerah integrasi $\frac tx>1$. Jadi $\int_x^\infty\varphi\,dt<\int_x^\infty\frac tx\varphi\,dt=\frac{\varphi(x)}x$. ¦ **The upper bound.** $\varphi'(t)=-t\varphi(t)$, and in the region of integration $\frac tx>1$. So $\int_x^\infty\varphi\,dt<\int_x^\infty\frac tx\varphi\,dt=\frac{\varphi(x)}x$.
+. **Batas bawah.** Turunan dari $\left(\frac1t-\frac1{t^3}\right)\varphi(t)$ adalah $-\left(1-\frac3{t^4}\right)\varphi(t)$. Jadi ruas kirinya $\int_x^\infty\left(1-\frac3{t^4}\right)\varphi\,dt$, yang kurang dari $\int_x^\infty\varphi\,dt$. $\blacksquare$ ¦ **The lower bound.** The derivative of $\left(\frac1t-\frac1{t^3}\right)\varphi(t)$ is $-\left(1-\frac3{t^4}\right)\varphi(t)$. So the left side is $\int_x^\infty\left(1-\frac3{t^4}\right)\varphi\,dt$, which is less than $\int_x^\infty\varphi\,dt$. $\blacksquare$
+. Di $x=6$ kedua batas memberi $9.84\cdot10^{-10}$ dan $1.01\cdot10^{-9}$. Itulah peluang kesalahan $10^{-9}$ yang dipakai sebagai patokan untuk [tautan digital](#/signals/lessons/kd-galat). ¦ At $x=6$ the two bounds give $9.84\cdot10^{-10}$ and $1.01\cdot10^{-9}$. This is the error probability of $10^{-9}$ used as a yardstick for [digital links](#/signals/lessons/kd-galat).
 }
-{ (Olimpiade) Mulai dengan $3^k$ bilangan acak merata di $[0,1]$. Bagi jadi kelompok tiga, dan simpan cuma yang tengah dari tiap kelompok. Ulangi sampai tersisa satu, $X$. Buktikan $E\left|X-\frac12\right|\ge\frac14\left(\frac23\right)^k$. ¦ (Olympiad) Start with $3^k$ random numbers, uniform on $[0,1]$. Divide them into groups of three and keep only the middle one of each. Repeat until one, $X$, is left. Prove $E\left|X-\frac12\right|\ge\frac14\left(\frac23\right)^k$.
-. Sumber: [Putnam 2021 B6](https://kskedlaya.org/putnam-archive/2021.pdf), ditulis ulang. ¦ Source: [Putnam 2021 B6](https://kskedlaya.org/putnam-archive/2021.pdf), rewritten.
-. Kalau CDF-nya $F$, yang tengah dari tiga punya CDF $3F^2-2F^3=g(F)$ (dua atau tiga di antaranya $\le x$). Jadi $F_k=g(g(\cdots g(x)))$, dan semuanya simetris terhadap $\frac12$. ¦ If the CDF is $F$, the middle of three has CDF $3F^2-2F^3=g(F)$ (two or three of them are $\le x$). So $F_k=g(g(\cdots g(x)))$, and all is symmetric about $\frac12$.
-. $g'(u)=6u(1-u)\le\frac32$. Karena $g\left(\frac12\right)=\frac12$, untuk $u\le\frac12$ berlaku $\frac12-g(u)\le\frac32\left(\frac12-u\right)$. ¦ $g'(u)=6u(1-u)\le\frac32$. Since $g\left(\frac12\right)=\frac12$, for $u\le\frac12$ we get $\frac12-g(u)\le\frac32\left(\frac12-u\right)$.
-. Buat semuanya dari **satu** $U$: $X_k=F_k^{-1}(U)$, dan $X_{k-1}=g(X_k)$. Jadi $\left|X_k-\frac12\right|\ge\frac23\left|X_{k-1}-\frac12\right|$, titik demi titik. Mulai dari $E\left|U-\frac12\right|=\frac14$. $\blacksquare$ ¦ Make them all from **one** $U$: $X_k=F_k^{-1}(U)$, and $X_{k-1}=g(X_k)$. So $\left|X_k-\frac12\right|\ge\frac23\left|X_{k-1}-\frac12\right|$, point by point. Start from $E\left|U-\frac12\right|=\frac14$. $\blacksquare$
+{ **Olimpiade: yang tengah dari tiga.** Mulailah dengan sebuah barisan $3^k$ bilangan yang saling bebas dan merata di $[0,1]$. Bagi barisan itu menjadi kelompok tiga bilangan yang berurutan, dan ganti setiap kelompok dengan bilangan yang tengah menurut besarnya. Barisannya sekarang tiga kali lebih pendek. Ulangi $k$ kali, sampai tersisa satu bilangan $X$. Buktikan bahwa $E\left|X-\frac12\right|\ge\frac14\left(\frac23\right)^k$. ¦ **Olympiad: the middle of three.** Start with a sequence of $3^k$ independent numbers, uniform on $[0,1]$. Divide the sequence into groups of three consecutive numbers, and replace every group by the one that is in the middle by size. The sequence is now three times shorter. Repeat this $k$ times, until one number $X$ is left. Prove that $E\left|X-\frac12\right|\ge\frac14\left(\frac23\right)^k$.
+. Sumber: [Putnam 2021, soal B6](https://kskedlaya.org/putnam-archive/2021.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2021, problem B6](https://kskedlaya.org/putnam-archive/2021.pdf), written in our own words.
+. **CDF sesudah satu langkah.** Kalau ketiga bilangan punya CDF $F$, yang tengah paling besar $x$ tepat kalau dua atau tiga di antaranya paling besar $x$. Peluangnya $3F^2(1-F)+F^3=3F^2-2F^3$. Sebut ini $g(F)$. Jadi sesudah $k$ langkah $F_k=g(F_{k-1})$ dengan $F_0(x)=x$. ¦ **The CDF after one step.** If the three numbers have CDF $F$, the middle one is at most $x$ exactly if two or three of them are at most $x$. The probability is $3F^2(1-F)+F^3=3F^2-2F^3$. Call this $g(F)$. So after $k$ steps $F_k=g(F_{k-1})$ with $F_0(x)=x$.
+. **Seberapa cepat $g$ menjauh dari $\frac12$?** $g\left(\frac12\right)=\frac12$ dan $g'(u)=6u(1-u)\le\frac32$. Jadi $\left|g(u)-\frac12\right|\le\frac32\left|u-\frac12\right|$. ¦ **How fast does $g$ move away from $\frac12$?** $g\left(\frac12\right)=\frac12$ and $g'(u)=6u(1-u)\le\frac32$. So $\left|g(u)-\frac12\right|\le\frac32\left|u-\frac12\right|$.
+. **Buat semuanya dari satu $U$ yang merata.** Ambil $X_k=F_k^{-1}(U)$, yang punya sebaran yang benar. $F_k$ adalah $g$ yang dipakai $k$ kali, jadi $X_{k-1}=g(X_k)$. Maka $\left|X_k-\frac12\right|\ge\frac23\left|X_{k-1}-\frac12\right|$ untuk setiap nilai $U$. ¦ **Make them all from one uniform $U$.** Take $X_k=F_k^{-1}(U)$, which has the right distribution. $F_k$ is $g$ applied $k$ times, so $X_{k-1}=g(X_k)$. Hence $\left|X_k-\frac12\right|\ge\frac23\left|X_{k-1}-\frac12\right|$ for every value of $U$.
+. **Ambil harapannya $k$ kali,** mulai dari $E\left|U-\frac12\right|=\frac14$. $\blacksquare$ ¦ **Take expectations $k$ times,** starting from $E\left|U-\frac12\right|=\frac14$. $\blacksquare$
 }
-? $f(x)=cx^2$ di $[0,3]$. Berapa $c$? ¦ $f(x)=cx^2$ on $[0,3]$. What is $c$?
+? $f(x)=cx^2$ di $[0,3]$ dan 0 di luar. Berapa $c$? ¦ $f(x)=cx^2$ on $[0,3]$ and 0 outside. What is $c$?
 + $\frac19$
 - $\frac13$
 - $\frac1{27}$
 - 9
-^ $c\cdot\frac{27}3=1$.
-? Bolehkah rapat bernilai 5 di suatu titik? ¦ May a density equal 5 at some point?
-+ Boleh, asal luasnya 1 ¦ Yes, as long as the area is 1
-- Nggak, peluang paling besar 1 ¦ No, probabilities are at most 1
-- Boleh, tapi cuma untuk peubah diskrit ¦ Yes, but only for discrete variables
-- Cuma kalau rata-ratanya 5 ¦ Only if the mean is 5
-^ Merata di $[0,0.2]$ punya rapat 5. ¦ Uniform on $[0,0.2]$ has density 5.
-? $X$ eksponensial dengan rata-rata 4. $P(X>8)$? ¦ $X$ is exponential with mean 4. $P(X>8)$?
+^ Luasnya harus 1: $c\cdot\frac{27}3=1$. ¦ The area must be 1: $c\cdot\frac{27}3=1$.
+? Bolehkah sebuah rapat bernilai 5 di suatu titik? ¦ May a density have the value 5 at some point?
++ Boleh, asalkan luas di bawahnya 1 ¦ Yes, as long as the area below it is 1
+- Tidak, karena sebuah peluang paling besar 1 ¦ No, because a probability is at most 1
+- Boleh, tetapi hanya untuk peubah diskrit ¦ Yes, but only for discrete variables
+- Hanya kalau rata-ratanya 5 ¦ Only if the mean is 5
+^ Sebaran merata di $[0,0.2]$ punya rapat 5. ¦ The uniform distribution on $[0,0.2]$ has density 5.
+? $X$ tersebar eksponensial dengan rata-rata 4. Berapa $P(X>8)$? ¦ $X$ is exponentially distributed with mean 4. What is $P(X>8)$?
 + 0.135
 - 0.5
 - 0.0003
 - 0.865
-^ $e^{-2}$.
-? $U$ merata di $(0,1)$. Mana yang eksponensial dengan laju 2? ¦ $U$ is uniform on $(0,1)$. Which is exponential with rate 2?
+^ $\lambda=\frac14$, jadi peluangnya $e^{-8/4}=e^{-2}$. ¦ $\lambda=\frac14$, so the probability is $e^{-8/4}=e^{-2}$.
+? $U$ merata di $(0,1)$. Mana yang tersebar eksponensial dengan laju 2? ¦ $U$ is uniform on $(0,1)$. Which of these is exponentially distributed with rate 2?
 + $-\frac12\ln U$
 - $-2\ln U$
 - $e^{-2U}$
 - $2e^{-2U}$
-^ $P(-\frac12\ln U>x)=P(U<e^{-2x})$.
-? Tinggi puncak Gauss dengan $\sigma=0.1$? ¦ The peak height of a Gaussian with $\sigma=0.1$?
+^ $P\left(-\frac12\ln U>x\right)=P\left(U<e^{-2x}\right)=e^{-2x}$.
+? Berapa tinggi puncak rapat Gauss dengan $\sigma=0.1$? ¦ How high is the peak of a Gaussian density with $\sigma=0.1$?
 + 3.99
 - 0.399
 - 1
 - 0.0399
-^ $\frac1{0.1\sqrt{2\pi}}$.
-? Dua server bebas, rata-rata umur masing-masing 6 tahun (eksponensial). Rata-rata sampai yang **pertama** rusak? ¦ Two independent servers last 6 years each on average (exponential). The mean time until the **first** fails?
-+ 3
-- 6
-- 12
-- 4.2
-^ Lajunya dijumlahkan: $\frac2{6}$. ¦ The rates add: $\frac2{6}$.
+^ $\frac1{\sigma\sqrt{2\pi}}=\frac1{0.1\cdot2.507}$.
+? Dua server saling bebas, dan umur masing-masing eksponensial dengan rata-rata 6 tahun. Berapa rata-rata waktu sampai yang **pertama** rusak? ¦ Two servers are independent, and the life of each is exponential with mean 6 years. What is the mean time until the **first** fails?
++ 3 tahun ¦ 3 years
+- 6 tahun ¦ 6 years
+- 12 tahun ¦ 12 years
+- 4.2 tahun ¦ 4.2 years
+^ Lajunya dijumlahkan: $\frac16+\frac16=\frac13$ per tahun. ¦ The rates add: $\frac16+\frac16=\frac13$ per year.
 `),
-lesson('pr-buffon', 'pr-sinambung', 'Rapat gabungan dan geometri ¦ Joint densities and geometry', 'Jarum yang dijatuhkan ke lantai menghitung pi. Dan cara mengganti koordinat tanpa kehilangan luas. ¦ A needle dropped on the floor computes pi. And how to change coordinates without losing area.', String.raw`
-. Dua peubah kontinu punya rapat di bidang: $P\big((X,Y)\in D\big)=\iint_Df(x,y)\,dx\,dy$. Kalau bebas, $f(x,y)=f_X(x)f_Y(y)$. Kebanyakan soal lalu tinggal dua langkah: gambar daerahnya, lalu integralkan. ¦ Two continuous variables have a density over the plane: $P\big((X,Y)\in D\big)=\iint_Df(x,y)\,dx\,dy$. If independent, $f(x,y)=f_X(x)f_Y(y)$. Most problems then take two steps: draw the region, and integrate.
+lesson('pr-buffon', 'pr-sinambung', 'Rapat gabungan dan geometri ¦ Joint densities and geometry', 'Bab ini menjelaskan rapat untuk dua peubah sekaligus, bagaimana sebuah jarum yang dijatuhkan memberi bilangan pi, dan bagaimana rapat berubah kalau koordinatnya diganti. ¦ This chapter explains densities for two variables at once, how a dropped needle yields the number pi, and how a density changes when the coordinates are changed.', String.raw`
+. Jatuhkan sebuah jarum ke lantai kayu yang papannya sejajar. Kadang ia memotong sebuah garis di antara papan, dan kadang tidak. Peluangnya ternyata memuat bilangan $\pi$, walaupun tidak ada lingkaran di mana pun. Untuk mengertinya kita perlu dua peubah kontinu sekaligus: letak dan sudut jarum itu. ¦ Drop a needle on a wooden floor with parallel boards. Sometimes it crosses a line between the boards, and sometimes it does not. The probability turns out to contain the number $\pi$, although there is no circle anywhere. To understand this we need two continuous variables at once: the position and the angle of the needle.
+: Rapat gabungan ¦ Joint density :: fungsi $f(x,y)$ sehingga $P\big((X,Y)\in D\big)=\iint_Df(x,y)\,dx\,dy$ untuk setiap daerah $D$ di bidang. Ini adalah volume di bawah permukaan $f$ di atas $D$. ¦ a function $f(x,y)$ such that $P\big((X,Y)\in D\big)=\iint_Df(x,y)\,dx\,dy$ for every region $D$ in the plane. This is the volume under the surface $f$ above $D$.
+. Integralkan $f(x,y)$ atas semua $y$, dan yang tersisa adalah rapat $X$ sendiri, $f_X(x)$. Kedua peubah saling bebas tepat kalau $f(x,y)=f_X(x)f_Y(y)$. Kebanyakan soal lalu terdiri dari dua langkah: gambar daerahnya, dan integralkan. ¦ Integrate $f(x,y)$ over all $y$, and what is left is the density of $X$ alone, $f_X(x)$. The two variables are independent exactly if $f(x,y)=f_X(x)f_Y(y)$. Most problems then consist of two steps: draw the region, and integrate.
 # Jarum Buffon ¦ Buffon's needle
-{! Jarum sepanjang $\ell$ dijatuhkan ke lantai bergaris sejajar yang berjarak $d\ge\ell$. Peluang ia memotong garis adalah $\frac{2\ell}{\pi d}$. ¦ A needle of length $\ell$ is dropped on a floor with parallel lines $d\ge\ell$ apart. It crosses a line with probability $\frac{2\ell}{\pi d}$.
-. **Asumsi:** jarak $Y$ dari tengah jarum ke garis terdekat merata di $\left[0,\frac d2\right]$, sudut $\Theta$ terhadap garis merata di $[0,\pi)$, dan keduanya bebas. ¦ **Assumption:** the distance $Y$ from the needle's middle to the nearest line is uniform on $\left[0,\frac d2\right]$, the angle $\Theta$ with the lines uniform on $[0,\pi)$, and the two are independent.
-. Ia memotong kalau $Y\le\frac\ell2\sin\Theta$. Karena $\ell\le d$, batas itu nggak pernah melewati $\frac d2$ ✓. ¦ It crosses if $Y\le\frac\ell2\sin\Theta$. Since $\ell\le d$, this limit never exceeds $\frac d2$ ✓.
-. $P=\frac2{\pi d}\int_0^\pi\frac\ell2\sin\theta\,d\theta=\frac{2\ell}{\pi d}$ ✓. $\blacksquare$ ¦ $P=\frac2{\pi d}\int_0^\pi\frac\ell2\sin\theta\,d\theta=\frac{2\ell}{\pi d}$ ✓. $\blacksquare$
-. **Batas berlakunya:** untuk jarum panjang $\ell>d$ peluangnya lebih kecil dari rumus ini, tapi **rata-rata banyaknya** potongan tetap $\frac{2\ell}{\pi d}$ (tantangan 1). ¦ **Where it stops:** for a long needle, $\ell>d$, the probability is smaller than this, but the **mean number** of crossings is still $\frac{2\ell}{\pi d}$ (challenge 1).
+{! Sebuah jarum sepanjang $\ell$ dijatuhkan ke lantai dengan garis-garis sejajar yang berjarak $d\ge\ell$. Peluang bahwa ia memotong sebuah garis adalah $\frac{2\ell}{\pi d}$. ¦ A needle of length $\ell$ is dropped on a floor with parallel lines at distance $d\ge\ell$. The probability that it crosses a line is $\frac{2\ell}{\pi d}$.
+. **Asumsi:** jarak $Y$ dari titik tengah jarum ke garis terdekat merata di $\left[0,\frac d2\right]$. Sudut $\Theta$ antara jarum dan garis merata di $[0,\pi)$. Keduanya saling bebas. ¦ **Assumption:** the distance $Y$ from the midpoint of the needle to the nearest line is uniform on $\left[0,\frac d2\right]$. The angle $\Theta$ between the needle and the lines is uniform on $[0,\pi)$. The two are independent.
+. **Langkah 1: kapan ia memotong?** Dari titik tengahnya jarum itu menjangkau sejauh $\frac\ell2\sin\Theta$ ke arah garis. Jadi ia memotong tepat kalau $Y\le\frac\ell2\sin\Theta$. Karena $\ell\le d$, batas itu tidak pernah melebihi $\frac d2$. ¦ **Step 1: when does it cross?** From its midpoint the needle reaches $\frac\ell2\sin\Theta$ towards the line. So it crosses exactly if $Y\le\frac\ell2\sin\Theta$. Since $\ell\le d$, that limit never exceeds $\frac d2$.
+. **Langkah 2: integralkan rapatnya.** Rapat gabungannya konstan, $\frac2d\cdot\frac1\pi$. Jadi peluangnya $\frac2{\pi d}\int_0^\pi\frac\ell2\sin\theta\,d\theta=\frac{2\ell}{\pi d}$. $\blacksquare$ ¦ **Step 2: integrate the density.** The joint density is constant, $\frac2d\cdot\frac1\pi$. So the probability is $\frac2{\pi d}\int_0^\pi\frac\ell2\sin\theta\,d\theta=\frac{2\ell}{\pi d}$. $\blacksquare$
+. **Artinya.** Bilangan $\pi$ masuk lewat sudutnya, karena semua arah sama mungkin. ¦ **What it means.** The number $\pi$ enters through the angle, because all directions are equally likely.
+. **Batas berlakunya:** untuk jarum yang panjang, $\ell>d$, peluangnya lebih kecil daripada rumus ini. Namun **rata-rata banyaknya** perpotongan tetap $\frac{2\ell}{\pi d}$, seperti ditunjukkan di tantangan pertama. ¦ **Where it stops:** for a long needle, $\ell>d$, the probability is smaller than this formula. But the **mean number** of crossings is still $\frac{2\ell}{\pi d}$, as the first challenge shows.
 }
 & pr-jarum Semua cara jatuh: sudut mendatar, jarak ke garis tegak (dalam satuan $d$). Yang di bawah kurva memotong garis, dan peluangnya bagian luas itu. ¦ All ways to fall: angle across, distance to the line upwards (in units of $d$). Those below the curve cross a line, and the probability is that share of the area.
-{= Berapa jarum yang perlu supaya $\pi$ ketemu sampai 1%, kalau $\ell=d$? ¦ How many needles find $\pi$ to 1%, if $\ell=d$?
-. $p=0.6366$. Simpangan relatif dari $\hat p$ adalah $\sqrt{\frac{1-p}{pn}}$, dan $\pi$ mewarisinya. Supaya itu 0.01: $n=\frac{0.3634}{0.6366\cdot10^{-4}}=5708$. ¦ $p=0.6366$. The relative deviation of $\hat p$ is $\sqrt{\frac{1-p}{pn}}$, and $\pi$ inherits it. For 0.01: $n=\frac{0.3634}{0.6366\cdot10^{-4}}=5708$.
-. Satu angka di belakang koma lagi butuh seratus kali lebih banyak. Itu cara yang buruk untuk menghitung $\pi$, dan cara yang bagus untuk memahami [Monte Carlo](#/math/lessons/pr-besar) ✓. ¦ One more decimal takes a hundred times as many. A poor way to compute $\pi$, and a good way to understand [Monte Carlo](#/math/lessons/pr-besar) ✓.
+{= Ambil $\ell=d$. Berapa kali jarum itu harus dijatuhkan supaya $\pi$ diketahui dengan simpangan baku 1%? ¦ Take $\ell=d$. How many times must the needle be dropped for $\pi$ to be known with a standard deviation of 1%?
+. **Galat relatifnya.** Peluangnya $p=\frac2\pi=0.6366$. Dari $n$ percobaan bagian yang memotong adalah $\hat p$, dengan variansi $\frac{p(1-p)}n$. Jadi simpangan relatifnya $\sqrt{\frac{1-p}{pn}}$. Karena $\pi=\frac2p$, simpangan relatif $\pi$ sama besar. ¦ **The relative error.** The probability is $p=\frac2\pi=0.6366$. In $n$ trials the share that crosses is $\hat p$, with variance $\frac{p(1-p)}n$. So its relative deviation is $\sqrt{\frac{1-p}{pn}}$. As $\pi=\frac2p$, the relative deviation of $\pi$ is the same.
+. **Selesaikan.** $n=\frac{0.3634}{0.6366\cdot10^{-4}}=5708$. ¦ **Solve.** $n=\frac{0.3634}{0.6366\cdot10^{-4}}=5708$.
+. **Artinya.** Setiap angka tambahan butuh seratus kali lebih banyak percobaan. Ini cara yang buruk untuk menghitung $\pi$, tetapi cara yang bagus untuk memahami [metode Monte Carlo](#/math/lessons/pr-besar). ¦ **What it means.** Every further digit takes a hundred times as many trials. It is a poor way to compute $\pi$, but a good way to understand the [Monte Carlo method](#/math/lessons/pr-besar).
 }
 # Mengganti koordinat ¦ Changing coordinates
-{! (Satu peubah) Kalau $Y=g(X)$ dengan $g$ naik atau turun tegas dan terdiferensial, maka $f_Y(y)=\frac{f_X(x)}{|g'(x)|}$ dengan $x=g^{-1}(y)$. Di bidang: $f_{U,V}(u,v)=\frac{f_{X,Y}(x,y)}{|J|}$ dengan $J=\det\frac{\partial(u,v)}{\partial(x,y)}$. ¦ (One variable) If $Y=g(X)$ with $g$ differentiable and strictly increasing or decreasing, then $f_Y(y)=\frac{f_X(x)}{|g'(x)|}$ with $x=g^{-1}(y)$. In the plane: $f_{U,V}(u,v)=\frac{f_{X,Y}(x,y)}{|J|}$ with $J=\det\frac{\partial(u,v)}{\partial(x,y)}$.
-. **Asumsi:** pemetaannya satu-satu, dan turunannya nggak nol. ¦ **Assumption:** the map is one to one, with non-zero derivative.
-. Naik: $F_Y(y)=P(X\le g^{-1}(y))=F_X(g^{-1}(y))$. Turunkan, aturan rantai ✓. Turun: $F_Y(y)=1-F_X(g^{-1}(y))$, tandanya menghasilkan nilai mutlak ✓. ¦ Increasing: $F_Y(y)=P(X\le g^{-1}(y))=F_X(g^{-1}(y))$. Differentiate by the chain rule ✓. Decreasing: $F_Y(y)=1-F_X(g^{-1}(y))$, and the sign gives the absolute value ✓.
-. Di bidang: peluang di petak kecil tetap sama, sedangkan luasnya berubah dengan faktor $|J|$ ([perubahan peubah](#/math/lessons/mv-lipat)) ✓. $\blacksquare$ ¦ In the plane: the probability in a small patch stays the same while its area changes by the factor $|J|$ ([change of variables](#/math/lessons/mv-lipat)) ✓. $\blacksquare$
-. **Batas berlakunya:** kalau beberapa $x$ memberi $y$ yang sama, **jumlahkan** sumbangannya. Untuk $Y=X^2$: $f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}$. ¦ **Where it stops:** if several $x$ give the same $y$, **add** their contributions. For $Y=X^2$: $f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}$.
+. Kita tahu rapat $X$, dan ingin tahu rapat dari $Y=g(X)$. Kuncinya: peluang di sebuah petak kecil tidak berubah, tetapi lebar petaknya berubah. Kalau $g$ meregangkan, rapatnya turun. ¦ We know the density of $X$, and want the density of $Y=g(X)$. The key: the probability in a small patch does not change, but the width of the patch does. Where $g$ stretches, the density drops.
+{! Kalau $Y=g(X)$ dengan $g$ terdiferensial dan naik tegas atau turun tegas, maka $f_Y(y)=\frac{f_X(x)}{|g'(x)|}$ dengan $x=g^{-1}(y)$. Di bidang berlaku $f_{U,V}(u,v)=\frac{f_{X,Y}(x,y)}{|J|}$ dengan $J=\det\frac{\partial(u,v)}{\partial(x,y)}$. ¦ If $Y=g(X)$ with $g$ differentiable and strictly increasing or strictly decreasing, then $f_Y(y)=\frac{f_X(x)}{|g'(x)|}$ with $x=g^{-1}(y)$. In the plane $f_{U,V}(u,v)=\frac{f_{X,Y}(x,y)}{|J|}$ with $J=\det\frac{\partial(u,v)}{\partial(x,y)}$.
+. **Asumsi:** petanya satu-satu dan turunannya tidak nol. $J$ adalah [determinan Jacobi](#/math/lessons/mv-lipat), yaitu faktor perubahan luasnya. ¦ **Assumption:** the map is one-to-one and its derivative is not zero. $J$ is the [Jacobian determinant](#/math/lessons/mv-lipat), the factor by which areas change.
+. **Langkah 1: $g$ naik.** $F_Y(y)=P\big(X\le g^{-1}(y)\big)=F_X\big(g^{-1}(y)\big)$. Turunkan dengan aturan rantai. ¦ **Step 1: $g$ increasing.** $F_Y(y)=P\big(X\le g^{-1}(y)\big)=F_X\big(g^{-1}(y)\big)$. Differentiate with the chain rule.
+. **Langkah 2: $g$ turun.** Di sini $F_Y(y)=1-F_X\big(g^{-1}(y)\big)$. Tanda minusnya dan $g'<0$ bersama memberi nilai mutlaknya. ¦ **Step 2: $g$ decreasing.** Here $F_Y(y)=1-F_X\big(g^{-1}(y)\big)$. The minus sign and $g'<0$ together give the absolute value.
+. **Langkah 3: di bidang** peluang sebuah petak kecil tetap sama, sedangkan luasnya dikalikan $|J|$. $\blacksquare$ ¦ **Step 3: in the plane** the probability of a small patch stays the same, while its area is multiplied by $|J|$. $\blacksquare$
+. **Batas berlakunya:** kalau beberapa $x$ memberi $y$ yang sama, jumlahkan sumbangannya. Untuk $Y=X^2$ didapat $f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}$. ¦ **Where it stops:** if several $x$ give the same $y$, add their contributions. For $Y=X^2$ this gives $f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}$.
 }
-{= (Box dan Muller) $X,Y$ Gauss baku dan bebas. Sebaran jari-jari $R$ dan sudut $\Theta$? ¦ (Box and Muller) $X,Y$ are independent standard Gaussians. The distribution of the radius $R$ and the angle $\Theta$?
-. $f=\frac1{2\pi}e^{-r^2/2}$ dan luas petaknya $r\,dr\,d\theta$: $f_{R,\Theta}=\frac1{2\pi}\cdot re^{-r^2/2}$. Terpisah, jadi $R$ dan $\Theta$ bebas. $\Theta$ merata, dan $P(R>r)=e^{-r^2/2}$ (Rayleigh). ¦ $f=\frac1{2\pi}e^{-r^2/2}$ and a patch has area $r\,dr\,d\theta$: $f_{R,\Theta}=\frac1{2\pi}\cdot re^{-r^2/2}$. It factors, so $R$ and $\Theta$ are independent. $\Theta$ is uniform, and $P(R>r)=e^{-r^2/2}$ (Rayleigh).
-. Dibaca terbalik itu sebuah resep: dari dua bilangan merata $U_1,U_2$, $\sqrt{-2\ln U_1}\,(\cos2\pi U_2,\sin2\pi U_2)$ adalah dua Gauss yang bebas ✓. ¦ Read backwards it is a recipe: from two uniform numbers $U_1,U_2$, $\sqrt{-2\ln U_1}\,(\cos2\pi U_2,\sin2\pi U_2)$ are two independent Gaussians ✓.
+{= (Box dan Muller) $X$ dan $Y$ saling bebas dan keduanya Gauss baku. Bagaimana sebaran jarak $R$ dari titik $(X,Y)$ ke pusat, dan sudutnya $\Theta$? ¦ (Box and Muller) $X$ and $Y$ are independent and both standard Gaussian. How are the distance $R$ of the point $(X,Y)$ from the centre and its angle $\Theta$ distributed?
+. **Pindah ke koordinat kutub.** Rapat gabungannya $\frac1{2\pi}e^{-r^2/2}$, dan luas sebuah petak kecil $r\,dr\,d\theta$. Jadi $f_{R,\Theta}=\frac1{2\pi}\cdot re^{-r^2/2}$. ¦ **Go to polar coordinates.** The joint density is $\frac1{2\pi}e^{-r^2/2}$, and a small patch has area $r\,dr\,d\theta$. So $f_{R,\Theta}=\frac1{2\pi}\cdot re^{-r^2/2}$.
+. **Baca hasilnya.** Ini hasil kali sebuah fungsi $\theta$ dan sebuah fungsi $r$, jadi $R$ dan $\Theta$ saling bebas. $\Theta$ merata, dan $P(R>r)=e^{-r^2/2}$. Sebaran $R$ ini disebut sebaran **Rayleigh**. ¦ **Read the result.** This is the product of a function of $\theta$ and a function of $r$, so $R$ and $\Theta$ are independent. $\Theta$ is uniform, and $P(R>r)=e^{-r^2/2}$. This distribution of $R$ is called the **Rayleigh** distribution.
+. **Gunanya.** Dibaca terbalik ini sebuah resep. Dari dua bilangan merata $U_1$ dan $U_2$ dibuat $\sqrt{-2\ln U_1}\,\cos2\pi U_2$ dan $\sqrt{-2\ln U_1}\,\sin2\pi U_2$. Keduanya Gauss baku dan saling bebas. ¦ **Its use.** Read backwards it is a recipe. From two uniform numbers $U_1$ and $U_2$ make $\sqrt{-2\ln U_1}\,\cos2\pi U_2$ and $\sqrt{-2\ln U_1}\,\sin2\pi U_2$. Both are standard Gaussian, and they are independent.
 }
 # Bayes dengan rapat ¦ Bayes with densities
+. [Rumus Bayes](#/math/lessons/pr-bayes) juga berlaku untuk rapat. Rapat $X$ sesudah kita mengamati $Y=y$ adalah ¦ [Bayes’ formula](#/math/lessons/pr-bayes) also holds for densities. The density of $X$ after we have observed $Y=y$ is
 = f_{X\mid Y}(x\mid y)=\frac{f_{Y\mid X}(y\mid x)\,f_X(x)}{\int f_{Y\mid X}(y\mid t)\,f_X(t)\,dt}
-{= Lampu rusak menurut eksponensial, tapi lajunya nggak diketahui: merata di $[0,1]$ per tahun. Lampunya bertahan 2 tahun. Rapat lajunya sekarang? ¦ A lamp fails exponentially, but its rate is unknown: uniform on $[0,1]$ per year. It has survived 2 years. The density of the rate now?
-. $f(\lambda\mid X>2)=\frac{e^{-2\lambda}}{\int_0^1e^{-2t}dt}=\frac{2e^{-2\lambda}}{1-e^{-2}}$. Laju besar jadi kurang dipercaya. ¦ $f(\lambda\mid X>2)=\frac{e^{-2\lambda}}{\int_0^1e^{-2t}dt}=\frac{2e^{-2\lambda}}{1-e^{-2}}$. Large rates have lost credit.
-. Rata-ratanya turun dari 0.5 ke $\frac12-\frac{e^{-2}}{1-e^{-2}}=0.343$ ✓. ¦ Its mean falls from 0.5 to $\frac12-\frac{e^{-2}}{1-e^{-2}}=0.343$ ✓.
+. Pembilangnya adalah peluang awal kali kemungkinan pengamatannya. Penyebutnya hanya memastikan bahwa luasnya 1. ¦ The numerator is the prior times the likelihood of the observation. The denominator only makes sure that the area is 1.
+{= Umur sebuah lampu tersebar eksponensial, tetapi lajunya $\lambda$ tidak diketahui. Sebelum mengamati, kita menganggap $\lambda$ merata di $[0,1]$ per tahun. Lampu itu ternyata bertahan 2 tahun. Bagaimana rapat $\lambda$ sekarang? ¦ The life of a lamp is exponentially distributed, but its rate $\lambda$ is unknown. Before observing, we take $\lambda$ to be uniform on $[0,1]$ per year. The lamp turns out to survive 2 years. What is the density of $\lambda$ now?
+. **Pakai Bayes.** Kemungkinan bertahan 2 tahun adalah $e^{-2\lambda}$. Jadi rapatnya $\frac{e^{-2\lambda}}{\int_0^1e^{-2t}\,dt}=\frac{2e^{-2\lambda}}{1-e^{-2}}$. ¦ **Use Bayes.** The likelihood of surviving 2 years is $e^{-2\lambda}$. So the density is $\frac{e^{-2\lambda}}{\int_0^1e^{-2t}\,dt}=\frac{2e^{-2\lambda}}{1-e^{-2}}$.
+. **Artinya.** Laju yang besar sekarang kurang dipercaya. Rata-ratanya turun dari 0.5 ke $\frac12-\frac{e^{-2}}{1-e^{-2}}=0.343$ per tahun. ¦ **What it means.** Large rates are now less credible. The mean drops from 0.5 to $\frac12-\frac{e^{-2}}{1-e^{-2}}=0.343$ per year.
 }
+# Ringkasan ¦ Summary
+| Rumus ¦ Formula | Artinya ¦ Meaning |
+| $\iint_Df\,dx\,dy$ | Peluang bahwa $(X,Y)$ jatuh di $D$ ¦ Probability that $(X,Y)$ falls in $D$ |
+| $f(x,y)=f_X(x)f_Y(y)$ | Saling bebas ¦ Independent |
+| $\frac{2\ell}{\pi d}$ | Peluang jarum Buffon memotong, $\ell\le d$ ¦ Probability that Buffon’s needle crosses, $\ell\le d$ |
+| $f_Y(y)=\frac{f_X(x)}{\lvert g'(x)\rvert}$ | Rapat sesudah $y=g(x)$ ¦ Density after $y=g(x)$ |
+| $P(R>r)=e^{-r^2/2}$ | Rayleigh: jarak titik Gauss dari pusat ¦ Rayleigh: distance of a Gaussian point from the centre |
 # Tantangan ¦ Challenges
-{ (Mi Buffon) Kawat **berbentuk apa pun** sepanjang $\ell$ dijatuhkan. Buktikan rata-rata banyaknya perpotongan dengan garis adalah $\frac{2\ell}{\pi d}$, tanpa integral. ¦ (Buffon's noodle) A wire of **any shape** and length $\ell$ is dropped. Prove that the mean number of crossings is $\frac{2\ell}{\pi d}$, without an integral.
-. Potong jadi bagian kecil yang lurus. Harapan banyaknya potongan tiap bagian cuma bergantung pada panjangnya, dan harapan boleh dijumlahkan walau bagian-bagiannya terikat satu sama lain. Jadi $E=c\,\ell$ dengan $c$ yang sama untuk semua bentuk. ¦ Cut it into short straight pieces. The mean number of crossings of a piece depends only on its length, and means may be added even though the pieces are tied together. So $E=c\,\ell$, with the same $c$ for all shapes.
-. Ambil lingkaran berdiameter $d$: ia **selalu** memotong tepat dua kali. $2=c\,\pi d$, jadi $c=\frac2{\pi d}$. $\blacksquare$ ¦ Take a circle of diameter $d$: it **always** crosses exactly twice. $2=c\,\pi d$, so $c=\frac2{\pi d}$. $\blacksquare$
+{ **Mi Buffon.** Sebuah kawat datar yang **berbentuk apa pun**, dengan panjang $\ell$, dijatuhkan ke lantai yang sama. Buktikan tanpa menghitung integral bahwa rata-rata banyaknya perpotongan dengan garis $\frac{2\ell}{\pi d}$. ¦ **Buffon’s noodle.** A flat wire of **any shape**, with length $\ell$, is dropped on the same floor. Prove without computing an integral that the mean number of crossings with the lines is $\frac{2\ell}{\pi d}$.
+. **Potong menjadi bagian yang kecil.** Bagian-bagian kecil itu hampir lurus. Harapan banyaknya perpotongan sebuah bagian hanya bergantung pada panjangnya. Harapan [boleh dijumlahkan](#/math/lessons/pr-diskrit), walaupun bagian-bagian itu saling terikat. Jadi $E=c\,\ell$, dengan $c$ yang sama untuk semua bentuk. ¦ **Cut it into small pieces.** The small pieces are almost straight. The expected number of crossings of a piece depends only on its length. Expectations [may be added](#/math/lessons/pr-diskrit), even though the pieces are tied together. So $E=c\,\ell$, with the same $c$ for all shapes.
+. **Pilih bentuk yang mudah.** Sebuah lingkaran dengan diameter $d$ **selalu** memotong garis-garis itu tepat dua kali. Jadi $2=c\,\pi d$ dan $c=\frac2{\pi d}$. $\blacksquare$ ¦ **Choose an easy shape.** A circle of diameter $d$ **always** crosses the lines exactly twice. So $2=c\,\pi d$ and $c=\frac2{\pi d}$. $\blacksquare$
 }
-{ (Olimpiade) Empat titik acak di sebuah cakram. Peluang mereka membentuk segiempat cembung? ¦ (Olympiad) Four random points in a disc. The probability that they form a convex quadrilateral?
-. Sumber: [Putnam 2006 A6](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), ditulis ulang. ¦ Source: [Putnam 2006 A6](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), rewritten.
-. Gagal kalau satu titik ada di dalam segitiga ketiga yang lain. Empat kejadian terpisah: $P(\text{gagal})=4\,\frac{E[\text{luas}]}\pi$ untuk cakram berjari-jari 1. ¦ It fails if one point lies inside the triangle of the other three. Four disjoint events: $P(\text{fail})=4\,\frac{E[\text{area}]}\pi$ for a disc of radius 1.
-. Titik terjauh dari pusat berjarak $\rho$ dengan $E[\rho^2]=\frac34$ (yang terbesar dari tiga peubah merata). Perbesar sampai ia di tepi: $E[\text{luas}]=\frac34E_1$, dengan satu titik di tepi. ¦ The point farthest from the centre is at distance $\rho$ with $E[\rho^2]=\frac34$ (the largest of three uniforms). Scale until it is on the rim: $E[\text{area}]=\frac34E_1$, with one point on the rim.
-. Koordinat kutub dari titik tepi itu: $0<r<2\sin\theta$. $E_1=\frac1{\pi^2}\iint\!\!\iint\tfrac12r_1^2r_2^2|\sin(\theta_1-\theta_2)|=\frac{32}{9\pi^2}\iint\sin^3\theta_1\sin^3\theta_2|\sin(\theta_1-\theta_2)|$. ¦ Polar coordinates from that rim point: $0<r<2\sin\theta$. $E_1=\frac1{\pi^2}\iint\!\!\iint\frac12r_1^2r_2^2|\sin(\theta_1-\theta_2)|=\frac{32}{9\pi^2}\iint\sin^3\theta_1\sin^3\theta_2|\sin(\theta_1-\theta_2)|$.
-. Dua kali daerah $\theta_2<\theta_1$, dengan $S(\theta)=\int_0^\theta\sin^4$ : $2\int\left(\frac{\sin^8\theta}4-\sin^3\theta\cos\theta\,S\right)d\theta$. Per bagian, suku kedua memberi $+\frac14\int\sin^8$ lagi. Jumlahnya $\int_0^\pi\sin^8=\frac{35\pi}{128}$. ¦ Twice the region $\theta_2<\theta_1$, with $S(\theta)=\int_0^\theta\sin^4$ : $2\int\left(\frac{\sin^8\theta}4-\sin^3\theta\cos\theta\,S\right)d\theta$. By parts the second term gives another $+\frac14\int\sin^8$. In all $\int_0^\pi\sin^8=\frac{35\pi}{128}$.
-. $E_1=\frac{35}{36\pi}$, $E[\text{luas}]=\frac{35}{48\pi}$, dan jawabannya $1-\frac{35}{12\pi^2}=0.7045$. $\blacksquare$ ¦ $E_1=\frac{35}{36\pi}$, $E[\text{area}]=\frac{35}{48\pi}$, and the answer is $1-\frac{35}{12\pi^2}=0.7045$. $\blacksquare$
+{ **Olimpiade: empat titik di cakram.** Empat titik dipilih di dalam sebuah lingkaran, masing-masing merata di cakramnya dan saling bebas. Berapa peluang bahwa keempatnya menjadi titik sudut sebuah segiempat yang cembung? ¦ **Olympiad: four points in a disc.** Four points are chosen inside a circle, each uniform on the disc and independent. What is the probability that they are the corners of a convex quadrilateral?
+. Sumber: [Putnam 2006, soal A6](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2006, problem A6](https://people.eecs.berkeley.edu/~wkahan/MathH90/2006s.pdf), written in our own words.
+. **Ubah menjadi luas.** Mereka gagal membentuk segiempat cembung tepat kalau salah satu titik terletak di dalam segitiga ketiga yang lain. Keempat kejadian itu terpisah. Untuk jari-jari 1 peluang gagalnya $4\,\frac{E[\text{luas}]}\pi$, dengan luas segitiga dari tiga titik yang acak. ¦ **Turn it into an area.** They fail to form a convex quadrilateral exactly if one of the points lies inside the triangle of the other three. These four events are disjoint. For radius 1 the probability of failure is $4\,\frac{E[\text{area}]}\pi$, with the area of the triangle of three random points.
+. **Pindahkan satu titik ke pinggir.** Sebut $\rho$ jarak yang terbesar dari ketiga titik ke pusat. Kedua titik yang lain merata di cakram berjari-jari $\rho$. Jadi luasnya $\rho^2$ kali luas dengan satu titik di pinggir cakram satuan. Kuadrat jarak setiap titik merata di $[0,1]$, dan yang terbesar dari tiga punya rata-rata $\frac34$. Jadi $E[\text{luas}]=\frac34E_1$. ¦ **Move one point to the rim.** Call $\rho$ the largest distance of the three points from the centre. The two others are uniform on the disc of radius $\rho$. So the area is $\rho^2$ times the area with one point on the rim of the unit disc. The squared distance of each point is uniform on $[0,1]$, and the largest of three has mean $\frac34$. So $E[\text{area}]=\frac34E_1$.
+. **Koordinat kutub dari titik di pinggir.** Di sana cakramnya $0<r<2\sin\theta$ dengan $0<\theta<\pi$, dan luas segitiganya $\frac12r_1r_2|\sin(\theta_1-\theta_2)|$. Integralkan $r_1$ dan $r_2$, dengan $\int_0^{2\sin\theta}r^2\,dr=\frac83\sin^3\theta$: ¦ **Polar coordinates from the point on the rim.** There the disc is $0<r<2\sin\theta$ with $0<\theta<\pi$, and the area of the triangle is $\frac12r_1r_2|\sin(\theta_1-\theta_2)|$. Integrate over $r_1$ and $r_2$, with $\int_0^{2\sin\theta}r^2\,dr=\frac83\sin^3\theta$:
+= E_1=\frac{32}{9\pi^2}\int_0^\pi\!\!\int_0^\pi\sin^3\theta_1\sin^3\theta_2\,|\sin(\theta_1-\theta_2)|\,d\theta_1\,d\theta_2
+. **Integral yang tersisa.** Ambil dua kali daerah $\theta_2<\theta_1$, dan tulis $S(\theta)=\int_0^\theta\sin^4$. Didapat $2\int_0^\pi\left(\frac{\sin^8\theta}4-\sin^3\theta\cos\theta\,S(\theta)\right)d\theta$. Dengan integral per bagian suku kedua memberi sekali lagi $\frac14\int\sin^8\theta\,d\theta$. Jumlahnya $\int_0^\pi\sin^8\theta\,d\theta=\frac{35\pi}{128}$. ¦ **The integral that is left.** Take twice the region $\theta_2<\theta_1$, and write $S(\theta)=\int_0^\theta\sin^4$. This gives $2\int_0^\pi\left(\frac{\sin^8\theta}4-\sin^3\theta\cos\theta\,S(\theta)\right)d\theta$. By parts the second term gives another $\frac14\int\sin^8\theta\,d\theta$. The sum is $\int_0^\pi\sin^8\theta\,d\theta=\frac{35\pi}{128}$.
+. **Hasilnya.** $E_1=\frac{35}{36\pi}$ dan $E[\text{luas}]=\frac{35}{48\pi}$. Jawabannya $1-\frac{35}{12\pi^2}=0.7045$. $\blacksquare$ ¦ **The result.** $E_1=\frac{35}{36\pi}$ and $E[\text{area}]=\frac{35}{48\pi}$. The answer is $1-\frac{35}{12\pi^2}=0.7045$. $\blacksquare$
 }
-{ (Yang ke-$k$) $n$ bilangan merata di $[0,1]$, diurutkan. Buktikan yang ke-$k$ punya rapat $\frac{n!}{(k-1)!(n-k)!}x^{k-1}(1-x)^{n-k}$ dan rata-rata $\frac k{n+1}$. ¦ (The $k$-th) $n$ uniform numbers on $[0,1]$, sorted. Prove that the $k$-th has density $\frac{n!}{(k-1)!(n-k)!}x^{k-1}(1-x)^{n-k}$ and mean $\frac k{n+1}$.
-. Supaya ia di $(x,x+dx)$: $k-1$ di bawah, satu di situ, $n-k$ di atas. Banyaknya cara membagi adalah multinomial $\frac{n!}{(k-1)!\,1!\,(n-k)!}$. ¦ For it to lie in $(x,x+dx)$: $k-1$ below, one there, $n-k$ above. The number of ways to divide is the multinomial $\frac{n!}{(k-1)!\,1!\,(n-k)!}$.
-. Rata-rata tanpa integral: tambah satu titik lagi, lalu gulung ruas itu jadi lingkaran. $n+1$ titik membaginya jadi $n+1$ busur yang simetris, masing-masing rata-rata $\frac1{n+1}$. Yang ke-$k$ ada sesudah $k$ busur. $\blacksquare$ ¦ The mean without an integral: add one more point and roll the segment into a circle. The $n+1$ points cut it into $n+1$ arcs that are alike, averaging $\frac1{n+1}$ each. The $k$-th comes after $k$ arcs. $\blacksquare$
+{ **Yang ke-$k$ dari yang terkecil.** $n$ bilangan yang saling bebas dan merata di $[0,1]$ diurutkan. Buktikan bahwa yang ke-$k$ punya rapat $\frac{n!}{(k-1)!(n-k)!}x^{k-1}(1-x)^{n-k}$ dan rata-rata $\frac k{n+1}$. ¦ **The $k$-th smallest.** $n$ independent numbers, uniform on $[0,1]$, are sorted. Prove that the $k$-th has the density $\frac{n!}{(k-1)!(n-k)!}x^{k-1}(1-x)^{n-k}$ and the mean $\frac k{n+1}$.
+. **Rapatnya.** Supaya yang ke-$k$ jatuh di antara $x$ dan $x+dx$, harus ada $k-1$ bilangan di bawahnya, satu di situ, dan $n-k$ di atasnya. Banyaknya cara membagi bilangan-bilangan itu $\frac{n!}{(k-1)!\,1!\,(n-k)!}$. ¦ **The density.** For the $k$-th to fall between $x$ and $x+dx$, there must be $k-1$ numbers below, one there, and $n-k$ above. The number of ways to divide the numbers is $\frac{n!}{(k-1)!\,1!\,(n-k)!}$.
+. **Rata-ratanya tanpa integral.** Tambahkan satu titik lagi, dan gulung ruas itu menjadi sebuah lingkaran. $n+1$ titik membaginya menjadi $n+1$ busur yang semuanya setara, jadi masing-masing rata-rata $\frac1{n+1}$. Yang ke-$k$ datang sesudah $k$ busur. $\blacksquare$ ¦ **The mean without an integral.** Add one more point, and roll the segment into a circle. The $n+1$ points divide it into $n+1$ arcs that are all alike, so each is $\frac1{n+1}$ on average. The $k$-th comes after $k$ arcs. $\blacksquare$
 }
-? $X,Y$ merata di $[0,1]$ dan bebas. $P(XY<\frac14)$? ¦ $X,Y$ are uniform on $[0,1]$ and independent. $P(XY<\frac14)$?
+? $X$ dan $Y$ saling bebas dan merata di $[0,1]$. Berapa $P\left(XY<\frac14\right)$? ¦ $X$ and $Y$ are independent and uniform on $[0,1]$. What is $P\left(XY<\frac14\right)$?
 + 0.597
 - 0.25
 - 0.5
 - 0.347
-^ $\frac14+\int_{1/4}^1\frac{dx}{4x}=\frac14(1+\ln4)$.
-? $f(x,y)=c$ di segitiga $0<y<x<1$. Apakah $X$ dan $Y$ bebas? ¦ $f(x,y)=c$ on the triangle $0<y<x<1$. Are $X$ and $Y$ independent?
-+ Nggak: $x$ membatasi nilai $y$ ¦ No: $x$ limits the values of $y$
-- Ya, karena rapatnya konstan ¦ Yes, since the density is constant
+^ Untuk $x<\frac14$ semua $y$ cocok, dan sesudah itu $y<\frac1{4x}$: $\frac14+\int_{1/4}^1\frac{dx}{4x}=\frac14(1+\ln4)$. ¦ For $x<\frac14$ every $y$ will do, and after that $y<\frac1{4x}$: $\frac14+\int_{1/4}^1\frac{dx}{4x}=\frac14(1+\ln4)$.
+? $f(x,y)=c$ di segitiga $0<y<x<1$ dan 0 di luar. Apakah $X$ dan $Y$ saling bebas? ¦ $f(x,y)=c$ on the triangle $0<y<x<1$ and 0 outside. Are $X$ and $Y$ independent?
++ Tidak, karena nilai $x$ membatasi nilai $y$ ¦ No, because the value of $x$ limits the values of $y$
+- Ya, karena rapatnya konstan ¦ Yes, because the density is constant
 - Ya, kalau $c=2$ ¦ Yes, if $c=2$
-- Nggak bisa ditentukan ¦ It cannot be decided
-^ Daerahnya harus berbentuk persegi panjang. ¦ The region would have to be a rectangle.
-? $X$ merata di $(0,1)$, $Y=X^2$. $f_Y(\frac14)$? ¦ $X$ is uniform on $(0,1)$, $Y=X^2$. $f_Y(\frac14)$?
+- Itu tidak bisa ditentukan ¦ That cannot be decided
+^ Untuk peubah yang bebas daerahnya harus berbentuk persegi panjang. ¦ For independent variables the region would have to be a rectangle.
+? $X$ merata di $(0,1)$ dan $Y=X^2$. Berapa $f_Y\left(\frac14\right)$? ¦ $X$ is uniform on $(0,1)$ and $Y=X^2$. What is $f_Y\left(\frac14\right)$?
 + 1
 - 2
 - $\frac14$
 - $\frac12$
-^ $\frac1{2\sqrt y}$ di $y=\frac14$. ¦ $\frac1{2\sqrt y}$ at $y=\frac14$.
-? Jarum 3 cm, garis berjarak 4 cm. Peluang memotong? ¦ A 3 cm needle, lines 4 cm apart. The probability of crossing?
+^ $f_Y(y)=\frac1{2\sqrt y}$, dan $\sqrt{\frac14}=\frac12$. ¦ $f_Y(y)=\frac1{2\sqrt y}$, and $\sqrt{\frac14}=\frac12$.
+? Sebuah jarum 3 cm dijatuhkan di antara garis-garis yang berjarak 4 cm. Berapa peluang bahwa ia memotong sebuah garis? ¦ A 3 cm needle is dropped among lines 4 cm apart. What is the probability that it crosses a line?
 + 0.477
 - 0.75
 - 0.637
 - 0.375
-^ $\frac{6}{4\pi}$.
-? $X,Y$ Gauss baku, bebas. $P(X^2+Y^2>4)$? ¦ $X,Y$ are independent standard Gaussians. $P(X^2+Y^2>4)$?
+^ $\frac{2\ell}{\pi d}=\frac6{4\pi}$.
+? $X$ dan $Y$ saling bebas dan Gauss baku. Berapa $P(X^2+Y^2>4)$? ¦ $X$ and $Y$ are independent and standard Gaussian. What is $P(X^2+Y^2>4)$?
 + 0.135
 - 0.0455
 - 0.0021
 - 0.5
-^ $e^{-4/2}$.
-? Rata-rata yang terbesar dari 4 bilangan merata di $[0,1]$? ¦ The mean of the largest of 4 uniform numbers on $[0,1]$?
+^ Ini $P(R>2)=e^{-4/2}$ untuk jarak Rayleigh. ¦ This is $P(R>2)=e^{-4/2}$ for the Rayleigh distance.
+? Berapa rata-rata yang terbesar dari 4 bilangan yang saling bebas dan merata di $[0,1]$? ¦ What is the mean of the largest of 4 independent numbers, uniform on $[0,1]$?
 + 0.8
 - 1
 - 0.75
 - 0.9375
 ^ $\frac k{n+1}$ dengan $k=n=4$. ¦ $\frac k{n+1}$ with $k=n=4$.
 `),
+
 lesson('pr-konvolusi', 'pr-sinambung', 'Jumlah peubah acak ¦ Sums of random variables', 'Menjumlahkan berarti mengonvolusikan. Gauss satu-satunya yang keluar dengan bentuk yang sama dan variansi yang berhingga. ¦ To add is to convolve. The Gaussian alone comes out in the same shape with a finite variance.', String.raw`
 . Derau dari sepuluh sumber dijumlahkan di satu simpul. Kamu tahu sebaran tiap sumber. Berapa sebaran jumlahnya? Jawabannya operasi yang sudah kamu kenal dari [sistem LTI](#/signals/lessons/konvolusi). ¦ Noise from ten sources adds up at one node. You know the distribution of each. What is the distribution of the sum? The answer is an operation you know from [LTI systems](#/signals/lessons/konvolusi).
 # Konvolusi ¦ Convolution
