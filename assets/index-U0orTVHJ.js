@@ -49256,311 +49256,470 @@ $ acak.py
 - Di 1801 MHz ¦ At 1801 MHz
 - Hanya di 2700 MHz ¦ Only at 2700 MHz
 ^ Frekuensinya $2f_1 - f_2$ dan $2f_2 - f_1$, tepat di sebelah sinyalnya. ¦ Their frequencies are $2f_1 - f_2$ and $2f_2 - f_1$, right beside the signals.
-`)],jy=[...Hta,...tia,...Wta,...Mta,...Kta,...Fta,...Eta,...iia,...ria,...sia,...nia,...eia,...aia,...Jta,...Gta,...Uta,...Ota,...Qta,...Xta,...Zta,...Yta,...Nta,...zta,...Lta],oia=[f("fi-kinematika","fi-gerak","Kinematika ¦ Kinematics","Dari percepatan ke kecepatan ke posisi: dua integral. Lalu lintasan terjauh, dan gerak dilihat dari kendaraan lain. ¦ From acceleration to velocity to position: two integrals. Then the longest throw, and motion seen from another vehicle.",String.raw`
-. Kinematika belum bertanya **kenapa** benda bergerak. Ia cuma menghubungkan tiga fungsi waktu: posisi $\vec r$, kecepatan $\vec v=\dot{\vec r}$, percepatan $\vec a=\dot{\vec v}$. Kalau salah satunya diketahui bersama keadaan awal, dua lainnya ketemu. ¦ Kinematics does not ask **why** things move. It only links three functions of time: position $\vec r$, velocity $\vec v=\dot{\vec r}$, acceleration $\vec a=\dot{\vec v}$. Know one of them and the initial state, and the other two follow.
-# Dua integral ¦ Two integrals
-{! Untuk percepatan tetap: $x=x_0+v_0t+\frac12at^2$ dan $v^2-v_0^2=2a(x-x_0)$. ¦ For constant acceleration: $x=x_0+v_0t+\frac12at^2$ and $v^2-v_0^2=2a(x-x_0)$.
-. **Asumsi:** $a$ tetap sepanjang selang waktunya, gerak di satu garis. ¦ **Assumption:** $a$ is constant over the whole interval, motion along one line.
-. $v=v_0+\int_0^ta\,dt'=v_0+at$, lalu $x=x_0+\int_0^t(v_0+at')dt'$ memberi yang pertama. ¦ $v=v_0+\int_0^ta\,dt'=v_0+at$, then $x=x_0+\int_0^t(v_0+at')dt'$ gives the first.
-. Yang kedua tanpa waktu: $a=\frac{dv}{dt}=v\frac{dv}{dx}$, jadi $\int v\,dv=\int a\,dx$. $\blacksquare$ ¦ The second, without time: $a=\frac{dv}{dt}=v\frac{dv}{dx}$, so $\int v\,dv=\int a\,dx$. $\blacksquare$
-. **Batas berlakunya:** begitu $a$ berubah (pegas, hambatan udara), kedua rumus gugur. Yang tetap benar cuma integralnya, dan $a=v\frac{dv}{dx}$. ¦ **Where it stops:** once $a$ varies (springs, drag) both formulas fail. Only the integrals stay true, and $a=v\frac{dv}{dx}$.
+`)],jy=[...Hta,...tia,...Wta,...Mta,...Kta,...Fta,...Eta,...iia,...ria,...sia,...nia,...eia,...aia,...Jta,...Gta,...Uta,...Ota,...Qta,...Xta,...Zta,...Yta,...Nta,...zta,...Lta],oia=[f("fi-kinematika","fi-gerak","Kinematika ¦ Kinematics","Bab ini menjelaskan posisi, kecepatan, dan percepatan, dan cara menghitung yang satu dari yang lain. Sesudah itu kita mencari lemparan yang paling jauh dan melihat gerak dari kendaraan lain. ¦ This chapter explains position, velocity and acceleration, and how to compute one from another. After that we look for the longest throw and view motion from another vehicle.",String.raw`
+. Mekanika mempelajari gerak benda. Pertanyaannya ada dua: **bagaimana** sebuah benda bergerak, dan **kenapa**. Bab ini hanya membahas yang pertama. Bagian itu disebut kinematika. Penyebab gerak, yaitu gaya, baru muncul di [bab berikutnya](#/physics/lessons/fi-newton). ¦ Mechanics studies the motion of bodies. It asks two questions: **how** a body moves, and **why**. This chapter deals only with the first. That part is called kinematics. The cause of motion, force, appears in the [next chapter](#/physics/lessons/fi-newton).
+. Benda di bab ini kita anggap sebuah titik. Itu boleh kalau ukurannya jauh lebih kecil daripada jarak yang ditempuhnya, dan kalau kita tidak peduli apakah benda itu berputar. Bahasa yang kita pakai adalah [turunan](#/math/lessons/ka-turunan) dan [integral](#/math/lessons/ka-integral). ¦ In this chapter we treat a body as a point. That is allowed if its size is far smaller than the distance it travels, and if we do not care whether it spins. The language we use is that of [derivatives](#/math/lessons/ka-turunan) and [integrals](#/math/lessons/ka-integral).
+# Posisi, kecepatan, percepatan ¦ Position, velocity, acceleration
+. Untuk mengatakan di mana sebuah benda berada, kita memerlukan sebuah titik acuan (titik asal) dan arah-arah sumbu. Bersama-sama keduanya disebut kerangka acuan. ¦ To say where a body is, we need a point of reference (the origin) and the directions of the axes. Together these are called a frame of reference.
+: Posisi $\vec r$ ¦ Position $\vec r$ :: panah (vektor) dari titik asal ke tempat benda itu. Di satu garis cukup satu bilangan $x$, dalam meter, dengan tanda untuk arahnya. ¦ the arrow (vector) from the origin to the place of the body. On a line a single number $x$ is enough, in metres, with a sign for the direction.
+: Kecepatan $\vec v$ ¦ Velocity $\vec v$ :: seberapa cepat posisinya berubah, dan ke arah mana: $\vec v=\frac{d\vec r}{dt}$, dalam m/s. ¦ how fast the position changes, and in what direction: $\vec v=\frac{d\vec r}{dt}$, in m/s.
+: Laju ¦ Speed :: besar kecepatan tanpa arahnya, $v=\lvert\vec v\rvert$. ¦ the size of the velocity without its direction, $v=\lvert\vec v\rvert$.
+: Percepatan $\vec a$ ¦ Acceleration $\vec a$ :: seberapa cepat kecepatannya berubah: $\vec a=\frac{d\vec v}{dt}$, dalam m/s². ¦ how fast the velocity changes: $\vec a=\frac{d\vec v}{dt}$, in m/s².
+. Titik di atas sebuah huruf berarti turunan terhadap waktu, sehingga $\vec v=\dot{\vec r}$ dan $\vec a=\dot{\vec v}=\ddot{\vec r}$. Perhatikan bahwa percepatan tidak sama dengan kecepatan yang besar. Pesawat yang terbang lurus 900 km/jam dengan laju tetap punya percepatan nol. Mobil yang baru mulai bergerak punya kecepatan nol, tetapi percepatannya tidak. ¦ A dot above a letter means a derivative with respect to time, so $\vec v=\dot{\vec r}$ and $\vec a=\dot{\vec v}=\ddot{\vec r}$. Note that acceleration is not the same as a high velocity. An aircraft flying straight at a steady 900 km/h has zero acceleration. A car that is just starting to move has zero velocity, but its acceleration is not zero.
+# Dari percepatan ke posisi: dua integral ¦ From acceleration to position: two integrals
+. Kalau posisinya diketahui, kecepatan dan percepatan didapat dengan menurunkan. Yang lebih sering kita perlukan adalah arah sebaliknya, karena gaya memberi tahu kita percepatannya. Kebalikan dari menurunkan adalah mengintegralkan. Setiap integral memerlukan satu nilai awal: kecepatan awal $v_0$ dan posisi awal $x_0$. ¦ If the position is known, velocity and acceleration follow by differentiating. More often we need the opposite direction, because forces tell us the acceleration. The opposite of differentiating is integrating. Each integral needs one starting value: the initial velocity $v_0$ and the initial position $x_0$.
+. Kasus yang paling sederhana dan paling sering adalah percepatan yang tetap, misalnya benda yang jatuh bebas di dekat permukaan Bumi. ¦ The simplest and most frequent case is constant acceleration, for instance a body falling freely near the surface of the Earth.
+{! Untuk gerak di satu garis dengan percepatan tetap $a$, posisi awal $x_0$, dan kecepatan awal $v_0$: $x=x_0+v_0t+\frac12at^2$ dan $v^2-v_0^2=2a(x-x_0)$. ¦ For motion along a line with constant acceleration $a$, initial position $x_0$ and initial velocity $v_0$: $x=x_0+v_0t+\frac12at^2$ and $v^2-v_0^2=2a(x-x_0)$.
+. **Asumsi:** $a$ tetap selama seluruh selang waktu yang dibahas, dan geraknya di satu garis. ¦ **Assumption:** $a$ is constant during the whole interval considered, and the motion is along one line.
+. **Langkah 1: kecepatannya.** Kecepatan pada waktu $t$ adalah kecepatan awal ditambah semua perubahannya: $v=v_0+\int_0^ta\,dt'$. Karena $a$ tetap, $v=v_0+at$. ¦ **Step 1: the velocity.** The velocity at time $t$ is the initial velocity plus all its changes: $v=v_0+\int_0^ta\,dt'$. Because $a$ is constant, $v=v_0+at$.
+. **Langkah 2: posisinya.** Dengan cara yang sama $x=x_0+\int_0^tv\,dt'=x_0+\int_0^t(v_0+at')\,dt'$. Integralnya memberi $x=x_0+v_0t+\frac12at^2$. ¦ **Step 2: the position.** In the same way $x=x_0+\int_0^tv\,dt'=x_0+\int_0^t(v_0+at')\,dt'$. The integral gives $x=x_0+v_0t+\frac12at^2$.
+. **Langkah 3: hubungan tanpa waktu.** Menurut aturan rantai $a=\frac{dv}{dt}=\frac{dv}{dx}\cdot\frac{dx}{dt}=v\frac{dv}{dx}$. Jadi $v\,dv=a\,dx$. Kita integralkan kiri dari $v_0$ sampai $v$ dan kanan dari $x_0$ sampai $x$: $\frac12(v^2-v_0^2)=a(x-x_0)$. $\blacksquare$ ¦ **Step 3: a relation without time.** By the chain rule $a=\frac{dv}{dt}=\frac{dv}{dx}\cdot\frac{dx}{dt}=v\frac{dv}{dx}$. So $v\,dv=a\,dx$. We integrate the left side from $v_0$ to $v$ and the right side from $x_0$ to $x$: $\frac12(v^2-v_0^2)=a(x-x_0)$. $\blacksquare$
+. **Artinya.** Rumus pertama dipakai kalau waktunya diketahui atau dicari. Rumus kedua dipakai kalau yang diketahui jaraknya, misalnya jarak pengereman. ¦ **What it means.** The first formula is used when the time is given or wanted. The second is used when the distance is given, for instance a braking distance.
+. **Batas berlakunya:** begitu $a$ berubah, misalnya karena pegas atau hambatan udara, kedua rumus itu salah. Yang tetap benar adalah kedua integralnya, dan hubungan $a=v\frac{dv}{dx}$. ¦ **Where it stops:** once $a$ varies, because of a spring or air resistance for instance, both formulas are wrong. What stays true are the two integrals, and the relation $a=v\frac{dv}{dx}$.
 }
-{= Kereta mulai dari diam dengan $a=6-2t$ m/s². Kapan ia paling cepat, kapan berhenti lagi, dan di mana? ¦ A cart starts from rest with $a=6-2t$ m/s². When is it fastest, when does it stop again, and where?
-. $v=6t-t^2$, paling besar di $t=3$ s: 9 m/s. Berhenti di $t=6$ s. $x=3t^2-\frac{t^3}3=108-72=36$ m. ¦ $v=6t-t^2$, largest at $t=3$ s: 9 m/s. It stops at $t=6$ s. $x=3t^2-\frac{t^3}3=108-72=36$ m.
+. Di dekat permukaan Bumi semua benda jatuh dengan percepatan yang sama kalau udara diabaikan. Besarnya $g=9.8$ m/s², dan arahnya ke bawah. ¦ Near the surface of the Earth all bodies fall with the same acceleration if air is neglected. Its size is $g=9.8$ m/s², and it points downwards.
+{= Sebuah kereta kecil mulai dari diam di $x=0$. Percepatannya $a=6-2t$ m/s², dengan $t$ dalam sekon. Kapan kereta itu paling cepat, kapan berhenti lagi, dan di mana? ¦ A cart starts from rest at $x=0$. Its acceleration is $a=6-2t$ m/s², with $t$ in seconds. When is the cart fastest, when does it stop again, and where?
+. **Diketahui:** $v_0=0$, $x_0=0$, dan $a$ yang berubah dengan waktu. Rumus untuk percepatan tetap tidak boleh dipakai, sehingga kita mengintegralkan. ¦ **Given:** $v_0=0$, $x_0=0$, and an $a$ that changes with time. The formulas for constant acceleration may not be used, so we integrate.
+. **Kecepatannya.** $v=\int_0^t(6-2t')\,dt'=6t-t^2$. Nilainya paling besar saat turunannya nol, yaitu saat $a=0$ di $t=3$ s: $v=18-9=9$ m/s. ¦ **The velocity.** $v=\int_0^t(6-2t')\,dt'=6t-t^2$. It is largest when its derivative is zero, that is, when $a=0$ at $t=3$ s: $v=18-9=9$ m/s.
+. **Berhentinya.** $v=t(6-t)=0$ di $t=6$ s. ¦ **Stopping.** $v=t(6-t)=0$ at $t=6$ s.
+. **Tempatnya.** $x=\int_0^6(6t-t^2)\,dt=3\cdot36-\frac{216}3=108-72=36$ m. ¦ **The place.** $x=\int_0^6(6t-t^2)\,dt=3\cdot36-\frac{216}3=108-72=36$ m.
 }
-# Lintasan terjauh ¦ The longest throw
-. Tanpa udara, gerak mendatar dan tegak nggak saling tahu: $x=v\cos\theta\,t$, $y=v\sin\theta\,t-\frac12gt^2$. Hapus $t$: ¦ Without air, horizontal and vertical motion ignore each other: $x=v\cos\theta\,t$, $y=v\sin\theta\,t-\frac12gt^2$. Eliminate $t$:
+# Gerak peluru ¦ The motion of a projectile
+. Sekarang geraknya di dua arah. Sebuah bola dilempar dari titik asal dengan laju $v$, membentuk sudut $\theta$ terhadap garis mendatar. Kita ukur $x$ mendatar dan $y$ ke atas, dan mengabaikan udara. Percepatannya lalu hanya $g$ ke bawah. ¦ Now the motion is in two directions. A ball is thrown from the origin at a speed $v$, at an angle $\theta$ to the horizontal. We measure $x$ horizontally and $y$ upwards, and neglect the air. The only acceleration is then $g$ downwards.
+. Kecepatan awalnya kita uraikan menjadi komponen: mendatar $v\cos\theta$ dan tegak $v\sin\theta$. Kedua arah itu tidak saling mempengaruhi, karena percepatan tegak tidak mengubah kecepatan mendatar. Ke arah mendatar percepatannya nol, dan ke arah tegak $-g$. Jadi ¦ We split the initial velocity into components: $v\cos\theta$ horizontally and $v\sin\theta$ vertically. The two directions do not influence each other, because a vertical acceleration does not change the horizontal velocity. The acceleration is zero horizontally and $-g$ vertically. So
+= x=v\cos\theta\;t,\qquad y=v\sin\theta\;t-\tfrac12gt^2
+. Untuk melihat bentuk lintasannya kita hilangkan waktu. Dari persamaan pertama $t=\frac x{v\cos\theta}$. Kita masukkan ke persamaan kedua dan memakai $\frac1{\cos^2\theta}=1+\tan^2\theta$: ¦ To see the shape of the path we eliminate the time. From the first equation $t=\frac x{v\cos\theta}$. We insert this into the second and use $\frac1{\cos^2\theta}=1+\tan^2\theta$:
 = y=x\tan\theta-\frac{gx^2}{2v^2}\left(1+\tan^2\theta\right)
-{! Titik yang bisa dicapai dengan laju $v$ persis yang ada di bawah parabola $y=\frac{v^2}{2g}-\frac{gx^2}{2v^2}$. ¦ The points reachable with speed $v$ are exactly those under the parabola $y=\frac{v^2}{2g}-\frac{gx^2}{2v^2}$.
-. **Asumsi:** tanpa hambatan udara, $g$ tetap, sudut bebas dipilih. ¦ **Assumption:** no air resistance, constant $g$, any angle allowed.
-. Untuk $(x,y)$ tertentu, persamaan di atas kuadrat dalam $u=\tan\theta$: $\frac{gx^2}{2v^2}u^2-xu+\left(y+\frac{gx^2}{2v^2}\right)=0$. Sudutnya ada tepat kalau diskriminannya $\ge0$: ¦ For given $(x,y)$ the equation above is quadratic in $u=\tan\theta$: $\frac{gx^2}{2v^2}u^2-xu+\left(y+\frac{gx^2}{2v^2}\right)=0$. An angle exists exactly when the discriminant is $\ge0$:
-= x^2-\frac{2gx^2}{v^2}\left(y+\frac{gx^2}{2v^2}\right)\ge0\ \Leftrightarrow\ y\le\frac{v^2}{2g}-\frac{gx^2}{2v^2}\quad\blacksquare
-. Di tepinya kedua sudut menyatu: $\tan\theta=\frac{v^2}{gx}$. ¦ On the edge the two angles merge: $\tan\theta=\frac{v^2}{gx}$.
-. **Batas berlakunya:** bola golf terbang lebih jauh dari ini karena putarannya memberi gaya angkat, dan bulu tangkis jauh lebih pendek. ¦ **Where it stops:** a golf ball flies further because its spin gives lift, and a shuttlecock falls far shorter.
+. Ini parabola. Di tanah yang datar bola itu mendarat lagi di $y=0$, pada jarak $\frac{v^2}g\sin2\theta$. Jarak itu paling jauh untuk $\theta=45°$, dan sama untuk dua sudut yang jumlahnya $90°$. ¦ This is a parabola. On level ground the ball lands again at $y=0$, at a distance of $\frac{v^2}g\sin2\theta$. That distance is largest for $\theta=45°$, and the same for two angles that add up to $90°$.
+. Pertanyaan yang lebih menarik: titik mana saja yang **bisa** dicapai dengan laju $v$, kalau sudutnya bebas dipilih? ¦ A more interesting question: which points **can** be reached at the speed $v$, if the angle may be chosen freely?
+{! Dengan laju awal $v$ dan sudut yang bebas dipilih, titik $(x,y)$ bisa dicapai tepat kalau titik itu berada di bawah atau di parabola batas $y=\frac{v^2}{2g}-\frac{gx^2}{2v^2}$. ¦ With an initial speed $v$ and a freely chosen angle, a point $(x,y)$ can be reached exactly when it lies on or below the limiting parabola $y=\frac{v^2}{2g}-\frac{gx^2}{2v^2}$.
+. **Asumsi:** tidak ada hambatan udara, $g$ tetap, dan semua sudut boleh dipakai. ¦ **Assumption:** there is no air resistance, $g$ is constant, and every angle is allowed.
+. **Langkah 1: baca persamaannya dari sisi lain.** Titik $(x,y)$ diketahui, dan yang dicari sudutnya. Tulis $u=\tan\theta$. Persamaan lintasan menjadi persamaan kuadrat dalam $u$: ¦ **Step 1: read the equation the other way round.** The point $(x,y)$ is given, and we look for the angle. Write $u=\tan\theta$. The equation of the path becomes a quadratic equation in $u$:
+= \frac{gx^2}{2v^2}\,u^2-x\,u+\left(y+\frac{gx^2}{2v^2}\right)=0
+. **Langkah 2: kapan penyelesaiannya ada.** Persamaan kuadrat $Au^2+Bu+C=0$ punya penyelesaian nyata tepat kalau $B^2-4AC\ge0$. Di sini: ¦ **Step 2: when a solution exists.** A quadratic equation $Au^2+Bu+C=0$ has a real solution exactly when $B^2-4AC\ge0$. Here:
+= x^2-\frac{2gx^2}{v^2}\left(y+\frac{gx^2}{2v^2}\right)\ge0
+. **Langkah 3: selesaikan untuk $y$.** Kita bagi dengan $x^2$ dan menyusun ulang: $y\le\frac{v^2}{2g}-\frac{gx^2}{2v^2}$. $\blacksquare$ ¦ **Step 3: solve for $y$.** We divide by $x^2$ and rearrange: $y\le\frac{v^2}{2g}-\frac{gx^2}{2v^2}$. $\blacksquare$
+. **Artinya.** Di bawah parabola batas selalu ada dua sudut yang mencapai titik itu, satu rendah dan satu tinggi. Tepat di batasnya kedua sudut itu menjadi satu, $u=-\frac B{2A}$, yaitu $\tan\theta=\frac{v^2}{gx}$. Di atasnya tidak ada sudut yang cukup. ¦ **What it means.** Below the limiting parabola there are always two angles that reach the point, a low one and a high one. Exactly on the limit these two merge into one, $u=-\frac B{2A}$, that is, $\tan\theta=\frac{v^2}{gx}$. Above it no angle is enough.
+. **Batas berlakunya:** udara mengubah gambar ini. Bola golf terbang lebih jauh, karena putarannya memberi gaya angkat. Kok bulu tangkis mendarat jauh lebih dekat. ¦ **Where it stops:** air changes this picture. A golf ball flies further, because its spin gives lift. A shuttlecock lands far closer.
 }
-& fi-lintasan Lintasan dengan laju 20 m/s dan parabola batasnya. Geser sudutnya. ¦ Trajectories at 20 m/s and the limiting parabola. Move the angle.
-{= Lempar batu dengan laju 20 m/s mendaki lereng $30°$. Sudut mana yang paling jauh, dan sejauh apa? ¦ You throw a stone at 20 m/s up a $30°$ slope. Which angle goes furthest, and how far?
-. Potong parabola batas dengan $x=R\cos\beta$, $y=R\sin\beta$: $R=\frac{v^2}{g(1+\sin\beta)}=\frac{40.8}{1.5}=27.2$ m. ¦ Cut the limiting parabola with $x=R\cos\beta$, $y=R\sin\beta$: $R=\frac{v^2}{g(1+\sin\beta)}=\frac{40.8}{1.5}=27.2$ m.
-. $\tan\theta=\frac{v^2}{gR\cos\beta}=\frac{1+\sin\beta}{\cos\beta}$, jadi $\theta=45°+\frac\beta2=60°$: tepat membagi dua sudut antara lereng dan garis tegak. ¦ $\tan\theta=\frac{v^2}{gR\cos\beta}=\frac{1+\sin\beta}{\cos\beta}$, so $\theta=45°+\frac\beta2=60°$: exactly halfway between the slope and the vertical.
+& fi-lintasan Lintasan bola dengan laju 20 m/s bersama parabola batasnya. Geser sudut lemparnya dan perhatikan bahwa setiap lintasan menyentuh parabola batas di satu titik. ¦ The path of a ball thrown at 20 m/s together with the limiting parabola. Move the launch angle and notice that every path touches the limiting parabola at one point.
+{= Kamu berdiri di kaki lereng dengan kemiringan $\beta=30°$ dan melempar batu ke atas lereng dengan laju 20 m/s. Sudut mana yang memberi jarak paling jauh di sepanjang lereng, dan berapa jarak itu? ¦ You stand at the foot of a slope inclined at $\beta=30°$ and throw a stone up the slope at 20 m/s. Which angle gives the greatest distance along the slope, and what is that distance?
+. **Gagasannya.** Titik terjauh di lereng adalah tempat lereng memotong parabola batas. Titik di lereng pada jarak $R$ punya $x=R\cos\beta$ dan $y=R\sin\beta$. ¦ **The idea.** The farthest point on the slope is where the slope cuts the limiting parabola. A point on the slope at a distance $R$ has $x=R\cos\beta$ and $y=R\sin\beta$.
+. **Jaraknya.** Kita masukkan: $R\sin\beta=\frac{v^2}{2g}-\frac{gR^2\cos^2\beta}{2v^2}$. Dengan $\cos^2\beta=(1-\sin\beta)(1+\sin\beta)$ akar positifnya $R=\frac{v^2}{g(1+\sin\beta)}$. Angkanya $\frac{400}{9.8\cdot1.5}=27.2$ m. ¦ **The distance.** Inserting this gives $R\sin\beta=\frac{v^2}{2g}-\frac{gR^2\cos^2\beta}{2v^2}$. With $\cos^2\beta=(1-\sin\beta)(1+\sin\beta)$ the positive root is $R=\frac{v^2}{g(1+\sin\beta)}$. In numbers $\frac{400}{9.8\cdot1.5}=27.2$ m.
+. **Sudutnya.** Di batas $\tan\theta=\frac{v^2}{gx}=\frac{v^2}{gR\cos\beta}=\frac{1+\sin\beta}{\cos\beta}$. Untuk $\beta=30°$ itu $\frac{1.5}{0.866}=1.732$, sehingga $\theta=60°$. ¦ **The angle.** On the limit $\tan\theta=\frac{v^2}{gx}=\frac{v^2}{gR\cos\beta}=\frac{1+\sin\beta}{\cos\beta}$. For $\beta=30°$ this is $\frac{1.5}{0.866}=1.732$, so $\theta=60°$.
+. **Artinya.** Secara umum $\theta=45°+\frac\beta2$. Itu tepat di tengah antara lereng dan garis tegak. Untuk tanah datar, $\beta=0$, hasilnya kembali $45°$. ¦ **What it means.** In general $\theta=45°+\frac\beta2$. That is exactly halfway between the slope and the vertical. For level ground, $\beta=0$, we get $45°$ back.
 }
 # Gerak relatif ¦ Relative motion
-. $\vec v_{A/C}=\vec v_{A/B}+\vec v_{B/C}$. Pilih pengamat yang membuat soalnya diam. ¦ $\vec v_{A/C}=\vec v_{A/B}+\vec v_{B/C}$. Choose the observer for whom the problem stands still.
-. Sungai selebar 100 m, arus 3 m/s, perahu 4 m/s. Hadapkan lurus ke seberang: 25 s, hanyut 75 m. Mau mendarat tepat di seberang: $\sqrt{4^2-3^2}=2.65$ m/s, 37.8 s. ¦ A river 100 m wide flows at 3 m/s, the boat does 4 m/s. Point straight across: 25 s, drifting 75 m. To land exactly opposite: $\sqrt{4^2-3^2}=2.65$ m/s, 37.8 s.
+. Kecepatan selalu diukur terhadap sesuatu. Penumpang yang duduk di kereta diam terhadap kereta, tetapi bergerak terhadap rel. Tulis $\vec v_{A/B}$ untuk kecepatan benda $A$ yang diukur oleh pengamat $B$. Posisi $A$ dari $C$ adalah posisi $A$ dari $B$ ditambah posisi $B$ dari $C$. Kalau keduanya diturunkan terhadap waktu: ¦ A velocity is always measured relative to something. A passenger sitting in a train is at rest relative to the train but moves relative to the rails. Write $\vec v_{A/B}$ for the velocity of body $A$ as measured by observer $B$. The position of $A$ from $C$ is the position of $A$ from $B$ plus that of $B$ from $C$. Differentiating with respect to time:
+= \vec v_{A/C}=\vec v_{A/B}+\vec v_{B/C}
+. Yang dijumlahkan vektor, jadi arahnya ikut dihitung. Banyak soal menjadi mudah kalau kita memilih pengamat yang tepat, misalnya yang ikut bergerak bersama salah satu benda. ¦ These are vectors, so their directions count. Many problems become easy if we choose the right observer, for instance one who moves along with one of the bodies.
+. **Contoh: menyeberangi sungai.** Sungainya selebar 100 m dan airnya mengalir 3 m/s. Perahunya bergerak 4 m/s terhadap air. ¦ **Example: crossing a river.** The river is 100 m wide and its water flows at 3 m/s. The boat moves at 4 m/s relative to the water.
+* Kalau perahu diarahkan lurus ke seberang, seluruh 4 m/s dipakai untuk menyeberang. Waktunya $\frac{100}4=25$ s, dan selama itu arus membawanya $3\cdot25=75$ m ke hilir. ¦ If the boat points straight across, all of the 4 m/s goes into crossing. The time is $\frac{100}4=25$ s, and meanwhile the current carries it $3\cdot25=75$ m downstream.
+* Kalau perahu harus mendarat tepat di seberang, komponen 3 m/s dipakai untuk melawan arus. Yang tersisa $\sqrt{4^2-3^2}=2.65$ m/s, sehingga waktunya 37.8 s. ¦ If the boat has to land exactly opposite, a component of 3 m/s is spent against the current. What remains is $\sqrt{4^2-3^2}=2.65$ m/s, so the time is 37.8 s.
+# Ringkasan ¦ Summary
+| Besaran atau hasil ¦ Quantity or result | Rumus ¦ Formula | Syarat ¦ Condition |
+| Kecepatan, percepatan ¦ Velocity, acceleration | $\vec v=\dot{\vec r}$, $\vec a=\dot{\vec v}$ | Selalu ¦ Always |
+| Percepatan tanpa waktu ¦ Acceleration without time | $a=v\frac{dv}{dx}$ | Gerak di satu garis ¦ Motion along a line |
+| Posisi ¦ Position | $x=x_0+v_0t+\frac12at^2$ | $a$ tetap ¦ constant $a$ |
+| Laju dan jarak ¦ Speed and distance | $v^2-v_0^2=2a(x-x_0)$ | $a$ tetap ¦ constant $a$ |
+| Lintasan peluru ¦ Path of a projectile | $y=x\tan\theta-\frac{gx^2}{2v^2}(1+\tan^2\theta)$ | Tanpa udara ¦ Without air |
+| Batas jangkauan ¦ Limit of the reach | $y=\frac{v^2}{2g}-\frac{gx^2}{2v^2}$ | Sudut bebas ¦ Free angle |
+| Kecepatan relatif ¦ Relative velocity | $\vec v_{A/C}=\vec v_{A/B}+\vec v_{B/C}$ | Laju jauh di bawah laju cahaya ¦ Speeds far below that of light |
 # Tantangan ¦ Challenges
-{ Laju terkecil untuk melempar bola lewat puncak tembok setinggi 6 m yang berjarak 8 m? ¦ The smallest speed that throws a ball over the top of a wall 6 m high and 8 m away?
-. Titik $(d,h)$ harus ada tepat di parabola batas: $v^4-2ghv^2-g^2d^2=0$, $v^2=g\left(h+\sqrt{h^2+d^2}\right)=9.8\cdot16$, $v=12.5$ m/s. ¦ The point $(d,h)$ must lie on the limiting parabola: $v^4-2ghv^2-g^2d^2=0$, $v^2=g\left(h+\sqrt{h^2+d^2}\right)=9.8\cdot16$, $v=12.5$ m/s.
+{ **Lewat tembok.** Sebuah tembok setinggi $h=6$ m berdiri pada jarak $d=8$ m. Berapa laju terkecil untuk melempar bola dari tanah lewat puncaknya? Udara diabaikan. ¦ **Over the wall.** A wall of height $h=6$ m stands at a distance of $d=8$ m. What is the smallest speed that throws a ball from the ground over its top? Neglect the air.
+. **Langkah 1.** Dengan laju terkecil puncak tembok berada tepat di parabola batas: $h=\frac{v^2}{2g}-\frac{gd^2}{2v^2}$. ¦ **Step 1.** At the smallest speed the top of the wall lies exactly on the limiting parabola: $h=\frac{v^2}{2g}-\frac{gd^2}{2v^2}$.
+. **Langkah 2.** Dikali $2gv^2$ ini menjadi persamaan kuadrat dalam $v^2$: $v^4-2ghv^2-g^2d^2=0$. Akar positifnya $v^2=g\left(h+\sqrt{h^2+d^2}\right)$. ¦ **Step 2.** Multiplied by $2gv^2$ this becomes a quadratic equation in $v^2$: $v^4-2ghv^2-g^2d^2=0$. Its positive root is $v^2=g\left(h+\sqrt{h^2+d^2}\right)$.
+. **Langkah 3.** $\sqrt{36+64}=10$, sehingga $v^2=9.8\cdot16=156.8$ dan $v=12.5$ m/s. ¦ **Step 3.** $\sqrt{36+64}=10$, so $v^2=9.8\cdot16=156.8$ and $v=12.5$ m/s.
 }
-{ Empat semut di sudut persegi bersisi $a$ masing-masing selalu mengejar tetangganya dengan laju $v$. Kapan mereka bertemu? ¦ Four ants at the corners of a square of side $a$ each always chase their neighbour at speed $v$. When do they meet?
-. Dari simetri mereka selalu membentuk persegi yang menyusut. Gerak yang dikejar tegak lurus garis penghubung, jadi jaraknya berkurang dengan laju tepat $v$: $t=\frac av$. Untuk segi-$n$: $\frac{a}{v\left(1-\cos\frac{2\pi}n\right)}$. ¦ By symmetry they always form a shrinking square. The target moves at right angles to the line between them, so the distance shrinks at exactly $v$: $t=\frac av$. For an $n$-gon: $\frac{a}{v\left(1-\cos\frac{2\pi}n\right)}$.
+{ **Empat semut.** Empat semut berdiri di sudut-sudut persegi bersisi $a$. Mulai saat yang sama setiap semut berjalan dengan laju $v$, selalu tepat ke arah tetangganya berikutnya. Kapan mereka bertemu? ¦ **Four ants.** Four ants stand at the corners of a square of side $a$. From the same moment each ant walks at a speed $v$, always exactly towards the next neighbour. When do they meet?
+. **Langkah 1: simetri.** Keempat semut melakukan hal yang sama, sehingga mereka selalu membentuk persegi. Persegi itu berputar dan menyusut. ¦ **Step 1: symmetry.** All four ants do the same thing, so they always form a square. That square turns and shrinks.
+. **Langkah 2: laju sisinya menyusut.** Semut yang mengejar mendekat dengan laju $v$ di sepanjang sisi. Semut yang dikejar bergerak tegak lurus sisi itu, sehingga pada saat itu tidak menjauh maupun mendekat. Jarak mereka berkurang dengan laju tepat $v$, dan $t=\frac av$. ¦ **Step 2: how fast the side shrinks.** The chasing ant approaches at a speed $v$ along the side. The chased ant moves at right angles to that side, so at that moment it neither recedes nor approaches. Their distance shrinks at exactly $v$, and $t=\frac av$.
+. **Umumnya.** Di segi-$n$ beraturan yang dikejar menjauh dengan komponen $v\cos\frac{2\pi}n$, sehingga $t=\frac{a}{v\left(1-\cos\frac{2\pi}n\right)}$. Untuk $n=4$ kosinusnya nol. ¦ **In general.** In a regular $n$-gon the chased ant recedes with a component $v\cos\frac{2\pi}n$, so $t=\frac{a}{v\left(1-\cos\frac{2\pi}n\right)}$. For $n=4$ the cosine is zero.
 }
-{ Buktikan bahwa dari titik $O$, semua luncuran lurus tanpa gesek yang dilepas bersamaan ke berbagai arah ada di satu **lingkaran** pada tiap saat. ¦ Prove that beads released together from $O$ along frictionless straight chutes in all directions lie on one **circle** at every moment.
-. Luncuran bersudut $\phi$ dari garis tegak: jaraknya $s=\frac12g\cos\phi\,t^2$. Itu persamaan polar lingkaran lewat $O$ dengan garis tengah $\frac12gt^2$ tegak ke bawah. $\blacksquare$ ¦ A chute at angle $\phi$ from the vertical: distance $s=\frac12g\cos\phi\,t^2$. That is the polar equation of a circle through $O$ with vertical diameter $\frac12gt^2$. $\blacksquare$
-. Jalur tercepat dari titik ke lereng: cari lingkaran seperti itu yang menyinggung lerengnya. ¦ The quickest chute from a point to a slope: find such a circle tangent to the slope.
+{ **Manik di banyak kawat.** Dari titik $O$ banyak kawat lurus yang licin menuju ke bawah ke segala arah. Di setiap kawat sebuah manik dilepas dari $O$ pada saat yang sama. Buktikan bahwa pada setiap saat semua manik berada di satu lingkaran. ¦ **Beads on many wires.** From a point $O$ many smooth straight wires lead downwards in all directions. On every wire a bead is released from $O$ at the same moment. Prove that at every moment all beads lie on one circle.
+. **Langkah 1.** Ambil kawat yang membentuk sudut $\phi$ dengan garis tegak. Hanya komponen $g$ di sepanjang kawat yang mempercepat maniknya, yaitu $g\cos\phi$. Setelah waktu $t$ jaraknya $s=\frac12g\cos\phi\;t^2$. ¦ **Step 1.** Take a wire at an angle $\phi$ to the vertical. Only the component of $g$ along the wire accelerates its bead, namely $g\cos\phi$. After a time $t$ its distance is $s=\frac12g\cos\phi\;t^2$.
+. **Langkah 2.** Tulis $D=\frac12gt^2$. Persamaan $s=D\cos\phi$ di [koordinat polar](#/math/lessons/ka-polar) adalah lingkaran yang melewati $O$ dengan garis tengah $D$ yang menggantung tegak dari $O$. $D$ sama untuk semua kawat. $\blacksquare$ ¦ **Step 2.** Write $D=\frac12gt^2$. The equation $s=D\cos\phi$ in [polar coordinates](#/math/lessons/ka-polar) is a circle through $O$ whose diameter $D$ hangs vertically from $O$. $D$ is the same for all wires. $\blacksquare$
+. **Kegunaannya.** Jalur lurus yang tercepat dari sebuah titik ke sebuah lereng adalah jalur menuju titik singgung lingkaran seperti itu dengan lerengnya. ¦ **Its use.** The quickest straight path from a point to a slope leads to the point where such a circle touches the slope.
 }
-? Grafik $v(t)$: luas di bawahnya adalah... ¦ The area under a $v(t)$ graph is...
-+ perpindahan ¦ displacement
-- percepatan ¦ acceleration
-- gaya ¦ force
-- laju rata-rata ¦ average speed
-^ $\int v\,dt$.
-? Kecepatan awal dijadikan dua kali, pengeremannya sama. Jarak berhentinya? ¦ Twice the initial speed, the same braking. The stopping distance?
+? Sebuah grafik menunjukkan kecepatan $v$ terhadap waktu $t$. Apa arti luas di bawah grafik itu? ¦ A graph shows the velocity $v$ against the time $t$. What does the area under the graph stand for?
++ Perpindahan benda ¦ The displacement of the body
+- Percepatan benda ¦ The acceleration of the body
+- Gaya pada benda ¦ The force on the body
+- Laju rata-rata benda ¦ The average speed of the body
+^ Luas itu $\int v\,dt$, dan integral kecepatan adalah perubahan posisi. Percepatan adalah kemiringan grafiknya. ¦ The area is $\int v\,dt$, and the integral of the velocity is the change in position. The acceleration is the slope of the graph.
+? Kecepatan awal sebuah mobil dijadikan dua kali, dan pengeremannya tetap sama kuat. Berapa kali jarak berhentinya? ¦ The initial speed of a car is doubled, and it brakes just as hard. How many times longer is its stopping distance?
 + 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
 - 8 kali ¦ 8 times
-- Sama ¦ The same
-^ $\frac{v^2}{2a}$.
-? Dua sudut memberi jarak mendatar yang sama. Kalau satunya $25°$, yang lain? ¦ Two angles give the same range on level ground. One is $25°$; the other?
+- Tetap sama ¦ It stays the same
+^ Dari $v^2-v_0^2=2ax$ dengan $v=0$ jarak berhentinya $\frac{v_0^2}{2\lvert a\rvert}$, sebanding dengan kuadrat lajunya. ¦ From $v^2-v_0^2=2ax$ with $v=0$ the stopping distance is $\frac{v_0^2}{2\lvert a\rvert}$, proportional to the square of the speed.
+? Dua bola dilempar dengan laju yang sama dan mendarat di tempat yang sama di tanah datar. Yang satu dilempar dengan sudut $25°$. Berapa sudut yang lain? ¦ Two balls are thrown at the same speed and land at the same place on level ground. One was thrown at $25°$. What was the angle of the other?
 + $65°$
 - $45°$
 - $50°$
 - $75°$
-^ $\sin2\theta$ simetris di sekitar $45°$. ¦ $\sin2\theta$ is symmetric about $45°$.
-? Di puncak lintasan bola, percepatannya? ¦ At the top of a ball's path its acceleration is?
-+ $g$ ke bawah ¦ $g$ downwards
-- 0
-- $g$ mendatar ¦ $g$ horizontal
-- Searah kecepatannya ¦ Along its velocity
-^ Yang nol hanya komponen tegak kecepatannya. ¦ Only the vertical velocity is zero.
-? Hujan jatuh tegak 8 m/s, kamu lari 6 m/s. Payungnya dimiringkan berapa dari tegak? ¦ Rain falls vertically at 8 m/s and you run at 6 m/s. How far from vertical do you tilt the umbrella?
+^ Jaraknya sebanding dengan $\sin2\theta$, dan itu sama untuk $\theta$ dan $90°-\theta$. ¦ The distance is proportional to $\sin2\theta$, which is the same for $\theta$ and $90°-\theta$.
+? Berapa percepatan sebuah bola tepat di puncak lintasannya, kalau udara diabaikan? ¦ What is the acceleration of a ball exactly at the top of its path, neglecting air?
++ $g$, ke bawah ¦ $g$, downwards
+- Nol ¦ Zero
+- $g$, mendatar ¦ $g$, horizontal
+- Searah kecepatannya ¦ In the direction of its velocity
+^ Di puncak hanya komponen tegak **kecepatannya** yang nol. Gravitasi tetap menariknya ke bawah, sehingga percepatannya $g$ di sepanjang lintasan. ¦ At the top only the vertical component of its **velocity** is zero. Gravity still pulls it down, so its acceleration is $g$ all along the path.
+? Hujan jatuh tegak dengan laju 8 m/s, dan kamu berlari dengan laju 6 m/s. Berapa derajat dari garis tegak payungmu harus dimiringkan? ¦ Rain falls vertically at 8 m/s, and you run at 6 m/s. By how many degrees from the vertical should you tilt your umbrella?
 + $36.9°$
 - $53.1°$
 - $45°$
 - $0°$
-^ $\tan\phi=\frac68$.
-? $a=-kv$ dengan $k$ tetap. Rumus $v^2-v_0^2=2ax$...? ¦ $a=-kv$ with constant $k$. The formula $v^2-v_0^2=2ax$...?
-+ Nggak berlaku; pakai $v\frac{dv}{dx}=-kv$ ¦ Fails; use $v\frac{dv}{dx}=-kv$
-- Berlaku dengan $a=-kv_0$ ¦ Holds with $a=-kv_0$
-- Berlaku kalau $x$ kecil saja, tanpa galat ¦ Holds without error for small $x$
-- Berlaku dengan $a$ rata-rata waktu ¦ Holds with the time average of $a$
-^ Hasilnya $v=v_0-kx$: berhenti di $\frac{v_0}k$. ¦ It gives $v=v_0-kx$: it stops at $\frac{v_0}k$.
-`),f("fi-newton","fi-gerak","Hukum Newton dan gaya kendala ¦ Newton's laws and constraint forces","Gambar satu benda, tulis semua gaya padanya, samakan dengan $m\\vec a$. Lalu biarkan tali dan bidang yang bicara. ¦ Draw one body, write every force on it, set it equal to $m\\vec a$. Then let the strings and surfaces speak.",String.raw`
-. Tiga kalimat Newton: (1) ada kerangka tempat benda bebas bergerak lurus beraturan, (2) di kerangka itu $\sum\vec F=m\vec a$, (3) gaya selalu berpasangan, sama besar dan berlawanan, di **dua benda berbeda**. ¦ Newton in three sentences: (1) there are frames in which a free body moves uniformly, (2) in them $\sum\vec F=m\vec a$, (3) forces come in pairs, equal and opposite, on **two different bodies**.
-{! Kalau hukum kedua berlaku di satu kerangka, ia berlaku di semua kerangka yang bergerak lurus beraturan terhadapnya. ¦ If the second law holds in one frame, it holds in every frame moving uniformly relative to it.
-. **Asumsi:** waktu dan massa sama untuk semua pengamat, dan gaya hanya bergantung pada jarak dan kecepatan **relatif** antarbenda. ¦ **Assumption:** time and mass are the same for all observers, and forces depend only on distances and **relative** velocities of bodies.
-. $\vec r'=\vec r-\vec Vt$, jadi $\vec v'=\vec v-\vec V$ dan $\vec a'=\vec a$. Selisih posisi dan selisih kecepatan nggak berubah, jadi $\vec F'=\vec F$. $\blacksquare$ ¦ $\vec r'=\vec r-\vec Vt$, so $\vec v'=\vec v-\vec V$ and $\vec a'=\vec a$. Differences of position and velocity are unchanged, so $\vec F'=\vec F$. $\blacksquare$
-. **Batas berlakunya:** di kerangka yang dipercepat $\vec A$ harus ditambah gaya semu $-m\vec A$. Dan dekat laju cahaya waktunya sendiri berubah. ¦ **Where it stops:** in a frame accelerating at $\vec A$ you must add a fictitious force $-m\vec A$. And near the speed of light time itself changes.
+^ Terhadap kamu hujan itu juga bergerak 6 m/s ke arahmu. Kemiringannya $\tan\phi=\frac68$. ¦ Relative to you the rain also moves at 6 m/s towards you. Its tilt is $\tan\phi=\frac68$.
+? Sebuah benda melambat menurut $a=-kv$ dengan $k$ tetap. Bolehkah kita memakai $v^2-v_0^2=2ax$? ¦ A body slows down according to $a=-kv$ with constant $k$. May we use $v^2-v_0^2=2ax$?
++ Tidak; kita memakai $v\frac{dv}{dx}=-kv$ ¦ No; we use $v\frac{dv}{dx}=-kv$
+- Ya, dengan $a=-kv_0$ ¦ Yes, with $a=-kv_0$
+- Ya, kalau $x$ kecil, tanpa galat ¦ Yes, without error if $x$ is small
+- Ya, dengan rata-rata $a$ terhadap waktu ¦ Yes, with the time average of $a$
+^ Percepatannya berubah bersama kecepatan. Dari $\frac{dv}{dx}=-k$ didapat $v=v_0-kx$, sehingga benda itu berhenti di $x=\frac{v_0}k$. ¦ The acceleration changes along with the velocity. From $\frac{dv}{dx}=-k$ we get $v=v_0-kx$, so the body stops at $x=\frac{v_0}k$.
+`),f("fi-newton","fi-gerak","Hukum Newton dan gaya kendala ¦ Newton's laws and constraint forces","Bab ini menjelaskan apa itu gaya dan massa, ketiga hukum Newton, dan cara memakainya langkah demi langkah untuk balok, tali, dan katrol. ¦ This chapter explains what force and mass are, Newton's three laws, and how to use them step by step for blocks, strings and pulleys.",String.raw`
+. Di [bab sebelumnya](#/physics/lessons/fi-kinematika) kita menghitung gerak kalau percepatannya diketahui. Sekarang kita menjawab dari mana percepatan itu datang. Jawabannya: dari gaya, yaitu tarikan atau dorongan yang dilakukan satu benda pada benda lain. ¦ In the [previous chapter](#/physics/lessons/fi-kinematika) we computed motion from a known acceleration. Now we answer where that acceleration comes from. The answer is: from forces, the pulls and pushes that one body exerts on another.
+# Gaya, massa, dan tiga hukum ¦ Force, mass and three laws
+: Gaya $\vec F$ ¦ Force $\vec F$ :: tarikan atau dorongan satu benda pada benda lain. Gaya punya besar dan arah, jadi berupa vektor. Satuannya newton, 1 N = 1 kg·m/s². ¦ a pull or push of one body on another. A force has a size and a direction, so it is a vector. Its unit is the newton, 1 N = 1 kg·m/s².
+: Massa $m$ ¦ Mass $m$ :: seberapa sulit kecepatan sebuah benda diubah, dalam kilogram. Massa tidak bergantung pada tempat. ¦ how hard it is to change the velocity of a body, in kilograms. Mass does not depend on place.
+: Berat ¦ Weight :: gaya gravitasi pada sebuah benda. Di permukaan Bumi besarnya $mg$. Berat adalah gaya, dalam newton, bukan massa. ¦ the force of gravity on a body. On the surface of the Earth its size is $mg$. Weight is a force, in newtons, not a mass.
+: Kerangka inersial ¦ Inertial frame :: kerangka acuan tempat benda yang tidak dikenai gaya apa pun diam atau bergerak lurus dengan laju tetap. ¦ a frame of reference in which a body with no forces on it is at rest or moves in a straight line at constant speed.
+. Hukum Newton terdiri dari tiga pernyataan. ¦ Newton's laws are three statements.
+* **Hukum pertama.** Kerangka inersial itu ada. Benda tidak memerlukan gaya untuk terus bergerak, hanya untuk **mengubah** geraknya. ¦ **First law.** Inertial frames exist. A body needs no force to keep moving, only to **change** its motion.
+* **Hukum kedua.** Di kerangka inersial jumlah semua gaya pada sebuah benda sama dengan massanya kali percepatannya: $\sum\vec F=m\vec a$. Tanda $\sum$ berarti semua gaya dijumlahkan sebagai vektor. ¦ **Second law.** In an inertial frame the sum of all forces on a body equals its mass times its acceleration: $\sum\vec F=m\vec a$. The sign $\sum$ means that all forces are added as vectors.
+* **Hukum ketiga.** Kalau benda $A$ mengerjakan gaya pada $B$, maka $B$ mengerjakan gaya yang sama besar dan berlawanan arah pada $A$. Kedua gaya itu bekerja pada **dua benda yang berbeda**, sehingga tidak pernah saling menghapus di satu benda. ¦ **Third law.** If body $A$ exerts a force on $B$, then $B$ exerts a force of equal size and opposite direction on $A$. The two forces act on **two different bodies**, so they never cancel on a single body.
+. Permukaan Bumi hampir merupakan kerangka inersial. Bagaimana dengan kereta yang melaju tetap? Di dalamnya kita bisa minum teh seperti di rumah. Pernyataan berikut menjelaskan sebabnya. ¦ The surface of the Earth is almost an inertial frame. What about a train at constant speed? In it we can drink tea as we do at home. The following statement explains why.
+{! Kalau hukum kedua berlaku di satu kerangka, hukum itu juga berlaku di setiap kerangka yang bergerak lurus dengan kecepatan tetap terhadapnya. ¦ If the second law holds in one frame, it also holds in every frame that moves in a straight line at constant velocity relative to it.
+. **Asumsi:** waktu dan massa sama untuk semua pengamat, dan gaya hanya bergantung pada jarak dan kecepatan **relatif** antarbenda. ¦ **Assumption:** time and mass are the same for all observers, and forces depend only on distances and **relative** velocities between bodies.
+. **Langkah 1: posisi.** Kerangka kedua bergerak dengan kecepatan tetap $\vec V$. Benda yang berada di $\vec r$ menurut kerangka pertama berada di $\vec r'=\vec r-\vec Vt$ menurut yang kedua. ¦ **Step 1: positions.** The second frame moves at a constant velocity $\vec V$. A body at $\vec r$ in the first frame is at $\vec r'=\vec r-\vec Vt$ in the second.
+. **Langkah 2: percepatan.** Turunkan dua kali: $\vec v'=\vec v-\vec V$, lalu $\vec a'=\vec a$, karena $\vec V$ tetap. ¦ **Step 2: accelerations.** Differentiate twice: $\vec v'=\vec v-\vec V$, then $\vec a'=\vec a$, because $\vec V$ is constant.
+. **Langkah 3: gaya.** Selisih posisi dan selisih kecepatan dua benda sama di kedua kerangka, karena $\vec Vt$ dan $\vec V$ saling hapus. Jadi gayanya sama, $\vec F'=\vec F$, dan $\vec F'=m\vec a'$. $\blacksquare$ ¦ **Step 3: forces.** Differences of position and of velocity between two bodies are the same in both frames, because $\vec Vt$ and $\vec V$ cancel. So the force is the same, $\vec F'=\vec F$, and $\vec F'=m\vec a'$. $\blacksquare$
+. **Artinya.** Tidak ada percobaan mekanika di dalam kereta yang bisa menunjukkan bahwa kereta itu bergerak, selama kecepatannya tetap. ¦ **What it means.** No experiment in mechanics inside a train can show that the train is moving, as long as its velocity is constant.
+. **Batas berlakunya:** di kerangka yang dipercepat dengan $\vec A$ terhadap kerangka inersial, setiap benda tampak dikenai gaya tambahan $-m\vec A$. Ini disebut **gaya semu**, karena tidak ada benda yang mengerjakannya. Dan di dekat laju cahaya waktu tidak lagi sama untuk semua pengamat. ¦ **Where it stops:** in a frame that accelerates at $\vec A$ relative to an inertial one, every body seems to feel an additional force $-m\vec A$. This is called a **fictitious force**, because no body exerts it. And near the speed of light time is no longer the same for all observers.
 }
-# Resep yang selalu jalan ¦ A recipe that always works
-* Pilih satu benda. Gambar **hanya** gaya yang bekerja padanya, dari benda lain yang bisa kamu sebut namanya. ¦ Choose one body. Draw **only** forces acting on it, from other bodies you can name.
-* Pilih sumbu searah percepatannya. Tulis $\sum F=ma$ per sumbu. ¦ Choose axes along its acceleration. Write $\sum F=ma$ per axis.
-* Tulis kendalanya: tali tak mulur, benda tetap di bidang. Hitung: jumlah persamaan harus sama dengan jumlah yang dicari. ¦ Write the constraints: strings do not stretch, bodies stay on surfaces. Count: as many equations as unknowns.
-| Gaya ¦ Force | Rumusnya ¦ Its formula | Sering salah ¦ Often wrong
-| Normal | Dari kendala ¦ From the constraint | Bukan selalu $mg$ ¦ Not always $mg$
-| Tegangan tali ¦ Tension | Dari kendala ¦ From the constraint | Bukan berat beban ¦ Not the load's weight
-| Gesek statis ¦ Static friction | $f\le\mu_sN$ | Bukan $=\mu_sN$, kecuali di batas slip ¦ Not $=\mu_sN$, except on the verge of slipping
-| Gesek kinetis ¦ Kinetic friction | $f=\mu_kN$ | Arahnya melawan gerak **relatif** ¦ Against the **relative** motion
-{= Balok di lereng $30°$, $\mu_s=0.4$, $\mu_k=0.3$. Apakah ia meluncur, dan seberapa cepat? ¦ A block on a $30°$ slope, $\mu_s=0.4$, $\mu_k=0.3$. Does it slide, and how fast?
-. Diam butuh $mg\sin\theta\le\mu_smg\cos\theta$, yaitu $\tan\theta\le\mu_s$. $0.577>0.4$: meluncur, $a=g(\sin\theta-\mu_k\cos\theta)=2.35$ m/s². Massanya hilang. ¦ Rest needs $mg\sin\theta\le\mu_smg\cos\theta$, that is $\tan\theta\le\mu_s$. $0.577>0.4$: it slides, $a=g(\sin\theta-\mu_k\cos\theta)=2.35$ m/s². The mass drops out.
+# Gaya yang sering muncul ¦ Forces that appear often
+. Rumus gravitasi di dekat Bumi sederhana: $mg$ ke bawah. Gaya-gaya berikut lebih sulit, karena besarnya menyesuaikan diri dengan keadaan. ¦ The formula for gravity near the Earth is simple: $mg$ downwards. The following forces are harder, because their size adapts to the situation.
+: Gaya normal $N$ ¦ Normal force $N$ :: dorongan sebuah permukaan pada benda yang menyentuhnya, tegak lurus permukaan itu ("normal" berarti tegak lurus). ¦ the push of a surface on a body touching it, perpendicular to that surface ("normal" means perpendicular).
+: Tegangan tali $T$ ¦ Tension $T$ :: gaya tarik yang diteruskan oleh tali. Tali hanya bisa menarik, tidak bisa mendorong. ¦ the pulling force passed on by a string. A string can only pull, never push.
+: Gaya kendala ¦ Constraint force :: gaya yang mencegah gerak tertentu, seperti menembus meja atau meregangkan tali. Besarnya tidak punya rumus sendiri, tetapi mengikuti dari syarat bahwa gerak itu tidak terjadi. ¦ a force that prevents a certain motion, such as passing through a table or stretching a string. It has no formula of its own, but follows from the condition that the motion does not happen.
+: Gesekan statis ¦ Static friction :: gaya sejajar permukaan yang menahan dua benda supaya tidak saling bergeser. Besarnya secukupnya, paling besar $\mu_sN$. ¦ a force along the surface that keeps two bodies from sliding over each other. It is as large as necessary, at most $\mu_sN$.
+: Gesekan kinetis ¦ Kinetic friction :: gaya sejajar permukaan saat kedua benda sudah saling bergeser. Besarnya $\mu_kN$ dan arahnya melawan gerak relatifnya. ¦ the force along the surface once the two bodies are sliding. Its size is $\mu_kN$ and it opposes the relative motion.
+. $\mu_s$ dan $\mu_k$ adalah koefisien gesekan, bilangan tanpa satuan yang diukur untuk setiap pasangan bahan. Biasanya $\mu_k$ sedikit lebih kecil daripada $\mu_s$. Tabel ini memuat kesalahan yang paling sering terjadi. ¦ $\mu_s$ and $\mu_k$ are the coefficients of friction, numbers without a unit that are measured for each pair of materials. Usually $\mu_k$ is a little smaller than $\mu_s$. This table lists the most common mistakes.
+| Gaya ¦ Force | Dari mana besarnya ¦ Where its size comes from | Kesalahan yang sering ¦ Common mistake |
+| Normal $N$ ¦ Normal force $N$ | Dari kendala ¦ From the constraint | Menganggapnya selalu $mg$ ¦ Taking it to be $mg$ always |
+| Tegangan $T$ ¦ Tension $T$ | Dari kendala ¦ From the constraint | Menganggapnya sama dengan berat beban ¦ Taking it to equal the weight of the load |
+| Gesekan statis ¦ Static friction | $f\le\mu_sN$ | Menulis $f=\mu_sN$ padahal belum di batas geser ¦ Writing $f=\mu_sN$ although it is not on the verge of slipping |
+| Gesekan kinetis ¦ Kinetic friction | $f=\mu_kN$ | Mengarahkannya melawan gerak terhadap tanah, bukan gerak **relatif** ¦ Pointing it against the motion over the ground, not the **relative** motion |
+# Cara mengerjakan soal ¦ How to solve a problem
+. Hampir semua soal di bab ini bisa dikerjakan dengan empat langkah yang sama. ¦ Almost every problem in this chapter can be solved in the same four steps.
+* **Pilih satu benda** dan gambarlah sendirian, dengan semua gaya **padanya** sebagai panah. Untuk setiap gaya kamu harus bisa menyebut benda mana yang mengerjakannya. Gambar ini disebut diagram benda bebas. ¦ **Choose one body** and draw it alone, with all forces **on it** as arrows. For every force you must be able to name the body that exerts it. This drawing is called a free-body diagram.
+* **Pilih sumbu.** Paling mudah kalau salah satunya searah percepatan. Uraikan setiap gaya menjadi komponen dan tulis $\sum F=ma$ untuk setiap sumbu. ¦ **Choose axes.** It is easiest if one of them points along the acceleration. Split every force into components and write $\sum F=ma$ for each axis.
+* **Tulis kendalanya.** Misalnya: talinya tidak memanjang, atau baloknya tetap di permukaan. ¦ **Write down the constraints.** For example: the string does not stretch, or the block stays on the surface.
+* **Hitung persamaannya.** Banyaknya harus sama dengan banyaknya besaran yang dicari. Kalau kurang, ada kendala yang terlewat. ¦ **Count the equations.** There must be as many as there are unknowns. If there are too few, a constraint is missing.
+{= Sebuah balok bermassa $m$ diletakkan di lereng dengan kemiringan $\theta=30°$. Koefisien gesekannya $\mu_s=0.4$ dan $\mu_k=0.3$. Apakah balok itu meluncur, dan kalau ya, dengan percepatan berapa? ¦ A block of mass $m$ is placed on a slope inclined at $\theta=30°$. The coefficients of friction are $\mu_s=0.4$ and $\mu_k=0.3$. Does the block slide, and if so, with what acceleration?
+. **Gaya-gayanya.** Pada balok bekerja tiga gaya: berat $mg$ ke bawah, gaya normal $N$ tegak lurus lereng, dan gesekan $f$ di sepanjang lereng ke atas. Kita pilih sumbu di sepanjang lereng dan tegak lurus lereng. ¦ **The forces.** Three forces act on the block: the weight $mg$ downwards, the normal force $N$ perpendicular to the slope, and friction $f$ up along the slope. We choose axes along the slope and perpendicular to it.
+. **Tegak lurus lereng.** Balok tidak bergerak ke arah itu, sehingga $N=mg\cos\theta$. Perhatikan bahwa ini bukan $mg$. ¦ **Perpendicular to the slope.** The block does not move in that direction, so $N=mg\cos\theta$. Note that this is not $mg$.
+. **Apakah bisa diam?** Berat menarik ke bawah lereng dengan $mg\sin\theta$. Gesekan statis paling besar $\mu_smg\cos\theta$. Balok diam kalau $\sin\theta\le\mu_s\cos\theta$, yaitu $\tan\theta\le\mu_s$. Di sini $\tan30°=0.577$ lebih besar daripada 0.4, sehingga balok itu meluncur. ¦ **Can it stay at rest?** Its weight pulls down the slope with $mg\sin\theta$. Static friction is at most $\mu_smg\cos\theta$. The block stays at rest if $\sin\theta\le\mu_s\cos\theta$, that is, $\tan\theta\le\mu_s$. Here $\tan30°=0.577$ is larger than 0.4, so the block slides.
+. **Percepatannya.** Sekarang gesekannya kinetis: $ma=mg\sin\theta-\mu_kmg\cos\theta$. Jadi $a=9.8(0.5-0.3\cdot0.866)=2.35$ m/s². Massanya hilang: balok yang berat dan yang ringan meluncur sama cepat. ¦ **The acceleration.** Friction is now kinetic: $ma=mg\sin\theta-\mu_kmg\cos\theta$. So $a=9.8(0.5-0.3\cdot0.866)=2.35$ m/s². The mass drops out: a heavy and a light block slide equally fast.
 }
-# Katrol dan kendala ¦ Pulleys and constraints
-{! Untuk tali ringan tak mulur di katrol ringan tanpa gesekan, tegangannya sama di kedua sisi, dan percepatan bebannya mengikuti dari panjang tali yang tetap. ¦ For a light unstretchable string on a light frictionless pulley, the tension is equal on both sides, and the loads' accelerations follow from the fixed length.
-. **Asumsi:** massa tali dan katrol diabaikan. ¦ **Assumption:** string and pulley have negligible mass.
-. Potongan tali bermassa nol: $T_1-T_2=0\cdot a$. Katrol bermassa nol dengan poros licin: torsi totalnya juga nol. ¦ A massless piece of string: $T_1-T_2=0\cdot a$. A massless pulley on a smooth axle: its net torque is zero too.
-. Untuk katrol **bergerak** yang ditopang dua utas tali, dengan beban $m_1$ di ujung satunya: $x_1+2x_2=$ tetap, jadi $a_1=-2a_2$. $\blacksquare$ ¦ For a **moving** pulley held by two strands, with $m_1$ on the other end: $x_1+2x_2=$ constant, so $a_1=-2a_2$. $\blacksquare$
-. **Batas berlakunya:** kalau katrolnya bermassa, $T_1\ne T_2$, dan selisihnya memutar katrol (materi rotasi). ¦ **Where it stops:** if the pulley has mass, $T_1\ne T_2$, and the difference turns it (the rotation lesson).
+# Tali, katrol, dan kendala ¦ Strings, pulleys and constraints
+. Katrol adalah roda dengan alur untuk tali. Katrol **tetap** hanya membelokkan arah tarikan. Katrol **bergerak** tergantung di talinya sendiri dan ikut naik turun, dan bebannya digantung di katrol itu. ¦ A pulley is a wheel with a groove for a string. A **fixed** pulley only changes the direction of a pull. A **moving** pulley hangs in the string itself and travels up and down, with the load attached to it.
+{! Untuk tali yang ringan dan tidak memanjang, di katrol yang ringan dan tanpa gesekan, tegangannya sama di kedua sisi katrol. Kalau beban $m_1$ tergantung di ujung tali dan katrol bergerak ditopang dua utas tali yang sama, maka $a_1=-2a_2$. ¦ For a light string that does not stretch, on a light pulley without friction, the tension is the same on both sides of the pulley. If a load $m_1$ hangs from the end of the string and a moving pulley is held by two strands of the same string, then $a_1=-2a_2$.
+. **Asumsi:** massa tali dan massa katrol jauh lebih kecil daripada massa bebannya, dan panjang tali tetap. ¦ **Assumption:** the masses of string and pulley are far smaller than those of the loads, and the length of the string is fixed.
+. **Langkah 1: sepanjang tali yang lurus.** Untuk sepotong tali bermassa nol hukum kedua memberi $T_1-T_2=0\cdot a=0$. Tegangannya sama di kedua ujung potongan itu, secepat apa pun talinya bergerak. ¦ **Step 1: along a straight string.** For a piece of string with zero mass the second law gives $T_1-T_2=0\cdot a=0$. The tension is the same at both ends of that piece, however fast the string moves.
+. **Langkah 2: di katrol.** Untuk memutar katrol tanpa massa dan tanpa gesekan tidak diperlukan gaya. Kedua sisi tali karena itu menarik sama kuat. ¦ **Step 2: at the pulley.** No force is needed to turn a pulley without mass and friction. The two sides of the string therefore pull equally hard.
+. **Langkah 3: panjang tali.** Ukur semua posisi ke bawah: $x_1$ untuk beban di ujung tali dan $x_2$ untuk katrol bergerak. Dua utas menuju katrol bergerak, sehingga panjang talinya $x_1+2x_2+$ tetapan. Panjang ini tidak berubah. ¦ **Step 3: the length of the string.** Measure all positions downwards: $x_1$ for the load on the end of the string and $x_2$ for the moving pulley. Two strands lead to the moving pulley, so the length of the string is $x_1+2x_2+$ a constant. This length does not change.
+. **Langkah 4.** Turunkan dua kali terhadap waktu: $a_1+2a_2=0$. $\blacksquare$ ¦ **Step 4.** Differentiate twice with respect to time: $a_1+2a_2=0$. $\blacksquare$
+. **Artinya.** Katrol bergerak ditarik dua utas, jadi dengan gaya $2T$. Gayanya menjadi dua kali, tetapi jaraknya hanya separuh. ¦ **What it means.** The moving pulley is pulled by two strands, that is, with a force of $2T$. The force is doubled, but the distance is only half.
+. **Batas berlakunya:** katrol yang bermassa memerlukan torsi untuk mulai berputar. Lalu $T_1\ne T_2$, dan selisihnya yang memutar katrol itu. Ini dibahas di [bab rotasi](#/physics/lessons/fi-rotasi). ¦ **Where it stops:** a pulley with mass needs a torque to start turning. Then $T_1\ne T_2$, and it is the difference that turns the pulley. This is treated in the [chapter on rotation](#/physics/lessons/fi-rotasi).
 }
-{= $m_1=2$ kg tergantung di ujung tali, $m_2=3$ kg di katrol bergerak. Cari percepatan dan tegangannya. ¦ $m_1=2$ kg hangs on the string's end, $m_2=3$ kg on the moving pulley. Find the acceleration and the tension.
-. $m_1g-T=m_1a_1$ dan $2T-m_2g=m_2\frac{a_1}2$. Hapus $T$: ¦ $m_1g-T=m_1a_1$ and $2T-m_2g=m_2\frac{a_1}2$. Eliminate $T$:
-= a_1=\frac{2(2m_1-m_2)}{4m_1+m_2}g=1.78\ \text{m/s}^2,\quad T=16.0\ \text{N}
-. Setimbang kalau $m_2=2m_1$, sesuai harapan: katrol bergerak menggandakan gaya. ¦ Balanced when $m_2=2m_1$, as expected: a moving pulley doubles the force.
+{= Beban $m_1=2$ kg tergantung di ujung tali, dan beban $m_2=3$ kg di katrol bergerak. Keduanya dilepas dari diam. Berapa percepatan $m_1$ dan tegangan talinya? ¦ A load $m_1=2$ kg hangs from the end of the string, and a load $m_2=3$ kg from the moving pulley. Both are released from rest. What are the acceleration of $m_1$ and the tension in the string?
+. **Persamaannya.** Ambil $a_1$ positif ke bawah. Karena kendalanya $m_2$ lalu naik dengan percepatan $\frac{a_1}2$. ¦ **The equations.** Take $a_1$ as positive downwards. By the constraint $m_2$ then rises with an acceleration of $\frac{a_1}2$.
+* Untuk $m_1$, ke bawah: $m_1g-T=m_1a_1$. ¦ For $m_1$, downwards: $m_1g-T=m_1a_1$.
+* Untuk $m_2$, ke atas: $2T-m_2g=m_2\frac{a_1}2$. ¦ For $m_2$, upwards: $2T-m_2g=m_2\frac{a_1}2$.
+. **Penyelesaiannya.** Ada dua persamaan untuk $a_1$ dan $T$. Kalikan yang pertama dengan 2 dan jumlahkan, sehingga $T$ hilang: ¦ **The solution.** There are two equations for $a_1$ and $T$. Multiply the first by 2 and add, so that $T$ drops out:
+= a_1=\frac{2(2m_1-m_2)}{4m_1+m_2}\,g=\frac{2\cdot1}{11}\cdot9.8=1.78\ \text{m/s}^2
+. Lalu $T=m_1(g-a_1)=2\cdot8.02=16.0$ N. Itu lebih kecil daripada berat $m_1$, 19.6 N, karena $m_1$ dipercepat ke bawah. ¦ Then $T=m_1(g-a_1)=2\cdot8.02=16.0$ N. That is less than the weight of $m_1$, 19.6 N, because $m_1$ accelerates downwards.
+. **Pemeriksaan.** Kalau $m_2=2m_1$ percepatannya nol. Itu masuk akal: katrol bergerak menggandakan gaya, sehingga beban $m_1$ mengimbangi beban yang dua kali lebih berat. ¦ **Check.** If $m_2=2m_1$ the acceleration is zero. That makes sense: a moving pulley doubles the force, so the load $m_1$ balances one that is twice as heavy.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula |
+| Hukum kedua Newton ¦ Newton's second law | $\sum\vec F=m\vec a$ |
+| Hukum ketiga Newton ¦ Newton's third law | $\vec F_{A\to B}=-\vec F_{B\to A}$ |
+| Gaya semu di kerangka yang dipercepat ¦ Fictitious force in an accelerating frame | $-m\vec A$ |
+| Lereng: syarat diam ¦ Slope: condition for rest | $\tan\theta\le\mu_s$ |
+| Lereng: percepatan meluncur ¦ Slope: acceleration when sliding | $g(\sin\theta-\mu_k\cos\theta)$ |
+| Dua beban di katrol tetap ¦ Two loads over a fixed pulley | $a=\frac{m_2-m_1}{m_1+m_2}g$, $T=\frac{2m_1m_2}{m_1+m_2}g$ |
+| Katrol bergerak ¦ Moving pulley | $a_1=-2a_2$ |
 # Tantangan ¦ Challenges
-{ Menarik peti seberat $mg$ di lantai dengan gesekan $\mu$. Sudut tarikan mana yang paling hemat gaya? ¦ You pull a crate of weight $mg$ over a floor with friction $\mu$. Which pulling angle needs the least force?
-. $F\cos\theta=\mu(mg-F\sin\theta)$, jadi $F=\frac{\mu mg}{\cos\theta+\mu\sin\theta}$. Penyebutnya paling besar $\sqrt{1+\mu^2}$ di $\tan\theta=\mu$. ¦ $F\cos\theta=\mu(mg-F\sin\theta)$, so $F=\frac{\mu mg}{\cos\theta+\mu\sin\theta}$. The denominator is at most $\sqrt{1+\mu^2}$, at $\tan\theta=\mu$.
-. Untuk $\mu=0.5$: $26.6°$, dan gayanya $0.447mg$, bukan $0.5mg$. ¦ For $\mu=0.5$: $26.6°$, and the force is $0.447mg$, not $0.5mg$.
+{ **Tarikan yang paling hemat.** Kamu menarik peti seberat $mg$ di lantai mendatar dengan tali. Koefisien gesekannya $\mu$. Sudut tali mana terhadap lantai yang memerlukan gaya paling kecil supaya peti bergerak dengan laju tetap? ¦ **The most economical pull.** You pull a crate of weight $mg$ over a level floor with a rope. The coefficient of friction is $\mu$. Which angle of the rope to the floor needs the smallest force to move the crate at constant speed?
+. **Langkah 1.** Komponen tegak tarikannya ikut mengangkat peti, sehingga $N=mg-F\sin\theta$. Laju tetap berarti $F\cos\theta=\mu N$. ¦ **Step 1.** The vertical component of the pull helps to carry the crate, so $N=mg-F\sin\theta$. Constant speed means $F\cos\theta=\mu N$.
+. **Langkah 2.** Jadi $F=\frac{\mu mg}{\cos\theta+\mu\sin\theta}$. Penyebutnya paling besar $\sqrt{1+\mu^2}$, dan itu tercapai di $\tan\theta=\mu$. ¦ **Step 2.** So $F=\frac{\mu mg}{\cos\theta+\mu\sin\theta}$. The denominator is at most $\sqrt{1+\mu^2}$, which is reached at $\tan\theta=\mu$.
+. **Langkah 3.** Untuk $\mu=0.5$ sudutnya $26.6°$, dan gayanya $\frac{0.5}{\sqrt{1.25}}mg=0.447mg$, bukan $0.5mg$. ¦ **Step 3.** For $\mu=0.5$ the angle is $26.6°$, and the force is $\frac{0.5}{\sqrt{1.25}}mg=0.447mg$, not $0.5mg$.
 }
-{ Balok $m$ di atas baji $M$ bersudut $\theta$. Semuanya licin. Cari percepatan baji. ¦ A block $m$ on a wedge $M$ of angle $\theta$. Everything is smooth. Find the wedge's acceleration.
-. Di kerangka baji (dipercepat $A$), balok merasakan gaya semu $mA$ dan nggak bergerak tegak lurus bidang: $N=mg\cos\theta-mA\sin\theta$. Baji: $N\sin\theta=MA$. ¦ In the wedge's frame (accelerating at $A$) the block feels a fictitious force $mA$ and does not move perpendicular to the surface: $N=mg\cos\theta-mA\sin\theta$. The wedge: $N\sin\theta=MA$.
+{ **Baji yang ikut bergerak.** Sebuah balok $m$ berada di atas baji $M$ dengan sudut $\theta$. Baji itu berdiri di lantai mendatar. Semua permukaannya licin. Cari percepatan $A$ bajinya. ¦ **A wedge that moves too.** A block $m$ lies on a wedge $M$ of angle $\theta$. The wedge stands on a level floor. All surfaces are smooth. Find the acceleration $A$ of the wedge.
+. **Langkah 1: pilih kerangka.** Di kerangka baji balok hanya bergerak di sepanjang permukaannya. Kerangka itu dipercepat, sehingga pada balok kita tambahkan gaya semu $mA$, mendatar, berlawanan dengan percepatan baji. ¦ **Step 1: choose a frame.** In the frame of the wedge the block only moves along its surface. That frame accelerates, so we add a fictitious force $mA$ on the block, horizontal, opposite to the acceleration of the wedge.
+. **Langkah 2: tegak lurus permukaan.** Ke arah itu balok tidak bergerak terhadap baji: $N+mA\sin\theta=mg\cos\theta$. ¦ **Step 2: perpendicular to the surface.** In that direction the block does not move relative to the wedge: $N+mA\sin\theta=mg\cos\theta$.
+. **Langkah 3: bajinya.** Di kerangka lantai baji didorong ke samping oleh balok dengan $N\sin\theta=MA$. Hapus $N$: ¦ **Step 3: the wedge.** In the frame of the floor the block pushes the wedge sideways with $N\sin\theta=MA$. Eliminate $N$:
 = A=\frac{mg\sin\theta\cos\theta}{M+m\sin^2\theta}
-. Periksa: $M\to\infty$ memberi 0, dan $\theta\to0$ atau $90°$ juga. ¦ Check: $M\to\infty$ gives 0, and so do $\theta\to0$ and $90°$.
+. **Pemeriksaan.** Baji yang sangat berat tidak bergerak: $M\to\infty$ memberi 0. Untuk $\theta\to0$ dan $\theta\to90°$ hasilnya juga 0, karena balok lalu tidak mendorong ke samping. ¦ **Check.** A very heavy wedge does not move: $M\to\infty$ gives 0. For $\theta\to0$ and $\theta\to90°$ the result is 0 too, because the block then does not push sideways.
 }
-{ Balok $m$ di atas papan $M$ di lantai licin, gesekan antara keduanya $\mu$. Gaya terbesar supaya mereka tetap bersama, kalau ditarik di papan? Kalau ditarik di balok? ¦ A block $m$ lies on a plank $M$ on a smooth floor, with friction $\mu$ between them. The largest force that keeps them together, pulling the plank? Pulling the block?
-. Tarik papan: balok hanya digerakkan gesekan, $a\le\mu g$, jadi $F\le\mu(m+M)g$. ¦ Pulling the plank: only friction moves the block, $a\le\mu g$, so $F\le\mu(m+M)g$.
-. Tarik balok: papan yang digerakkan gesekan, $a\le\frac{\mu mg}M$, jadi $F\le\frac{\mu m(m+M)g}M$. Taplak meja ditarik cepat justru untuk melewati batas pertama. ¦ Pulling the block: now friction moves the plank, $a\le\frac{\mu mg}M$, so $F\le\frac{\mu m(m+M)g}M$. A tablecloth is jerked precisely to exceed the first limit.
+{ **Tetap bersama.** Balok $m$ terletak di atas papan $M$ di lantai yang licin. Koefisien gesekan di antara balok dan papan $\mu$. Berapa gaya mendatar terbesar yang tidak membuat keduanya saling bergeser, kalau papannya yang ditarik? Bagaimana kalau baloknya yang ditarik? ¦ **Staying together.** A block $m$ lies on a plank $M$ on a smooth floor. The coefficient of friction between block and plank is $\mu$. What is the largest horizontal force that does not make them slide over each other, if the plank is pulled? And if the block is pulled?
+. **Papan ditarik.** Balok hanya digerakkan oleh gesekan, paling besar $\mu mg$. Percepatannya karena itu paling besar $\mu g$. Keduanya bergerak bersama, sehingga $F\le\mu(m+M)g$. ¦ **Pulling the plank.** The block is moved only by friction, at most $\mu mg$. Its acceleration is therefore at most $\mu g$. Both move together, so $F\le\mu(m+M)g$.
+. **Balok ditarik.** Sekarang papanlah yang hanya digerakkan gesekan, dengan percepatan paling besar $\frac{\mu mg}M$. Jadi $F\le\frac{\mu m(m+M)g}M$. ¦ **Pulling the block.** Now it is the plank that is moved only by friction, with an acceleration of at most $\frac{\mu mg}M$. So $F\le\frac{\mu m(m+M)g}M$.
+. **Artinya.** Orang yang mencabut taplak dari bawah piring menariknya dengan cepat supaya batas pertama terlewati. Piringnya lalu hanya mendapat percepatan kecil dalam waktu yang singkat. ¦ **What it means.** Someone who whips a tablecloth from under the plates pulls fast in order to exceed the first limit. The plates then get only a small acceleration for a short time.
 }
-? Buku diam di meja. Pasangan aksi-reaksi berat buku adalah... ¦ A book rests on a table. The reaction partner of its weight is...
-+ tarikan buku pada Bumi ¦ the book's pull on the Earth
-- gaya normal dari meja ¦ the normal force of the table
-- tekanan buku ke meja ¦ the book's push on the table
-- gesekan ¦ friction
-^ Pasangan selalu jenis gaya yang sama, di dua benda. ¦ Partners are the same kind of force, on two bodies.
-? Lift naik dan melambat 2 m/s². Orang 60 kg. Timbangannya? ¦ A lift moves up while slowing at 2 m/s². A 60 kg person. The scale shows?
+? Sebuah buku terletak diam di meja. Gaya mana yang merupakan pasangan aksi-reaksi dari berat buku itu? ¦ A book lies at rest on a table. Which force is the action-reaction partner of the weight of the book?
++ Tarikan gravitasi buku pada Bumi ¦ The gravitational pull of the book on the Earth
+- Gaya normal dari meja pada buku ¦ The normal force of the table on the book
+- Tekanan buku pada meja ¦ The push of the book on the table
+- Gesekan di antara buku dan meja ¦ The friction between book and table
+^ Pasangan aksi-reaksi selalu jenis gaya yang sama dan bekerja pada dua benda yang berbeda. Gaya normal memang sama besar dengan berat di sini, tetapi keduanya bekerja pada buku yang sama. ¦ Action-reaction partners are always the same kind of force and act on two different bodies. The normal force does equal the weight here, but both act on the same book.
+? Sebuah lift naik dan melambat dengan 2 m/s². Di dalamnya orang bermassa 60 kg berdiri di atas timbangan. Berapa gaya yang ditunjukkan timbangan itu? ¦ A lift moves up while slowing down at 2 m/s². Inside it a person of mass 60 kg stands on a scale. What force does the scale show?
 + 468 N
 - 588 N
 - 708 N
 - 120 N
-^ $m(g-2)$.
-? Dua beban 3 kg dan 5 kg di katrol tetap. Percepatannya? ¦ Loads of 3 kg and 5 kg over a fixed pulley. The acceleration?
+^ Melambat saat naik berarti percepatannya ke bawah: $mg-N=m\cdot2$, sehingga $N=60(9.8-2)=468$ N. ¦ Slowing down while rising means that the acceleration points down: $mg-N=m\cdot2$, so $N=60(9.8-2)=468$ N.
+? Beban 3 kg dan 5 kg tergantung di kedua ujung tali yang melewati katrol tetap. Berapa percepatannya? ¦ Loads of 3 kg and 5 kg hang from the two ends of a string over a fixed pulley. What is their acceleration?
 + 2.45 m/s²
 - 9.8 m/s²
 - 4.9 m/s²
 - 3.7 m/s²
-^ $\frac{2}{8}g$.
-? Tegangan tali di soal itu? ¦ The tension in that problem?
+^ Selisih beratnya $2g$ mempercepat seluruh massa 8 kg: $\frac28g=2.45$ m/s². ¦ The difference in weight, $2g$, accelerates the whole mass of 8 kg: $\frac28g=2.45$ m/s².
+? Berapa tegangan tali di soal dengan beban 3 kg dan 5 kg itu? ¦ What is the tension in the string in that problem with the loads of 3 kg and 5 kg?
 + 36.8 N
 - 49 N
 - 29.4 N
 - 78.4 N
-^ $\frac{2m_1m_2}{m_1+m_2}g$, di antara kedua beratnya. ¦ $\frac{2m_1m_2}{m_1+m_2}g$, between the two weights.
-? Peti 10 kg diam, didorong 20 N, $\mu_s=0.5$. Gesekannya? ¦ A 10 kg crate at rest is pushed with 20 N, $\mu_s=0.5$. The friction?
+^ $T=3(9.8+2.45)=36.8$ N. Itu berada di antara kedua beratnya, 29.4 N dan 49 N. ¦ $T=3(9.8+2.45)=36.8$ N. It lies between the two weights, 29.4 N and 49 N.
+? Sebuah peti 10 kg diam di lantai dengan $\mu_s=0.5$. Kamu mendorongnya mendatar dengan 20 N. Berapa gaya gesekannya? ¦ A crate of 10 kg is at rest on a floor with $\mu_s=0.5$. You push it horizontally with 20 N. What is the force of friction?
 + 20 N
 - 49 N
-- 0
+- 0 N
 - 98 N
-^ Statis: secukupnya, sampai batas 49 N. ¦ Static: just enough, up to 49 N.
-? Bandul di mobil yang dipercepat $a$ miring dengan sudut? ¦ A pendulum in a car accelerating at $a$ tilts by?
+^ Gesekan statis hanya sebesar yang diperlukan. 20 N masih di bawah batasnya $0.5\cdot98=49$ N, sehingga petinya diam dan gesekannya tepat 20 N. ¦ Static friction is only as large as needed. 20 N is still below its limit of $0.5\cdot98=49$ N, so the crate stays at rest and the friction is exactly 20 N.
+? Sebuah bandul tergantung di dalam mobil yang dipercepat mendatar dengan $a$. Berapa sudut talinya terhadap garis tegak kalau bandul itu diam terhadap mobil? ¦ A pendulum hangs inside a car that accelerates horizontally at $a$. What is the angle of its string to the vertical when it is at rest relative to the car?
 + $\arctan\frac ag$
 - $\arcsin\frac ag$
 - $\arctan\frac ga$
 - $\arccos\frac ag$
-^ Gravitasi efektif $(-a,-g)$. ¦ The effective gravity is $(-a,-g)$.
-`),f("fi-melingkar","fi-gerak","Gerak melingkar ¦ Circular motion","Berbelok adalah percepatan, walau lajunya tetap. Dari tikungan jalan sampai satelit. ¦ Turning is acceleration, even at constant speed. From road bends to satellites.",String.raw`
-. Benda yang melingkar terus-menerus "jatuh" ke arah pusat. Pertanyaannya selalu sama: gaya **nyata** mana yang menyediakan percepatan itu? ¦ A body going round keeps "falling" towards the centre. The question is always the same: which **real** force supplies that acceleration?
-# Percepatan di koordinat polar ¦ Acceleration in polar coordinates
-{! $\vec a=\left(\ddot r-r\dot\theta^2\right)\hat r+\left(r\ddot\theta+2\dot r\dot\theta\right)\hat\theta$. ¦ $\vec a=\left(\ddot r-r\dot\theta^2\right)\hat r+\left(r\ddot\theta+2\dot r\dot\theta\right)\hat\theta$.
-. **Asumsi:** gerak di bidang, $r$ dan $\theta$ punya turunan kedua. ¦ **Assumption:** motion in a plane, $r$ and $\theta$ twice differentiable.
-. $\hat r=(\cos\theta,\sin\theta)$ dan $\hat\theta=(-\sin\theta,\cos\theta)$, jadi $\dot{\hat r}=\dot\theta\hat\theta$ dan $\dot{\hat\theta}=-\dot\theta\hat r$. ¦ $\hat r=(\cos\theta,\sin\theta)$ and $\hat\theta=(-\sin\theta,\cos\theta)$, so $\dot{\hat r}=\dot\theta\hat\theta$ and $\dot{\hat\theta}=-\dot\theta\hat r$.
-. $\vec v=\dot r\hat r+r\dot\theta\hat\theta$. Turunkan sekali lagi dan kumpulkan. $\blacksquare$ ¦ $\vec v=\dot r\hat r+r\dot\theta\hat\theta$. Differentiate again and collect. $\blacksquare$
-. Untuk $r$ tetap: $-r\omega^2=-\frac{v^2}r$ ke pusat, dan $r\dot\omega$ sepanjang lintasan. ¦ For constant $r$: $-r\omega^2=-\frac{v^2}r$ towards the centre, and $r\dot\omega$ along the path.
-. **Batas berlakunya:** kalau lintasannya bukan lingkaran, "$\frac{v^2}r$" memakai jari-jari **kelengkungan** setempat, bukan jarak ke titik asal. ¦ **Where it stops:** if the path is no circle, "$\frac{v^2}r$" uses the local radius of **curvature**, not the distance to the origin.
+^ Mendatar $T\sin\phi=ma$ dan tegak $T\cos\phi=mg$. Perbandingannya $\tan\phi=\frac ag$. ¦ Horizontally $T\sin\phi=ma$ and vertically $T\cos\phi=mg$. Their ratio is $\tan\phi=\frac ag$.
+`),f("fi-melingkar","fi-gerak","Gerak melingkar ¦ Circular motion","Bab ini menjelaskan kenapa benda yang berbelok selalu dipercepat, dan gaya mana yang menyediakannya: di tikungan jalan, di ember yang diputar, dan di orbit satelit. ¦ This chapter explains why a turning body always accelerates, and which force supplies it: on road bends, in a whirled bucket and in the orbit of a satellite.",String.raw`
+. Sebuah mobil melewati tikungan dengan laju tetap 60 km/jam. Apakah mobil itu dipercepat? Jawabannya ya. Percepatan adalah perubahan **kecepatan**, dan kecepatan punya arah. Kalau arahnya berubah, ada percepatan, walaupun lajunya tetap. ¦ A car goes round a bend at a steady 60 km/h. Is it accelerating? The answer is yes. Acceleration is a change of **velocity**, and velocity has a direction. If the direction changes there is an acceleration, even at constant speed.
+. Menurut [hukum kedua Newton](#/physics/lessons/fi-newton) percepatan memerlukan gaya. Jadi di setiap gerak melingkar pertanyaannya sama: gaya **nyata** mana yang membelokkan benda itu? Di tikungan gesekan ban, di orbit gravitasi, di ayunan tali. ¦ By [Newton's second law](#/physics/lessons/fi-newton) an acceleration needs a force. So in every circular motion the question is the same: which **real** force turns the body? On a bend it is the friction of the tyres, in an orbit gravity, on a swing the rope.
+# Koordinat polar ¦ Polar coordinates
+. Untuk gerak yang mengelilingi satu titik, $x$ dan $y$ kurang praktis. Kita memakai koordinat polar. ¦ For motion around a point, $x$ and $y$ are not practical. We use polar coordinates.
+: Koordinat polar ¦ Polar coordinates :: jarak $r$ dari titik pusat dan sudut $\theta$ dari arah tetap, dalam radian. $x=r\cos\theta$ dan $y=r\sin\theta$. ¦ the distance $r$ from a centre and the angle $\theta$ from a fixed direction, in radians. $x=r\cos\theta$ and $y=r\sin\theta$.
+: Vektor satuan $\hat r$ dan $\hat\theta$ ¦ Unit vectors $\hat r$ and $\hat\theta$ :: panah sepanjang 1. $\hat r$ menunjuk menjauhi pusat, dan $\hat\theta$ tegak lurus padanya, ke arah $\theta$ bertambah. ¦ arrows of length 1. $\hat r$ points away from the centre, and $\hat\theta$ is perpendicular to it, in the direction of increasing $\theta$.
+: Kecepatan sudut $\omega$ ¦ Angular velocity $\omega$ :: laju perubahan sudut, $\omega=\dot\theta$, dalam radian per sekon. Satu putaran penuh adalah $2\pi$ radian. ¦ the rate of change of the angle, $\omega=\dot\theta$, in radians per second. A full turn is $2\pi$ radians.
+: Periode $T$ ¦ Period $T$ :: waktu untuk satu putaran, $T=\frac{2\pi}\omega$. ¦ the time for one turn, $T=\frac{2\pi}\omega$.
+. Yang perlu diperhatikan: kedua vektor satuan itu ikut berputar bersama benda. Jadi keduanya juga harus diturunkan terhadap waktu. ¦ What needs attention: these two unit vectors turn along with the body. So they too have to be differentiated with respect to time.
+{! Di koordinat polar percepatannya $\vec a=\left(\ddot r-r\dot\theta^2\right)\hat r+\left(r\ddot\theta+2\dot r\dot\theta\right)\hat\theta$. ¦ In polar coordinates the acceleration is $\vec a=\left(\ddot r-r\dot\theta^2\right)\hat r+\left(r\ddot\theta+2\dot r\dot\theta\right)\hat\theta$.
+. **Asumsi:** geraknya di satu bidang, dan $r(t)$ serta $\theta(t)$ bisa diturunkan dua kali. ¦ **Assumption:** the motion is in one plane, and $r(t)$ and $\theta(t)$ can be differentiated twice.
+. **Langkah 1: turunan vektor satuannya.** Dalam komponen $\hat r=(\cos\theta,\sin\theta)$ dan $\hat\theta=(-\sin\theta,\cos\theta)$. Dengan aturan rantai $\dot{\hat r}=\dot\theta(-\sin\theta,\cos\theta)=\dot\theta\,\hat\theta$, dan $\dot{\hat\theta}=-\dot\theta\,\hat r$. ¦ **Step 1: the derivatives of the unit vectors.** In components $\hat r=(\cos\theta,\sin\theta)$ and $\hat\theta=(-\sin\theta,\cos\theta)$. By the chain rule $\dot{\hat r}=\dot\theta(-\sin\theta,\cos\theta)=\dot\theta\,\hat\theta$, and $\dot{\hat\theta}=-\dot\theta\,\hat r$.
+. **Langkah 2: kecepatannya.** Posisinya $\vec r=r\hat r$. Aturan hasil kali memberi $\vec v=\dot r\hat r+r\dot\theta\,\hat\theta$. ¦ **Step 2: the velocity.** The position is $\vec r=r\hat r$. The product rule gives $\vec v=\dot r\hat r+r\dot\theta\,\hat\theta$.
+. **Langkah 3: percepatannya.** Kita turunkan sekali lagi. Suku pertama memberi $\ddot r\hat r+\dot r\dot\theta\,\hat\theta$. Suku kedua memberi $\dot r\dot\theta\,\hat\theta+r\ddot\theta\,\hat\theta-r\dot\theta^2\hat r$. Kumpulkan yang searah $\hat r$ dan yang searah $\hat\theta$. $\blacksquare$ ¦ **Step 3: the acceleration.** We differentiate once more. The first term gives $\ddot r\hat r+\dot r\dot\theta\,\hat\theta$. The second gives $\dot r\dot\theta\,\hat\theta+r\ddot\theta\,\hat\theta-r\dot\theta^2\hat r$. Collect what points along $\hat r$ and what points along $\hat\theta$. $\blacksquare$
+. **Artinya.** Untuk lingkaran, $r$ tetap, tinggal dua suku. Ke arah pusat ada $r\omega^2=\frac{v^2}r$, **percepatan sentripetal**, yang membelokkan. Di sepanjang lingkaran ada $r\dot\omega$, yang mengubah laju. Suku $2\dot r\dot\theta$ hanya muncul kalau benda sekaligus berputar dan menjauh. Suku itu disebut suku Coriolis. ¦ **What it means.** For a circle, with constant $r$, two terms are left. Towards the centre there is $r\omega^2=\frac{v^2}r$, the **centripetal acceleration**, which turns the body. Along the circle there is $r\dot\omega$, which changes the speed. The term $2\dot r\dot\theta$ appears only if a body turns and moves outwards at the same time. It is called the Coriolis term.
+. **Batas berlakunya:** kalau lintasannya bukan lingkaran, $\frac{v^2}r$ memakai jari-jari **kelengkungan**, yaitu jari-jari lingkaran yang paling pas di titik itu, bukan jarak ke titik asal. ¦ **Where it stops:** if the path is not a circle, $\frac{v^2}r$ uses the radius of **curvature**, the radius of the circle that fits best at that point, not the distance to the origin.
 }
-# Tikungan ¦ Bends
-{! Di tikungan berjari-jari $r$ dengan kemiringan $\theta$ dan gesekan $\mu$, laju terbesar tanpa slip memenuhi $v^2=rg\frac{\tan\theta+\mu}{1-\mu\tan\theta}$. ¦ On a bend of radius $r$ banked at $\theta$ with friction $\mu$, the top speed without slipping obeys $v^2=rg\frac{\tan\theta+\mu}{1-\mu\tan\theta}$.
-. **Asumsi:** mobil dianggap titik, gesekan di batasnya dan mengarah **ke bawah** lereng, $\mu\tan\theta<1$. ¦ **Assumption:** the car is a point, friction is at its limit and points **down** the bank, $\mu\tan\theta<1$.
-. Tegak: $N\cos\theta-\mu N\sin\theta=mg$. Mendatar: $N\sin\theta+\mu N\cos\theta=\frac{mv^2}r$. Bagi. $\blacksquare$ ¦ Vertical: $N\cos\theta-\mu N\sin\theta=mg$. Horizontal: $N\sin\theta+\mu N\cos\theta=\frac{mv^2}r$. Divide. $\blacksquare$
-. **Batas berlakunya:** kalau $\mu\tan\theta\ge1$, mobil nggak pernah slip ke luar secepat apa pun; ban dan mesinnya yang menyerah. Laju terkecil: ganti $\mu\to-\mu$. ¦ **Where it stops:** if $\mu\tan\theta\ge1$ the car never slips outwards at any speed; tyres and engine give up first. The lowest speed: replace $\mu\to-\mu$.
+. "Gaya sentripetal" karena itu bukan jenis gaya baru. Itu hanya nama untuk jumlah komponen gaya-gaya nyata ke arah pusat. Di diagram benda bebas gaya itu tidak boleh digambar sebagai gaya tambahan. ¦ "Centripetal force" is therefore not a new kind of force. It is only a name for the sum of the components of the real forces towards the centre. In a free-body diagram it must not be drawn as an extra force.
+# Tikungan jalan ¦ Road bends
+. Di tikungan yang datar hanya gesekan ban yang bisa membelokkan mobil. Gesekan itu paling besar $\mu mg$, sehingga $\frac{v^2}r\le\mu g$. Jalan tol dimiringkan supaya gaya normalnya ikut membantu. ¦ On a flat bend only the friction of the tyres can turn the car. That friction is at most $\mu mg$, so $\frac{v^2}r\le\mu g$. Motorways are banked so that the normal force helps.
+{! Di tikungan berjari-jari $r$ yang dimiringkan dengan sudut $\theta$, dengan koefisien gesekan statis $\mu$, laju terbesar tanpa tergelincir memenuhi $v^2=rg\frac{\tan\theta+\mu}{1-\mu\tan\theta}$. ¦ On a bend of radius $r$ banked at an angle $\theta$, with a coefficient of static friction $\mu$, the largest speed without slipping satisfies $v^2=rg\frac{\tan\theta+\mu}{1-\mu\tan\theta}$.
+. **Asumsi:** mobilnya dianggap satu titik, gesekannya tepat di batasnya, dan $\mu\tan\theta<1$. ¦ **Assumption:** the car is treated as a point, friction is exactly at its limit, and $\mu\tan\theta<1$.
+. **Langkah 1: gayanya.** Pada laju terbesar mobil hampir tergelincir ke luar, yaitu ke atas kemiringan. Gesekannya karena itu mengarah **ke bawah** kemiringan, sebesar $\mu N$. ¦ **Step 1: the forces.** At the largest speed the car is about to slip outwards, that is, up the bank. Friction therefore points **down** the bank, with a size of $\mu N$.
+. **Langkah 2: arah tegak.** Mobil tidak bergerak naik atau turun: $N\cos\theta-\mu N\sin\theta=mg$. ¦ **Step 2: vertically.** The car does not move up or down: $N\cos\theta-\mu N\sin\theta=mg$.
+. **Langkah 3: arah mendatar, ke pusat.** $N\sin\theta+\mu N\cos\theta=\frac{mv^2}r$. ¦ **Step 3: horizontally, towards the centre.** $N\sin\theta+\mu N\cos\theta=\frac{mv^2}r$.
+. **Langkah 4.** Bagi persamaan kedua dengan yang pertama. $N$ dan $m$ hilang. Lalu bagi pembilang dan penyebutnya dengan $\cos\theta$. $\blacksquare$ ¦ **Step 4.** Divide the second equation by the first. $N$ and $m$ drop out. Then divide numerator and denominator by $\cos\theta$. $\blacksquare$
+. **Artinya.** Tanpa gesekan, $\mu=0$, hanya satu laju yang cocok, $v^2=rg\tan\theta$. Gesekan memberi rentang laju di sekitarnya. Untuk laju yang terlalu kecil mobil meluncur ke dalam, dan batas bawahnya didapat dengan mengganti $\mu$ menjadi $-\mu$. ¦ **What it means.** Without friction, $\mu=0$, only a single speed fits, $v^2=rg\tan\theta$. Friction allows a range of speeds around it. At too low a speed the car slides inwards, and that lower limit follows by replacing $\mu$ by $-\mu$.
+. **Batas berlakunya:** kalau $\mu\tan\theta\ge1$ mobil tidak pernah tergelincir ke luar, berapa pun lajunya. Dalam kenyataan bannya atau mesinnya yang lebih dulu mencapai batas. ¦ **Where it stops:** if $\mu\tan\theta\ge1$ the car never slips outwards, whatever its speed. In practice its tyres or engine reach their limit first.
 }
-{= Tikungan 50 m miring $15°$ dengan $\mu=0.6$. Laju terbesarnya? Dan laju yang nggak butuh gesekan? ¦ A 50 m bend banked at $15°$ with $\mu=0.6$. Its top speed? And the speed that needs no friction?
-. $\frac{0.268+0.6}{1-0.161}=1.034$: $v=\sqrt{490\cdot1.034}=22.5$ m/s $=81$ km/jam. Tanpa gesekan: $\sqrt{490\cdot0.268}=11.5$ m/s. ¦ $\frac{0.268+0.6}{1-0.161}=1.034$: $v=\sqrt{490\cdot1.034}=22.5$ m/s $=81$ km/h. Without friction: $\sqrt{490\cdot0.268}=11.5$ m/s.
+{= Sebuah tikungan berjari-jari 50 m dimiringkan $15°$, dan $\mu=0.6$. Berapa laju terbesarnya, dan pada laju berapa gesekannya tidak diperlukan sama sekali? ¦ A bend of radius 50 m is banked at $15°$, and $\mu=0.6$. What is the largest speed, and at what speed is no friction needed at all?
+. **Laju terbesar.** $\tan15°=0.268$. $\frac{0.268+0.6}{1-0.6\cdot0.268}=\frac{0.868}{0.839}=1.034$, sehingga $v=\sqrt{50\cdot9.8\cdot1.034}=22.5$ m/s, atau 81 km/jam. ¦ **Largest speed.** $\tan15°=0.268$. $\frac{0.268+0.6}{1-0.6\cdot0.268}=\frac{0.868}{0.839}=1.034$, so $v=\sqrt{50\cdot9.8\cdot1.034}=22.5$ m/s, or 81 km/h.
+. **Tanpa gesekan.** $v=\sqrt{50\cdot9.8\cdot0.268}=11.5$ m/s, atau 41 km/jam. Pada laju ini tikungan itu bahkan aman kalau tertutup es. ¦ **Without friction.** $v=\sqrt{50\cdot9.8\cdot0.268}=11.5$ m/s, or 41 km/h. At this speed the bend is safe even when covered in ice.
 }
 # Orbit ¦ Orbits
-. Gravitasi $\frac{GMm}{r^2}$ menyediakan $m\omega^2r$, jadi $\omega^2r^3=GM$: kuadrat periode sebanding pangkat tiga jari-jari. $GM=gR^2$ membuatmu nggak perlu tahu massa Bumi. ¦ Gravity $\frac{GMm}{r^2}$ supplies $m\omega^2r$, so $\omega^2r^3=GM$: the square of the period goes as the cube of the radius. $GM=gR^2$ saves you from needing the Earth's mass.
-{= Seberapa jauh satelit geostasioner ($T=86\,164$ s, $R=6371$ km)? ¦ How far away is a geostationary satellite ($T=86\,164$ s, $R=6371$ km)?
+. Satelit mengelilingi Bumi tanpa mesin. Satu-satunya gaya padanya adalah gravitasi. Hukum gravitasi Newton mengatakan bahwa dua massa $M$ dan $m$ pada jarak $r$ saling menarik dengan gaya ¦ A satellite circles the Earth without an engine. The only force on it is gravity. Newton's law of gravitation says that two masses $M$ and $m$ at a distance $r$ attract each other with a force of
+= F=\frac{GMm}{r^2}
+. $G$ adalah tetapan gravitasi, dan $r$ diukur dari pusat Bumi. Di orbit lingkaran gaya ini menyediakan $m\omega^2r$. Massa satelitnya hilang, dan yang tersisa ¦ $G$ is the constant of gravitation, and $r$ is measured from the centre of the Earth. In a circular orbit this force supplies $m\omega^2r$. The mass of the satellite drops out, and what remains is
+= \omega^2r^3=GM
+. Karena $\omega=\frac{2\pi}T$, kuadrat periode sebanding dengan pangkat tiga jari-jarinya. Ini hukum ketiga Kepler untuk lingkaran. Nilai $GM$ tidak perlu dihafal. Di permukaan Bumi, pada $r=R$, gaya gravitasinya $mg$, sehingga $GM=gR^2$. ¦ Because $\omega=\frac{2\pi}T$, the square of the period is proportional to the cube of the radius. This is Kepler's third law for circles. There is no need to remember $GM$. On the surface of the Earth, at $r=R$, gravity equals $mg$, so $GM=gR^2$.
+{= Satelit geostasioner selalu berada di atas tempat yang sama, karena periodenya sama dengan satu putaran Bumi, $T=86\,164$ s. Berapa jari-jari orbitnya? Jari-jari Bumi $R=6371$ km. ¦ A geostationary satellite always stays above the same place, because its period equals one rotation of the Earth, $T=86\,164$ s. What is the radius of its orbit? The radius of the Earth is $R=6371$ km.
+. **Rumusnya.** Dari $\omega^2r^3=gR^2$ dengan $\omega=\frac{2\pi}T$: ¦ **The formula.** From $\omega^2r^3=gR^2$ with $\omega=\frac{2\pi}T$:
 = r=\left(\frac{gR^2T^2}{4\pi^2}\right)^{1/3}=4.21\cdot10^7\ \text{m}
-. Kira-kira 6.6 kali jari-jari Bumi. Sinyal pulang-pergi butuh sekitar 0.24 s: itulah jeda di telepon satelit. ¦ About 6.6 Earth radii. A signal needs about 0.24 s up and down: the pause in a satellite call.
+. **Artinya.** Itu 42 100 km, sekitar 6.6 kali jari-jari Bumi. Sinyal ke satelit dan kembali menempuh lebih dari 70 000 km dan memerlukan sekitar 0.24 s. Itulah jeda yang terdengar di telepon satelit. ¦ **What it means.** That is 42,100 km, about 6.6 times the radius of the Earth. A signal to the satellite and back travels over 70,000 km and needs about 0.24 s. That is the pause you hear in a satellite call.
 }
-. Astronot melayang bukan karena nggak ada gravitasi (di 400 km masih 89%), tapi karena ia dan stasiunnya jatuh bersama. ¦ Astronauts float not because there is no gravity (89% remains at 400 km) but because they and their station fall together.
+. Astronot di stasiun ruang angkasa melayang, tetapi bukan karena di sana tidak ada gravitasi. Pada ketinggian 400 km gravitasinya masih 89% dari yang di permukaan. Astronot melayang karena mereka dan stasiunnya jatuh bersama, dengan percepatan yang sama, mengelilingi Bumi. ¦ Astronauts in a space station float, but not because there is no gravity. At a height of 400 km gravity is still 89% of that on the surface. Astronauts float because they and their station fall together, with the same acceleration, around the Earth.
+# Ringkasan ¦ Summary
+| Besaran atau hasil ¦ Quantity or result | Rumus ¦ Formula |
+| Percepatan sentripetal ¦ Centripetal acceleration | $\frac{v^2}r=\omega^2r$, ke pusat ¦ $\frac{v^2}r=\omega^2r$, towards the centre |
+| Percepatan umum, radial ¦ General acceleration, radial | $\ddot r-r\dot\theta^2$ |
+| Percepatan umum, sepanjang $\hat\theta$ ¦ General acceleration, along $\hat\theta$ | $r\ddot\theta+2\dot r\dot\theta$ |
+| Laju terbesar di tikungan miring ¦ Largest speed on a banked bend | $v^2=rg\frac{\tan\theta+\mu}{1-\mu\tan\theta}$ |
+| Orbit lingkaran ¦ Circular orbit | $\omega^2r^3=GM=gR^2$ |
 # Tantangan ¦ Challenges
-{ Manik di gelang berjari-jari $R$ yang diputar $\omega$ di garis tengah tegaknya. Di sudut mana ia bisa diam terhadap gelang? ¦ A bead on a hoop of radius $R$ spun at $\omega$ about its vertical diameter. At which angle can it rest relative to the hoop?
-. Normal: $N\cos\theta=mg$, $N\sin\theta=m\omega^2R\sin\theta$. Jadi $\sin\theta=0$ atau $\cos\theta=\frac g{\omega^2R}$. ¦ Normal: $N\cos\theta=mg$, $N\sin\theta=m\omega^2R\sin\theta$. So $\sin\theta=0$ or $\cos\theta=\frac g{\omega^2R}$.
-. Yang kedua baru ada kalau $\omega^2>\frac gR$. Di bawah itu manik tetap di dasar: solusinya **bercabang** di satu nilai kritis, seperti transisi fase. Pengatur Watt di mesin uap memakai ini. ¦ The second exists only when $\omega^2>\frac gR$. Below that the bead stays at the bottom: the solution **branches** at a critical value, like a phase transition. Watt's governor on steam engines uses it.
+{ **Manik di gelang.** Sebuah gelang tegak berjari-jari $R$ diputar dengan $\omega$ di sekeliling garis tengah tegaknya. Sebuah manik bisa meluncur licin di gelang itu. Di sudut $\theta$ mana, diukur dari titik terendah, manik itu bisa diam terhadap gelang? ¦ **A bead on a hoop.** An upright hoop of radius $R$ is spun at $\omega$ about its vertical diameter. A bead can slide on the hoop without friction. At what angle $\theta$ from the lowest point can the bead rest relative to the hoop?
+. **Langkah 1: gayanya.** Pada manik hanya bekerja berat dan gaya normal, yang mengarah ke pusat gelang. Manik itu menempuh lingkaran mendatar berjari-jari $R\sin\theta$. ¦ **Step 1: the forces.** Only the weight and the normal force, which points to the centre of the hoop, act on the bead. The bead travels round a horizontal circle of radius $R\sin\theta$.
+. **Langkah 2.** Tegak: $N\cos\theta=mg$. Mendatar: $N\sin\theta=m\omega^2R\sin\theta$. Persamaan kedua terpenuhi kalau $\sin\theta=0$, atau kalau $N=m\omega^2R$. Yang terakhir memberi $\cos\theta=\frac g{\omega^2R}$. ¦ **Step 2.** Vertically: $N\cos\theta=mg$. Horizontally: $N\sin\theta=m\omega^2R\sin\theta$. The second equation holds if $\sin\theta=0$, or if $N=m\omega^2R$. The latter gives $\cos\theta=\frac g{\omega^2R}$.
+. **Langkah 3.** Kosinus tidak bisa lebih dari 1, sehingga jawaban kedua baru ada kalau $\omega^2>\frac gR$. Kalau gelang berputar lebih lambat, manik tetap di dasar. Di atas nilai kritis itu manik naik. Pengatur kecepatan Watt di mesin uap memakai hal yang sama. ¦ **Step 3.** A cosine cannot exceed 1, so the second answer exists only if $\omega^2>\frac gR$. If the hoop turns more slowly, the bead stays at the bottom. Above that critical value the bead climbs. Watt's governor on steam engines uses the same effect.
 }
-{ Bandul kerucut: tali $L$, sudut $\theta$. Cari periodenya, dan bandingkan dengan ayunan kecil biasa. ¦ The conical pendulum: string $L$, angle $\theta$. Find its period, and compare with small swings.
-. $\tan\theta=\frac{\omega^2L\sin\theta}g$, jadi $T=2\pi\sqrt{\frac{L\cos\theta}g}$. Untuk sudut kecil sama dengan bandul biasa: gerak melingkar adalah dua ayunan tegak lurus sekaligus. ¦ $\tan\theta=\frac{\omega^2L\sin\theta}g$, so $T=2\pi\sqrt{\frac{L\cos\theta}g}$. For small angles it equals the ordinary pendulum: circular motion is two perpendicular swings at once.
+{ **Bandul kerucut.** Sebuah bola kecil di ujung tali sepanjang $L$ berputar mendatar, sehingga talinya membentuk kerucut dengan sudut $\theta$ terhadap garis tegak. Cari periodenya. Bandingkan dengan bandul biasa yang berayun kecil, dengan periode $2\pi\sqrt{\frac Lg}$. ¦ **The conical pendulum.** A small ball on a string of length $L$ circles horizontally, so that the string traces a cone at an angle $\theta$ to the vertical. Find its period. Compare it with an ordinary pendulum making small swings, whose period is $2\pi\sqrt{\frac Lg}$.
+. **Langkah 1.** Tegak: $T_s\cos\theta=mg$, dengan $T_s$ tegangan tali. Mendatar: $T_s\sin\theta=m\omega^2L\sin\theta$. ¦ **Step 1.** Vertically: $T_s\cos\theta=mg$, with $T_s$ the tension. Horizontally: $T_s\sin\theta=m\omega^2L\sin\theta$.
+. **Langkah 2.** Dari persamaan kedua $T_s=m\omega^2L$, sehingga $\omega^2=\frac g{L\cos\theta}$ dan $T=2\pi\sqrt{\frac{L\cos\theta}g}$. ¦ **Step 2.** From the second equation $T_s=m\omega^2L$, so $\omega^2=\frac g{L\cos\theta}$ and $T=2\pi\sqrt{\frac{L\cos\theta}g}$.
+. **Artinya.** Untuk sudut kecil $\cos\theta\approx1$ dan periodenya sama dengan bandul biasa. Itu bukan kebetulan: dilihat dari samping, gerak melingkar tampak seperti ayunan bolak-balik. ¦ **What it means.** For small angles $\cos\theta\approx1$ and the period equals that of the ordinary pendulum. That is no coincidence: seen from the side, circular motion looks like a swing to and fro.
 }
-{ Manik di batang mendatar licin yang diputar $\omega$ tetap, mulai diam di jarak $r_0$. Cari $r(t)$ dan gaya batangnya. ¦ A bead on a smooth horizontal rod spun at constant $\omega$ starts at rest at distance $r_0$. Find $r(t)$ and the rod's force.
-. Nggak ada gaya radial: $\ddot r=\omega^2r$, jadi $r=r_0\cosh\omega t$. Gaya samping: $2m\dot r\omega=2mr_0\omega^2\sinh\omega t$. ¦ No radial force: $\ddot r=\omega^2r$, so $r=r_0\cosh\omega t$. The sideways force: $2m\dot r\omega=2mr_0\omega^2\sinh\omega t$.
-. Ia terlempar keluar **tanpa** gaya keluar. "Gaya sentrifugal" hanya ada di kerangka batangnya. ¦ It is flung outwards with **no** outward force. The "centrifugal force" exists only in the rod's frame.
+{ **Manik di batang yang berputar.** Sebuah batang mendatar yang licin berputar dengan $\omega$ tetap di sekeliling salah satu ujungnya. Sebuah manik di batang itu mula-mula diam terhadap batang pada jarak $r_0$. Cari $r(t)$ dan gaya batang pada manik itu. ¦ **A bead on a rotating rod.** A smooth horizontal rod rotates at constant $\omega$ about one of its ends. A bead on it starts at rest relative to the rod at a distance $r_0$. Find $r(t)$ and the force of the rod on the bead.
+. **Langkah 1: sepanjang batang.** Batangnya licin, sehingga tidak ada gaya radial. Komponen radial percepatannya nol: $\ddot r-r\omega^2=0$. Dengan $r(0)=r_0$ dan $\dot r(0)=0$ penyelesaiannya $r=r_0\cosh\omega t$. ¦ **Step 1: along the rod.** The rod is smooth, so there is no radial force. The radial component of the acceleration is zero: $\ddot r-r\omega^2=0$. With $r(0)=r_0$ and $\dot r(0)=0$ the solution is $r=r_0\cosh\omega t$.
+. **Langkah 2: tegak lurus batang.** Karena $\dot\omega=0$ yang tersisa suku Coriolis: $F=2m\dot r\omega=2mr_0\omega^2\sinh\omega t$. ¦ **Step 2: perpendicular to the rod.** Because $\dot\omega=0$ the Coriolis term is left: $F=2m\dot r\omega=2mr_0\omega^2\sinh\omega t$.
+. **Artinya.** Manik itu terlempar ke luar walaupun **tidak ada** gaya ke luar. "Gaya sentrifugal" adalah gaya semu yang hanya muncul kalau kita menghitung di kerangka batang yang berputar. ¦ **What it means.** The bead is flung outwards although there is **no** outward force. The "centrifugal force" is a fictitious force that appears only if we calculate in the rotating frame of the rod.
 }
-? Mobil melaju tetap 20 m/s di tikungan 80 m. Percepatannya? ¦ A car goes round an 80 m bend at a steady 20 m/s. Its acceleration?
-+ 5 m/s² ke pusat ¦ 5 m/s² towards the centre
-- 0
-- 5 m/s² ke luar ¦ 5 m/s² outwards
-- 0.25 m/s² ke depan ¦ 0.25 m/s² forwards
-^ $\frac{v^2}r$.
-? Ember air diputar tegak, jari-jari 1 m. Laju terkecil di puncak supaya nggak tumpah? ¦ A bucket swung in a vertical circle of 1 m. The least speed at the top that spills nothing?
+? Sebuah mobil melewati tikungan berjari-jari 80 m dengan laju tetap 20 m/s. Berapa percepatannya? ¦ A car goes round a bend of radius 80 m at a steady 20 m/s. What is its acceleration?
++ 5 m/s², ke arah pusat ¦ 5 m/s², towards the centre
+- Nol, karena lajunya tetap ¦ Zero, because its speed is constant
+- 5 m/s², ke arah luar ¦ 5 m/s², outwards
+- 0.25 m/s², ke arah depan ¦ 0.25 m/s², forwards
+^ $\frac{v^2}r=\frac{400}{80}=5$ m/s². Arah kecepatannya berubah, sehingga ada percepatan ke pusat. ¦ $\frac{v^2}r=\frac{400}{80}=5$ m/s². The direction of the velocity changes, so there is an acceleration towards the centre.
+? Seember air diputar di lingkaran tegak berjari-jari 1 m. Berapa laju terkecil di puncak supaya airnya tidak tumpah? ¦ A bucket of water is swung in a vertical circle of radius 1 m. What is the smallest speed at the top for which no water spills?
 + 3.1 m/s
 - 9.8 m/s
 - 4.4 m/s
 - 2.2 m/s
-^ $\sqrt{gr}$.
-? Orbit dengan jari-jari 4 kali lebih besar. Periodenya? ¦ An orbit of 4 times the radius. Its period?
+^ Di puncak percepatan ke pusat $\frac{v^2}r$ harus sekurang-kurangnya $g$, sehingga airnya masih menekan dasar ember: $v=\sqrt{gr}=3.1$ m/s. ¦ At the top the acceleration towards the centre $\frac{v^2}r$ must be at least $g$, so that the water still presses on the bottom of the bucket: $v=\sqrt{gr}=3.1$ m/s.
+? Jari-jari orbit sebuah satelit empat kali jari-jari orbit satelit lain. Berapa kali periodenya? ¦ The orbit of one satellite has four times the radius of another's. How many times longer is its period?
 + 8 kali ¦ 8 times
 - 4 kali ¦ 4 times
 - 16 kali ¦ 16 times
 - 2 kali ¦ 2 times
-^ $4^{3/2}$.
-? Lajunya di orbit itu? ¦ The speed in that orbit?
-+ Setengah ¦ Half
-- Dua kali ¦ Twice
-- Seperempat ¦ A quarter
-- Sama ¦ The same
-^ $v=\sqrt{\frac{GM}r}$.
-? $r=r_0+ut$ dan $\dot\theta=\omega$ tetap. Percepatan searah $\hat\theta$? ¦ $r=r_0+ut$ with constant $\dot\theta=\omega$. The acceleration along $\hat\theta$?
+^ $T^2$ sebanding dengan $r^3$, sehingga $T$ menjadi $4^{3/2}=8$ kali. ¦ $T^2$ is proportional to $r^3$, so $T$ becomes $4^{3/2}=8$ times longer.
+? Bagaimana laju satelit di orbit yang empat kali lebih besar itu dibanding satelit yang satunya? ¦ How does the speed of the satellite in that orbit, four times larger, compare with that of the other?
++ Setengahnya ¦ Half as fast
+- Dua kali lebih cepat ¦ Twice as fast
+- Seperempatnya ¦ A quarter as fast
+- Sama cepat ¦ Equally fast
+^ Dari $\frac{v^2}r=\frac{GM}{r^2}$ didapat $v=\sqrt{\frac{GM}r}$. Kelilingnya empat kali dan periodenya delapan kali, sehingga lajunya separuh. ¦ From $\frac{v^2}r=\frac{GM}{r^2}$ we get $v=\sqrt{\frac{GM}r}$. The circumference is four times as long and the period eight times, so the speed is half.
+? Sebuah benda bergerak menurut $r=r_0+ut$ dengan $\dot\theta=\omega$ yang tetap. Berapa percepatannya ke arah $\hat\theta$? ¦ A body moves according to $r=r_0+ut$ with a constant $\dot\theta=\omega$. What is its acceleration in the direction $\hat\theta$?
 + $2u\omega$
 - 0
 - $u\omega$
 - $r\omega^2$
-^ Suku Coriolis. ¦ The Coriolis term.
-? Di puncak jembatan cembung berjari-jari $r$, gaya normal mobil? ¦ On top of a humped bridge of radius $r$, the normal force on a car?
+^ Komponen itu $r\ddot\theta+2\dot r\dot\theta$. Suku pertama nol, dan $\dot r=u$. Yang tersisa adalah suku Coriolis. ¦ That component is $r\ddot\theta+2\dot r\dot\theta$. The first term is zero, and $\dot r=u$. What remains is the Coriolis term.
+? Sebuah mobil bermassa $m$ berada di puncak jembatan cembung berjari-jari $r$ dengan laju $v$. Berapa gaya normal pada mobil itu? ¦ A car of mass $m$ is on top of a humped bridge of radius $r$ at a speed $v$. What is the normal force on the car?
 + $m\left(g-\frac{v^2}r\right)$
 - $mg$
 - $m\left(g+\frac{v^2}r\right)$
 - $\frac{mv^2}r$
-^ Pusatnya di bawah. ¦ The centre is below.
-`),f("fi-hambat","fi-gerak","Gaya hambat dan benda kontinu ¦ Drag and continuous bodies","Udara melawan dengan $v$ atau $v^2$. Tali yang berat punya tegangan berbeda di tiap titik. Dua-duanya jadi persamaan diferensial. ¦ Air resists with $v$ or $v^2$. A heavy rope has a different tension at every point. Both become differential equations.",String.raw`
-. Benda kecil dan lambat merasakan kekentalan: $F=bv$. Benda besar dan cepat menyingkirkan udara: $F=\frac12C\rho Av^2$. Yang menentukan adalah bilangan Reynolds. ¦ Small slow bodies feel viscosity: $F=bv$. Large fast ones push air aside: $F=\frac12C\rho Av^2$. The Reynolds number decides.
+^ Pusat lingkarannya di bawah mobil, sehingga $mg-N=\frac{mv^2}r$. Kalau $v^2=gr$ gaya normalnya nol dan mobil itu lepas dari jalan. ¦ The centre of the circle is below the car, so $mg-N=\frac{mv^2}r$. If $v^2=gr$ the normal force is zero and the car leaves the road.
+`),f("fi-hambat","fi-gerak","Gaya hambat dan benda kontinu ¦ Drag and continuous bodies","Bab ini menjelaskan bagaimana udara memperlambat benda, kenapa benda yang jatuh mencapai laju tetap, dan bagaimana menghitung tegangan di tali yang berat atau yang melilit tiang. ¦ This chapter explains how air slows bodies down, why a falling body reaches a constant speed, and how to compute the tension in a heavy rope or one wound round a post.",String.raw`
+. Tanpa udara tetes hujan yang jatuh dari ketinggian 1 km akan menghantam tanah dengan 140 m/s, secepat pesawat kecil. Kenyataannya hanya beberapa meter per sekon. Di bab ini gaya bergantung pada kecepatan, atau berubah dari titik ke titik di sepanjang sebuah tali. Hukum Newton lalu tidak langsung memberi sebuah angka, tetapi sebuah [persamaan diferensial](#/math/lessons/ka-terpisah): persamaan yang mengandung fungsi yang dicari bersama turunannya. ¦ Without air a raindrop falling from a height of 1 km would hit the ground at 140 m/s, as fast as a small aircraft. In reality it is only a few metres per second. In this chapter a force depends on the velocity, or changes from point to point along a rope. Newton's law then does not give a number directly but a [differential equation](#/math/lessons/ka-terpisah): an equation that contains the unknown function together with its derivative.
+# Dua jenis gaya hambat ¦ Two kinds of drag
+: Gaya hambat ¦ Drag :: gaya dari udara atau cairan pada benda yang bergerak di dalamnya, berlawanan arah dengan gerak benda itu terhadap udara atau cairannya. ¦ the force of air or a liquid on a body moving through it, opposite to the motion of the body relative to that air or liquid.
+. Ada dua sebab, dan masing-masing memberi rumus yang berbeda. ¦ There are two causes, and each gives a different formula.
+* **Hambatan linear, $F=bv$.** Benda yang kecil dan lambat harus menggeser lapisan-lapisan udara yang saling bergesekan. Untuk bola berjari-jari $r$ berlaku hukum Stokes, $b=6\pi\eta r$. $\eta$ adalah kekentalan, dalam Pa·s. ¦ **Linear drag, $F=bv$.** A small, slow body has to shear layers of air that rub against each other. For a ball of radius $r$ Stokes' law holds, $b=6\pi\eta r$. $\eta$ is the viscosity, in Pa·s.
+* **Hambatan kuadrat, $F=\frac12C\rho_uAv^2$.** Benda yang besar dan cepat harus menyingkirkan udara di depannya. $\rho_u$ adalah massa jenis udara, $A$ luas penampang benda itu, dan $C$ bilangan tanpa satuan yang bergantung pada bentuknya. Untuk bola $C$ sekitar 0.5. ¦ **Quadratic drag, $F=\frac12C\rho_uAv^2$.** A large, fast body has to push aside the air in front of it. $\rho_u$ is the density of the air, $A$ the cross-section of the body, and $C$ a number without a unit that depends on its shape. For a ball $C$ is about 0.5.
+: Bilangan Reynolds ¦ Reynolds number :: $\frac{2r\rho_uv}\eta$ untuk bola berjari-jari $r$. Kalau nilainya jauh di bawah 1 berlaku rumus linear, dan kalau ribuan rumus kuadrat. ¦ $\frac{2r\rho_uv}\eta$ for a ball of radius $r$. If it is far below 1 the linear formula holds, and if it is in the thousands the quadratic one.
 # Jatuh dengan hambatan ¦ Falling with drag
-{! Dengan hambatan linear, benda yang dijatuhkan memenuhi $v=v_\infty\left(1-e^{-t/\tau}\right)$ dengan $v_\infty=\frac{mg}b$ dan $\tau=\frac mb$. ¦ With linear drag a dropped body obeys $v=v_\infty\left(1-e^{-t/\tau}\right)$ with $v_\infty=\frac{mg}b$ and $\tau=\frac mb$.
-. **Asumsi:** $F=bv$ sepanjang geraknya (bilangan Reynolds jauh di bawah 1), gaya apung sudah masuk ke $g$. ¦ **Assumption:** $F=bv$ all along (Reynolds number well below 1), buoyancy absorbed into $g$.
-. $m\dot v=mg-bv$, atau $\tau\dot v=v_\infty-v$. $u=v_\infty-v$ memenuhi $\dot u=-\frac u\tau$, jadi $u=v_\infty e^{-t/\tau}$. $\blacksquare$ ¦ $m\dot v=mg-bv$, or $\tau\dot v=v_\infty-v$. $u=v_\infty-v$ obeys $\dot u=-\frac u\tau$, so $u=v_\infty e^{-t/\tau}$. $\blacksquare$
-. Persamaannya persis pengisian kapasitor: $v_\infty$ jadi tegangan sumber, $\tau=\frac mb$ jadi $RC$. ¦ It is exactly the charging of a capacitor: $v_\infty$ is the source voltage, $\tau=\frac mb$ is $RC$.
-. **Batas berlakunya:** untuk hambatan kuadrat $v=v_\infty\tanh\frac{gt}{v_\infty}$ dengan $v_\infty=\sqrt{\frac{mg}c}$: mendekatinya lebih cepat, tapi nggak ada $\tau$ yang bebas dari $v_\infty$. ¦ **Where it stops:** for quadratic drag $v=v_\infty\tanh\frac{gt}{v_\infty}$ with $v_\infty=\sqrt{\frac{mg}c}$: it gets there faster, but there is no $\tau$ independent of $v_\infty$.
+. Benda yang dilepas mula-mula dipercepat dengan $g$. Makin cepat benda itu, makin besar gaya hambatnya. Pada suatu laju gaya hambat sama besar dengan berat, dan lajunya tidak bertambah lagi. ¦ A body that is released first accelerates at $g$. The faster it gets, the larger the drag. At a certain speed the drag equals the weight, and the speed no longer increases.
+: Kecepatan akhir $v_\infty$ ¦ Terminal velocity $v_\infty$ :: laju saat gaya hambat tepat mengimbangi berat. ¦ the speed at which the drag exactly balances the weight.
+{! Dengan hambatan linear $F=bv$ benda yang dilepas dari diam memenuhi $v=v_\infty\left(1-e^{-t/\tau}\right)$, dengan $v_\infty=\frac{mg}b$ dan $\tau=\frac mb$. ¦ With linear drag $F=bv$ a body released from rest satisfies $v=v_\infty\left(1-e^{-t/\tau}\right)$, with $v_\infty=\frac{mg}b$ and $\tau=\frac mb$.
+. **Asumsi:** hambatannya linear selama seluruh gerak, jadi bilangan Reynolds jauh di bawah 1. Gaya apung udara diabaikan, atau sudah dihitung di dalam $g$. ¦ **Assumption:** the drag is linear during the whole motion, so the Reynolds number is far below 1. The buoyancy of the air is neglected, or already included in $g$.
+. **Langkah 1: hukum Newton.** Ke bawah: $m\dot v=mg-bv$. Bagi dengan $b$: $\tau\dot v=v_\infty-v$. ¦ **Step 1: Newton's law.** Downwards: $m\dot v=mg-bv$. Divide by $b$: $\tau\dot v=v_\infty-v$.
+. **Langkah 2: ganti variabel.** Tulis $u=v_\infty-v$, yaitu berapa yang masih kurang. Karena $\dot u=-\dot v$, didapat $\dot u=-\frac u\tau$. ¦ **Step 2: change the variable.** Write $u=v_\infty-v$, what is still missing. Because $\dot u=-\dot v$ we get $\dot u=-\frac u\tau$.
+. **Langkah 3: selesaikan.** Fungsi yang turunannya sebanding dengan dirinya sendiri adalah fungsi eksponensial: $u=u(0)e^{-t/\tau}$. Pada $t=0$ lajunya nol, sehingga $u(0)=v_\infty$. $\blacksquare$ ¦ **Step 3: solve.** The function whose derivative is proportional to itself is the exponential: $u=u(0)e^{-t/\tau}$. At $t=0$ the speed is zero, so $u(0)=v_\infty$. $\blacksquare$
+. **Artinya.** Setelah waktu $\tau$ lajunya 63% dari $v_\infty$, dan setelah $5\tau$ lebih dari 99%. Persamaan yang sama mengatur [pengisian kapasitor](#/circuits/lessons/transien): $v_\infty$ berperan sebagai tegangan sumber, dan $\frac mb$ sebagai $RC$. ¦ **What it means.** After a time $\tau$ the speed is 63% of $v_\infty$, and after $5\tau$ over 99%. The same equation governs the [charging of a capacitor](#/circuits/lessons/transien): $v_\infty$ plays the part of the source voltage, and $\frac mb$ that of $RC$.
+. **Batas berlakunya:** untuk hambatan kuadrat $F=cv^2$ hasilnya lain, $v=v_\infty\tanh\frac{gt}{v_\infty}$ dengan $v_\infty=\sqrt{\frac{mg}c}$. ¦ **Where it stops:** for quadratic drag $F=cv^2$ the result is different, $v=v_\infty\tanh\frac{gt}{v_\infty}$ with $v_\infty=\sqrt{\frac{mg}c}$.
 }
-{= Tetes kabut berjari-jari 1 µm (Stokes: $b=6\pi\eta r$, $\eta=1.8\cdot10^{-5}$ Pa s) dan tetes hujan berjari-jari 1 mm ($C=0.5$). Berapa kecepatan akhirnya? ¦ A fog droplet of radius 1 µm (Stokes: $b=6\pi\eta r$, $\eta=1.8\cdot10^{-5}$ Pa s) and a raindrop of radius 1 mm ($C=0.5$). Their terminal speeds?
-. Kabut: $v_\infty=\frac{2\rho gr^2}{9\eta}=0.12$ mm/s, dengan $\tau=\frac{v_\infty}g=12$ µs. Itulah kenapa kabut nggak jatuh. ¦ Fog: $v_\infty=\frac{2\rho gr^2}{9\eta}=0.12$ mm/s, with $\tau=\frac{v_\infty}g=12$ µs. That is why fog does not fall.
-. Hujan: $v_\infty=\sqrt{\frac{8\rho gr}{3C\rho_u}}=\sqrt{\frac{78.4}{1.8}}=6.6$ m/s. Tanpa udara, jatuh dari 1 km memberi 140 m/s. ¦ Rain: $v_\infty=\sqrt{\frac{8\rho gr}{3C\rho_u}}=\sqrt{\frac{78.4}{1.8}}=6.6$ m/s. Without air a fall from 1 km would give 140 m/s.
+{= Berapa kecepatan akhir tetes kabut berjari-jari 1 µm, dan berapa kecepatan akhir tetes hujan berjari-jari 1 mm? Pakai $\eta=1.8\cdot10^{-5}$ Pa·s dan $\rho_u=1.2$ kg/m³ untuk udara, massa jenis air $\rho=1000$ kg/m³, dan $C=0.5$. ¦ What is the terminal velocity of a fog droplet of radius 1 µm, and that of a raindrop of radius 1 mm? Use $\eta=1.8\cdot10^{-5}$ Pa·s and $\rho_u=1.2$ kg/m³ for air, a density of water of $\rho=1000$ kg/m³, and $C=0.5$.
+. **Kabut: hambatan linear.** Berat sama dengan hambatan: $\frac43\pi r^3\rho g=6\pi\eta rv_\infty$, sehingga $v_\infty=\frac{2\rho gr^2}{9\eta}=1.2\cdot10^{-4}$ m/s, atau 0.12 mm/s. Itu 40 cm per jam, sehingga angin yang paling lemah pun membawa kabut ke mana-mana. Tetapan waktunya $\tau=\frac{v_\infty}g=12$ µs. ¦ **Fog: linear drag.** Weight equals drag: $\frac43\pi r^3\rho g=6\pi\eta rv_\infty$, so $v_\infty=\frac{2\rho gr^2}{9\eta}=1.2\cdot10^{-4}$ m/s, or 0.12 mm/s. That is 40 cm per hour, so even the faintest breeze carries fog along. The time constant is $\tau=\frac{v_\infty}g=12$ µs.
+. **Hujan: hambatan kuadrat.** $\frac43\pi r^3\rho g=\frac12C\rho_u\pi r^2v_\infty^2$, sehingga $v_\infty=\sqrt{\frac{8\rho gr}{3C\rho_u}}=\sqrt{\frac{78.4}{1.8}}=6.6$ m/s. ¦ **Rain: quadratic drag.** $\frac43\pi r^3\rho g=\frac12C\rho_u\pi r^2v_\infty^2$, so $v_\infty=\sqrt{\frac{8\rho gr}{3C\rho_u}}=\sqrt{\frac{78.4}{1.8}}=6.6$ m/s.
+. **Pemeriksaan.** Bilangan Reynolds kabut sekitar $10^{-5}$, dan hujan sekitar 880. Yang pertama memang jauh di bawah 1. Yang kedua sudah cukup besar supaya rumus kuadrat menjadi taksiran yang baik. ¦ **Check.** The Reynolds number of the fog is about $10^{-5}$, and that of the rain about 880. The first is indeed far below 1. The second is large enough for the quadratic formula to be a good estimate.
 }
-& fi-hambat Bola yang sama dilempar 30 m/s pada $45°$, dengan dan tanpa hambatan kuadrat. Geser kecepatan akhirnya. ¦ The same ball thrown at 30 m/s and $45°$, with and without quadratic drag. Move its terminal speed.
+& fi-hambat Bola yang sama dilempar dengan 30 m/s pada sudut $45°$, tanpa udara dan dengan hambatan kuadrat. Geser kecepatan akhirnya: makin kecil, makin tidak simetris lintasannya. ¦ The same ball thrown at 30 m/s and at $45°$, without air and with quadratic drag. Move its terminal velocity: the smaller it is, the less symmetric the path.
 # Tali yang punya massa ¦ Ropes with mass
-. Ambil potongan kecil $dx$, tulis gaya di kedua ujungnya, dan jadikan persamaan untuk $T(x)$. Tali yang menggantung: $T(y)=\lambda gy$ di atas ujung bawahnya. Tali yang diputar mendatar: $T(r)=\frac12\lambda\omega^2(L^2-r^2)$. ¦ Take a small piece $dx$, write the forces at both ends, and make an equation for $T(x)$. A hanging rope: $T(y)=\lambda gy$ above its lower end. A rope whirled horizontally: $T(r)=\frac12\lambda\omega^2(L^2-r^2)$.
-{! (Euler-Eytelwein) Tali yang melilit tiang sejauh sudut $\phi$ dengan gesekan $\mu$ menahan $T_2=T_1e^{\mu\phi}$ sebelum slip. ¦ (Euler-Eytelwein) A rope wrapped round a post through an angle $\phi$ with friction $\mu$ holds $T_2=T_1e^{\mu\phi}$ before slipping.
-. **Asumsi:** tali ringan dan lentur, gesekan di batasnya di mana-mana. ¦ **Assumption:** a light flexible rope, friction at its limit everywhere.
-. Potongan $d\phi$: arah radial $dN=2T\sin\frac{d\phi}2=T\,d\phi$, arah singgung $dT=\mu\,dN=\mu T\,d\phi$. Persamaan terpisah: $\ln\frac{T_2}{T_1}=\mu\phi$. $\blacksquare$ ¦ A piece $d\phi$: radially $dN=2T\sin\frac{d\phi}2=T\,d\phi$, tangentially $dT=\mu\,dN=\mu T\,d\phi$. Separable: $\ln\frac{T_2}{T_1}=\mu\phi$. $\blacksquare$
-. **Batas berlakunya:** jari-jari tiangnya nggak muncul sama sekali, tapi tali yang kaku atau tiang yang sangat kecil melanggar asumsinya. ¦ **Where it stops:** the radius of the post does not appear at all, but a stiff rope or a very thin post breaks the assumption.
+. Di [bab tentang gaya](#/physics/lessons/fi-newton) tegangan tali sama di mana-mana, karena massanya diabaikan. Di tali yang berat tegangannya berbeda di setiap titik. Cara menghitungnya: ambil potongan kecil sepanjang $dx$, tulis semua gaya pada potongan itu, dan ubah menjadi persamaan untuk $T(x)$. ¦ In the [chapter on forces](#/physics/lessons/fi-newton) the tension was the same everywhere, because the mass of the string was neglected. In a heavy rope the tension differs from point to point. To compute it, take a small piece of length $dx$, write down all forces on that piece, and turn them into an equation for $T(x)$.
+: Massa per panjang $\lambda$ ¦ Mass per length $\lambda$ :: massa satu meter tali, dalam kg/m. Potongan $dx$ punya massa $\lambda\,dx$. ¦ the mass of one metre of rope, in kg/m. A piece $dx$ has a mass of $\lambda\,dx$.
+* **Tali yang menggantung.** Pada tinggi $y$ di atas ujung bawahnya, tali itu harus menahan semua yang ada di bawahnya: $T(y)=\lambda gy$. ¦ **A hanging rope.** At a height $y$ above its lower end the rope has to hold everything below: $T(y)=\lambda gy$.
+* **Tali yang diputar mendatar** dengan $\omega$ di sekeliling salah satu ujungnya. Potongan di jarak $r$ memerlukan gaya ke pusat $\lambda\,dr\,\omega^2r$, dan gaya itu adalah selisih tegangan di kedua sisinya: $dT=-\lambda\omega^2r\,dr$. Di ujung luar, $r=L$, tegangannya nol. Jadi $T(r)=\frac12\lambda\omega^2(L^2-r^2)$. ¦ **A rope whirled horizontally** at $\omega$ about one of its ends. A piece at a distance $r$ needs a force towards the centre of $\lambda\,dr\,\omega^2r$, and that force is the difference of the tensions on its two sides: $dT=-\lambda\omega^2r\,dr$. At the outer end, $r=L$, the tension is zero. So $T(r)=\frac12\lambda\omega^2(L^2-r^2)$.
+. Cara yang sama menjelaskan kenapa seorang pelaut bisa menahan kapal dengan satu tangan, kalau talinya dililitkan ke tonggak. ¦ The same method explains why a sailor can hold a ship with one hand if the rope is wound round a bollard.
+{! (Euler-Eytelwein) Tali yang melilit tiang sejauh sudut $\phi$, dengan koefisien gesekan $\mu$, tidak bergeser selama tegangan di ujung yang satu tidak lebih dari $T_2=T_1e^{\mu\phi}$, dengan $T_1$ tegangan di ujung yang lain. ¦ (Euler-Eytelwein) A rope wound round a post through an angle $\phi$, with a coefficient of friction $\mu$, does not slip as long as the tension at one end is at most $T_2=T_1e^{\mu\phi}$, with $T_1$ the tension at the other end.
+. **Asumsi:** talinya ringan dan lentur sempurna, dan gesekannya di batasnya di sepanjang lilitan. $\phi$ dalam radian. ¦ **Assumption:** the rope is light and perfectly flexible, and friction is at its limit all along the winding. $\phi$ is in radians.
+. **Langkah 1: gaya normal pada potongan $d\phi$.** Tegangan di kedua ujungnya hampir sama, tetapi arahnya berbeda sebesar $d\phi$. Komponen ke arah pusat tiang dari keduanya bersama-sama $2T\sin\frac{d\phi}2\approx T\,d\phi$. Tiang membalasnya dengan $dN=T\,d\phi$. ¦ **Step 1: the normal force on a piece $d\phi$.** The tensions at its two ends are nearly equal, but their directions differ by $d\phi$. Together their components towards the centre of the post are $2T\sin\frac{d\phi}2\approx T\,d\phi$. The post answers with $dN=T\,d\phi$.
+. **Langkah 2: gesekannya.** Di sepanjang tali selisih tegangannya ditahan oleh gesekan: $dT=\mu\,dN=\mu T\,d\phi$. ¦ **Step 2: the friction.** Along the rope the difference in tension is held by friction: $dT=\mu\,dN=\mu T\,d\phi$.
+. **Langkah 3: integralkan.** $\frac{dT}T=\mu\,d\phi$, sehingga $\ln\frac{T_2}{T_1}=\mu\phi$. $\blacksquare$ ¦ **Step 3: integrate.** $\frac{dT}T=\mu\,d\phi$, so $\ln\frac{T_2}{T_1}=\mu\phi$. $\blacksquare$
+. **Artinya.** Setiap lilitan **mengalikan** gaya yang bisa ditahan, tidak menambahkannya. Jari-jari tiangnya tidak muncul sama sekali. ¦ **What it means.** Every turn **multiplies** the force that can be held; it does not add to it. The radius of the post does not appear at all.
+. **Batas berlakunya:** tali yang kaku atau tiang yang sangat tipis melanggar asumsi kelenturannya. ¦ **Where it stops:** a stiff rope or a very thin post violates the assumption of flexibility.
 }
-{= Pelaut melilitkan tali 3 kali di tonggak, $\mu=0.3$, dan memegang ujungnya dengan 100 N. Kapal seberat apa yang ditahannya? ¦ A sailor winds a rope 3 times round a bollard, $\mu=0.3$, and holds the end with 100 N. What pull can they resist?
-. $e^{0.3\cdot6\pi}=e^{5.65}=286$: hampir 29 kN, setara berat 2.9 ton. Satu lilitan lagi mengalikan dengan 6.6. ¦ $e^{0.3\cdot6\pi}=e^{5.65}=286$: almost 29 kN, the weight of 2.9 tonnes. One more turn multiplies it by 6.6.
+{= Seorang pelaut melilitkan tali 3 kali di tonggak dengan $\mu=0.3$ dan memegang ujungnya dengan 100 N. Berapa tarikan kapal terbesar yang bisa ditahannya? ¦ A sailor winds a rope 3 times round a bollard with $\mu=0.3$ and holds the end with 100 N. What is the largest pull of the ship they can hold?
+. **Sudutnya.** Tiga lilitan adalah $\phi=3\cdot2\pi=6\pi=18.8$ radian. ¦ **The angle.** Three turns are $\phi=3\cdot2\pi=6\pi=18.8$ radians.
+. **Gayanya.** $e^{0.3\cdot18.85}=e^{5.65}=286$, sehingga $T_2=28.6$ kN. Itu sama dengan berat 2.9 ton. ¦ **The force.** $e^{0.3\cdot18.85}=e^{5.65}=286$, so $T_2=28.6$ kN. That equals the weight of 2.9 tonnes.
+. **Satu lilitan lagi** mengalikannya dengan $e^{0.3\cdot2\pi}=6.6$. ¦ **One more turn** multiplies this by $e^{0.3\cdot2\pi}=6.6$.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula |
+| Hambatan linear, bola kecil ¦ Linear drag, small ball | $F=6\pi\eta rv$ |
+| Hambatan kuadrat ¦ Quadratic drag | $F=\frac12C\rho_uAv^2$ |
+| Kecepatan akhir, linear ¦ Terminal velocity, linear | $v_\infty=\frac{mg}b$ |
+| Kecepatan akhir, kuadrat ¦ Terminal velocity, quadratic | $v_\infty=\sqrt{\frac{2mg}{C\rho_uA}}$ |
+| Jatuh dengan hambatan linear ¦ Falling with linear drag | $v=v_\infty\left(1-e^{-bt/m}\right)$ |
+| Tegangan tali yang menggantung ¦ Tension in a hanging rope | $T(y)=\lambda gy$ |
+| Tegangan tali yang diputar ¦ Tension in a whirled rope | $T(r)=\frac12\lambda\omega^2(L^2-r^2)$ |
+| Tali yang melilit tiang ¦ Rope round a post | $T_2=T_1e^{\mu\phi}$ |
 # Tantangan ¦ Challenges
-{ Bola dilempar tegak dengan $v_0$ dan hambatan kuadrat. Cari tinggi maksimum dan laju saat kembali. ¦ A ball is thrown straight up at $v_0$ with quadratic drag. Find its greatest height and its speed on return.
-. Naik: $v\frac{dv}{dy}=-g\left(1+\frac{v^2}{v_\infty^2}\right)$, jadi $h=\frac{v_\infty^2}{2g}\ln\left(1+\frac{v_0^2}{v_\infty^2}\right)$. ¦ Up: $v\frac{dv}{dy}=-g\left(1+\frac{v^2}{v_\infty^2}\right)$, so $h=\frac{v_\infty^2}{2g}\ln\left(1+\frac{v_0^2}{v_\infty^2}\right)$.
-. Turun: $h=-\frac{v_\infty^2}{2g}\ln\left(1-\frac{v_1^2}{v_\infty^2}\right)$. Samakan: $\frac1{v_1^2}=\frac1{v_0^2}+\frac1{v_\infty^2}$. Selalu lebih kecil dari **keduanya**. ¦ Down: $h=-\frac{v_\infty^2}{2g}\ln\left(1-\frac{v_1^2}{v_\infty^2}\right)$. Equate: $\frac1{v_1^2}=\frac1{v_0^2}+\frac1{v_\infty^2}$. Always less than **both**.
+{ **Naik dan turun.** Sebuah bola dilempar tegak ke atas dengan laju $v_0$. Hambatannya kuadrat, dan kecepatan akhirnya $v_\infty$. Cari tinggi terbesarnya $h$, dan lajunya $v_1$ saat kembali ke tanganmu. ¦ **Up and down.** A ball is thrown straight up at a speed $v_0$. Its drag is quadratic, and its terminal velocity is $v_\infty$. Find its greatest height $h$, and its speed $v_1$ when it returns to your hand.
+. **Langkah 1: persamaannya.** Dengan $F=cv^2$ dan $\frac cm=\frac g{v_\infty^2}$, gravitasi dan hambatan saat naik bekerja ke arah yang sama. Kita memakai $a=v\frac{dv}{dy}$: ¦ **Step 1: the equation.** With $F=cv^2$ and $\frac cm=\frac g{v_\infty^2}$, gravity and drag act in the same direction on the way up. We use $a=v\frac{dv}{dy}$:
+= v\frac{dv}{dy}=-g\left(1+\frac{v^2}{v_\infty^2}\right)
+. **Langkah 2: naik.** Pisahkan variabelnya dan integralkan dari $v_0$ sampai 0: $h=\frac{v_\infty^2}{2g}\ln\left(1+\frac{v_0^2}{v_\infty^2}\right)$. ¦ **Step 2: up.** Separate the variables and integrate from $v_0$ to 0: $h=\frac{v_\infty^2}{2g}\ln\left(1+\frac{v_0^2}{v_\infty^2}\right)$.
+. **Langkah 3: turun.** Hambatannya sekarang ke atas, sehingga tandanya berubah: $h=-\frac{v_\infty^2}{2g}\ln\left(1-\frac{v_1^2}{v_\infty^2}\right)$. ¦ **Step 3: down.** Drag now points upwards, so its sign changes: $h=-\frac{v_\infty^2}{2g}\ln\left(1-\frac{v_1^2}{v_\infty^2}\right)$.
+. **Langkah 4: samakan.** $\left(1+\frac{v_0^2}{v_\infty^2}\right)\left(1-\frac{v_1^2}{v_\infty^2}\right)=1$, dan itu bisa ditulis $\frac1{v_1^2}=\frac1{v_0^2}+\frac1{v_\infty^2}$. Jadi $v_1$ selalu lebih kecil daripada $v_0$ **dan** daripada $v_\infty$. ¦ **Step 4: set them equal.** $\left(1+\frac{v_0^2}{v_\infty^2}\right)\left(1-\frac{v_1^2}{v_\infty^2}\right)=1$, which can be written as $\frac1{v_1^2}=\frac1{v_0^2}+\frac1{v_\infty^2}$. So $v_1$ is always smaller than $v_0$ **and** than $v_\infty$.
 }
-{ Rantai sepanjang $L$ di meja licin, $x_0$ menggantung di tepi. Dilepas. Cari geraknya, dan kapan habis meluncur untuk $L=1$ m, $x_0=0.1$ m. ¦ A chain of length $L$ on a smooth table, $x_0$ hanging over the edge, is released. Find its motion, and when it has slid off for $L=1$ m, $x_0=0.1$ m.
-. $\lambda L\ddot x=\lambda gx$: $x=x_0\cosh\sqrt{\frac gL}\,t$. $t=\sqrt{\frac Lg}\operatorname{arcosh}10=0.319\cdot2.993=0.96$ s. ¦ $\lambda L\ddot x=\lambda gx$: $x=x_0\cosh\sqrt{\frac gL}\,t$. $t=\sqrt{\frac Lg}\operatorname{arcosh}10=0.319\cdot2.993=0.96$ s.
+{ **Rantai di tepi meja.** Sebuah rantai sepanjang $L$ terletak lurus di meja yang licin, dan bagian sepanjang $x_0$ menggantung di tepinya. Rantai itu dilepas dari diam. Cari panjang $x(t)$ yang menggantung. Berapa lama sampai seluruh rantai meninggalkan meja, untuk $L=1$ m dan $x_0=0.1$ m? ¦ **A chain on the edge of a table.** A chain of length $L$ lies straight on a smooth table, with a part of length $x_0$ hanging over the edge. It is released from rest. Find the length $x(t)$ that hangs down. How long does it take for the whole chain to leave the table, for $L=1$ m and $x_0=0.1$ m?
+. **Langkah 1.** Hanya bagian yang menggantung yang ditarik ke bawah, tetapi seluruh rantai harus dipercepat: $\lambda L\ddot x=\lambda xg$, atau $\ddot x=\frac gLx$. ¦ **Step 1.** Only the hanging part is pulled down, but the whole chain has to be accelerated: $\lambda L\ddot x=\lambda xg$, or $\ddot x=\frac gLx$.
+. **Langkah 2.** Dengan $x(0)=x_0$ dan $\dot x(0)=0$ penyelesaiannya $x=x_0\cosh\left(\sqrt{\frac gL}\,t\right)$. ¦ **Step 2.** With $x(0)=x_0$ and $\dot x(0)=0$ the solution is $x=x_0\cosh\left(\sqrt{\frac gL}\,t\right)$.
+. **Langkah 3.** Meja kosong saat $x=L$, yaitu $\cosh\left(\sqrt{\frac gL}\,t\right)=10$: $t=\sqrt{\frac Lg}\operatorname{arcosh}10=0.319\cdot2.993=0.96$ s. ¦ **Step 3.** The table is empty when $x=L$, that is, $\cosh\left(\sqrt{\frac gL}\,t\right)=10$: $t=\sqrt{\frac Lg}\operatorname{arcosh}10=0.319\cdot2.993=0.96$ s.
 }
-{ Turunkan bentuk kabel yang tergantung di antara dua tiang. ¦ Derive the shape of a cable hanging between two poles.
-. Tegangan mendatar $H$ tetap. Kesetimbangan tegak potongan: $H\,dy'=\lambda g\,ds=\lambda g\sqrt{1+y'^2}\,dx$. Terpisah: $\operatorname{arsinh}y'=\frac{\lambda gx}H$. ¦ The horizontal tension $H$ is constant. Vertical balance of a piece: $H\,dy'=\lambda g\,ds=\lambda g\sqrt{1+y'^2}\,dx$. Separable: $\operatorname{arsinh}y'=\frac{\lambda gx}H$.
+{ **Bentuk kabel yang tergantung.** Sebuah kabel dengan massa per panjang $\lambda$ tergantung di antara dua tiang. Turunkan bentuk $y(x)$-nya. ¦ **The shape of a hanging cable.** A cable with a mass per length $\lambda$ hangs between two poles. Derive its shape $y(x)$.
+. **Langkah 1: arah mendatar.** Tidak ada gaya mendatar dari luar di sepanjang kabel, sehingga komponen mendatar tegangannya sama di mana-mana. Sebut $H$. ¦ **Step 1: horizontally.** No horizontal force acts along the cable from outside, so the horizontal component of the tension is the same everywhere. Call it $H$.
+. **Langkah 2: arah tegak.** Komponen tegaknya $Hy'$, karena tegangan mengikuti arah kabel. Selisihnya di kedua ujung sebuah potongan $ds$ menahan berat potongan itu: $H\,dy'=\lambda g\,ds=\lambda g\sqrt{1+y'^2}\,dx$. ¦ **Step 2: vertically.** The vertical component is $Hy'$, because the tension follows the cable. Its difference between the two ends of a piece $ds$ carries the weight of that piece: $H\,dy'=\lambda g\,ds=\lambda g\sqrt{1+y'^2}\,dx$.
+. **Langkah 3: integralkan.** $\frac{dy'}{\sqrt{1+y'^2}}=\frac{\lambda g}H\,dx$ memberi $\operatorname{arsinh}y'=\frac{\lambda gx}H$, dengan $x$ diukur dari titik terendah. Sekali lagi: ¦ **Step 3: integrate.** $\frac{dy'}{\sqrt{1+y'^2}}=\frac{\lambda g}H\,dx$ gives $\operatorname{arsinh}y'=\frac{\lambda gx}H$, with $x$ measured from the lowest point. Once more:
 = y=a\cosh\frac xa,\qquad a=\frac H{\lambda g}
-. Jembatan gantung lain: bebannya per meter **mendatar**, jadi bentuknya parabola. ¦ A suspension bridge differs: its load is per **horizontal** metre, so the shape is a parabola.
+. **Bandingkan** dengan jembatan gantung. Di sana kabelnya menahan jalan yang beratnya merata per meter **mendatar**, sehingga $H\,dy'\propto dx$ dan bentuknya parabola. ¦ **Compare** a suspension bridge. There the cable carries a road whose weight is uniform per **horizontal** metre, so $H\,dy'\propto dx$ and the shape is a parabola.
 }
-? Dua bola berukuran sama, satu 4 kali lebih berat, hambatan kuadrat. Kecepatan akhirnya? ¦ Two balls of equal size, one 4 times heavier, quadratic drag. Its terminal speed?
+? Dua bola punya ukuran yang sama, tetapi yang satu 4 kali lebih berat. Hambatannya kuadrat. Berapa kali kecepatan akhir bola yang berat dibanding yang ringan? ¦ Two balls have the same size, but one is 4 times heavier. The drag is quadratic. How many times the terminal velocity of the light ball is that of the heavy one?
 + 2 kali ¦ 2 times
 - 4 kali ¦ 4 times
-- Sama ¦ The same
+- Sama ¦ It is the same
 - 16 kali ¦ 16 times
-^ $\sqrt{\frac{mg}c}$.
-? Hambatan linear: setelah $t=\tau$, laju benda jatuh? ¦ Linear drag: after $t=\tau$ the speed of a falling body?
+^ $v_\infty=\sqrt{\frac{mg}c}$ sebanding dengan akar massanya, dan $c$ sama untuk keduanya. ¦ $v_\infty=\sqrt{\frac{mg}c}$ is proportional to the square root of the mass, and $c$ is the same for both.
+? Sebuah benda jatuh dari diam dengan hambatan linear. Berapa lajunya setelah $t=\tau$? ¦ A body falls from rest with linear drag. What is its speed after $t=\tau$?
 + $0.63v_\infty$
 - $0.37v_\infty$
 - $v_\infty$
 - $0.5v_\infty$
-^ $1-e^{-1}$.
-? Tetes Stokes berjari-jari dua kali. Kecepatan akhirnya? ¦ A Stokes droplet of twice the radius. Its terminal speed?
+^ $v=v_\infty\left(1-e^{-1}\right)=0.63v_\infty$. Yang $0.37v_\infty$ adalah yang masih kurang. ¦ $v=v_\infty\left(1-e^{-1}\right)=0.63v_\infty$. The $0.37v_\infty$ is what is still missing.
+? Sebuah tetes kabut punya jari-jari dua kali tetes yang lain, dan keduanya mengikuti hukum Stokes. Berapa kali kecepatan akhirnya? ¦ One fog droplet has twice the radius of another, and both obey Stokes' law. How many times larger is its terminal velocity?
 + 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
 - 8 kali ¦ 8 times
-- Setengah ¦ Half
-^ $\frac{r^3}r$.
-? Tali 20 m seberat 40 N menggantung bebas. Tegangan di tengahnya? ¦ A 20 m rope weighing 40 N hangs freely. The tension in its middle?
+- Setengahnya ¦ Half as large
+^ Beratnya sebanding dengan $r^3$ dan hambatannya dengan $r$, sehingga $v_\infty\propto r^2$. ¦ Its weight is proportional to $r^3$ and its drag to $r$, so $v_\infty\propto r^2$.
+? Tali sepanjang 20 m dengan berat total 40 N menggantung bebas dari langit-langit. Berapa tegangan di tengahnya? ¦ A rope 20 m long with a total weight of 40 N hangs freely from the ceiling. What is the tension in its middle?
 + 20 N
 - 40 N
-- 0
+- 0 N
 - 10 N
-^ Berat yang di bawahnya. ¦ The weight below it.
-? Dua lilitan menahan 50 kali. Empat lilitan menahan? ¦ Two turns hold 50 times. Four turns hold?
+^ Di tengah tali itu menahan separuh yang di bawahnya, yang beratnya 20 N. ¦ In the middle the rope carries the half below it, which weighs 20 N.
+? Dua lilitan tali di sebuah tiang bisa menahan gaya 50 kali lebih besar. Berapa kali kalau empat lilitan? ¦ Two turns of rope round a post can hold a force 50 times larger. How many times with four turns?
 + 2500 kali ¦ 2500 times
 - 100 kali ¦ 100 times
 - 200 kali ¦ 200 times
 - 50 kali ¦ 50 times
-^ Eksponensial: dikuadratkan. ¦ Exponential: squared.
-? Bola dilempar ke atas dengan hambatan udara. Waktu naik dibanding waktu turun? ¦ A ball is thrown up with air drag. Its time up compared with its time down?
-+ Lebih singkat ¦ Shorter
-- Lebih lama ¦ Longer
-- Sama ¦ The same
-- Bergantung pada massa ¦ It depends on the mass
-^ Di tiap ketinggian lajunya lebih besar saat naik. ¦ At each height it moves faster on the way up.
+^ $e^{\mu\phi}$ dikuadratkan kalau sudutnya dijadikan dua kali: $50^2=2500$. ¦ $e^{\mu\phi}$ is squared when the angle is doubled: $50^2=2500$.
+? Sebuah bola dilempar tegak ke atas dan mendapat hambatan udara. Bagaimana waktu naiknya dibanding waktu turunnya? ¦ A ball is thrown straight up and feels air drag. How does its time going up compare with its time coming down?
++ Waktu naiknya lebih singkat ¦ The time going up is shorter
+- Waktu naiknya lebih lama ¦ The time going up is longer
+- Keduanya sama ¦ Both are the same
+- Itu bergantung pada massanya ¦ It depends on the mass
+^ Udara terus mengambil energi. Di setiap ketinggian bola itu karena itu lebih cepat saat naik daripada saat turun. ¦ The air keeps taking energy away. At every height the ball is therefore faster on the way up than on the way down.
 `)],lia=[f("fi-momentum","fi-kekal","Momentum dan pusat massa ¦ Momentum and the centre of mass","Gaya di dalam sistem saling hapus. Yang tersisa satu titik yang bergerak seolah semua massanya ada di sana. ¦ Forces inside a system cancel. What remains is one point that moves as if all the mass were there.",String.raw`
 . Saat granat meledak di udara, ratusan pecahan terbang ke segala arah dengan gaya yang nggak mungkin kamu hitung. Tapi satu hal tetap persis di parabola semula. ¦ When a shell bursts in flight, hundreds of fragments fly off under forces you could never compute. Yet one thing stays exactly on the original parabola.
 {! $\frac{d\vec P}{dt}=\sum\vec F_{\text{luar}}$, dan pusat massa bergerak menurut $M\vec a_{pm}=\sum\vec F_{\text{luar}}$. ¦ $\frac{d\vec P}{dt}=\sum\vec F_{\text{ext}}$, and the centre of mass moves by $M\vec a_{cm}=\sum\vec F_{\text{ext}}$.
