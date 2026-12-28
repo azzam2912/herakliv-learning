@@ -17,79 +17,346 @@ const BARBEAU = 'https://www.math.utoronto.ca/barbeau/putnamla.pdf';
 
 const SPACES = [
   exam('la-x-eliminasi', 'la-eliminasi', 25, ['Tiga bidang dan dua kenop', 'Three planes and two knobs'],
-    [r`Sistem $\begin{bmatrix}1&2&-1\\2&3&1\\1&4&k\end{bmatrix}\begin{bmatrix}x\\y\\z\end{bmatrix} = \begin{bmatrix}1\\4\\c\end{bmatrix}$ punya dua kenop, $k$ dan $c$.`, r`The system $\begin{bmatrix}1&2&-1\\2&3&1\\1&4&k\end{bmatrix}\begin{bmatrix}x\\y\\z\end{bmatrix} = \begin{bmatrix}1\\4\\c\end{bmatrix}$ has two knobs, $k$ and $c$.`], {},
-    [r`Eliminasi dulu dengan $k$ dan $c$ sebagai huruf. Baris terakhirnya cuma memuat $z$.`, r`Eliminate first, with $k$ and $c$ as letters. The last row contains only $z$.`],
-    part([r`Untuk $k$ berapa sistemnya nggak punya solusi tunggal?`, r`For which $k$ does the system fail to have a unique solution?`], '', -7, [r`Baris 2 jadi $-y+3z=2$, baris 3 jadi $2y+(k+1)z=c-1$. Tambahkan dua kali baris 2: $(k+7)z=c+3$. Pivotnya hilang di $k=-7$.`, r`Row 2 becomes $-y+3z=2$, row 3 becomes $2y+(k+1)z=c-1$. Add twice row 2: $(k+7)z=c+3$. The pivot vanishes at $k=-7$.`], 0),
-    part([r`Untuk $k$ itu, $c$ berapa yang masih memberi solusi?`, r`For that $k$, which $c$ still allows solutions?`], '', -3, [r`$0=c+3$. Selain itu ketiga bidangnya nggak punya titik bersama.`, r`$0=c+3$. Otherwise the three planes share no point.`], 0),
-    part([r`Dengan $k$ dan $c$ itu, berapa $x$ kalau $z=2$?`, r`With that $k$ and $c$, what is $x$ when $z=2$?`], '', -5, [r`$y=3z-2=4$, $x=1-2y+z=-5$. Umumnya $(x,y,z)=(5,-2,0)+z(-5,3,1)$.`, r`$y=3z-2=4$, $x=1-2y+z=-5$. In general $(x,y,z)=(5,-2,0)+z(-5,3,1)$.`], 0),
-    part([r`Panjang solusi terpendek di garis itu?`, r`The length of the shortest solution on that line?`], '', sqrt(54 / 35), [r`Yang terpendek tegak lurus arah garis: $(5-5z)(-5)+(-2+3z)3+z=0$ memberi $z=\frac{31}{35}$. Panjang kuadratnya $29-\frac{31^2}{35}=\frac{54}{35}$, jadi 1.242.`, r`The shortest is perpendicular to the line: $(5-5z)(-5)+(-2+3z)3+z=0$ gives $z=\frac{31}{35}$. Its squared length is $29-\frac{31^2}{35}=\frac{54}{35}$, so 1.242.`]),
-    part([r`Sekarang $k=-6$ dan $c=0$. Berapa $x$? Bandingkan dengan sensitivitas terhadap $c$.`, r`Now $k=-6$ and $c=0$. What is $x$? Compare its sensitivity to $c$.`], '', -10, [r`$z=3$, $y=7$, $x=1-14+3=-10$. Umumnya $z=\frac{c+3}{k+7}$ dan $x=5-5z$: dekat $k=-7$, perubahan kecil di $c$ membuat jawabannya lari jauh.`, r`$z=3$, $y=7$, $x=1-14+3=-10$. In general $z=\frac{c+3}{k+7}$ and $x=5-5z$: near $k=-7$ a small change in $c$ throws the answer far away.`], 0)),
+    [r`Perhatikan sistem tiga persamaan linear dengan tiga bilangan yang tidak diketahui, $x$, $y$, dan $z$:
+
+$$\begin{bmatrix}1&2&-1\\2&3&1\\1&4&k\end{bmatrix}\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}1\\4\\c\end{bmatrix}$$
+
+Setiap baris adalah persamaan sebuah bidang di ruang, dan sebuah solusi adalah titik yang terletak di ketiga bidang itu sekaligus. Bilangan $k$ dan $c$ bisa kita atur, seperti dua kenop: $k$ memiringkan bidang yang ketiga, dan $c$ menggesernya.
+
+**Eliminasi** mengurangkan kelipatan satu baris dari baris yang lain, sampai setiap baris memuat satu bilangan lebih sedikit. **Pivot** adalah bilangan pertama yang tidak nol di setiap baris setelah eliminasi. Solusinya tunggal tepat kalau ada tiga pivot.
+
+Bagian (a) sampai (d) saling melanjutkan. Bagian (e) memakai nilai $k$ dan $c$ yang baru.`, r`Consider a system of three linear equations with three unknown numbers, $x$, $y$ and $z$:
+
+$$\begin{bmatrix}1&2&-1\\2&3&1\\1&4&k\end{bmatrix}\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}1\\4\\c\end{bmatrix}$$
+
+Every row is the equation of a plane in space, and a solution is a point that lies on all three planes at once. We can set the numbers $k$ and $c$, like two knobs: $k$ tilts the third plane, and $c$ shifts it.
+
+**Elimination** subtracts multiples of one row from the other rows, until each row contains one unknown fewer. A **pivot** is the first number that is not zero in each row after elimination. The solution is unique exactly if there are three pivots.
+
+Parts (a) to (d) follow on from each other. Part (e) uses new values of $k$ and $c$.`], {},
+    [r`Lakukan eliminasi dulu dengan $k$ dan $c$ sebagai huruf. Baris terakhirnya lalu hanya memuat $z$.`, r`Do the elimination first, with $k$ and $c$ as letters. The last row then contains only $z$.`],
+    part([r`Untuk nilai $k$ yang mana sistemnya tidak punya solusi yang tunggal, apa pun nilai $c$?`, r`For which value of $k$ does the system fail to have a unique solution, whatever $c$ is?`], '', -7, [r`Kurangi baris 2 dengan dua kali baris 1: $-y+3z=2$. Kurangi baris 3 dengan baris 1: $2y+(k+1)z=c-1$.
+
+Tambahkan dua kali baris 2 yang baru ke baris 3, supaya $y$ hilang:
+
+$$(k+7)z=c+3$$
+
+Pivot yang ketiga adalah $k+7$, dan ia hilang di $k=-7$.`, r`Subtract twice row 1 from row 2: $-y+3z=2$. Subtract row 1 from row 3: $2y+(k+1)z=c-1$.
+
+Add twice the new row 2 to row 3, so that $y$ disappears:
+
+$$(k+7)z=c+3$$
+
+The third pivot is $k+7$, and it vanishes at $k=-7$.`], 0),
+    part([r`Dengan $k$ dari bagian (a), untuk nilai $c$ yang mana sistemnya masih punya solusi?`, r`With the $k$ of part (a), for which value of $c$ does the system still have solutions?`], '', -3, [r`Baris terakhirnya menjadi $0=c+3$, jadi $c=-3$. Untuk nilai $c$ yang lain persamaan itu mustahil: ketiga bidangnya tidak punya titik bersama.`, r`The last row becomes $0=c+3$, so $c=-3$. For any other $c$ that equation is impossible: the three planes share no point.`], 0),
+    part([r`Dengan $k$ dan $c$ itu solusinya membentuk sebuah garis, dan $z$ boleh dipilih bebas. Berapa $x$ untuk $z=2$?`, r`With that $k$ and $c$ the solutions form a line, and $z$ may be chosen freely. What is $x$ for $z=2$?`], '', -5, [r`Baris 2 memberi $y=3z-2$, dan baris 1 memberi $x=1-2y+z=5-5z$. Seluruh garisnya jadi
+
+$$(x,y,z)=(5,-2,0)+z\,(-5,3,1)$$
+
+Untuk $z=2$ kita dapat $y=4$ dan $x=-5$.`, r`Row 2 gives $y=3z-2$, and row 1 gives $x=1-2y+z=5-5z$. So the whole line is
+
+$$(x,y,z)=(5,-2,0)+z\,(-5,3,1)$$
+
+For $z=2$ we get $y=4$ and $x=-5$.`], 0),
+    part([r`Berapa panjang $\sqrt{x^2+y^2+z^2}$ dari solusi yang terpendek di garis itu?`, r`What is the length $\sqrt{x^2+y^2+z^2}$ of the shortest solution on that line?`], '', sqrt(54 / 35), [r`Titik di garis yang terdekat ke titik asal tegak lurus ke arah garisnya, $(-5,3,1)$. Syaratnya
+
+$$(5-5z)(-5)+(-2+3z)\cdot3+z=0,$$
+
+yang memberi $35z=31$, jadi $z=\frac{31}{35}$.
+
+Kuadrat panjangnya $29-62z+35z^2=29-\frac{31^2}{35}=\frac{54}{35}$, jadi panjangnya 1.242.`, r`The point on the line that is closest to the origin is perpendicular to the direction of the line, $(-5,3,1)$. The condition is
+
+$$(5-5z)(-5)+(-2+3z)\cdot3+z=0,$$
+
+which gives $35z=31$, so $z=\frac{31}{35}$.
+
+The squared length is $29-62z+35z^2=29-\frac{31^2}{35}=\frac{54}{35}$, so the length is 1.242.`]),
+    part([r`Sekarang $k=-6$ dan $c=0$. Berapa $x$? Perhatikan juga seberapa peka jawabannya terhadap $c$.`, r`Now $k=-6$ and $c=0$. What is $x$? Notice also how sensitive the answer is to $c$.`], '', -10, [r`Dari baris terakhir $z=\frac{c+3}{k+7}=3$. Lalu $y=3z-2=7$ dan $x=5-5z=-10$.
+
+Rumus $z=\frac{c+3}{k+7}$ juga menunjukkan kepekaannya. Kalau $k$ dekat ke $-7$, penyebutnya kecil, dan perubahan kecil di $c$ menggeser jawabannya jauh. Bidang-bidangnya lalu hampir berpotongan di sebuah garis.`, r`From the last row $z=\frac{c+3}{k+7}=3$. Then $y=3z-2=7$ and $x=5-5z=-10$.
+
+The formula $z=\frac{c+3}{k+7}$ also shows the sensitivity. If $k$ is near $-7$ the denominator is small, and a small change in $c$ moves the answer far. The planes then almost meet in a line.`], 0)),
 
   exam('la-x-lu', 'la-lu', 25, ['Tangga resistor dan jadwal komputer', 'A resistor ladder and a computer schedule'],
-    [r`$K_4=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&2\end{bmatrix}$ adalah matriks simpul tangga dengan resistor 1 Ω. Di bagian akhir, sebuah komputer butuh 8 s untuk LU matriks penuh $4000\times4000$.`, r`$K_4=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&2\end{bmatrix}$ is the node matrix of a ladder of 1 Ω resistors. In the last parts, a computer needs 8 s for the LU of a full $4000\times4000$ matrix.`], {},
-    [r`Pivot barunya $2-\frac{1}{\text{pivot sebelumnya}}$. LU: $\frac{n^3}3$ perkalian, satu ruas kanan: $n^2$.`, r`Each new pivot is $2-\frac{1}{\text{previous pivot}}$. LU: $\frac{n^3}3$ multiplications, one right-hand side: $n^2$.`],
-    part([r`Pivot terakhir?`, r`The last pivot?`], '', 5 / 4, [r`$2,\frac32,\frac43,\frac54$. Polanya $\frac{k+1}{k}$, dan hasil kalinya $\det K_4=5$.`, r`$2,\frac32,\frac43,\frac54$. The pattern is $\frac{k+1}{k}$, and their product is $\det K_4=5$.`]),
-    part([r`Isi $\ell_{43}$?`, r`The entry $\ell_{43}$?`], '', -3 / 4, [r`$\frac{-1}{\text{pivot ke-3}}=-\frac34$.`, r`$\frac{-1}{\text{third pivot}}=-\frac34$.`]),
-    part([r`Arus 1 A masuk ke simpul 1. Berapa tegangan simpul 1?`, r`A current of 1 A enters node 1. What is the voltage of node 1?`], 'V', 4 / 5, [r`Itu $(K_4^{-1})_{11}=\frac{\det K_3}{\det K_4}=\frac45$. Cek dengan rangkaian: 1 Ω ke tanah paralel dengan $4$ Ω: $\frac{4}{5}$ ✓.`, r`That is $(K_4^{-1})_{11}=\frac{\det K_3}{\det K_4}=\frac45$. Check with the circuit: 1 Ω to ground in parallel with $4$ Ω: $\frac{4}{5}$ ✓.`]),
-    part([r`LU sudah jadi. Berapa lama satu ruas kanan tambahan?`, r`The LU is done. How long does one more right-hand side take?`], 's', 0.006, [r`$\frac{n^2}{n^3/3}=\frac3n$, jadi $8\cdot\frac{3}{4000}=6$ ms.`, r`$\frac{n^2}{n^3/3}=\frac3n$, so $8\cdot\frac{3}{4000}=6$ ms.`]),
-    part([r`Berapa lama LU untuk $n=8000$?`, r`How long is the LU for $n=8000$?`], 's', 64, [r`Dua kali ukuran, delapan kali waktu. (Kalau matriksnya tridiagonal seperti $K_n$, waktunya sebanding $n$ dan hampir nggak terasa.)`, r`Twice the size, eight times the time. (For a tridiagonal matrix like $K_n$ the time grows as $n$ and is hardly noticeable.)`])),
+    [r`**Faktorisasi LU** menulis sebuah matriks sebagai $A=LU$. $U$ adalah matriks segitiga atas yang tersisa setelah eliminasi, dengan pivotnya di diagonal. $L$ adalah matriks segitiga bawah dengan 1 di diagonalnya, dan $\ell_{ij}$ adalah kelipatan baris $j$ yang dikurangkan dari baris $i$.
+
+Bagian (a) sampai (c) memakai
+
+$$K_4=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&2\end{bmatrix}$$
+
+Matriks ini muncul dari sebuah rangkaian: empat simpul berderet, dihubungkan oleh lima resistor 1 Ω. Resistor yang pertama menghubungkan simpul 1 ke tanah, dan yang terakhir menghubungkan simpul 4 ke tanah. Kalau $v$ berisi tegangan simpulnya dan $i$ berisi arus yang masuk dari luar ke setiap simpul, hukum arus Kirchhoff berbunyi $K_4v=i$.
+
+Bagian (d) dan (e) tentang sebuah komputer yang memerlukan 8 s untuk LU dari sebuah matriks penuh berukuran $4000\times4000$. LU dari matriks $n\times n$ memerlukan sekitar $\frac{n^3}3$ perkalian. Setelah itu setiap ruas kanan yang baru memerlukan $n^2$ perkalian. Anggap waktunya sebanding dengan banyaknya perkalian.`, r`The **LU factorisation** writes a matrix as $A=LU$. $U$ is the upper triangular matrix left over after elimination, with the pivots on its diagonal. $L$ is a lower triangular matrix with 1s on its diagonal, and $\ell_{ij}$ is the multiple of row $j$ that is subtracted from row $i$.
+
+Parts (a) to (c) use
+
+$$K_4=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&2\end{bmatrix}$$
+
+This matrix comes from a circuit: four nodes in a row, joined by five 1 Ω resistors. The first resistor joins node 1 to ground, and the last joins node 4 to ground. If $v$ holds the node voltages and $i$ the currents that enter each node from outside, Kirchhoff's current law reads $K_4v=i$.
+
+Parts (d) and (e) are about a computer that needs 8 s for the LU of a full matrix of size $4000\times4000$. The LU of an $n\times n$ matrix takes about $\frac{n^3}3$ multiplications. After that every new right-hand side takes $n^2$ multiplications. Assume that the time is proportional to the number of multiplications.`], {},
+    [r`Di $K_4$ setiap pivot yang baru adalah $2-\frac1{\text{pivot sebelumnya}}$. Hasil kali semua pivot adalah determinannya.`, r`In $K_4$ every new pivot is $2-\frac1{\text{previous pivot}}$. The product of all pivots is the determinant.`],
+    part([r`Berapa pivot yang terakhir dari $K_4$?`, r`What is the last pivot of $K_4$?`], '', 5 / 4, [r`Pivotnya berturut-turut $2$, $2-\frac12=\frac32$, $2-\frac23=\frac43$, dan $2-\frac34=\frac54$. Polanya $\frac{k+1}k$. Hasil kalinya $\det K_4=5$.`, r`The pivots are $2$, $2-\frac12=\frac32$, $2-\frac23=\frac43$ and $2-\frac34=\frac54$ in turn. The pattern is $\frac{k+1}k$. Their product is $\det K_4=5$.`]),
+    part([r`Berapa isi $\ell_{43}$ dari $L$?`, r`What is the entry $\ell_{43}$ of $L$?`], '', -3 / 4, [r`Untuk menghilangkan $-1$ di baris 4, kita kurangkan baris 3 dikalikan $\frac{-1}{\text{pivot ke-3}}=\frac{-1}{4/3}=-\frac34$.`, r`To remove the $-1$ in row 4 we subtract row 3 times $\frac{-1}{\text{third pivot}}=\frac{-1}{4/3}=-\frac34$.`]),
+    part([r`Arus 1 A masuk ke simpul 1, dan tidak ada arus dari luar ke simpul yang lain. Berapa tegangan simpul 1?`, r`A current of 1 A enters node 1, and no current enters the other nodes from outside. What is the voltage of node 1?`], 'V', 4 / 5, [r`Yang dicari adalah isi kiri atas dari $K_4^{-1}$. Menurut rumus kofaktor itu $\frac{\det K_3}{\det K_4}=\frac45$.
+
+**Periksa dengan rangkaiannya.** Dari simpul 1 ada dua jalan ke tanah: satu resistor 1 Ω, dan empat resistor berderet, 4 Ω. Secara paralel $\frac{1\cdot4}{1+4}=\frac45$ Ω ✓`, r`We want the top left entry of $K_4^{-1}$. By the cofactor formula it is $\frac{\det K_3}{\det K_4}=\frac45$.
+
+**Check with the circuit.** From node 1 there are two ways to ground: one 1 Ω resistor, and four resistors in series, 4 Ω. In parallel $\frac{1\cdot4}{1+4}=\frac45$ Ω ✓`]),
+    part([r`LU dari matriks $4000\times4000$ itu sudah selesai. Berapa lama waktu untuk satu ruas kanan tambahan?`, r`The LU of that $4000\times4000$ matrix is finished. How long does one more right-hand side take?`], 's', 0.006, [r`Perbandingan pekerjaannya $\frac{n^2}{n^3/3}=\frac3n$. Jadi waktunya $8\cdot\frac3{4000}=0.006$ s, atau 6 ms. Karena itu sebuah faktorisasi disimpan kalau matriksnya dipakai berkali-kali.`, r`The ratio of the work is $\frac{n^2}{n^3/3}=\frac3n$. So the time is $8\cdot\frac3{4000}=0.006$ s, or 6 ms. That is why a factorisation is kept if the matrix is used many times.`]),
+    part([r`Berapa lama LU dari sebuah matriks penuh dengan $n=8000$?`, r`How long does the LU of a full matrix with $n=8000$ take?`], 's', 64, [r`Dua kali ukuran berarti $2^3=8$ kali waktu: 64 s.
+
+Untuk matriks tridiagonal seperti $K_n$ hanya ada satu bilangan untuk dihilangkan di setiap kolom. Waktunya lalu sebanding dengan $n$, dan hampir tidak terasa.`, r`Twice the size means $2^3=8$ times the time: 64 s.
+
+For a tridiagonal matrix like $K_n$ there is only one number to remove in every column. The time then grows in proportion to $n$, and is hardly noticeable.`])),
 
   exam('la-x-nullspace', 'la-nullspace', 25, ['Semua solusi, lalu yang terpendek', 'All solutions, then the shortest'],
-    [r`$A=\begin{bmatrix}1&3&0&2\\2&6&1&7\\3&9&1&9\end{bmatrix}$ dan $b=(2,3,c)$.`, r`$A=\begin{bmatrix}1&3&0&2\\2&6&1&7\\3&9&1&9\end{bmatrix}$ and $b=(2,3,c)$.`], {},
-    [r`Baris ketiga sama dengan jumlah dua baris pertama.`, r`The third row is the sum of the first two.`],
-    part([r`Dimensi nullspace-nya?`, r`The dimension of its nullspace?`], '', 2, [r`Pivot di kolom 1 dan 3. Rank 2, jadi $4-2=2$.`, r`Pivots in columns 1 and 3. Rank 2, so $4-2=2$.`], 0),
-    part([r`Nilai $c$ supaya $Ax=b$ punya solusi?`, r`The value of $c$ for which $Ax=b$ has a solution?`], '', 5, [r`Baris 3 = baris 1 + baris 2, jadi $c=2+3$.`, r`Row 3 = row 1 + row 2, so $c=2+3$.`], 0),
-    part([r`Untuk $c$ itu, $x_2=1$ dan $x_4=-1$, berapa $x_3$?`, r`For that $c$, with $x_2=1$ and $x_4=-1$, what is $x_3$?`], '', 2, [r`Bentuk tereduksinya $x_1=2-3x_2-2x_4$ dan $x_3=-1-3x_4=2$.`, r`The reduced form is $x_1=2-3x_2-2x_4$ and $x_3=-1-3x_4=2$.`], 0),
-    part([r`Panjang solusi terpendek?`, r`The length of the shortest solution?`], '', sqrt(3) / 2, [r`Yang terpendek tegak lurus nullspace, yaitu $(-3,1,0,0)$ dan $(-2,0,-3,1)$: $x_2=3x_1$ dan $x_4=2x_1+3x_3$. Masukkan ke dua persamaan tadi: $x=\frac14(1,3,-1,-1)$, panjangnya $\frac{\sqrt{12}}4=0.866$.`, r`The shortest is perpendicular to the nullspace, that is, to $(-3,1,0,0)$ and $(-2,0,-3,1)$: $x_2=3x_1$ and $x_4=2x_1+3x_3$. Put these into the two equations: $x=\frac14(1,3,-1,-1)$, of length $\frac{\sqrt{12}}4=0.866$.`]),
-    part([r`$b$ diganti $(2,3,8)$. Berapa jarak terdekat $Ax$ ke $b$?`, r`$b$ is replaced by $(2,3,8)$. How close can $Ax$ get to $b$?`], '', sqrt(3), [r`Ruang kolomnya bidang $b_1+b_2-b_3=0$. Jarak ke bidang: $\frac{|2+3-8|}{\sqrt3}=\sqrt3$.`, r`The column space is the plane $b_1+b_2-b_3=0$. The distance to it: $\frac{|2+3-8|}{\sqrt3}=\sqrt3$.`])),
+    [r`Perhatikan sistem $Ax=b$ dengan tiga persamaan dan empat bilangan yang tidak diketahui:
+
+$$A=\begin{bmatrix}1&3&0&2\\2&6&1&7\\3&9&1&9\end{bmatrix},\qquad b=\begin{bmatrix}2\\3\\c\end{bmatrix}$$
+
+**Rank** adalah banyaknya pivot. **Nullspace** adalah himpunan semua $x$ dengan $Ax=0$, dan dimensinya adalah banyaknya kolom dikurangi rank. **Ruang kolom** adalah himpunan semua $Ax$. Jadi $Ax=b$ punya solusi tepat kalau $b$ ada di ruang kolom.
+
+Kalau satu solusi ditemukan, semua yang lain didapat dengan menambahkan vektor dari nullspace.`, r`Consider the system $Ax=b$ with three equations and four unknowns:
+
+$$A=\begin{bmatrix}1&3&0&2\\2&6&1&7\\3&9&1&9\end{bmatrix},\qquad b=\begin{bmatrix}2\\3\\c\end{bmatrix}$$
+
+The **rank** is the number of pivots. The **nullspace** is the set of all $x$ with $Ax=0$, and its dimension is the number of columns minus the rank. The **column space** is the set of all $Ax$. So $Ax=b$ has a solution exactly if $b$ is in the column space.
+
+Once one solution is found, all others are obtained by adding vectors from the nullspace.`], {},
+    [r`Bandingkan baris yang ketiga dari $A$ dengan jumlah dua baris yang pertama.`, r`Compare the third row of $A$ with the sum of the first two rows.`],
+    part([r`Berapa dimensi dari nullspace $A$?`, r`What is the dimension of the nullspace of $A$?`], '', 2, [r`Kurangi baris 2 dengan dua kali baris 1: $(0,0,1,3)$. Baris 3 adalah jumlah baris 1 dan baris 2, jadi eliminasi mengubahnya menjadi nol. Pivotnya ada di kolom 1 dan 3, jadi ranknya 2, dan dimensinya $4-2=2$.`, r`Subtract twice row 1 from row 2: $(0,0,1,3)$. Row 3 is the sum of rows 1 and 2, so elimination turns it into zero. The pivots are in columns 1 and 3, so the rank is 2, and the dimension is $4-2=2$.`], 0),
+    part([r`Untuk nilai $c$ yang mana $Ax=b$ punya solusi?`, r`For which value of $c$ does $Ax=b$ have a solution?`], '', 5, [r`Karena baris 3 adalah jumlah dua baris yang pertama, ruas kanannya harus memenuhi hal yang sama: $c=2+3=5$.`, r`Because row 3 is the sum of the first two rows, the right-hand side must satisfy the same: $c=2+3=5$.`], 0),
+    part([r`Dengan $c$ itu, kita pilih $x_2=1$ dan $x_4=-1$. Berapa $x_3$?`, r`With that $c$, we choose $x_2=1$ and $x_4=-1$. What is $x_3$?`], '', 2, [r`Setelah eliminasi persamaannya $x_1=2-3x_2-2x_4$ dan $x_3=-1-3x_4$. Dengan $x_4=-1$ kita dapat $x_3=2$. Bilangan $x_2$ dan $x_4$ memang boleh dipilih bebas, karena kolomnya tidak punya pivot.`, r`After elimination the equations are $x_1=2-3x_2-2x_4$ and $x_3=-1-3x_4$. With $x_4=-1$ we get $x_3=2$. The numbers $x_2$ and $x_4$ may indeed be chosen freely, because their columns have no pivot.`], 0),
+    part([r`Masih dengan $c$ itu, berapa panjang dari solusi yang terpendek?`, r`Still with that $c$, what is the length of the shortest solution?`], '', sqrt(3) / 2, [r`Solusi yang terpendek tegak lurus ke nullspace, karena bagian di dalam nullspace hanya menambah panjang. Basis nullspace-nya $(-3,1,0,0)$ dan $(-2,0,-3,1)$. Tegak lurus ke keduanya berarti $x_2=3x_1$ dan $x_4=2x_1+3x_3$.
+
+Masukkan keduanya ke dua persamaan dari bagian (c): hasilnya $x=\frac14(1,3,-1,-1)$. Panjangnya $\frac{\sqrt{12}}4=0.866$.`, r`The shortest solution is perpendicular to the nullspace, because any part inside the nullspace only adds length. A basis of the nullspace is $(-3,1,0,0)$ and $(-2,0,-3,1)$. Being perpendicular to both means $x_2=3x_1$ and $x_4=2x_1+3x_3$.
+
+Put both into the two equations of part (c): the result is $x=\frac14(1,3,-1,-1)$. Its length is $\frac{\sqrt{12}}4=0.866$.`]),
+    part([r`Sekarang $b=(2,3,8)$, yang tidak punya solusi. Berapa jarak terkecil di antara $Ax$ dan $b$, kalau $x$ boleh apa saja?`, r`Now $b=(2,3,8)$, which has no solution. What is the smallest distance between $Ax$ and $b$, if $x$ may be anything?`], '', sqrt(3), [r`Ruang kolomnya adalah bidang $b_1+b_2-b_3=0$, menurut bagian (b). Jarak dari $(2,3,8)$ ke bidang itu
+
+$$\frac{\lvert2+3-8\rvert}{\sqrt{1+1+1}}=\sqrt3=1.73$$`, r`The column space is the plane $b_1+b_2-b_3=0$, by part (b). The distance from $(2,3,8)$ to that plane is
+
+$$\frac{\lvert2+3-8\rvert}{\sqrt{1+1+1}}=\sqrt3=1.73$$`])),
 
   exam('la-x-basis', 'la-basis', 30, ['Menghitung derajat kebebasan', 'Counting degrees of freedom'],
-    [r`Tiap himpunan berikut adalah ruang vektor. Cari dimensinya.`, r`Each of the following sets is a vector space. Find its dimension.`], {},
-    [r`Dimensi = banyaknya angka bebas dikurangi banyaknya syarat yang **bebas**. Awas syarat yang saling bergantung.`, r`Dimension = free numbers minus **independent** conditions. Watch for conditions that depend on each other.`],
-    part([r`Matriks simetris $4\times4$ dengan trace nol?`, r`Symmetric $4\times4$ matrices with trace zero?`], '', 9, [r`$\frac{4\cdot5}{2}-1=9$. Di elastisitas, ini bagian yang mengubah bentuk tanpa mengubah volume.`, r`$\frac{4\cdot5}{2}-1=9$. In elasticity this is the part that changes shape without changing volume.`], 0),
-    part([r`Polinom berderajat $\le6$ dengan $p(1)=p'(1)=p(-1)=0$?`, r`Polynomials of degree $\le6$ with $p(1)=p'(1)=p(-1)=0$?`], '', 4, [r`$p=(x-1)^2(x+1)q$ dengan $q$ berderajat $\le3$: 4. Sama dengan $7-3$.`, r`$p=(x-1)^2(x+1)q$ with $q$ of degree $\le3$: 4. The same as $7-3$.`], 0),
-    part([r`Matriks $3\times3$ yang semua jumlah baris dan kolomnya sama?`, r`$3\times3$ matrices whose row sums and column sums are all equal?`], '', 5, [r`Lima persamaan "sama dengan jumlah baris pertama", tapi satu ikut dari yang lain karena total baris = total kolom. $9-4=5$.`, r`Five equations "equal to the first row sum", but one follows from the rest, because the rows and the columns have the same total. $9-4=5$.`], 0),
-    part([r`Yang juga punya kedua diagonal berjumlah sama (persegi ajaib)?`, r`Those whose two diagonals also have the same sum (magic squares)?`], '', 3, [r`Dua syarat lagi, bebas dari yang sebelumnya: $5-2=3$. Pusatnya selalu sepertiga jumlahnya.`, r`Two more conditions, independent of the earlier ones: $5-2=3$. The centre is always a third of the sum.`], 0),
-    part([r`Matriks $3\times3$ yang komutatif dengan $D=\operatorname{diag}(1,1,2)$?`, r`$3\times3$ matrices that commute with $D=\operatorname{diag}(1,1,2)$?`], '', 5, [r`$(d_i-d_j)x_{ij}=0$: isi yang menghubungkan $d$ berbeda harus nol. Sisa blok $2\times2$ dan $1\times1$: $4+1$. Di kuantum, dimensi ini menghitung besaran yang bisa diukur bersama $D$ tanpa mengganggunya.`, r`$(d_i-d_j)x_{ij}=0$: entries linking different $d$ must vanish. A $2\times2$ and a $1\times1$ block remain: $4+1$. In quantum mechanics this counts the quantities compatible with $D$.`], 0)),
+    [r`Sebuah **ruang vektor** adalah himpunan yang anggotanya boleh dijumlahkan dan dikalikan dengan bilangan, dan hasilnya tetap di dalam himpunan itu. Anggotanya tidak harus berupa anak panah: matriks dan polinom juga bisa.
+
+**Dimensinya** adalah banyaknya bilangan yang bisa dipilih bebas untuk menentukan satu anggota. Kalau kita mulai dari sebuah ruang dan menambahkan syarat linear yang ruas kanannya nol, setiap syarat yang **bebas** dari syarat yang lain mengurangi dimensinya dengan satu.
+
+Semua himpunan di bawah ini adalah ruang vektor, dengan bilangan real. Matriks $3\times3$ punya 9 isi, jadi ruang semuanya berdimensi 9. Polinom dengan derajat paling tinggi 6 punya 7 koefisien. **Trace** adalah jumlah isi di diagonal utama.`, r`A **vector space** is a set whose members may be added and multiplied by numbers, with results that stay in the set. Its members need not be arrows: matrices and polynomials work too.
+
+Its **dimension** is the number of values that can be chosen freely to fix one member. If we start from a space and add linear conditions with right-hand side zero, every condition that is **independent** of the others lowers the dimension by one.
+
+All sets below are vector spaces, over the real numbers. A $3\times3$ matrix has 9 entries, so the space of all of them has dimension 9. Polynomials of degree at most 6 have 7 coefficients. The **trace** is the sum of the entries on the main diagonal.`], {},
+    [r`Hitung bilangan yang bebas, dan kurangi dengan banyaknya syarat yang bebas satu sama lain. Hati-hati dengan syarat yang mengikuti dari syarat yang lain.`, r`Count the free numbers, and subtract the number of conditions that are independent of each other. Watch for conditions that follow from the others.`],
+    part([r`Berapa dimensi ruang matriks simetris $4\times4$ (dengan $a_{ij}=a_{ji}$) yang trace-nya nol?`, r`What is the dimension of the space of symmetric $4\times4$ matrices (with $a_{ij}=a_{ji}$) whose trace is zero?`], '', 9, [r`Matriks simetris ditentukan oleh diagonal dan segitiga di atasnya: $\frac{4\cdot5}2=10$ bilangan. Syarat trace menguranginya dengan satu: 9.
+
+Dalam teori elastisitas matriks seperti ini mengubah bentuk sebuah benda tanpa mengubah volumenya.`, r`A symmetric matrix is fixed by its diagonal and the triangle above it: $\frac{4\cdot5}2=10$ numbers. The trace condition removes one: 9.
+
+In the theory of elasticity such a matrix changes the shape of a body without changing its volume.`], 0),
+    part([r`Berapa dimensi ruang polinom $p$ dengan derajat paling tinggi 6 yang memenuhi $p(1)=0$, $p'(1)=0$, dan $p(-1)=0$?`, r`What is the dimension of the space of polynomials $p$ of degree at most 6 that satisfy $p(1)=0$, $p'(1)=0$ and $p(-1)=0$?`], '', 4, [r`Syaratnya berarti bahwa $p$ habis dibagi $(x-1)^2(x+1)$. Jadi $p=(x-1)^2(x+1)\,q$, dengan $q$ polinom apa pun yang derajatnya paling tinggi 3. $q$ punya 4 koefisien.
+
+Itu cocok dengan $7-3=4$: ketiga syaratnya bebas.`, r`The conditions mean that $p$ is divisible by $(x-1)^2(x+1)$. So $p=(x-1)^2(x+1)\,q$, with $q$ any polynomial of degree at most 3. $q$ has 4 coefficients.
+
+That agrees with $7-3=4$: the three conditions are independent.`], 0),
+    part([r`Berapa dimensi ruang matriks $3\times3$ yang ketiga jumlah barisnya dan ketiga jumlah kolomnya semua sama?`, r`What is the dimension of the space of $3\times3$ matrices whose three row sums and three column sums are all equal?`], '', 5, [r`Ada enam jumlah yang harus sama, jadi lima persamaan dari bentuk “sama dengan jumlah baris yang pertama”. Satu di antaranya mengikuti dari yang lain, karena jumlah semua baris selalu sama dengan jumlah semua kolom. Jadi hanya 4 syarat yang bebas, dan dimensinya $9-4=5$.`, r`Six sums must agree, so there are five equations of the form “equal to the first row sum”. One of them follows from the others, because the rows and the columns always have the same total. So only 4 conditions are independent, and the dimension is $9-4=5$.`], 0),
+    part([r`Kita tambahkan syarat bahwa jumlah di kedua diagonal juga sama dengan jumlah itu. Matriks seperti ini disebut **persegi ajaib**. Berapa dimensi ruangnya?`, r`We add the condition that the sums along the two diagonals are equal to that sum as well. Such a matrix is called a **magic square**. What is the dimension of the space?`], '', 3, [r`Kedua syarat ini bebas dari yang sebelumnya: $5-2=3$. Jadi satu persegi ajaib $3\times3$ ditentukan oleh tiga bilangan. Isi di tengahnya selalu sepertiga dari jumlah itu.`, r`These two conditions are independent of the earlier ones: $5-2=3$. So a $3\times3$ magic square is fixed by three numbers. Its centre entry is always a third of that sum.`], 0),
+    part([r`Berapa dimensi ruang matriks $X$ yang berukuran $3\times3$ dan memenuhi $DX=XD$, dengan $D$ matriks diagonal yang isinya 1, 1, 2?`, r`What is the dimension of the space of $3\times3$ matrices $X$ with $DX=XD$, where $D$ is the diagonal matrix with entries 1, 1, 2?`], '', 5, [r`Isi ke-$(i,j)$ dari $DX-XD$ adalah $(d_i-d_j)\,x_{ij}$. Jadi $x_{ij}$ harus nol kalau $d_i\ne d_j$, dan bebas kalau $d_i=d_j$. Yang tersisa adalah sebuah blok $2\times2$ dan sebuah blok $1\times1$: $4+1=5$.
+
+Dalam mekanika kuantum hitungan ini menunjukkan besaran mana yang bisa diukur bersama dengan $D$ tanpa mengganggunya.`, r`Entry $(i,j)$ of $DX-XD$ is $(d_i-d_j)\,x_{ij}$. So $x_{ij}$ must be zero if $d_i\ne d_j$, and is free if $d_i=d_j$. What is left is a $2\times2$ block and a $1\times1$ block: $4+1=5$.
+
+In quantum mechanics this count tells which quantities can be measured together with $D$ without disturbing it.`], 0)),
 
   exam('la-x-subruang', 'la-subruang', 30, ['Kubus resistor lewat subruang', 'The resistor cube through subspaces'],
-    [r`Dua belas resistor 1 Ω membentuk rusuk kubus. $A$ adalah matriks insidensi $12\times8$: tiap baris satu rusuk dengan $+1$ dan $-1$.`, r`Twelve 1 Ω resistors form the edges of a cube. $A$ is the $12\times8$ incidence matrix: one row per edge, with a $+1$ and a $-1$.`], {},
-    [r`Nilai eigen $A^TA$ untuk kubus: $0,2,2,2,4,4,4,6$. Vektor eigennya $\pm1$ menurut tanda di tiap arah.`, r`The eigenvalues of $A^TA$ for the cube: $0,2,2,2,4,4,4,6$. Its eigenvectors are $\pm1$ by the signs in each direction.`],
-    part([r`Rank $A$?`, r`The rank of $A$?`], '', 7, [r`Grafnya terhubung, jadi nullspace-nya hanya tegangan konstan: $8-1$.`, r`The graph is connected, so its nullspace is just the constant voltages: $8-1$.`], 0),
-    part([r`Berapa loop yang bebas?`, r`How many independent loops?`], '', 5, [r`$m-n+1=12-8+1=5$. Kubus punya 6 sisi, dan satu ikut dari lima lainnya.`, r`$m-n+1=12-8+1=5$. A cube has 6 faces, and one follows from the other five.`], 0),
-    part([r`Hambatan antara dua sudut yang berseberangan ruang?`, r`The resistance between opposite corners of the cube?`], 'Ω', 5 / 6, [r`$R=\sum_{\lambda\ne0}\frac{(q_\lambda^T(e_a-e_b))^2}{\lambda}$ dengan $q=\frac{\pm1}{\sqrt8}$. Selisihnya nol atau $\frac{2}{\sqrt8}$. Untuk sudut berseberangan hanya vektor dengan jumlah tanda ganjil yang berubah: tiga dengan $\lambda=2$ dan satu dengan $\lambda=6$. $R=\frac12\left(\frac32+\frac16\right)=\frac56$.`, r`$R=\sum_{\lambda\ne0}\frac{(q_\lambda^T(e_a-e_b))^2}{\lambda}$ with $q=\frac{\pm1}{\sqrt8}$. Each difference is zero or $\frac{2}{\sqrt8}$. For opposite corners only vectors with an odd number of sign directions change: three with $\lambda=2$ and one with $\lambda=6$. $R=\frac12\left(\frac32+\frac16\right)=\frac56$.`]),
-    part([r`Hambatan antara dua ujung satu rusuk?`, r`The resistance between the ends of one edge?`], 'Ω', 7 / 12, [r`Yang berubah: vektor yang memuat arah rusuk itu, dengan $\lambda=2,4,4,6$: $\frac12\left(\frac12+\frac14+\frac14+\frac16\right)=\frac7{12}$. Cek (Foster): jumlah atas 12 rusuk $=12\cdot\frac{7}{12}=7=n-1$ ✓.`, r`Those that change contain the direction of that edge, with $\lambda=2,4,4,6$: $\frac12\left(\frac12+\frac14+\frac14+\frac16\right)=\frac7{12}$. Check (Foster): the sum over 12 edges is $12\cdot\frac{7}{12}=7=n-1$ ✓.`]),
-    part([r`Berapa pohon rentang (cara membuang resistor sampai nggak ada loop, tapi tetap terhubung)?`, r`How many spanning trees (ways to remove resistors until no loop is left but all stays connected)?`], '', 384, [r`Teorema pohon matriks: $\frac18\cdot2^3\cdot4^3\cdot6=384$.`, r`The matrix-tree theorem: $\frac18\cdot2^3\cdot4^3\cdot6=384$.`], 0)),
+    [r`Dua belas resistor, masing-masing 1 Ω, membentuk rusuk sebuah kubus. Kedelapan sudutnya adalah simpul rangkaian itu.
+
+**Matriks insidensi** $A$ dari rangkaian ini punya satu baris untuk setiap rusuk dan satu kolom untuk setiap simpul, jadi ukurannya $12\times8$. Di setiap baris ada $+1$ di satu ujung rusuk dan $-1$ di ujung yang lain. Kalau $v$ berisi tegangan simpulnya, $Av$ berisi beda tegangan di setiap rusuk. Karena semua resistor 1 Ω, arus dari luar yang masuk ke simpul-simpulnya adalah $A^TAv$.
+
+Matriks $A^TA$ untuk kubus punya nilai eigen $0,2,2,2,4,4,4,6$. Beri setiap sudut koordinat $(\pm1,\pm1,\pm1)$. Vektor eigennya lalu adalah hasil kali dari sebagian koordinat itu, dibagi $\sqrt8$ supaya panjangnya 1. Untuk hasil kali dari 0, 1, 2, atau 3 koordinat nilai eigennya 0, 2, 4, atau 6.
+
+Tulis $q_\lambda$ untuk vektor eigennya, dan $e_a$ untuk vektor dengan 1 di simpul $a$ dan 0 di simpul yang lain. Hambatan di antara simpul $a$ dan $b$ lalu
+
+$$R=\sum_{\lambda\ne0}\frac{\left(q_\lambda^T(e_a-e_b)\right)^2}\lambda$$`, r`Twelve resistors of 1 Ω each form the edges of a cube. Its eight corners are the nodes of the circuit.
+
+The **incidence matrix** $A$ of this circuit has one row for every edge and one column for every node, so its size is $12\times8$. Every row has $+1$ at one end of the edge and $-1$ at the other end. If $v$ holds the node voltages, $Av$ holds the voltage difference over every edge. Because all resistors are 1 Ω, the currents entering the nodes from outside are $A^TAv$.
+
+For the cube the matrix $A^TA$ has the eigenvalues $0,2,2,2,4,4,4,6$. Give every corner the coordinates $(\pm1,\pm1,\pm1)$. The eigenvectors are then the products of some of these coordinates, divided by $\sqrt8$ so that their length is 1. For a product of 0, 1, 2 or 3 coordinates the eigenvalue is 0, 2, 4 or 6.
+
+Write $q_\lambda$ for the eigenvectors, and $e_a$ for the vector with 1 at node $a$ and 0 at the other nodes. The resistance between nodes $a$ and $b$ is then
+
+$$R=\sum_{\lambda\ne0}\frac{\left(q_\lambda^T(e_a-e_b)\right)^2}\lambda$$`], {},
+    [r`Sebuah vektor eigen menyumbang ke $R$ hanya kalau nilainya di $a$ dan di $b$ berbeda. Selisihnya lalu $\frac2{\sqrt8}$, dengan kuadrat $\frac12$.`, r`An eigenvector contributes to $R$ only if its values at $a$ and at $b$ differ. The difference is then $\frac2{\sqrt8}$, with square $\frac12$.`],
+    part([r`Berapa rank dari matriks insidensi $A$?`, r`What is the rank of the incidence matrix $A$?`], '', 7, [r`$Av=0$ berarti tidak ada beda tegangan di rusuk mana pun. Karena semua simpul terhubung, semua tegangannya lalu sama. Jadi nullspace-nya berdimensi 1, dan ranknya $8-1=7$.`, r`$Av=0$ means that no edge has a voltage difference. Because all nodes are connected, all voltages are then equal. So the nullspace has dimension 1, and the rank is $8-1=7$.`], 0),
+    part([r`Berapa banyak loop (jalan tertutup) yang bebas satu sama lain di rangkaian ini?`, r`How many loops (closed paths) that are independent of each other does this circuit have?`], '', 5, [r`Loop yang bebas dihitung oleh dimensi nullspace dari $A^T$: $m-r=12-7=5$, dengan $m$ banyaknya rusuk dan $r$ rank. Kubus punya 6 sisi, dan loop di sisi yang keenam mengikuti dari lima yang lain.`, r`Independent loops are counted by the dimension of the nullspace of $A^T$: $m-r=12-7=5$, with $m$ the number of edges and $r$ the rank. A cube has 6 faces, and the loop around the sixth follows from the other five.`], 0),
+    part([r`Berapa hambatan di antara dua sudut yang berseberangan lewat pusat kubus?`, r`What is the resistance between two corners that are opposite through the centre of the cube?`], 'Ω', 5 / 6, [r`Di antara kedua sudut itu ketiga koordinatnya berganti tanda. Hasil kali dari koordinat yang banyaknya ganjil ikut berganti tanda, dan yang genap tidak. Jadi yang menyumbang adalah tiga vektor dengan $\lambda=2$ dan satu dengan $\lambda=6$:
+
+$$R=\frac12\left(\frac32+\frac16\right)=\frac56\approx0.833$$`, r`Between those two corners all three coordinates change sign. Products of an odd number of coordinates change sign too, and those of an even number do not. So the contributions come from three vectors with $\lambda=2$ and one with $\lambda=6$:
+
+$$R=\frac12\left(\frac32+\frac16\right)=\frac56\approx0.833$$`]),
+    part([r`Berapa hambatan di antara kedua ujung dari satu rusuk?`, r`What is the resistance between the two ends of one edge?`], 'Ω', 7 / 12, [r`Sekarang hanya satu koordinat berganti tanda. Yang menyumbang adalah hasil kali yang memuat koordinat itu, dengan $\lambda=2,4,4,6$:
+
+$$R=\frac12\left(\frac12+\frac14+\frac14+\frac16\right)=\frac7{12}\approx0.583$$
+
+**Periksa.** Teorema Foster berkata bahwa jumlah hambatan ini di semua rusuk, untuk resistor 1 Ω, adalah $n-1$ dengan $n$ banyaknya simpul: $12\cdot\frac7{12}=7$ ✓`, r`Now only one coordinate changes sign. The contributions come from the products that contain that coordinate, with $\lambda=2,4,4,6$:
+
+$$R=\frac12\left(\frac12+\frac14+\frac14+\frac16\right)=\frac7{12}\approx0.583$$
+
+**Check.** Foster's theorem says that the sum of these resistances over all edges, for 1 Ω resistors, is $n-1$ with $n$ the number of nodes: $12\cdot\frac7{12}=7$ ✓`]),
+    part([r`**Pohon rentang** adalah pilihan rusuk yang menghubungkan semua simpul tanpa satu pun loop. Berapa banyak pohon rentang yang dimiliki kubus? Teorema pohon matriks berkata bahwa banyaknya adalah hasil kali semua nilai eigen $A^TA$ yang tidak nol, dibagi dengan banyaknya simpul.`, r`A **spanning tree** is a choice of edges that connects all nodes without a single loop. How many spanning trees does the cube have? The matrix-tree theorem says that their number is the product of all nonzero eigenvalues of $A^TA$, divided by the number of nodes.`], '', 384, [r`$\frac18\cdot2^3\cdot4^3\cdot6=\frac{3072}8=384$.`, r`$\frac18\cdot2^3\cdot4^3\cdot6=\frac{3072}8=384$.`], 0)),
 ];
 
 const ORTHOGONAL = [
   exam('la-x-proyeksi', 'la-proyeksi', 30, ['Titik mana yang paling berpengaruh', 'Which point matters most'],
-    [r`Lima pengukuran $(t,y)$: $(0,1),(1,2),(2,2),(3,4),(4,6)$. Garis terbaiknya $0.6+1.2t$ dengan jumlah kuadrat galat 1.6 (dari materi).`, r`Five measurements $(t,y)$: $(0,1),(1,2),(2,2),(3,4),(4,6)$. The best line is $0.6+1.2t$ with a sum of squared errors of 1.6 (from the lesson).`], {},
-    [r`Pakai basis yang tegak lurus di kelima titik: $1$, $t-2$, dan $(t-2)^2-2$.`, r`Use a basis that is perpendicular on the five points: $1$, $t-2$ and $(t-2)^2-2$.`],
-    part([r`Buang titik $t=2$. Berapa perpotongan garis baru dengan sumbu $y$?`, r`Drop the point $t=2$. Where does the new line cross the $y$ axis?`], '', 0.85, [r`Rata-rata $t$ tetap 2, jadi kemiringannya tetap 1.2. Rata-rata $y$ jadi 3.25: $3.25-2.4=0.85$. Titik di tengah hanya menaikturunkan garis, nggak memutarnya.`, r`The mean of $t$ stays 2, so the slope stays 1.2. The mean of $y$ becomes 3.25: $3.25-2.4=0.85$. A point in the middle only shifts the line up or down, it never turns it.`]),
-    part([r`Kembali ke lima titik. Pasang parabola $c_0+c_1(t-2)+c_2\bigl((t-2)^2-2\bigr)$. Berapa $c_2$?`, r`Back to five points. Fit the parabola $c_0+c_1(t-2)+c_2\bigl((t-2)^2-2\bigr)$. What is $c_2$?`], '', 2 / 7, [r`Vektornya $(2,-1,-2,-1,2)$ tegak lurus dua yang lain, jadi $c_2=\frac{2-2-4-4+12}{14}=\frac27$. $c_0$ dan $c_1$ nggak berubah.`, r`Its vector $(2,-1,-2,-1,2)$ is perpendicular to the other two, so $c_2=\frac{2-2-4-4+12}{14}=\frac27$. $c_0$ and $c_1$ do not change.`]),
-    part([r`Jumlah kuadrat galat parabolanya?`, r`The sum of squared errors of the parabola?`], '', 1.6 - 16 / 14, [r`Pythagoras: $1.6-c_2^2\cdot14=1.6-\frac{16}{14}=0.457$.`, r`Pythagoras: $1.6-c_2^2\cdot14=1.6-\frac{16}{14}=0.457$.`]),
-    part([r`Untuk garis, kalau $y$ di $t=0$ naik 1, berapa naiknya nilai garis di $t=0$?`, r`For the line: if $y$ at $t=0$ rises by 1, by how much does the line rise at $t=0$?`], '', 0.6, [r`Itu $P_{11}=\frac15+\frac{(0-2)^2}{10}=0.6$, "daya ungkit" titik itu. Titik tengah hanya $0.2$. Jumlah semua $P_{ii}$ adalah trace $P=2$, jumlah parameternya.`, r`That is $P_{11}=\frac15+\frac{(0-2)^2}{10}=0.6$, the "leverage" of that point. The middle point has only $0.2$. All $P_{ii}$ add up to the trace of $P$, 2, the number of parameters.`]),
-    part([r`Derau tiap pengukuran punya simpangan baku 0.5. Berapa simpangan baku kemiringannya?`, r`Each measurement has noise with standard deviation 0.5. What is the standard deviation of the slope?`], '', 0.5 / sqrt(10), [r`Kovarians $\hat x$ adalah $\sigma^2(A^TA)^{-1}$. Untuk kemiringan: $\frac{\sigma}{\sqrt{\sum(t-\bar t)^2}}=\frac{0.5}{\sqrt{10}}=0.158$. Ukur di $t$ yang lebih tersebar supaya lebih teliti.`, r`The covariance of $\hat x$ is $\sigma^2(A^TA)^{-1}$. For the slope: $\frac{\sigma}{\sqrt{\sum(t-\bar t)^2}}=\frac{0.5}{\sqrt{10}}=0.158$. Spread out the $t$ values for better precision.`])),
+    [r`Lima pengukuran memberi pasangan $(t,y)$ berikut:
+
+| $t$ | 0 | 1 | 2 | 3 | 4 |
+| $y$ | 1 | 2 | 2 | 4 | 6 |
+
+**Garis terbaik** menurut kuadrat terkecil adalah garis yang membuat jumlah kuadrat galatnya, $\sum(y-\text{garis})^2$, sekecil mungkin. Di babnya kita dapatkan $0.6+1.2t$, dengan jumlah kuadrat galat 1.6.
+
+Secara geometri, kelima nilai $y$ membentuk satu vektor di $\mathbb R^5$. Semua garis yang mungkin membentuk sebuah bidang di dalamnya, dan garis yang terbaik adalah **proyeksi** $y$ ke bidang itu. Matriks yang melakukannya, $P$, disebut matriks proyeksi.
+
+Ditulis di sekeliling rata-rata $\bar t=2$, garisnya adalah $\bar y+c\,(t-\bar t)$. Vektor dari $1$ dan dari $t-2$ tegak lurus satu sama lain, jadi kedua koefisiennya bisa dihitung sendiri-sendiri.`, r`Five measurements give the following pairs $(t,y)$:
+
+| $t$ | 0 | 1 | 2 | 3 | 4 |
+| $y$ | 1 | 2 | 2 | 4 | 6 |
+
+The **best line** in the sense of least squares is the line that makes the sum of its squared errors, $\sum(y-\text{line})^2$, as small as possible. In the chapter we found $0.6+1.2t$, with a sum of squared errors of 1.6.
+
+Geometrically, the five values of $y$ form one vector in $\mathbb R^5$. All possible lines form a plane in it, and the best line is the **projection** of $y$ onto that plane. The matrix that does this, $P$, is called the projection matrix.
+
+Written about the mean $\bar t=2$, the line is $\bar y+c\,(t-\bar t)$. The vectors of $1$ and of $t-2$ are perpendicular to each other, so the two coefficients can be computed separately.`], {},
+    [r`Pakai fungsi yang saling tegak lurus di kelima titik: $1$, $t-2$, dan $(t-2)^2-2$. Koefisien di sebuah vektor $u$ adalah $\frac{u\cdot y}{u\cdot u}$.`, r`Use functions that are perpendicular to each other on the five points: $1$, $t-2$ and $(t-2)^2-2$. The coefficient on a vector $u$ is $\frac{u\cdot y}{u\cdot u}$.`],
+    part([r`Kita buang titik dengan $t=2$ dan mencari garis terbaik untuk empat titik yang tersisa. Di mana garis itu memotong sumbu $y$?`, r`We drop the point with $t=2$ and look for the best line for the four remaining points. Where does that line cross the $y$ axis?`], '', 0.85, [r`Rata-rata $t$ tetap 2, dan titik itu punya $t-2=0$. Jadi kemiringannya tetap 1.2. Rata-rata $y$ menjadi $\frac{1+2+4+6}4=3.25$. Garisnya di $t=0$ bernilai $3.25-1.2\cdot2=0.85$.
+
+Sebuah titik di tengah hanya menaikkan atau menurunkan garisnya. Ia tidak pernah memutarnya.`, r`The mean of $t$ stays 2, and that point has $t-2=0$. So the slope stays 1.2. The mean of $y$ becomes $\frac{1+2+4+6}4=3.25$. At $t=0$ the line has the value $3.25-1.2\cdot2=0.85$.
+
+A point in the middle only raises or lowers the line. It never turns it.`]),
+    part([r`Kembali ke lima titik. Kita cari parabola terbaik $c_0+c_1(t-2)+c_2\left((t-2)^2-2\right)$. Berapa $c_2$?`, r`Back to five points. We look for the best parabola $c_0+c_1(t-2)+c_2\left((t-2)^2-2\right)$. What is $c_2$?`], '', 2 / 7, [r`Di kelima titik $(t-2)^2-2$ bernilai $(2,-1,-2,-1,2)$. Vektor ini tegak lurus ke kedua vektor yang lain, jadi
+
+$$c_2=\frac{2\cdot1-2-2\cdot2-4+2\cdot6}{4+1+4+1+4}=\frac4{14}=\frac27$$
+
+Nilai $c_0$ dan $c_1$ sama seperti untuk garisnya.`, r`On the five points $(t-2)^2-2$ has the values $(2,-1,-2,-1,2)$. This vector is perpendicular to the other two, so
+
+$$c_2=\frac{2\cdot1-2-2\cdot2-4+2\cdot6}{4+1+4+1+4}=\frac4{14}=\frac27$$
+
+The values of $c_0$ and $c_1$ are the same as for the line.`]),
+    part([r`Berapa jumlah kuadrat galat dari parabola yang terbaik itu?`, r`What is the sum of squared errors of that best parabola?`], '', 1.6 - 16 / 14, [r`Suku yang baru tegak lurus ke galat yang lama yang tersisa, jadi menurut Pythagoras jumlah kuadratnya berkurang dengan $c_2^2\cdot14$:
+
+$$1.6-\frac4{49}\cdot14=1.6-\frac{16}{14}=0.457$$`, r`The new term is perpendicular to the error that remains, so by Pythagoras the sum of squares drops by $c_2^2\cdot14$:
+
+$$1.6-\frac4{49}\cdot14=1.6-\frac{16}{14}=0.457$$`]),
+    part([r`Kembali ke garis untuk lima titik. Kalau nilai $y$ yang diukur di $t=0$ naik dengan 1, dengan berapa nilai garisnya di $t=0$ naik?`, r`Back to the line for five points. If the measured value of $y$ at $t=0$ rises by 1, by how much does the value of the line at $t=0$ rise?`], '', 0.6, [r`Itu adalah isi $P_{11}$ dari matriks proyeksinya:
+
+$$P_{11}=\frac15+\frac{(0-2)^2}{\sum(t-2)^2}=\frac15+\frac4{10}=0.6$$
+
+Bilangan ini disebut **daya ungkit** dari titik itu. Untuk titik di tengah hanya 0.2, jadi titik di ujung paling berpengaruh. Jumlah semua daya ungkit adalah trace dari $P$, yaitu 2, banyaknya koefisien garisnya.`, r`That is the entry $P_{11}$ of the projection matrix:
+
+$$P_{11}=\frac15+\frac{(0-2)^2}{\sum(t-2)^2}=\frac15+\frac4{10}=0.6$$
+
+This number is called the **leverage** of that point. For the middle point it is only 0.2, so the points at the ends matter most. All leverages add up to the trace of $P$, which is 2, the number of coefficients of the line.`]),
+    part([r`Misalkan setiap pengukuran $y$ punya derau yang bebas dengan simpangan baku $\sigma=0.5$. Berapa simpangan baku dari kemiringan garisnya?`, r`Suppose every measurement of $y$ has independent noise with standard deviation $\sigma=0.5$. What is the standard deviation of the slope of the line?`], '', 0.5 / sqrt(10), [r`Kemiringannya $c=\frac{\sum(t-2)\,y}{\sum(t-2)^2}$. Ragam dari jumlah suku yang bebas adalah jumlah ragamnya, jadi ragam $c$ adalah $\frac{\sigma^2}{\sum(t-2)^2}$, dan simpangan bakunya
+
+$$\frac{0.5}{\sqrt{10}}=0.158$$
+
+Kalau nilai $t$ dibuat lebih tersebar, penyebutnya naik, dan kemiringannya lebih teliti.`, r`The slope is $c=\frac{\sum(t-2)\,y}{\sum(t-2)^2}$. The variance of a sum of independent terms is the sum of their variances, so the variance of $c$ is $\frac{\sigma^2}{\sum(t-2)^2}$, and its standard deviation is
+
+$$\frac{0.5}{\sqrt{10}}=0.158$$
+
+If the values of $t$ are spread out more, the denominator grows, and the slope becomes more precise.`])),
 
   exam('la-x-qr', 'la-qr', 35, ['Meluruskan sudut yang patah', 'Smoothing a sharp corner'],
-    [r`Bagian pertama: $a=(2,1,2)$, $b=(3,3,0)$. Sisanya: fungsi di $[-1,1]$ dengan hasil kali dalam $\int_{-1}^1fg\,dt$, dan $f(t)=|t|$ yang patah di nol.`, r`First part: $a=(2,1,2)$, $b=(3,3,0)$. The rest: functions on $[-1,1]$ with inner product $\int_{-1}^1fg\,dt$, and $f(t)=|t|$ with its corner at zero.`], {},
-    [r`Polinom Legendre $1$, $t$, $\frac12(3t^2-1)$ sudah ortogonal, dengan panjang kuadrat $2,\frac23,\frac25$. $|t|$ genap, jadi suku ganjilnya nol.`, r`The Legendre polynomials $1$, $t$, $\frac12(3t^2-1)$ are already orthogonal, with squared lengths $2,\frac23,\frac25$. $|t|$ is even, so its odd terms vanish.`],
-    part([r`$r_{22}$ di faktorisasi $QR$ dari $[a\ b]$?`, r`$r_{22}$ in the $QR$ factorisation of $[a\ b]$?`], '', 3, [r`$\lVert a\rVert=3$, $r_{12}=\frac{9}{3}=3$. $r_{22}^2=\lVert b\rVert^2-9=18-9=9$.`, r`$\lVert a\rVert=3$, $r_{12}=\frac{9}{3}=3$. $r_{22}^2=\lVert b\rVert^2-9=18-9=9$.`]),
-    part([r`$\int_{-1}^1(|t|-\text{garis})^2dt$ untuk garis terbaik?`, r`$\int_{-1}^1(|t|-\text{line})^2dt$ for the best line?`], '', 1 / 6, [r`Garis terbaiknya datar, $\frac12$. Pythagoras: $\frac23-2\cdot\frac14=\frac16$.`, r`The best line is flat, $\frac12$. Pythagoras: $\frac23-2\cdot\frac14=\frac16$.`]),
-    part([r`Parabola terbaik: berapa koefisien $t^2$-nya?`, r`The best parabola: what is its $t^2$ coefficient?`], '', 15 / 16, [r`$c_2=\frac52\int|t|\frac{3t^2-1}2dt=\frac52\left(\frac34-\frac12\right)=\frac58$, dan $t^2$ mendapat $\frac32c_2=\frac{15}{16}$.`, r`$c_2=\frac52\int|t|\frac{3t^2-1}2dt=\frac52\left(\frac34-\frac12\right)=\frac58$, and $t^2$ gets $\frac32c_2=\frac{15}{16}$.`]),
-    part([r`Jumlah kuadrat galat parabola itu, $\int_{-1}^1(\dots)^2dt$?`, r`The squared error of that parabola, $\int_{-1}^1(\dots)^2dt$?`], '', 1 / 96, [r`$\frac16-\frac25c_2^2=\frac16-\frac5{32}=\frac1{96}$: enam belas kali lebih kecil dari garis.`, r`$\frac16-\frac25c_2^2=\frac16-\frac5{32}=\frac1{96}$: sixteen times smaller than for the line.`]),
-    part([r`Berapa nilai parabola itu di $t=0$, tempat patahannya?`, r`What is the value of that parabola at $t=0$, at the corner?`], '', 3 / 16, [r`$\frac12-\frac12c_2=\frac3{16}$. Di sinilah galatnya terbesar: polinom nggak bisa patah. Masalah yang sama dengan gejala Gibbs.`, r`$\frac12-\frac12c_2=\frac3{16}$. This is where the error is largest: a polynomial cannot have a corner. The same trouble as the Gibbs phenomenon.`])),
+    [r`**Gram-Schmidt** mengubah sebuah basis menjadi basis yang vektornya saling tegak lurus dengan panjang 1. Hasilnya ditulis sebagai faktorisasi $A=QR$. Kolom $Q$ adalah vektor yang baru, dan $R$ adalah matriks segitiga atas yang mencatat langkah-langkahnya. Untuk dua kolom $a$ dan $b$, $r_{11}=\lVert a\rVert$, $r_{12}=\frac{a\cdot b}{\lVert a\rVert}$, dan $r_{22}$ adalah panjang dari bagian $b$ yang tegak lurus ke $a$. Bagian (a) memakai $a=(2,1,2)$ dan $b=(3,3,0)$.
+
+Cara yang sama berlaku untuk fungsi. Di selang $[-1,1]$ kita pakai hasil kali dalam
+
+$$\langle f,g\rangle=\int_{-1}^1f(t)\,g(t)\,dt$$
+
+dan menyebut dua fungsi **ortogonal** kalau hasil kali dalamnya nol. **Polinom Legendre** yang pertama, $1$, $t$, dan $\frac12(3t^2-1)$, saling ortogonal, dengan kuadrat panjang $2$, $\frac23$, dan $\frac25$.
+
+Di bagian (b) sampai (e) kita mendekati $f(t)=\lvert t\rvert$, yang punya sebuah sudut patah di $t=0$, dengan polinom. Yang **terbaik** adalah yang membuat $\int_{-1}^1(\lvert t\rvert-p(t))^2\,dt$ sekecil mungkin.`, r`**Gram-Schmidt** turns a basis into one whose vectors are perpendicular to each other and have length 1. The result is written as the factorisation $A=QR$. The columns of $Q$ are the new vectors, and $R$ is an upper triangular matrix that records the steps. For two columns $a$ and $b$, $r_{11}=\lVert a\rVert$, $r_{12}=\frac{a\cdot b}{\lVert a\rVert}$, and $r_{22}$ is the length of the part of $b$ that is perpendicular to $a$. Part (a) uses $a=(2,1,2)$ and $b=(3,3,0)$.
+
+The same method works for functions. On the interval $[-1,1]$ we use the inner product
+
+$$\langle f,g\rangle=\int_{-1}^1f(t)\,g(t)\,dt$$
+
+and call two functions **orthogonal** if their inner product is zero. The first **Legendre polynomials**, $1$, $t$ and $\frac12(3t^2-1)$, are orthogonal to each other, with squared lengths $2$, $\frac23$ and $\frac25$.
+
+In parts (b) to (e) we approximate $f(t)=\lvert t\rvert$, which has a sharp corner at $t=0$, by polynomials. The **best** one makes $\int_{-1}^1(\lvert t\rvert-p(t))^2\,dt$ as small as possible.`], {},
+    [r`Koefisien di sebuah polinom Legendre $P$ adalah $\frac{\langle f,P\rangle}{\langle P,P\rangle}$. Fungsi $\lvert t\rvert$ genap, jadi koefisiennya di $t$ nol.`, r`The coefficient on a Legendre polynomial $P$ is $\frac{\langle f,P\rangle}{\langle P,P\rangle}$. The function $\lvert t\rvert$ is even, so its coefficient on $t$ is zero.`],
+    part([r`Berapa $r_{22}$ di faktorisasi $QR$ dari matriks dengan kolom $a$ dan $b$?`, r`What is $r_{22}$ in the $QR$ factorisation of the matrix with the columns $a$ and $b$?`], '', 3, [r`$\lVert a\rVert=\sqrt{4+1+4}=3$ dan $r_{12}=\frac{6+3+0}3=3$. Menurut Pythagoras bagian $b$ yang tegak lurus ke $a$ punya kuadrat panjang $\lVert b\rVert^2-r_{12}^2=18-9=9$. Jadi $r_{22}=3$.`, r`$\lVert a\rVert=\sqrt{4+1+4}=3$ and $r_{12}=\frac{6+3+0}3=3$. By Pythagoras the part of $b$ perpendicular to $a$ has the squared length $\lVert b\rVert^2-r_{12}^2=18-9=9$. So $r_{22}=3$.`]),
+    part([r`Garis yang mana yang paling baik mendekati $\lvert t\rvert$, dan berapa nilai $\int_{-1}^1(\lvert t\rvert-\text{garis})^2\,dt$ untuk garis itu? Berikan nilai integralnya.`, r`Which line approximates $\lvert t\rvert$ best, and what is $\int_{-1}^1(\lvert t\rvert-\text{line})^2\,dt$ for it? Give the value of the integral.`], '', 1 / 6, [r`Koefisien di $1$ adalah $\frac{\int\lvert t\rvert dt}2=\frac12$, dan koefisien di $t$ nol. Jadi garis terbaiknya datar, di ketinggian $\frac12$.
+
+Menurut Pythagoras galatnya $\int t^2\,dt-\left(\frac12\right)^2\cdot2=\frac23-\frac12=\frac16$.`, r`The coefficient on $1$ is $\frac{\int\lvert t\rvert dt}2=\frac12$, and the coefficient on $t$ is zero. So the best line is flat, at the height $\frac12$.
+
+By Pythagoras its error is $\int t^2\,dt-\left(\frac12\right)^2\cdot2=\frac23-\frac12=\frac16$.`]),
+    part([r`Sekarang parabola yang terbaik. Berapa koefisien dari $t^2$-nya?`, r`Now the best parabola. What is its coefficient of $t^2$?`], '', 15 / 16, [r`Koefisien di $P_2=\frac12(3t^2-1)$ adalah
+
+$$c_2=\frac52\int_{-1}^1\lvert t\rvert\,\frac{3t^2-1}2\,dt=\frac52\left(\frac34-\frac12\right)=\frac58$$
+
+Di dalam $P_2$ koefisien $t^2$ adalah $\frac32$, jadi parabolanya punya $\frac32\cdot\frac58=\frac{15}{16}$.`, r`The coefficient on $P_2=\frac12(3t^2-1)$ is
+
+$$c_2=\frac52\int_{-1}^1\lvert t\rvert\,\frac{3t^2-1}2\,dt=\frac52\left(\frac34-\frac12\right)=\frac58$$
+
+Inside $P_2$ the coefficient of $t^2$ is $\frac32$, so the parabola has $\frac32\cdot\frac58=\frac{15}{16}$.`]),
+    part([r`Berapa nilai $\int_{-1}^1(\lvert t\rvert-\text{parabola})^2\,dt$ untuk parabola yang terbaik itu?`, r`What is $\int_{-1}^1(\lvert t\rvert-\text{parabola})^2\,dt$ for that best parabola?`], '', 1 / 96, [r`Lagi menurut Pythagoras galatnya berkurang dengan $c_2^2\cdot\frac25$:
+
+$$\frac16-\frac{25}{64}\cdot\frac25=\frac16-\frac5{32}=\frac1{96}$$
+
+Itu enam belas kali lebih kecil daripada untuk garisnya.`, r`Again by Pythagoras the error drops by $c_2^2\cdot\frac25$:
+
+$$\frac16-\frac{25}{64}\cdot\frac25=\frac16-\frac5{32}=\frac1{96}$$
+
+That is sixteen times smaller than for the line.`]),
+    part([r`Berapa nilai parabola yang terbaik itu di $t=0$, tempat sudut patahnya?`, r`What is the value of that best parabola at $t=0$, where the corner is?`], '', 3 / 16, [r`$\frac12+c_2P_2(0)=\frac12-\frac12\cdot\frac58=\frac3{16}=0.1875$, sedangkan nilai yang benar 0. Di sinilah galatnya terbesar, karena sebuah polinom tidak bisa punya sudut patah.`, r`$\frac12+c_2P_2(0)=\frac12-\frac12\cdot\frac58=\frac3{16}=0.1875$, while the true value is 0. This is where the error is largest, because a polynomial cannot have a corner.`])),
 
   exam('la-x-determinan', 'la-determinan', 35, ['Determinan tanpa kalkulator', 'Determinants without a calculator'],
-    [r`Semua matriks di sini punya pola. Cari operasi baris yang meruntuhkannya, jangan jabarkan.`, r`Every matrix here has a pattern. Find the row operation that collapses it, do not expand.`], {},
-    [r`Untuk $\max$: kurangi tiap baris dengan baris di bawahnya. Untuk FPB: $\gcd(i,j)=\sum_{d|i,\,d|j}\varphi(d)$.`, r`For $\max$: subtract from each row the row below it. For the gcd: $\gcd(i,j)=\sum_{d|i,\,d|j}\varphi(d)$.`],
-    part([r`$a_{ij}=\max(i,j)$, $5\times5$?`, r`$a_{ij}=\max(i,j)$, $5\times5$?`], '', 5, [r`Baris $i$ dikurangi baris $i+1$ memberi $-1$ di kolom $\le i$ dan 0 sisanya. Jadi segitiga bawah dengan diagonal $-1,-1,-1,-1,5$: $(-1)^4\cdot5$.`, r`Row $i$ minus row $i+1$ gives $-1$ in columns $\le i$ and 0 elsewhere. So lower triangular with diagonal $-1,-1,-1,-1,5$: $(-1)^4\cdot5$.`], 0),
-    part([r`$a_{ij}=\frac{1}{\max(i,j)}$, $4\times4$?`, r`$a_{ij}=\frac{1}{\max(i,j)}$, $4\times4$?`], '', 1 / 576, [r`Cara yang sama: diagonalnya $\frac1i-\frac1{i+1}=\frac{1}{i(i+1)}$ dan $\frac14$. $\frac12\cdot\frac16\cdot\frac1{12}\cdot\frac14=\frac1{576}$.`, r`The same way: the diagonal is $\frac1i-\frac1{i+1}=\frac{1}{i(i+1)}$ and $\frac14$. $\frac12\cdot\frac16\cdot\frac1{12}\cdot\frac14=\frac1{576}$.`]),
-    part([r`$a_{ij}=\gcd(i,j)$ (FPB), $6\times6$?`, r`$a_{ij}=\gcd(i,j)$, $6\times6$?`], '', 32, [r`$\gcd(i,j)=\sum_d\varphi(d)[d|i][d|j]$, jadi $A=E\Phi E^T$ dengan $E$ segitiga bawah berdiagonal 1. $\det=\varphi(1)\cdots\varphi(6)=1\cdot1\cdot2\cdot2\cdot4\cdot2=32$ (Smith, 1876).`, r`$\gcd(i,j)=\sum_d\varphi(d)[d|i][d|j]$, so $A=E\Phi E^T$ with $E$ lower triangular and 1s on its diagonal. $\det=\varphi(1)\cdots\varphi(6)=1\cdot1\cdot2\cdot2\cdot4\cdot2=32$ (Smith, 1876).`], 0),
-    part([r`Tridiagonal $6\times6$ dengan 3 di diagonal dan 1 di sampingnya?`, r`Tridiagonal $6\times6$ with 3 on the diagonal and 1 beside it?`], '', 377, [r`$D_n=3D_{n-1}-D_{n-2}$: 3, 8, 21, 55, 144, 377. Tiap bilangan Fibonacci kedua.`, r`$D_n=3D_{n-1}-D_{n-2}$: 3, 8, 21, 55, 144, 377. Every second Fibonacci number.`], 0),
-    part([r`Matriks $5\times5$ dengan $x$ di diagonal dan 1 di tempat lain singular untuk dua nilai $x$. Berapa yang negatif?`, r`The $5\times5$ matrix with $x$ on the diagonal and 1 elsewhere is singular for two values of $x$. What is the negative one?`], '', -4, [r`$(x-1)I+\mathbf1\mathbf1^T$: $\det=(x-1)^4(x+4)$. Di $x=1$ semua baris sama, di $x=-4$ semua baris berjumlah nol.`, r`$(x-1)I+\mathbf1\mathbf1^T$: $\det=(x-1)^4(x+4)$. At $x=1$ all rows are equal, at $x=-4$ every row adds up to zero.`], 0)),
+    [r`**Determinan** sebuah matriks persegi mengatakan berapa kali volume diperbesar oleh matriks itu. Ia nol tepat kalau matriksnya **singular**, yaitu tidak punya invers.
+
+Tiga aturan cukup untuk soal ini. Menambahkan kelipatan satu baris ke baris yang lain tidak mengubah determinannya. Determinan matriks segitiga adalah hasil kali isi diagonalnya. Dan $\det(AB)=\det A\cdot\det B$.
+
+Setiap matriks di bawah ini punya pola, dan $a_{ij}$ berarti isi di baris $i$ dan kolom $j$, dihitung mulai dari 1. Menjabarkan determinan $6\times6$ memberi 720 suku, jadi carilah dulu operasi baris yang memakai polanya.`, r`The **determinant** of a square matrix says by how much the matrix magnifies volumes. It is zero exactly if the matrix is **singular**, that is, has no inverse.
+
+Three rules are enough for this problem. Adding a multiple of one row to another does not change the determinant. The determinant of a triangular matrix is the product of its diagonal entries. And $\det(AB)=\det A\cdot\det B$.
+
+Every matrix below has a pattern, and $a_{ij}$ means the entry in row $i$ and column $j$, counted from 1. Expanding a $6\times6$ determinant gives 720 terms, so look first for the row operation that uses the pattern.`], {},
+    [r`Untuk bagian (a) dan (b), kurangi setiap baris dengan baris di bawahnya. Untuk (c) pakai $\gcd(i,j)=\sum\varphi(d)$, dijumlahkan untuk semua $d$ yang membagi $i$ dan $j$. Di sini $\varphi(d)$ adalah banyaknya bilangan dari 1 sampai $d$ yang tidak punya faktor bersama dengan $d$.`, r`For parts (a) and (b), subtract from every row the row below it. For (c) use $\gcd(i,j)=\sum\varphi(d)$, summed over all $d$ that divide $i$ and $j$. Here $\varphi(d)$ is how many of the numbers 1 to $d$ share no factor with $d$.`],
+    part([r`Berapa determinan matriks $5\times5$ dengan $a_{ij}=\max(i,j)$, yaitu yang lebih besar dari $i$ dan $j$?`, r`What is the determinant of the $5\times5$ matrix with $a_{ij}=\max(i,j)$, the larger of $i$ and $j$?`], '', 5, [r`Baris $i$ dikurangi baris $i+1$ bernilai $i-(i+1)=-1$ di kolom $j\le i$, dan 0 di kolom yang lain. Lakukan itu untuk $i=1,2,3,4$. Hasilnya matriks segitiga bawah dengan diagonal $-1,-1,-1,-1,5$. Determinannya $(-1)^4\cdot5=5$.`, r`Row $i$ minus row $i+1$ is $i-(i+1)=-1$ in the columns $j\le i$, and 0 in the other columns. Do this for $i=1,2,3,4$. The result is lower triangular with the diagonal $-1,-1,-1,-1,5$. Its determinant is $(-1)^4\cdot5=5$.`], 0),
+    part([r`Berapa determinan matriks $4\times4$ dengan $a_{ij}=\frac1{\max(i,j)}$?`, r`What is the determinant of the $4\times4$ matrix with $a_{ij}=\frac1{\max(i,j)}$?`], '', 1 / 576, [r`Cara yang sama memberi matriks segitiga bawah dengan diagonal $\frac1i-\frac1{i+1}=\frac1{i(i+1)}$ untuk $i=1,2,3$, dan $\frac14$ di akhir:
+
+$$\frac12\cdot\frac16\cdot\frac1{12}\cdot\frac14=\frac1{576}$$`, r`The same method gives a lower triangular matrix with the diagonal $\frac1i-\frac1{i+1}=\frac1{i(i+1)}$ for $i=1,2,3$, and $\frac14$ at the end:
+
+$$\frac12\cdot\frac16\cdot\frac1{12}\cdot\frac14=\frac1{576}$$`]),
+    part([r`Berapa determinan matriks $6\times6$ dengan $a_{ij}=\gcd(i,j)$, faktor persekutuan terbesar dari $i$ dan $j$?`, r`What is the determinant of the $6\times6$ matrix with $a_{ij}=\gcd(i,j)$, the greatest common divisor of $i$ and $j$?`], '', 32, [r`Definisikan $E$ dengan $e_{id}=1$ kalau $d$ membagi $i$, dan 0 kalau tidak. Rumus di petunjuk lalu berbunyi $A=E\Phi E^T$, dengan $\Phi$ matriks diagonal berisi $\varphi(1),\dots,\varphi(6)$.
+
+$E$ adalah segitiga bawah dengan 1 di diagonalnya, jadi $\det E=1$. Maka
+
+$$\det A=\varphi(1)\cdots\varphi(6)=1\cdot1\cdot2\cdot2\cdot4\cdot2=32$$
+
+Hasil ini ditemukan oleh Smith di tahun 1876.`, r`Define $E$ by $e_{id}=1$ if $d$ divides $i$, and 0 otherwise. The formula in the hint then reads $A=E\Phi E^T$, with $\Phi$ the diagonal matrix containing $\varphi(1),\dots,\varphi(6)$.
+
+$E$ is lower triangular with 1s on its diagonal, so $\det E=1$. Hence
+
+$$\det A=\varphi(1)\cdots\varphi(6)=1\cdot1\cdot2\cdot2\cdot4\cdot2=32$$
+
+Smith found this result in 1876.`], 0),
+    part([r`Berapa determinan matriks $6\times6$ dengan 3 di diagonal, 1 tepat di atas dan di bawah diagonal, dan 0 di tempat lain?`, r`What is the determinant of the $6\times6$ matrix with 3 on the diagonal, 1 directly above and below the diagonal, and 0 elsewhere?`], '', 377, [r`Tulis $D_n$ untuk determinan yang berukuran $n$. Jabarkan menurut baris yang terakhir: $D_n=3D_{n-1}-D_{n-2}$, dengan $D_1=3$ dan $D_2=8$. Berturut-turut kita dapat 3, 8, 21, 55, 144, 377.
+
+Itu setiap bilangan Fibonacci yang kedua.`, r`Write $D_n$ for the determinant of size $n$. Expand along the last row: $D_n=3D_{n-1}-D_{n-2}$, with $D_1=3$ and $D_2=8$. In turn we get 3, 8, 21, 55, 144, 377.
+
+These are every second Fibonacci number.`], 0),
+    part([r`Sebuah matriks $5\times5$ punya $x$ di diagonal dan 1 di semua tempat lain. Ia singular untuk dua nilai $x$. Yang mana yang negatif?`, r`A $5\times5$ matrix has $x$ on the diagonal and 1 everywhere else. It is singular for two values of $x$. Which one is negative?`], '', -4, [r`Matriksnya $(x-1)I$ ditambah matriks yang semua isinya 1. Matriks yang kedua punya nilai eigen 5 (sekali) dan 0 (empat kali). Jadi
+
+$$\det=(x-1)^4(x+4)$$
+
+Di $x=1$ semua baris sama. Di $x=-4$ isi setiap baris berjumlah nol, jadi vektor $(1,1,1,1,1)$ ada di nullspace.`, r`The matrix is $(x-1)I$ plus the matrix with all entries 1. The second matrix has the eigenvalues 5 (once) and 0 (four times). So
+
+$$\det=(x-1)^4(x+4)$$
+
+At $x=1$ all rows are equal. At $x=-4$ the entries of every row add up to zero, so the vector $(1,1,1,1,1)$ is in the nullspace.`], 0)),
 ];
+
 
 const EIGEN = [
   exam('la-x-eigen', 'la-eigen', 30, ['Pangkat, jejak, dan kata biner', 'Powers, traces and binary words'],
