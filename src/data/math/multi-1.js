@@ -315,305 +315,399 @@ lesson('mv-kurva', 'mv-vektor', 'Kurva dan gerak di ruang ¦ Curves and motion i
 
 
 export const MULTI_CHANGE = [
-lesson('mv-parsial', 'mv-turunan', 'Turunan parsial dan bidang singgung ¦ Partial derivatives and tangent planes', 'Bekukan semua variabel kecuali satu. Lalu kumpulkan hasilnya jadi satu hampiran linear. ¦ Freeze every variable but one. Then gather the results into one linear approximation.', String.raw`
-. $f(x,y)$ adalah permukaan. $\frac{\partial f}{\partial x}$ kemiringannya kalau kamu berjalan ke timur, $\frac{\partial f}{\partial y}$ kalau ke utara. ¦ $f(x,y)$ is a surface. $\frac{\partial f}{\partial x}$ is its slope if you walk east, $\frac{\partial f}{\partial y}$ if you walk north.
+lesson('mv-parsial', 'mv-turunan', 'Turunan parsial dan bidang singgung ¦ Partial derivatives and tangent planes', 'Bab ini menjelaskan cara menurunkan fungsi dengan beberapa variabel: satu variabel berubah, yang lain dibekukan. Hasilnya digabungkan menjadi satu hampiran linear, yang dipakai untuk menaksir nilai dan galat. ¦ This chapter explains how to differentiate a function of several variables: one variable changes, the others are frozen. The results are combined into one linear approximation, used to estimate values and errors.', String.raw`
+. Tinggi sebuah tempat di peta bergantung pada dua bilangan: seberapa jauh ke timur, $x$, dan seberapa jauh ke utara, $y$. Kita menulisnya $z=f(x,y)$. Grafiknya bukan lagi sebuah kurva, melainkan sebuah permukaan, seperti pemandangan berbukit di atas peta. ¦ The height of a place on a map depends on two numbers: how far east it is, $x$, and how far north, $y$. We write $z=f(x,y)$. Its graph is no longer a curve but a surface, like a hilly landscape above the map.
+. Untuk fungsi satu variabel, [turunan](#/math/lessons/ka-turunan) menjawab seberapa curam grafiknya. Di sebuah bukit pertanyaan itu belum lengkap, karena jawabannya bergantung pada arah berjalan. Kita mulai dengan dua arah yang paling sederhana. ¦ For a function of one variable, the [derivative](#/math/lessons/ka-turunan) tells how steep its graph is. On a hill that question is incomplete, because the answer depends on the direction of walking. We begin with the two simplest directions.
+: Turunan parsial ¦ Partial derivative :: $\frac{\partial f}{\partial x}$, juga ditulis $f_x$, adalah turunan $f$ terhadap $x$ saat $y$ dianggap tetap. $f_y$ adalah turunan terhadap $y$ saat $x$ dianggap tetap. Lambang $\partial$ mengingatkan bahwa ada variabel lain yang dibekukan. ¦ $\frac{\partial f}{\partial x}$, also written $f_x$, is the derivative of $f$ with respect to $x$ while $y$ is held constant. $f_y$ is the derivative with respect to $y$ while $x$ is held constant. The symbol $\partial$ is a reminder that other variables are frozen.
+. Di bukit tadi $f_x$ adalah kemiringan kalau kamu berjalan ke timur, dan $f_y$ kemiringan kalau kamu berjalan ke utara. Untuk $f=x^2y$, misalnya, $f_x=2xy$, karena $y$ di sini diperlakukan seperti sebuah bilangan, dan $f_y=x^2$. ¦ On that hill $f_x$ is the slope if you walk east, and $f_y$ the slope if you walk north. For $f=x^2y$, for example, $f_x=2xy$, because $y$ is treated here as a number, and $f_y=x^2$.
 # Hampiran linear ¦ The linear approximation
-{! Kalau $f_x$ dan $f_y$ ada di sekitar $(a,b)$ dan kontinu di sana, maka $f(a+h,b+k)=f+f_xh+f_yk+o\left(\sqrt{h^2+k^2}\right)$. ¦ If $f_x$ and $f_y$ exist near $(a,b)$ and are continuous there, then $f(a+h,b+k)=f+f_xh+f_yk+o\left(\sqrt{h^2+k^2}\right)$.
-. **Asumsi:** kontinuitas turunan parsialnya di $(a,b)$. ¦ **Assumption:** the partial derivatives are continuous at $(a,b)$.
-. Jalan dua langkah: $f(a+h,b+k)-f(a,b)=[f(a+h,b+k)-f(a,b+k)]+[f(a,b+k)-f(a,b)]$. Teorema nilai rata-rata di masing-masing: $f_x(\xi,b+k)h+f_y(a,\eta)k$. Karena kontinu, keduanya $f_x(a,b)$ dan $f_y(a,b)$ ditambah galat yang menuju nol. $\blacksquare$ ¦ Walk in two steps: $f(a+h,b+k)-f(a,b)=[f(a+h,b+k)-f(a,b+k)]+[f(a,b+k)-f(a,b)]$. The mean value theorem on each: $f_x(\xi,b+k)h+f_y(a,\eta)k$. By continuity these are $f_x(a,b)$ and $f_y(a,b)$ plus errors that vanish. $\blacksquare$
-. **Batas berlakunya:** turunan parsial yang cuma "ada" nggak cukup. $f=\frac{xy}{x^2+y^2}$ (nol di asal) punya $f_x=f_y=0$ di asal, tapi bahkan nggak kontinu di sana: di garis $y=x$ nilainya $\frac12$. ¦ **Where it stops:** partial derivatives that merely exist are not enough. $f=\frac{xy}{x^2+y^2}$ (zero at the origin) has $f_x=f_y=0$ at the origin, yet it is not even continuous there: on $y=x$ it equals $\frac12$.
+. Fungsi satu variabel yang bisa diturunkan hampir sama dengan garis singgungnya, asal kita tetap dekat. Untuk dua variabel perannya diambil sebuah **bidang**. Dengan $h$ dan $k$ langkah kecil ke arah $x$ dan $y$, kita berharap bahwa kenaikannya $f_xh+f_yk$: kemiringan ke timur kali langkah ke timur, ditambah kemiringan ke utara kali langkah ke utara. ¦ A differentiable function of one variable is almost the same as its tangent line, as long as we stay close. For two variables a **plane** takes that role. With $h$ and $k$ small steps in the $x$ and $y$ directions, we hope that the rise is $f_xh+f_yk$: the slope to the east times the step east, plus the slope to the north times the step north.
+{! Kalau $f_x$ dan $f_y$ ada di sekitar $(a,b)$ dan kontinu di sana, maka $f(a+h,b+k)=f(a,b)+f_xh+f_yk+o\left(\sqrt{h^2+k^2}\right)$, dengan $f_x$ dan $f_y$ dihitung di $(a,b)$. ¦ If $f_x$ and $f_y$ exist near $(a,b)$ and are continuous there, then $f(a+h,b+k)=f(a,b)+f_xh+f_yk+o\left(\sqrt{h^2+k^2}\right)$, with $f_x$ and $f_y$ taken at $(a,b)$.
+. **Asumsi:** kedua turunan parsial kontinu di $(a,b)$. Tulisan $o(d)$ berarti galat yang jauh lebih kecil dari jaraknya $d$: galat dibagi $d$ menuju nol kalau $d\to0$. ¦ **Assumption:** both partial derivatives are continuous at $(a,b)$. The notation $o(d)$ means an error much smaller than the distance $d$: the error divided by $d$ goes to zero as $d\to0$.
+. **Langkah 1: berjalan dalam dua langkah.** Mula-mula ke utara, lalu ke timur: ¦ **Step 1: walk in two steps.** First north, then east:
+= f(a+h,b+k)-f(a,b)=[f(a+h,b+k)-f(a,b+k)]+[f(a,b+k)-f(a,b)]
+. **Langkah 2: [teorema nilai rata-rata](#/math/lessons/ka-nilai-rata).** Di setiap kurung hanya satu variabel yang berubah. Jadi yang pertama sama dengan $f_x(\xi,b+k)\,h$ untuk suatu $\xi$ di antara $a$ dan $a+h$, dan yang kedua $f_y(a,\eta)\,k$ untuk suatu $\eta$ di antara $b$ dan $b+k$. ¦ **Step 2: the [mean value theorem](#/math/lessons/ka-nilai-rata).** In each bracket only one variable changes. So the first equals $f_x(\xi,b+k)\,h$ for some $\xi$ between $a$ and $a+h$, and the second $f_y(a,\eta)\,k$ for some $\eta$ between $b$ and $b+k$.
+. **Langkah 3: pakai kekontinuan.** Titik-titik itu mendekati $(a,b)$, jadi kedua turunannya sama dengan $f_x(a,b)$ dan $f_y(a,b)$ ditambah galat yang menuju nol. Galat itu dikalikan $h$ dan $k$, yang tidak lebih besar dari $\sqrt{h^2+k^2}$. $\blacksquare$ ¦ **Step 3: use continuity.** Those points approach $(a,b)$, so the two derivatives equal $f_x(a,b)$ and $f_y(a,b)$ plus errors that go to zero. Those errors are multiplied by $h$ and $k$, which are no larger than $\sqrt{h^2+k^2}$. $\blacksquare$
+. **Artinya.** Di dekat satu titik, permukaan yang mulus tampak datar, seperti Bumi di sekitar rumahmu. Dua bilangan sudah cukup untuk menggambarkan kemiringannya ke **semua** arah. ¦ **What it means.** Near one point a smooth surface looks flat, like the Earth around your house. Two numbers are enough to describe its slope in **all** directions.
+. **Batas berlakunya:** turunan parsial yang hanya "ada" tidak cukup. Fungsi $f=\frac{xy}{x^2+y^2}$ (dan nol di titik asal) punya $f_x=f_y=0$ di titik asal, tetapi ia bahkan tidak kontinu di sana: di seluruh garis $y=x$ nilainya $\frac12$. ¦ **Where it stops:** partial derivatives that merely "exist" are not enough. The function $f=\frac{xy}{x^2+y^2}$ (and zero at the origin) has $f_x=f_y=0$ at the origin, but it is not even continuous there: along the whole line $y=x$ its value is $\frac12$.
 }
-. Bidang singgung: $z=f(a,b)+f_x(x-a)+f_y(y-b)$, dengan normal $(f_x,f_y,-1)$. Ditulis singkat sebagai **diferensial total** $df=f_xdx+f_ydy$. ¦ The tangent plane: $z=f(a,b)+f_x(x-a)+f_y(y-b)$, with normal $(f_x,f_y,-1)$. In short, the **total differential** $df=f_xdx+f_ydy$.
-{= Bidang singgung $z=x^2y+y^3$ di $(1,2)$, dan taksiran $f(1.02,1.97)$? ¦ The tangent plane of $z=x^2y+y^3$ at $(1,2)$, and an estimate of $f(1.02,1.97)$?
-. $f=10$, $f_x=2xy=4$, $f_y=x^2+3y^2=13$. $z=10+4(x-1)+13(y-2)$. ¦ $f=10$, $f_x=2xy=4$, $f_y=x^2+3y^2=13$. $z=10+4(x-1)+13(y-2)$.
-. Taksiran: $10+0.08-0.39=9.69$. Nilai aslinya 9.695. ¦ The estimate: $10+0.08-0.39=9.69$. The true value is 9.695.
+: Bidang singgung ¦ Tangent plane :: bidang yang paling cocok dengan permukaan $z=f(x,y)$ di dekat titik $(a,b)$, yaitu $z=f(a,b)+f_x\,(x-a)+f_y\,(y-b)$. Vektor normalnya $(f_x,f_y,-1)$. ¦ the plane that fits the surface $z=f(x,y)$ best near the point $(a,b)$, namely $z=f(a,b)+f_x\,(x-a)+f_y\,(y-b)$. Its normal vector is $(f_x,f_y,-1)$.
+: Diferensial total ¦ Total differential :: tulisan singkat untuk hampiran linear, $df=f_x\,dx+f_y\,dy$. Di sini $dx$ dan $dy$ perubahan kecil kedua variabel, dan $df$ perubahan $f$ yang diakibatkannya. ¦ the short way to write the linear approximation, $df=f_x\,dx+f_y\,dy$. Here $dx$ and $dy$ are small changes of the two variables, and $df$ the change of $f$ they cause.
+{= Tentukan bidang singgung permukaan $z=x^2y+y^3$ di $(1,2)$, lalu pakai bidang itu untuk menaksir nilainya di $(1.02,\ 1.97)$. ¦ Find the tangent plane of the surface $z=x^2y+y^3$ at $(1,2)$, then use that plane to estimate the value at $(1.02,\ 1.97)$.
+. **Nilai dan turunannya.** Di $(1,2)$: $f=2+8=10$, $f_x=2xy=4$ dan $f_y=x^2+3y^2=13$. ¦ **The value and derivatives.** At $(1,2)$: $f=2+8=10$, $f_x=2xy=4$ and $f_y=x^2+3y^2=13$.
+. **Bidangnya.** $z=10+4(x-1)+13(y-2)$. ¦ **The plane.** It is $z=10+4(x-1)+13(y-2)$.
+. **Taksirannya.** Langkahnya $h=0.02$ dan $k=-0.03$, jadi $10+4\cdot0.02-13\cdot0.03=10+0.08-0.39=9.69$. Nilai yang sebenarnya 9.695. ¦ **The estimate.** The steps are $h=0.02$ and $k=-0.03$, so $10+4\cdot0.02-13\cdot0.03=10+0.08-0.39=9.69$. The true value is 9.695.
 }
 # Rambatan galat ¦ Propagation of error
-{= Dua resistor paralel, 100 Ω (toleransi 1%) dan 300 Ω (5%). Toleransi gabungannya? ¦ Two parallel resistors, 100 Ω (1% tolerance) and 300 Ω (5%). The tolerance of the pair?
-. $R=\frac{R_1R_2}{R_1+R_2}=75$. $\frac{\partial R}{\partial R_1}=\frac{R^2}{R_1^2}=0.5625$, $\frac{\partial R}{\partial R_2}=0.0625$. ¦ $R=\frac{R_1R_2}{R_1+R_2}=75$. $\frac{\partial R}{\partial R_1}=\frac{R^2}{R_1^2}=0.5625$, $\frac{\partial R}{\partial R_2}=0.0625$.
-. Terburuk: $0.5625\cdot1+0.0625\cdot15=1.5$ Ω, yaitu 2%. Kalau galatnya acak dan bebas, jumlahkan kuadratnya: $\sqrt{0.5625^2+0.9375^2}=1.09$ Ω. ¦ Worst case: $0.5625\cdot1+0.0625\cdot15=1.5$ Ω, or 2%. If the errors are random and independent, add squares: $\sqrt{0.5625^2+0.9375^2}=1.09$ Ω.
+. Setiap hasil ukur punya galat. Kalau sebuah besaran dihitung dari dua hasil ukur, diferensial total memberi tahu seberapa besar galat masing-masing diteruskan: turunan parsial adalah faktor penerusnya. ¦ Every measurement has an error. If a quantity is computed from two measurements, the total differential tells how much of each error is passed on: the partial derivative is the factor.
+{= Dua [resistor paralel](#/circuits/lessons/ohm-seri-paralel) punya hambatan 100 Ω dengan toleransi 1%, dan 300 Ω dengan toleransi 5%. Toleransi berarti seberapa jauh nilai aslinya boleh menyimpang. Berapa toleransi gabungannya? ¦ Two [resistors in parallel](#/circuits/lessons/ohm-seri-paralel) have 100 Ω with a tolerance of 1%, and 300 Ω with a tolerance of 5%. The tolerance is how far the real value may deviate. What is the tolerance of the pair?
+. **Hambatan gabungannya.** $R=\frac{R_1R_2}{R_1+R_2}=75$ Ω. ¦ **The combined resistance.** $R=\frac{R_1R_2}{R_1+R_2}=75$ Ω.
+. **Faktor penerusnya.** Aturan hasil bagi memberi $\frac{\partial R}{\partial R_1}=\frac{R_2^2}{(R_1+R_2)^2}=\frac{R^2}{R_1^2}=0.5625$, dan dengan cara yang sama $\frac{\partial R}{\partial R_2}=\frac{R^2}{R_2^2}=0.0625$. ¦ **The factors.** The quotient rule gives $\frac{\partial R}{\partial R_1}=\frac{R_2^2}{(R_1+R_2)^2}=\frac{R^2}{R_1^2}=0.5625$, and in the same way $\frac{\partial R}{\partial R_2}=\frac{R^2}{R_2^2}=0.0625$.
+. **Kasus terburuk.** Penyimpangannya 1 Ω dan 15 Ω, ke arah yang sama: $0.5625\cdot1+0.0625\cdot15=1.5$ Ω, yaitu 2% dari 75 Ω. ¦ **The worst case.** The deviations are 1 Ω and 15 Ω, in the same direction: $0.5625\cdot1+0.0625\cdot15=1.5$ Ω, which is 2% of 75 Ω.
+. **Kalau galatnya acak.** Dua galat acak yang tidak saling bergantung kadang saling menghapus. Yang dijumlahkan adalah kuadratnya: $\sqrt{0.5625^2+0.9375^2}=1.09$ Ω. ¦ **If the errors are random.** Two random errors that do not depend on each other sometimes cancel. What adds up is their squares: $\sqrt{0.5625^2+0.9375^2}=1.09$ Ω.
 }
 # Turunan campuran ¦ Mixed derivatives
-{! (Clairaut) Kalau $f_{xy}$ dan $f_{yx}$ kontinu, keduanya sama. ¦ (Clairaut) If $f_{xy}$ and $f_{yx}$ are continuous, they are equal.
-. **Asumsi:** kedua turunan campurannya kontinu di sekitar $(a,b)$. ¦ **Assumption:** both mixed derivatives are continuous near $(a,b)$.
-. Ambil $\Delta=f(a+h,b+k)-f(a+h,b)-f(a,b+k)+f(a,b)$. Dengan $g(x)=f(x,b+k)-f(x,b)$: $\Delta=hg'(\xi)=h[f_x(\xi,b+k)-f_x(\xi,b)]=hk\,f_{xy}(\xi,\eta)$. Dikelompokkan sebaliknya: $\Delta=hk\,f_{yx}(\xi',\eta')$. Biarkan $h,k\to0$. $\blacksquare$ ¦ Take $\Delta=f(a+h,b+k)-f(a+h,b)-f(a,b+k)+f(a,b)$. With $g(x)=f(x,b+k)-f(x,b)$: $\Delta=hg'(\xi)=h[f_x(\xi,b+k)-f_x(\xi,b)]=hk\,f_{xy}(\xi,\eta)$. Grouped the other way: $\Delta=hk\,f_{yx}(\xi',\eta')$. Let $h,k\to0$. $\blacksquare$
-. **Batas berlakunya:** $f=xy\frac{x^2-y^2}{x^2+y^2}$ punya $f_{xy}(0,0)=-1$ dan $f_{yx}(0,0)=1$, karena turunan keduanya nggak kontinu di asal. ¦ **Where it stops:** $f=xy\frac{x^2-y^2}{x^2+y^2}$ has $f_{xy}(0,0)=-1$ and $f_{yx}(0,0)=1$, because its second derivatives are not continuous at the origin.
+. Turunan parsial bisa diturunkan lagi. $f_{xx}$ berarti dua kali terhadap $x$. $f_{xy}$ berarti pertama terhadap $x$, lalu terhadap $y$: seberapa cepat kemiringan ke timur berubah kalau kita berjalan ke utara. Apakah urutannya penting? ¦ A partial derivative can be differentiated again. $f_{xx}$ means twice with respect to $x$. $f_{xy}$ means first with respect to $x$, then to $y$: how fast the slope to the east changes when we walk north. Does the order matter?
+{! (Teorema Clairaut) Kalau $f_{xy}$ dan $f_{yx}$ kontinu, keduanya sama. ¦ (Clairaut’s theorem) If $f_{xy}$ and $f_{yx}$ are continuous, they are equal.
+. **Asumsi:** kedua turunan campuran ada dan kontinu di sekitar $(a,b)$. ¦ **Assumption:** both mixed derivatives exist and are continuous near $(a,b)$.
+. **Langkah 1: gabungan empat titik sudut.** Ambil persegi panjang kecil dengan sisi $h$ dan $k$, dan hitung ¦ **Step 1: a combination of four corners.** Take a small rectangle with sides $h$ and $k$, and compute
+= \Delta=f(a+h,b+k)-f(a+h,b)-f(a,b+k)+f(a,b)
+. **Langkah 2: kelompokkan menurut $x$.** Dengan $g(x)=f(x,b+k)-f(x,b)$ berlaku $\Delta=g(a+h)-g(a)$. Teorema nilai rata-rata, dua kali, memberi $\Delta=h\,g'(\xi)=h\,[f_x(\xi,b+k)-f_x(\xi,b)]=hk\,f_{xy}(\xi,\eta)$. ¦ **Step 2: group by $x$.** With $g(x)=f(x,b+k)-f(x,b)$ we have $\Delta=g(a+h)-g(a)$. The mean value theorem, used twice, gives $\Delta=h\,g'(\xi)=h\,[f_x(\xi,b+k)-f_x(\xi,b)]=hk\,f_{xy}(\xi,\eta)$.
+. **Langkah 3: kelompokkan menurut $y$.** Keempat suku yang sama, dalam urutan yang lain, memberi $\Delta=hk\,f_{yx}(\xi',\eta')$. ¦ **Step 3: group by $y$.** The same four terms in the other order give $\Delta=hk\,f_{yx}(\xi',\eta')$.
+. **Langkah 4: kecilkan persegi panjangnya.** Bagi dengan $hk$. Kalau $h,k\to0$, kedua titik mendekati $(a,b)$, dan karena kontinu $f_{xy}(a,b)=f_{yx}(a,b)$. $\blacksquare$ ¦ **Step 4: shrink the rectangle.** Divide by $hk$. As $h,k\to0$, both points approach $(a,b)$, and by continuity $f_{xy}(a,b)=f_{yx}(a,b)$. $\blacksquare$
+. **Artinya.** Kalau diketahui dua fungsi $M$ dan $N$, dan $M\,dx+N\,dy$ adalah diferensial total dari suatu $f$, maka $M=f_x$ dan $N=f_y$, jadi $M_y=N_x$. Itu uji untuk medan gaya yang punya energi potensial, dan sumber relasi Maxwell di termodinamika. ¦ **What it means.** If two functions $M$ and $N$ are given, and $M\,dx+N\,dy$ is the total differential of some $f$, then $M=f_x$ and $N=f_y$, so $M_y=N_x$. That is the test for force fields with a potential energy, and the source of the Maxwell relations in thermodynamics.
+. **Batas berlakunya:** $f=xy\frac{x^2-y^2}{x^2+y^2}$ punya $f_{xy}(0,0)=-1$ dan $f_{yx}(0,0)=1$, karena turunan keduanya tidak kontinu di titik asal. ¦ **Where it stops:** $f=xy\frac{x^2-y^2}{x^2+y^2}$ has $f_{xy}(0,0)=-1$ and $f_{yx}(0,0)=1$, because its second derivatives are not continuous at the origin.
 }
-. Akibatnya besar: kalau $M\,dx+N\,dy$ adalah $df$, maka $M_y=N_x$. Itu uji untuk medan konservatif, dan sumber relasi Maxwell di termodinamika. ¦ The consequence is large: if $M\,dx+N\,dy$ is a $df$, then $M_y=N_x$. That is the test for conservative fields, and the source of the Maxwell relations in thermodynamics.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $f_x$, $\frac{\partial f}{\partial x}$ | Turunan terhadap $x$ dengan $y$ tetap ¦ Derivative with respect to $x$ with $y$ constant |
+| $df=f_x\,dx+f_y\,dy$ | Perubahan $f$ untuk langkah yang kecil ¦ Change of $f$ for small steps |
+| $(f_x,f_y,-1)$ | Normal bidang singgung ¦ Normal of the tangent plane |
+| $f_{xy}=f_{yx}$ | Berlaku kalau keduanya kontinu ¦ Holds if both are continuous |
+| $M_y=N_x$ | Syarat supaya $M\,dx+N\,dy$ berasal dari sebuah $f$ ¦ Condition for $M\,dx+N\,dy$ to come from an $f$ |
 # Tantangan ¦ Challenges
-{ Buktikan $u=\ln\sqrt{x^2+y^2}$ dan $u=\arctan\frac yx$ memenuhi persamaan Laplace $u_{xx}+u_{yy}=0$. Kenapa itu penting untuk listrik? ¦ Prove that $u=\ln\sqrt{x^2+y^2}$ and $u=\arctan\frac yx$ satisfy Laplace's equation $u_{xx}+u_{yy}=0$. Why does it matter for electricity?
-. $u_x=\frac x{r^2}$, $u_{xx}=\frac{r^2-2x^2}{r^4}$, dan simetris: jumlahnya $\frac{2r^2-2r^2}{r^4}=0$. Untuk arctan: $u_x=-\frac y{r^2}$, $u_{xx}=\frac{2xy}{r^4}$, $u_{yy}=-\frac{2xy}{r^4}$. $\blacksquare$ ¦ $u_x=\frac x{r^2}$, $u_{xx}=\frac{r^2-2x^2}{r^4}$, and by symmetry the sum is $\frac{2r^2-2r^2}{r^4}=0$. For the arctan: $u_x=-\frac y{r^2}$, $u_{xx}=\frac{2xy}{r^4}$, $u_{yy}=-\frac{2xy}{r^4}$. $\blacksquare$
-. Yang pertama potensial kawat bermuatan (kabel koaksial). Yang kedua potensial di antara dua pelat yang membentuk sudut. ¦ The first is the potential of a charged wire (a coaxial cable). The second is the potential between two plates at an angle.
+{ **Persamaan Laplace.** Buktikan bahwa $u=\ln\sqrt{x^2+y^2}$ dan $u=\arctan\frac yx$ memenuhi persamaan Laplace $u_{xx}+u_{yy}=0$. Mengapa ini penting untuk listrik? ¦ **Laplace’s equation.** Prove that $u=\ln\sqrt{x^2+y^2}$ and $u=\arctan\frac yx$ satisfy Laplace’s equation $u_{xx}+u_{yy}=0$. Why does this matter for electricity?
+. **Yang pertama.** Tulis $r^2=x^2+y^2$, jadi $u=\frac12\ln(x^2+y^2)$ dan $u_x=\frac x{r^2}$. Aturan hasil bagi memberi $u_{xx}=\frac{r^2-2x^2}{r^4}$. Karena simetris, $u_{yy}=\frac{r^2-2y^2}{r^4}$. Jumlahnya $\frac{2r^2-2r^2}{r^4}=0$. ¦ **The first.** Write $r^2=x^2+y^2$, so $u=\frac12\ln(x^2+y^2)$ and $u_x=\frac x{r^2}$. The quotient rule gives $u_{xx}=\frac{r^2-2x^2}{r^4}$. By symmetry $u_{yy}=\frac{r^2-2y^2}{r^4}$. The sum is $\frac{2r^2-2r^2}{r^4}=0$.
+. **Yang kedua.** $u_x=-\frac y{r^2}$ dan $u_y=\frac x{r^2}$, jadi $u_{xx}=\frac{2xy}{r^4}$ dan $u_{yy}=-\frac{2xy}{r^4}$. $\blacksquare$ ¦ **The second.** $u_x=-\frac y{r^2}$ and $u_y=\frac x{r^2}$, so $u_{xx}=\frac{2xy}{r^4}$ and $u_{yy}=-\frac{2xy}{r^4}$. $\blacksquare$
+. **Artinya.** Potensial listrik di ruang tanpa muatan memenuhi persamaan ini. Yang pertama potensial di sekitar kawat bermuatan, seperti di kabel koaksial. Yang kedua potensial di antara dua pelat yang membentuk sudut. ¦ **What it means.** The electric potential in space without charge satisfies this equation. The first is the potential around a charged wire, as in a coaxial cable. The second is the potential between two plates at an angle.
 }
-{ Gas ideal: $pV=nRT$. Hitung $\left(\frac{\partial p}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_p\left(\frac{\partial T}{\partial p}\right)_V$, lalu buktikan untuk hubungan $F(p,V,T)=0$ apa pun. ¦ For an ideal gas $pV=nRT$. Compute $\left(\frac{\partial p}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_p\left(\frac{\partial T}{\partial p}\right)_V$, then prove it for any relation $F(p,V,T)=0$.
-. $-\frac{nRT}{V^2}\cdot\frac{nR}p\cdot\frac V{nR}=-\frac{nRT}{pV}=-1$, bukan $+1$. ¦ $-\frac{nRT}{V^2}\cdot\frac{nR}p\cdot\frac V{nR}=-\frac{nRT}{pV}=-1$, not $+1$.
-. Umumnya $\left(\frac{\partial p}{\partial V}\right)_T=-\frac{F_V}{F_p}$ dan seterusnya. Tiga tanda minus, sisanya saling hapus. $\blacksquare$ Turunan parsial bukan pecahan. ¦ In general $\left(\frac{\partial p}{\partial V}\right)_T=-\frac{F_V}{F_p}$ and so on. Three minus signs, and the rest cancels. $\blacksquare$ Partial derivatives are not fractions.
+{ **Tiga turunan dan sebuah tanda minus.** Untuk gas ideal berlaku $pV=nRT$, dengan $p$ tekanan, $V$ volume, $T$ suhu, dan $nR$ sebuah tetapan. Huruf di bawah kurung menunjukkan besaran yang dibekukan. Hitung $\left(\frac{\partial p}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_p\left(\frac{\partial T}{\partial p}\right)_V$, lalu buktikan hasilnya untuk hubungan $F(p,V,T)=0$ apa pun. ¦ **Three derivatives and a minus sign.** An ideal gas obeys $pV=nRT$, with $p$ the pressure, $V$ the volume, $T$ the temperature, and $nR$ a constant. The letter below a bracket shows which quantity is frozen. Compute $\left(\frac{\partial p}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_p\left(\frac{\partial T}{\partial p}\right)_V$, then prove the result for any relation $F(p,V,T)=0$.
+. **Gas ideal.** Ketiga turunannya $-\frac{nRT}{V^2}$, $\frac{nR}p$ dan $\frac V{nR}$. Hasil kalinya $-\frac{nRT}{pV}=-1$, bukan $+1$. ¦ **The ideal gas.** The three derivatives are $-\frac{nRT}{V^2}$, $\frac{nR}p$ and $\frac V{nR}$. Their product is $-\frac{nRT}{pV}=-1$, not $+1$.
+. **Umumnya.** Kalau $T$ tetap, $0=dF=F_p\,dp+F_V\,dV$, jadi $\left(\frac{\partial p}{\partial V}\right)_T=-\frac{F_V}{F_p}$. Dua yang lain didapat dengan memutar hurufnya. Hasil kalinya punya tiga tanda minus, dan semua turunan $F$ saling menghapus. $\blacksquare$ Jadi turunan parsial bukan pecahan yang boleh dicoret. ¦ **In general.** If $T$ is constant, $0=dF=F_p\,dp+F_V\,dV$, so $\left(\frac{\partial p}{\partial V}\right)_T=-\frac{F_V}{F_p}$. The other two follow by rotating the letters. The product has three minus signs, and all derivatives of $F$ cancel. $\blacksquare$ So partial derivatives are not fractions that may be cancelled.
 }
-{ (Dari Putnam 2010 A3) $h$ terbatas di seluruh bidang dan $h=a\,h_x+b\,h_y$ dengan $a,b$ tetap. Buktikan $h=0$. ¦ (After Putnam 2010 A3) $h$ is bounded on the whole plane and $h=a\,h_x+b\,h_y$ with constants $a,b$. Prove that $h=0$.
-. Ikuti $h$ di sepanjang garis $(x_0+at,y_0+bt)$: $g(t)=h(x_0+at,y_0+bt)$ memenuhi $g'=ah_x+bh_y=g$. Jadi $g=g(0)e^t$, dan terbatas hanya kalau $g(0)=0$. Titiknya sembarang. $\blacksquare$ ¦ Follow $h$ along $(x_0+at,y_0+bt)$: $g(t)=h(x_0+at,y_0+bt)$ satisfies $g'=ah_x+bh_y=g$. So $g=g(0)e^t$, bounded only if $g(0)=0$. The point was arbitrary. $\blacksquare$
-. Cara ini (mengubah persamaan parsial jadi biasa di sepanjang kurva) disebut metode karakteristik. ¦ Turning a partial equation into an ordinary one along curves is called the method of characteristics.
+{ **Terbatas di mana-mana** (dari Putnam 2010 A3). Fungsi $h(x,y)$ terbatas di seluruh bidang: ada bilangan $M$ dengan $|h|\le M$ di mana-mana. Ia juga memenuhi $h=a\,h_x+b\,h_y$, dengan $a$ dan $b$ tetapan. Buktikan bahwa $h=0$ di mana-mana. ¦ **Bounded everywhere** (after Putnam 2010 A3). A function $h(x,y)$ is bounded on the whole plane: there is a number $M$ with $|h|\le M$ everywhere. It also satisfies $h=a\,h_x+b\,h_y$, with constants $a$ and $b$. Prove that $h=0$ everywhere.
+. **Ikuti $h$ di sepanjang satu garis.** Ambil titik $(x_0,y_0)$ mana pun, dan sebut $g(t)=h(x_0+at,\ y_0+bt)$. Dalam waktu $dt$ langkahnya $a\,dt$ dan $b\,dt$, jadi menurut hampiran linear $g'=a\,h_x+b\,h_y=g$. ¦ **Follow $h$ along one line.** Take any point $(x_0,y_0)$, and call $g(t)=h(x_0+at,\ y_0+bt)$. In the time $dt$ the steps are $a\,dt$ and $b\,dt$, so by the linear approximation $g'=a\,h_x+b\,h_y=g$.
+. **Kesimpulannya.** Fungsi dengan $g'=g$ adalah $g=g(0)e^t$. Itu tumbuh tanpa batas kalau $t\to\infty$, kecuali kalau $g(0)=0$. Jadi $h(x_0,y_0)=0$, dan titik itu kita pilih sembarang. $\blacksquare$ ¦ **The conclusion.** A function with $g'=g$ is $g=g(0)e^t$. It grows without bound as $t\to\infty$, unless $g(0)=0$. So $h(x_0,y_0)=0$, and we chose that point freely. $\blacksquare$
+. Mengubah sebuah persamaan dengan turunan parsial menjadi persamaan biasa di sepanjang kurva disebut **metode karakteristik**. ¦ Turning an equation with partial derivatives into an ordinary one along curves is called the **method of characteristics**.
 }
-? $f=x^3y-e^{xy}$. $f_x$?
+? Diketahui $f=x^3y-e^{xy}$. Apa $f_x$? ¦ Given is $f=x^3y-e^{xy}$. What is $f_x$?
 + $3x^2y-ye^{xy}$
 - $3x^2y-e^{xy}$
 - $x^3-xe^{xy}$
 - $3x^2-ye^{xy}$
-^ $y$ dianggap tetap. ¦ $y$ is held constant.
-? Normal bidang singgung $z=f(x,y)$? ¦ The normal of the tangent plane of $z=f(x,y)$?
+^ $y$ dianggap sebagai bilangan. Turunan $x^3y$ adalah $3x^2y$, dan turunan $e^{xy}$ mendapat faktor $y$ dari aturan rantai. ¦ $y$ is treated as a number. The derivative of $x^3y$ is $3x^2y$, and that of $e^{xy}$ gets a factor $y$ from the chain rule.
+? Apa vektor normal bidang singgung pada permukaan $z=f(x,y)$? ¦ What is a normal vector of the tangent plane to the surface $z=f(x,y)$?
 + $(f_x,f_y,-1)$
 - $(f_x,f_y,1)$
 - $(1,1,f_xf_y)$
 - $(f_y,f_x,0)$
-^ $f_xdx+f_ydy-dz=0$.
-? $V=\pi r^2h$, $r$ naik 1% dan $h$ turun 2%. $V$? ¦ $V=\pi r^2h$, $r$ grows by 1% and $h$ falls by 2%. $V$?
-+ Kira-kira tetap ¦ About unchanged
-- Turun 1% ¦ Falls by 1%
-- Naik 3% ¦ Grows by 3%
-- Naik 1% ¦ Grows by 1%
-^ $2\cdot1-2$.
-? Adakah $f$ dengan $f_x=y$ dan $f_y=2x$? ¦ Is there an $f$ with $f_x=y$ and $f_y=2x$?
-+ Nggak ada ¦ No
-- $2xy$
-- $xy+x^2$
-- $xy$
-^ $f_{xy}=1$ tapi $f_{yx}=2$. ¦ $f_{xy}=1$ but $f_{yx}=2$.
-? $f(x,y)$ punya $f_x=f_y=0$ di seluruh bidang. $f$? ¦ $f_x=f_y=0$ on the whole plane. $f$ is?
-+ Konstan ¦ Constant
-- Nol ¦ Zero
-- Linear
-- Nggak tentu ¦ Undetermined
-^ Jalan dua langkah lagi. ¦ Two steps again.
-? $f=\sin(x-ct)$ memenuhi? ¦ $f=\sin(x-ct)$ satisfies?
+^ Di bidang itu berlaku $f_x\,dx+f_y\,dy-dz=0$. Itu hasil kali titik dari $(f_x,f_y,-1)$ dengan langkah $(dx,dy,dz)$. ¦ In that plane $f_x\,dx+f_y\,dy-dz=0$. That is the dot product of $(f_x,f_y,-1)$ with the step $(dx,dy,dz)$.
+? Volume sebuah silinder adalah $V=\pi r^2h$. Jari-jari $r$ naik 1% dan tinggi $h$ turun 2%. Apa yang terjadi dengan $V$? ¦ The volume of a cylinder is $V=\pi r^2h$. The radius $r$ grows by 1% and the height $h$ falls by 2%. What happens to $V$?
++ Kira-kira tetap ¦ It stays about the same
+- Turun kira-kira 1% ¦ It falls by about 1%
+- Naik kira-kira 3% ¦ It grows by about 3%
+- Naik kira-kira 1% ¦ It grows by about 1%
+^ Dari diferensial total $\frac{dV}V=2\frac{dr}r+\frac{dh}h=2\cdot1\%-2\%=0$. ¦ From the total differential $\frac{dV}V=2\frac{dr}r+\frac{dh}h=2\cdot1\%-2\%=0$.
+? Adakah fungsi $f$ dengan $f_x=y$ dan $f_y=2x$? ¦ Is there a function $f$ with $f_x=y$ and $f_y=2x$?
++ Tidak ada fungsi seperti itu ¦ There is no such function
+- Ada, yaitu $2xy$ ¦ Yes, namely $2xy$
+- Ada, yaitu $xy+x^2$ ¦ Yes, namely $xy+x^2$
+- Ada, yaitu $xy$ ¦ Yes, namely $xy$
+^ Turunan campurannya harus sama, tetapi di sini $f_{xy}=1$ dan $f_{yx}=2$. ¦ The mixed derivatives must agree, but here $f_{xy}=1$ and $f_{yx}=2$.
+? Di seluruh bidang berlaku $f_x=f_y=0$. Apa yang kita ketahui tentang $f$? ¦ On the whole plane $f_x=f_y=0$. What do we know about $f$?
++ $f$ konstan ¦ $f$ is constant
+- $f$ sama dengan nol ¦ $f$ equals zero
+- $f$ linear dan tidak konstan ¦ $f$ is linear and not constant
+- Tidak ada yang bisa disimpulkan ¦ Nothing can be concluded
+^ Dari satu titik ke titik lain kita bisa berjalan dalam dua langkah, dan di masing-masing nilainya tidak berubah. ¦ From one point to another we can walk in two steps, and on each of them the value does not change.
+? Persamaan apa yang dipenuhi $f=\sin(x-ct)$, dengan $c$ sebuah tetapan? ¦ Which equation does $f=\sin(x-ct)$ satisfy, with $c$ a constant?
 + $f_{tt}=c^2f_{xx}$
 - $f_t=cf_x$
 - $f_{tt}=-c^2f_{xx}$
 - $f_t=c^2f_{xx}$
-^ Persamaan gelombang. $f_t=-cf_x$. ¦ The wave equation. $f_t=-cf_x$.
+^ $f_{tt}=-c^2\sin(x-ct)$ dan $f_{xx}=-\sin(x-ct)$. Ini persamaan gelombang. Yang kedua salah tandanya: $f_t=-cf_x$. ¦ $f_{tt}=-c^2\sin(x-ct)$ and $f_{xx}=-\sin(x-ct)$. This is the wave equation. The second option has the wrong sign: $f_t=-cf_x$.
 `),
 
-lesson('mv-ekstrem', 'mv-turunan', 'Maksimum, minimum, dan kuadrat terkecil ¦ Maxima, minima and least squares', 'Di dua dimensi ada jenis titik baru: pelana. Naik ke satu arah, turun ke arah lain. ¦ In two dimensions a new kind of point appears: the saddle. Up in one direction, down in another.', String.raw`
-. Di maksimum atau minimum di **dalam** daerah, bidang singgungnya mendatar: $f_x=f_y=0$. Kebalikannya nggak benar, dan yang memutuskan adalah suku kuadratnya. ¦ At a maximum or minimum **inside** the region the tangent plane is level: $f_x=f_y=0$. The converse fails, and the quadratic terms decide.
+lesson('mv-ekstrem', 'mv-turunan', 'Maksimum, minimum, dan kuadrat terkecil ¦ Maxima, minima and least squares', 'Bab ini menjelaskan cara mencari nilai terbesar dan terkecil dari fungsi dua variabel, mengapa ada titik pelana, dan cara menarik garis terbaik lewat data pengukuran. ¦ This chapter explains how to find the largest and smallest values of a function of two variables, why saddle points exist, and how to draw the best line through measured data.', String.raw`
+. Di puncak gunung tanahnya mendatar ke segala arah. Di dasar danau juga. Tetapi ada tempat ketiga yang mendatar: celah di antara dua gunung. Dari sana tanahnya naik ke kedua gunung dan turun ke kedua lembah. Bentuknya seperti pelana kuda. Fungsi satu variabel tidak punya titik seperti ini. ¦ On the top of a mountain the ground is level in all directions. At the bottom of a lake it is too. But there is a third kind of level place: the pass between two mountains. From there the ground rises towards both mountains and falls towards both valleys. Its shape is that of a saddle. Functions of one variable have no such point.
+: Titik kritis ¦ Critical point :: titik dengan $f_x=f_y=0$, jadi dengan bidang singgung yang mendatar. ($f_x$ dan $f_y$ adalah [turunan parsial](#/math/lessons/mv-parsial).) ¦ a point with $f_x=f_y=0$, so with a level tangent plane. ($f_x$ and $f_y$ are the [partial derivatives](#/math/lessons/mv-parsial).)
+: Titik pelana ¦ Saddle point :: titik kritis yang bukan maksimum dan bukan minimum: ke satu arah $f$ naik, ke arah lain $f$ turun. ¦ a critical point that is neither a maximum nor a minimum: in one direction $f$ rises, in another it falls.
+. Setiap maksimum atau minimum di **dalam** daerahnya adalah titik kritis. Kalau tidak, kita bisa berjalan sedikit ke arah yang naik atau turun. Kebalikannya tidak benar, dan untuk memutuskan jenisnya kita harus melihat turunan kedua. ¦ Every maximum or minimum **inside** the region is a critical point. Otherwise we could walk a little in a rising or falling direction. The converse is not true, and to decide the kind we must look at the second derivatives.
 # Uji Hessian ¦ The Hessian test
+. Di dekat titik kritis suku linearnya nol, jadi bentuk permukaannya ditentukan suku kuadrat. Suku kuadrat yang paling umum adalah $Ah^2+2Bhk+Ck^2$, dengan $h$ dan $k$ langkah ke arah $x$ dan $y$. Gambar berikut menunjukkan nilainya ke semua arah. ¦ Near a critical point the linear terms are zero, so the shape of the surface is set by the quadratic terms. The most general quadratic terms are $Ah^2+2Bhk+Ck^2$, with $h$ and $k$ the steps in the $x$ and $y$ directions. The picture below shows their value in all directions.
 & mv-hessian $x^2+axy+y^2$ di sepanjang lingkaran satuan. Begitu $a$ lewat 2, ada arah yang turun: titik pelana. ¦ $x^2+axy+y^2$ along the unit circle. Once $a$ passes 2, some directions go down: a saddle.
-{! Di titik kritis, dengan $A=f_{xx},B=f_{xy},C=f_{yy}$ dan $D=AC-B^2$: $D>0,A>0$ minimum; $D>0,A<0$ maksimum; $D<0$ pelana. ¦ At a critical point, with $A=f_{xx},B=f_{xy},C=f_{yy}$ and $D=AC-B^2$: $D>0,A>0$ is a minimum; $D>0,A<0$ a maximum; $D<0$ a saddle.
-. **Asumsi:** turunan kedua kontinu, $f_x=f_y=0$. ¦ **Assumption:** continuous second derivatives, $f_x=f_y=0$.
-. Taylor: $\Delta f\approx\frac12(Ah^2+2Bhk+Ck^2)$. Lengkapkan kuadrat (untuk $A\ne0$): ¦ Taylor: $\Delta f\approx\frac12(Ah^2+2Bhk+Ck^2)$. Complete the square (for $A\ne0$):
-= \frac A2\left(h+\frac BAk\right)^2+\frac{D}{2A}k^2
-. $D>0$: kedua suku bertanda sama dengan $A$, dan nilai terkecilnya di lingkaran satuan sebanding $h^2+k^2$, jadi mengalahkan galat orde tiga. $D<0$: tandanya berlawanan. Kalau $A=0$ dan $D<0$, bentuknya $2Bhk+Ck^2$ yang juga berganti tanda. $\blacksquare$ ¦ $D>0$: both terms share the sign of $A$, and the form is at least a multiple of $h^2+k^2$, which beats the third-order error. $D<0$: opposite signs. If $A=0$ and $D<0$, the form $2Bhk+Ck^2$ also changes sign. $\blacksquare$
-. **Batas berlakunya:** $D=0$ nggak memutuskan apa-apa: $x^4+y^4$, $x^4-y^4$, dan $x^2$ semuanya punya $D=0$. Di lebih dari dua variabel, periksa semua nilai eigen matriks Hessian. ¦ **Where it stops:** $D=0$ decides nothing: $x^4+y^4$, $x^4-y^4$ and $x^2$ all have $D=0$. With more variables, check every eigenvalue of the Hessian matrix.
+{! Di titik kritis, dengan $A=f_{xx}$, $B=f_{xy}$, $C=f_{yy}$ dan $D=AC-B^2$: kalau $D>0$ dan $A>0$ titik itu minimum lokal, kalau $D>0$ dan $A<0$ maksimum lokal, dan kalau $D<0$ titik pelana. ¦ At a critical point, with $A=f_{xx}$, $B=f_{xy}$, $C=f_{yy}$ and $D=AC-B^2$: if $D>0$ and $A>0$ the point is a local minimum, if $D>0$ and $A<0$ a local maximum, and if $D<0$ a saddle point.
+. **Asumsi:** turunan kedua dan ketiga $f$ kontinu, dan $f_x=f_y=0$ di titik itu. ¦ **Assumption:** the second and third derivatives of $f$ are continuous, and $f_x=f_y=0$ at the point.
+. **Langkah 1: suku kuadratnya.** Terapkan [hampiran kuadrat](#/math/lessons/ka-aproksimasi) pada $g(t)=f(a+th,\ b+tk)$, fungsi satu variabel di sepanjang satu arah. Turunan keduanya di $t=0$ adalah $Ah^2+2Bhk+Ck^2$. Jadi perubahan $f$ adalah $\Delta f\approx\frac12(Ah^2+2Bhk+Ck^2)$. ¦ **Step 1: the quadratic terms.** Apply the [quadratic approximation](#/math/lessons/ka-aproksimasi) to $g(t)=f(a+th,\ b+tk)$, a function of one variable along one direction. Its second derivative at $t=0$ is $Ah^2+2Bhk+Ck^2$. So the change of $f$ is $\Delta f\approx\frac12(Ah^2+2Bhk+Ck^2)$.
+. **Langkah 2: lengkapkan kuadratnya**, untuk $A\ne0$: ¦ **Step 2: complete the square**, for $A\ne0$:
+= \Delta f\approx\frac A2\left(h+\frac BAk\right)^2+\frac{D}{2A}k^2
+. **Langkah 3: baca tandanya.** Kalau $D>0$, kedua suku bertanda sama dengan $A$, ke semua arah. Kalau $D<0$, tandanya berlawanan, jadi ada arah naik dan arah turun. Kalau $A=0$ dan $D<0$, bentuknya $2Bhk+Ck^2$ dengan $B\ne0$, yang juga berganti tanda. ¦ **Step 3: read the signs.** If $D>0$, both terms have the sign of $A$, in all directions. If $D<0$, the signs are opposite, so there is a direction up and a direction down. If $A=0$ and $D<0$, the form is $2Bhk+Ck^2$ with $B\ne0$, which changes sign too.
+. **Langkah 4: suku yang diabaikan.** Galatnya sebanding dengan pangkat tiga jaraknya. Untuk $D>0$ suku kuadratnya paling sedikit suatu kelipatan dari $h^2+k^2$, jadi cukup dekat dengan titiknya galat itu kalah. $\blacksquare$ ¦ **Step 4: the neglected terms.** The error is proportional to the cube of the distance. For $D>0$ the quadratic terms are at least some multiple of $h^2+k^2$, so close enough to the point the error loses. $\blacksquare$
+. **Batas berlakunya:** $D=0$ tidak memutuskan apa pun. $x^4+y^4$, $x^4-y^4$ dan $x^2$ semuanya punya $D=0$ di titik asal, dengan perilaku yang berbeda. Dengan lebih dari dua variabel, turunan kedua disusun dalam **matriks Hessian**, dan yang harus diperiksa adalah tanda semua [nilai eigennya](#/math/lessons/la-eigen). ¦ **Where it stops:** $D=0$ decides nothing. $x^4+y^4$, $x^4-y^4$ and $x^2$ all have $D=0$ at the origin, with different behaviour. With more than two variables the second derivatives are arranged in the **Hessian matrix**, and what must be checked is the sign of all its [eigenvalues](#/math/lessons/la-eigen).
 }
-{= Klasifikasikan titik kritis $f=x^3+y^3-3xy$. ¦ Classify the critical points of $f=x^3+y^3-3xy$.
-. $x^2=y$ dan $y^2=x$: $(0,0)$ dan $(1,1)$. $D=36xy-9$: di asal $-9$, pelana. Di $(1,1)$: $27$ dan $A=6$, minimum lokal $-1$. Bukan minimum global: $f\to-\infty$ kalau $x\to-\infty$. ¦ $x^2=y$ and $y^2=x$: $(0,0)$ and $(1,1)$. $D=36xy-9$: at the origin $-9$, a saddle. At $(1,1)$: $27$ and $A=6$, a local minimum $-1$. Not global: $f\to-\infty$ as $x\to-\infty$.
+{= Cari semua titik kritis $f=x^3+y^3-3xy$ dan tentukan jenisnya. ¦ Find all critical points of $f=x^3+y^3-3xy$ and determine their kinds.
+. **Titik kritisnya.** $f_x=3x^2-3y=0$ dan $f_y=3y^2-3x=0$, jadi $y=x^2$ dan $x=y^2=x^4$. Maka $x=0$ atau $x=1$, dan titiknya $(0,0)$ dan $(1,1)$. ¦ **The critical points.** $f_x=3x^2-3y=0$ and $f_y=3y^2-3x=0$, so $y=x^2$ and $x=y^2=x^4$. So $x=0$ or $x=1$, and the points are $(0,0)$ and $(1,1)$.
+. **Jenisnya.** $A=6x$, $C=6y$ dan $B=-3$, jadi $D=36xy-9$. Di titik asal $D=-9$: titik pelana. Di $(1,1)$ $D=27$ dan $A=6$: minimum lokal, dengan nilai $-1$. ¦ **Their kinds.** $A=6x$, $C=6y$ and $B=-3$, so $D=36xy-9$. At the origin $D=-9$: a saddle point. At $(1,1)$ $D=27$ and $A=6$: a local minimum, with the value $-1$.
+. **Hati-hati.** Ini bukan minimum global, karena $f\to-\infty$ kalau $x\to-\infty$. ¦ **Careful.** This is not a global minimum, because $f\to-\infty$ as $x\to-\infty$.
 }
-. Untuk ekstrem global di daerah tertutup, periksa juga **tepinya**. Fungsi kontinu di daerah tertutup dan terbatas pasti punya maksimum dan minimum, tapi sering di tepi. ¦ For global extrema on a closed region check the **boundary** too. A continuous function on a closed bounded region always has a maximum and minimum, but often on the edge.
+. Uji ini hanya bicara tentang sekitar satu titik. Fungsi yang kontinu di daerah yang tertutup dan terbatas pasti punya nilai terbesar dan terkecil, tetapi sering di **tepi** daerahnya, tempat $f_x$ dan $f_y$ tidak harus nol. Jadi bandingkan nilai di titik-titik kritis dengan nilai di sepanjang tepi. ¦ This test speaks only about the surroundings of one point. A continuous function on a closed and bounded region always has a largest and a smallest value, but often on the **edge** of the region, where $f_x$ and $f_y$ need not be zero. So compare the values at the critical points with those along the edge.
 # Kuadrat terkecil ¦ Least squares
-{! Garis $y=mx+c$ yang meminimalkan $S=\sum(y_i-mx_i-c)^2$ punya $m=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$ dan lewat $(\bar x,\bar y)$. ¦ The line $y=mx+c$ minimising $S=\sum(y_i-mx_i-c)^2$ has $m=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$ and passes through $(\bar x,\bar y)$.
-. **Asumsi:** paling sedikit dua $x_i$ berbeda, dan yang diukur galat **tegak**. ¦ **Assumption:** at least two different $x_i$, and **vertical** errors are what count.
-. $S_c=-2\sum(y_i-mx_i-c)=0$ memberi $\bar y=m\bar x+c$. Masukkan ke $S_m=-2\sum x_i(y_i-mx_i-c)=0$: $\sum x_i[(y_i-\bar y)-m(x_i-\bar x)]=0$, dan $x_i$ boleh diganti $x_i-\bar x$ karena jumlah isinya nol. ¦ $S_c=-2\sum(y_i-mx_i-c)=0$ gives $\bar y=m\bar x+c$. Put it into $S_m=-2\sum x_i(y_i-mx_i-c)=0$: $\sum x_i[(y_i-\bar y)-m(x_i-\bar x)]=0$, and $x_i$ may be replaced by $x_i-\bar x$ since the brackets sum to zero.
-. Hessian: $4\left(n\sum x_i^2-(\sum x_i)^2\right)=4n\sum(x_i-\bar x)^2>0$: minimum. $\blacksquare$ ¦ The Hessian: $4\left(n\sum x_i^2-(\sum x_i)^2\right)=4n\sum(x_i-\bar x)^2>0$: a minimum. $\blacksquare$
-. **Batas berlakunya:** satu titik yang jauh melenceng bisa menarik garisnya habis-habisan, karena galatnya dikuadratkan. ¦ **Where it stops:** a single wild point can drag the line badly, because errors are squared.
+. Pemakaian yang paling terkenal datang dari pengukuran. Kita punya $n$ titik data $(x_i,y_i)$ yang seharusnya terletak di sebuah garis, tetapi galat pengukuran membuatnya berserakan. Garis $y=mx+c$ mana yang paling cocok? ¦ The most famous use comes from measurement. We have $n$ data points $(x_i,y_i)$ that should lie on a line, but measurement errors scatter them. Which line $y=mx+c$ fits best?
+: Kuadrat terkecil ¦ Least squares :: garis yang membuat jumlah kuadrat galat $S(m,c)=\sum(y_i-mx_i-c)^2$ sekecil mungkin. $y_i-mx_i-c$ adalah jarak tegak dari titik ke-$i$ ke garis itu, yang disebut **sisa** (residual). ¦ the line that makes the sum of squared errors $S(m,c)=\sum(y_i-mx_i-c)^2$ as small as possible. $y_i-mx_i-c$ is the vertical distance from the $i$th point to the line, called the **residual**.
+. Di sini $m$ dan $c$ yang menjadi variabel, sedangkan datanya bilangan yang sudah diketahui. Rata-rata datanya kita tulis $\bar x=\frac1n\sum x_i$ dan $\bar y=\frac1n\sum y_i$. ¦ Here $m$ and $c$ are the variables, while the data are known numbers. We write the means of the data as $\bar x=\frac1n\sum x_i$ and $\bar y=\frac1n\sum y_i$.
+{! Garis $y=mx+c$ yang meminimalkan $S=\sum(y_i-mx_i-c)^2$ punya $m=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$, dan melewati titik $(\bar x,\bar y)$. ¦ The line $y=mx+c$ that minimises $S=\sum(y_i-mx_i-c)^2$ has $m=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$, and passes through the point $(\bar x,\bar y)$.
+. **Asumsi:** paling sedikit dua $x_i$ berbeda, dan yang dihitung sebagai galat adalah jarak **tegak**. ¦ **Assumption:** at least two of the $x_i$ differ, and what counts as the error is the **vertical** distance.
+. **Langkah 1: turunkan terhadap $c$.** $S_c=-2\sum(y_i-mx_i-c)=0$ memberi $\bar y=m\bar x+c$. Jadi garisnya melewati $(\bar x,\bar y)$. ¦ **Step 1: differentiate with respect to $c$.** $S_c=-2\sum(y_i-mx_i-c)=0$ gives $\bar y=m\bar x+c$. So the line passes through $(\bar x,\bar y)$.
+. **Langkah 2: turunkan terhadap $m$.** $S_m=-2\sum x_i(y_i-mx_i-c)=0$. Masukkan $c=\bar y-m\bar x$: ¦ **Step 2: differentiate with respect to $m$.** $S_m=-2\sum x_i(y_i-mx_i-c)=0$. Insert $c=\bar y-m\bar x$:
+= \sum x_i\,[(y_i-\bar y)-m(x_i-\bar x)]=0
+. **Langkah 3: ganti $x_i$ dengan $x_i-\bar x$.** Ini boleh, karena jumlah semua isi kurung siku nol, jadi mengurangkan $\bar x$ kali jumlah itu tidak mengubah apa pun. Selesaikan untuk $m$, dan rumusnya didapat. ¦ **Step 3: replace $x_i$ by $x_i-\bar x$.** This is allowed, because all the square brackets sum to zero, so subtracting $\bar x$ times that sum changes nothing. Solve for $m$, and the formula follows.
+. **Langkah 4: ini memang minimum.** $S_{mm}=2\sum x_i^2>0$, dan $D=4\left(n\sum x_i^2-(\sum x_i)^2\right)=4n\sum(x_i-\bar x)^2>0$. $\blacksquare$ ¦ **Step 4: it is indeed a minimum.** $S_{mm}=2\sum x_i^2>0$, and $D=4\left(n\sum x_i^2-(\sum x_i)^2\right)=4n\sum(x_i-\bar x)^2>0$. $\blacksquare$
+. **Batas berlakunya:** galatnya dikuadratkan, jadi satu titik yang jauh melenceng bisa menarik seluruh garisnya. Selalu gambar datanya dulu. Di [aljabar linear](#/math/lessons/la-proyeksi) masalah yang sama muncul sebagai proyeksi. ¦ **Where it stops:** the errors are squared, so one point that is far off can drag the whole line along. Always plot the data first. In [linear algebra](#/math/lessons/la-proyeksi) the same problem appears as a projection.
 }
-{= Cocokkan garis ke $(0,1),(1,3),(2,4),(3,4)$. ¦ Fit a line to $(0,1),(1,3),(2,4),(3,4)$.
-. $\bar x=1.5$, $\bar y=3$. $\sum(x-\bar x)(y-\bar y)=(-1.5)(-2)+0+0.5+1.5=5$, $\sum(x-\bar x)^2=5$. $m=1$, $c=1.5$. ¦ $\bar x=1.5$, $\bar y=3$. $\sum(x-\bar x)(y-\bar y)=(-1.5)(-2)+0+0.5+1.5=5$, $\sum(x-\bar x)^2=5$. $m=1$, $c=1.5$.
-. Sisanya $-0.5,0.5,0.5,-0.5$: polanya melengkung, jadi parabola mungkin lebih cocok. ¦ Residuals $-0.5,0.5,0.5,-0.5$: a curved pattern, so a parabola may fit better.
+{= Cari garis terbaik lewat $(0,1)$, $(1,3)$, $(2,4)$ dan $(3,4)$. ¦ Find the best line through $(0,1)$, $(1,3)$, $(2,4)$ and $(3,4)$.
+. **Rata-ratanya.** $\bar x=1.5$ dan $\bar y=3$. ¦ **The means.** They are $\bar x=1.5$ and $\bar y=3$.
+. **Kemiringannya.** $\sum(x_i-\bar x)(y_i-\bar y)=(-1.5)(-2)+(-0.5)(0)+(0.5)(1)+(1.5)(1)=5$, dan $\sum(x_i-\bar x)^2=2.25+0.25+0.25+2.25=5$. Jadi $m=1$ dan $c=3-1.5=1.5$. ¦ **The slope.** $\sum(x_i-\bar x)(y_i-\bar y)=(-1.5)(-2)+(-0.5)(0)+(0.5)(1)+(1.5)(1)=5$, and $\sum(x_i-\bar x)^2=2.25+0.25+0.25+2.25=5$. So $m=1$ and $c=3-1.5=1.5$.
+. **Sisanya.** $-0.5,\ 0.5,\ 0.5,\ -0.5$. Polanya melengkung: di tengah datanya di atas garis, di kedua ujungnya di bawah. Sebuah parabola mungkin lebih cocok. ¦ **The residuals.** $-0.5,\ 0.5,\ 0.5,\ -0.5$. The pattern is curved: in the middle the data lie above the line, at both ends below. A parabola may fit better.
 }
+# Ringkasan ¦ Summary
+| Keadaan di titik kritis ¦ Situation at the critical point | Jenisnya ¦ Kind |
+| $D=f_{xx}f_{yy}-f_{xy}^2>0$, $f_{xx}>0$ | Minimum lokal ¦ Local minimum |
+| $D>0$, $f_{xx}<0$ | Maksimum lokal ¦ Local maximum |
+| $D<0$ | Titik pelana ¦ Saddle point |
+| $D=0$ | Belum diketahui ¦ Not yet known |
+. Untuk nilai terbesar dan terkecil di sebuah daerah, periksa titik kritis di dalamnya **dan** seluruh tepinya. ¦ For the largest and smallest values on a region, check the critical points inside it **and** its whole edge.
 # Tantangan ¦ Challenges
-{ Cari titik di permukaan $z^2=xy+4$ yang paling dekat ke titik asal. ¦ Find the points of the surface $z^2=xy+4$ closest to the origin.
-. Minimalkan $x^2+y^2+xy+4$: titik kritis hanya $(0,0)$ dengan $D=3>0$, jadi $(0,0,\pm2)$ berjarak 2. ¦ Minimise $x^2+y^2+xy+4$: the only critical point is $(0,0)$ with $D=3>0$, so $(0,0,\pm2)$ at distance 2.
-. Hati-hati: untuk $z^2=xy-4$ cara yang sama memberi titik yang nggak ada di permukaan ($z^2=-4$). Di situ tepi daerah $xy\ge4$ yang menentukan: $x=y=\pm2$, jarak $2\sqrt2$. ¦ Careful: for $z^2=xy-4$ the same method gives a point off the surface ($z^2=-4$). There the edge of the region $xy\ge4$ decides: $x=y=\pm2$, distance $2\sqrt2$.
+{ **Titik terdekat di sebuah permukaan.** Cari titik di permukaan $z^2=xy+4$ yang paling dekat dengan titik asal. Lalu lakukan yang sama untuk $z^2=xy-4$. ¦ **The nearest point of a surface.** Find the points of the surface $z^2=xy+4$ closest to the origin. Then do the same for $z^2=xy-4$.
+. **Permukaan pertama.** Kuadrat jaraknya $x^2+y^2+z^2=x^2+y^2+xy+4$. Titik kritisnya hanya $(0,0)$, dengan $D=4-1=3>0$ dan $A=2>0$. Titik terdekatnya $(0,0,\pm2)$, dengan jarak 2. ¦ **The first surface.** The squared distance is $x^2+y^2+z^2=x^2+y^2+xy+4$. Its only critical point is $(0,0)$, with $D=4-1=3>0$ and $A=2>0$. The nearest points are $(0,0,\pm2)$, at distance 2.
+. **Permukaan kedua.** Cara yang sama memberi $x=y=0$ lagi, tetapi di sana $z^2=-4$, yang mustahil. Permukaannya hanya ada kalau $xy\ge4$, dan minimumnya di tepi daerah itu, di $z=0$: $x=y=\pm2$, dengan jarak $2\sqrt2$. ¦ **The second surface.** The same method gives $x=y=0$ again, but there $z^2=-4$, which is impossible. The surface exists only where $xy\ge4$, and the minimum is on the edge of that region, at $z=0$: $x=y=\pm2$, at distance $2\sqrt2$.
 }
-{ Cari fungsi mulus di bidang yang punya **satu** titik kritis, sebuah minimum lokal, tapi nggak punya minimum global. (Di satu variabel itu mustahil.) ¦ Find a smooth function on the plane with a **single** critical point, a local minimum, but no global minimum. (With one variable that is impossible.)
-. $f=x^2+y^2(1+x)^3$. $f_y=2y(1+x)^3=0$ berarti $y=0$ atau $x=-1$. Kalau $x=-1$, $f_x=-2\ne0$. Kalau $y=0$, $f_x=2x=0$. Jadi hanya asal, dengan $D=4$. Tapi $f(-3,y)=9-8y^2\to-\infty$. $\blacksquare$ ¦ $f=x^2+y^2(1+x)^3$. $f_y=2y(1+x)^3=0$ means $y=0$ or $x=-1$. If $x=-1$, $f_x=-2\ne0$. If $y=0$, $f_x=2x=0$. So only the origin, with $D=4$. But $f(-3,y)=9-8y^2\to-\infty$. $\blacksquare$
-. Di satu variabel, untuk turun lagi kamu harus lewat puncak. Di bidang kamu bisa memutarinya. ¦ With one variable you must cross a peak to go down again. In the plane you can walk around it.
+{ **Satu lembah tanpa dasar.** Cari sebuah fungsi mulus di bidang yang punya hanya **satu** titik kritis, sebuah minimum lokal, tetapi tidak punya minimum global. Untuk satu variabel itu mustahil. ¦ **One valley without a bottom.** Find a smooth function on the plane with only **one** critical point, a local minimum, but no global minimum. With one variable that is impossible.
+. **Calonnya.** $f=x^2+y^2(1+x)^3$. ¦ **The candidate.** Take $f=x^2+y^2(1+x)^3$.
+. **Titik kritisnya.** $f_y=2y(1+x)^3=0$ berarti $y=0$ atau $x=-1$. $f_x=2x+3y^2(1+x)^2$. Kalau $x=-1$, $f_x=-2\ne0$. Kalau $y=0$, $f_x=2x$, jadi $x=0$. Hanya titik asal, dengan $D=4>0$ dan $A=2>0$: minimum lokal. ¦ **Its critical points.** $f_y=2y(1+x)^3=0$ means $y=0$ or $x=-1$. $f_x=2x+3y^2(1+x)^2$. If $x=-1$, $f_x=-2\ne0$. If $y=0$, $f_x=2x$, so $x=0$. Only the origin, with $D=4>0$ and $A=2>0$: a local minimum.
+. **Tidak ada minimum global.** $f(-3,y)=9-8y^2\to-\infty$. $\blacksquare$ Dengan satu variabel, untuk turun lagi kita harus melewati sebuah puncak, dan itu titik kritis yang kedua. Di bidang kita bisa memutarinya. ¦ **No global minimum.** $f(-3,y)=9-8y^2\to-\infty$. $\blacksquare$ With one variable, to go down again we must cross a peak, which is a second critical point. In the plane we can walk around it.
 }
-{ (Dari Putnam 2018 B5) $\vec f:\mathbb R^2\to\mathbb R^2$ punya matriks Jacobi $J$ dengan $v^TJv>0$ untuk semua $v\ne0$ di setiap titik. Buktikan $\vec f$ satu-satu. ¦ (After Putnam 2018 B5) $\vec f:\mathbb R^2\to\mathbb R^2$ has a Jacobian matrix $J$ with $v^TJv>0$ for every $v\ne0$ at every point. Prove that $\vec f$ is one-to-one.
-. Untuk $p\ne q$ ambil $v=q-p$ dan $\phi(t)=v\cdot\vec f(p+tv)$. $\phi'(t)=v^TJv>0$, jadi $\phi(1)>\phi(0)$, yaitu $v\cdot(\vec f(q)-\vec f(p))>0$. $\blacksquare$ ¦ For $p\ne q$ take $v=q-p$ and $\phi(t)=v\cdot\vec f(p+tv)$. $\phi'(t)=v^TJv>0$, so $\phi(1)>\phi(0)$, that is $v\cdot(\vec f(q)-\vec f(p))>0$. $\blacksquare$
-. $\det J>0$ saja **nggak** cukup: $(e^x\cos y,e^x\sin y)$ punya $\det J=e^{2x}>0$ tapi berulang tiap $2\pi$. ¦ $\det J>0$ alone is **not** enough: $(e^x\cos y,e^x\sin y)$ has $\det J=e^{2x}>0$ but repeats every $2\pi$.
+{ **Pemetaan yang tidak pernah kembali** (dari Putnam 2018 B5). $\vec f$ memetakan setiap titik bidang ke sebuah titik bidang. Matriks turunannya $J$ (matriks Jacobi) berisi turunan parsial kedua komponennya. Di setiap titik berlaku $\vec v^TJ\vec v>0$ untuk semua vektor $\vec v\ne0$. Tulisan $\vec v^TJ\vec v$ berarti $\vec v\cdot(J\vec v)$. Buktikan bahwa dua titik yang berbeda selalu dipetakan ke dua titik yang berbeda. ¦ **A map that never returns** (after Putnam 2018 B5). $\vec f$ maps every point of the plane to a point of the plane. Its derivative matrix $J$ (the Jacobian matrix) holds the partial derivatives of its two components. At every point $\vec v^TJ\vec v>0$ for all vectors $\vec v\ne0$. The notation $\vec v^TJ\vec v$ means $\vec v\cdot(J\vec v)$. Prove that two different points are always mapped to two different points.
+. **Berjalan dari satu titik ke yang lain.** Untuk $p\ne q$ ambil $\vec v=q-p$, dan $\phi(t)=\vec v\cdot\vec f(p+t\vec v)$ untuk $0\le t\le1$. Turunannya $\phi'(t)=\vec v^TJ\vec v>0$. ¦ **Walk from one point to the other.** For $p\ne q$ take $\vec v=q-p$, and $\phi(t)=\vec v\cdot\vec f(p+t\vec v)$ for $0\le t\le1$. Its derivative is $\phi'(t)=\vec v^TJ\vec v>0$.
+. **Kesimpulannya.** $\phi(1)>\phi(0)$, jadi $\vec v\cdot(\vec f(q)-\vec f(p))>0$. Kedua bayangannya tidak mungkin sama. $\blacksquare$ ¦ **The conclusion.** $\phi(1)>\phi(0)$, so $\vec v\cdot(\vec f(q)-\vec f(p))>0$. The two images cannot be equal. $\blacksquare$
+. **Syarat yang lebih lemah tidak cukup.** $(e^x\cos y,\ e^x\sin y)$ punya $\det J=e^{2x}>0$ di mana-mana, tetapi nilainya berulang setiap $y$ bertambah $2\pi$. ¦ **A weaker condition is not enough.** $(e^x\cos y,\ e^x\sin y)$ has $\det J=e^{2x}>0$ everywhere, but its values repeat whenever $y$ grows by $2\pi$.
 }
-? $f=x^2-6xy+y^2$ di asal? ¦ $f=x^2-6xy+y^2$ at the origin?
-+ Pelana ¦ A saddle
-- Minimum
+? Jenis titik apa titik asal untuk $f=x^2-6xy+y^2$? ¦ What kind of point is the origin for $f=x^2-6xy+y^2$?
++ Titik pelana ¦ A saddle point
+- Minimum ¦ A minimum
 - Maksimum ¦ A maximum
-- Nggak bisa ditentukan ¦ Undecided
-^ $D=4-36$.
-? $f=xy$ di asal? ¦ $f=xy$ at the origin?
-+ Pelana ¦ A saddle
-- Minimum
+- Tidak bisa ditentukan dengan uji ini ¦ This test cannot decide
+^ $D=2\cdot2-(-6)^2=4-36<0$. Di arah $y=x$ nilainya $-4x^2$, jadi memang turun. ¦ $D=2\cdot2-(-6)^2=4-36<0$. In the direction $y=x$ its value is $-4x^2$, so it does go down.
+? Jenis titik apa titik asal untuk $f=xy$? ¦ What kind of point is the origin for $f=xy$?
++ Titik pelana ¦ A saddle point
+- Minimum ¦ A minimum
 - Maksimum ¦ A maximum
-- Bukan titik kritis ¦ Not critical
-^ Naik di $y=x$, turun di $y=-x$. ¦ Up along $y=x$, down along $y=-x$.
-? $D=0$ berarti? ¦ $D=0$ means?
-+ Uji ini diam ¦ The test is silent
-- Pelana ¦ A saddle
-- Minimum
-- Bukan titik kritis ¦ Not critical
-^ Lihat suku yang lebih tinggi. ¦ Look at higher terms.
-? Minimum $x^2+y^2-2x+4y$?
+- Bukan titik kritis ¦ Not a critical point
+^ $f$ naik di sepanjang $y=x$ dan turun di sepanjang $y=-x$. ¦ $f$ rises along $y=x$ and falls along $y=-x$.
+? Di sebuah titik kritis $D=0$. Apa artinya? ¦ At a critical point $D=0$. What does this mean?
++ Uji ini tidak bisa memutuskan jenisnya ¦ This test cannot decide its kind
+- Titik itu titik pelana ¦ The point is a saddle
+- Titik itu minimum ¦ The point is a minimum
+- Titik itu bukan titik kritis ¦ The point is not critical
+^ Suku kuadratnya nol ke paling sedikit satu arah, jadi suku yang lebih tinggi yang menentukan. ¦ The quadratic terms vanish in at least one direction, so higher terms decide.
+? Berapa nilai terkecil dari $x^2+y^2-2x+4y$? ¦ What is the smallest value of $x^2+y^2-2x+4y$?
 + $-5$
 - 0
 - $-4$
 - $-1$
-^ $(x-1)^2+(y+2)^2-5$.
-? Garis regresi selalu lewat? ¦ The regression line always passes through?
+^ Lengkapkan kuadratnya: $(x-1)^2+(y+2)^2-5$. Minimumnya di $(1,-2)$. ¦ Complete the squares: $(x-1)^2+(y+2)^2-5$. The minimum is at $(1,-2)$.
+? Titik apa yang selalu dilewati garis kuadrat terkecil? ¦ Which point does the least-squares line always pass through?
 + $(\bar x,\bar y)$
 - $(0,0)$
-- Titik data pertama ¦ The first data point
-- Median datanya ¦ The median of the data
-^ Dari $S_c=0$. ¦ From $S_c=0$.
-? Maksimum $x+y$ di segitiga $x,y\ge0$, $x+2y\le4$? ¦ The maximum of $x+y$ on the triangle $x,y\ge0$, $x+2y\le4$?
+- Titik data yang pertama ¦ The first data point
+- Median dari datanya ¦ The median of the data
+^ Itu isi persamaan $S_c=0$: jumlah semua sisa nol, jadi $\bar y=m\bar x+c$. ¦ That is what $S_c=0$ says: the residuals sum to zero, so $\bar y=m\bar x+c$.
+? Berapa nilai terbesar $x+y$ di segitiga $x\ge0$, $y\ge0$, $x+2y\le4$? ¦ What is the largest value of $x+y$ on the triangle $x\ge0$, $y\ge0$, $x+2y\le4$?
 + 4, di sudut $(4,0)$ ¦ 4, at the corner $(4,0)$
 - 2, di sudut $(0,2)$ ¦ 2, at the corner $(0,2)$
-- 3, di tengah sisi miring ¦ 3, in the middle of the slanted side
-- Nggak ada, karena $f_x\ne0$ ¦ None, since $f_x\ne0$
-^ Fungsi linear selalu maksimal di sudut. ¦ A linear function peaks at a corner.
+- 3, di tengah sisi miringnya ¦ 3, in the middle of the slanted side
+- Tidak ada, karena $f_x\ne0$ ¦ There is none, because $f_x\ne0$
+^ Fungsi linear tidak punya titik kritis, jadi nilai terbesarnya di tepi, dan di sepanjang setiap sisi di salah satu sudutnya. ¦ A linear function has no critical point, so its largest value is on the edge, and along each side at one of the corners.
 `),
 
-lesson('mv-gradien', 'mv-turunan', 'Aturan rantai dan gradien ¦ The chain rule and the gradient', 'Semua turunan parsial dalam satu vektor. Ia menunjuk ke arah tercuram dan tegak lurus garis kontur. ¦ All the partial derivatives in one vector. It points up the steepest way and is perpendicular to the contour lines.', String.raw`
-. Suhu berubah di ruang, dan kamu bergerak di dalamnya. Seberapa cepat suhu yang **kamu** rasakan berubah? ¦ Temperature varies in space, and you move through it. How fast does the temperature **you** feel change?
-{! $\frac{d}{dt}f(\vec r(t))=f_x\dot x+f_y\dot y+f_z\dot z=\nabla f\cdot\vec v$. ¦ $\frac{d}{dt}f(\vec r(t))=f_x\dot x+f_y\dot y+f_z\dot z=\nabla f\cdot\vec v$.
-. **Asumsi:** turunan parsial $f$ kontinu dan $\vec r$ terdiferensialkan. ¦ **Assumption:** $f$ has continuous partial derivatives and $\vec r$ is differentiable.
-. Hampiran linear: $\Delta f=f_x\Delta x+f_y\Delta y+f_z\Delta z+o(|\Delta\vec r|)$. Bagi dengan $\Delta t$; galatnya $\frac{o(|\Delta\vec r|)}{|\Delta\vec r|}\cdot\frac{|\Delta\vec r|}{\Delta t}\to0\cdot v$. $\blacksquare$ ¦ The linear approximation: $\Delta f=f_x\Delta x+f_y\Delta y+f_z\Delta z+o(|\Delta\vec r|)$. Divide by $\Delta t$; the error is $\frac{o(|\Delta\vec r|)}{|\Delta\vec r|}\cdot\frac{|\Delta\vec r|}{\Delta t}\to0\cdot v$. $\blacksquare$
-. **Batas berlakunya:** kalau $f$ juga bergantung langsung pada waktu, tambah $\frac{\partial f}{\partial t}$. Di mekanika fluida jumlahnya disebut turunan material. ¦ **Where it stops:** if $f$ also depends on time directly, add $\frac{\partial f}{\partial t}$. Fluid mechanics calls the sum the material derivative.
+lesson('mv-gradien', 'mv-turunan', 'Aturan rantai dan gradien ¦ The chain rule and the gradient', 'Bab ini menggabungkan semua turunan parsial dalam satu vektor, gradien. Ia menunjuk ke arah tempat fungsi naik paling cepat, dan tegak lurus pada garis konturnya. ¦ This chapter combines all the partial derivatives into one vector, the gradient. It points in the direction in which the function rises fastest, and is perpendicular to its contour lines.', String.raw`
+. Suhu berbeda di setiap tempat di sebuah ruangan, dan kamu berjalan di dalamnya. Seberapa cepat suhu yang **kamu** rasakan berubah? Itu bergantung pada dua hal: bagaimana suhunya berbeda dari tempat ke tempat, dan ke mana serta seberapa cepat kamu berjalan. ¦ The temperature differs from place to place in a room, and you walk through it. How fast does the temperature **you** feel change? That depends on two things: how the temperature differs from place to place, and where and how fast you walk.
+: Gradien ¦ Gradient :: vektor yang komponennya [turunan-turunan parsial](#/math/lessons/mv-parsial) dari $f$, ditulis $\nabla f=(f_x,f_y,f_z)$. Lambang $\nabla$ dibaca "nabla". Di bidang ia punya dua komponen. ¦ the vector whose components are the [partial derivatives](#/math/lessons/mv-parsial) of $f$, written $\nabla f=(f_x,f_y,f_z)$. The symbol $\nabla$ is read "nabla". In the plane it has two components.
+. Letakmu kita tulis $\vec r(t)=(x(t),y(t),z(t))$, dan kecepatanmu $\vec v=(\dot x,\dot y,\dot z)$, dengan titik untuk turunan terhadap waktu. ¦ We write your position as $\vec r(t)=(x(t),y(t),z(t))$, and your velocity as $\vec v=(\dot x,\dot y,\dot z)$, with a dot for the derivative with respect to time.
+{! (Aturan rantai) $\frac{d}{dt}f(\vec r(t))=f_x\dot x+f_y\dot y+f_z\dot z=\nabla f\cdot\vec v$. ¦ (The chain rule) $\frac{d}{dt}f(\vec r(t))=f_x\dot x+f_y\dot y+f_z\dot z=\nabla f\cdot\vec v$.
+. **Asumsi:** turunan parsial $f$ kontinu, dan $\vec r(t)$ bisa diturunkan. ¦ **Assumption:** the partial derivatives of $f$ are continuous, and $\vec r(t)$ can be differentiated.
+. **Langkah 1: satu langkah kecil.** Dalam waktu $\Delta t$ kamu berpindah $\Delta\vec r=(\Delta x,\Delta y,\Delta z)$. Hampiran linear memberi $\Delta f=f_x\Delta x+f_y\Delta y+f_z\Delta z$, ditambah galat yang jauh lebih kecil dari $|\Delta\vec r|$. ¦ **Step 1: one small step.** In the time $\Delta t$ you move by $\Delta\vec r=(\Delta x,\Delta y,\Delta z)$. The linear approximation gives $\Delta f=f_x\Delta x+f_y\Delta y+f_z\Delta z$, plus an error much smaller than $|\Delta\vec r|$.
+. **Langkah 2: bagi dengan $\Delta t$.** Suku-suku pertamanya menjadi $f_x\dot x+f_y\dot y+f_z\dot z$. Galatnya menjadi $\frac{\text{error}}{|\Delta\vec r|}\cdot\frac{|\Delta\vec r|}{\Delta t}$. Faktor pertama menuju nol, dan yang kedua menuju kelajuanmu, jadi hasil kalinya menuju nol. $\blacksquare$ ¦ **Step 2: divide by $\Delta t$.** The first terms become $f_x\dot x+f_y\dot y+f_z\dot z$. The error becomes $\frac{\text{error}}{|\Delta\vec r|}\cdot\frac{|\Delta\vec r|}{\Delta t}$. The first factor goes to zero, and the second to your speed, so the product goes to zero. $\blacksquare$
+. **Batas berlakunya:** kalau suhunya sendiri juga berubah dengan waktu, tambahkan $\frac{\partial f}{\partial t}$. Di mekanika fluida jumlahnya disebut **turunan material**. ¦ **Where it stops:** if the temperature itself also changes with time, add $\frac{\partial f}{\partial t}$. In fluid mechanics the sum is called the **material derivative**.
 }
-# Arah tercuram ¦ The steepest direction
-{! $\nabla f$ menunjuk ke arah $f$ naik paling cepat, dengan laju $|\nabla f|$, dan tegak lurus kurva atau permukaan level $f=c$. ¦ $\nabla f$ points where $f$ rises fastest, at the rate $|\nabla f|$, and is perpendicular to the level curve or surface $f=c$.
-. **Asumsi:** $\nabla f\ne0$ di titik itu. ¦ **Assumption:** $\nabla f\ne0$ at the point.
-. Turunan ke arah satuan $\hat u$: $D_{\hat u}f=\nabla f\cdot\hat u=|\nabla f|\cos\theta$, paling besar di $\theta=0$. ¦ The derivative in a unit direction $\hat u$: $D_{\hat u}f=\nabla f\cdot\hat u=|\nabla f|\cos\theta$, largest at $\theta=0$.
-. Di kurva mana pun di dalam level $f=c$: $0=\frac{dc}{dt}=\nabla f\cdot\vec v$, dan $\vec v$ menyinggung level itu. $\blacksquare$ ¦ Along any curve inside the level $f=c$: $0=\frac{dc}{dt}=\nabla f\cdot\vec v$, and $\vec v$ is tangent to it. $\blacksquare$
-. **Batas berlakunya:** "tercuram" bergantung pada cara mengukur jarak. Kalau satuan $x$ dan $y$ berbeda, mengubah skala satu sumbu mengubah arahnya; itu sebabnya penurunan gradien di pembelajaran mesin sangat peka terhadap skala data. ¦ **Where it stops:** "steepest" depends on how distance is measured. If $x$ and $y$ have different units, rescaling an axis changes the direction; that is why gradient descent in machine learning is so sensitive to data scaling.
+# Arah yang paling curam ¦ The steepest direction
+. Aturan rantai menjawab juga pertanyaan dari bab turunan parsial: seberapa curam bukitnya ke arah **mana pun**? Cukup berjalan dengan kelajuan 1 ke arah itu. ¦ The chain rule also answers the question left open in the chapter on partial derivatives: how steep is the hill in **any** direction? Just walk with speed 1 in that direction.
+: Turunan berarah ¦ Directional derivative :: laju perubahan $f$ per satuan jarak ke arah vektor satuan $\hat u$, ditulis $D_{\hat u}f=\nabla f\cdot\hat u$. ¦ the rate of change of $f$ per unit of distance in the direction of the unit vector $\hat u$, written $D_{\hat u}f=\nabla f\cdot\hat u$.
+: Kurva level ¦ Level curve :: kumpulan titik dengan nilai $f$ yang sama, $f=c$. Di peta tinggi kurva ini disebut garis kontur. Untuk tiga variabel ia berupa permukaan. ¦ the set of points with the same value of $f$, $f=c$. On a height map these curves are called contour lines. For three variables it is a surface.
+{! $\nabla f$ menunjuk ke arah tempat $f$ naik paling cepat, dengan laju $|\nabla f|$, dan tegak lurus pada kurva atau permukaan level $f=c$. ¦ $\nabla f$ points in the direction in which $f$ rises fastest, at the rate $|\nabla f|$, and is perpendicular to the level curve or surface $f=c$.
+. **Asumsi:** $\nabla f\ne0$ di titik itu. ¦ **Assumption:** $\nabla f\ne0$ at that point.
+. **Langkah 1: arah yang terbaik.** $D_{\hat u}f=\nabla f\cdot\hat u=|\nabla f|\cos\theta$, dengan $\theta$ sudut antara $\hat u$ dan gradien. Nilai terbesarnya $|\nabla f|$, di $\theta=0$. ¦ **Step 1: the best direction.** $D_{\hat u}f=\nabla f\cdot\hat u=|\nabla f|\cos\theta$, with $\theta$ the angle between $\hat u$ and the gradient. Its largest value is $|\nabla f|$, at $\theta=0$.
+. **Langkah 2: tegak lurus pada kontur.** Berjalanlah di sepanjang kontur. Nilai $f$ tidak berubah, jadi $0=\frac d{dt}f(\vec r(t))=\nabla f\cdot\vec v$. Kecepatan $\vec v$ menyinggung kontur, jadi gradiennya tegak lurus padanya. $\blacksquare$ ¦ **Step 2: perpendicular to the contour.** Walk along a contour. The value of $f$ does not change, so $0=\frac d{dt}f(\vec r(t))=\nabla f\cdot\vec v$. The velocity $\vec v$ is tangent to the contour, so the gradient is perpendicular to it. $\blacksquare$
+. **Artinya.** Air di bukit mengalir searah $-\nabla f$ dan memotong garis kontur tegak lurus. Di tempat garis konturnya rapat, $|\nabla f|$ besar dan bukitnya curam. ¦ **What it means.** Water on a hill flows along $-\nabla f$ and crosses the contour lines at right angles. Where the contour lines are close together, $|\nabla f|$ is large and the hill is steep.
+. **Batas berlakunya:** "paling curam" bergantung pada cara mengukur jarak. Kalau satuan $x$ dan $y$ berbeda, mengubah skala satu sumbu mengubah arahnya. Karena itu metode penurunan gradien di pembelajaran mesin peka terhadap skala datanya. ¦ **Where it stops:** "steepest" depends on how distance is measured. If $x$ and $y$ have different units, rescaling one axis changes the direction. That is why gradient descent in machine learning is sensitive to the scaling of the data.
 }
-{= Bukit setinggi $h=200-0.01x^2-0.02y^2$ (m). Kamu di $(50,-50)$. Ke mana arah tercuram, dan seberapa curam? Bagaimana kalau berjalan ke timur laut? ¦ A hill of height $h=200-0.01x^2-0.02y^2$ (m). You are at $(50,-50)$. Which way is steepest, and how steep? And if you walk north-east?
-. $\nabla h=(-0.02x,-0.04y)=(-1,2)$: besarnya $2.24$, kemiringan $65.9°$. Bukan ke arah puncak! ¦ $\nabla h=(-0.02x,-0.04y)=(-1,2)$: size $2.24$, a slope of $65.9°$. Not towards the summit!
-. Timur laut $\hat u=\frac{(1,1)}{\sqrt2}$: $D_{\hat u}h=\frac1{\sqrt2}=0.71$. ¦ North-east $\hat u=\frac{(1,1)}{\sqrt2}$: $D_{\hat u}h=\frac1{\sqrt2}=0.71$.
+{= Tinggi sebuah bukit adalah $h=200-0.01x^2-0.02y^2$ meter, dengan $x$ ke timur dan $y$ ke utara, dalam meter. Kamu berdiri di $(50,-50)$. Ke mana arah yang paling curam, dan securam apa? Bagaimana kalau kamu berjalan ke timur laut? ¦ The height of a hill is $h=200-0.01x^2-0.02y^2$ metres, with $x$ to the east and $y$ to the north, in metres. You stand at $(50,-50)$. Which direction is steepest, and how steep is it? What if you walk north-east?
+. **Gradiennya.** $\nabla h=(-0.02x,\ -0.04y)=(-1,\ 2)$, dengan panjang $\sqrt5=2.24$. Setiap meter mendatar naik 2.24 meter, kemiringan $\arctan2.24=65.9°$. ¦ **The gradient.** $\nabla h=(-0.02x,\ -0.04y)=(-1,\ 2)$, with length $\sqrt5=2.24$. Each horizontal metre climbs 2.24 metres, a slope of $\arctan2.24=65.9°$.
+. **Bukan ke arah puncak.** Puncaknya di $(0,0)$, ke arah $(-1,1)$. Arah yang paling curam di sini hanya memperhitungkan tempatmu berdiri. ¦ **Not towards the summit.** The summit is at $(0,0)$, in the direction $(-1,1)$. The steepest direction only takes into account the place where you stand.
+. **Ke timur laut.** $\hat u=\frac{(1,1)}{\sqrt2}$ memberi $D_{\hat u}h=\frac{-1+2}{\sqrt2}=0.71$. ¦ **To the north-east.** $\hat u=\frac{(1,1)}{\sqrt2}$ gives $D_{\hat u}h=\frac{-1+2}{\sqrt2}=0.71$.
 }
-. Akibat praktis: normal permukaan $F(x,y,z)=c$ adalah $\nabla F$, tanpa harus menyelesaikan untuk $z$. ¦ A practical consequence: the normal to a surface $F(x,y,z)=c$ is $\nabla F$, without solving for $z$.
-{= Bidang singgung elipsoida $x^2+2y^2+3z^2=20$ di $(3,2,1)$? ¦ The tangent plane to the ellipsoid $x^2+2y^2+3z^2=20$ at $(3,2,1)$?
-. $\nabla F=(2x,4y,6z)=(6,8,6)$, jadi $3x+4y+3z=20$. Untuk bentuk kuadrat, konstantanya selalu sama dengan ruas kanan aslinya. ¦ $\nabla F=(2x,4y,6z)=(6,8,6)$, so $3x+4y+3z=20$. For a quadratic form the constant always equals the original right-hand side.
+. Untuk permukaan yang ditulis sebagai $F(x,y,z)=c$ hasil ini memberi vektor normal secara langsung, yaitu $\nabla F$, tanpa harus menyelesaikan persamaannya untuk $z$ dulu. ¦ For a surface written as $F(x,y,z)=c$ this result gives a normal vector directly, namely $\nabla F$, without first solving the equation for $z$.
+{= Tentukan bidang singgung elipsoida $x^2+2y^2+3z^2=20$ di titik $(3,2,1)$. ¦ Find the tangent plane of the ellipsoid $x^2+2y^2+3z^2=20$ at the point $(3,2,1)$.
+. **Normalnya.** $\nabla F=(2x,4y,6z)=(6,8,6)$, searah dengan $(3,4,3)$. ¦ **The normal.** $\nabla F=(2x,4y,6z)=(6,8,6)$, in the direction of $(3,4,3)$.
+. **Bidangnya.** $3x+4y+3z=d$, dan titik $(3,2,1)$ memberi $d=9+8+3=20$. Bukan kebetulan bahwa $d$ sama dengan ruas kanan yang semula: tantangan pertama menjelaskan sebabnya. ¦ **The plane.** $3x+4y+3z=d$, and the point $(3,2,1)$ gives $d=9+8+3=20$. It is no coincidence that $d$ equals the original right side: the first challenge explains why.
 }
-# Ganti koordinat ¦ Changing coordinates
-. $f(x,y)$ dengan $x=r\cos\theta$, $y=r\sin\theta$: ¦ $f(x,y)$ with $x=r\cos\theta$, $y=r\sin\theta$:
-= f_r=f_x\cos\theta+f_y\sin\theta,\qquad f_\theta=-rf_x\sin\theta+rf_y\cos\theta,\qquad|\nabla f|^2=f_r^2+\tfrac1{r^2}f_\theta^2
+# Mengganti koordinat ¦ Changing coordinates
+. Aturan rantai berlaku juga kalau $x$ dan $y$ bergantung pada beberapa variabel. Yang paling sering adalah koordinat polar: $r$ jarak ke titik asal, dan $\theta$ sudut dari sumbu $x$, jadi $x=r\cos\theta$ dan $y=r\sin\theta$. Bekukan $\theta$ untuk mendapat $f_r$, dan bekukan $r$ untuk mendapat $f_\theta$: ¦ The chain rule also holds if $x$ and $y$ depend on several variables. The most common case is polar coordinates: $r$ the distance to the origin, and $\theta$ the angle from the $x$ axis, so $x=r\cos\theta$ and $y=r\sin\theta$. Freeze $\theta$ to get $f_r$, and freeze $r$ to get $f_\theta$:
+= f_r=f_x\cos\theta+f_y\sin\theta,\qquad f_\theta=-rf_x\sin\theta+rf_y\cos\theta
+. Kuadratkan $f_r$ dan $\frac1rf_\theta$, lalu jumlahkan. Suku campurannya saling menghapus: ¦ Square $f_r$ and $\frac1rf_\theta$ and add them. The mixed terms cancel:
+= |\nabla f|^2=f_r^2+\frac1{r^2}f_\theta^2
+. Faktor $\frac1r$ muncul karena $f_\theta$ adalah perubahan per radian, dan satu radian di jarak $r$ sama dengan jarak $r$. ¦ The factor $\frac1r$ appears because $f_\theta$ is a change per radian, and one radian at the distance $r$ covers the distance $r$.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $\nabla f=(f_x,f_y,f_z)$ | Arah naik yang paling cepat; panjangnya laju naiknya ¦ Direction of the fastest rise; its length is the rate of rise |
+| $\nabla f\cdot\vec v$ | Laju perubahan $f$ untuk yang bergerak dengan $\vec v$ ¦ Rate of change of $f$ for someone moving with $\vec v$ |
+| $\nabla f\cdot\hat u$ | Turunan ke arah $\hat u$ ¦ Derivative in the direction $\hat u$ |
+| $\nabla F$ | Normal permukaan $F=c$ ¦ Normal of the surface $F=c$ |
 # Tantangan ¦ Challenges
-{ (Euler) $f(tx,ty)=t^nf(x,y)$ untuk semua $t>0$. Buktikan $xf_x+yf_y=nf$, dan pakai untuk bidang singgung elipsoida tadi. ¦ (Euler) $f(tx,ty)=t^nf(x,y)$ for all $t>0$. Prove $xf_x+yf_y=nf$, and use it for the ellipsoid's tangent plane.
-. Turunkan terhadap $t$ dengan aturan rantai, lalu $t=1$. $\blacksquare$ Untuk $F$ derajat 2: $\vec r_0\cdot\nabla F=2F=2c$, jadi bidang $\nabla F\cdot\vec r=\nabla F\cdot\vec r_0=2c$. ¦ Differentiate in $t$ by the chain rule, then set $t=1$. $\blacksquare$ For $F$ of degree 2: $\vec r_0\cdot\nabla F=2F=2c$, so the plane is $\nabla F\cdot\vec r=\nabla F\cdot\vec r_0=2c$.
+{ **Fungsi homogen (Euler).** Sebuah fungsi memenuhi $f(tx,ty)=t^nf(x,y)$ untuk semua $t>0$. Buktikan bahwa $xf_x+yf_y=nf$. Pakai hasilnya untuk menjelaskan bidang singgung elipsoida tadi. ¦ **Homogeneous functions (Euler).** A function satisfies $f(tx,ty)=t^nf(x,y)$ for all $t>0$. Prove that $xf_x+yf_y=nf$. Use the result to explain the tangent plane of the ellipsoid above.
+. **Buktinya.** Turunkan kedua ruas terhadap $t$. Kiri: aturan rantai dengan "kecepatan" $(x,y)$ memberi $xf_x+yf_y$, dihitung di $(tx,ty)$. Kanan: $nt^{n-1}f(x,y)$. Ambil $t=1$. $\blacksquare$ ¦ **The proof.** Differentiate both sides with respect to $t$. Left: the chain rule with the "velocity" $(x,y)$ gives $xf_x+yf_y$, taken at $(tx,ty)$. Right: $nt^{n-1}f(x,y)$. Set $t=1$. $\blacksquare$
+. **Elipsoidanya.** $F=x^2+2y^2+3z^2$ punya $n=2$, jadi di titik singgung $\vec r_0$ berlaku $\vec r_0\cdot\nabla F=2F=2c$. Bidang singgungnya $\nabla F\cdot\vec r=2c$. Setelah dibagi 2, ruas kanannya $c$ lagi. ¦ **The ellipsoid.** $F=x^2+2y^2+3z^2$ has $n=2$, so at the point of contact $\vec r_0$ we have $\vec r_0\cdot\nabla F=2F=2c$. The tangent plane is $\nabla F\cdot\vec r=2c$. After dividing by 2 the right side is $c$ again.
 }
-{ Turunkan Laplacian polar: $f_{xx}+f_{yy}=f_{rr}+\frac1rf_r+\frac1{r^2}f_{\theta\theta}$. Cari semua solusi yang hanya bergantung pada $r$. ¦ Derive the polar Laplacian: $f_{xx}+f_{yy}=f_{rr}+\frac1rf_r+\frac1{r^2}f_{\theta\theta}$. Find every solution depending on $r$ alone.
-. $f_{rr}=c^2f_{xx}+2csf_{xy}+s^2f_{yy}$ (dengan $c=\cos\theta,s=\sin\theta$). $f_{\theta\theta}=r^2(s^2f_{xx}-2csf_{xy}+c^2f_{yy})-r(cf_x+sf_y)$. Suku terakhir adalah $-rf_r$. Jumlahkan. $\blacksquare$ ¦ $f_{rr}=c^2f_{xx}+2csf_{xy}+s^2f_{yy}$ (with $c=\cos\theta,s=\sin\theta$). $f_{\theta\theta}=r^2(s^2f_{xx}-2csf_{xy}+c^2f_{yy})-r(cf_x+sf_y)$. The last term is $-rf_r$. Add. $\blacksquare$
-. $(rf_r)_r=0$: $f=A\ln r+B$, potensial kabel koaksial. ¦ $(rf_r)_r=0$: $f=A\ln r+B$, the potential of a coaxial cable.
+{ **Laplacian dalam koordinat polar.** Buktikan bahwa $f_{xx}+f_{yy}=f_{rr}+\frac1rf_r+\frac1{r^2}f_{\theta\theta}$. Cari lalu semua fungsi yang hanya bergantung pada $r$ dan memenuhi $f_{xx}+f_{yy}=0$. ¦ **The Laplacian in polar coordinates.** Prove that $f_{xx}+f_{yy}=f_{rr}+\frac1rf_r+\frac1{r^2}f_{\theta\theta}$. Then find all functions that depend only on $r$ and satisfy $f_{xx}+f_{yy}=0$.
+. **Turunkan dua kali.** Tulis $c=\cos\theta$ dan $s=\sin\theta$. Dari $f_r=cf_x+sf_y$ didapat $f_{rr}=c^2f_{xx}+2cs\,f_{xy}+s^2f_{yy}$. Untuk $f_{\theta\theta}$ faktor $\sin\theta$ dan $\cos\theta$ di depannya juga harus diturunkan: ¦ **Differentiate twice.** Write $c=\cos\theta$ and $s=\sin\theta$. From $f_r=cf_x+sf_y$ we get $f_{rr}=c^2f_{xx}+2cs\,f_{xy}+s^2f_{yy}$. For $f_{\theta\theta}$ the factors $\sin\theta$ and $\cos\theta$ in front must be differentiated too:
+= f_{\theta\theta}=r^2(s^2f_{xx}-2cs\,f_{xy}+c^2f_{yy})-r(cf_x+sf_y)
+. **Jumlahkan.** Suku terakhir adalah $-rf_r$. Jadi $f_{rr}+\frac1{r^2}f_{\theta\theta}=f_{xx}+f_{yy}-\frac1rf_r$. $\blacksquare$ ¦ **Add.** The last term is $-rf_r$. So $f_{rr}+\frac1{r^2}f_{\theta\theta}=f_{xx}+f_{yy}-\frac1rf_r$. $\blacksquare$
+. **Hanya bergantung pada $r$.** $f_{rr}+\frac1rf_r=\frac1r(rf_r)_r=0$, jadi $rf_r=A$ dan $f=A\ln r+B$. Ini potensial di dalam kabel koaksial. ¦ **Depending only on $r$.** $f_{rr}+\frac1rf_r=\frac1r(rf_r)_r=0$, so $rf_r=A$ and $f=A\ln r+B$. This is the potential inside a coaxial cable.
 }
-{ Penurunan gradien di $f=\frac12(x^2+Ky^2)$: $\vec r_{n+1}=\vec r_n-\eta\nabla f$. Untuk $\eta$ berapa ia konvergen, dan seberapa cepat paling baiknya? ¦ Gradient descent on $f=\frac12(x^2+Ky^2)$: $\vec r_{n+1}=\vec r_n-\eta\nabla f$. For which $\eta$ does it converge, and how fast at best?
-. $x$ dikali $1-\eta$, $y$ dikali $1-K\eta$. Konvergen kalau $0<\eta<\frac2K$. Terbaik saat $1-\eta=K\eta-1$: $\eta=\frac2{K+1}$, faktornya $\frac{K-1}{K+1}$. ¦ $x$ is multiplied by $1-\eta$, $y$ by $1-K\eta$. It converges for $0<\eta<\frac2K$. Best when $1-\eta=K\eta-1$: $\eta=\frac2{K+1}$, a factor $\frac{K-1}{K+1}$.
-. $K=100$: 0.98 tiap langkah, 115 langkah untuk satu angka desimal. Lembah yang sempit itu mahal. ¦ $K=100$: 0.98 per step, 115 steps per decimal digit. Narrow valleys are expensive.
+{ **Penurunan gradien.** Untuk mencari minimum $f=\frac12(x^2+Ky^2)$, dengan $K>1$, sebuah program mengulangi $\vec r_{n+1}=\vec r_n-\eta\nabla f$. Bilangan $\eta>0$ adalah ukuran langkahnya. Untuk $\eta$ berapa ia sampai di minimum, dan seberapa cepat paling baiknya? ¦ **Gradient descent.** To find the minimum of $f=\frac12(x^2+Ky^2)$, with $K>1$, a program repeats $\vec r_{n+1}=\vec r_n-\eta\nabla f$. The number $\eta>0$ is the step size. For which $\eta$ does it reach the minimum, and how fast at best?
+. **Satu langkah.** $\nabla f=(x,Ky)$, jadi $x$ dikalikan $1-\eta$ dan $y$ dikalikan $1-K\eta$. Keduanya mengecil kalau besar kedua faktor itu kurang dari 1, yaitu $0<\eta<\frac2K$. ¦ **One step.** $\nabla f=(x,Ky)$, so $x$ is multiplied by $1-\eta$ and $y$ by $1-K\eta$. Both shrink if the size of both factors is less than 1, that is $0<\eta<\frac2K$.
+. **Langkah terbaiknya.** Yang paling lambat menentukan. Terbaik kalau kedua faktor sama besar: $1-\eta=K\eta-1$, jadi $\eta=\frac2{K+1}$, dan faktornya $\frac{K-1}{K+1}$. ¦ **The best step.** The slower one decides. It is best when both factors have the same size: $1-\eta=K\eta-1$, so $\eta=\frac2{K+1}$, and the factor is $\frac{K-1}{K+1}$.
+. **Artinya.** Untuk $K=100$ faktornya 0.98, jadi perlu 115 langkah untuk memperkecil galatnya sepuluh kali. Lembah yang panjang dan sempit membuat metode ini lambat. ¦ **What it means.** For $K=100$ the factor is 0.98, so 115 steps are needed to make the error ten times smaller. A long narrow valley makes this method slow.
 }
-? $f=x^2y$. $\nabla f$ di $(1,2)$? ¦ $f=x^2y$. $\nabla f$ at $(1,2)$?
+? Diketahui $f=x^2y$. Berapa $\nabla f$ di $(1,2)$? ¦ Given is $f=x^2y$. What is $\nabla f$ at $(1,2)$?
 + $(4,1)$
 - $(2,1)$
 - $(4,4)$
 - $(1,4)$
-^ $(2xy,x^2)$.
-? $|\nabla f|=5$. Turunan $f$ ke arah $60°$ dari gradien? ¦ $|\nabla f|=5$. The derivative at $60°$ from the gradient?
+^ $\nabla f=(2xy,\ x^2)$, dan di $(1,2)$ itu $(4,1)$. ¦ $\nabla f=(2xy,\ x^2)$, and at $(1,2)$ this is $(4,1)$.
+? Di sebuah titik $|\nabla f|=5$. Berapa turunan $f$ ke arah yang membentuk sudut $60°$ dengan gradiennya? ¦ At a point $|\nabla f|=5$. What is the derivative of $f$ in a direction at an angle of $60°$ to the gradient?
 + 2.5
 - 5
 - 4.33
 - 0
-^ $5\cos60°$.
-? $f_x=3$, $f_y=-1$, kamu bergerak dengan $\vec v=(2,5)$. $\frac{df}{dt}$? ¦ $f_x=3$, $f_y=-1$, you move with $\vec v=(2,5)$. $\frac{df}{dt}$?
+^ Turunan berarahnya $|\nabla f|\cos\theta=5\cos60°$. ¦ The directional derivative is $|\nabla f|\cos\theta=5\cos60°$.
+? Diketahui $f_x=3$ dan $f_y=-1$, dan kamu bergerak dengan $\vec v=(2,5)$. Berapa $\frac{df}{dt}$? ¦ Given are $f_x=3$ and $f_y=-1$, and you move with $\vec v=(2,5)$. What is $\frac{df}{dt}$?
 + 1
 - 11
 - $\sqrt{10}$
 - 2
-^ $6-5$.
-? Di peta kontur, garis yang rapat berarti? ¦ On a contour map, crowded lines mean?
-+ $|\nabla f|$ besar ¦ $|\nabla f|$ is large
-- Puncak ¦ A summit
-- $f$ besar ¦ $f$ is large
-- $\nabla f=0$
-^ Naik banyak dalam jarak pendek. ¦ Much climb in a short distance.
-? $\nabla$ dari $\frac1{|\vec r|}$? ¦ $\nabla$ of $\frac1{|\vec r|}$?
+^ $\nabla f\cdot\vec v=3\cdot2-1\cdot5=1$.
+? Di sebuah peta, garis-garis konturnya rapat. Apa artinya? ¦ On a map the contour lines are close together. What does this mean?
++ $|\nabla f|$ besar di sana ¦ $|\nabla f|$ is large there
+- Di sana ada puncak ¦ There is a summit there
+- Nilai $f$ besar di sana ¦ The value of $f$ is large there
+- $\nabla f=0$ di sana ¦ $\nabla f=0$ there
+^ Nilai $f$ banyak berubah dalam jarak yang pendek, jadi lerengnya curam. ¦ The value of $f$ changes a lot over a short distance, so the slope is steep.
+? Apa gradien dari $\frac1{|\vec r|}$? ¦ What is the gradient of $\frac1{|\vec r|}$?
 + $-\frac{\vec r}{|\vec r|^3}$
 - $\frac{\vec r}{|\vec r|^2}$
 - $-\frac{1}{|\vec r|^2}$
 - $\frac{\vec r}{|\vec r|^3}$
-^ Medan Coulomb adalah minus gradien potensialnya. ¦ The Coulomb field is minus the gradient of its potential.
-? Air mengalir di permukaan $z=h(x,y)$ ke arah? ¦ Water on a surface $z=h(x,y)$ flows along?
-+ $-\nabla h$
-- $\nabla h$
-- Garis kontur ¦ The contour lines
-- $(0,0)$ selalu ¦ Always $(0,0)$
-^ Turun paling curam. ¦ Steepest descent.
+^ Ia mengarah ke titik asal, tempat nilainya naik, dengan besar $\frac1{r^2}$. Medan listrik sebuah muatan adalah minus gradien dari potensialnya. ¦ It points towards the origin, where the value rises, with the size $\frac1{r^2}$. The electric field of a charge is minus the gradient of its potential.
+? Ke arah mana air mengalir di permukaan dengan tinggi $h(x,y)$? ¦ In which direction does water flow on a surface with the height $h(x,y)$?
++ Searah $-\nabla h$ ¦ Along $-\nabla h$
+- Searah $\nabla h$ ¦ Along $\nabla h$
+- Di sepanjang garis kontur ¦ Along the contour lines
+- Selalu ke titik $(0,0)$ ¦ Always towards the point $(0,0)$
+^ Air mencari jalan turun yang paling curam, dan itu kebalikan dari arah naik yang paling curam. ¦ Water takes the steepest way down, which is the opposite of the steepest way up.
 `),
 
-lesson('mv-lagrange', 'mv-turunan', 'Pengali Lagrange ¦ Lagrange multipliers', 'Terbaik dengan syarat. Di titik optimum, kontur fungsi dan kurva syaratnya bersinggungan. ¦ The best under a condition. At the optimum, the contour of the function touches the constraint curve.', String.raw`
-. Kotak terbesar dari kardus terbatas, daya maksimum dengan arus terbatas, sinyal terbaik dengan energi tetap. Semuanya: maksimalkan $f$ dengan syarat $g=c$. ¦ The largest box from limited cardboard, the most power with limited current, the best signal with fixed energy. All of them: maximise $f$ subject to $g=c$.
+lesson('mv-lagrange', 'mv-turunan', 'Pengali Lagrange ¦ Lagrange multipliers', 'Bab ini menjelaskan cara mencari nilai terbaik kalau ada sebuah syarat yang harus dipenuhi. Di titik terbaik, garis kontur fungsinya menyinggung kurva syaratnya. ¦ This chapter explains how to find the best value when a condition must be met. At the best point, a contour line of the function is tangent to the curve of the condition.', String.raw`
+. Kotak terbesar dari selembar kardus, daya terbesar dengan arus yang terbatas, sinyal terbaik dengan energi yang sudah ditentukan: di semua masalah ini kita mencari yang terbaik, tetapi tidak bebas memilih. Bentuk umumnya: maksimalkan $f$ dengan syarat $g=c$. ¦ The largest box from one sheet of cardboard, the most power with limited current, the best signal with a given energy: in all these problems we look for the best, but we are not free to choose. The general form is: maximise $f$ subject to $g=c$.
+: Syarat ¦ Constraint :: persamaan $g(x,y)=c$ yang harus dipenuhi, dengan $c$ sebuah bilangan. Di bidang ia berupa sebuah kurva, dan hanya titik-titik di kurva itu yang boleh dipilih. ¦ the equation $g(x,y)=c$ that must hold, with $c$ a number. In the plane it is a curve, and only points on that curve may be chosen.
+. Bayangkan peta sebuah bukit $f$ dengan garis-garis konturnya, dan sebuah jalan setapak $g=c$ di atasnya. Titik tertinggi jalan setapak biasanya bukan puncak bukitnya. Selama jalan setapak **memotong** sebuah garis kontur, kita bisa naik lebih tinggi dengan terus berjalan. Di titik tertinggi jalan itu hanya **menyinggung** garis kontur. ¦ Picture the map of a hill $f$ with its contour lines, and a footpath $g=c$ across it. The highest point of the path is usually not the summit of the hill. As long as the path **crosses** a contour line, we can climb higher by walking on. At its highest point the path only **touches** a contour line.
 & mv-lagrange Syarat $x+2y=8$ dan kontur $xy=c$. Naikkan $c$ sampai konturnya tepat menyentuh garisnya. ¦ The constraint $x+2y=8$ and the contour $xy=c$. Raise $c$ until the contour just touches the line.
 # Syarat gradien sejajar ¦ Parallel gradients
-{! Kalau $f$ punya ekstrem lokal di $g=c$ di titik dengan $\nabla g\ne0$, maka $\nabla f=\lambda\nabla g$ di sana. ¦ If $f$ has a local extremum on $g=c$ at a point with $\nabla g\ne0$, then $\nabla f=\lambda\nabla g$ there.
-. **Asumsi:** $f$ dan $g$ punya turunan parsial kontinu. ¦ **Assumption:** $f$ and $g$ have continuous partial derivatives.
-. Karena $\nabla g\ne0$, permukaan $g=c$ mulus di sana: setiap arah $\vec v\perp\nabla g$ adalah kecepatan suatu kurva $\vec r(t)$ di permukaan itu. $f(\vec r(t))$ punya ekstrem, jadi $\nabla f\cdot\vec v=0$. ¦ As $\nabla g\ne0$, the surface $g=c$ is smooth there: every direction $\vec v\perp\nabla g$ is the velocity of a curve $\vec r(t)$ on it. $f(\vec r(t))$ has an extremum, so $\nabla f\cdot\vec v=0$.
-. $\nabla f$ tegak lurus **semua** yang tegak lurus $\nabla g$, jadi sejajar $\nabla g$. $\blacksquare$ ¦ $\nabla f$ is perpendicular to **everything** perpendicular to $\nabla g$, so it is parallel to $\nabla g$. $\blacksquare$
-. **Batas berlakunya:** periksa sendiri titik dengan $\nabla g=0$. Minimum $x$ di $y^2=x^3$ ada di asal, tapi $\nabla f=(1,0)$ bukan kelipatan $\nabla g=(0,0)$. ¦ **Where it stops:** check points with $\nabla g=0$ yourself. The minimum of $x$ on $y^2=x^3$ is at the origin, but $\nabla f=(1,0)$ is no multiple of $\nabla g=(0,0)$.
+. Dua kurva yang bersinggungan punya garis tegak lurus yang sama. Dari bab [gradien](#/math/lessons/mv-gradien) kita tahu bahwa $\nabla f$ tegak lurus pada kontur $f$, dan $\nabla g$ pada kurva $g=c$. Jadi di titik terbaik kedua gradien itu sejajar. ¦ Two curves that touch have the same perpendicular. From the chapter on the [gradient](#/math/lessons/mv-gradien) we know that $\nabla f$ is perpendicular to the contours of $f$, and $\nabla g$ to the curve $g=c$. So at the best point these two gradients are parallel.
+{! Kalau $f$ punya ekstrem lokal di $g=c$ di sebuah titik dengan $\nabla g\ne0$, maka di sana $\nabla f=\lambda\nabla g$ untuk suatu bilangan $\lambda$. ¦ If $f$ has a local extremum on $g=c$ at a point with $\nabla g\ne0$, then there $\nabla f=\lambda\nabla g$ for some number $\lambda$.
+. **Asumsi:** turunan parsial $f$ dan $g$ kontinu. ¦ **Assumption:** the partial derivatives of $f$ and $g$ are continuous.
+. **Langkah 1: arah yang boleh dilalui.** Karena $\nabla g\ne0$, permukaan $g=c$ mulus di titik itu. Setiap arah $\vec v$ yang tegak lurus pada $\nabla g$ adalah kecepatan dari suatu kurva $\vec r(t)$ di permukaan itu. ¦ **Step 1: the allowed directions.** Because $\nabla g\ne0$, the surface $g=c$ is smooth at that point. Every direction $\vec v$ perpendicular to $\nabla g$ is the velocity of some curve $\vec r(t)$ on that surface.
+. **Langkah 2: tidak ada perbaikan.** Di sepanjang kurva itu $f(\vec r(t))$ punya ekstrem di titik kita, jadi turunannya nol: $\nabla f\cdot\vec v=0$. ¦ **Step 2: no improvement.** Along that curve $f(\vec r(t))$ has an extremum at our point, so its derivative is zero: $\nabla f\cdot\vec v=0$.
+. **Langkah 3: kesimpulannya.** $\nabla f$ tegak lurus pada **semua** arah yang tegak lurus pada $\nabla g$. Hanya vektor yang sejajar dengan $\nabla g$ yang seperti itu. $\blacksquare$ ¦ **Step 3: the conclusion.** $\nabla f$ is perpendicular to **all** directions perpendicular to $\nabla g$. Only vectors parallel to $\nabla g$ are like that. $\blacksquare$
+. **Artinya.** Masalah dengan syarat menjadi sebuah sistem persamaan: semua komponen dari $\nabla f=\lambda\nabla g$, ditambah $g=c$. Yang dicari koordinat titiknya dan $\lambda$, yang disebut **pengali Lagrange**. ¦ **What it means.** The problem with a constraint becomes a system of equations: all components of $\nabla f=\lambda\nabla g$, plus $g=c$. The unknowns are the coordinates of the point and $\lambda$, called the **Lagrange multiplier**.
+. **Batas berlakunya:** titik dengan $\nabla g=0$ harus diperiksa sendiri. Nilai terkecil $x$ di kurva $y^2=x^3$ ada di titik asal, tetapi di sana $\nabla f=(1,0)$ bukan kelipatan dari $\nabla g=(0,0)$. ¦ **Where it stops:** points with $\nabla g=0$ must be checked separately. The smallest value of $x$ on the curve $y^2=x^3$ is at the origin, but there $\nabla f=(1,0)$ is not a multiple of $\nabla g=(0,0)$.
 }
-{= Kotak tanpa tutup dari 12 m² bahan. Volume terbesarnya? ¦ An open box from 12 m² of material. The largest volume?
-. $f=xyz$, $g=xy+2xz+2yz=12$. $yz=\lambda(y+2z)$, $xz=\lambda(x+2z)$, $xy=\lambda(2x+2y)$. Kalikan dengan $x,y,z$: ketiga ruas kiri sama, jadi $x=y=2z$. ¦ $f=xyz$, $g=xy+2xz+2yz=12$. $yz=\lambda(y+2z)$, $xz=\lambda(x+2z)$, $xy=\lambda(2x+2y)$. Multiply by $x,y,z$: the left sides agree, so $x=y=2z$.
-. $12z^2=12$: $2\times2\times1$, volumenya 4 m³. ¦ $12z^2=12$: $2\times2\times1$, a volume of 4 m³.
+{= Sebuah kotak tanpa tutup dibuat dari 12 m² bahan. Berapa volume terbesarnya? ¦ An open box without a lid is made from 12 m² of material. What is its largest volume?
+. **Tulis masalahnya.** Alasnya $x$ kali $y$ dan tingginya $z$. Yang dimaksimalkan $f=xyz$, dengan syarat $g=xy+2xz+2yz=12$: satu alas dan empat dinding. ¦ **Write the problem.** The base is $x$ by $y$ and the height $z$. We maximise $f=xyz$, subject to $g=xy+2xz+2yz=12$: one base and four walls.
+. **Persamaannya.** $yz=\lambda(y+2z)$, $xz=\lambda(x+2z)$ dan $xy=\lambda(2x+2y)$. ¦ **The equations.** $yz=\lambda(y+2z)$, $xz=\lambda(x+2z)$ and $xy=\lambda(2x+2y)$.
+. **Selesaikan.** Kalikan ketiganya berturut-turut dengan $x$, $y$ dan $z$. Semua ruas kirinya menjadi $xyz$, jadi $xy+2xz=xy+2yz=2xz+2yz$. Yang pertama memberi $x=y$, yang kedua $x=2z$. ¦ **Solve.** Multiply them in turn by $x$, $y$ and $z$. All left sides become $xyz$, so $xy+2xz=xy+2yz=2xz+2yz$. The first equality gives $x=y$, the second $x=2z$.
+. **Masukkan ke syaratnya.** $4z^2+4z^2+4z^2=12$, jadi $z=1$. Kotaknya $2\times2\times1$ meter dengan volume 4 m³. ¦ **Insert into the constraint.** $4z^2+4z^2+4z^2=12$, so $z=1$. The box is $2\times2\times1$ metres with a volume of 4 m³.
 }
-# Arti λ ¦ The meaning of λ
-{! Kalau $f^*(c)$ nilai optimum untuk syarat $g=c$, maka $\frac{df^*}{dc}=\lambda$. ¦ If $f^*(c)$ is the optimal value under $g=c$, then $\frac{df^*}{dc}=\lambda$.
-. **Asumsi:** titik optimumnya $\vec r^*(c)$ berubah mulus dengan $c$. ¦ **Assumption:** the optimal point $\vec r^*(c)$ varies smoothly with $c$.
-. $\frac{df^*}{dc}=\nabla f\cdot\frac{d\vec r^*}{dc}=\lambda\nabla g\cdot\frac{d\vec r^*}{dc}=\lambda\frac{d}{dc}g(\vec r^*(c))=\lambda$. $\blacksquare$ ¦ $\frac{df^*}{dc}=\nabla f\cdot\frac{d\vec r^*}{dc}=\lambda\nabla g\cdot\frac{d\vec r^*}{dc}=\lambda\frac{d}{dc}g(\vec r^*(c))=\lambda$. $\blacksquare$
-. Jadi $\lambda$ adalah **harga** satu satuan syarat. Di kotak tadi $\lambda=\frac{yz}{y+2z}=\frac12$: tiap m² bahan tambahan menambah kira-kira 0.5 m³. ¦ So $\lambda$ is the **price** of one unit of the constraint. In the box $\lambda=\frac{yz}{y+2z}=\frac12$: each extra m² of material adds about 0.5 m³.
-. **Batas berlakunya:** hanya untuk perubahan kecil, dan $\lambda$ berubah tanda kalau kamu menukar penulisan syaratnya. ¦ **Where it stops:** only for small changes, and $\lambda$ changes sign if you write the constraint the other way round.
+# Arti dari λ ¦ The meaning of λ
+. Bilangan $\lambda$ tampak seperti alat bantu, tetapi ia menjawab pertanyaan yang berguna: berapa yang kita dapat kalau syaratnya dilonggarkan sedikit? ¦ The number $\lambda$ looks like a mere tool, but it answers a useful question: how much do we gain if the constraint is relaxed a little?
+{! Kalau $f^*(c)$ adalah nilai terbaik dengan syarat $g=c$, maka $\frac{df^*}{dc}=\lambda$. ¦ If $f^*(c)$ is the best value under the constraint $g=c$, then $\frac{df^*}{dc}=\lambda$.
+. **Asumsi:** titik terbaiknya $\vec r^*(c)$ berubah dengan mulus kalau $c$ berubah. ¦ **Assumption:** the best point $\vec r^*(c)$ changes smoothly when $c$ changes.
+. **Langkah 1: aturan rantai untuk $f$.** $\frac{df^*}{dc}=\nabla f\cdot\frac{d\vec r^*}{dc}=\lambda\,\nabla g\cdot\frac{d\vec r^*}{dc}$. ¦ **Step 1: the chain rule for $f$.** $\frac{df^*}{dc}=\nabla f\cdot\frac{d\vec r^*}{dc}=\lambda\,\nabla g\cdot\frac{d\vec r^*}{dc}$.
+. **Langkah 2: aturan rantai untuk $g$.** $\nabla g\cdot\frac{d\vec r^*}{dc}=\frac d{dc}g(\vec r^*(c))$. Titiknya selalu memenuhi syarat, jadi $g(\vec r^*(c))=c$, dan turunannya 1. $\blacksquare$ ¦ **Step 2: the chain rule for $g$.** $\nabla g\cdot\frac{d\vec r^*}{dc}=\frac d{dc}g(\vec r^*(c))$. The point always satisfies the constraint, so $g(\vec r^*(c))=c$, and its derivative is 1. $\blacksquare$
+. **Artinya.** $\lambda$ adalah **harga** dari satu satuan syaratnya. Untuk kotak tadi $\lambda=\frac{yz}{y+2z}=\frac12$, jadi setiap meter persegi bahan tambahan menambah kira-kira 0.5 m³. ¦ **What it means.** $\lambda$ is the **price** of one unit of the constraint. For the box above $\lambda=\frac{yz}{y+2z}=\frac12$, so each extra square metre of material adds about 0.5 m³.
+. **Batas berlakunya:** ini hanya benar untuk perubahan $c$ yang kecil. Tanda $\lambda$ juga bergantung pada cara menulisnya: dengan $\nabla f+\lambda\nabla g=0$, yang dipakai sebagian buku, tandanya terbalik. ¦ **Where it stops:** this is only true for small changes of $c$. The sign of $\lambda$ also depends on how it is written: with $\nabla f+\lambda\nabla g=0$, used in some books, the sign is reversed.
 }
-{= Tiga pembangkit berbiaya $C_i=a_iP_i^2$ dengan $a=1,2,4$ harus menghasilkan total 70 MW. Pembagian termurahnya? ¦ Three generators with costs $C_i=a_iP_i^2$, $a=1,2,4$, must supply 70 MW. The cheapest split?
-. $2a_iP_i=\lambda$: biaya marjinal harus sama. $P_i\propto\frac1{a_i}$: 40, 20, 10 MW, $\lambda=80$. Begitulah jaringan listrik sungguhan dijadwalkan, dan $\lambda$ jadi harga listriknya. ¦ $2a_iP_i=\lambda$: marginal costs must agree. $P_i\propto\frac1{a_i}$: 40, 20, 10 MW, $\lambda=80$. Real power grids are scheduled this way, and $\lambda$ becomes the price of electricity.
+{= Tiga pembangkit listrik punya biaya $C_i=a_iP_i^2$, dengan $P_i$ daya yang dihasilkan pembangkit ke-$i$ dalam MW, dan $a=1,2,4$. Bersama-sama mereka harus menghasilkan 70 MW. Bagaimana pembagian yang termurah? ¦ Three power plants have the costs $C_i=a_iP_i^2$, with $P_i$ the power of plant $i$ in MW, and $a=1,2,4$. Together they must supply 70 MW. What is the cheapest split?
+. **Persamaannya.** $f=\sum a_iP_i^2$ dan $g=\sum P_i=70$, jadi $2a_iP_i=\lambda$ untuk setiap pembangkit. ¦ **The equations.** $f=\sum a_iP_i^2$ and $g=\sum P_i=70$, so $2a_iP_i=\lambda$ for every plant.
+. **Selesaikan.** $P_i$ sebanding dengan $\frac1{a_i}$, jadi berbanding $4:2:1$. Hasilnya 40, 20 dan 10 MW, dan $\lambda=80$. ¦ **Solve.** $P_i$ is proportional to $\frac1{a_i}$, so in the ratio $4:2:1$. The result is 40, 20 and 10 MW, and $\lambda=80$.
+. **Artinya.** $2a_iP_i$ adalah biaya satu MW tambahan di pembangkit $i$, yang disebut biaya marjinal. Di pembagian termurah biaya itu sama di mana-mana. Kalau tidak, kita bisa memindahkan produksi ke yang lebih murah. Jaringan listrik sungguhan dijadwalkan dengan cara ini, dan $\lambda$ menjadi harga listriknya. ¦ **What it means.** $2a_iP_i$ is the cost of one extra MW at plant $i$, called the marginal cost. At the cheapest split it is the same everywhere. Otherwise we could shift production to the cheaper one. Real power grids are scheduled this way, and $\lambda$ becomes the price of electricity.
 }
-. Dua syarat: $\nabla f=\lambda\nabla g+\mu\nabla h$. Pertidaksamaan $g\le c$: entah syaratnya longgar ($\lambda=0$), entah ketat dengan $\lambda\ge0$ untuk maksimum. Itu inti syarat KKT. ¦ Two constraints: $\nabla f=\lambda\nabla g+\mu\nabla h$. An inequality $g\le c$: either it is slack ($\lambda=0$), or tight with $\lambda\ge0$ for a maximum. That is the core of the KKT conditions.
+. **Lebih dari satu syarat.** Dengan dua syarat, $g=c$ dan $h=d$, setiap syarat mendapat pengalinya sendiri: $\nabla f=\lambda\nabla g+\mu\nabla h$. ¦ **More than one constraint.** With two constraints, $g=c$ and $h=d$, each gets its own multiplier: $\nabla f=\lambda\nabla g+\mu\nabla h$.
+. **Pertidaksamaan.** Untuk syarat $g\le c$ ada dua kemungkinan. Syaratnya longgar, artinya titik terbaiknya memang punya $g<c$, dan maka $\lambda=0$. Atau syaratnya ketat, $g=c$, dan maka $\lambda\ge0$ untuk sebuah maksimum, karena melonggarkannya tidak mungkin merugikan. Inilah inti dari **syarat KKT** (Karush, Kuhn, Tucker). ¦ **Inequalities.** For a constraint $g\le c$ there are two possibilities. The constraint is slack, meaning that the best point has $g<c$ anyway, and then $\lambda=0$. Or it is tight, $g=c$, and then $\lambda\ge0$ for a maximum, because relaxing it cannot hurt. This is the core of the **KKT conditions** (Karush, Kuhn, Tucker).
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $g=c$ | Syarat yang harus dipenuhi ¦ The constraint that must hold |
+| $\nabla f=\lambda\nabla g$ | Kontur $f$ menyinggung kurva syaratnya ¦ A contour of $f$ touches the constraint curve |
+| $\lambda=\frac{df^*}{dc}$ | Harga satu satuan syarat ¦ Price of one unit of the constraint |
+| $\nabla g=0$ | Titik yang harus diperiksa sendiri ¦ Points to check separately |
 # Tantangan ¦ Challenges
-{ Buktikan ketaksamaan rata-rata: $\sqrt[n]{x_1\cdots x_n}\le\frac{x_1+\dots+x_n}n$ untuk $x_i\ge0$. ¦ Prove the inequality of means: $\sqrt[n]{x_1\cdots x_n}\le\frac{x_1+\dots+x_n}n$ for $x_i\ge0$.
-. Maksimalkan $P=x_1\cdots x_n$ di $\sum x_i=S$, $x_i\ge0$ (tertutup dan terbatas, jadi maksimumnya ada). Di tepi $P=0$. Di dalam $\frac P{x_i}=\lambda$, jadi semua sama: $P\le\left(\frac Sn\right)^n$. $\blacksquare$ ¦ Maximise $P=x_1\cdots x_n$ on $\sum x_i=S$, $x_i\ge0$ (closed and bounded, so a maximum exists). On the edge $P=0$. Inside $\frac P{x_i}=\lambda$, so all are equal: $P\le\left(\frac Sn\right)^n$. $\blacksquare$
+{ **Dua macam rata-rata.** Buktikan bahwa rata-rata geometris tidak pernah lebih besar dari rata-rata biasa: $\sqrt[n]{x_1\cdots x_n}\le\frac{x_1+\dots+x_n}n$ untuk $x_i\ge0$. ¦ **Two kinds of mean.** Prove that the geometric mean is never larger than the ordinary mean: $\sqrt[n]{x_1\cdots x_n}\le\frac{x_1+\dots+x_n}n$ for $x_i\ge0$.
+. **Ubah menjadi masalah maksimum.** Tetapkan jumlahnya, $\sum x_i=S$, dan maksimalkan $P=x_1\cdots x_n$. Daerahnya tertutup dan terbatas, jadi maksimumnya ada. ¦ **Turn it into a maximum problem.** Fix the sum, $\sum x_i=S$, and maximise $P=x_1\cdots x_n$. The region is closed and bounded, so a maximum exists.
+. **Cari titiknya.** Di tepi ada $x_i=0$ dan $P=0$, jadi maksimumnya di dalam. Di sana $\frac P{x_i}=\lambda$ untuk semua $i$, jadi semua $x_i$ sama dengan $\frac Sn$. Maka $P\le\left(\frac Sn\right)^n$. $\blacksquare$ ¦ **Find the point.** On the edge some $x_i=0$ and $P=0$, so the maximum is inside. There $\frac P{x_i}=\lambda$ for all $i$, so all $x_i$ equal $\frac Sn$. Hence $P\le\left(\frac Sn\right)^n$. $\blacksquare$
 }
-{ Maksimalkan $\vec x^TA\vec x$ di $|\vec x|=1$ untuk $A$ simetris. Buktikan jawabannya nilai eigen terbesar. ¦ Maximise $\vec x^TA\vec x$ on $|\vec x|=1$ for symmetric $A$. Prove that the answer is the largest eigenvalue.
-. $\nabla(\vec x^TA\vec x)=2A\vec x$, $\nabla(\vec x^T\vec x)=2\vec x$: $A\vec x=\lambda\vec x$. Nilainya $\vec x^TA\vec x=\lambda$. Bola satuan tertutup dan terbatas, jadi maksimumnya ada dan sama dengan $\lambda$ terbesar. $\blacksquare$ ¦ $\nabla(\vec x^TA\vec x)=2A\vec x$, $\nabla(\vec x^T\vec x)=2\vec x$: $A\vec x=\lambda\vec x$. The value is $\vec x^TA\vec x=\lambda$. The unit sphere is closed and bounded, so the maximum exists and is the largest $\lambda$. $\blacksquare$
-. Sekaligus ini bukti bahwa matriks simetris selalu punya nilai eigen real. ¦ This also proves that a symmetric matrix always has a real eigenvalue.
+{ **Nilai eigen terbesar.** $A$ sebuah matriks simetris. Maksimalkan $\vec x^TA\vec x$, yaitu $\vec x\cdot(A\vec x)$, dengan syarat $|\vec x|=1$. Buktikan bahwa jawabannya [nilai eigen](#/math/lessons/la-eigen) terbesar: bilangan $\lambda$ dengan $A\vec x=\lambda\vec x$ untuk suatu $\vec x\ne0$. ¦ **The largest eigenvalue.** $A$ is a symmetric matrix. Maximise $\vec x^TA\vec x$, that is $\vec x\cdot(A\vec x)$, subject to $|\vec x|=1$. Prove that the answer is the largest [eigenvalue](#/math/lessons/la-eigen): a number $\lambda$ with $A\vec x=\lambda\vec x$ for some $\vec x\ne0$.
+. **Persamaannya.** $\nabla(\vec x^TA\vec x)=2A\vec x$ (di sini simetrinya dipakai) dan $\nabla(\vec x^T\vec x)=2\vec x$. Jadi $A\vec x=\lambda\vec x$: titiknya harus vektor eigen. ¦ **The equations.** $\nabla(\vec x^TA\vec x)=2A\vec x$ (symmetry is used here) and $\nabla(\vec x^T\vec x)=2\vec x$. So $A\vec x=\lambda\vec x$: the point must be an eigenvector.
+. **Nilainya.** Di sana $\vec x^TA\vec x=\lambda\,\vec x^T\vec x=\lambda$. Bola satuan tertutup dan terbatas, jadi maksimumnya ada, dan sama dengan $\lambda$ yang terbesar. $\blacksquare$ ¦ **The value.** There $\vec x^TA\vec x=\lambda\,\vec x^T\vec x=\lambda$. The unit sphere is closed and bounded, so the maximum exists, and equals the largest $\lambda$. $\blacksquare$
+. Ini sekaligus membuktikan bahwa matriks simetris selalu punya paling sedikit satu nilai eigen real. ¦ This also proves that a symmetric matrix always has at least one real eigenvalue.
 }
-{ Dari semua sebaran peluang $p_1..p_n$ dengan $\sum p_i=1$ dan rata-rata energi $\sum p_iE_i=U$, mana yang entropinya $-\sum p_i\ln p_i$ terbesar? ¦ Among all distributions $p_1..p_n$ with $\sum p_i=1$ and mean energy $\sum p_iE_i=U$, which has the largest entropy $-\sum p_i\ln p_i$?
-. $-\ln p_i-1=\alpha+\beta E_i$, jadi $p_i\propto e^{-\beta E_i}$: sebaran Boltzmann. $\beta=\frac1{k_BT}$ hanyalah pengali Lagrange dari energi. Entropi cekung, jadi titik kritisnya maksimum global. $\blacksquare$ ¦ $-\ln p_i-1=\alpha+\beta E_i$, so $p_i\propto e^{-\beta E_i}$: the Boltzmann distribution. $\beta=\frac1{k_BT}$ is just the Lagrange multiplier of energy. Entropy is concave, so the critical point is the global maximum. $\blacksquare$
+{ **Dari mana sebaran Boltzmann datang.** Sebuah sistem ada di keadaan $i$ dengan peluang $p_i$, dan energinya di sana $E_i$. Diketahui $\sum p_i=1$ dan rata-rata energinya $\sum p_iE_i=U$. Sebaran mana yang punya entropi $-\sum p_i\ln p_i$ terbesar? ¦ **Where the Boltzmann distribution comes from.** A system is in state $i$ with probability $p_i$, and its energy there is $E_i$. Given are $\sum p_i=1$ and the mean energy $\sum p_iE_i=U$. Which distribution has the largest entropy $-\sum p_i\ln p_i$?
+. **Persamaannya.** Ada dua syarat, jadi dua pengali, $\alpha$ dan $\beta$: $-\ln p_i-1=\alpha+\beta E_i$. Maka $p_i$ sebanding dengan $e^{-\beta E_i}$. Itu sebaran Boltzmann. ¦ **The equations.** There are two constraints, so two multipliers, $\alpha$ and $\beta$: $-\ln p_i-1=\alpha+\beta E_i$. So $p_i$ is proportional to $e^{-\beta E_i}$. That is the Boltzmann distribution.
+. **Artinya.** Di fisika $\beta=\frac1{k_BT}$, dengan $T$ suhu dan $k_B$ tetapan Boltzmann. Jadi suhu adalah pengali Lagrange dari energi. Entropinya fungsi yang cekung (melengkung ke bawah di mana-mana), jadi titik ini maksimum global. $\blacksquare$ ¦ **What it means.** In physics $\beta=\frac1{k_BT}$, with $T$ the temperature and $k_B$ Boltzmann’s constant. So temperature is the Lagrange multiplier of energy. The entropy is a concave function (curving downwards everywhere), so this point is the global maximum. $\blacksquare$
 }
-? Maksimum $x+y$ di $x^2+y^2=8$? ¦ The maximum of $x+y$ on $x^2+y^2=8$?
+? Berapa nilai terbesar $x+y$ di lingkaran $x^2+y^2=8$? ¦ What is the largest value of $x+y$ on the circle $x^2+y^2=8$?
 + 4
 - $2\sqrt2$
 - 8
 - $4\sqrt2$
-^ $x=y=2$.
-? Maksimum $xy$ dengan $x+2y=8$? ¦ The maximum of $xy$ with $x+2y=8$?
+^ $(1,1)=\lambda(2x,2y)$ memberi $x=y$, dan syaratnya memberi $x=y=2$. ¦ $(1,1)=\lambda(2x,2y)$ gives $x=y$, and the constraint gives $x=y=2$.
+? Berapa nilai terbesar $xy$ dengan syarat $x+2y=8$? ¦ What is the largest value of $xy$ subject to $x+2y=8$?
 + 8
 - 16
 - 7
 - 10
-^ $(4,2)$.
-? $\lambda=0$ berarti? ¦ $\lambda=0$ means?
-+ Syaratnya nggak mengikat ¦ The constraint does not bind
-- Nggak ada solusi ¦ There is no solution
-- $\nabla g=0$
-- Titiknya maksimum ¦ The point is a maximum
-^ Titik itu optimum juga tanpa syarat. ¦ It would be optimal without the constraint too.
-? Kaleng bervolume tetap dengan luas terkecil punya? ¦ A can of fixed volume with the least surface has?
+^ $(y,x)=\lambda(1,2)$ memberi $x=2y$, jadi titiknya $(4,2)$. ¦ $(y,x)=\lambda(1,2)$ gives $x=2y$, so the point is $(4,2)$.
+? Apa artinya kalau $\lambda=0$ di titik terbaik? ¦ What does it mean if $\lambda=0$ at the best point?
++ Syaratnya tidak membatasi apa pun di titik itu ¦ The constraint does not restrict anything at that point
+- Masalahnya tidak punya penyelesaian ¦ The problem has no solution
+- $\nabla g=0$ di titik itu ¦ $\nabla g=0$ at that point
+- Titik itu pasti sebuah maksimum ¦ The point must be a maximum
+^ Maka $\nabla f=0$: titik itu juga titik kritis tanpa syaratnya, dan melonggarkan syaratnya tidak menambah apa pun. ¦ Then $\nabla f=0$: the point is also critical without the constraint, and relaxing the constraint adds nothing.
+? Sebuah kaleng silinder tertutup punya volume tetap dan luas permukaan terkecil. Apa hubungan antara tinggi $h$ dan jari-jari $r$? ¦ A closed cylindrical can has a fixed volume and the smallest surface area. What is the relation between the height $h$ and the radius $r$?
 + $h=2r$
 - $h=r$
 - $h=4r$
 - $h=\frac r2$
-^ Penampangnya persegi. ¦ Its cross-section is a square.
-? $f$ optimum 50 dengan $\lambda=3$, dan $c$ naik dari 10 ke 10.2. $f$ baru kira-kira? ¦ The optimum is 50 with $\lambda=3$, and $c$ rises from 10 to 10.2. The new optimum is about?
+^ Syarat Lagrange memberi $h=2r$: dilihat dari samping kalengnya berbentuk persegi. ¦ The Lagrange condition gives $h=2r$: seen from the side the can is a square.
+? Nilai terbaik $f$ adalah 50, dengan $\lambda=3$. Lalu $c$ dinaikkan dari 10 menjadi 10.2. Berapa kira-kira nilai terbaik yang baru? ¦ The best value of $f$ is 50, with $\lambda=3$. Then $c$ is raised from 10 to 10.2. What is the new best value, approximately?
 + 50.6
 - 53
 - 50.2
 - 51
-^ $3\cdot0.2$.
-? Jarak terdekat titik asal ke $3x+4y=10$ lewat Lagrange: $(x,y)\propto$? ¦ The point of $3x+4y=10$ closest to the origin, by Lagrange: $(x,y)\propto$?
+^ Perubahannya kira-kira $\lambda\,\Delta c=3\cdot0.2=0.6$. ¦ The change is about $\lambda\,\Delta c=3\cdot0.2=0.6$.
+? Kita mencari titik di garis $3x+4y=10$ yang paling dekat dengan titik asal. Dengan apa $(x,y)$ sebanding menurut Lagrange? ¦ We look for the point on the line $3x+4y=10$ closest to the origin. What is $(x,y)$ proportional to, according to Lagrange?
 + $(3,4)$
 - $(4,3)$
 - $(4,-3)$
 - $(1,1)$
-^ $2(x,y)=\lambda(3,4)$.
+^ $\nabla(x^2+y^2)=2(x,y)=\lambda(3,4)$: titik terdekat dicapai tegak lurus pada garisnya. ¦ $\nabla(x^2+y^2)=2(x,y)=\lambda(3,4)$: the nearest point is reached perpendicular to the line.
 `),
 ];
