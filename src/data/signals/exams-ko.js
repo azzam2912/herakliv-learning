@@ -18,59 +18,221 @@ const WLATE = zero((w) => atan(w / 10) + 0.025 * w - PI / 2, 1, 60);
 const V = sqrt(12); const RISE = 0.05 * log((V / 4 - 1 / 6) / (V / 4 - 0.5)); const FALL = (0.2 / 36) * log((0.5 - V / 36) / (1 / 6 - V / 36));
 
 export const CONTROL_MODEL_EXAMS = [
-  exam('ko-x-oven', 'ko-umpan-balik', 45, ['Oven yang nggak pernah sampai', 'The oven that never arrives'],
-    [r`Oven punya $P = \frac{0.5}{200s+1}$ °C/W (suhu di atas ruangan terhadap daya) dan pengendali $C = 40$ W/°C.`, r`An oven has $P = \frac{0.5}{200s+1}$ °C/W (temperature above the room per watt) and a controller $C = 40$ W/°C.`], {},
-    [r`Semua fungsi alih punya penyebut $1 + PC$. Tulis satu per satu dari masukan yang ditanyakan.`, r`Every transfer function has the denominator $1 + PC$. Write each one from the input in question.`],
-    part([r`Galat akhir untuk perintah 100 °C, dalam °C?`, r`The final error for a command of 100 °C, in °C?`], '', 100 / 21, [r`$\frac{100}{1+20}$.`, r`$\frac{100}{1+20}$.`]),
-    part([r`Konstanta waktu loop tertutup?`, r`The closed-loop time constant?`], 's', 200 / 21, [r`$200s + 1 + 20 = 0$, jadi $\tau = \frac{200}{21}$. Dua puluh satu kali lebih cepat dari ovennya.`, r`$200s + 1 + 20 = 0$, so $\tau = \frac{200}{21}$. Twenty-one times faster than the oven.`]),
-    part([r`Pintu dibuka: rugi panas tambahan setara 50 W. Suhu akhirnya turun berapa °C?`, r`The door opens: an extra heat loss worth 50 W. By how many °C does the final temperature drop?`], '', 25 / 21, [r`$\frac{P(0)}{1+PC(0)}\cdot50 = \frac{25}{21}$. Tanpa umpan balik: 25 °C.`, r`$\frac{P(0)}{1+PC(0)}\cdot50 = \frac{25}{21}$. Without feedback: 25 °C.`]),
-    part([r`Perintahnya tetap 100 °C. Penguatan oven turun 15% karena elemennya tua. Suhu akhirnya turun berapa °C?`, r`The command stays 100 °C. The oven gain falls 15% as its element ages. By how many °C does the final temperature drop?`], '', 100 * (20 / 21 - 17 / 18), [r`$100\left(\frac{20}{21} - \frac{17}{18}\right)$. Sensitivitas $\frac{1}{21}$ memberi 0.68: hampiran untuk perubahan kecil.`, r`$100\left(\frac{20}{21} - \frac{17}{18}\right)$. The sensitivity $\frac{1}{21}$ gives 0.68: an approximation for small changes.`]),
-    part([r`Pemanasnya paling banyak 1000 W. Dari suhu ruang, lompatan perintah terbesar dalam °C yang nggak membuatnya jenuh?`, r`The heater gives at most 1000 W. From room temperature, the largest jump of the command in °C that does not saturate it?`], '', 25, [r`Sesaat setelah lompatan, $u = Cr$: $\frac{1000}{40}$.`, r`Just after the jump, $u = Cr$: $\frac{1000}{40}$.`]),
-    part([r`Sensornya berderau sinus beramplitudo 0.1 °C di 0.5 rad/s. Amplitudo daya pemanas yang diakibatkannya, dalam watt?`, r`The sensor has sinusoidal noise of amplitude 0.1 °C at 0.5 rad/s. The amplitude of heater power it causes, in watts?`], '', (4 * hypot(1, 100)) / hypot(21, 100), [r`$\left|\frac{C}{1+PC}\right| = 40\left|\frac{1+100j}{21+100j}\right| = 39.1$. Di frekuensi tinggi loopnya buta, dan derau lewat dengan penguatan $C$.`, r`$\left|\frac{C}{1+PC}\right| = 40\left|\frac{1+100j}{21+100j}\right| = 39.1$. At high frequency the loop is blind and noise passes with gain $C$.`])),
+  exam('ko-x-oven', 'ko-umpan-balik', 45, ['Oven yang tidak pernah sampai', 'The oven that never arrives'],
+    [r`Suhu sebuah oven, dihitung dari suhu ruangan, bergantung pada daya pemanasnya. Fungsi alihnya
+
+$$P(s) = \frac{0.5}{200s+1}\ \text{°C/W}$$
+
+Artinya, setiap watt akhirnya menaikkan suhu 0.5 °C, dengan konstanta waktu 200 s.
+
+Sebuah pengendali membandingkan suhu yang diminta $r$ dengan suhu terukur $y$. Selisihnya adalah galat $e=r-y$, dan daya pemanasnya sebanding dengan galat itu: $u=Ce$ dengan $C = 40$ W/°C. Semua suhu dihitung dari suhu ruangan, dan sebelum perintah datang oven bersuhu ruangan.
+
+Gangguan pada daya, misalnya panas yang hilang lewat pintu, dijumlahkan dengan $u$ di masukan oven. Setiap pertanyaan berdiri sendiri: keadaan yang tidak disebut sama dengan yang di atas.`, r`The temperature of an oven, counted from room temperature, depends on its heater power. The transfer function is
+
+$$P(s) = \frac{0.5}{200s+1}\ \text{°C/W}$$
+
+That is, every watt finally raises the temperature by 0.5 °C, with a time constant of 200 s.
+
+A controller compares the requested temperature $r$ with the measured temperature $y$. Their difference is the error $e=r-y$, and the heater power is proportional to that error: $u=Ce$ with $C = 40$ W/°C. All temperatures are counted from room temperature, and before the command arrives the oven is at room temperature.
+
+A disturbance in power, such as heat lost through the door, adds to $u$ at the input of the oven. Every question stands alone: whatever is not mentioned is as described above.`], {},
+    [r`Semua fungsi alih loop tertutup punya penyebut $1 + PC$. Tulis masing-masing dari masukan yang ditanyakan. Di keadaan akhir, pakai $s=0$.`, r`Every closed-loop transfer function has the denominator $1 + PC$. Write each one from the input in question. For the final state, use $s=0$.`],
+    part([r`Diminta suhu $r=100$ °C. Berapa galat akhirnya, dalam °C?`, r`A temperature of $r=100$ °C is requested. What is the final error, in °C?`], '', 100 / 21, [r`Dari $y=PCe$ dan $e=r-y$ didapat $e=\frac{r}{1+PC}$. Di keadaan akhir $P(0)C = 0.5\cdot40=20$.
+
+Jadi $e=\frac{100}{1+20} = 4.76$ °C. Galatnya tidak pernah nol, karena pemanas hanya menyala kalau ada galat.`, r`From $y=PCe$ and $e=r-y$ follows $e=\frac{r}{1+PC}$. In the final state $P(0)C = 0.5\cdot40=20$.
+
+So $e=\frac{100}{1+20} = 4.76$ °C. The error never becomes zero, because the heater is on only if there is an error.`]),
+    part([r`Berapa konstanta waktu loop tertutupnya?`, r`What is the time constant of the closed loop?`], 's', 200 / 21, [r`Kutubnya memenuhi $1+PC=0$, yaitu $200s + 1 + 20 = 0$. Jadi $\tau = \frac{200}{21} = 9.52$ s, dua puluh satu kali lebih cepat dari oven tanpa pengendali.`, r`The pole satisfies $1+PC=0$, which is $200s + 1 + 20 = 0$. So $\tau = \frac{200}{21} = 9.52$ s, twenty-one times faster than the oven without a controller.`]),
+    part([r`Pintu dibuka, dan panas yang hilang bertambah sebanyak 50 W. Berapa °C suhu akhirnya turun?`, r`The door is opened, and the heat loss grows by 50 W. By how many °C does the final temperature drop?`], '', 25 / 21, [r`Dari gangguan $d$ ke keluaran fungsi alihnya $\frac{P}{1+PC}$. Di keadaan akhir penurunannya $\frac{0.5}{21}\cdot50 = \frac{25}{21} = 1.19$ °C.
+
+Tanpa umpan balik penurunannya $0.5\cdot50=25$ °C.`, r`From a disturbance $d$ to the output the transfer function is $\frac{P}{1+PC}$. In the final state the drop is $\frac{0.5}{21}\cdot50 = \frac{25}{21} = 1.19$ °C.
+
+Without feedback the drop would be $0.5\cdot50=25$ °C.`]),
+    part([r`Perintahnya tetap 100 °C. Elemen pemanasnya menua, sehingga penguatan oven turun 15% menjadi 0.425 °C/W. Berapa °C suhu akhirnya turun?`, r`The command stays at 100 °C. The heating element ages, so the gain of the oven falls by 15% to 0.425 °C/W. By how many °C does the final temperature drop?`], '', 100 * (20 / 21 - 17 / 18), [r`Suhu akhirnya $\frac{PC}{1+PC}r$. Sekarang $PC=0.425\cdot40=17$, jadi penurunannya $100\left(\frac{20}{21} - \frac{17}{18}\right) = 0.79$ °C.
+
+Sensitivitasnya $\frac1{1+PC}=\frac{1}{21}$, dan itu memberi perkiraan $95.2\cdot\frac{0.15}{21}=0.68$ °C. Perkiraan itu hanya tepat untuk perubahan yang kecil.`, r`The final temperature is $\frac{PC}{1+PC}r$. Now $PC=0.425\cdot40=17$, so the drop is $100\left(\frac{20}{21} - \frac{17}{18}\right) = 0.79$ °C.
+
+The sensitivity is $\frac1{1+PC}=\frac{1}{21}$, and it gives the estimate $95.2\cdot\frac{0.15}{21}=0.68$ °C. That estimate is accurate only for small changes.`]),
+    part([r`Pemanasnya sanggup memberi paling banyak 1000 W. Oven mulai dari suhu ruangan. Berapa lompatan perintah terbesar, dalam °C, yang tidak membuat pemanas mencapai batas itu?`, r`The heater can give at most 1000 W. The oven starts at room temperature. What is the largest jump of the command, in °C, that does not drive the heater to that limit?`], '', 25, [r`Daya yang diminta paling besar tepat setelah lompatan, saat suhunya belum berubah dan $e=r$. Maka $u = Cr\le1000$, jadi $r\le\frac{1000}{40}=25$ °C.
+
+Untuk 100 °C pengendali meminta 4000 W, jadi di awal pemanasnya jenuh.`, r`The requested power is largest just after the jump, when the temperature has not yet changed and $e=r$. Then $u = Cr\le1000$, so $r\le\frac{1000}{40}=25$ °C.
+
+For 100 °C the controller asks for 4000 W, so at the start the heater saturates.`]),
+    part([r`Sensor suhunya mempunyai derau berbentuk sinus dengan amplitudo 0.1 °C dan frekuensi sudut 0.5 rad/s. Berapa amplitudo daya pemanas yang diakibatkannya, dalam watt?`, r`The temperature sensor has sinusoidal noise of amplitude 0.1 °C and angular frequency 0.5 rad/s. What is the amplitude of the heater power it causes, in watts?`], '', (4 * hypot(1, 100)) / hypot(21, 100), [r`Dari derau sensor ke daya pemanas besarnya fungsi alih $\left|\frac{C}{1+PC}\right|$. Dengan $200\cdot0.5=100$:
+
+$$40\left|\frac{1+100j}{21+100j}\right| = 39.1\ \text{W/°C}$$
+
+Dikali 0.1 °C didapat 3.91 W. Di frekuensi setinggi ini oven tidak sempat menanggapi. Loopnya seolah terputus, dan derau lewat dengan penguatan $C$.`, r`From the sensor noise to the heater power the size of the transfer function is $\left|\frac{C}{1+PC}\right|$. With $200\cdot0.5=100$:
+
+$$40\left|\frac{1+100j}{21+100j}\right| = 39.1\ \text{W/°C}$$
+
+Times 0.1 °C this gives 3.91 W. At a frequency this high the oven has no time to respond. The loop is as good as cut, and the noise passes with the gain $C$.`])),
+
   exam('ko-x-tangki', 'ko-linearisasi', 40, ['Tangki dan akar kuadrat', 'A tank and a square root'],
-    [r`Tangki berluas 2 m² bocor lewat lubang: $2\dot h = q - 0.04\sqrt h$ (SI). Aliran masuk nominalnya $q_0 = 0.06$ m³/s.`, r`A 2 m² tank leaks through a hole: $2\dot h = q - 0.04\sqrt h$ (SI). The nominal inflow is $q_0 = 0.06$ m³/s.`], {},
-    [r`Cari titik kerja dulu, lalu turunan $\sqrt h$ di sana.`, r`Find the operating point first, then the derivative of $\sqrt h$ there.`],
-    part([r`Tinggi air setimbangnya, dalam meter?`, r`The equilibrium water level, in metres?`], '', 2.25, [r`$\sqrt{h_0} = \frac{0.06}{0.04} = 1.5$.`, r`$\sqrt{h_0} = \frac{0.06}{0.04} = 1.5$.`]),
-    part([r`Konstanta waktu model linearnya?`, r`The time constant of the linear model?`], 's', 150, [r`$2\dot{\delta h} = \delta q - \frac{0.04}{2\cdot1.5}\delta h$, jadi $\tau = \frac{2}{0.01333}$.`, r`$2\dot{\delta h} = \delta q - \frac{0.04}{2\cdot1.5}\delta h$, so $\tau = \frac{2}{0.01333}$.`]),
-    part([r`Aliran naik 10%. Berapa meter ramalan linear untuk tinggi akhirnya terlalu rendah?`, r`The inflow rises by 10%. By how many metres is the linear prediction of the final level too low?`], '', 0.0225, [r`Sebenarnya $1.65^2 = 2.7225$. Linear: $2.25 + 0.006\cdot75 = 2.70$. Selisihnya persis $\left(\frac{\delta q}{c}\right)^2 = 0.15^2$, suku kedua yang dibuang.`, r`In truth $1.65^2 = 2.7225$. Linear: $2.25 + 0.006\cdot75 = 2.70$. The difference is exactly $\left(\frac{\delta q}{c}\right)^2 = 0.15^2$, the dropped second-order term.`]),
-    part([r`Aliran masuk dimatikan. Berapa lama sampai tangki **tepat kosong** dari titik kerja (model nonlinear)?`, r`The inflow is shut off. How long until the tank is **exactly empty** from the operating point (nonlinear model)?`], 's', 150, [r`$\frac{dh}{\sqrt h} = -0.02\,dt$, jadi $2\sqrt{h_0} = 0.02t$ dan $t = 150$ s. Model linear bilang nggak pernah kosong.`, r`$\frac{dh}{\sqrt h} = -0.02\,dt$, so $2\sqrt{h_0} = 0.02t$ and $t = 150$ s. The linear model says it never empties.`]),
-    part([r`Dengan $\delta q = -0.05\,\delta h$, konstanta waktu barunya?`, r`With $\delta q = -0.05\,\delta h$, the new time constant?`], 's', 2 / (0.05 + 0.04 / 3), [r`$\frac{2}{0.01333+0.05}$.`, r`$\frac{2}{0.01333+0.05}$.`])),
+    [r`Air masuk ke sebuah tangki yang luas alasnya $A=2$ m² dengan aliran $q$ (m³/s), dan bocor lewat lubang di dasarnya. Menurut hukum Torricelli kecepatan bocornya sebanding dengan akar dari tinggi air $h$ (meter). Persamaan volumenya
+
+$$2\frac{dh}{dt} = q - 0.04\sqrt h$$
+
+dengan semua besaran dalam satuan SI. Aliran masuk nominalnya $q_0 = 0.06$ m³/s, dan tinggi air saat setimbang dengan aliran itu disebut $h_0$.
+
+Model **linear** di sekitar titik kerja itu memakai simpangan kecil $\delta h=h-h_0$ dan $\delta q=q-q_0$. Akarnya diganti oleh garis singgungnya: $\sqrt h\approx\sqrt{h_0}+\frac{\delta h}{2\sqrt{h_0}}$.`, r`Water enters a tank of base area $A=2$ m² with a flow $q$ (m³/s), and leaks through a hole in its bottom. By Torricelli's law the speed of the leak is proportional to the root of the water level $h$ (metres). The equation for the volume is
+
+$$2\frac{dh}{dt} = q - 0.04\sqrt h$$
+
+with all quantities in SI units. The nominal inflow is $q_0 = 0.06$ m³/s, and the level in equilibrium with that flow is called $h_0$.
+
+The **linear** model around that operating point uses small deviations $\delta h=h-h_0$ and $\delta q=q-q_0$. The root is replaced by its tangent: $\sqrt h\approx\sqrt{h_0}+\frac{\delta h}{2\sqrt{h_0}}$.`], {},
+    [r`Cari titik kerjanya dulu, lalu turunan $\sqrt h$ di titik itu.`, r`Find the operating point first, and then the derivative of $\sqrt h$ at that point.`],
+    part([r`Berapa tinggi air $h_0$ dalam keadaan setimbang, dalam meter?`, r`What is the equilibrium level $h_0$, in metres?`], '', 2.25, [r`Setimbang berarti $\frac{dh}{dt}=0$, jadi $\sqrt{h_0} = \frac{0.06}{0.04} = 1.5$ dan $h_0=2.25$ m.`, r`Equilibrium means $\frac{dh}{dt}=0$, so $\sqrt{h_0} = \frac{0.06}{0.04} = 1.5$ and $h_0=2.25$ m.`]),
+    part([r`Berapa konstanta waktu model linearnya?`, r`What is the time constant of the linear model?`], 's', 150, [r`Masukkan garis singgungnya: $2\frac{d\,\delta h}{dt} = \delta q - \frac{0.04}{2\cdot1.5}\delta h = \delta q-0.01333\,\delta h$.
+
+Konstanta waktunya $\tau = \frac{2}{0.01333}=150$ s.`, r`Insert the tangent: $2\frac{d\,\delta h}{dt} = \delta q - \frac{0.04}{2\cdot1.5}\delta h = \delta q-0.01333\,\delta h$.
+
+The time constant is $\tau = \frac{2}{0.01333}=150$ s.`]),
+    part([r`Aliran masuk naik 10% dan tetap di sana. Model linear meramalkan tinggi akhir yang terlalu rendah. Berapa meter selisihnya dari yang sebenarnya?`, r`The inflow rises by 10% and stays there. The linear model predicts a final level that is too low. By how many metres does it differ from the true one?`], '', 0.0225, [r`Sebenarnya $\sqrt h=\frac{0.066}{0.04}=1.65$, jadi $h=2.7225$ m. Model linear memberi $\delta h=\frac{\delta q}{0.01333} = 0.006\cdot75=0.45$, jadi $h=2.70$ m.
+
+Selisihnya 0.0225 m. Itu tepat $\left(\frac{\delta q}{0.04}\right)^2 = 0.15^2$, suku kuadrat yang dibuang waktu melinearkan.`, r`In truth $\sqrt h=\frac{0.066}{0.04}=1.65$, so $h=2.7225$ m. The linear model gives $\delta h=\frac{\delta q}{0.01333} = 0.006\cdot75=0.45$, so $h=2.70$ m.
+
+The difference is 0.0225 m. That is exactly $\left(\frac{\delta q}{0.04}\right)^2 = 0.15^2$, the quadratic term dropped in the linearisation.`]),
+    part([r`Aliran masuk dimatikan saat tangki berada di titik kerjanya. Menurut model yang nonlinear, setelah berapa lama tangki **tepat kosong**?`, r`The inflow is shut off while the tank is at its operating point. According to the nonlinear model, after how long is the tank **exactly empty**?`], 's', 150, [r`Dengan $q=0$: $\frac{dh}{\sqrt h} = -0.02\,dt$. Integralkan dari $h_0$ sampai 0: $2\sqrt{h_0} = 0.02t$, jadi $t = \frac{3}{0.02}=150$ s.
+
+Model linear meluruh secara eksponensial dari titik kerjanya, dan tidak menggambarkan pengosongan sejauh ini dengan benar. Ia hanya berlaku untuk simpangan yang kecil.`, r`With $q=0$: $\frac{dh}{\sqrt h} = -0.02\,dt$. Integrate from $h_0$ to 0: $2\sqrt{h_0} = 0.02t$, so $t = \frac{3}{0.02}=150$ s.
+
+The linear model decays exponentially from its operating point, and does not describe an emptying this deep correctly. It holds only for small deviations.`]),
+    part([r`Sebuah pengendali mengatur aliran masuk menurut $\delta q = -0.05\,\delta h$. Berapa konstanta waktu model linearnya sekarang?`, r`A controller sets the inflow by $\delta q = -0.05\,\delta h$. What is the time constant of the linear model now?`], 's', 2 / (0.05 + 0.04 / 3), [r`$2\frac{d\,\delta h}{dt} = -(0.01333+0.05)\,\delta h$, jadi $\tau=\frac{2}{0.06333}=31.6$ s. Simpangan sekarang hilang hampir lima kali lebih cepat.`, r`$2\frac{d\,\delta h}{dt} = -(0.01333+0.05)\,\delta h$, so $\tau=\frac{2}{0.06333}=31.6$ s. A deviation now disappears almost five times faster.`])),
+
   exam('ko-x-drone', 'ko-orde-satu', 50, ['Drone yang melihat masa lalu', 'A drone that sees the past'],
-    [r`Ketinggian drone mengikuti perintah kecepatan: $h[n+1] = h[n] + Tv[n]$ dengan $T = 0.02$ s. Sensornya terlambat satu langkah, jadi $v[n] = K(r - h[n-1])$.`, r`A drone's height follows a speed command: $h[n+1] = h[n] + Tv[n]$ with $T = 0.02$ s. Its sensor is one step late, so $v[n] = K(r - h[n-1])$.`], {},
-    [r`Galat memenuhi $z^2 - z + KT = 0$.`, r`The error obeys $z^2 - z + KT = 0$.`],
-    part([r`Loopnya stabil untuk $K$ di bawah berapa (1/s)?`, r`Below which $K$ (1/s) is the loop stable?`], '', 50, [r`Untuk akar kompleks $|z|^2 = KT < 1$. Tanpa keterlambatan batasnya $\frac2T = 100$.`, r`For complex roots $|z|^2 = KT < 1$. Without the late sensor the limit is $\frac2T = 100$.`]),
-    part([r`$K$ terbesar tanpa ayunan?`, r`The largest $K$ without oscillation?`], '', 12.5, [r`Diskriminan $1 - 4KT = 0$.`, r`Discriminant $1 - 4KT = 0$.`]),
-    part([r`Dengan $K$ itu dan galat awal $e[0] = e[-1] = 1$, setelah berapa langkah galatnya pertama kali di bawah 1%?`, r`With that $K$ and initial error $e[0] = e[-1] = 1$, after how many steps is the error first below 1%?`], '', 10, [r`Akar kembar $\frac12$: $e[n] = \frac{1 + n/2}{2^n}$. $e[9] = 0.0107$, $e[10] = 0.0059$.`, r`A double root $\frac12$: $e[n] = \frac{1 + n/2}{2^n}$. $e[9] = 0.0107$, $e[10] = 0.0059$.`], 0),
-    part([r`Angin menambah kecepatan tetap 0.3 m/s. Galat akhirnya dengan $K = 12.5$, dalam meter?`, r`Wind adds a constant 0.3 m/s. The final error with $K = 12.5$, in metres?`], '', 0.024, [r`Diam berarti $Ke = 0.3$.`, r`At rest $Ke = 0.3$.`]),
-    part([r`Dengan $K = 20$, periode ayunannya?`, r`With $K = 20$, the period of the oscillation?`], 's', (2 * PI * 0.02) / Math.acos(0.5 / sqrt(0.4)), [r`$z = \sqrt{0.4}\,e^{\pm j\theta}$ dengan $\cos\theta = \frac{0.5}{\sqrt{0.4}}$: $\theta = 37.8°$ per langkah.`, r`$z = \sqrt{0.4}\,e^{\pm j\theta}$ with $\cos\theta = \frac{0.5}{\sqrt{0.4}}$: $\theta = 37.8°$ per step.`])),
+    [r`Komputer di sebuah drone mengatur ketinggiannya dalam langkah-langkah $T = 0.02$ s. Di langkah ke-$n$ ketinggiannya $h[n]$ (meter), dan komputer memerintahkan kecepatan naik $v[n]$ (m/s) yang bertahan selama satu langkah:
+
+$$h[n+1] = h[n] + Tv[n]$$
+
+Ketinggian yang diminta adalah $r$, yang tetap. Sensor ketinggiannya **terlambat satu langkah**, jadi komputer hanya mengenal $h[n-1]$. Pengendalinya sebanding dengan galat yang sudah lewat itu:
+
+$$v[n] = K\left(r - h[n-1]\right)$$
+
+$K$ adalah penguatannya, dalam 1/s. Dengan galat $e[n]=r-h[n]$ kedua persamaan itu menjadi $e[n+1] = e[n]-KT\,e[n-1]$.`, r`The computer in a drone controls its height in steps of $T = 0.02$ s. At step $n$ the height is $h[n]$ (metres), and the computer commands a climbing speed $v[n]$ (m/s) that is held for one step:
+
+$$h[n+1] = h[n] + Tv[n]$$
+
+The requested height is $r$, which is constant. The height sensor is **one step late**, so the computer knows only $h[n-1]$. The controller is proportional to that past error:
+
+$$v[n] = K\left(r - h[n-1]\right)$$
+
+$K$ is the gain, in 1/s. With the error $e[n]=r-h[n]$ the two equations become $e[n+1] = e[n]-KT\,e[n-1]$.`], {},
+    [r`Coba $e[n]=z^n$. Didapat $z^2 - z + KT = 0$. Loopnya stabil kalau kedua akarnya punya $|z|<1$.`, r`Try $e[n]=z^n$. This gives $z^2 - z + KT = 0$. The loop is stable if both roots have $|z|<1$.`],
+    part([r`Loopnya stabil untuk $K$ di bawah berapa, dalam 1/s?`, r`Below which $K$, in 1/s, is the loop stable?`], '', 50, [r`Untuk $KT>\frac14$ akarnya sepasang bilangan kompleks konjugat. Hasil kali akar adalah $|z|^2 = KT$, dan itu harus kurang dari 1: $K<\frac1{0.02}=50$.
+
+Dengan sensor yang tidak terlambat akarnya $z=1-KT$, dan batasnya $\frac2T = 100$. Satu langkah keterlambatan memotongnya menjadi separuh.`, r`For $KT>\frac14$ the roots are a pair of complex conjugates. The product of the roots is $|z|^2 = KT$, and that must be less than 1: $K<\frac1{0.02}=50$.
+
+With a sensor that is not late the root is $z=1-KT$, and the limit is $\frac2T = 100$. One step of delay cuts it in half.`]),
+    part([r`Berapa $K$ terbesar yang tidak membuat ketinggiannya berayun, dalam 1/s?`, r`What is the largest $K$ that does not make the height oscillate, in 1/s?`], '', 12.5, [r`Tidak ada ayunan selama akarnya real. Batasnya diskriminan yang nol: $1 - 4KT = 0$, jadi $K=\frac1{4T}=12.5$.`, r`There is no oscillation as long as the roots are real. The limit is a zero discriminant: $1 - 4KT = 0$, so $K=\frac1{4T}=12.5$.`]),
+    part([r`$K$ dipasang di nilai itu. Galat awalnya $e[0] = e[-1] = 1$ m. Setelah berapa langkah galatnya pertama kali di bawah 1 cm?`, r`$K$ is set to that value. The initial error is $e[0] = e[-1] = 1$ m. After how many steps is the error below 1 cm for the first time?`], '', 10, [r`Akarnya kembar, $z=\frac12$, jadi $e[n] = \frac{a + bn}{2^n}$. Dari $e[0]=1$ didapat $a=1$. Dari $e[-1]=2(1-b)=1$ didapat $b=\frac12$.
+
+$e[n] = \frac{1 + n/2}{2^n}$ memberi $e[9] = 0.0107$ dan $e[10] = 0.0059$. Jadi 10 langkah, yaitu 0.2 s.`, r`The root is double, $z=\frac12$, so $e[n] = \frac{a + bn}{2^n}$. From $e[0]=1$ follows $a=1$. From $e[-1]=2(1-b)=1$ follows $b=\frac12$.
+
+$e[n] = \frac{1 + n/2}{2^n}$ gives $e[9] = 0.0107$ and $e[10] = 0.0059$. So 10 steps, which is 0.2 s.`], 0),
+    part([r`Angin menambahkan kecepatan tetap 0.3 m/s pada kecepatan yang diperintahkan. Berapa besar galat akhirnya dengan $K = 12.5$, dalam meter?`, r`Wind adds a constant speed of 0.3 m/s to the commanded one. What is the size of the final error with $K = 12.5$, in metres?`], '', 0.024, [r`Di keadaan akhir ketinggiannya tetap, jadi kecepatan yang diperintahkan harus tepat melawan angin: $K|e| = 0.3$. Maka $|e|=\frac{0.3}{12.5}=0.024$ m.`, r`In the final state the height is constant, so the commanded speed must exactly oppose the wind: $K|e| = 0.3$. Hence $|e|=\frac{0.3}{12.5}=0.024$ m.`]),
+    part([r`Dengan $K = 20$, berapa periode ayunan ketinggiannya?`, r`With $K = 20$, what is the period of the oscillation of the height?`], 's', (2 * PI * 0.02) / Math.acos(0.5 / sqrt(0.4)), [r`Sekarang $KT=0.4$, jadi $z = \sqrt{0.4}\,e^{\pm j\theta}$. Jumlah kedua akarnya 1, jadi $2\sqrt{0.4}\cos\theta=1$ dan $\theta = 37.8°$ per langkah.
+
+Satu periode terdiri dari $\frac{360}{37.8}=9.53$ langkah, yaitu 0.191 s.`, r`Now $KT=0.4$, so $z = \sqrt{0.4}\,e^{\pm j\theta}$. The two roots add up to 1, so $2\sqrt{0.4}\cos\theta=1$ and $\theta = 37.8°$ per step.
+
+One period takes $\frac{360}{37.8}=9.53$ steps, which is 0.191 s.`])),
+
   exam('ko-x-lonjakan', 'ko-orde-dua', 45, ['Membaca sistem dari satu rekaman', 'Reading a system from one recording'],
-    [r`Loop $P = \frac{K}{s(s+a)}$ dengan umpan balik satu melonjak 30% dan puncaknya di 0.15 s.`, r`The loop $P = \frac{K}{s(s+a)}$ with unity feedback overshoots by 30%, peaking at 0.15 s.`], {},
-    [r`Dari lonjakan dapat $\zeta$, dari waktu puncak dapat $\omega_d$.`, r`The overshoot gives $\zeta$, the peak time gives $\omega_d$.`],
-    part([r`Rasio redaman $\zeta$?`, r`The damping ratio $\zeta$?`], '', Z30, [r`$\zeta = \frac{-\ln0.3}{\sqrt{\pi^2 + \ln^20.3}}$.`, r`$\zeta = \frac{-\ln0.3}{\sqrt{\pi^2 + \ln^20.3}}$.`]),
-    part([r`Frekuensi alami $\omega_n$?`, r`The natural frequency $\omega_n$?`], 'rad/s', W30, [r`$\omega_d = \frac{\pi}{0.15} = 20.9$, $\omega_n = \frac{\omega_d}{\sqrt{1-\zeta^2}}$.`, r`$\omega_d = \frac{\pi}{0.15} = 20.9$, $\omega_n = \frac{\omega_d}{\sqrt{1-\zeta^2}}$.`]),
-    part([r`Berapa $a$ (1/s)?`, r`What is $a$ (1/s)?`], '', A30, [r`$a = 2\zeta\omega_n$.`, r`$a = 2\zeta\omega_n$.`]),
-    part([r`$K$ harus dikali berapa supaya lonjakannya 5%?`, r`By what must $K$ be multiplied for a 5% overshoot?`], '', (Z30 / damping(0.05)) ** 2, [r`$a$ tetap, jadi $\zeta \propto \frac{1}{\sqrt K}$: $\left(\frac{0.358}{0.690}\right)^2$.`, r`$a$ stays, so $\zeta \propto \frac{1}{\sqrt K}$: $\left(\frac{0.358}{0.690}\right)^2$.`]),
-    part([r`Dengan $K$ baru itu, kapan faktor $e^{-\zeta\omega_nt}$ turun ke 2%?`, r`With that new $K$, when does the factor $e^{-\zeta\omega_nt}$ fall to 2%?`], 's', (2 * log(50)) / A30, [r`$\zeta\omega_n = \frac a2$, nggak bergantung pada $K$! Menurunkan $K$ membuang lonjakan tapi nggak mempercepat penenangannya.`, r`$\zeta\omega_n = \frac a2$, independent of $K$! Lowering $K$ removes the overshoot but does not settle any faster.`])),
+    [r`Sebuah sistem punya fungsi alih $P = \frac{K}{s(s+a)}$, tetapi $K$ dan $a$ tidak diketahui. Sistem itu dipasang dalam loop dengan umpan balik satu, artinya keluarannya langsung dikurangkan dari perintahnya. Loop tertutupnya
+
+$$\frac{K}{s^2+as+K} = \frac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}$$
+
+$\omega_n$ adalah **frekuensi alami** dan $\zeta$ **rasio redaman**.
+
+Perintahnya dibuat melompat, dan keluarannya direkam. Rekaman itu menunjukkan **lonjakan** 30%: keluarannya naik sampai 1.3 kali nilai akhirnya. Puncak itu tercapai 0.15 s setelah lompatan.
+
+Untuk $\zeta<1$ lonjakannya $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$, dan puncaknya di $t_p=\frac\pi{\omega_d}$ dengan $\omega_d=\omega_n\sqrt{1-\zeta^2}$.`, r`A system has the transfer function $P = \frac{K}{s(s+a)}$, but $K$ and $a$ are unknown. It is placed in a loop with unity feedback, meaning that its output is directly subtracted from the command. The closed loop is
+
+$$\frac{K}{s^2+as+K} = \frac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}$$
+
+$\omega_n$ is the **natural frequency** and $\zeta$ the **damping ratio**.
+
+The command is made to jump, and the output is recorded. The recording shows an **overshoot** of 30%: the output rises to 1.3 times its final value. That peak is reached 0.15 s after the jump.
+
+For $\zeta<1$ the overshoot is $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$, and the peak is at $t_p=\frac\pi{\omega_d}$ with $\omega_d=\omega_n\sqrt{1-\zeta^2}$.`], {},
+    [r`Lonjakannya menentukan $\zeta$, dan waktu puncaknya menentukan $\omega_d$.`, r`The overshoot fixes $\zeta$, and the peak time fixes $\omega_d$.`],
+    part([r`Berapa rasio redaman $\zeta$?`, r`What is the damping ratio $\zeta$?`], '', Z30, [r`Ambil logaritma dari $e^{-\pi\zeta/\sqrt{1-\zeta^2}}=0.3$ dan kuadratkan. Didapat $\zeta = \frac{-\ln0.3}{\sqrt{\pi^2 + \ln^20.3}} = 0.358$.`, r`Take the logarithm of $e^{-\pi\zeta/\sqrt{1-\zeta^2}}=0.3$ and square it. This gives $\zeta = \frac{-\ln0.3}{\sqrt{\pi^2 + \ln^20.3}} = 0.358$.`]),
+    part([r`Berapa frekuensi alami $\omega_n$?`, r`What is the natural frequency $\omega_n$?`], 'rad/s', W30, [r`$\omega_d = \frac{\pi}{0.15} = 20.9$ rad/s, jadi $\omega_n = \frac{\omega_d}{\sqrt{1-\zeta^2}} = 22.4$ rad/s.`, r`$\omega_d = \frac{\pi}{0.15} = 20.9$ rad/s, so $\omega_n = \frac{\omega_d}{\sqrt{1-\zeta^2}} = 22.4$ rad/s.`]),
+    part([r`Berapa parameter $a$, dalam 1/s?`, r`What is the parameter $a$, in 1/s?`], '', A30, [r`Bandingkan koefisien $s$ di kedua bentuk penyebutnya: $a = 2\zeta\omega_n = 16.1$ /s.`, r`Compare the coefficients of $s$ in the two forms of the denominator: $a = 2\zeta\omega_n = 16.1$ /s.`]),
+    part([r`$K$ boleh diubah, sedangkan $a$ tetap. Dengan berapa $K$ harus dikalikan supaya lonjakannya 5%?`, r`$K$ may be changed, while $a$ stays. By what must $K$ be multiplied for an overshoot of 5%?`], '', (Z30 / damping(0.05)) ** 2, [r`Lonjakan 5% membutuhkan $\zeta=0.690$. Karena $\omega_n=\sqrt K$ dan $\zeta=\frac a{2\sqrt K}$, rasio redaman sebanding dengan $\frac{1}{\sqrt K}$.
+
+Faktornya $\left(\frac{0.358}{0.690}\right)^2 = 0.269$.`, r`An overshoot of 5% needs $\zeta=0.690$. Since $\omega_n=\sqrt K$ and $\zeta=\frac a{2\sqrt K}$, the damping ratio is proportional to $\frac{1}{\sqrt K}$.
+
+The factor is $\left(\frac{0.358}{0.690}\right)^2 = 0.269$.`]),
+    part([r`Amplitudo ayunannya meluruh menurut $e^{-\zeta\omega_nt}$. Dengan $K$ yang baru itu, kapan faktor ini turun ke 2%?`, r`The amplitude of the oscillation decays as $e^{-\zeta\omega_nt}$. With that new $K$, when does this factor fall to 2%?`], 's', (2 * log(50)) / A30, [r`$\zeta\omega_n = \frac a2 = 8.03$ /s, dan ini tidak bergantung pada $K$. Waktunya $\frac{\ln50}{8.03} = 0.487$ s.
+
+Menurunkan $K$ jadi menghilangkan lonjakan, tetapi tidak membuat sistemnya lebih cepat tenang.`, r`$\zeta\omega_n = \frac a2 = 8.03$ /s, and this does not depend on $K$. The time is $\frac{\ln50}{8.03} = 0.487$ s.
+
+So lowering $K$ removes the overshoot, but it does not make the system settle any sooner.`])),
+
   exam('ko-x-antena', 'ko-galat', 45, ['Antena yang mengejar satelit', 'An antenna chasing a satellite'],
-    [r`$P = \frac{1}{s(0.5s+1)}$ (derajat per satuan kendali), umpan balik satu, gangguan $d$ masuk di masukan $P$.`, r`$P = \frac{1}{s(0.5s+1)}$ (degrees per control unit), unity feedback, disturbance $d$ enters at the input of $P$.`], {},
-    [r`Teorema nilai akhir, setelah kestabilannya dicek.`, r`The final value theorem, once stability is checked.`],
-    part([r`$C = 8$, satelit bergerak 2°/s. Galat akhirnya, dalam derajat?`, r`$C = 8$, the satellite moves at 2°/s. The final error, in degrees?`], '', 0.25, [r`$K_v = 8$.`, r`$K_v = 8$.`]),
-    part([r`Dorongan angin tetap $d = 0.4$. Galatnya, dalam derajat (besarnya)?`, r`A constant wind push $d = 0.4$. The error, in degrees (magnitude)?`], '', 0.05, [r`Diam berarti $8e = 0.4$. Integrator di $P$ nggak menolong: gangguannya masuk sebelum integrator itu.`, r`At rest $8e = 0.4$. The integrator in $P$ does not help: the disturbance enters before it.`]),
-    part([r`$C = 8 + \frac{K_i}{s}$. Stabil untuk $K_i$ di bawah berapa?`, r`$C = 8 + \frac{K_i}{s}$. Below which $K_i$ is it stable?`], '', 16, [r`$0.5s^3 + s^2 + 8s + K_i$: $8 > 0.5K_i$.`, r`$0.5s^3 + s^2 + 8s + K_i$: $8 > 0.5K_i$.`]),
-    part([r`Dengan $K_i = 4$ dan satelit yang dipercepat 0.5°/s² ($r = 0.25t^2$), galat akhirnya dalam derajat?`, r`With $K_i = 4$ and a satellite accelerating at 0.5°/s² ($r = 0.25t^2$), the final error in degrees?`], '', 0.125, [r`$K_a = \lim s^2L = 4$, $e = \frac{0.5}{4}$.`, r`$K_a = \lim s^2L = 4$, $e = \frac{0.5}{4}$.`]),
-    part([r`Dengan $K_i = 4$, angin $d = 0.4$ mulai bertiup. Berapa besar $\int_0^\infty e\,dt$, dalam derajat detik?`, r`With $K_i = 4$, the wind $d = 0.4$ starts. What is the size of $\int_0^\infty e\,dt$, in degree seconds?`], '', 0.1, [r`Akhirnya $e = 0$ dan $u = -d$, jadi $K_i\int e = -0.4$. Nggak perlu menyelesaikan persamaan diferensial apa pun.`, r`In the end $e = 0$ and $u = -d$, so $K_i\int e = -0.4$. No differential equation needs solving.`])),
+    [r`Sebuah motor memutar antena supaya selalu mengarah ke satelit. Dari sinyal kendali $u$ ke sudut antena $y$ (derajat) fungsi alihnya
+
+$$P(s) = \frac{1}{s(0.5s+1)}$$
+
+Faktor $\frac1s$ ada karena $u$ menentukan **kecepatan** putar, dan sudut adalah integralnya. Umpan baliknya satu: galat $e=r-y$, dengan $r$ arah satelit, masuk ke pengendali $C$, dan $u=Ce$.
+
+Angin mendorong antena seperti gangguan $d$ yang dijumlahkan dengan $u$ di masukan $P$.
+
+Tuliskan $L=PC$. Kalau loopnya stabil, galat akhirnya bisa dicari dengan teorema nilai akhir: $e(\infty)=\lim_{s\to0}s\,E(s)$, dengan $E=\frac{R-PD}{1+L}$.`, r`A motor turns an antenna so that it always points at a satellite. From the control signal $u$ to the angle of the antenna $y$ (degrees) the transfer function is
+
+$$P(s) = \frac{1}{s(0.5s+1)}$$
+
+The factor $\frac1s$ is there because $u$ sets the turning **speed**, and the angle is its integral. The feedback is unity: the error $e=r-y$, with $r$ the direction of the satellite, enters the controller $C$, and $u=Ce$.
+
+Wind pushes the antenna like a disturbance $d$ that adds to $u$ at the input of $P$.
+
+Write $L=PC$. If the loop is stable, the final error can be found with the final value theorem: $e(\infty)=\lim_{s\to0}s\,E(s)$, with $E=\frac{R-PD}{1+L}$.`], {},
+    [r`Perintah yang naik $vt$ punya transformasi $\frac v{s^2}$, dan perintah $\tfrac12at^2$ punya $\frac a{s^3}$.`, r`A command rising as $vt$ has the transform $\frac v{s^2}$, and a command $\tfrac12at^2$ has $\frac a{s^3}$.`],
+    part([r`Pengendalinya $C = 8$, dan satelit bergerak 2° per detik. Berapa galat akhirnya, dalam derajat?`, r`The controller is $C = 8$, and the satellite moves at 2° per second. What is the final error, in degrees?`], '', 0.25, [r`$e(\infty)=\frac{v}{K_v}$ dengan $K_v = \lim_{s\to0}sL = 8$. Jadi $e=\frac28 = 0.25°$. Untuk terus berputar 2° per detik motor membutuhkan $u=2$, dan itu hanya datang dari galat.`, r`$e(\infty)=\frac{v}{K_v}$ with $K_v = \lim_{s\to0}sL = 8$. So $e=\frac28 = 0.25°$. To keep turning at 2° per second the motor needs $u=2$, and that comes only from an error.`]),
+    part([r`Satelitnya diam, tetapi angin mendorong dengan $d = 0.4$ yang tetap. Berapa besar galat akhirnya dengan $C=8$, dalam derajat?`, r`The satellite stands still, but the wind pushes with a constant $d = 0.4$. What is the size of the final error with $C=8$, in degrees?`], '', 0.05, [r`Kalau antenanya diam, masukan $P$ harus nol: $8e +0.4=0$. Jadi $|e| = 0.05°$.
+
+Integrator di dalam $P$ tidak menolong di sini, karena gangguannya masuk sebelum integrator itu.`, r`If the antenna is at rest, the input of $P$ must be zero: $8e+0.4=0$. So $|e| = 0.05°$.
+
+The integrator inside $P$ does not help here, because the disturbance enters before it.`]),
+    part([r`Pengendalinya diberi suku integral: $C = 8 + \frac{K_i}{s}$. Loopnya stabil untuk $K_i$ di bawah berapa?`, r`An integral term is added to the controller: $C = 8 + \frac{K_i}{s}$. Below which $K_i$ is the loop stable?`], '', 16, [r`$1+L=0$ memberi $0.5s^3 + s^2 + 8s + K_i=0$. Menurut Routh, persamaan orde tiga stabil kalau hasil kali kedua koefisien tengahnya melebihi hasil kali kedua koefisien tepinya: $1\cdot8 > 0.5K_i$, jadi $K_i<16$.`, r`$1+L=0$ gives $0.5s^3 + s^2 + 8s + K_i=0$. By Routh, a third-order equation is stable if the product of its two middle coefficients exceeds that of its two outer ones: $1\cdot8 > 0.5K_i$, so $K_i<16$.`]),
+    part([r`Dengan $K_i = 4$, satelitnya dipercepat 0.5°/s², yaitu $r = 0.25t^2$. Berapa galat akhirnya, dalam derajat?`, r`With $K_i = 4$, the satellite accelerates at 0.5°/s², that is $r = 0.25t^2$. What is the final error, in degrees?`], '', 0.125, [r`Sekarang $L$ punya dua faktor $\frac1s$. $K_a = \lim_{s\to0} s^2L = K_i=4$, dan $e = \frac{0.5}{4} = 0.125°$.`, r`Now $L$ has two factors $\frac1s$. $K_a = \lim_{s\to0} s^2L = K_i=4$, and $e = \frac{0.5}{4} = 0.125°$.`]),
+    part([r`Satelitnya diam, $K_i = 4$, dan semuanya tenang. Lalu angin $d = 0.4$ mulai bertiup dan tidak berhenti. Berapa besar $\int_0^\infty e\,dt$, dalam derajat detik?`, r`The satellite stands still, $K_i = 4$, and everything is at rest. Then the wind $d = 0.4$ starts and does not stop. What is the size of $\int_0^\infty e\,dt$, in degree seconds?`], '', 0.1, [r`Di keadaan akhir $e = 0$, dan pengendali harus tepat melawan angin: $u = -d$. Karena suku proporsionalnya nol, seluruhnya datang dari suku integral: $K_i\int_0^\infty e\,dt = -0.4$.
+
+Besarnya $\frac{0.4}4=0.1$. Tidak ada persamaan diferensial yang harus diselesaikan.`, r`In the final state $e = 0$, and the controller must exactly oppose the wind: $u = -d$. Since the proportional term is zero, all of it comes from the integral term: $K_i\int_0^\infty e\,dt = -0.4$.
+
+The size is $\frac{0.4}4=0.1$. No differential equation had to be solved.`])),
+
   exam('ko-x-pid', 'ko-pid', 55, ['PID untuk motor cepat', 'A PID for a fast motor'],
-    [r`$P = \frac{500}{s(s+5)}$ dan PID ideal $K_p + \frac{K_i}{s} + K_ds$. Kutub yang diminta: $-50$ dan $-30 \pm 30j$.`, r`$P = \frac{500}{s(s+5)}$ and an ideal PID $K_p + \frac{K_i}{s} + K_ds$. The desired poles: $-50$ and $-30 \pm 30j$.`], {},
-    [r`$(s+50)(s^2+60s+1800)$, lalu cocokkan koefisien.`, r`$(s+50)(s^2+60s+1800)$, then match coefficients.`],
-    part([r`$K_d$?`, r`$K_d$?`], '', 0.21, [r`$5 + 500K_d = 110$.`, r`$5 + 500K_d = 110$.`]),
-    part([r`$K_p$?`, r`$K_p$?`], '', 9.6, [r`$500K_p = 1800 + 3000$.`, r`$500K_p = 1800 + 3000$.`]),
-    part([r`$K_i$?`, r`$K_i$?`], '', 180, [r`$500K_i = 90\,000$.`, r`$500K_i = 90\,000$.`]),
-    part([r`$K_p$ dan $K_d$ tetap. Mulai $K_i$ berapa loopnya nggak stabil?`, r`$K_p$ and $K_d$ stay. From which $K_i$ is the loop unstable?`], '', 1056, [r`$110\cdot4800 = 500K_i$.`, r`$110\cdot4800 = 500K_i$.`]),
-    part([r`Deraunya 0.001 di 1000 rad/s. Amplitudo keluaran suku D-nya?`, r`The noise is 0.001 at 1000 rad/s. The output amplitude of the D term?`], '', 0.21, [r`$K_d\omega\cdot0.001$. Suku P-nya hanya 0.0096. Karena itu turunan selalu diberi filter.`, r`$K_d\omega\cdot0.001$. The P term gives only 0.0096. That is why the derivative always gets a filter.`]),
-    part([r`Aktuatornya jenuh selama 40 ms sementara galatnya bertahan di 0.5. Berapa yang menumpuk di suku I?`, r`The actuator is saturated for 40 ms while the error stays at 0.5. How much piles up in the I term?`], '', 3.6, [r`$180\cdot0.5\cdot0.04$. Untuk membuangnya galat harus negatif, dan itulah lonjakannya.`, r`$180\cdot0.5\cdot0.04$. Draining it takes a negative error, and that is the overshoot.`])),
+    [r`Sebuah motor kecil punya fungsi alih dari sinyal kendali ke sudutnya $P = \frac{500}{s(s+5)}$. Ia dikendalikan oleh PID yang ideal, dengan umpan balik satu:
+
+$$C(s) = K_p + \frac{K_i}{s} + K_ds$$
+
+Sinyal kendalinya jadi jumlah dari tiga suku: satu sebanding dengan galat $e$, satu dengan integral galat, dan satu dengan turunan galat.
+
+Persamaan karakteristik loopnya, $1+PC=0$, berorde tiga. Ketiga penguatan itu dipilih supaya kutub-kutub loop tertutup terletak di $-50$ dan $-30 \pm 30j$ (1/s). Letak kutub yang diminta itu berlaku untuk semua bagian, kecuali disebut lain.`, r`A small motor has the transfer function $P = \frac{500}{s(s+5)}$ from the control signal to its angle. It is controlled by an ideal PID with unity feedback:
+
+$$C(s) = K_p + \frac{K_i}{s} + K_ds$$
+
+The control signal is thus the sum of three terms: one proportional to the error $e$, one to the integral of the error, and one to the derivative of the error.
+
+The characteristic equation of the loop, $1+PC=0$, is of third order. The three gains are chosen so that the closed-loop poles lie at $-50$ and $-30 \pm 30j$ (1/s). Those requested pole positions hold for all parts, unless stated otherwise.`], {},
+    [r`Uraikan $(s+50)(s^2+60s+1800)$, lalu cocokkan koefisiennya dengan $s^3+(5+500K_d)s^2+500K_ps+500K_i$.`, r`Expand $(s+50)(s^2+60s+1800)$, and then match its coefficients with $s^3+(5+500K_d)s^2+500K_ps+500K_i$.`],
+    part([r`Berapa penguatan turunan $K_d$?`, r`What is the derivative gain $K_d$?`], '', 0.21, [r`Yang diminta: $(s+50)(s^2+60s+1800)=s^3+110s^2+4800s+90\,000$. Koefisien $s^2$: $5 + 500K_d = 110$, jadi $K_d=0.21$.`, r`What is requested: $(s+50)(s^2+60s+1800)=s^3+110s^2+4800s+90\,000$. The coefficient of $s^2$: $5 + 500K_d = 110$, so $K_d=0.21$.`]),
+    part([r`Berapa penguatan proporsional $K_p$?`, r`What is the proportional gain $K_p$?`], '', 9.6, [r`Koefisien $s$: $500K_p = 1800 + 50\cdot60=4800$, jadi $K_p=9.6$.`, r`The coefficient of $s$: $500K_p = 1800 + 50\cdot60=4800$, so $K_p=9.6$.`]),
+    part([r`Berapa penguatan integral $K_i$?`, r`What is the integral gain $K_i$?`], '', 180, [r`Suku tetapnya: $500K_i = 50\cdot1800=90\,000$, jadi $K_i=180$.`, r`The constant term: $500K_i = 50\cdot1800=90\,000$, so $K_i=180$.`]),
+    part([r`$K_p$ dan $K_d$ dibiarkan, sedangkan $K_i$ dinaikkan. Mulai $K_i$ berapa loopnya tidak stabil?`, r`$K_p$ and $K_d$ are left alone, while $K_i$ is raised. From which $K_i$ on is the loop unstable?`], '', 1056, [r`Untuk $s^3+110s^2+4800s+500K_i$ syarat Routh adalah $110\cdot4800 > 500K_i$. Batasnya $K_i=1056$, hampir enam kali nilai yang dipakai.`, r`For $s^3+110s^2+4800s+500K_i$ the Routh condition is $110\cdot4800 > 500K_i$. The limit is $K_i=1056$, almost six times the value in use.`]),
+    part([r`Sensor sudutnya berderau: sinus dengan amplitudo 0.001 dan frekuensi sudut 1000 rad/s. Berapa amplitudo keluaran suku turunannya, kalau hanya derau itu yang masuk?`, r`The angle sensor is noisy: a sinusoid of amplitude 0.001 and angular frequency 1000 rad/s. What is the amplitude of the output of the derivative term, if only that noise enters it?`], '', 0.21, [r`Turunan sinus mengalikan amplitudonya dengan $\omega$: $K_d\omega\cdot0.001 = 0.21\cdot1000\cdot0.001 = 0.21$.
+
+Suku proporsionalnya hanya memberi 0.0096. Karena itu suku turunan di alat sungguhan selalu diberi filter lolos rendah.`, r`Differentiating a sinusoid multiplies its amplitude by $\omega$: $K_d\omega\cdot0.001 = 0.21\cdot1000\cdot0.001 = 0.21$.
+
+The proportional term gives only 0.0096. That is why the derivative term in a real device always gets a low-pass filter.`]),
+    part([r`Setelah perintah yang besar, aktuatornya jenuh selama 40 ms, dan selama itu galatnya bertahan di 0.5. Berapa yang menumpuk di suku integral, $K_i\int e\,dt$?`, r`After a large command the actuator is saturated for 40 ms, and during that time the error stays at 0.5. How much piles up in the integral term, $K_i\int e\,dt$?`], '', 3.6, [r`$180\cdot0.5\cdot0.04 = 3.6$. Tumpukan ini hanya bisa dikosongkan oleh galat yang negatif, jadi keluarannya harus melewati perintahnya dulu. Itulah lonjakan karena **windup**.`, r`$180\cdot0.5\cdot0.04 = 3.6$. This pile can be drained only by a negative error, so the output must first go past the command. That is the overshoot caused by **windup**.`])),
 ];
 
 export const CONTROL_LOOP_EXAMS = [
+
   exam('ko-x-routh', 'ko-routh', 45, ['Batas penguatan tiga kutub', 'The gain limit of three poles'],
     [r`$P = \frac{1}{(s+1)(s+2)(s+4)}$ dengan umpan balik satu.`, r`$P = \frac{1}{(s+1)(s+2)(s+4)}$ with unity feedback.`], {},
     [r`$s^3 + 7s^2 + 14s + 8 + K$. Untuk pertanyaan ketiga, geser sumbunya: $s = z - 0.5$.`, r`$s^3 + 7s^2 + 14s + 8 + K$. For the third question shift the axis: $s = z - 0.5$.`],
