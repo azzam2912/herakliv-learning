@@ -179,7 +179,7 @@ export const EG_PROBLEMS = [
     },
   },
   {
-    id: 'piringan-kasar', level: 'eg-antena', lesson: 'eg-difraksi', title: T('Piringan yang nggak rata', 'A dish that is not smooth'),
+    id: 'piringan-kasar', level: 'eg-antena', lesson: 'eg-difraksi', title: T('Piringan yang tidak rata', 'A dish that is not smooth'),
     make(rng) {
       const [d, F] = [int(rng, 1, 30), int(rng, 2, 40)]; const lam = C / (F * 1e9); const e = Math.max(0.05, Number(((lam * 1000) / int(rng, 18, 60)).toPrecision(2))); const flat = 20 * log10((PI * d) / lam); const drop = 10 * log10(Math.E) * ((4 * PI * e * 1e-3) / lam) ** 2; const answer = flat - drop;
       return {

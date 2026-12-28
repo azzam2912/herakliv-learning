@@ -138,7 +138,7 @@ export const PHYSICS_PROBLEMS = [
       return {
         given: { m, v, r, s }, unit: 'J', answer,
         ask: T(`Keping ${m} kg melingkar di meja licin dengan laju ${v} m/s di ujung tali yang lewat lubang di pusatnya. Tali ditarik dari jari-jari ${r} m ke ${s} m. Berapa kerja tarikannya?`, `A ${m} kg puck circles on a smooth table at ${v} m/s on a string through a hole at the centre. The string is pulled in from radius ${r} m to ${s} m. How much work does the pull do?`),
-        steps: [T(`Tegangan nggak punya torsi terhadap lubang, jadi $rv$ tetap: $v' = ${f(w)}$ m/s.`, `The tension has no torque about the hole, so $rv$ is constant: $v' = ${f(w)}$ m/s.`), `$W = \\frac12\\cdot${m}\\left(${f(w)}^2-${v}^2\\right) = ${f(answer)}\\ \\text{J}$`],
+        steps: [T(`Tegangan tali tidak punya torsi terhadap lubang, jadi $rv$ tetap: $v' = ${f(w)}$ m/s.`, `The tension has no torque about the hole, so $rv$ is constant: $v' = ${f(w)}$ m/s.`), `$W = \\frac12\\cdot${m}\\left(${f(w)}^2-${v}^2\\right) = ${f(answer)}\\ \\text{J}$`],
       };
     },
   },
