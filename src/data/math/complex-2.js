@@ -2,175 +2,220 @@
 import { lesson } from '../notation.js';
 
 export const RESIDUES = [
-lesson('vk-deret', 'vk-residu', 'Deret Taylor dan Laurent ¦ Taylor and Laurent series', 'Deret berhenti konvergen persis di titik rusak terdekat, walau titik itu nggak kelihatan dari garis real. ¦ A series stops converging exactly at the nearest bad point, even when that point cannot be seen from the real line.', String.raw`
-. $\frac1{1+x^2}$ mulus di seluruh garis real, tapi deretnya $1-x^2+x^4-\dots$ meledak begitu $|x|>1$. Dari garis real itu misteri. Dari bidang kompleks jelas: ada kutub di $\pm i$, berjarak 1. ¦ $\frac1{1+x^2}$ is smooth on the whole real line, yet its series $1-x^2+x^4-\dots$ blows up as soon as $|x|>1$. Seen from the real line that is a mystery. From the complex plane it is clear: there are poles at $\pm i$, at distance 1.
+lesson('vk-deret', 'vk-residu', 'Deret Taylor dan Laurent ¦ Taylor and Laurent series', 'Bab ini menjelaskan bagaimana sebuah fungsi analitik ditulis sebagai deret pangkat, sampai sejauh mana deret itu berlaku, dan apa yang terjadi di sekitar titik tempat fungsinya rusak. ¦ This chapter explains how an analytic function is written as a power series, how far that series is valid, and what happens around a point where the function goes bad.', String.raw`
+. Fungsi $\frac1{1+x^2}$ mulus di seluruh garis real. Namun [deretnya](#/math/lessons/ka-deret), $1-x^2+x^4-\dots$, tidak konvergen begitu $|x|>1$. Dilihat dari garis real itu sebuah misteri, karena di $x=1$ tidak terjadi apa-apa. Dari bidang kompleks jawabannya langsung terlihat: penyebutnya nol di $z=\pm i$, dan kedua titik itu berjarak 1 dari pusat deret. ¦ The function $\frac1{1+x^2}$ is smooth on the whole real line. Yet its [series](#/math/lessons/ka-deret), $1-x^2+x^4-\dots$, does not converge once $|x|>1$. Seen from the real line that is a mystery, because nothing happens at $x=1$. From the complex plane the answer is visible at once: the denominator is zero at $z=\pm i$, and both points lie at distance 1 from the centre of the series.
+: Titik singular ¦ Singular point :: titik tempat $f$ tidak analitik. Di bab-bab sebelum ini kita menyebutnya titik yang rusak. Ia **terisolasi** kalau $f$ analitik di semua titik lain yang cukup dekat dengannya. ¦ a point where $f$ is not analytic. In the previous chapters we called it a bad point. It is **isolated** if $f$ is analytic at all other points close enough to it.
+: Jari-jari konvergensi ¦ Radius of convergence :: bilangan $R$ sehingga deret $\sum c_n(z-a)^n$ konvergen untuk $|z-a|<R$ dan divergen untuk $|z-a|>R$. ¦ the number $R$ such that the series $\sum c_n(z-a)^n$ converges for $|z-a|<R$ and diverges for $|z-a|>R$.
 & vk-deret Jumlah $N$ suku pertama deret $\frac1{1+x^2}$. Suku tambahan menolong di dalam $|x|<1$ dan merusak di luar. ¦ The first $N$ terms of the series of $\frac1{1+x^2}$. More terms help inside $|x|<1$ and hurt outside.
 # Deret Taylor ¦ Taylor series
-{! $f$ analitik di cakram $|z-a|<R$. Maka $f(z)=\sum_{n\ge0}\frac{f^{(n)}(a)}{n!}(z-a)^n$ di seluruh cakram itu. ¦ $f$ is analytic on the disc $|z-a|<R$. Then $f(z)=\sum_{n\ge0}\frac{f^{(n)}(a)}{n!}(z-a)^n$ on that whole disc.
-. **Asumsi:** analitik di seluruh cakram. Jadi jari-jari konvergensinya paling sedikit jarak ke titik rusak terdekat. ¦ **Assumption:** analytic on the whole disc. So the radius of convergence is at least the distance to the nearest bad point.
-. Ambil $|z-a|<\rho<R$ dan $C:|w-a|=\rho$. Tulis inti Cauchy sebagai deret geometri dengan rasio $q=\frac{z-a}{w-a}$, $|q|<1$: $\frac1{w-z}=\frac1{w-a}\sum_nq^n$ ✓. ¦ Take $|z-a|<\rho<R$ and $C:|w-a|=\rho$. Write Cauchy's kernel as a geometric series with ratio $q=\frac{z-a}{w-a}$, $|q|<1$: $\frac1{w-z}=\frac1{w-a}\sum_nq^n$ ✓.
-. Kalikan $\frac{f(w)}{2\pi i}$ dan integralkan. Sisa setelah $N$ suku paling banyak $\frac{M|q|^N}{1-|q|}\to0$, jadi suku-sukunya boleh diintegralkan satu per satu ✓. Tiap suku adalah rumus turunan Cauchy. $\blacksquare$ ¦ Multiply by $\frac{f(w)}{2\pi i}$ and integrate. The rest after $N$ terms is at most $\frac{M|q|^N}{1-|q|}\to0$, so the terms may be integrated one by one ✓. Each term is Cauchy's formula for a derivative. $\blacksquare$
-. Kalau deretnya konvergen di cakram yang lebih besar, jumlahnya analitik di sana, jadi titik rusak itu sebenarnya nggak ada. Jari-jarinya karena itu **persis** jarak ke titik rusak terdekat. ¦ If the series converged on a larger disc, its sum would be analytic there, and the bad point would not exist. So the radius is **exactly** the distance to the nearest bad point.
+. Untuk fungsi real, turunan yang lengkap di satu titik belum menjamin bahwa deret Taylornya kembali ke fungsi itu. Untuk fungsi analitik jaminannya ada, dan kita bahkan tahu persis sampai sejauh mana. ¦ For real functions, having all derivatives at one point does not guarantee that the Taylor series gives the function back. For analytic functions the guarantee exists, and we even know exactly how far it reaches.
+{! Kalau $f$ analitik di cakram $|z-a|<R$, maka $f(z)=\sum_{n\ge0}\frac{f^{(n)}(a)}{n!}(z-a)^n$ di seluruh cakram itu. ¦ If $f$ is analytic on the disc $|z-a|<R$, then $f(z)=\sum_{n\ge0}\frac{f^{(n)}(a)}{n!}(z-a)^n$ on that whole disc.
+. **Asumsi:** $f$ analitik di seluruh cakram itu, tanpa satu titik singular pun. ¦ **Assumption:** $f$ is analytic on that whole disc, without a single singular point.
+. **Langkah 1: pilih lingkarannya.** Ambil $z$ tetap dan jari-jari $\rho$ dengan $|z-a|<\rho<R$. Sebut $C$ lingkaran $|w-a|=\rho$. Menurut [rumus integral Cauchy](#/math/lessons/vk-rumus) $f(z)=\frac1{2\pi i}\oint_C\frac{f(w)}{w-z}\,dw$. ¦ **Step 1: choose the circle.** Fix $z$ and take a radius $\rho$ with $|z-a|<\rho<R$. Call $C$ the circle $|w-a|=\rho$. By [Cauchy’s integral formula](#/math/lessons/vk-rumus) $f(z)=\frac1{2\pi i}\oint_C\frac{f(w)}{w-z}\,dw$.
+. **Langkah 2: tulis pecahannya sebagai deret geometri.** Ambil $q=\frac{z-a}{w-a}$. Di $C$ berlaku $|q|<1$, jadi $\frac1{w-z}=\frac1{w-a}\cdot\frac1{1-q}=\frac1{w-a}\sum_{n\ge0}q^n$. ¦ **Step 2: write the fraction as a geometric series.** Take $q=\frac{z-a}{w-a}$. On $C$ we have $|q|<1$, so $\frac1{w-z}=\frac1{w-a}\cdot\frac1{1-q}=\frac1{w-a}\sum_{n\ge0}q^n$.
+. **Langkah 3: integralkan suku demi suku.** Itu boleh, karena sisa sesudah $N$ suku paling besar $\frac{M|q|^N}{1-|q|}\to0$, dengan $M$ nilai terbesar $|f|$ di $C$. Suku ke-$n$ adalah $(z-a)^n\cdot\frac1{2\pi i}\oint_C\frac{f(w)}{(w-a)^{n+1}}\,dw$, dan menurut rumus turunan Cauchy itu $\frac{f^{(n)}(a)}{n!}(z-a)^n$. $\blacksquare$ ¦ **Step 3: integrate term by term.** That is allowed, because the rest after $N$ terms is at most $\frac{M|q|^N}{1-|q|}\to0$, with $M$ the largest value of $|f|$ on $C$. Term $n$ is $(z-a)^n\cdot\frac1{2\pi i}\oint_C\frac{f(w)}{(w-a)^{n+1}}\,dw$, and by Cauchy’s formula for derivatives that is $\frac{f^{(n)}(a)}{n!}(z-a)^n$. $\blacksquare$
+. **Artinya.** Jari-jari konvergensi sama persis dengan jarak dari $a$ ke titik singular terdekat. Ia tidak bisa lebih kecil, menurut teorema ini. Ia juga tidak bisa lebih besar: jumlah deretnya analitik, jadi titik itu ternyata tidak singular sama sekali. ¦ **What it means.** The radius of convergence is exactly the distance from $a$ to the nearest singular point. It cannot be smaller, by this theorem. It cannot be larger either: the sum of the series is analytic, so that point would not be singular after all.
+. **Batas berlakunya:** kesimpulan kedua dikecualikan untuk titik singular yang bisa dihapus, yang dijelaskan di bawah. Titik seperti itu tidak dihitung. ¦ **Where it stops:** the second conclusion excludes removable singular points, which are explained below. Such points do not count.
 }
 # Deret Laurent ¦ Laurent series
-{! $f$ analitik di cincin $r<|z-a|<R$. Maka $f(z)=\sum_{n=-\infty}^\infty c_n(z-a)^n$ dengan $c_n=\frac1{2\pi i}\oint\frac{f(w)}{(w-a)^{n+1}}dw$, dan koefisiennya cuma satu kemungkinan. ¦ $f$ is analytic on the ring $r<|z-a|<R$. Then $f(z)=\sum_{n=-\infty}^\infty c_n(z-a)^n$ with $c_n=\frac1{2\pi i}\oint\frac{f(w)}{(w-a)^{n+1}}dw$, and no other coefficients are possible.
-. **Asumsi:** cuma cincinnya. Di dalam $|z-a|\le r$ apa saja boleh terjadi. ¦ **Assumption:** only the ring. Inside $|z-a|\le r$ anything may happen.
-. Deformasi memberi $f(z)=\frac1{2\pi i}\left(\oint_{\text{luar}}-\oint_{\text{dalam}}\right)\frac{f(w)}{w-z}dw$. Lingkaran luar memberi pangkat $\ge0$ seperti tadi ✓. ¦ Deformation gives $f(z)=\frac1{2\pi i}\left(\oint_{\text{outer}}-\oint_{\text{inner}}\right)\frac{f(w)}{w-z}dw$. The outer circle gives the powers $\ge0$ as before ✓.
-. Di lingkaran dalam $|w-a|<|z-a|$, jadi $-\frac1{w-z}=\frac1{z-a}\sum_{m\ge0}\left(\frac{w-a}{z-a}\right)^m$: pangkat negatif ✓. ¦ On the inner circle $|w-a|<|z-a|$, so $-\frac1{w-z}=\frac1{z-a}\sum_{m\ge0}\left(\frac{w-a}{z-a}\right)^m$: the negative powers ✓.
-. Tunggal: kalikan deret mana pun dengan $(z-a)^{-m-1}$ dan integralkan keliling. Cuma satu suku yang bertahan, dan ia memberi $2\pi ic_m$ ✓. $\blacksquare$ ¦ Unique: multiply any such series by $(z-a)^{-m-1}$ and integrate round. Only one term survives, and it gives $2\pi ic_m$ ✓. $\blacksquare$
-. **Batas berlakunya:** tunggal **di cincin itu**. Cincin lain memberi deret lain untuk fungsi yang sama. ¦ **Where it stops:** unique **on that ring**. Another ring gives another series for the same function.
+. Bagaimana kalau kita ingin sebuah deret tepat di sekitar titik singularnya? Deret Taylor tidak bisa, karena $f(a)$ bahkan tidak ada. Jalan keluarnya: izinkan juga pangkat negatif. ¦ What if we want a series right around the singular point? A Taylor series is impossible, because $f(a)$ does not even exist. The way out: allow negative powers as well.
+: Deret Laurent ¦ Laurent series :: deret $\sum_{n=-\infty}^\infty c_n(z-a)^n$. Suku-suku dengan $n<0$ disebut **bagian utama**. ¦ a series $\sum_{n=-\infty}^\infty c_n(z-a)^n$. The terms with $n<0$ are called the **principal part**.
+{! Kalau $f$ analitik di cincin $r<|z-a|<R$, maka $f(z)=\sum_{n=-\infty}^\infty c_n(z-a)^n$ dengan $c_n=\frac1{2\pi i}\oint\frac{f(w)}{(w-a)^{n+1}}\,dw$, dan koefisien lain tidak mungkin. ¦ If $f$ is analytic on the ring $r<|z-a|<R$, then $f(z)=\sum_{n=-\infty}^\infty c_n(z-a)^n$ with $c_n=\frac1{2\pi i}\oint\frac{f(w)}{(w-a)^{n+1}}\,dw$, and no other coefficients are possible.
+. **Asumsi:** $f$ analitik hanya di cincin itu. Di dalam $|z-a|\le r$ apa saja boleh terjadi. Integralnya diambil di lingkaran mana pun di dalam cincin. ¦ **Assumption:** $f$ is analytic only on that ring. Inside $|z-a|\le r$ anything may happen. The integral is taken on any circle within the ring.
+. **Langkah 1: dua lingkaran.** Ambil dua lingkaran di dalam cincin, dengan $z$ di antara keduanya. Menurut [teorema deformasi](#/math/lessons/vk-cauchy) $f(z)$ adalah integral di lingkaran luar dikurangi integral di lingkaran dalam, masing-masing dari $\frac1{2\pi i}\cdot\frac{f(w)}{w-z}$. ¦ **Step 1: two circles.** Take two circles within the ring, with $z$ between them. By the [deformation theorem](#/math/lessons/vk-cauchy) $f(z)$ is the integral on the outer circle minus the integral on the inner circle, each of $\frac1{2\pi i}\cdot\frac{f(w)}{w-z}$.
+. **Langkah 2: lingkaran luar.** Di sana $|w-a|>|z-a|$, dan langkah-langkah untuk deret Taylor memberi pangkat $n\ge0$. ¦ **Step 2: the outer circle.** There $|w-a|>|z-a|$, and the steps for the Taylor series give the powers $n\ge0$.
+. **Langkah 3: lingkaran dalam.** Di sana $|w-a|<|z-a|$, jadi deret geometrinya harus dibalik: $-\frac1{w-z}=\frac1{z-a}\sum_{m\ge0}\left(\frac{w-a}{z-a}\right)^m$. Ini memberi pangkat negatif. ¦ **Step 3: the inner circle.** There $|w-a|<|z-a|$, so the geometric series must be turned round: $-\frac1{w-z}=\frac1{z-a}\sum_{m\ge0}\left(\frac{w-a}{z-a}\right)^m$. This gives the negative powers.
+. **Langkah 4: tidak ada kemungkinan lain.** Kalikan deret seperti itu dengan $(z-a)^{-m-1}$ dan integralkan sekali putar. Hanya satu suku yang bertahan, dan ia memberi $2\pi ic_m$. Jadi $c_m$ ditentukan oleh $f$. $\blacksquare$ ¦ **Step 4: no other possibility.** Multiply such a series by $(z-a)^{-m-1}$ and integrate over one turn. Only one term survives, and it gives $2\pi ic_m$. So $c_m$ is fixed by $f$. $\blacksquare$
+. **Batas berlakunya:** koefisiennya tunggal **di cincin itu**. Cincin lain memberi deret lain untuk fungsi yang sama. ¦ **Where it stops:** the coefficients are unique **on that ring**. Another ring gives another series for the same function.
 }
-{= Uraikan $f=\frac1{(z-1)(z-2)}=\frac1{z-2}-\frac1{z-1}$ di ketiga daerahnya. ¦ Expand $f=\frac1{(z-1)(z-2)}=\frac1{z-2}-\frac1{z-1}$ on its three regions.
-. $|z|<1$: $\sum_{n\ge0}\left(1-\frac1{2^{n+1}}\right)z^n$. ¦ For $|z|<1$: $\sum_{n\ge0}\left(1-\frac1{2^{n+1}}\right)z^n$.
-. $1<|z|<2$: $-\sum_{n\ge0}\frac{z^n}{2^{n+1}}-\sum_{n\ge1}z^{-n}$. ¦ For $1<|z|<2$: $-\sum_{n\ge0}\frac{z^n}{2^{n+1}}-\sum_{n\ge1}z^{-n}$.
-. $|z|>2$: $\sum_{n\ge1}\left(2^{n-1}-1\right)z^{-n}$. ¦ For $|z|>2$: $\sum_{n\ge1}\left(2^{n-1}-1\right)z^{-n}$.
-. Tiga deret, satu fungsi. Di [transformasi Z](#/signals/lessons/transformasi-z) ketiganya adalah tiga **sinyal** berbeda: antikausal, dua sisi, dan kausal. Itu alasan daerah konvergensi harus selalu disebut. ¦ Three series, one function. In the [Z-transform](#/signals/lessons/transformasi-z) they are three different **signals**: anticausal, two-sided and causal. That is why the region of convergence must always be stated.
+{= Uraikan $f=\frac1{(z-1)(z-2)}$ dalam pangkat $z$, di ketiga daerah yang dibatasi oleh titik singularnya. ¦ Expand $f=\frac1{(z-1)(z-2)}$ in powers of $z$, on the three regions bounded by its singular points.
+. **Pecahan parsial.** $f=\frac1{z-2}-\frac1{z-1}$. Untuk setiap pecahan kita pilih deret geometri yang konvergen di daerah itu. ¦ **Partial fractions.** $f=\frac1{z-2}-\frac1{z-1}$. For each fraction we choose the geometric series that converges on the region.
+. **Daerah $|z|<1$:** kedua pecahan memakai pangkat positif, dan $f=\sum_{n\ge0}\left(1-\frac1{2^{n+1}}\right)z^n$. ¦ **The region $|z|<1$:** both fractions use positive powers, and $f=\sum_{n\ge0}\left(1-\frac1{2^{n+1}}\right)z^n$.
+. **Daerah $1<|z|<2$:** pecahan kedua dibalik, dan $f=-\sum_{n\ge0}\frac{z^n}{2^{n+1}}-\sum_{n\ge1}z^{-n}$. ¦ **The region $1<|z|<2$:** the second fraction is turned round, and $f=-\sum_{n\ge0}\frac{z^n}{2^{n+1}}-\sum_{n\ge1}z^{-n}$.
+. **Daerah $|z|>2$:** keduanya dibalik, dan $f=\sum_{n\ge1}\left(2^{n-1}-1\right)z^{-n}$. ¦ **The region $|z|>2$:** both are turned round, and $f=\sum_{n\ge1}\left(2^{n-1}-1\right)z^{-n}$.
+. **Artinya.** Tiga deret untuk satu fungsi. Di [transformasi Z](#/signals/lessons/transformasi-z) ketiganya adalah tiga **sinyal** yang berbeda: yang antikausal, yang dua sisi, dan yang kausal. Itulah alasan daerah konvergensinya harus selalu disebut. ¦ **What it means.** Three series for one function. In the [Z-transform](#/signals/lessons/transformasi-z) they are three different **signals**: an anticausal, a two-sided and a causal one. That is why the region of convergence must always be stated.
 }
-# Jenis titik rusak ¦ Kinds of bad points
-| Bagian negatif di sekitar $a$ ¦ Negative part around $a$ | Nama ¦ Name | Perilaku ¦ Behaviour
-| Kosong ¦ Empty | Bisa dihapus ¦ Removable | $f$ terbatas ¦ $f$ is bounded
-| Sampai $(z-a)^{-m}$ ¦ Down to $(z-a)^{-m}$ | Kutub orde $m$ ¦ A pole of order $m$ | $\lvert f\rvert\to\infty$
-| Nggak pernah berhenti ¦ Never ends | Esensial ¦ Essential | Mendekati nilai apa saja ¦ Comes near any value
-{! (Riemann) Kalau $f$ analitik dan terbatas di $0<|z-a|<R$, maka $a$ bisa dihapus: ada satu nilai $f(a)$ yang membuatnya analitik. ¦ (Riemann) If $f$ is analytic and bounded on $0<|z-a|<R$, then $a$ is removable: one value $f(a)$ makes it analytic.
-. **Asumsi:** $|f|\le M$ di sekitar $a$. ¦ **Assumption:** $|f|\le M$ near $a$.
-. Untuk $n\ge1$, ML di lingkaran berjari-jari $\rho$: $|c_{-n}|\le M\rho^n$. $\rho$ boleh sekecil apa pun, jadi $c_{-n}=0$ ✓. Yang tersisa deret Taylor. $\blacksquare$ ¦ For $n\ge1$, ML on a circle of radius $\rho$: $|c_{-n}|\le M\rho^n$. Since $\rho$ may be as small as we like, $c_{-n}=0$ ✓. What remains is a Taylor series. $\blacksquare$
+# Jenis titik singular ¦ Kinds of singular points
+. Deret Laurent di sekitar sebuah titik singular yang terisolasi memberi tahu seberapa parah keadaannya. Kita hanya perlu melihat bagian utamanya. ¦ The Laurent series around an isolated singular point tells how bad things are. We only need to look at its principal part.
+| Bagian utama di sekitar $a$ ¦ Principal part around $a$ | Nama ¦ Name | Perilaku $f$ di dekat $a$ ¦ Behaviour of $f$ near $a$ |
+| Kosong ¦ Empty | Bisa dihapus ¦ Removable | Terbatas ¦ Bounded |
+| Berhenti di $(z-a)^{-m}$ ¦ Stops at $(z-a)^{-m}$ | Kutub orde $m$ ¦ Pole of order $m$ | $\lvert f\rvert\to\infty$ |
+| Tidak pernah berhenti ¦ Never ends | Esensial ¦ Essential | Mendekati nilai apa saja ¦ Comes near any value |
+. Kutub orde 1 disebut kutub **sederhana**. Titik yang bisa dihapus hanyalah sebuah lubang yang bisa ditambal: $\frac{\sin z}z$ tidak ditentukan di 0, tetapi dengan nilai 1 di sana ia analitik. ¦ A pole of order 1 is called a **simple** pole. A removable point is only a hole that can be patched: $\frac{\sin z}z$ is not defined at 0, but with the value 1 there it is analytic.
+{! (Riemann) Kalau $f$ analitik dan terbatas di $0<|z-a|<R$, maka titik singular $a$ bisa dihapus: ada satu nilai $f(a)$ yang membuat $f$ analitik di $a$ juga. ¦ (Riemann) If $f$ is analytic and bounded on $0<|z-a|<R$, then the singular point $a$ is removable: there is one value $f(a)$ that makes $f$ analytic at $a$ as well.
+. **Asumsi:** ada sebuah $M$ dengan $|f|\le M$ di sekitar $a$. ¦ **Assumption:** there is an $M$ with $|f|\le M$ around $a$.
+. **Langkah 1: taksir koefisien negatifnya.** Untuk $n\ge1$ taksiran ML di lingkaran berjari-jari $\rho$ memberi $|c_{-n}|\le M\rho^n$. ¦ **Step 1: estimate the negative coefficients.** For $n\ge1$ the ML estimate on a circle of radius $\rho$ gives $|c_{-n}|\le M\rho^n$.
+. **Langkah 2: susutkan lingkarannya.** $\rho$ boleh sekecil apa pun, dan $c_{-n}$ tidak bergantung padanya. Jadi $c_{-n}=0$. Yang tersisa adalah deret Taylor, dan $f(a)=c_0$. $\blacksquare$ ¦ **Step 2: shrink the circle.** $\rho$ may be as small as we like, and $c_{-n}$ does not depend on it. So $c_{-n}=0$. What is left is a Taylor series, and $f(a)=c_0$. $\blacksquare$
+. **Batas berlakunya:** di garis real ini salah. $\sin\frac1x$ terbatas di sekitar 0, tetapi tidak bisa ditambal. Di bidang kompleks $\sin\frac1z$ memang tidak terbatas. ¦ **Where it stops:** on the real line this is false. $\sin\frac1x$ is bounded around 0, but it cannot be patched. In the complex plane $\sin\frac1z$ is indeed not bounded.
 }
-{= Jenis titik rusak di 0 untuk $\frac{1-\cos z}{z^2}$, $\frac{e^z}{z^3}$, dan $e^{1/z}$, dengan koefisien $c_{-1}$-nya? ¦ The kind of bad point at 0 for $\frac{1-\cos z}{z^2}$, $\frac{e^z}{z^3}$ and $e^{1/z}$, with the coefficient $c_{-1}$?
-. $\frac12-\frac{z^2}{24}+\dots$: bisa dihapus, $c_{-1}=0$. ¦ $\frac12-\frac{z^2}{24}+\dots$: removable, $c_{-1}=0$.
-. $z^{-3}+z^{-2}+\frac12z^{-1}+\dots$: kutub orde 3, $c_{-1}=\frac12$. ¦ $z^{-3}+z^{-2}+\frac12z^{-1}+\dots$: a pole of order 3, $c_{-1}=\frac12$.
-. $1+z^{-1}+\frac1{2!}z^{-2}+\dots$: esensial, $c_{-1}=1$. ¦ $1+z^{-1}+\frac1{2!}z^{-2}+\dots$: essential, $c_{-1}=1$.
+{= Tentukan jenis titik singular di 0 untuk $\frac{1-\cos z}{z^2}$, $\frac{e^z}{z^3}$ dan $e^{1/z}$, dan koefisien $c_{-1}$ masing-masing. ¦ Find the kind of singular point at 0 for $\frac{1-\cos z}{z^2}$, $\frac{e^z}{z^3}$ and $e^{1/z}$, and the coefficient $c_{-1}$ of each.
+. **Yang pertama:** $\frac12-\frac{z^2}{24}+\dots$. Tidak ada pangkat negatif, jadi titiknya bisa dihapus, dan $c_{-1}=0$. ¦ **The first:** $\frac12-\frac{z^2}{24}+\dots$. There are no negative powers, so the point is removable, and $c_{-1}=0$.
+. **Yang kedua:** $z^{-3}+z^{-2}+\frac12z^{-1}+\dots$. Ini kutub orde 3, dan $c_{-1}=\frac12$. ¦ **The second:** $z^{-3}+z^{-2}+\frac12z^{-1}+\dots$. This is a pole of order 3, and $c_{-1}=\frac12$.
+. **Yang ketiga:** $1+z^{-1}+\frac1{2!}z^{-2}+\dots$. Pangkat negatifnya tidak berhenti, jadi titiknya esensial, dan $c_{-1}=1$. ¦ **The third:** $1+z^{-1}+\frac1{2!}z^{-2}+\dots$. The negative powers do not end, so the point is essential, and $c_{-1}=1$.
 }
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Artinya ¦ Meaning |
+| Deret Taylor ¦ Taylor series | $c_n=\frac{f^{(n)}(a)}{n!}$, untuk $n\ge0$ ¦ $c_n=\frac{f^{(n)}(a)}{n!}$, for $n\ge0$ |
+| Jari-jari konvergensi ¦ Radius of convergence | Jarak ke titik singular terdekat ¦ Distance to the nearest singular point |
+| Deret Laurent ¦ Laurent series | Juga pangkat negatif, berlaku di sebuah cincin ¦ Negative powers too, valid on a ring |
+| Kutub orde $m$ ¦ Pole of order $m$ | Pangkat terendahnya $-m$ ¦ The lowest power is $-m$ |
+| $c_{-1}$ | Koefisien yang menentukan integral di sekitar $a$ ¦ The coefficient that fixes the integral around $a$ |
 # Tantangan ¦ Challenges
-{ (Fibonacci) $F(z)=\sum F_nz^n=\frac z{1-z-z^2}$. Cari jari-jari konvergensinya, dan pakai untuk menjelaskan kenapa $\frac{F_{n+1}}{F_n}\to1.618$. ¦ (Fibonacci) $F(z)=\sum F_nz^n=\frac z{1-z-z^2}$. Find its radius of convergence, and use it to explain why $\frac{F_{n+1}}{F_n}\to1.618$.
-. Akar $1-z-z^2$: $\frac{-1\pm\sqrt5}2$, yaitu $0.618$ dan $-1.618$. Jadi $R=0.618=\frac1\varphi$ ✓. ¦ The roots of $1-z-z^2$: $\frac{-1\pm\sqrt5}2$, that is $0.618$ and $-1.618$. So $R=0.618=\frac1\varphi$ ✓.
-. Pecahan parsial: kutub terdekat memberi $\varphi^n/\sqrt5$, yang lain $(-0.618)^n/\sqrt5$ dan mati. Umumnya, titik rusak terdekat menentukan pertumbuhan koefisien, sama seperti kutub menentukan peluruhan sinyal. $\blacksquare$ ¦ Partial fractions: the nearest pole gives $\varphi^n/\sqrt5$, the other $(-0.618)^n/\sqrt5$, which dies out. In general the nearest bad point sets the growth of the coefficients, just as poles set the decay of a signal. $\blacksquare$
+{ **Fibonacci.** Bilangan Fibonacci adalah $F_0=0$, $F_1=1$ dan $F_{n+2}=F_{n+1}+F_n$. Deretnya $F(z)=\sum F_nz^n=\frac z{1-z-z^2}$. Cari jari-jari konvergensinya, dan pakai itu untuk menjelaskan mengapa $\frac{F_{n+1}}{F_n}\to1.618$. ¦ **Fibonacci.** The Fibonacci numbers are $F_0=0$, $F_1=1$ and $F_{n+2}=F_{n+1}+F_n$. Their series is $F(z)=\sum F_nz^n=\frac z{1-z-z^2}$. Find its radius of convergence, and use it to explain why $\frac{F_{n+1}}{F_n}\to1.618$.
+. **Titik singularnya.** Akar $1-z-z^2$ adalah $\frac{-1\pm\sqrt5}2$, yaitu $0.618$ dan $-1.618$. Jadi $R=0.618=\frac1\varphi$, dengan $\varphi=1.618$. ¦ **The singular points.** The roots of $1-z-z^2$ are $\frac{-1\pm\sqrt5}2$, that is $0.618$ and $-1.618$. So $R=0.618=\frac1\varphi$, with $\varphi=1.618$.
+. **Pecahan parsial.** Kutub yang terdekat memberi suku $\frac{\varphi^n}{\sqrt5}$. Kutub yang lain memberi $-\frac{(-0.618)^n}{\sqrt5}$, yang menuju 0. Jadi perbandingan dua bilangan berurutan menuju $\varphi$. ¦ **Partial fractions.** The nearest pole gives the term $\frac{\varphi^n}{\sqrt5}$. The other pole gives $-\frac{(-0.618)^n}{\sqrt5}$, which tends to 0. So the ratio of two successive numbers tends to $\varphi$.
+. **Umumnya** titik singular yang terdekat menentukan pertumbuhan koefisien, sama seperti kutub menentukan peluruhan sebuah sinyal. $\blacksquare$ ¦ **In general** the nearest singular point sets the growth of the coefficients, just as the poles set the decay of a signal. $\blacksquare$
 }
-{ (Bernoulli) Berapa jari-jari konvergensi $\frac z{e^z-1}$ di 0, dan kenapa selain $-\frac z2$ nggak ada pangkat ganjil? ¦ (Bernoulli) What is the radius of convergence of $\frac z{e^z-1}$ at 0, and why are there no odd powers except $-\frac z2$?
-. $e^z=1$ di $z=2\pi ik$. Di 0 titiknya bisa dihapus (nilainya 1). Yang terdekat $\pm2\pi i$: $R=2\pi$. ¦ $e^z=1$ at $z=2\pi ik$. At 0 the point is removable (the value is 1). The nearest are $\pm2\pi i$: $R=2\pi$.
-. $\frac z{e^z-1}+\frac z2=\frac z2\cdot\frac{e^z+1}{e^z-1}=\frac z2\coth\frac z2$, genap. $\blacksquare$ ¦ $\frac z{e^z-1}+\frac z2=\frac z2\cdot\frac{e^z+1}{e^z-1}=\frac z2\coth\frac z2$, which is even. $\blacksquare$
+{ **Bernoulli.** Berapa jari-jari konvergensi deret Taylor $\frac z{e^z-1}$ di sekitar 0? Mengapa selain $-\frac z2$ tidak ada pangkat ganjil di dalamnya? ¦ **Bernoulli.** What is the radius of convergence of the Taylor series of $\frac z{e^z-1}$ around 0? Why does it contain no odd powers except $-\frac z2$?
+. **Jari-jarinya.** $e^z=1$ di $z=2\pi ik$. Di 0 titiknya bisa dihapus, dengan nilai 1. Yang terdekat berikutnya $\pm2\pi i$, jadi $R=2\pi$. ¦ **The radius.** $e^z=1$ at $z=2\pi ik$. At 0 the point is removable, with the value 1. The next nearest are $\pm2\pi i$, so $R=2\pi$.
+. **Pangkatnya.** $\frac z{e^z-1}+\frac z2=\frac z2\cdot\frac{e^z+1}{e^z-1}=\frac z2\coth\frac z2$. Fungsi ini genap, karena $\coth$ ganjil. $\blacksquare$ ¦ **The powers.** $\frac z{e^z-1}+\frac z2=\frac z2\cdot\frac{e^z+1}{e^z-1}=\frac z2\coth\frac z2$. This function is even, because $\coth$ is odd. $\blacksquare$
 }
-{ (Casorati-Weierstrass) Di sekitar titik esensial $a$, buktikan $f$ mendekati **setiap** bilangan $w$ sedekat apa pun. ¦ (Casorati-Weierstrass) Near an essential point $a$, prove that $f$ comes as close as you like to **every** number $w$.
-. Andaikan $|f-w|\ge\delta$ di $0<|z-a|<R$. Maka $g=\frac1{f-w}$ terbatas, jadi menurut Riemann bisa dilanjutkan ke $a$ ✓. ¦ Suppose $|f-w|\ge\delta$ on $0<|z-a|<R$. Then $g=\frac1{f-w}$ is bounded, so by Riemann it extends to $a$ ✓.
-. $f=w+\frac1g$. Kalau $g(a)\ne0$, $f$ terbatas. Kalau $g(a)=0$ dengan orde $m$, $f$ punya kutub orde $m$. Dua-duanya bukan esensial. $\blacksquare$ ¦ $f=w+\frac1g$. If $g(a)\ne0$, $f$ is bounded. If $g(a)=0$ of order $m$, $f$ has a pole of order $m$. Neither is essential. $\blacksquare$
+{ **Casorati-Weierstrass.** $a$ sebuah titik esensial dari $f$. Buktikan bahwa di setiap cakram kecil di sekitar $a$ nilai $f$ mendekati **setiap** bilangan $w$ sedekat apa pun. ¦ **Casorati-Weierstrass.** $a$ is an essential point of $f$. Prove that on every small disc around $a$ the values of $f$ come as close as you like to **every** number $w$.
+. **Andaikan tidak.** Maka ada $w$, $\delta>0$ dan $R$ dengan $|f-w|\ge\delta$ untuk $0<|z-a|<R$. Jadi $g=\frac1{f-w}$ terbatas, dan menurut Riemann ia bisa dilanjutkan ke $a$. ¦ **Suppose not.** Then there are $w$, $\delta>0$ and $R$ with $|f-w|\ge\delta$ for $0<|z-a|<R$. So $g=\frac1{f-w}$ is bounded, and by Riemann it can be extended to $a$.
+. **Kembali ke $f$.** $f=w+\frac1g$. Kalau $g(a)\ne0$, $f$ terbatas di sekitar $a$. Kalau $g$ punya nol berorde $m$ di $a$, $f$ punya kutub orde $m$. Dua-duanya bukan titik esensial. $\blacksquare$ ¦ **Back to $f$.** $f=w+\frac1g$. If $g(a)\ne0$, $f$ is bounded around $a$. If $g$ has a zero of order $m$ at $a$, $f$ has a pole of order $m$. Neither is an essential point. $\blacksquare$
 }
-? Jari-jari konvergensi deret Taylor $\frac1{z^2-6z+25}$ di $z=0$? ¦ The radius of convergence of the Taylor series of $\frac1{z^2-6z+25}$ at $z=0$?
+? Berapa jari-jari konvergensi deret Taylor $\frac1{z^2-6z+25}$ di sekitar $z=0$? ¦ What is the radius of convergence of the Taylor series of $\frac1{z^2-6z+25}$ around $z=0$?
 + 5
 - 3
 - 4
 - 25
-^ Kutubnya $3\pm4i$. ¦ The poles are $3\pm4i$.
-? $\tan z$ di $z=0$: jari-jarinya? ¦ $\tan z$ at $z=0$: the radius?
+^ Kutubnya $3\pm4i$, dan keduanya berjarak 5 dari 0. ¦ The poles are $3\pm4i$, and both lie at distance 5 from 0.
+? Berapa jari-jari konvergensi deret Taylor $\tan z$ di sekitar $z=0$? ¦ What is the radius of convergence of the Taylor series of $\tan z$ around $z=0$?
 + $\frac\pi2$
 - $\pi$
 - 1
 - Tak hingga ¦ Infinite
-^ $\cos z=0$ pertama di $\pm\frac\pi2$. ¦ $\cos z=0$ first at $\pm\frac\pi2$.
-? Titik 0 dari $\frac{\sin z}{z^4}$? ¦ The point 0 of $\frac{\sin z}{z^4}$?
+^ Nol terdekat dari $\cos z$ adalah $\pm\frac\pi2$. ¦ The nearest zeros of $\cos z$ are $\pm\frac\pi2$.
+? Titik singular jenis apa yang dimiliki $\frac{\sin z}{z^4}$ di 0? ¦ What kind of singular point does $\frac{\sin z}{z^4}$ have at 0?
 + Kutub orde 3 ¦ A pole of order 3
 - Kutub orde 4 ¦ A pole of order 4
-- Bisa dihapus ¦ Removable
-- Esensial ¦ Essential
-^ $z^{-3}-\frac16z^{-1}+\dots$
-? Koefisien $z^{-1}$ dari $z^2e^{1/z}$? ¦ The coefficient of $z^{-1}$ in $z^2e^{1/z}$?
+- Titik yang bisa dihapus ¦ A removable point
+- Titik esensial ¦ An essential point
+^ Deretnya $z^{-3}-\frac16z^{-1}+\dots$, karena $\sin z$ sendiri mulai dengan $z$. ¦ Its series is $z^{-3}-\frac16z^{-1}+\dots$, because $\sin z$ itself starts with $z$.
+? Berapa koefisien $z^{-1}$ dari $z^2e^{1/z}$? ¦ What is the coefficient of $z^{-1}$ in $z^2e^{1/z}$?
 + $\frac16$
 - $\frac12$
 - 1
 - 0
-^ $\frac{z^2}{3!z^3}$.
-? $\frac1{z-3}$ untuk $|z|>3$? ¦ $\frac1{z-3}$ for $|z|>3$?
+^ Ia berasal dari suku $z^2\cdot\frac1{3!\,z^3}$. ¦ It comes from the term $z^2\cdot\frac1{3!\,z^3}$.
+? Apa deret $\frac1{z-3}$ yang berlaku untuk $|z|>3$? ¦ Which series of $\frac1{z-3}$ is valid for $|z|>3$?
 + $\sum_{n\ge1}3^{n-1}z^{-n}$
 - $-\sum_{n\ge0}\frac{z^n}{3^{n+1}}$
 - $\sum_{n\ge0}3^nz^n$
 - $\sum_{n\ge1}3^nz^{-n}$
-^ $\frac1z\cdot\frac1{1-3/z}$.
-? $f$ terbatas di $0<|z|<1$ dan analitik di sana. Yang pasti benar? ¦ $f$ is bounded and analytic on $0<|z|<1$. What must be true?
+^ Tulis $\frac1z\cdot\frac1{1-3/z}$ dan pakai deret geometri dengan rasio $\frac3z$. ¦ Write $\frac1z\cdot\frac1{1-3/z}$ and use the geometric series with ratio $\frac3z$.
+? $f$ analitik dan terbatas di $0<|z|<1$. Apa yang pasti benar? ¦ $f$ is analytic and bounded on $0<|z|<1$. What must be true?
 + $\lim_{z\to0}f(z)$ ada ¦ $\lim_{z\to0}f(z)$ exists
 - $f$ konstan ¦ $f$ is constant
 - $f$ punya kutub di 0 ¦ $f$ has a pole at 0
-- $f(0)=0$
-^ Teorema Riemann. ¦ Riemann's theorem.
+- $\lim_{z\to0}f(z)=0$ ¦ The limit $\lim_{z\to0}f(z)$ equals 0
+^ Menurut teorema Riemann titik 0 bisa dihapus. ¦ By Riemann’s theorem the point 0 is removable.
 `),
-lesson('vk-residu', 'vk-residu', 'Teorema residu ¦ The residue theorem', 'Integral keliling adalah jumlah satu koefisien dari tiap titik rusak. Integral real yang sulit jadi soal aljabar. ¦ An integral round a loop is the sum of one coefficient from each bad point. Hard real integrals turn into algebra.', String.raw`
-. Dari deret Laurent, cuma suku $\frac{c_{-1}}{z-a}$ yang bertahan setelah satu putaran. Koefisien itu disebut **residu**, $\operatorname{Res}_af$. ¦ Of a Laurent series only the term $\frac{c_{-1}}{z-a}$ survives one turn. That coefficient is called the **residue**, $\operatorname{Res}_af$.
+lesson('vk-residu', 'vk-residu', 'Teorema residu ¦ The residue theorem', 'Bab ini menjelaskan bagaimana integral sekali putar ditentukan oleh satu koefisien dari setiap titik singular di dalamnya, dan bagaimana hal itu menyelesaikan integral real yang sulit. ¦ This chapter explains how an integral over one loop is fixed by one coefficient from each singular point inside, and how that solves hard real integrals.', String.raw`
+. Integral real seperti $\int_{-\infty}^\infty\frac{dx}{1+x^4}$ bisa dihitung dengan antiturunan, tetapi pekerjaannya panjang. Integral sepanjang kurva tertutup jauh lebih murah: tidak perlu antiturunan sama sekali. Bab ini menunjukkan caranya, lalu mengubah integral real menjadi integral seperti itu. ¦ A real integral such as $\int_{-\infty}^\infty\frac{dx}{1+x^4}$ can be done with an antiderivative, but it is a lot of work. An integral around a closed curve is much cheaper: no antiderivative is needed at all. This chapter shows how, and then turns real integrals into integrals of that kind.
+: Residu ¦ Residue :: $\operatorname{Res}_af$, koefisien $c_{-1}$ dari [deret Laurent](#/math/lessons/vk-deret) $f$ di sekitar titik singular $a$. ¦ $\operatorname{Res}_af$, the coefficient $c_{-1}$ of the [Laurent series](#/math/lessons/vk-deret) of $f$ around the singular point $a$.
+. Namanya berarti "yang tersisa". Kalau deret itu diintegralkan sekali mengelilingi $a$, semua suku hilang kecuali $\frac{c_{-1}}{z-a}$. ¦ The name means "what is left over". If the series is integrated once around $a$, all terms vanish except $\frac{c_{-1}}{z-a}$.
 # Teorema dan cara menghitungnya ¦ The theorem and how to compute with it
-{! $f$ analitik di $C$ dan di dalamnya, kecuali di titik $a_1,\dots,a_k$ di dalam. Maka $\oint_Cf\,dz=2\pi i\sum_j\operatorname{Res}_{a_j}f$. ¦ $f$ is analytic on $C$ and inside it, except at points $a_1,\dots,a_k$ inside. Then $\oint_Cf\,dz=2\pi i\sum_j\operatorname{Res}_{a_j}f$.
-. **Asumsi:** titik rusaknya berhingga banyaknya, terisolasi, dan nggak ada yang di $C$. Akar dan logaritma nggak masuk hitungan: potongannya bukan titik terisolasi. ¦ **Assumption:** the bad points are finitely many, isolated, and none is on $C$. Roots and logarithms do not qualify: their cuts are not isolated points.
-. Deformasi mengecilkan $C$ jadi lingkaran kecil di sekitar tiap $a_j$ ✓. Di tiap lingkaran masukkan deret Laurent dan integralkan suku demi suku: $\oint c_n(z-a_j)^n=0$ kecuali $n=-1$, yang memberi $2\pi ic_{-1}$ ✓. $\blacksquare$ ¦ Deformation shrinks $C$ to small circles around each $a_j$ ✓. On each one put in the Laurent series and integrate term by term: $\oint c_n(z-a_j)^n=0$ except for $n=-1$, which gives $2\pi ic_{-1}$ ✓. $\blacksquare$
+{! Kalau $f$ analitik di kurva tertutup $C$ dan di dalamnya, kecuali di titik-titik $a_1,\dots,a_k$ di dalam $C$, maka $\oint_Cf\,dz=2\pi i\sum_j\operatorname{Res}_{a_j}f$. ¦ If $f$ is analytic on a closed curve $C$ and inside it, except at points $a_1,\dots,a_k$ inside $C$, then $\oint_Cf\,dz=2\pi i\sum_j\operatorname{Res}_{a_j}f$.
+. **Asumsi:** banyaknya titik singular berhingga, semuanya terisolasi, dan tidak ada yang terletak di $C$. ¦ **Assumption:** the number of singular points is finite, all of them are isolated, and none lies on $C$.
+. **Langkah 1: susutkan konturnya.** Menurut [teorema deformasi](#/math/lessons/vk-cauchy) $C$ boleh diganti dengan lingkaran-lingkaran kecil, satu di sekitar setiap $a_j$. ¦ **Step 1: shrink the contour.** By the [deformation theorem](#/math/lessons/vk-cauchy) $C$ may be replaced by small circles, one around each $a_j$.
+. **Langkah 2: masukkan deretnya.** Di setiap lingkaran integralkan deret Laurent suku demi suku. $\oint c_n(z-a_j)^n\,dz=0$ kecuali untuk $n=-1$, yang memberi $2\pi ic_{-1}$. $\blacksquare$ ¦ **Step 2: insert the series.** On each circle integrate the Laurent series term by term. $\oint c_n(z-a_j)^n\,dz=0$ except for $n=-1$, which gives $2\pi ic_{-1}$. $\blacksquare$
+. **Batas berlakunya:** akar dan logaritma tidak termasuk kalau [potongannya](#/math/lessons/vk-bidang) masuk ke dalam $C$. Titik-titik di sebuah potongan tidak terisolasi. ¦ **Where it stops:** roots and logarithms are not covered if their [cut](#/math/lessons/vk-bidang) runs into $C$. The points of a cut are not isolated.
 }
-{! Kutub sederhana dari $f=\frac pq$ dengan $q(a)=0$, $q'(a)\ne0$: $\operatorname{Res}_af=\frac{p(a)}{q'(a)}$. Kutub orde $m$: $\operatorname{Res}_af=\frac1{(m-1)!}\lim_{z\to a}\frac{d^{m-1}}{dz^{m-1}}\left[(z-a)^mf(z)\right]$. ¦ A simple pole of $f=\frac pq$ with $q(a)=0$, $q'(a)\ne0$: $\operatorname{Res}_af=\frac{p(a)}{q'(a)}$. A pole of order $m$: $\operatorname{Res}_af=\frac1{(m-1)!}\lim_{z\to a}\frac{d^{m-1}}{dz^{m-1}}\left[(z-a)^mf(z)\right]$.
-. **Asumsi:** $p,q$ analitik di sekitar $a$, dan ordenya memang paling banyak $m$. ¦ **Assumption:** $p,q$ are analytic near $a$, and the order really is at most $m$.
-. $(z-a)^mf=c_{-m}+c_{-m+1}(z-a)+\dots+c_{-1}(z-a)^{m-1}+\dots$. Turunkan $m-1$ kali dan ambil $z\to a$: tersisa $(m-1)!\,c_{-1}$ ✓. ¦ $(z-a)^mf=c_{-m}+c_{-m+1}(z-a)+\dots+c_{-1}(z-a)^{m-1}+\dots$. Differentiate $m-1$ times and let $z\to a$: what is left is $(m-1)!\,c_{-1}$ ✓.
-. Untuk $m=1$: $(z-a)\frac{p}{q}=\frac{p(z)}{(q(z)-q(a))/(z-a)}\to\frac{p(a)}{q'(a)}$ ✓. $\blacksquare$ ¦ For $m=1$: $(z-a)\frac{p}{q}=\frac{p(z)}{(q(z)-q(a))/(z-a)}\to\frac{p(a)}{q'(a)}$ ✓. $\blacksquare$
-. Ini persis metode tutup dan pecahan parsial yang kamu pakai untuk Laplace balik. ¦ This is exactly the cover-up method and the partial fractions that you use for inverse Laplace transforms.
+. Jadi semua pekerjaan sekarang adalah menghitung residu. Untuk kutub ada dua rumus yang tidak memerlukan deretnya. ¦ So all the work is now computing residues. For poles there are two formulas that do not need the series.
+{! Kutub sederhana dari $f=\frac pq$ dengan $q(a)=0$ dan $q'(a)\ne0$ punya $\operatorname{Res}_af=\frac{p(a)}{q'(a)}$. Kutub orde $m$ punya $\operatorname{Res}_af=\frac1{(m-1)!}\lim_{z\to a}\frac{d^{m-1}}{dz^{m-1}}\left[(z-a)^mf(z)\right]$. ¦ A simple pole of $f=\frac pq$ with $q(a)=0$ and $q'(a)\ne0$ has $\operatorname{Res}_af=\frac{p(a)}{q'(a)}$. A pole of order $m$ has $\operatorname{Res}_af=\frac1{(m-1)!}\lim_{z\to a}\frac{d^{m-1}}{dz^{m-1}}\left[(z-a)^mf(z)\right]$.
+. **Asumsi:** $p$ dan $q$ analitik di sekitar $a$, dan orde kutubnya paling tinggi $m$. ¦ **Assumption:** $p$ and $q$ are analytic around $a$, and the order of the pole is at most $m$.
+. **Langkah 1: kutub orde $m$.** $(z-a)^mf=c_{-m}+c_{-m+1}(z-a)+\dots+c_{-1}(z-a)^{m-1}+\dots$. Turunkan $m-1$ kali dan biarkan $z\to a$. Yang tersisa $(m-1)!\,c_{-1}$. ¦ **Step 1: a pole of order $m$.** $(z-a)^mf=c_{-m}+c_{-m+1}(z-a)+\dots+c_{-1}(z-a)^{m-1}+\dots$. Differentiate $m-1$ times and let $z\to a$. What is left is $(m-1)!\,c_{-1}$.
+. **Langkah 2: kutub sederhana.** Dengan $m=1$, ambil limit dari $(z-a)\frac pq$. Karena $q(a)=0$, pembagi $\frac{q(z)}{z-a}=\frac{q(z)-q(a)}{z-a}$ menuju $q'(a)$. $\blacksquare$ ¦ **Step 2: a simple pole.** With $m=1$, take the limit of $(z-a)\frac pq$. Because $q(a)=0$, the divisor $\frac{q(z)}{z-a}=\frac{q(z)-q(a)}{z-a}$ tends to $q'(a)$. $\blacksquare$
+. **Artinya.** Ini persis pecahan parsial yang dipakai di [transformasi Laplace](#/math/lessons/pd-laplace): koefisien $\frac1{s-a}$ adalah residunya. ¦ **What it means.** These are exactly the partial fractions used in the [Laplace transform](#/math/lessons/pd-laplace): the coefficient of $\frac1{s-a}$ is the residue.
+. **Batas berlakunya:** untuk titik esensial tidak ada rumus seperti ini. Di sana deretnya harus dituliskan. ¦ **Where it stops:** for an essential point there is no such formula. There the series must be written out.
 }
 # Integral real lewat kontur ¦ Real integrals through contours
-{= Untuk $a>|b|$, buktikan $\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}$. ¦ For $a>|b|$, show that $\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}$.
-. $z=e^{i\theta}$: $\cos\theta=\frac12\left(z+\frac1z\right)$, $d\theta=\frac{dz}{iz}$. Integralnya jadi $\frac2i\oint\frac{dz}{bz^2+2az+b}$. ¦ $z=e^{i\theta}$: $\cos\theta=\frac12\left(z+\frac1z\right)$, $d\theta=\frac{dz}{iz}$. The integral becomes $\frac2i\oint\frac{dz}{bz^2+2az+b}$.
-. Hasil kali kedua akarnya 1, jadi tepat satu di dalam: $z_1=\frac{-a+\sqrt{a^2-b^2}}b$. Residunya $\frac1{2bz_1+2a}=\frac1{2\sqrt{a^2-b^2}}$. ¦ The product of the two roots is 1, so exactly one is inside: $z_1=\frac{-a+\sqrt{a^2-b^2}}b$. Its residue is $\frac1{2bz_1+2a}=\frac1{2\sqrt{a^2-b^2}}$.
-. $\frac2i\cdot2\pi i\cdot\frac1{2\sqrt{a^2-b^2}}=\frac{2\pi}{\sqrt{a^2-b^2}}$ ✓. Cek $b=0$: $\frac{2\pi}a$ ✓. ¦ $\frac2i\cdot2\pi i\cdot\frac1{2\sqrt{a^2-b^2}}=\frac{2\pi}{\sqrt{a^2-b^2}}$ ✓. Check $b=0$: $\frac{2\pi}a$ ✓.
+. Jenis pertama adalah integral sinus dan kosinus selama satu putaran penuh. Di sini lingkaran satuannya sudah tersedia. ¦ The first kind is an integral of sines and cosines over one full turn. Here the unit circle is already given.
+{= Buktikan $\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}$ untuk $a>|b|>0$. ¦ Show that $\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}$ for $a>|b|>0$.
+. **Ganti variabel.** Dengan $z=e^{i\theta}$ didapat $\cos\theta=\frac12\left(z+\frac1z\right)$ dan $d\theta=\frac{dz}{iz}$. Integralnya menjadi $\frac2i\oint\frac{dz}{bz^2+2az+b}$. ¦ **Change the variable.** With $z=e^{i\theta}$ we get $\cos\theta=\frac12\left(z+\frac1z\right)$ and $d\theta=\frac{dz}{iz}$. The integral becomes $\frac2i\oint\frac{dz}{bz^2+2az+b}$.
+. **Kutub di dalam.** Hasil kali kedua akar penyebutnya 1, jadi tepat satu yang terletak di dalam lingkaran, $z_1=\frac{-a+\sqrt{a^2-b^2}}b$. Residunya $\frac1{2bz_1+2a}=\frac1{2\sqrt{a^2-b^2}}$. ¦ **The pole inside.** The product of the two roots of the denominator is 1, so exactly one lies inside the circle, $z_1=\frac{-a+\sqrt{a^2-b^2}}b$. Its residue is $\frac1{2bz_1+2a}=\frac1{2\sqrt{a^2-b^2}}$.
+. **Hasilnya.** $\frac2i\cdot2\pi i\cdot\frac1{2\sqrt{a^2-b^2}}=\frac{2\pi}{\sqrt{a^2-b^2}}$. Untuk $b\to0$ ini menjadi $\frac{2\pi}a$, seperti seharusnya. ¦ **The result.** $\frac2i\cdot2\pi i\cdot\frac1{2\sqrt{a^2-b^2}}=\frac{2\pi}{\sqrt{a^2-b^2}}$. For $b\to0$ this becomes $\frac{2\pi}a$, as it should.
 }
-. **Resep untuk $\int_{-\infty}^\infty$.** Tutup garis real dengan setengah lingkaran besar di atas. Kalau derajat penyebut paling sedikit 2 lebih besar dari pembilang, busurnya menyumbang paling banyak $\pi R\cdot\frac{\text{konstanta}}{R^2}\to0$. Sisanya jumlah residu di setengah bidang atas. ¦ **The recipe for $\int_{-\infty}^\infty$.** Close the real line with a large half circle above. If the denominator's degree is at least 2 more than the numerator's, the arc contributes at most $\pi R\cdot\frac{\text{const}}{R^2}\to0$. What remains is the sum of the residues in the upper half plane.
+. Jenis kedua adalah integral sepanjang seluruh garis real. Garis itu bukan kurva tertutup, jadi kita menutupnya sendiri. ¦ The second kind is an integral along the whole real line. The line is not a closed curve, so we close it ourselves.
+* Integralkan dulu dari $-R$ ke $R$, dan kembali lewat setengah lingkaran di atas dengan jari-jari $R$. ¦ First integrate from $-R$ to $R$, and return along the half circle above, of radius $R$.
+* Periksa busurnya. Kalau $f$ rasional dan derajat penyebutnya paling sedikit 2 lebih besar daripada pembilangnya, maka $|f|\le\frac K{R^2}$ di busur, dengan $K$ sebuah konstanta. Jadi sumbangannya paling besar $\pi R\cdot\frac K{R^2}\to0$. ¦ Check the arc. If $f$ is rational and the degree of its denominator is at least 2 more than that of its numerator, then $|f|\le\frac K{R^2}$ on the arc, with $K$ a constant. So it contributes at most $\pi R\cdot\frac K{R^2}\to0$.
+* Yang tersisa adalah $2\pi i$ kali jumlah residu di setengah bidang atas. ¦ What remains is $2\pi i$ times the sum of the residues in the upper half plane.
 {= Hitung $\int_{-\infty}^\infty\frac{dx}{1+x^4}$. ¦ Compute $\int_{-\infty}^\infty\frac{dx}{1+x^4}$.
-. Kutub di atas: $a=e^{i\pi/4}$ dan $a=e^{3i\pi/4}$. Residu $\frac1{4a^3}=\frac a{4a^4}=-\frac a4$. ¦ The poles above: $a=e^{i\pi/4}$ and $a=e^{3i\pi/4}$. The residue is $\frac1{4a^3}=\frac a{4a^4}=-\frac a4$.
-. Jumlahnya $-\frac14\cdot i\sqrt2$, jadi $2\pi i\cdot\left(-\frac{i\sqrt2}4\right)=\frac\pi{\sqrt2}=2.221$. ¦ Their sum is $-\frac14\cdot i\sqrt2$, so $2\pi i\cdot\left(-\frac{i\sqrt2}4\right)=\frac\pi{\sqrt2}=2.221$.
+. **Kutubnya.** Di setengah bidang atas $z^4=-1$ punya dua akar, $a=e^{i\pi/4}$ dan $a=e^{3i\pi/4}$. ¦ **The poles.** In the upper half plane $z^4=-1$ has two roots, $a=e^{i\pi/4}$ and $a=e^{3i\pi/4}$.
+. **Residunya.** $\frac1{4a^3}=\frac a{4a^4}=-\frac a4$. Jumlah kedua akar itu $i\sqrt2$, jadi jumlah residunya $-\frac{i\sqrt2}4$. ¦ **The residues.** $\frac1{4a^3}=\frac a{4a^4}=-\frac a4$. The sum of the two roots is $i\sqrt2$, so the sum of the residues is $-\frac{i\sqrt2}4$.
+. **Hasilnya.** $2\pi i\cdot\left(-\frac{i\sqrt2}4\right)=\frac\pi{\sqrt2}=2.221$. ¦ **The result.** $2\pi i\cdot\left(-\frac{i\sqrt2}4\right)=\frac\pi{\sqrt2}=2.221$.
 }
 & vk-busur Untuk $\frac1{1+z^2}$: integral di garis $[-R,R]$, di busurnya, dan batas ML untuk busur itu. Jumlah dua yang pertama selalu $\pi$ begitu $R>1$. ¦ For $\frac1{1+z^2}$: the integral along $[-R,R]$, along the arc, and the ML bound for the arc. The first two always add up to $\pi$ once $R>1$.
-# Residu di tak hingga ¦ The residue at infinity
-{! Untuk fungsi rasional $f$ dengan $f\approx\frac{k}{z}$ untuk $|z|$ besar, jumlah semua residunya $k$. ¦ For a rational function $f$ with $f\approx\frac{k}{z}$ for large $|z|$, the sum of all residues is $k$.
-. **Asumsi:** derajat penyebut paling sedikit satu lebih besar dari pembilang. $k=0$ kalau bedanya dua atau lebih. ¦ **Assumption:** the denominator's degree is at least one more than the numerator's. $k=0$ if it is two or more.
-. Ambil lingkaran $|z|=R$ yang memuat semua kutub. $f=\frac kz+O\left(\frac1{R^2}\right)$, jadi $\oint f\,dz=2\pi ik+O\left(\frac1R\right)$ ✓. Ruas kiri nggak bergantung pada $R$, jadi persis $2\pi ik$, dan teorema residu selesai ✓. $\blacksquare$ ¦ Take a circle $|z|=R$ that contains all poles. $f=\frac kz+O\left(\frac1{R^2}\right)$, so $\oint f\,dz=2\pi ik+O\left(\frac1R\right)$ ✓. The left side does not depend on $R$, so it is exactly $2\pi ik$, and the residue theorem finishes it ✓. $\blacksquare$
-. Pemakaiannya: residu terakhir pecahan parsial gratis. Di Laplace, $k=\lim_{s\to\infty}sF(s)=f(0^+)$: teorema nilai awal. ¦ Its use: the last residue of a partial-fraction expansion is free. For Laplace transforms $k=\lim_{s\to\infty}sF(s)=f(0^+)$: the initial value theorem.
+# Jumlah semua residu ¦ The sum of all residues
+. Untuk fungsi rasional ada sebuah pemeriksaan yang murah: jumlah semua residunya bisa dibaca dari perilaku $f$ yang jauh sekali dari 0. ¦ For rational functions there is a cheap check: the sum of all residues can be read from the behaviour of $f$ very far from 0.
+{! Kalau $f$ rasional dan $zf(z)\to k$ untuk $|z|\to\infty$, maka jumlah semua residunya $k$. ¦ If $f$ is rational and $zf(z)\to k$ as $|z|\to\infty$, then the sum of all its residues is $k$.
+. **Asumsi:** derajat penyebut paling sedikit satu lebih besar daripada pembilang. Kalau bedanya dua atau lebih, $k=0$. ¦ **Assumption:** the degree of the denominator is at least one more than that of the numerator. If the difference is two or more, $k=0$.
+. **Langkah 1: lingkaran besar.** Ambil $|z|=R$ yang memuat semua kutub. Di sana $f=\frac kz$ ditambah sebuah sisa yang paling besar $\frac K{R^2}$. Jadi $\oint f\,dz=2\pi ik$ ditambah sisa yang paling besar $\frac{2\pi K}R$. ¦ **Step 1: a large circle.** Take $|z|=R$ containing all poles. There $f=\frac kz$ plus a rest of at most $\frac K{R^2}$. So $\oint f\,dz=2\pi ik$ plus a rest of at most $\frac{2\pi K}R$.
+. **Langkah 2: jari-jarinya tidak penting.** Menurut teorema residu integral itu tidak bergantung pada $R$. Dengan $R\to\infty$ nilainya tepat $2\pi ik$. $\blacksquare$ ¦ **Step 2: the radius does not matter.** By the residue theorem the integral does not depend on $R$. Letting $R\to\infty$, its value is exactly $2\pi ik$. $\blacksquare$
+. **Artinya.** Residu terakhir dari sebuah pecahan parsial didapat gratis. Untuk transformasi Laplace, $k=\lim_{s\to\infty}sF(s)=f(0^+)$. Itu teorema nilai awal. ¦ **What it means.** The last residue of a partial-fraction expansion comes free. For Laplace transforms, $k=\lim_{s\to\infty}sF(s)=f(0^+)$. That is the initial value theorem.
+. **Batas berlakunya:** $\frac{z^2}{z-1}$ tidak menuju 0 di kejauhan, jadi aturan ini tidak berlaku untuknya. Bagi dulu polinomnya. ¦ **Where it stops:** $\frac{z^2}{z-1}$ does not tend to 0 far away, so this rule does not apply to it. Divide out the polynomial first.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Syaratnya ¦ Condition |
+| $\oint_Cf\,dz=2\pi i\sum\operatorname{Res}$ | Titik singular yang terisolasi di dalam $C$ ¦ Isolated singular points inside $C$ |
+| $\operatorname{Res}_a\frac pq=\frac{p(a)}{q'(a)}$ | Kutub sederhana ¦ Simple pole |
+| $\int_{-\infty}^\infty f\,dx=2\pi i\sum_{\text{Im}>0}\operatorname{Res}$ | Derajat penyebut paling sedikit 2 lebih besar ¦ Degree of the denominator at least 2 higher |
+| $z=e^{i\theta}$ | Untuk integral satu putaran dari $\sin$ dan $\cos$ ¦ For integrals of $\sin$ and $\cos$ over one turn |
+| $\sum\operatorname{Res}=\lim zf(z)$ | Fungsi rasional, semua kutub ¦ Rational function, all poles |
 # Tantangan ¦ Challenges
-{ (Irisan) Buktikan $\int_0^\infty\frac{dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$ untuk $n\ge2$. ¦ (A wedge) Prove $\int_0^\infty\frac{dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$ for $n\ge2$.
-. Pakai irisan bersudut $\frac{2\pi}n$. Di sinar kedua $z=xe^{2\pi i/n}$, $z^n=x^n$, jadi sumbangannya $-e^{2\pi i/n}I$. Busurnya hilang karena $n\ge2$ ✓. ¦ Use a wedge of angle $\frac{2\pi}n$. On the second ray $z=xe^{2\pi i/n}$ and $z^n=x^n$, so it contributes $-e^{2\pi i/n}I$. The arc vanishes because $n\ge2$ ✓.
-. Satu kutub di dalam, $a=e^{i\pi/n}$, residu $-\frac an$. $\left(1-e^{2\pi i/n}\right)I=-\frac{2\pi i}ne^{i\pi/n}$. Bagi dengan $-e^{i\pi/n}$: $2i\sin\frac\pi n\,I=\frac{2\pi i}n$. $\blacksquare$ ¦ One pole inside, $a=e^{i\pi/n}$, with residue $-\frac an$. $\left(1-e^{2\pi i/n}\right)I=-\frac{2\pi i}ne^{i\pi/n}$. Divide by $-e^{i\pi/n}$: $2i\sin\frac\pi n\,I=\frac{2\pi i}n$. $\blacksquare$
+{ **Sebuah irisan.** Buktikan $\int_0^\infty\frac{dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$ untuk $n\ge2$ yang bulat. ¦ **A wedge.** Prove $\int_0^\infty\frac{dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$ for whole $n\ge2$.
+. **Pilih kontur yang cocok.** Pakai irisan lingkaran dengan sudut $\frac{2\pi}n$. Di sinar kedua $z=xe^{2\pi i/n}$, jadi $z^n=x^n$, dan sumbangannya $-e^{2\pi i/n}I$. Busurnya hilang karena $n\ge2$. ¦ **Choose a contour that fits.** Use a wedge of a circle with angle $\frac{2\pi}n$. On the second ray $z=xe^{2\pi i/n}$, so $z^n=x^n$, and its contribution is $-e^{2\pi i/n}I$. The arc vanishes because $n\ge2$.
+. **Satu kutub.** Di dalam irisan hanya ada $a=e^{i\pi/n}$, dengan residu $\frac1{na^{n-1}}=-\frac an$. Jadi $\left(1-e^{2\pi i/n}\right)I=-\frac{2\pi i}ne^{i\pi/n}$. ¦ **One pole.** Inside the wedge there is only $a=e^{i\pi/n}$, with the residue $\frac1{na^{n-1}}=-\frac an$. So $\left(1-e^{2\pi i/n}\right)I=-\frac{2\pi i}ne^{i\pi/n}$.
+. **Selesaikan.** Bagi dengan $-e^{i\pi/n}$: $2i\sin\frac\pi n\cdot I=\frac{2\pi i}n$. $\blacksquare$ ¦ **Finish.** Divide by $-e^{i\pi/n}$: $2i\sin\frac\pi n\cdot I=\frac{2\pi i}n$. $\blacksquare$
 }
-{ (Basel) Pakai $f=\frac{\pi\cot\pi z}{z^2}$ di persegi besar untuk membuktikan $\sum\frac1{n^2}=\frac{\pi^2}6$. ¦ (Basel) Use $f=\frac{\pi\cot\pi z}{z^2}$ on a large square to prove $\sum\frac1{n^2}=\frac{\pi^2}6$.
-. $\pi\cot\pi z$ punya residu 1 di tiap bilangan bulat, jadi $f$ punya residu $\frac1{n^2}$ di $n\ne0$. Di 0: $\pi\cot\pi z=\frac1z-\frac{\pi^2z}3-\dots$, jadi residunya $-\frac{\pi^2}3$ ✓. ¦ $\pi\cot\pi z$ has residue 1 at every whole number, so $f$ has residue $\frac1{n^2}$ at $n\ne0$. At 0: $\pi\cot\pi z=\frac1z-\frac{\pi^2z}3-\dots$, so the residue is $-\frac{\pi^2}3$ ✓.
-. Di persegi dengan sudut $\left(N+\frac12\right)(\pm1\pm i)$, $|\cot\pi z|\le2$, jadi integralnya $O\left(\frac1N\right)\to0$ ✓. Maka $2\sum_{n\ge1}\frac1{n^2}-\frac{\pi^2}3=0$. $\blacksquare$ ¦ On the square with corners $\left(N+\frac12\right)(\pm1\pm i)$, $|\cot\pi z|\le2$, so the integral is $O\left(\frac1N\right)\to0$ ✓. Hence $2\sum_{n\ge1}\frac1{n^2}-\frac{\pi^2}3=0$. $\blacksquare$
+{ **Soal Basel.** Pakai $f=\frac{\pi\cot\pi z}{z^2}$ di sebuah persegi yang besar untuk membuktikan $\sum_{n\ge1}\frac1{n^2}=\frac{\pi^2}6$. ¦ **The Basel problem.** Use $f=\frac{\pi\cot\pi z}{z^2}$ on a large square to prove $\sum_{n\ge1}\frac1{n^2}=\frac{\pi^2}6$.
+. **Residunya.** $\pi\cot\pi z$ punya residu 1 di setiap bilangan bulat, jadi $f$ punya residu $\frac1{n^2}$ di $n\ne0$. Di sekitar 0 berlaku $\pi\cot\pi z=\frac1z-\frac{\pi^2z}3-\dots$, jadi residu $f$ di sana $-\frac{\pi^2}3$. ¦ **The residues.** $\pi\cot\pi z$ has residue 1 at every whole number, so $f$ has residue $\frac1{n^2}$ at $n\ne0$. Around 0 we have $\pi\cot\pi z=\frac1z-\frac{\pi^2z}3-\dots$, so the residue of $f$ there is $-\frac{\pi^2}3$.
+. **Pinggirnya.** Di persegi dengan titik sudut $\left(N+\frac12\right)(\pm1\pm i)$ berlaku $|\cot\pi z|\le2$. Besarnya $f$ di sana sebanding dengan $\frac1{N^2}$ dan panjangnya dengan $N$, jadi integralnya menuju 0. ¦ **The edge.** On the square with corners $\left(N+\frac12\right)(\pm1\pm i)$ we have $|\cot\pi z|\le2$. The size of $f$ there goes as $\frac1{N^2}$ and the length as $N$, so the integral tends to 0.
+. **Selesaikan.** Jumlah semua residu nol: $2\sum_{n\ge1}\frac1{n^2}-\frac{\pi^2}3=0$. $\blacksquare$ ¦ **Finish.** The sum of all residues is zero: $2\sum_{n\ge1}\frac1{n^2}-\frac{\pi^2}3=0$. $\blacksquare$
 }
-{ (Pangkat genap kosinus) Hitung $\frac1{2\pi}\int_0^{2\pi}\cos^{2n}\theta\,d\theta$, dan dari situ nilai efektif (RMS) $\cos^2\theta$. ¦ (Even powers of cosine) Compute $\frac1{2\pi}\int_0^{2\pi}\cos^{2n}\theta\,d\theta$, and from it the RMS value of $\cos^2\theta$.
-. $\frac1{2\pi i}\oint\frac1{4^n}\left(z+\frac1z\right)^{2n}\frac{dz}z$ mengambil suku konstan: $\frac1{4^n}\binom{2n}n$. ¦ $\frac1{2\pi i}\oint\frac1{4^n}\left(z+\frac1z\right)^{2n}\frac{dz}z$ picks the constant term: $\frac1{4^n}\binom{2n}n$.
-. RMS dari $\cos^2$: $\sqrt{\text{rata-rata}\cos^4}=\sqrt{\frac6{16}}=0.612$. $\blacksquare$ ¦ The RMS of $\cos^2$: $\sqrt{\text{mean of}\cos^4}=\sqrt{\frac6{16}}=0.612$. $\blacksquare$
+{ **Pangkat genap dari kosinus.** Hitung $\frac1{2\pi}\int_0^{2\pi}\cos^{2n}\theta\,d\theta$. Dari hasilnya cari nilai efektif (RMS) dari $\cos^2\theta$, yaitu akar dari rata-rata kuadratnya. ¦ **Even powers of the cosine.** Compute $\frac1{2\pi}\int_0^{2\pi}\cos^{2n}\theta\,d\theta$. From the result find the RMS value of $\cos^2\theta$, that is the root of the mean of its square.
+. **Suku konstannya.** Dengan $z=e^{i\theta}$ integralnya $\frac1{2\pi i}\oint\frac1{4^n}\left(z+\frac1z\right)^{2n}\frac{dz}z$. Residunya adalah suku konstan dari $\frac1{4^n}\left(z+\frac1z\right)^{2n}$, yaitu $\frac1{4^n}\binom{2n}n$. ¦ **The constant term.** With $z=e^{i\theta}$ the integral is $\frac1{2\pi i}\oint\frac1{4^n}\left(z+\frac1z\right)^{2n}\frac{dz}z$. The residue is the constant term of $\frac1{4^n}\left(z+\frac1z\right)^{2n}$, which is $\frac1{4^n}\binom{2n}n$.
+. **Nilai efektifnya.** Untuk $n=2$ rata-rata $\cos^4\theta$ adalah $\frac6{16}$. Jadi RMS dari $\cos^2\theta$ sama dengan $\sqrt{\frac6{16}}=0.612$. $\blacksquare$ ¦ **The RMS value.** For $n=2$ the mean of $\cos^4\theta$ is $\frac6{16}$. So the RMS of $\cos^2\theta$ equals $\sqrt{\frac6{16}}=0.612$. $\blacksquare$
 }
-? $\operatorname{Res}_{z=0}\frac{\cos z}{z^3}$?
+? Berapa $\operatorname{Res}_{z=0}\frac{\cos z}{z^3}$? ¦ What is $\operatorname{Res}_{z=0}\frac{\cos z}{z^3}$?
 + $-\frac12$
 - 0
 - 1
 - $\frac12$
-^ $z^{-3}-\frac12z^{-1}+\dots$
-? $\oint_{|z|=2}\frac{dz}{z^2+1}$?
+^ Deretnya $z^{-3}-\frac12z^{-1}+\dots$. ¦ The series is $z^{-3}-\frac12z^{-1}+\dots$.
+? Berapa $\oint_{|z|=2}\frac{dz}{z^2+1}$? ¦ What is $\oint_{|z|=2}\frac{dz}{z^2+1}$?
 + 0
 - $\pi$
 - $2\pi i$
 - $\pi i$
-^ Residunya $\frac1{2i}$ dan $-\frac1{2i}$. ¦ The residues are $\frac1{2i}$ and $-\frac1{2i}$.
-? $\operatorname{Res}_{z=\pi}\frac z{\sin z}$?
+^ Residunya $\frac1{2i}$ di $i$ dan $-\frac1{2i}$ di $-i$, dan keduanya di dalam. ¦ The residues are $\frac1{2i}$ at $i$ and $-\frac1{2i}$ at $-i$, and both are inside.
+? Berapa $\operatorname{Res}_{z=\pi}\frac z{\sin z}$? ¦ What is $\operatorname{Res}_{z=\pi}\frac z{\sin z}$?
 + $-\pi$
 - $\pi$
 - 1
 - 0
-^ $\frac{\pi}{\cos\pi}$.
-? $\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}$?
+^ Rumus $\frac{p(a)}{q'(a)}$ memberi $\frac\pi{\cos\pi}$. ¦ The formula $\frac{p(a)}{q'(a)}$ gives $\frac\pi{\cos\pi}$.
+? Berapa $\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}$? ¦ What is $\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}$?
 + $\frac{2\pi}3$
 - $\frac{2\pi}5$
 - $\frac\pi3$
 - $\frac{2\pi}9$
-^ $\sqrt{25-16}=3$.
-? $F(s)=\frac{3s+1}{(s+1)(s+2)(s+5)}$. Jumlah ketiga residunya? ¦ $F(s)=\frac{3s+1}{(s+1)(s+2)(s+5)}$. The sum of its three residues?
+^ Akarnya $\sqrt{25-16}=3$. ¦ The root is $\sqrt{25-16}=3$.
+? $F(s)=\frac{3s+1}{(s+1)(s+2)(s+5)}$. Berapa jumlah ketiga residunya? ¦ $F(s)=\frac{3s+1}{(s+1)(s+2)(s+5)}$. What is the sum of its three residues?
 + 0
 - 3
 - 1
 - $\frac1{10}$
-^ $F\approx\frac3{s^2}$, jadi $f(0^+)=0$. ¦ $F\approx\frac3{s^2}$, so $f(0^+)=0$.
-? Kenapa busur atas nggak boleh dibuang untuk $\int\frac{x\,dx}{x^2+1}$? ¦ Why may the upper arc not be dropped for $\int\frac{x\,dx}{x^2+1}$?
-+ Di busur $zf\to1$, jadi sumbangannya $\pi i$, bukan nol ¦ On the arc $zf\to1$, so it contributes $\pi i$, not zero
-- Karena ada kutub di busurnya ¦ Because there is a pole on the arc
+^ Untuk $s$ yang besar $F\approx\frac3{s^2}$, jadi $sF(s)\to0$. ¦ For large $s$, $F\approx\frac3{s^2}$, so $sF(s)\to0$.
+? Mengapa busur atas tidak boleh dibuang untuk $\int\frac{x\,dx}{x^2+1}$? ¦ Why may the upper arc not be dropped for $\int\frac{x\,dx}{x^2+1}$?
++ Di busur $zf\to1$, jadi sumbangannya $\pi i$ dan bukan nol ¦ On the arc $zf\to1$, so it contributes $\pi i$ and not zero
+- Karena ada kutub yang terletak di busurnya ¦ Because a pole lies on the arc
 - Karena fungsinya ganjil ¦ Because the function is odd
 - Karena residunya nol ¦ Because the residue is zero
-^ Derajatnya cuma beda satu. ¦ The degrees differ by only one.
+^ Derajat penyebutnya hanya satu lebih besar daripada pembilangnya. ¦ The degree of the denominator is only one higher than that of the numerator.
 `),
+
 lesson('vk-jordan', 'vk-residu', 'Integral Fourier dan lemma Jordan ¦ Fourier integrals and Jordan\'s lemma', 'Kapan busur besar boleh dibuang, ke arah mana menutupnya, dan apa hubungannya dengan kausal. ¦ When the large arc may be dropped, which way to close it, and what that has to do with causality.', String.raw`
 . Transformasi Fourier penuh dengan $\int f(x)e^{i\omega x}dx$. Fungsi $f$ sering cuma turun seperti $\frac1x$, jadi taksiran ML gagal: $\pi R\cdot\frac1R$ nggak menuju nol. Eksponensialnya yang menolong. ¦ Fourier transforms are full of $\int f(x)e^{i\omega x}dx$. Often $f$ falls only like $\frac1x$, so the ML estimate fails: $\pi R\cdot\frac1R$ does not go to zero. The exponential comes to the rescue.
 # Lemma Jordan ¦ Jordan's lemma
