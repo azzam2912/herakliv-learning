@@ -2,226 +2,304 @@
 import { lesson } from '../notation.js';
 
 export const MULTI_AREA = [
-lesson('mv-lipat', 'mv-luas', 'Integral lipat dua dan ganti variabel ¦ Double integrals and change of variables', 'Potong daerahnya, jumlahkan isinya. Kalau bentuknya nggak enak, ganti koordinatnya dan bayar dengan Jacobian. ¦ Slice the region and add up what is inside. If the shape is awkward, change coordinates and pay with the Jacobian.', String.raw`
-. $\iint_Rf\,dA$ menjumlahkan $f$ kali luas petak kecil. Isinya bisa massa pelat, muatan di keping kapasitor, atau peluang. ¦ $\iint_Rf\,dA$ adds up $f$ times the area of small patches. It may be the mass of a plate, the charge on a capacitor plate, or a probability.
+lesson('mv-lipat', 'mv-luas', 'Integral lipat dua dan ganti variabel ¦ Double integrals and change of variables', 'Bab ini menjelaskan cara menjumlahkan sebuah besaran di seluruh daerah pada bidang, cara menghitungnya sebagai dua integral berturut-turut, dan apa yang terjadi dengan luas kalau koordinatnya diganti. ¦ This chapter explains how to add up a quantity over a whole region of the plane, how to compute that as two integrals in turn, and what happens to area when the coordinates are changed.', String.raw`
+. Sebuah pelat logam tidak sama tebal di mana-mana. Berapa massanya? Kalau kita tahu massa per satuan luas di setiap titik, kita bisa memotong pelat itu menjadi petak-petak kecil, menghitung massa setiap petak, dan menjumlahkannya. Semakin kecil petaknya, semakin tepat hasilnya. ¦ A metal plate is not equally thick everywhere. What is its mass? If we know the mass per unit area at every point, we can cut the plate into small patches, compute the mass of each patch, and add them up. The smaller the patches, the better the result.
+: Integral lipat dua ¦ Double integral :: $\iint_Rf\,dA$ adalah limit dari jumlah $\sum f(x_i,y_i)\,\Delta A_i$ kalau daerah $R$ dibagi menjadi petak-petak yang semakin kecil. $\Delta A_i$ luas petak ke-$i$, dan $f(x_i,y_i)$ nilai $f$ di dalamnya. ¦ $\iint_Rf\,dA$ is the limit of the sum $\sum f(x_i,y_i)\,\Delta A_i$ when the region $R$ is divided into smaller and smaller patches. $\Delta A_i$ is the area of patch $i$, and $f(x_i,y_i)$ the value of $f$ inside it.
+. Kalau $f$ massa per luas, hasilnya massa. Kalau $f$ muatan per luas, hasilnya muatan di sebuah keping kapasitor. Kalau $f$ tinggi sebuah permukaan, hasilnya volume di bawahnya. Kalau $f=1$, hasilnya luas daerah $R$. ¦ If $f$ is mass per area, the result is the mass. If $f$ is charge per area, it is the charge on a capacitor plate. If $f$ is the height of a surface, it is the volume below it. If $f=1$, it is the area of the region $R$.
 # Dua integral berturut-turut ¦ Two integrals in turn
-. (Fubini) Untuk $f$ kontinu di $a\le x\le b$, $g(x)\le y\le h(x)$: $\iint_Rf\,dA=\int_a^b\int_{g(x)}^{h(x)}f\,dy\,dx$. Urutannya boleh dibalik, asal batasnya digambar ulang. ¦ (Fubini) For continuous $f$ on $a\le x\le b$, $g(x)\le y\le h(x)$: $\iint_Rf\,dA=\int_a^b\int_{g(x)}^{h(x)}f\,dy\,dx$. The order may be swapped, provided you redraw the limits.
-{= Hitung $\int_0^1\int_x^1e^{y^2}dy\,dx$. ¦ Compute $\int_0^1\int_x^1e^{y^2}dy\,dx$.
-. $e^{y^2}$ nggak punya antiturunan sederhana. Gambar daerahnya: segitiga $0\le x\le y\le1$. Balik: $\int_0^1\int_0^ye^{y^2}dx\,dy=\int_0^1ye^{y^2}dy=\frac{e-1}2=0.859$. ¦ $e^{y^2}$ has no elementary antiderivative. Draw the region: the triangle $0\le x\le y\le1$. Swap: $\int_0^1\int_0^ye^{y^2}dx\,dy=\int_0^1ye^{y^2}dy=\frac{e-1}2=0.859$.
+. Untuk menghitungnya kita jumlahkan petak-petaknya dengan teratur: dulu di sepanjang satu irisan tegak, lalu irisan demi irisan. Misalkan $R$ terdiri dari titik-titik dengan $a\le x\le b$ dan $g(x)\le y\le h(x)$, jadi $g$ adalah tepi bawahnya dan $h$ tepi atasnya. Maka ¦ To compute it we add the patches in an orderly way: first along one vertical slice, then slice by slice. Suppose $R$ consists of the points with $a\le x\le b$ and $g(x)\le y\le h(x)$, so $g$ is its lower edge and $h$ its upper edge. Then
+= \iint_Rf\,dA=\int_a^b\left(\int_{g(x)}^{h(x)}f(x,y)\,dy\right)dx
+. Ini **teorema Fubini**, yang berlaku untuk $f$ yang kontinu. Di integral yang di dalam, $x$ diperlakukan sebagai bilangan yang tetap. Urutannya boleh dibalik, dengan irisan mendatar lebih dulu, tetapi batas-batasnya harus dibaca lagi dari gambar daerahnya. ¦ This is **Fubini’s theorem**, valid for continuous $f$. In the inner integral $x$ is treated as a fixed number. The order may be reversed, taking horizontal slices first, but the limits must be read again from a drawing of the region.
+{= Hitung $\int_0^1\int_x^1e^{y^2}\,dy\,dx$. ¦ Compute $\int_0^1\int_x^1e^{y^2}\,dy\,dx$.
+. **Masalahnya.** $e^{y^2}$ tidak punya antiturunan yang bisa ditulis dengan fungsi biasa, jadi integral yang di dalam tidak bisa dihitung. ¦ **The problem.** $e^{y^2}$ has no antiderivative that can be written with ordinary functions, so the inner integral cannot be computed.
+. **Gambar daerahnya.** $y$ berjalan dari $x$ sampai 1, dan $x$ dari 0 sampai 1. Itu segitiga $0\le x\le y\le1$. Dilihat dari samping, untuk setiap $y$ antara 0 dan 1, $x$ berjalan dari 0 sampai $y$. ¦ **Draw the region.** $y$ runs from $x$ to 1, and $x$ from 0 to 1. That is the triangle $0\le x\le y\le1$. Seen sideways, for each $y$ between 0 and 1, $x$ runs from 0 to $y$.
+. **Balik urutannya.** Integral terhadap $x$ hanya memberi faktor $y$, dan faktor itulah yang kita butuhkan: ¦ **Reverse the order.** The integral over $x$ just gives a factor $y$, and that is the factor we need:
+= \int_0^1\int_0^ye^{y^2}\,dx\,dy=\int_0^1y\,e^{y^2}\,dy=\frac{e-1}2=0.859
 }
-# Jacobian ¦ The Jacobian
-{! Kalau $(x,y)=\Phi(u,v)$ satu-satu dan mulus dari $S$ ke $R$, maka $\iint_Rf\,dx\,dy=\iint_Sf(\Phi(u,v))\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$. ¦ If $(x,y)=\Phi(u,v)$ maps $S$ to $R$ smoothly and one-to-one, then $\iint_Rf\,dx\,dy=\iint_Sf(\Phi(u,v))\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$.
-. **Asumsi:** turunan parsial $\Phi$ kontinu dan $\frac{\partial(x,y)}{\partial(u,v)}=x_uy_v-x_vy_u\ne0$ (kecuali mungkin di himpunan tanpa luas). ¦ **Assumption:** $\Phi$ has continuous partial derivatives and $\frac{\partial(x,y)}{\partial(u,v)}=x_uy_v-x_vy_u\ne0$ (except perhaps on a set of zero area).
-. Persegi kecil $du\times dv$ dipetakan hampir linear ke jajar genjang bersisi $(x_u,y_u)du$ dan $(x_v,y_v)dv$. Luasnya cross product keduanya: $|x_uy_v-x_vy_u|du\,dv$. Galat tiap petak orde tiga, jumlah petaknya $\sim\frac1{du\,dv}$, jadi hilang di limit. $\blacksquare$ ¦ A small square $du\times dv$ maps almost linearly to a parallelogram with sides $(x_u,y_u)du$ and $(x_v,y_v)dv$. Its area is their cross product: $|x_uy_v-x_vy_u|du\,dv$. The error per patch is third order and there are $\sim\frac1{du\,dv}$ patches, so it vanishes in the limit. $\blacksquare$
-. **Batas berlakunya:** kalau pemetaannya bukan satu-satu, daerahnya terhitung dobel. Polar dengan $0\le\theta\le4\pi$ memberi dua kali luas. ¦ **Where it stops:** if the map is not one-to-one, the region is counted twice. Polar with $0\le\theta\le4\pi$ gives double the area.
+# Ganti variabel ¦ Changing variables
+. Untuk sebuah cakram, koordinat $x$ dan $y$ tidak nyaman, karena batasnya berisi akar. Koordinat polar $r$ dan $\theta$ lebih cocok: batasnya hanya $0\le r\le a$ dan $0\le\theta\le2\pi$. Tetapi petak yang kecil di $r$ dan $\theta$ tidak punya luas $dr\,d\theta$. Petak yang jauh dari pusat lebih lebar. Kita membutuhkan faktor yang mengoreksi luasnya. ¦ For a disc the coordinates $x$ and $y$ are inconvenient, because the limits contain square roots. Polar coordinates $r$ and $\theta$ fit better: the limits are just $0\le r\le a$ and $0\le\theta\le2\pi$. But a small patch in $r$ and $\theta$ does not have the area $dr\,d\theta$. Patches far from the centre are wider. We need a factor that corrects the area.
+: Jacobian ¦ Jacobian :: kalau $x$ dan $y$ ditulis sebagai fungsi dari koordinat baru $u$ dan $v$, Jacobian-nya $\frac{\partial(x,y)}{\partial(u,v)}=x_uy_v-x_vy_u$. Besarnya mengatakan berapa kali luas sebuah petak kecil diperbesar oleh pemetaan itu. ¦ if $x$ and $y$ are written as functions of new coordinates $u$ and $v$, the Jacobian is $\frac{\partial(x,y)}{\partial(u,v)}=x_uy_v-x_vy_u$. Its size says by what factor the map enlarges the area of a small patch.
+{! Kalau $(x,y)=\Phi(u,v)$ memetakan daerah $S$ satu-satu dan mulus ke $R$, maka $\iint_Rf\,dx\,dy=\iint_Sf(\Phi(u,v))\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$. ¦ If $(x,y)=\Phi(u,v)$ maps the region $S$ smoothly and one-to-one onto $R$, then $\iint_Rf\,dx\,dy=\iint_Sf(\Phi(u,v))\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$.
+. **Asumsi:** turunan parsial $\Phi$ kontinu, dan Jacobian-nya tidak nol, kecuali mungkin di himpunan yang luasnya nol. "Satu-satu" berarti dua titik yang berbeda tidak pernah dipetakan ke titik yang sama. ¦ **Assumption:** the partial derivatives of $\Phi$ are continuous, and the Jacobian is not zero, except perhaps on a set of zero area. "One-to-one" means that two different points are never mapped to the same point.
+. **Langkah 1: satu petak.** Sebuah persegi panjang kecil $du\times dv$ dipetakan hampir linear. Kalau $u$ bertambah $du$, titiknya bergeser $(x_u,y_u)\,du$. Kalau $v$ bertambah $dv$, ia bergeser $(x_v,y_v)\,dv$. Jadi bayangannya sebuah jajar genjang dengan kedua sisi itu. ¦ **Step 1: one patch.** A small rectangle $du\times dv$ is mapped almost linearly. If $u$ grows by $du$, the point moves by $(x_u,y_u)\,du$. If $v$ grows by $dv$, it moves by $(x_v,y_v)\,dv$. So the image is a parallelogram with those two sides.
+. **Langkah 2: luasnya.** Luas jajar genjang adalah panjang [hasil kali silang](#/math/lessons/mv-vektor) kedua sisinya: $|x_uy_v-x_vy_u|\,du\,dv$. ¦ **Step 2: its area.** The area of a parallelogram is the length of the [cross product](#/math/lessons/mv-vektor) of its sides: $|x_uy_v-x_vy_u|\,du\,dv$.
+. **Langkah 3: jumlahkan.** Kesalahan karena "hampir linear" di setiap petak jauh lebih kecil dari luasnya. Banyaknya petak sebanding dengan $\frac1{du\,dv}$, jadi kesalahan totalnya hilang di limit. $\blacksquare$ ¦ **Step 3: add up.** The error of "almost linearly" in each patch is much smaller than its area. The number of patches is proportional to $\frac1{du\,dv}$, so the total error vanishes in the limit. $\blacksquare$
+. **Batas berlakunya:** kalau pemetaannya tidak satu-satu, sebagian daerahnya terhitung lebih dari sekali. Koordinat polar dengan $0\le\theta\le4\pi$, misalnya, memberi dua kali luas cakramnya. ¦ **Where it stops:** if the map is not one-to-one, part of the region is counted more than once. Polar coordinates with $0\le\theta\le4\pi$, for example, give twice the area of the disc.
 }
-. Polar: $dA=r\,dr\,d\theta$. Kebalikannya juga berlaku: $\frac{\partial(x,y)}{\partial(u,v)}=1\Big/\frac{\partial(u,v)}{\partial(x,y)}$. ¦ Polar: $dA=r\,dr\,d\theta$. The inverse works too: $\frac{\partial(x,y)}{\partial(u,v)}=1\Big/\frac{\partial(u,v)}{\partial(x,y)}$.
-{! (Gauss) $\int_{-\infty}^\infty e^{-x^2}dx=\sqrt\pi$. ¦ (Gauss) $\int_{-\infty}^\infty e^{-x^2}dx=\sqrt\pi$.
-. **Asumsi:** integralnya konvergen, dan memang begitu karena $e^{-x^2}\le e^{-|x|}$ untuk $|x|\ge1$. ¦ **Assumption:** the integral converges, which it does since $e^{-x^2}\le e^{-|x|}$ for $|x|\ge1$.
-= I^2=\iint e^{-(x^2+y^2)}dA=\int_0^{2\pi}\int_0^\infty e^{-r^2}r\,dr\,d\theta=2\pi\cdot\tfrac12=\pi
-. Persegi $[-a,a]^2$ terjepit di antara lingkaran berjari-jari $a$ dan $a\sqrt2$, dan integral keduanya menuju $\pi$. $\blacksquare$ ¦ The square $[-a,a]^2$ is squeezed between circles of radius $a$ and $a\sqrt2$, whose integrals both tend to $\pi$. $\blacksquare$
-. **Batas berlakunya:** triknya hanya untuk seluruh garis (atau separuhnya). Untuk $\int_0^ae^{-x^2}dx$ sudutnya merusak simetri, dan fungsi galat erf memang nggak bisa disederhanakan. ¦ **Where it stops:** the trick works only for the whole line (or half). For $\int_0^ae^{-x^2}dx$ the corners spoil the symmetry, and the error function erf really cannot be simplified.
+. **Koordinat polar.** Dari $x=r\cos\theta$ dan $y=r\sin\theta$ Jacobian-nya $\cos\theta\cdot r\cos\theta+r\sin\theta\cdot\sin\theta=r$. Jadi $dA=r\,dr\,d\theta$. ¦ **Polar coordinates.** From $x=r\cos\theta$ and $y=r\sin\theta$ the Jacobian is $\cos\theta\cdot r\cos\theta+r\sin\theta\cdot\sin\theta=r$. So $dA=r\,dr\,d\theta$.
+. **Arah sebaliknya.** Kalau lebih mudah menulis $u$ dan $v$ sebagai fungsi dari $x$ dan $y$, hitung Jacobian yang itu dan ambil kebalikannya: ¦ **The other direction.** If it is easier to write $u$ and $v$ as functions of $x$ and $y$, compute that Jacobian and take its reciprocal:
+= \frac{\partial(x,y)}{\partial(u,v)}=1\Big/\frac{\partial(u,v)}{\partial(x,y)}
+. Contoh yang paling terkenal adalah integral lonceng Gauss. Fungsi $e^{-x^2}$ juga tidak punya antiturunan yang sederhana, tetapi integralnya di seluruh garis bisa dihitung tepat, dengan pergi ke dua dimensi. ¦ The most famous example is the integral of the Gaussian bell. The function $e^{-x^2}$ has no simple antiderivative either, but its integral over the whole line can be computed exactly, by going to two dimensions.
+{! (Integral Gauss) $\int_{-\infty}^\infty e^{-x^2}\,dx=\sqrt\pi$. ¦ (The Gaussian integral) $\int_{-\infty}^\infty e^{-x^2}\,dx=\sqrt\pi$.
+. **Asumsi:** integralnya konvergen. Itu benar, karena $e^{-x^2}\le e^{-|x|}$ untuk $|x|\ge1$. ¦ **Assumption:** the integral converges. That is true, because $e^{-x^2}\le e^{-|x|}$ for $|x|\ge1$.
+. **Langkah 1: kuadratkan.** Sebut integralnya $I$. Hasil kali dari integral terhadap $x$ dan integral yang sama terhadap $y$ adalah integral lipat dua di seluruh bidang. Tulis itu dalam koordinat polar: ¦ **Step 1: square it.** Call the integral $I$. The product of the integral over $x$ and the same integral over $y$ is a double integral over the whole plane. Write it in polar coordinates:
+= I^2=\iint e^{-(x^2+y^2)}\,dA=\int_0^{2\pi}\int_0^\infty e^{-r^2}\,r\,dr\,d\theta=2\pi\cdot\tfrac12=\pi
+. Faktor $r$ dari Jacobian membuat integral terhadap $r$ mudah: $-\frac12e^{-r^2}$ adalah antiturunannya. ¦ The factor $r$ from the Jacobian makes the integral over $r$ easy: $-\frac12e^{-r^2}$ is its antiderivative.
+. **Langkah 2: batas yang tak hingga.** Hasil kali tadi sebenarnya sebuah persegi dengan sisi $2a$, bukan sebuah cakram. Persegi itu terletak di antara cakram berjari-jari $a$ dan $a\sqrt2$, dan integral di kedua cakram menuju $\pi$. $\blacksquare$ ¦ **Step 2: the infinite limits.** That product is really a square with side $2a$, not a disc. The square lies between the discs of radius $a$ and $a\sqrt2$, and the integrals over both discs tend to $\pi$. $\blacksquare$
+. **Batas berlakunya:** cara ini hanya bekerja untuk seluruh garis atau separuhnya. Untuk $\int_0^ae^{-x^2}\,dx$ sudut-sudut perseginya merusak simetrinya, dan hasilnya harus dihitung dengan bilangan. Ia diberi nama sendiri: fungsi galat, erf. ¦ **Where it stops:** this method works only for the whole line or half of it. For $\int_0^ae^{-x^2}\,dx$ the corners of the square spoil the symmetry, and the result must be computed numerically. It has its own name: the error function, erf.
 }
-{= Luas daerah di kuadran pertama yang dibatasi $xy=1$, $xy=4$, $y=x$, $y=3x$? ¦ The area in the first quadrant bounded by $xy=1$, $xy=4$, $y=x$, $y=3x$?
-. $u=xy$, $v=\frac yx$: $\frac{\partial(u,v)}{\partial(x,y)}=y\cdot\frac1x-x\cdot\left(-\frac y{x^2}\right)=2v$. Jadi $dA=\frac{du\,dv}{2v}$, luasnya $\int_1^4du\int_1^3\frac{dv}{2v}=\frac32\ln3=1.648$. ¦ $u=xy$, $v=\frac yx$: $\frac{\partial(u,v)}{\partial(x,y)}=y\cdot\frac1x-x\cdot\left(-\frac y{x^2}\right)=2v$. So $dA=\frac{du\,dv}{2v}$ and the area is $\int_1^4du\int_1^3\frac{dv}{2v}=\frac32\ln3=1.648$.
+{= Berapa luas daerah di kuadran pertama yang dibatasi kurva $xy=1$ dan $xy=4$ dan garis $y=x$ dan $y=3x$? ¦ What is the area of the region in the first quadrant bounded by the curves $xy=1$ and $xy=4$ and the lines $y=x$ and $y=3x$?
+. **Pilih koordinat dari batasnya.** Ambil $u=xy$ dan $v=\frac yx$. Daerahnya menjadi persegi panjang $1\le u\le4$, $1\le v\le3$. ¦ **Choose coordinates from the boundary.** Take $u=xy$ and $v=\frac yx$. The region becomes the rectangle $1\le u\le4$, $1\le v\le3$.
+. **Jacobian-nya.** $\frac{\partial(u,v)}{\partial(x,y)}=y\cdot\frac1x-x\cdot\left(-\frac y{x^2}\right)=\frac{2y}x=2v$, jadi $dA=\frac{du\,dv}{2v}$. ¦ **The Jacobian.** $\frac{\partial(u,v)}{\partial(x,y)}=y\cdot\frac1x-x\cdot\left(-\frac y{x^2}\right)=\frac{2y}x=2v$, so $dA=\frac{du\,dv}{2v}$.
+. **Luasnya.** $\int_1^4du\int_1^3\frac{dv}{2v}=3\cdot\frac12\ln3=1.648$. ¦ **The area.** $\int_1^4du\int_1^3\frac{dv}{2v}=3\cdot\frac12\ln3=1.648$.
 }
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Rumus ¦ Formula |
+| Dua integral berturut-turut ¦ Two integrals in turn | $\iint_Rf\,dA=\int_a^b\int_{g(x)}^{h(x)}f\,dy\,dx$ |
+| Jacobian ¦ Jacobian factor | $\frac{\partial(x,y)}{\partial(u,v)}=x_uy_v-x_vy_u$ |
+| Ganti variabel ¦ Changing variables | $dx\,dy=\left\lvert\frac{\partial(x,y)}{\partial(u,v)}\right\rvert du\,dv$ |
+| Koordinat polar ¦ Polar coordinates | $dA=r\,dr\,d\theta$ |
+| Integral Gauss ¦ Gaussian integral | $\int_{-\infty}^\infty e^{-x^2}dx=\sqrt\pi$ |
 # Tantangan ¦ Challenges
-{ Hitung $\int_0^1\int_0^1\frac{dx\,dy}{1-xy}$ dan hubungkan dengan $\sum\frac1{n^2}$. ¦ Compute $\int_0^1\int_0^1\frac{dx\,dy}{1-xy}$ and relate it to $\sum\frac1{n^2}$.
-. Deret geometrik: $\sum_{n\ge0}\int_0^1\int_0^1x^ny^n=\sum\frac1{(n+1)^2}$. ¦ The geometric series: $\sum_{n\ge0}\int_0^1\int_0^1x^ny^n=\sum\frac1{(n+1)^2}$.
-. Putar $45°$: $x=\frac{u-v}{\sqrt2}$, $y=\frac{u+v}{\sqrt2}$, $1-xy=\frac{2-u^2+v^2}2$. Kedua bagian jadi $4\int\frac{1}{\sqrt{2-u^2}}\arctan(\dots)du$; dengan $u=\sqrt2\sin\phi$ dan $u=\sqrt2\cos2\phi$ hasilnya $\frac{\pi^2}{18}+\frac{\pi^2}9=\frac{\pi^2}6$. $\blacksquare$ ¦ Rotate by $45°$: $x=\frac{u-v}{\sqrt2}$, $y=\frac{u+v}{\sqrt2}$, $1-xy=\frac{2-u^2+v^2}2$. Both parts become $4\int\frac{1}{\sqrt{2-u^2}}\arctan(\dots)du$; with $u=\sqrt2\sin\phi$ and $u=\sqrt2\cos2\phi$ they give $\frac{\pi^2}{18}+\frac{\pi^2}9=\frac{\pi^2}6$. $\blacksquare$
+{ **Jumlah kebalikan kuadrat.** Hitung $\int_0^1\int_0^1\frac{dx\,dy}{1-xy}$ dan hubungkan dengan $\sum_{n=1}^\infty\frac1{n^2}$. ¦ **The sum of reciprocal squares.** Compute $\int_0^1\int_0^1\frac{dx\,dy}{1-xy}$ and relate it to $\sum_{n=1}^\infty\frac1{n^2}$.
+. **Cara pertama: deret.** $\frac1{1-xy}=\sum_{n\ge0}x^ny^n$, dan $\int_0^1\int_0^1x^ny^n\,dx\,dy=\frac1{(n+1)^2}$. Jadi integralnya sama dengan jumlah yang dicari. ¦ **First way: a series.** $\frac1{1-xy}=\sum_{n\ge0}x^ny^n$, and $\int_0^1\int_0^1x^ny^n\,dx\,dy=\frac1{(n+1)^2}$. So the integral equals the sum we want.
+. **Cara kedua: putar $45°$.** Ambil $x=\frac{u-v}{\sqrt2}$ dan $y=\frac{u+v}{\sqrt2}$. Jacobian-nya 1, dan $1-xy=\frac{2-u^2+v^2}2$. Perseginya simetris terhadap sumbu $u$, dan dibagi di $u=\frac1{\sqrt2}$. Integral terhadap $v$ memberi arctan: ¦ **Second way: rotate by $45°$.** Take $x=\frac{u-v}{\sqrt2}$ and $y=\frac{u+v}{\sqrt2}$. The Jacobian is 1, and $1-xy=\frac{2-u^2+v^2}2$. The square is symmetric about the $u$ axis, and is split at $u=\frac1{\sqrt2}$. The integral over $v$ gives an arctan:
+= 4\int_0^{1/\sqrt2}\frac{\arctan\frac u{\sqrt{2-u^2}}}{\sqrt{2-u^2}}\,du+4\int_{1/\sqrt2}^{\sqrt2}\frac{\arctan\frac{\sqrt2-u}{\sqrt{2-u^2}}}{\sqrt{2-u^2}}\,du
+. **Selesaikan.** Di bagian pertama ambil $u=\sqrt2\sin\phi$: arctan-nya menjadi $\phi$, dan hasilnya $\frac{\pi^2}{18}$. Di bagian kedua ambil $u=\sqrt2\cos2\phi$: hasilnya $\frac{\pi^2}9$. Jumlahnya $\frac{\pi^2}6$. $\blacksquare$ ¦ **Finish.** In the first part take $u=\sqrt2\sin\phi$: the arctan becomes $\phi$, and the result is $\frac{\pi^2}{18}$. In the second take $u=\sqrt2\cos2\phi$: the result is $\frac{\pi^2}9$. The sum is $\frac{\pi^2}6$. $\blacksquare$
 }
-{ Volume daerah bersama dua silinder $x^2+y^2\le R^2$ dan $x^2+z^2\le R^2$? ¦ The volume common to the cylinders $x^2+y^2\le R^2$ and $x^2+z^2\le R^2$?
-. Di atas $(x,y)$ tingginya $2\sqrt{R^2-x^2}$, dan itu nggak bergantung pada $y$. Integralkan $y$ dulu: $\int_{-R}^R\left(2\sqrt{R^2-x^2}\right)^2dx=\frac{16}3R^3$. Nggak ada $\pi$ sama sekali: penampangnya persegi. ¦ Above $(x,y)$ the height is $2\sqrt{R^2-x^2}$, independent of $y$. Integrate over $y$ first: $\int_{-R}^R\left(2\sqrt{R^2-x^2}\right)^2dx=\frac{16}3R^3$. No $\pi$ at all: the cross-sections are squares.
+{ **Dua pipa yang bersilangan.** Berapa volume bagian bersama dari dua silinder $x^2+y^2\le R^2$ dan $x^2+z^2\le R^2$? ¦ **Two crossing pipes.** What is the volume common to the two cylinders $x^2+y^2\le R^2$ and $x^2+z^2\le R^2$?
+. **Tinggi di atas setiap titik.** Di atas $(x,y)$ silinder kedua mengizinkan $z$ dari $-\sqrt{R^2-x^2}$ sampai $\sqrt{R^2-x^2}$, jadi tingginya $2\sqrt{R^2-x^2}$. Itu tidak bergantung pada $y$. ¦ **The height above each point.** Above $(x,y)$ the second cylinder allows $z$ from $-\sqrt{R^2-x^2}$ to $\sqrt{R^2-x^2}$, so the height is $2\sqrt{R^2-x^2}$. It does not depend on $y$.
+. **Integralkan $y$ dulu.** $y$ juga berjalan sepanjang $2\sqrt{R^2-x^2}$, jadi volumenya $\int_{-R}^R4(R^2-x^2)\,dx=\frac{16}3R^3$. Di hasilnya tidak ada $\pi$, karena setiap penampang tegak lurus pada sumbu $x$ adalah sebuah persegi. ¦ **Integrate over $y$ first.** $y$ also runs over a length $2\sqrt{R^2-x^2}$, so the volume is $\int_{-R}^R4(R^2-x^2)\,dx=\frac{16}3R^3$. The result contains no $\pi$, because every cross-section perpendicular to the $x$ axis is a square.
 }
-{ (Pappus) Buktikan volume benda putar adalah luas daerahnya kali panjang jalan pusat massanya. Cari volume torus. ¦ (Pappus) Prove that the volume of a solid of revolution is the area of the region times the path length of its centroid. Find the volume of a torus.
-. Tiap petak $dA$ di jarak $x$ dari sumbu menyapu $2\pi x\,dA$. $V=2\pi\iint x\,dA=2\pi\bar xA$. $\blacksquare$ Torus: $2\pi R\cdot\pi r^2=2\pi^2Rr^2$. ¦ Each patch $dA$ at distance $x$ from the axis sweeps $2\pi x\,dA$. $V=2\pi\iint x\,dA=2\pi\bar xA$. $\blacksquare$ A torus: $2\pi R\cdot\pi r^2=2\pi^2Rr^2$.
+{ **Teorema Pappus.** Sebuah daerah datar diputar mengelilingi sumbu di luarnya. Buktikan bahwa volume benda putarnya sama dengan luas daerah itu kali panjang jalan yang ditempuh pusat massanya. Cari volume sebuah torus (bentuk donat). ¦ **Pappus’ theorem.** A flat region is rotated about an axis outside it. Prove that the volume of the solid equals the area of the region times the length of the path of its centre of mass. Find the volume of a torus (a doughnut shape).
+. **Buktinya.** Petak $dA$ di jarak $x$ dari sumbunya menyapu cincin dengan volume $2\pi x\,dA$. Jadi $V=2\pi\iint x\,dA$. Letak pusat massanya $\bar x=\frac1A\iint x\,dA$, jadi $V=2\pi\bar x\cdot A$. $\blacksquare$ ¦ **The proof.** A patch $dA$ at the distance $x$ from the axis sweeps a ring with the volume $2\pi x\,dA$. So $V=2\pi\iint x\,dA$. The position of the centre of mass is $\bar x=\frac1A\iint x\,dA$, so $V=2\pi\bar x\cdot A$. $\blacksquare$
+. **Torusnya.** Lingkaran berjari-jari $r$ dengan pusat di jarak $R$ dari sumbu memberi $2\pi R\cdot\pi r^2=2\pi^2Rr^2$. ¦ **The torus.** A circle of radius $r$ with its centre at the distance $R$ from the axis gives $2\pi R\cdot\pi r^2=2\pi^2Rr^2$.
 }
-? $\int_0^2\int_{x^2}^4f\,dy\,dx$ dengan urutan dibalik? ¦ $\int_0^2\int_{x^2}^4f\,dy\,dx$ in the other order?
+? Apa $\int_0^2\int_{x^2}^4f\,dy\,dx$ kalau urutannya dibalik? ¦ What is $\int_0^2\int_{x^2}^4f\,dy\,dx$ with the order reversed?
 + $\int_0^4\int_0^{\sqrt y}f\,dx\,dy$
 - $\int_0^4\int_{\sqrt y}^2f\,dx\,dy$
 - $\int_{x^2}^4\int_0^2f\,dx\,dy$
 - $\int_0^2\int_0^{\sqrt y}f\,dx\,dy$
-^ Di atas parabola, $x$ dari 0 sampai $\sqrt y$. ¦ Above the parabola $x$ runs from 0 to $\sqrt y$.
-? $\iint_{x^2+y^2\le4}(x^2+y^2)dA$?
+^ Daerahnya terletak di atas parabola $y=x^2$. Untuk $y$ yang tetap, $x$ berjalan dari 0 sampai $\sqrt y$. ¦ The region lies above the parabola $y=x^2$. For a fixed $y$, $x$ runs from 0 to $\sqrt y$.
+? Berapa $\iint(x^2+y^2)\,dA$ di cakram $x^2+y^2\le4$? ¦ What is $\iint(x^2+y^2)\,dA$ over the disc $x^2+y^2\le4$?
 + $8\pi$
 - $4\pi$
 - $\frac{16\pi}3$
 - $16\pi$
-^ $2\pi\int_0^2r^3dr$.
-? Jacobian $x=3u,y=2v$? ¦ The Jacobian of $x=3u,y=2v$?
+^ Dalam koordinat polar $2\pi\int_0^2r^2\cdot r\,dr=2\pi\cdot4$. Kalau faktor $r$ dilupakan, hasilnya $\frac{16\pi}3$. ¦ In polar coordinates $2\pi\int_0^2r^2\cdot r\,dr=2\pi\cdot4$. If the factor $r$ is forgotten, the result is $\frac{16\pi}3$.
+? Berapa Jacobian dari $x=3u$, $y=2v$? ¦ What is the Jacobian of $x=3u$, $y=2v$?
 + 6
 - 5
 - $\frac16$
 - 1
-^ Elips dari lingkaran: luas $\pi ab$. ¦ An ellipse from a circle: area $\pi ab$.
-? $\iint_R(x^3+5)dA$ di cakram satuan? ¦ $\iint_R(x^3+5)dA$ on the unit disc?
+^ $x_uy_v-x_vy_u=3\cdot2-0$. Pemetaan ini mengubah lingkaran satuan menjadi elips, dan karena itu luas elips $\pi ab$. ¦ $x_uy_v-x_vy_u=3\cdot2-0$. This map turns the unit circle into an ellipse, which is why the area of an ellipse is $\pi ab$.
+? Berapa $\iint(x^3+5)\,dA$ di cakram berjari-jari 1 dengan pusat di titik asal? ¦ What is $\iint(x^3+5)\,dA$ over the disc of radius 1 centred at the origin?
 + $5\pi$
 - $5\pi+\frac14$
 - 0
 - $10\pi$
-^ $x^3$ ganjil. ¦ $x^3$ is odd.
-? $\int_{-\infty}^\infty e^{-x^2/2}dx$?
+^ $x^3$ berganti tanda kalau $x$ diganti $-x$, dan cakramnya simetris, jadi bagian itu nol. Sisanya 5 kali luasnya. ¦ $x^3$ changes sign when $x$ is replaced by $-x$, and the disc is symmetric, so that part is zero. What remains is 5 times the area.
+? Berapa $\int_{-\infty}^\infty e^{-x^2/2}\,dx$? ¦ What is $\int_{-\infty}^\infty e^{-x^2/2}\,dx$?
 + $\sqrt{2\pi}$
 - $\sqrt\pi$
 - $\frac{\sqrt\pi}2$
 - $2\pi$
-^ $x=\sqrt2u$.
-? Momen inersia persegi satuan bermassa 1 terhadap sumbu tegak di pusatnya? ¦ The moment of inertia of a unit square of mass 1 about the perpendicular axis at its centre?
+^ Dengan $x=\sqrt2\,u$ didapat $\sqrt2\int e^{-u^2}\,du$. Bilangan ini muncul di sebaran normal dalam teori peluang. ¦ With $x=\sqrt2\,u$ we get $\sqrt2\int e^{-u^2}\,du$. This number appears in the normal distribution of probability theory.
+? Sebuah pelat persegi dengan sisi 1 dan massa 1 berputar pada sumbu yang tegak lurus padanya dan lewat pusatnya. Berapa momen inersianya, $\iint(x^2+y^2)\,dA$? ¦ A square plate with side 1 and mass 1 rotates about the axis perpendicular to it through its centre. What is its moment of inertia, $\iint(x^2+y^2)\,dA$?
 + $\frac16$
 - $\frac1{12}$
 - $\frac13$
 - $\frac14$
-^ $2\cdot\frac1{12}$.
+^ $\int_{-1/2}^{1/2}x^2\,dx=\frac1{12}$, dan $y^2$ memberi jumlah yang sama. ¦ $\int_{-1/2}^{1/2}x^2\,dx=\frac1{12}$, and $y^2$ gives the same amount.
 `),
 
-lesson('mv-garis', 'mv-luas', 'Integral garis dan medan konservatif ¦ Line integrals and conservative fields', 'Kerja sepanjang jalan. Kapan jalannya nggak penting, dan kapan daerahnya yang bikin masalah. ¦ Work along a path. When the path does not matter, and when the region itself is the trouble.', String.raw`
-. Medan vektor $\vec F=(M,N)$ memberi satu panah di tiap titik: angin, arus air, gaya, medan listrik. Kerjanya sepanjang kurva $C$: ¦ A vector field $\vec F=(M,N)$ puts an arrow at every point: wind, flowing water, a force, an electric field. Its work along a curve $C$:
+lesson('mv-garis', 'mv-luas', 'Integral garis dan medan konservatif ¦ Line integrals and conservative fields', 'Bab ini menjelaskan apa itu medan vektor, cara menghitung kerja sebuah gaya di sepanjang kurva, dan kapan kerja itu hanya bergantung pada titik awal dan titik akhirnya. ¦ This chapter explains what a vector field is, how to compute the work of a force along a curve, and when that work depends only on the starting point and the end point.', String.raw`
+. Mendorong lemari di lantai yang kasar lewat jalan memutar lebih melelahkan daripada lewat jalan lurus. Mengangkat lemari itu ke lantai dua tidak: kerja melawan gravitasi sama lewat tangga mana pun. Mengapa untuk gaya yang satu jalannya penting, dan untuk yang lain tidak? ¦ Pushing a cupboard over a rough floor by a detour is more tiring than by the straight way. Lifting it to the second floor is not: the work against gravity is the same by any staircase. Why does the path matter for one force and not for the other?
+: Medan vektor ¦ Vector field :: fungsi yang memberi sebuah vektor di setiap titik, $\vec F(x,y)=(M(x,y),\ N(x,y))$. Contohnya kecepatan angin, arus air, gaya gravitasi, dan medan listrik. $M$ dan $N$ adalah komponen $x$ dan $y$-nya. ¦ a function that gives a vector at every point, $\vec F(x,y)=(M(x,y),\ N(x,y))$. Examples are the velocity of the wind, flowing water, the force of gravity, and the electric field. $M$ and $N$ are its $x$ and $y$ components.
+. Di sepanjang langkah kecil $d\vec r$ sebuah gaya melakukan kerja $\vec F\cdot d\vec r$: hanya bagian gaya yang searah dengan langkahnya yang ikut dihitung. Kerja di sepanjang seluruh jalan adalah jumlahnya. ¦ Along a small step $d\vec r$ a force does the work $\vec F\cdot d\vec r$: only the part of the force along the step counts. The work along the whole path is the sum.
+: Integral garis ¦ Line integral :: $\int_C\vec F\cdot d\vec r$, jumlah dari $\vec F\cdot d\vec r$ di sepanjang kurva $C$. Kalau kurvanya ditulis sebagai $\vec r(t)$ dengan $a\le t\le b$, maka $d\vec r=\vec r'(t)\,dt$. ¦ $\int_C\vec F\cdot d\vec r$, the sum of $\vec F\cdot d\vec r$ along the curve $C$. If the curve is written as $\vec r(t)$ with $a\le t\le b$, then $d\vec r=\vec r'(t)\,dt$.
 = \int_C\vec F\cdot d\vec r=\int_CM\,dx+N\,dy=\int_a^b\vec F(\vec r(t))\cdot\vec r'(t)\,dt
-{= $\vec F=(-y,x)$ dari $(1,0)$ ke $(0,1)$: lewat busur lingkaran, dan lewat garis lurus? ¦ $\vec F=(-y,x)$ from $(1,0)$ to $(0,1)$: along the circular arc, and along the straight line?
-. Busur: $\int_0^{\pi/2}(\sin^2t+\cos^2t)dt=\frac\pi2$. Garis $(1-t,t)$: $\int_0^1[-t(-1)+(1-t)]dt=1$. Jalannya penting. ¦ Arc: $\int_0^{\pi/2}(\sin^2t+\cos^2t)dt=\frac\pi2$. Line $(1-t,t)$: $\int_0^1[-t(-1)+(1-t)]dt=1$. The path matters.
+. Ketiga tulisan itu berarti sama. Yang terakhir sebuah integral biasa, dan itulah yang dihitung. Untuk kurva yang tertutup, yang berakhir di titik awalnya, integralnya ditulis $\oint$. ¦ These three forms mean the same. The last is an ordinary integral, and that is the one we compute. For a closed curve, which ends where it began, the integral is written $\oint$.
+{= Hitung kerja $\vec F=(-y,x)$ dari $(1,0)$ ke $(0,1)$, pertama lewat busur lingkaran satuan, lalu lewat garis lurus. ¦ Compute the work of $\vec F=(-y,x)$ from $(1,0)$ to $(0,1)$, first along the arc of the unit circle, then along the straight line.
+. **Lewat busur.** $\vec r=(\cos t,\sin t)$ dengan $0\le t\le\frac\pi2$, jadi $\vec r'=(-\sin t,\cos t)$. Di kurva itu $\vec F=(-\sin t,\cos t)$. Kerjanya $\int_0^{\pi/2}(\sin^2t+\cos^2t)\,dt=\frac\pi2$. ¦ **Along the arc.** $\vec r=(\cos t,\sin t)$ with $0\le t\le\frac\pi2$, so $\vec r'=(-\sin t,\cos t)$. On that curve $\vec F=(-\sin t,\cos t)$. The work is $\int_0^{\pi/2}(\sin^2t+\cos^2t)\,dt=\frac\pi2$.
+. **Lewat garis lurus.** $\vec r=(1-t,\ t)$ dengan $0\le t\le1$, jadi $\vec r'=(-1,1)$ dan $\vec F=(-t,\ 1-t)$. Kerjanya $\int_0^1[t+(1-t)]\,dt=1$. ¦ **Along the line.** $\vec r=(1-t,\ t)$ with $0\le t\le1$, so $\vec r'=(-1,1)$ and $\vec F=(-t,\ 1-t)$. The work is $\int_0^1[t+(1-t)]\,dt=1$.
+. **Artinya.** Kedua hasilnya berbeda. Untuk medan ini jalannya penting. ¦ **What it means.** The two results differ. For this field the path matters.
 }
 # Bebas jalan ¦ Path independence
-{! (Teorema dasar) $\int_C\nabla f\cdot d\vec r=f(\text{akhir})-f(\text{awal})$. Sebaliknya, kalau $\int_C\vec F\cdot d\vec r$ hanya bergantung pada ujungnya, $\vec F=\nabla f$ untuk suatu $f$. ¦ (The fundamental theorem) $\int_C\nabla f\cdot d\vec r=f(\text{end})-f(\text{start})$. Conversely, if $\int_C\vec F\cdot d\vec r$ depends only on the endpoints, then $\vec F=\nabla f$ for some $f$.
-. **Asumsi:** $\vec F$ kontinu, daerahnya terhubung. ¦ **Assumption:** $\vec F$ is continuous and the region is connected.
-. $\int_a^b\nabla f\cdot\vec r'dt=\int_a^b\frac{d}{dt}f(\vec r(t))dt$: aturan rantai lalu teorema dasar kalkulus. ¦ $\int_a^b\nabla f\cdot\vec r'dt=\int_a^b\frac{d}{dt}f(\vec r(t))dt$: the chain rule, then the fundamental theorem of calculus.
-. Sebaliknya: tetapkan $P_0$ dan $f(P)=\int_{P_0}^P\vec F\cdot d\vec r$, yang nggak tergantung jalan. Masuki $(x+h,y)$ lewat ruas mendatar: $\frac{f(x+h,y)-f(x,y)}h=\frac1h\int_x^{x+h}M\,dx\to M$. Begitu juga $f_y=N$. $\blacksquare$ ¦ Conversely, fix $P_0$ and let $f(P)=\int_{P_0}^P\vec F\cdot d\vec r$, independent of the path. Enter $(x+h,y)$ along a horizontal piece: $\frac{f(x+h,y)-f(x,y)}h=\frac1h\int_x^{x+h}M\,dx\to M$. Likewise $f_y=N$. $\blacksquare$
-. **Batas berlakunya:** syarat "semua jalan" nggak bisa diperiksa satu-satu. Untuk itu ada uji berikutnya. ¦ **Where it stops:** "all paths" cannot be checked one by one. That is what the next test is for.
+. Sekarang medan yang jalannya tidak penting. Gravitasi seperti itu karena punya energi potensial: setiap titik punya sebuah bilangan, dan kerjanya adalah selisih kedua bilangan itu. ¦ Now the fields for which the path does not matter. Gravity is like that because it has a potential energy: every point has a number, and the work is the difference of two such numbers.
+: Medan konservatif dan potensial ¦ Conservative field and potential :: $\vec F$ disebut konservatif kalau $\vec F=\nabla f$ untuk suatu fungsi $f$, jadi $M=f_x$ dan $N=f_y$. $f$ disebut potensialnya. Di fisika energi potensial adalah $-f$. ($\nabla f$ adalah [gradien](#/math/lessons/mv-gradien).) ¦ $\vec F$ is called conservative if $\vec F=\nabla f$ for some function $f$, so $M=f_x$ and $N=f_y$. $f$ is called its potential. In physics the potential energy is $-f$. ($\nabla f$ is the [gradient](#/math/lessons/mv-gradien).)
+{! (Teorema dasar) $\int_C\nabla f\cdot d\vec r=f(B)-f(A)$ untuk setiap kurva $C$ dari $A$ ke $B$. Sebaliknya, kalau $\int_C\vec F\cdot d\vec r$ hanya bergantung pada kedua ujungnya, maka $\vec F=\nabla f$ untuk suatu $f$. ¦ (The fundamental theorem) $\int_C\nabla f\cdot d\vec r=f(B)-f(A)$ for every curve $C$ from $A$ to $B$. Conversely, if $\int_C\vec F\cdot d\vec r$ depends only on the two endpoints, then $\vec F=\nabla f$ for some $f$.
+. **Asumsi:** $\vec F$ kontinu, dan daerahnya terhubung, artinya dari setiap titik ada jalan ke setiap titik lain. ¦ **Assumption:** $\vec F$ is continuous, and the region is connected, meaning that there is a path from every point to every other point.
+. **Langkah 1: dari potensial ke kerja.** Aturan rantai mengatakan $\nabla f\cdot\vec r'=\frac d{dt}f(\vec r(t))$. Integral dari sebuah turunan adalah selisih nilainya di kedua ujung. ¦ **Step 1: from potential to work.** The chain rule says $\nabla f\cdot\vec r'=\frac d{dt}f(\vec r(t))$. The integral of a derivative is the difference of the values at the two ends.
+. **Langkah 2: dari kerja ke potensial.** Pilih sebuah titik $P_0$, dan sebut $f(P)$ kerja dari $P_0$ ke $P$. Ini boleh, karena kerjanya tidak bergantung pada jalannya. ¦ **Step 2: from work to potential.** Choose a point $P_0$, and call $f(P)$ the work from $P_0$ to $P$. This is allowed, because the work does not depend on the path.
+. **Langkah 3: turunannya.** Untuk sampai ke $(x+h,y)$ lewatlah $(x,y)$, lalu jalan mendatar. Di ruas terakhir itu hanya $M$ yang bekerja: ¦ **Step 3: its derivative.** To reach $(x+h,y)$ go through $(x,y)$, then walk horizontally. On that last piece only $M$ does work:
+= \frac{f(x+h,y)-f(x,y)}h=\frac1h\int_x^{x+h}M\,dx\to M(x,y)
+. Dengan ruas tegak didapat $f_y=N$. $\blacksquare$ ¦ With a vertical piece we get $f_y=N$. $\blacksquare$
+. **Artinya.** Untuk medan konservatif kerja mengelilingi kurva tertutup mana pun nol: kita tidak bisa mendapat energi dengan berputar-putar. ¦ **What it means.** For a conservative field the work round any closed curve is zero: we cannot gain energy by going in circles.
+. **Batas berlakunya:** syarat "sama untuk semua jalan" tidak bisa diperiksa satu per satu, karena jalannya tak hingga banyaknya. Karena itu kita membutuhkan uji berikut. ¦ **Where it stops:** the condition "the same for all paths" cannot be checked one by one, because there are infinitely many paths. That is why we need the next test.
 }
-{! Kalau $M_y=N_x$ di seluruh daerah **tanpa lubang**, maka $\vec F$ konservatif. ¦ If $M_y=N_x$ throughout a region **without holes**, then $\vec F$ is conservative.
-. **Asumsi:** turunan parsial kontinu. Bukti di sini untuk daerah berbentuk bintang terhadap asal (setiap titik terlihat lurus dari asal). ¦ **Assumption:** continuous partial derivatives. The proof here is for a region that is star-shaped about the origin (every point is visible from it).
-. Ambil $f(x,y)=\int_0^1[xM(tx,ty)+yN(tx,ty)]dt$. Turunkan di dalam integral: ¦ Take $f(x,y)=\int_0^1[xM(tx,ty)+yN(tx,ty)]dt$. Differentiate inside the integral:
-= f_x=\int_0^1\left[M+txM_x+tyN_x\right]dt=\int_0^1\left[M+txM_x+tyM_y\right]dt=\int_0^1\frac d{dt}\left[t\,M(tx,ty)\right]dt=M(x,y)
-. $f_y=N$ dengan cara sama. $\blacksquare$ ¦ $f_y=N$ in the same way. $\blacksquare$
-. **Batas berlakunya:** $\vec F=\frac{(-y,x)}{x^2+y^2}$ punya $M_y=N_x$ di mana-mana kecuali di asal, tapi mengelilingi asal kerjanya $2\pi$. Lubang satu titik sudah cukup merusaknya. Itu persis medan magnet di sekitar kawat. ¦ **Where it stops:** $\vec F=\frac{(-y,x)}{x^2+y^2}$ has $M_y=N_x$ everywhere except the origin, yet going round the origin gives $2\pi$. A hole of one point is enough. It is exactly the magnetic field around a wire.
+. Kalau $\vec F=\nabla f$, maka $M_y=f_{xy}$ dan $N_x=f_{yx}$, dan [kedua turunan campuran itu sama](#/math/lessons/mv-parsial). Jadi $M_y=N_x$ adalah syarat yang perlu. Apakah syarat itu juga cukup? ¦ If $\vec F=\nabla f$, then $M_y=f_{xy}$ and $N_x=f_{yx}$, and [those two mixed derivatives are equal](#/math/lessons/mv-parsial). So $M_y=N_x$ is a necessary condition. Is it also sufficient?
+{! Kalau $M_y=N_x$ di seluruh sebuah daerah **tanpa lubang**, maka $\vec F$ konservatif di sana. ¦ If $M_y=N_x$ throughout a region **without holes**, then $\vec F$ is conservative there.
+. **Asumsi:** turunan parsial $M$ dan $N$ kontinu. Kita membuktikannya untuk daerah tempat setiap titiknya bisa dihubungkan dengan titik asal oleh sebuah garis lurus di dalam daerah itu. ¦ **Assumption:** the partial derivatives of $M$ and $N$ are continuous. We prove it for a region in which every point can be joined to the origin by a straight line inside the region.
+. **Langkah 1: calon potensialnya.** Ambil kerja di sepanjang garis lurus dari titik asal ke $(x,y)$: ¦ **Step 1: a candidate potential.** Take the work along the straight line from the origin to $(x,y)$:
+= f(x,y)=\int_0^1[x\,M(tx,ty)+y\,N(tx,ty)]\,dt
+. **Langkah 2: turunkan terhadap $x$.** Turunannya boleh diambil di dalam integral. Aturan hasil kali dan aturan rantai memberi, dengan semua fungsi dihitung di $(tx,ty)$, ¦ **Step 2: differentiate with respect to $x$.** The derivative may be taken inside the integral. The product rule and chain rule give, with all functions taken at $(tx,ty)$,
+= f_x=\int_0^1\left[M+tx\,M_x+ty\,N_x\right]dt=\int_0^1\left[M+tx\,M_x+ty\,M_y\right]dt
+. Di sini kita mengganti $N_x$ dengan $M_y$. ¦ Here we replaced $N_x$ by $M_y$.
+. **Langkah 3: kenali sebuah turunan.** Isi integral terakhir adalah $\frac d{dt}[t\,M(tx,ty)]$, jadi integralnya $1\cdot M(x,y)-0=M(x,y)$. Dengan cara yang sama $f_y=N$. $\blacksquare$ ¦ **Step 3: recognise a derivative.** The last integrand is $\frac d{dt}[t\,M(tx,ty)]$, so the integral is $1\cdot M(x,y)-0=M(x,y)$. In the same way $f_y=N$. $\blacksquare$
+. **Batas berlakunya:** $\vec F=\frac{(-y,x)}{x^2+y^2}$ memenuhi $M_y=N_x$ di mana-mana kecuali di titik asal, tempat ia tidak terdefinisi. Kerja mengelilingi titik asal $2\pi$, bukan nol. Lubang sebesar satu titik saja sudah cukup untuk merusak kesimpulannya. Medan magnet di sekitar sebuah [kawat berarus](#/physics/lessons/em-maxwell) punya bentuk ini. ¦ **Where it stops:** $\vec F=\frac{(-y,x)}{x^2+y^2}$ satisfies $M_y=N_x$ everywhere except at the origin, where it is undefined. The work round the origin is $2\pi$, not zero. A hole of a single point is enough to spoil the conclusion. The magnetic field around a [wire with a current](#/physics/lessons/em-maxwell) has this form.
 }
-{= Tunjukkan $\vec F=(2xy+3,\ x^2+4y)$ konservatif, cari potensialnya, dan kerjanya dari $(0,0)$ ke $(1,2)$. ¦ Show that $\vec F=(2xy+3,\ x^2+4y)$ is conservative, find its potential, and its work from $(0,0)$ to $(1,2)$.
-. $M_y=2x=N_x$. $f=\int M\,dx=x^2y+3x+g(y)$; $f_y=x^2+g'=x^2+4y$: $g=2y^2$. Kerjanya $f(1,2)=2+3+8=13$. ¦ $M_y=2x=N_x$. $f=\int M\,dx=x^2y+3x+g(y)$; $f_y=x^2+g'=x^2+4y$: $g=2y^2$. The work is $f(1,2)=2+3+8=13$.
+{= Tunjukkan bahwa $\vec F=(2xy+3,\ x^2+4y)$ konservatif, cari potensialnya, dan hitung kerjanya dari $(0,0)$ ke $(1,2)$. ¦ Show that $\vec F=(2xy+3,\ x^2+4y)$ is conservative, find its potential, and compute its work from $(0,0)$ to $(1,2)$.
+. **Ujinya.** $M_y=2x$ dan $N_x=2x$. Medannya terdefinisi di seluruh bidang, jadi tidak ada lubang. ¦ **The test.** $M_y=2x$ and $N_x=2x$. The field is defined on the whole plane, so there are no holes.
+. **Potensialnya.** Integralkan $M$ terhadap $x$: $f=x^2y+3x+g(y)$. "Tetapan" integrasinya boleh bergantung pada $y$. Turunkan terhadap $y$: $f_y=x^2+g'(y)$, dan ini harus $x^2+4y$, jadi $g=2y^2$. ¦ **The potential.** Integrate $M$ over $x$: $f=x^2y+3x+g(y)$. The "constant" of integration may depend on $y$. Differentiate with respect to $y$: $f_y=x^2+g'(y)$, and this must be $x^2+4y$, so $g=2y^2$.
+. **Kerjanya.** $f(1,2)-f(0,0)=2+3+8=13$, lewat jalan mana pun. ¦ **The work.** $f(1,2)-f(0,0)=2+3+8=13$, by any path.
 }
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Rumus ¦ Formula |
+| Kerja di sepanjang $C$ ¦ Work along $C$ | $\int_C\vec F\cdot d\vec r=\int_a^b\vec F\cdot\vec r'\,dt$ |
+| Konservatif ¦ Conservative | $\vec F=\nabla f$ |
+| Kerja medan konservatif ¦ Work of a conservative field | $f(B)-f(A)$ |
+| Uji di daerah tanpa lubang ¦ Test in a region without holes | $M_y=N_x$ |
 # Tantangan ¦ Challenges
-{ Pusaran $\vec F=\frac{(-y,x)}{x^2+y^2}$ dan kurva tertutup mana pun yang nggak lewat asal. Buktikan $\oint\vec F\cdot d\vec r=2\pi n$ dengan $n$ bulat. ¦ The vortex $\vec F=\frac{(-y,x)}{x^2+y^2}$ and any closed curve missing the origin. Prove that $\oint\vec F\cdot d\vec r=2\pi n$ with $n$ an integer.
-. Tulis kurvanya $(r\cos\theta,r\sin\theta)$ dengan $r(t),\theta(t)$ kontinu. $x\,dy-y\,dx=r^2d\theta$, jadi integralnya $\int d\theta=\theta_{\text{akhir}}-\theta_{\text{awal}}$. Kurvanya tertutup, jadi kelipatan $2\pi$. $\blacksquare$ ¦ Write the curve as $(r\cos\theta,r\sin\theta)$ with continuous $r(t),\theta(t)$. $x\,dy-y\,dx=r^2d\theta$, so the integral is $\int d\theta=\theta_{\text{end}}-\theta_{\text{start}}$. The curve closes, so it is a multiple of $2\pi$. $\blacksquare$
-. $n$ disebut bilangan lilit. Ia muncul lagi di kriteria Nyquist. ¦ $n$ is the winding number. It returns in the Nyquist criterion.
+{ **Bilangan lilit.** Ambil pusaran $\vec F=\frac{(-y,x)}{x^2+y^2}$ dan kurva tertutup mana pun yang tidak melewati titik asal. Buktikan bahwa $\oint\vec F\cdot d\vec r=2\pi n$ dengan $n$ sebuah bilangan bulat. ¦ **The winding number.** Take the vortex $\vec F=\frac{(-y,x)}{x^2+y^2}$ and any closed curve that does not pass through the origin. Prove that $\oint\vec F\cdot d\vec r=2\pi n$ with $n$ an integer.
+. **Koordinat polar.** Tulis kurvanya sebagai $(r\cos\theta,\ r\sin\theta)$, dengan $r(t)$ dan $\theta(t)$ yang berubah secara kontinu. Dengan menurunkan didapat $x\,dy-y\,dx=r^2\,d\theta$. ¦ **Polar coordinates.** Write the curve as $(r\cos\theta,\ r\sin\theta)$, with $r(t)$ and $\theta(t)$ changing continuously. Differentiating gives $x\,dy-y\,dx=r^2\,d\theta$.
+. **Kesimpulannya.** Integralnya $\int d\theta$, jadi perubahan total sudutnya. Kurvanya berakhir di titik awalnya, jadi perubahan itu kelipatan dari $2\pi$. $\blacksquare$ ¦ **The conclusion.** The integral is $\int d\theta$, so the total change of the angle. The curve ends where it began, so that change is a multiple of $2\pi$. $\blacksquare$
+. Bilangan $n$ mengatakan berapa kali kurvanya mengelilingi titik asal, dan disebut **bilangan lilit**. Ia muncul lagi di [kriteria Nyquist](#/signals/lessons/ko-nyquist). ¦ The number $n$ says how many times the curve goes round the origin, and is called the **winding number**. It returns in the [Nyquist criterion](#/signals/lessons/ko-nyquist).
 }
-{ Buktikan medan sentral $\vec F=g(r)\hat r$ selalu konservatif, apa pun $g$-nya. ¦ Prove that a central field $\vec F=g(r)\hat r$ is always conservative, whatever $g$ is.
-. Ambil $G'=g$. $\nabla G(r)=G'(r)\nabla r=g(r)\hat r$. $\blacksquare$ Coulomb, pegas, dan Lennard-Jones tercakup sekaligus. ¦ Take $G'=g$. $\nabla G(r)=G'(r)\nabla r=g(r)\hat r$. $\blacksquare$ Coulomb, springs and Lennard-Jones all at once.
+{ **Gaya yang mengarah ke satu pusat.** Buktikan bahwa medan $\vec F=g(r)\,\hat r$ selalu konservatif, apa pun fungsi $g$. Di sini $r$ jarak ke titik asal, dan $\hat r$ vektor satuan yang menjauhinya. ¦ **Forces towards one centre.** Prove that a field $\vec F=g(r)\,\hat r$ is always conservative, whatever the function $g$. Here $r$ is the distance to the origin, and $\hat r$ the unit vector pointing away from it.
+. **Buktinya.** Ambil $G$ dengan $G'=g$. Aturan rantai memberi $\nabla G(r)=G'(r)\nabla r=g(r)\,\hat r$, karena $\nabla r=\frac{\vec r}r=\hat r$. $\blacksquare$ ¦ **The proof.** Take $G$ with $G'=g$. The chain rule gives $\nabla G(r)=G'(r)\nabla r=g(r)\,\hat r$, because $\nabla r=\frac{\vec r}r=\hat r$. $\blacksquare$
+. Gravitasi, gaya antara dua muatan, dan gaya pegas semuanya tercakup sekaligus. ¦ Gravity, the force between two charges, and the force of a spring are all covered at once.
 }
-{ $M\,dx+N\,dy=0$ dengan $M=3xy+y^2$, $N=x^2+xy$ nggak eksak. Cari faktor pengintegral $\mu(x)$ dan solusinya. ¦ $M\,dx+N\,dy=0$ with $M=3xy+y^2$, $N=x^2+xy$ is not exact. Find an integrating factor $\mu(x)$ and the solution.
-. $(\mu M)_y=(\mu N)_x$: $\frac{\mu'}\mu=\frac{M_y-N_x}N=\frac{x+y}{x(x+y)}=\frac1x$. $\mu=x$: $3x^2y+xy^2$ dan $x^3+x^2y$ punya potensial $x^3y+\frac12x^2y^2=c$. ¦ $(\mu M)_y=(\mu N)_x$: $\frac{\mu'}\mu=\frac{M_y-N_x}N=\frac{x+y}{x(x+y)}=\frac1x$. $\mu=x$: $3x^2y+xy^2$ and $x^3+x^2y$ have the potential $x^3y+\frac12x^2y^2=c$.
+{ **Faktor pengintegral.** Persamaan $M\,dx+N\,dy=0$ dengan $M=3xy+y^2$ dan $N=x^2+xy$ tidak memenuhi $M_y=N_x$. Cari fungsi $\mu(x)$ sehingga $\mu M\,dx+\mu N\,dy$ berasal dari sebuah potensial, lalu selesaikan persamaannya. ¦ **An integrating factor.** The equation $M\,dx+N\,dy=0$ with $M=3xy+y^2$ and $N=x^2+xy$ does not satisfy $M_y=N_x$. Find a function $\mu(x)$ such that $\mu M\,dx+\mu N\,dy$ comes from a potential, then solve the equation.
+. **Syaratnya.** $(\mu M)_y=(\mu N)_x$ berarti $\mu M_y=\mu'N+\mu N_x$, jadi ¦ **The condition.** $(\mu M)_y=(\mu N)_x$ means $\mu M_y=\mu'N+\mu N_x$, so
+= \frac{\mu'}\mu=\frac{M_y-N_x}N=\frac{(3x+2y)-(2x+y)}{x(x+y)}=\frac1x
+. **Selesaikan.** $\mu=x$. Komponennya menjadi $3x^2y+xy^2$ dan $x^3+x^2y$, dengan potensial $x^3y+\frac12x^2y^2$. Penyelesaiannya kurva-kurva $x^3y+\frac12x^2y^2=c$. ¦ **Solve.** $\mu=x$. The components become $3x^2y+xy^2$ and $x^3+x^2y$, with the potential $x^3y+\frac12x^2y^2$. The solutions are the curves $x^3y+\frac12x^2y^2=c$.
 }
-? $\int_C\nabla f\cdot d\vec r$ di lingkaran tertutup? ¦ $\int_C\nabla f\cdot d\vec r$ round a closed loop?
+? Berapa $\oint\nabla f\cdot d\vec r$ mengelilingi sebuah kurva tertutup? ¦ What is $\oint\nabla f\cdot d\vec r$ round a closed curve?
 + 0
 - $2\pi f$
-- Bergantung pada jari-jarinya ¦ It depends on the radius
-- Luas di dalamnya ¦ The area inside
-^ Awal sama dengan akhir. ¦ Start equals end.
+- Itu bergantung pada ukuran kurvanya ¦ That depends on the size of the curve
+- Luas daerah di dalamnya ¦ The area of the region inside it
+^ Titik awal sama dengan titik akhir, jadi $f(B)-f(A)=0$. ¦ The starting point equals the end point, so $f(B)-f(A)=0$.
 ? Medan mana yang konservatif? ¦ Which field is conservative?
 + $(y,x)$
 - $(-y,x)$
 - $(y,-x)$
 - $(xy,xy)$
-^ $f=xy$.
-? $\vec F=(x,y)$ dari $(1,0)$ ke $(3,4)$? ¦ $\vec F=(x,y)$ from $(1,0)$ to $(3,4)$?
+^ Untuk yang pertama $M_y=N_x=1$, dan potensialnya $f=xy$. Yang lain tidak memenuhi ujinya. ¦ For the first $M_y=N_x=1$, and its potential is $f=xy$. The others fail the test.
+? Berapa kerja $\vec F=(x,y)$ dari $(1,0)$ ke $(3,4)$? ¦ What is the work of $\vec F=(x,y)$ from $(1,0)$ to $(3,4)$?
 + 12
 - 25
 - 6
 - 24
-^ $\frac12(25-1)$.
-? Arah kurva dibalik. $\int\vec F\cdot d\vec r$? ¦ The curve is reversed. $\int\vec F\cdot d\vec r$?
-+ Berganti tanda ¦ Changes sign
-- Tetap ¦ Stays
-- Nol ¦ Becomes zero
-- Bergantung pada $\vec F$ ¦ It depends on $\vec F$
-^ $d\vec r\to-d\vec r$. Panjang busur nggak begitu. ¦ $d\vec r\to-d\vec r$. Arc length does not do that.
-? $M_y=N_x$ di cincin $1<r<2$. $\vec F$ konservatif? ¦ $M_y=N_x$ on the ring $1<r<2$. Is $\vec F$ conservative?
+^ Potensialnya $\frac12(x^2+y^2)$, jadi kerjanya $\frac12(25-1)$. ¦ Its potential is $\frac12(x^2+y^2)$, so the work is $\frac12(25-1)$.
+? Kurva $C$ dilalui ke arah sebaliknya. Apa yang terjadi dengan $\int_C\vec F\cdot d\vec r$? ¦ The curve $C$ is walked in the opposite direction. What happens to $\int_C\vec F\cdot d\vec r$?
++ Ia berganti tanda ¦ It changes sign
+- Ia tetap sama ¦ It stays the same
+- Ia menjadi nol ¦ It becomes zero
+- Itu bergantung pada $\vec F$ ¦ That depends on $\vec F$
+^ Setiap langkah $d\vec r$ berubah menjadi $-d\vec r$. Panjang kurvanya tidak berubah, karena di sana yang dijumlahkan $|d\vec r|$. ¦ Every step $d\vec r$ becomes $-d\vec r$. The length of the curve does not change, because there we add up $|d\vec r|$.
+? Di cincin $1<r<2$ berlaku $M_y=N_x$. Apakah $\vec F$ konservatif di sana? ¦ On the ring $1<r<2$ we have $M_y=N_x$. Is $\vec F$ conservative there?
 + Belum tentu ¦ Not necessarily
-- Pasti ¦ Certainly
-- Nggak mungkin ¦ Never
+- Ya, pasti ¦ Yes, certainly
+- Tidak, tidak pernah ¦ No, never
 - Hanya kalau $\vec F$ konstan ¦ Only if $\vec F$ is constant
-^ Daerahnya berlubang. ¦ The region has a hole.
-? $\vec F\perp d\vec r$ di sepanjang $C$. Kerjanya? ¦ $\vec F\perp d\vec r$ all along $C$. The work?
+^ Daerah ini punya lubang di tengah. Pusaran $\frac{(-y,x)}{x^2+y^2}$ memenuhi ujinya, tetapi kerjanya mengelilingi lubang itu $2\pi$. ¦ This region has a hole in the middle. The vortex $\frac{(-y,x)}{x^2+y^2}$ passes the test, but its work round the hole is $2\pi$.
+? Di sepanjang $C$ gaya $\vec F$ selalu tegak lurus pada $d\vec r$. Berapa kerjanya? ¦ Along $C$ the force $\vec F$ is always perpendicular to $d\vec r$. How much work does it do?
 + 0
-- $|\vec F|\cdot$ panjang $C$ ¦ $|\vec F|$ times the length of $C$
-- Negatif ¦ Negative
+- $|\vec F|$ kali panjang $C$ ¦ $|\vec F|$ times the length of $C$
+- Bilangan negatif ¦ A negative number
 - Tak hingga ¦ Infinite
-^ Dot product-nya nol. ¦ The dot product vanishes.
+^ Hasil kali titiknya nol di setiap langkah. Gaya magnet pada sebuah muatan yang bergerak seperti ini. ¦ The dot product is zero at every step. The magnetic force on a moving charge is like this.
 `),
 
-lesson('mv-green', 'mv-luas', 'Teorema Green ¦ Green\'s theorem', 'Yang berputar di tepi sama dengan jumlah putaran kecil di dalam. ¦ The circulation round the edge equals the sum of the small whirls inside.', String.raw`
-. Bagi daerah jadi petak-petak kecil dan kelilingi masing-masing berlawanan jarum jam. Sisi yang dipakai bersama dilewati dua kali dengan arah berlawanan, jadi hilang. Yang tersisa hanya tepi luarnya. ¦ Divide a region into small squares and go round each anticlockwise. A shared side is walked twice in opposite directions, so it cancels. Only the outer edge remains.
+lesson('mv-green', 'mv-luas', 'Teorema Green ¦ Green\'s theorem', 'Bab ini menjelaskan teorema yang menghubungkan integral di sepanjang tepi sebuah daerah dengan integral di dalam daerah itu, beserta arti dari dua besaran penting: curl dan divergensi. ¦ This chapter explains the theorem that links an integral along the edge of a region with an integral over its inside, together with the meaning of two important quantities: curl and divergence.', String.raw`
+. Di permukaan sebuah kolam airnya berpusar-pusar kecil di mana-mana. Kalau kita hanya mengukur arus di sepanjang tepinya, bisakah kita mengetahui sesuatu tentang pusaran di dalamnya? Teorema Green mengatakan: ya, jumlah totalnya. ¦ On the surface of a pond the water whirls in small eddies everywhere. If we only measure the flow along its edge, can we learn something about the eddies inside? Green’s theorem says: yes, their total.
+. Idenya sederhana. Bagi daerahnya menjadi petak-petak kecil, dan kelilingi masing-masing berlawanan arah jarum jam. Sisi yang dimiliki dua petak bersama dilewati dua kali dengan arah yang berlawanan, jadi sumbangannya saling menghapus. Yang tersisa hanya tepi luar. ¦ The idea is simple. Divide the region into small patches, and go round each of them anticlockwise. A side shared by two patches is walked twice in opposite directions, so its contributions cancel. Only the outer edge remains.
 # Bentuk sirkulasi ¦ The circulation form
-{! $\oint_CM\,dx+N\,dy=\iint_R(N_x-M_y)\,dA$, dengan $C$ tepi $R$ berlawanan arah jarum jam. ¦ $\oint_CM\,dx+N\,dy=\iint_R(N_x-M_y)\,dA$, where $C$ is the edge of $R$, anticlockwise.
-. **Asumsi:** $M,N$ punya turunan parsial kontinu di **seluruh** $R$. Bukti untuk daerah yang sederhana ke kedua arah; daerah lain dipotong-potong. ¦ **Assumption:** $M,N$ have continuous partial derivatives on **all** of $R$. The proof is for a region simple in both directions; others are cut into such pieces.
-. $R$: $a\le x\le b$, $g(x)\le y\le h(x)$. $-\iint M_y\,dA=\int_a^b[M(x,g)-M(x,h)]dx$. Tepi bawah dilewati ke kanan, tepi atas ke kiri: itu persis $\oint M\,dx$ (sisi tegak punya $dx=0$). ¦ $R$: $a\le x\le b$, $g(x)\le y\le h(x)$. $-\iint M_y\,dA=\int_a^b[M(x,g)-M(x,h)]dx$. The lower edge runs right and the upper left: exactly $\oint M\,dx$ (vertical sides have $dx=0$).
-. Dengan memotong mendatar: $\iint N_x\,dA=\oint N\,dy$. Jumlahkan. $\blacksquare$ ¦ Slicing horizontally: $\iint N_x\,dA=\oint N\,dy$. Add. $\blacksquare$
-. **Batas berlakunya:** pusaran $\frac{(-y,x)}{x^2+y^2}$ punya $N_x-M_y=0$ tapi $\oint=2\pi$: medannya nggak terdefinisi di asal. Potong lubangnya dengan lingkaran kecil, dan teoremanya benar lagi untuk daerah cincinnya. ¦ **Where it stops:** the vortex $\frac{(-y,x)}{x^2+y^2}$ has $N_x-M_y=0$ but $\oint=2\pi$: the field is undefined at the origin. Cut the hole out with a small circle and the theorem holds again on the ring.
+: Sirkulasi ¦ Circulation :: [integral garis](#/math/lessons/mv-garis) $\oint_C\vec F\cdot d\vec r=\oint_CM\,dx+N\,dy$ mengelilingi sebuah kurva tertutup. Untuk aliran air ia mengukur seberapa kuat airnya berputar di sepanjang kurva itu. ¦ the [line integral](#/math/lessons/mv-garis) $\oint_C\vec F\cdot d\vec r=\oint_CM\,dx+N\,dy$ round a closed curve. For flowing water it measures how strongly the water goes round along that curve.
+: Curl (dua dimensi) ¦ Curl (two-dimensional) :: $N_x-M_y$, sirkulasi per satuan luas di sekitar satu titik. Sebuah roda dayung kecil yang ditaruh di titik itu berputar dengan kecepatan sudut separuhnya. ¦ $N_x-M_y$, the circulation per unit area around one point. A tiny paddle wheel placed at that point turns with half that angular speed.
+{! (Teorema Green) $\oint_CM\,dx+N\,dy=\iint_R(N_x-M_y)\,dA$, dengan $C$ tepi daerah $R$, dilalui berlawanan arah jarum jam. ¦ (Green’s theorem) $\oint_CM\,dx+N\,dy=\iint_R(N_x-M_y)\,dA$, with $C$ the edge of the region $R$, walked anticlockwise.
+. **Asumsi:** $M$ dan $N$ punya turunan parsial kontinu di **seluruh** $R$. Kita membuktikannya untuk daerah yang dipotong setiap garis tegak dan mendatar paling banyak di satu ruas. Daerah lain dibagi menjadi potongan seperti itu. ¦ **Assumption:** $M$ and $N$ have continuous partial derivatives on **all** of $R$. We prove it for a region that every vertical and horizontal line meets in at most one segment. Other regions are cut into such pieces.
+. **Langkah 1: suku $M$.** Tulis $R$ sebagai $a\le x\le b$, $g(x)\le y\le h(x)$. Integral terhadap $y$ bisa dihitung langsung: ¦ **Step 1: the $M$ term.** Write $R$ as $a\le x\le b$, $g(x)\le y\le h(x)$. The integral over $y$ can be done at once:
+= -\iint_RM_y\,dA=\int_a^b\left[M(x,g(x))-M(x,h(x))\right]dx
+. **Langkah 2: kenali tepinya.** Berlawanan arah jarum jam, tepi bawah dilalui ke kanan dan tepi atas ke kiri. Karena itu ruas kanannya tepat $\oint M\,dx$. Sisi yang tegak tidak menyumbang apa pun, karena di sana $dx=0$. ¦ **Step 2: recognise the edge.** Anticlockwise, the lower edge is walked to the right and the upper edge to the left. So the right side is exactly $\oint M\,dx$. Vertical sides contribute nothing, because there $dx=0$.
+. **Langkah 3: suku $N$.** Dengan irisan mendatar didapat $\iint_RN_x\,dA=\oint N\,dy$. Jumlahkan keduanya. $\blacksquare$ ¦ **Step 3: the $N$ term.** With horizontal slices we get $\iint_RN_x\,dA=\oint N\,dy$. Add the two. $\blacksquare$
+. **Artinya.** Ini teorema dasar kalkulus untuk dua dimensi: integral sebuah turunan di dalam sama dengan nilai fungsinya di tepi. Ia juga menjelaskan uji $M_y=N_x$ untuk medan konservatif: kalau curl-nya nol di daerah tanpa lubang, semua sirkulasinya nol. ¦ **What it means.** This is the fundamental theorem of calculus for two dimensions: the integral of a derivative inside equals the values of the function on the edge. It also explains the test $M_y=N_x$ for conservative fields: if the curl is zero in a region without holes, all circulations are zero.
+. **Batas berlakunya:** untuk pusaran $\frac{(-y,x)}{x^2+y^2}$ curl-nya nol, tetapi sirkulasi mengelilingi titik asal $2\pi$. Medannya tidak terdefinisi di titik asal, jadi asumsinya tidak terpenuhi. Potong titik itu dengan lingkaran kecil, dan teoremanya benar lagi untuk cincin yang tersisa. ¦ **Where it stops:** for the vortex $\frac{(-y,x)}{x^2+y^2}$ the curl is zero, but the circulation round the origin is $2\pi$. The field is undefined at the origin, so the assumption fails. Cut that point out with a small circle, and the theorem holds again for the ring that remains.
 }
-. $N_x-M_y$ adalah **curl** dua dimensi: dua kali kecepatan sudut roda dayung kecil di titik itu. ¦ $N_x-M_y$ is the two-dimensional **curl**: twice the angular speed of a tiny paddle wheel at that point.
 & mv-pusaran Aliran melingkar berlaju $r^p$. Hanya di $p=-1$ roda dayungnya diam, padahal airnya tetap mengelilingi pusat. ¦ A circular flow with speed $r^p$. Only at $p=-1$ does the paddle wheel stay still, although the water still goes round.
-{= Hitung $\oint(3y-e^{\sin x})dx+(7x+\sqrt{y^4+1})dy$ mengelilingi $x^2+y^2=9$. ¦ Compute $\oint(3y-e^{\sin x})dx+(7x+\sqrt{y^4+1})dy$ round $x^2+y^2=9$.
-. Langsung: mustahil. Green: $\iint(7-3)dA=4\cdot9\pi=36\pi$. ¦ Directly: hopeless. Green: $\iint(7-3)dA=4\cdot9\pi=36\pi$.
+{= Hitung $\oint(3y-e^{\sin x})\,dx+(7x+\sqrt{y^4+1})\,dy$ mengelilingi lingkaran $x^2+y^2=9$, berlawanan arah jarum jam. ¦ Compute $\oint(3y-e^{\sin x})\,dx+(7x+\sqrt{y^4+1})\,dy$ round the circle $x^2+y^2=9$, anticlockwise.
+. **Secara langsung** integral ini tidak bisa dihitung: $e^{\sin x}$ tidak punya antiturunan yang sederhana. ¦ **Directly** this integral cannot be computed: $e^{\sin x}$ has no simple antiderivative.
+. **Dengan Green.** $N_x=7$ dan $M_y=3$. Suku-suku yang sulit hanya bergantung pada satu variabel, dan hilang. Hasilnya $\iint(7-3)\,dA=4\cdot9\pi=36\pi$. ¦ **With Green.** $N_x=7$ and $M_y=3$. The difficult terms depend on only one variable, and disappear. The result is $\iint(7-3)\,dA=4\cdot9\pi=36\pi$.
 }
 # Luas dari tepinya ¦ Area from the edge
-. Pilih $\vec F$ dengan curl 1: $A=\oint x\,dy=-\oint y\,dx=\frac12\oint x\,dy-y\,dx$. ¦ Choose $\vec F$ with curl 1: $A=\oint x\,dy=-\oint y\,dx=\frac12\oint x\,dy-y\,dx$.
-{= Luas astroida $x=\cos^3t$, $y=\sin^3t$? ¦ The area of the astroid $x=\cos^3t$, $y=\sin^3t$?
-= \frac12\int_0^{2\pi}(x\dot y-y\dot x)dt=\frac32\int_0^{2\pi}\sin^2t\cos^2t\,dt=\frac{3\pi}8
+. Kalau curl-nya 1 di mana-mana, ruas kanan teorema Green adalah luas daerahnya. Kita boleh memilih medan mana pun dengan curl 1. Tiga pilihan yang biasa: ¦ If the curl is 1 everywhere, the right side of Green’s theorem is the area of the region. We may choose any field with curl 1. Three common choices are:
+= A=\oint x\,dy=-\oint y\,dx=\frac12\oint x\,dy-y\,dx
+{= Berapa luas di dalam kurva astroida $x=\cos^3t$, $y=\sin^3t$, dengan $0\le t\le2\pi$? ¦ What is the area inside the astroid curve $x=\cos^3t$, $y=\sin^3t$, with $0\le t\le2\pi$?
+. **Turunkan.** $\dot x=-3\cos^2t\sin t$ dan $\dot y=3\sin^2t\cos t$. Maka $x\dot y-y\dot x=3\sin^2t\cos^2t\,(\cos^2t+\sin^2t)$. ¦ **Differentiate.** $\dot x=-3\cos^2t\sin t$ and $\dot y=3\sin^2t\cos t$. So $x\dot y-y\dot x=3\sin^2t\cos^2t\,(\cos^2t+\sin^2t)$.
+. **Integralkan.** Rata-rata $\sin^2t\cos^2t=\frac14\sin^22t$ adalah $\frac18$, jadi ¦ **Integrate.** The mean of $\sin^2t\cos^2t=\frac14\sin^22t$ is $\frac18$, so
+= A=\frac32\int_0^{2\pi}\sin^2t\cos^2t\,dt=\frac32\cdot2\pi\cdot\frac18=\frac{3\pi}8
 }
-. Planimeter mengukur luas di peta dengan cara ini, begitu juga lup histeresis: $\oint H\,dB$ adalah energi yang hilang tiap siklus per volume besi. ¦ A planimeter measures areas on maps this way, and so does a hysteresis loop: $\oint H\,dB$ is the energy lost per cycle and per volume of iron.
+. Planimeter, alat yang mengukur luas di peta dengan mengikuti tepinya, bekerja dengan prinsip ini. Begitu juga lup histeresis di besi: luas $\oint H\,dB$ adalah energi yang hilang sebagai panas setiap putaran, per satuan volume. ¦ A planimeter, a tool that measures areas on a map by following their edge, works on this principle. So does the hysteresis loop of iron: the area $\oint H\,dB$ is the energy lost as heat in each cycle, per unit of volume.
 # Bentuk fluks ¦ The flux form
-{! $\oint_C\vec F\cdot\hat n\,ds=\iint_R(M_x+N_y)\,dA$, dengan $\hat n$ ke luar. ¦ $\oint_C\vec F\cdot\hat n\,ds=\iint_R(M_x+N_y)\,dA$, with $\hat n$ outward.
-. **Asumsi:** sama seperti tadi. ¦ **Assumption:** the same as before.
-. Putar garis singgung $(dx,dy)$ searah jarum jam $90°$: $\hat n\,ds=(dy,-dx)$. Jadi $\oint\vec F\cdot\hat n\,ds=\oint-N\,dx+M\,dy$. Pakai Green pada $(-N,M)$. $\blacksquare$ ¦ Turn the tangent $(dx,dy)$ clockwise by $90°$: $\hat n\,ds=(dy,-dx)$. So $\oint\vec F\cdot\hat n\,ds=\oint-N\,dx+M\,dy$. Apply Green to $(-N,M)$. $\blacksquare$
-. **Batas berlakunya:** $M_x+N_y$ (**divergensi**) nol berarti yang masuk sama dengan yang keluar, bukan bahwa nggak ada aliran. ¦ **Where it stops:** zero $M_x+N_y$ (the **divergence**) means as much comes in as goes out, not that nothing flows.
+. Sirkulasi mengukur aliran di **sepanjang** tepinya. Kita juga bisa bertanya berapa banyak yang **menembus** tepinya ke luar. ¦ Circulation measures the flow **along** the edge. We can also ask how much passes **through** the edge to the outside.
+: Fluks dan divergensi ¦ Flux and divergence :: fluks ke luar adalah $\oint_C\vec F\cdot\hat n\,ds$, dengan $\hat n$ vektor satuan yang tegak lurus pada tepi dan mengarah ke luar, dan $ds$ panjang sepotong kecil tepinya. Divergensi $M_x+N_y$ adalah fluks ke luar per satuan luas di sekitar satu titik: seberapa kuat titik itu menjadi sumber. ¦ the outward flux is $\oint_C\vec F\cdot\hat n\,ds$, with $\hat n$ the unit vector perpendicular to the edge and pointing outwards, and $ds$ the length of a small piece of the edge. The divergence $M_x+N_y$ is the outward flux per unit area around one point: how strongly that point acts as a source.
+{! $\oint_C\vec F\cdot\hat n\,ds=\iint_R(M_x+N_y)\,dA$, dengan $\hat n$ mengarah ke luar. ¦ $\oint_C\vec F\cdot\hat n\,ds=\iint_R(M_x+N_y)\,dA$, with $\hat n$ pointing outwards.
+. **Asumsi:** sama seperti di teorema Green. ¦ **Assumption:** the same as in Green’s theorem.
+. **Langkah 1: normal dari langkahnya.** Langkah di sepanjang tepi adalah $(dx,dy)$. Diputar $90°$ searah jarum jam ia menunjuk ke luar, jadi $\hat n\,ds=(dy,\ -dx)$. ¦ **Step 1: the normal from the step.** A step along the edge is $(dx,dy)$. Turned by $90°$ clockwise it points outwards, so $\hat n\,ds=(dy,\ -dx)$.
+. **Langkah 2: pakai Green.** $\oint\vec F\cdot\hat n\,ds=\oint-N\,dx+M\,dy$. Terapkan teorema Green pada medan $(-N,M)$, dengan curl $M_x+N_y$. $\blacksquare$ ¦ **Step 2: use Green.** $\oint\vec F\cdot\hat n\,ds=\oint-N\,dx+M\,dy$. Apply Green’s theorem to the field $(-N,M)$, whose curl is $M_x+N_y$. $\blacksquare$
+. **Batas berlakunya:** divergensi nol tidak berarti bahwa tidak ada aliran. Artinya, yang masuk sama banyak dengan yang keluar. ¦ **Where it stops:** zero divergence does not mean that nothing flows. It means that as much comes in as goes out.
 }
+# Ringkasan ¦ Summary
+| Di tepi ¦ On the edge | Di dalam ¦ Inside | Arti integrannya ¦ Meaning of the integrand |
+| $\oint M\,dx+N\,dy$ | $\iint(N_x-M_y)\,dA$ | Curl: putaran per luas ¦ Curl: rotation per area |
+| $\oint\vec F\cdot\hat n\,ds$ | $\iint(M_x+N_y)\,dA$ | Divergensi: sumber per luas ¦ Divergence: source per area |
+| $\frac12\oint x\,dy-y\,dx$ | $\iint1\,dA$ | Luas daerahnya ¦ The area of the region |
 # Tantangan ¦ Challenges
-{ (Rumus tali sepatu) Buktikan luas poligon dengan titik $(x_i,y_i)$ berurutan adalah $\frac12\left|\sum(x_iy_{i+1}-x_{i+1}y_i)\right|$. ¦ (The shoelace formula) Prove that a polygon with vertices $(x_i,y_i)$ in order has area $\frac12\left|\sum(x_iy_{i+1}-x_{i+1}y_i)\right|$.
-. Di ruas dari $P_i$ ke $P_{i+1}$: $x=x_i+t\Delta x$, $y=y_i+t\Delta y$, jadi $\int x\,dy-y\,dx=x_i\Delta y-y_i\Delta x=x_iy_{i+1}-x_{i+1}y_i$. Jumlahkan. $\blacksquare$ ¦ On the piece from $P_i$ to $P_{i+1}$: $x=x_i+t\Delta x$, $y=y_i+t\Delta y$, so $\int x\,dy-y\,dx=x_i\Delta y-y_i\Delta x=x_iy_{i+1}-x_{i+1}y_i$. Add. $\blacksquare$
+{ **Rumus tali sepatu.** Sebuah poligon punya titik sudut $(x_i,y_i)$, dalam urutan mengelilinginya. Buktikan bahwa luasnya $\frac12\left|\sum(x_iy_{i+1}-x_{i+1}y_i)\right|$. ¦ **The shoelace formula.** A polygon has the vertices $(x_i,y_i)$, in order around it. Prove that its area is $\frac12\left|\sum(x_iy_{i+1}-x_{i+1}y_i)\right|$.
+. **Satu sisi.** Dari $P_i$ ke $P_{i+1}$ ambil $x=x_i+t\,\Delta x$ dan $y=y_i+t\,\Delta y$ dengan $0\le t\le1$. Suku dengan $t$ saling menghapus, jadi $\int x\,dy-y\,dx=x_i\Delta y-y_i\Delta x=x_iy_{i+1}-x_{i+1}y_i$. ¦ **One side.** From $P_i$ to $P_{i+1}$ take $x=x_i+t\,\Delta x$ and $y=y_i+t\,\Delta y$ with $0\le t\le1$. The terms with $t$ cancel, so $\int x\,dy-y\,dx=x_i\Delta y-y_i\Delta x=x_iy_{i+1}-x_{i+1}y_i$.
+. **Semua sisi.** Jumlahkan dan kalikan $\frac12$. Nilai mutlaknya diperlukan kalau urutannya searah jarum jam. $\blacksquare$ ¦ **All sides.** Add them and multiply by $\frac12$. The absolute value is needed if the order is clockwise. $\blacksquare$
 }
-{ Kurva tertutup mana yang memaksimalkan $\oint(y^3-y)dx-2x^3dy$, dan berapa nilainya? ¦ Which closed curve maximises $\oint(y^3-y)dx-2x^3dy$, and what is the value?
-. Green: $\iint(1-6x^2-3y^2)dA$. Ambil semua titik dengan integran positif dan hanya itu: elips $6x^2+3y^2=1$. ¦ Green: $\iint(1-6x^2-3y^2)dA$. Take all points with a positive integrand and no others: the ellipse $6x^2+3y^2=1$.
-. Nilainya: luas $\frac{\pi}{\sqrt{18}}$ kali rata-rata $\frac12$: $\frac{\pi}{6\sqrt2}=0.370$. ¦ The value: the area $\frac{\pi}{\sqrt{18}}$ times the mean $\frac12$: $\frac{\pi}{6\sqrt2}=0.370$.
+{ **Kurva yang terbaik.** Kurva tertutup mana yang membuat $\oint(y^3-y)\,dx-2x^3\,dy$ sebesar mungkin, dan berapa nilainya? ¦ **The best curve.** Which closed curve makes $\oint(y^3-y)\,dx-2x^3\,dy$ as large as possible, and what is its value?
+. **Dengan Green.** Curl-nya $-6x^2-(3y^2-1)=1-6x^2-3y^2$. Integral di dalam terbesar kalau kita mengambil semua titik dengan integran positif, dan tidak ada yang lain. Kurvanya elips $6x^2+3y^2=1$. ¦ **With Green.** The curl is $-6x^2-(3y^2-1)=1-6x^2-3y^2$. The integral over the inside is largest if we take all points with a positive integrand, and no others. The curve is the ellipse $6x^2+3y^2=1$.
+. **Nilainya.** Luas elips ini $\pi\cdot\frac1{\sqrt6}\cdot\frac1{\sqrt3}=\frac\pi{\sqrt{18}}$. Integrannya turun dari 1 di pusat ke 0 di tepi seperti $1-s^2$, dengan rata-rata $\frac12$. Hasilnya $\frac{\pi}{6\sqrt2}=0.370$. ¦ **The value.** The area of this ellipse is $\pi\cdot\frac1{\sqrt6}\cdot\frac1{\sqrt3}=\frac\pi{\sqrt{18}}$. The integrand falls from 1 at the centre to 0 at the edge like $1-s^2$, with mean $\frac12$. The result is $\frac{\pi}{6\sqrt2}=0.370$.
 }
-{ Buktikan fungsi harmonik ($u_{xx}+u_{yy}=0$) di titik mana pun sama dengan rata-ratanya di lingkaran di sekitarnya. ¦ Prove that a harmonic function ($u_{xx}+u_{yy}=0$) equals, at any point, its average over a circle around it.
-. $\frac d{dr}\frac1{2\pi}\int_0^{2\pi}u(r,\theta)d\theta=\frac1{2\pi r}\oint\nabla u\cdot\hat n\,ds=\frac1{2\pi r}\iint(u_{xx}+u_{yy})dA=0$. Rata-ratanya tetap, dan di $r\to0$ sama dengan nilai pusatnya. $\blacksquare$ ¦ $\frac d{dr}\frac1{2\pi}\int_0^{2\pi}u(r,\theta)d\theta=\frac1{2\pi r}\oint\nabla u\cdot\hat n\,ds=\frac1{2\pi r}\iint(u_{xx}+u_{yy})dA=0$. The average is constant, and as $r\to0$ it is the value at the centre. $\blacksquare$
-. Jadi potensial listrik di ruang kosong nggak pernah punya maksimum: muatan nggak bisa dijebak dengan medan statis saja (Earnshaw). ¦ So an electric potential in empty space never has a maximum: static fields alone cannot trap a charge (Earnshaw).
+{ **Nilai di tengah adalah rata-ratanya.** Sebuah fungsi disebut harmonik kalau $u_{xx}+u_{yy}=0$. Buktikan bahwa nilainya di titik mana pun sama dengan rata-ratanya di setiap lingkaran di sekitar titik itu. ¦ **The value in the middle is the average.** A function is called harmonic if $u_{xx}+u_{yy}=0$. Prove that its value at any point equals its average over every circle around that point.
+. **Turunan dari rata-ratanya.** Ambil koordinat polar dengan titik itu sebagai pusat. Turunan terhadap $r$ adalah turunan ke arah luar, jadi sebuah fluks: ¦ **The derivative of the average.** Take polar coordinates with that point as the centre. The derivative with respect to $r$ is the outward derivative, so a flux:
+= \frac d{dr}\,\frac1{2\pi}\int_0^{2\pi}u(r,\theta)\,d\theta=\frac1{2\pi r}\oint\nabla u\cdot\hat n\,ds=\frac1{2\pi r}\iint(u_{xx}+u_{yy})\,dA=0
+. **Kesimpulannya.** Rata-ratanya tidak bergantung pada $r$, dan kalau $r\to0$ ia menjadi nilai di pusat. $\blacksquare$ ¦ **The conclusion.** The average does not depend on $r$, and as $r\to0$ it becomes the value at the centre. $\blacksquare$
+. **Artinya.** Potensial listrik di ruang kosong harmonik, jadi ia tidak pernah punya maksimum atau minimum di sana. Sebuah muatan tidak bisa ditahan di satu tempat dengan medan listrik yang diam saja. Ini teorema Earnshaw. ¦ **What it means.** The electric potential in empty space is harmonic, so it never has a maximum or minimum there. A charge cannot be held in place by a static electric field alone. This is Earnshaw’s theorem.
 }
-? $\oint-y\,dx+x\,dy$ mengelilingi daerah seluas 5? ¦ $\oint-y\,dx+x\,dy$ round a region of area 5?
+? Berapa $\oint-y\,dx+x\,dy$ mengelilingi daerah dengan luas 5, berlawanan arah jarum jam? ¦ What is $\oint-y\,dx+x\,dy$ round a region of area 5, anticlockwise?
 + 10
 - 5
 - 0
 - $5\pi$
-^ Curl-nya 2. ¦ The curl is 2.
-? $\vec F=(x,y)$. Fluks ke luar daerah seluas 5? ¦ $\vec F=(x,y)$. The outward flux through a region of area 5?
+^ Curl-nya $1-(-1)=2$, jadi hasilnya dua kali luasnya. ¦ The curl is $1-(-1)=2$, so the result is twice the area.
+? Diketahui $\vec F=(x,y)$. Berapa fluks ke luar melalui tepi sebuah daerah dengan luas 5? ¦ Given is $\vec F=(x,y)$. What is the outward flux through the edge of a region of area 5?
 + 10
 - 5
 - 0
 - 25
-^ Divergensinya 2. ¦ The divergence is 2.
-? Curl dari $\nabla f$? ¦ The curl of $\nabla f$?
+^ Divergensinya $1+1=2$, jadi hasilnya dua kali luasnya. ¦ The divergence is $1+1=2$, so the result is twice the area.
+? Berapa curl dari $\nabla f$? ¦ What is the curl of $\nabla f$?
 + 0
 - $f_{xx}+f_{yy}$
 - $2f_{xy}$
 - $\nabla f$
-^ $f_{yx}-f_{xy}$.
-? Kurvanya dilalui searah jarum jam. Green memberi? ¦ The curve is walked clockwise. Green gives?
-+ $-\iint(N_x-M_y)dA$
-- $\iint(N_x-M_y)dA$
+^ $N_x-M_y=f_{yx}-f_{xy}=0$. Medan konservatif tidak punya pusaran. ¦ $N_x-M_y=f_{yx}-f_{xy}=0$. A conservative field has no whirls.
+? Sebuah kurva dilalui searah jarum jam. Apa yang diberikan teorema Green untuk $\oint M\,dx+N\,dy$? ¦ A curve is walked clockwise. What does Green’s theorem give for $\oint M\,dx+N\,dy$?
++ $-\iint(N_x-M_y)\,dA$
+- $\iint(N_x-M_y)\,dA$
 - 0
-- $\iint(M_x+N_y)dA$
-^ Orientasinya terbalik. ¦ The orientation is reversed.
-? $\oint x^2dx+y^2dy$ di kurva tertutup? ¦ $\oint x^2dx+y^2dy$ round a closed curve?
+- $\iint(M_x+N_y)\,dA$
+^ Teoremanya ditulis untuk arah yang berlawanan dengan jarum jam. Membalik arahnya membalik tandanya. ¦ The theorem is written for the anticlockwise direction. Reversing the direction reverses the sign.
+? Berapa $\oint x^2\,dx+y^2\,dy$ mengelilingi sebuah kurva tertutup? ¦ What is $\oint x^2\,dx+y^2\,dy$ round a closed curve?
 + 0
-- Luasnya ¦ Its area
+- Luas di dalamnya ¦ The area inside it
 - $2\pi$
-- Bergantung pada bentuknya ¦ It depends on the shape
-^ Variabelnya terpisah: eksak. ¦ The variables separate: exact.
-? Aliran $(0,x)$ (makin cepat ke kanan). Roda dayung? ¦ The flow $(0,x)$ (faster to the right). A paddle wheel?
-+ Berputar walau alirannya lurus ¦ Turns although the flow is straight
-- Diam ¦ Stays still
-- Berputar searah jarum jam ¦ Turns clockwise
-- Terlempar ke luar ¦ Is thrown outwards
-^ Curl-nya $+1$. ¦ The curl is $+1$.
+- Itu bergantung pada bentuk kurvanya ¦ That depends on the shape of the curve
+^ $M$ hanya bergantung pada $x$ dan $N$ hanya pada $y$, jadi curl-nya nol. Potensialnya $\frac13(x^3+y^3)$. ¦ $M$ depends only on $x$ and $N$ only on $y$, so the curl is zero. The potential is $\frac13(x^3+y^3)$.
+? Air mengalir dengan kecepatan $(0,x)$: lurus ke atas, dan makin cepat ke kanan. Apa yang dilakukan sebuah roda dayung kecil di dalamnya? ¦ Water flows with the velocity $(0,x)$: straight up, and faster to the right. What does a tiny paddle wheel do in it?
++ Ia berputar, walaupun alirannya lurus ¦ It turns, although the flow is straight
+- Ia tidak berputar ¦ It does not turn
+- Ia berputar searah jarum jam ¦ It turns clockwise
+- Ia terlempar ke tepi ¦ It is thrown to the edge
+^ Curl-nya $+1$. Sisi kanan roda didorong lebih cepat daripada sisi kirinya, jadi ia berputar berlawanan arah jarum jam. ¦ The curl is $+1$. The right side of the wheel is pushed faster than the left side, so it turns anticlockwise.
 `),
 ];
+
 
 export const MULTI_FIELDS = [
 lesson('mv-lipat-tiga', 'mv-medan', 'Integral lipat tiga ¦ Triple integrals', 'Volume, massa, momen inersia. Silinder untuk kawat dan kabel, bola untuk atom dan planet. ¦ Volume, mass, moments of inertia. Cylinders for wires and cables, spheres for atoms and planets.', String.raw`
