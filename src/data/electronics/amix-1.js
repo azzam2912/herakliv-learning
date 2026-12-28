@@ -3,243 +3,309 @@
 import { lesson } from '../notation.js';
 
 export const MS_DESIGN = [
-lesson('ms-gmid', 'ms-rancang', 'Metode gm/Id ¦ The gm/Id method', 'Merancang transistor tanpa hukum kuadrat: satu tabel, satu angka pilihan, dan arus terkecil yang bisa dibuktikan. ¦ Sizing transistors without the square law: one table, one number to choose, and a least current you can prove.', String.raw`
-. Di chip modern hukum kuadrat meleset puluhan persen, dan kamu nggak mau menebak-nebak $\frac WL$ di simulator sampai pagi. Jalan keluarnya: simulasikan **satu** transistor, simpan hasilnya jadi tabel, lalu rancang apa saja dari tabel itu. ¦ On a modern chip the square law is off by tens of percent, and you don't want to guess $\frac WL$ in a simulator all night. The way out: simulate **one** transistor, store the result as a table, and design anything from that table.
-# Kenapa satu tabel cukup ¦ Why one table is enough
-{! Pada panjang $L$ dan tegangan yang sama, $\frac{g_m}I$, penguatan sendiri $\frac{g_m}{g_{ds}}$, dan $f_T$ nggak bergantung lebar $W$. Jadi kalau sumbu tabelnya $\frac{g_m}I$, satu lebar mewakili semuanya. ¦ At the same length $L$ and voltages, $\frac{g_m}I$, the self-gain $\frac{g_m}{g_{ds}}$ and $f_T$ do not depend on the width $W$. So with $\frac{g_m}I$ as the axis of the table, one width stands for all.
-. **Asumsi:** transistor selebar $mW$ berperilaku seperti $m$ transistor selebar $W$ yang paralel. ¦ **Assumption:** a transistor of width $mW$ behaves as $m$ transistors of width $W$ in parallel.
-. Elemen paralel dengan tegangan yang sama menjumlahkan arusnya: $I\to mI$. Turunannya ikut: $g_m\to mg_m$, $g_{ds}\to mg_{ds}$, $C\to mC$. Tiap perbandingan dari dua besaran itu tetap. $\blacksquare$ ¦ Parallel elements at equal voltages add their currents: $I\to mI$. The derivatives follow: $g_m\to mg_m$, $g_{ds}\to mg_{ds}$, $C\to mC$. Every ratio of two of them stays put. $\blacksquare$
-. $\frac{g_m}I$ turun terus saat gerbangnya makin menyala, jadi ia juga menentukan $V_{GS}$ secara tunggal: sumbu yang sah. ¦ $\frac{g_m}I$ falls steadily as the gate turns on harder, so it also fixes $V_{GS}$ uniquely: a valid axis.
-. **Batas berlakunya:** transistor yang sangat sempit punya tepi yang ikut bicara, dan FinFET hanya datang dalam lebar bilangan bulat. ¦ **Where it stops:** in very narrow transistors the edges join in, and FinFETs come in whole numbers of fins only.
+lesson('ms-gmid', 'ms-rancang', 'Metode gm/Id ¦ The gm/Id method', 'Bab ini menjelaskan cara merancang ukuran transistor dari satu tabel tanpa hukum kuadrat, dan membuktikan berapa arus terkecil untuk kecepatan yang diminta. ¦ This chapter explains how to size transistors from a single table without the square law, and proves the least current for a required speed.', String.raw`
+. Merancang sebuah penguat berarti memilih arus, lebar, dan panjang setiap transistor. Di bab [model transistor](#/electronics/lessons/dv-model) kita memakai hukum kuadrat untuk itu. Pada transistor yang modern hukum itu meleset puluhan persen, terutama di dekat ambang. ¦ Designing an amplifier means choosing the current, width and length of each transistor. In the chapter on [transistor models](#/electronics/lessons/dv-model) we used the square law for this. For modern transistors that law is off by tens of percent, especially near threshold.
+. Ada cara yang lebih baik daripada mencoba-coba $\frac WL$ di simulator. Kita menyimulasikan **satu** transistor, menyimpan hasilnya sebagai tabel, lalu merancang semua transistor dari tabel itu. ¦ There is a better way than trying values of $\frac WL$ in a simulator. We simulate **one** transistor, store the result as a table, and then design all transistors from that table.
+: Efisiensi transkonduktansi $\frac{g_m}I$ ¦ Transconductance efficiency $\frac{g_m}I$ :: transkonduktansi yang didapat per arus yang dipakai, dalam satuan 1/V. ¦ the transconductance obtained per unit of current spent, in units of 1/V.
+: Koefisien inversi $IC$ ¦ Inversion coefficient $IC$ :: ukuran seberapa kuat sebuah transistor menyala. Jauh di bawah 1 transistornya di inversi lemah (di bawah ambang), jauh di atas 1 di inversi kuat. ¦ a measure of how strongly a transistor is turned on. Far below 1 the transistor is in weak inversion (below threshold), far above 1 in strong inversion.
+: $f_T$ :: frekuensi saat penguatan arus sebuah transistor turun menjadi satu, $\frac{g_m}{2\pi C}$ dengan $C$ kapasitansi gerbangnya. ¦ the frequency at which the current gain of a transistor falls to one, $\frac{g_m}{2\pi C}$ with $C$ its gate capacitance.
+# Mengapa satu tabel cukup ¦ Why one table is enough
+{! Pada panjang $L$ dan tegangan yang sama, $\frac{g_m}I$, penguatan intrinsik $\frac{g_m}{g_{ds}}$, dan $f_T$ tidak bergantung pada lebar $W$. Kalau tabelnya disusun menurut $\frac{g_m}I$, satu lebar karena itu mewakili semua lebar. ¦ At the same length $L$ and the same voltages, $\frac{g_m}I$, the intrinsic gain $\frac{g_m}{g_{ds}}$ and $f_T$ do not depend on the width $W$. If the table is arranged by $\frac{g_m}I$, one width therefore stands for all widths.
+. **Asumsi:** transistor dengan lebar $mW$ bekerja seperti $m$ transistor dengan lebar $W$ yang paralel. $g_{ds}=\frac1{r_o}$ adalah konduktansi keluarannya. ¦ **Assumption:** a transistor of width $mW$ works like $m$ transistors of width $W$ in parallel. $g_{ds}=\frac1{r_o}$ is its output conductance.
+. **Langkah 1: arusnya.** Elemen yang paralel punya tegangan yang sama dan arusnya dijumlahkan: $I\to mI$. ¦ **Step 1: the current.** Elements in parallel have the same voltage, and their currents add: $I\to mI$.
+. **Langkah 2: turunannya.** Turunan terhadap tegangan ikut dikalikan: $g_m\to mg_m$, $g_{ds}\to mg_{ds}$, dan $C\to mC$. Setiap perbandingan dari dua besaran itu tetap. $\blacksquare$ ¦ **Step 2: the derivatives.** Derivatives with respect to voltage are multiplied as well: $g_m\to mg_m$, $g_{ds}\to mg_{ds}$ and $C\to mC$. Every ratio of two of these stays the same. $\blacksquare$
+. **Artinya.** $\frac{g_m}I$ turun terus kalau transistornya dinyalakan makin kuat. Satu nilai $\frac{g_m}I$ karena itu berpasangan dengan satu nilai $V_{GS}$, dan boleh dipakai sebagai sumbu tabel. ¦ **What it means.** $\frac{g_m}I$ falls steadily as the transistor is turned on more strongly. One value of $\frac{g_m}I$ therefore belongs to one value of $V_{GS}$, and it may serve as the axis of the table.
+. **Batas berlakunya:** di transistor yang sangat sempit pengaruh tepinya tidak lagi kecil. [FinFET](#/electronics/lessons/fb-finfet) juga hanya bisa dibuat dengan banyaknya sirip yang bulat. ¦ **Where it stops:** in very narrow transistors the effect of the edges is no longer small. [FinFETs](#/electronics/lessons/fb-finfet) can also only be made with a whole number of fins.
 }
-. Tabel dari [rumus EKV](#/electronics/lessons/ss-model) untuk $L = 0.2$ µm dan 1 fF gerbang per µm lebar. Di pekerjaan nyata angkanya datang dari simulator: ¦ A table from the [EKV formula](#/electronics/lessons/ss-model) for $L = 0.2$ µm and 1 fF of gate per µm of width. In real work the numbers come from a simulator:
-| $\frac{g_m}I$ (/V) | $IC$ | $\frac I{W/L}$ (µA) | $f_T$ (GHz)
-| 5 | 35.2 | 18.4 | 73
-| 10 | 7.80 | 4.07 | 32
-| 15 | 2.47 | 1.29 | 15
-| 20 | 0.73 | 0.38 | 6.1
-| 25 | 0.13 | 0.067 | 1.3
-* Pilih $g_m$ dari kecepatan atau derau. ¦ Get $g_m$ from speed or noise.
-* Pilih $\frac{g_m}I$: besar untuk hemat, kecil untuk cepat. Lalu $I = \frac{g_m}{g_m/I}$. ¦ Choose $\frac{g_m}I$: large to save power, small for speed. Then $I = \frac{g_m}{g_m/I}$.
-* Baca kerapatan arusnya di tabel, lalu bagi untuk mendapat $W$. ¦ Read the current density in the table and divide to get $W$.
-{= Penguat dengan $f_u = 100$ MHz dan beban 2 pF, $\frac{g_m}I = 15$ /V, $L = 0.2$ µm. Arus, lebar, dan beban dari dirinya sendiri? ¦ An amplifier with $f_u = 100$ MHz and a 2 pF load, $\frac{g_m}I = 15$ /V, $L = 0.2$ µm. Current, width, and the load it adds itself?
-. $g_m = 2\pi\cdot10^8\cdot2\cdot10^{-12} = 1.26$ mS. $I = 83.8$ µA. $\frac WL = \frac{83.8}{1.29} = 65$, jadi $W = 13$ µm. ¦ $g_m = 2\pi\cdot10^8\cdot2\cdot10^{-12} = 1.26$ mS. $I = 83.8$ µA. $\frac WL = \frac{83.8}{1.29} = 65$, so $W = 13$ µm.
-. Beban sendirinya sekitar 13 fF, 0.65% dari 2 pF. Nggak perlu dihitung ulang. ¦ Its own load is about 13 fF, 0.65% of 2 pF. No need to iterate.
+. Tabel berikut dihitung dari [rumus EKV](#/electronics/lessons/ss-model) untuk $L = 0.2$ µm dan kapasitansi gerbang 1 fF per µm lebar. Kolom $\frac I{W/L}$ adalah arus transistor dengan $W=L$. Dalam pekerjaan yang sesungguhnya angka-angka ini datang dari simulator. ¦ The following table is computed from the [EKV formula](#/electronics/lessons/ss-model) for $L = 0.2$ µm and a gate capacitance of 1 fF per µm of width. The column $\frac I{W/L}$ is the current of a transistor with $W=L$. In real work these numbers come from a simulator.
+| $\frac{g_m}I$ (/V) | $IC$ | $\frac I{W/L}$ (µA) | $f_T$ (GHz) |
+| 5 | 35.2 | 18.4 | 73 |
+| 10 | 7.80 | 4.07 | 32 |
+| 15 | 2.47 | 1.29 | 15 |
+| 20 | 0.73 | 0.38 | 6.1 |
+| 25 | 0.13 | 0.067 | 1.3 |
+. Perancangannya lalu berjalan dalam tiga langkah. ¦ The design then runs in three steps.
+* Tentukan $g_m$ dari kecepatan atau derau yang diminta. ¦ Find $g_m$ from the required speed or noise.
+* Pilih $\frac{g_m}I$: besar untuk menghemat arus, kecil untuk kecepatan. Arusnya lalu $I = \frac{g_m}{g_m/I}$. ¦ Choose $\frac{g_m}I$: large to save current, small for speed. The current is then $I = \frac{g_m}{g_m/I}$.
+* Baca $\frac I{W/L}$ di tabel. Bagi arusnya dengan nilai itu untuk mendapat $\frac WL$. ¦ Read $\frac I{W/L}$ in the table. Divide the current by it to get $\frac WL$.
+{= Sebuah penguat memerlukan [frekuensi penguatan satu](#/electronics/lessons/ss-kompensasi) $f_u = 100$ MHz dengan beban 2 pF. Kita memilih $\frac{g_m}I = 15$ /V dan $L = 0.2$ µm. Berapa arus dan lebarnya, dan berapa kapasitansi yang ditambahkan transistor itu sendiri? ¦ An amplifier needs a [unity-gain frequency](#/electronics/lessons/ss-kompensasi) of $f_u = 100$ MHz with a load of 2 pF. We choose $\frac{g_m}I = 15$ /V and $L = 0.2$ µm. What are its current and width, and how much capacitance does the transistor itself add?
+. **Transkonduktansinya.** $g_m = 2\pi f_uC_L = 2\pi\cdot10^8\cdot2\cdot10^{-12} = 1.26$ mS. ¦ **The transconductance.** $g_m = 2\pi f_uC_L = 2\pi\cdot10^8\cdot2\cdot10^{-12} = 1.26$ mS.
+. **Arus dan lebarnya.** $I = \frac{1.26\ \text{mS}}{15} = 83.8$ µA. Dari tabel $\frac WL = \frac{83.8}{1.29} = 65$, sehingga $W = 13$ µm. ¦ **Current and width.** $I = \frac{1.26\ \text{mS}}{15} = 83.8$ µA. From the table $\frac WL = \frac{83.8}{1.29} = 65$, so $W = 13$ µm.
+. **Kapasitansinya sendiri.** Sekitar 13 fF, yaitu 0.65% dari 2 pF. Perhitungannya tidak perlu diulang. ¦ **Its own capacitance.** About 13 fF, which is 0.65% of 2 pF. There is no need to repeat the calculation.
 }
-# Arus terkecil ¦ The least current
-. $\frac{g_m}I$ besar menghemat arus tapi butuh transistor lebar, dan transistor lebar membebani dirinya sendiri. Di antara keduanya ada optimum. ¦ A large $\frac{g_m}I$ saves current but needs a wide transistor, and a wide transistor loads itself. In between lies an optimum.
-{! Dengan $u = \sqrt{IC}$, $h(u) = u(1-e^{-u})$, dan $r = \frac{\omega_u}{\omega_1}$, $\omega_1 = \frac{2\mu C_{ox}V_t}{cL}$, arus yang dibutuhkan adalah ¦ With $u = \sqrt{IC}$, $h(u) = u(1-e^{-u})$ and $r = \frac{\omega_u}{\omega_1}$, $\omega_1 = \frac{2\mu C_{ox}V_t}{cL}$, the current needed is
-= I = nV_t\,\omega_uC_L\cdot\frac{u}{1-e^{-u}}\cdot\frac1{1-r/h(u)}
-. Ia tak hingga di $h(u) = r$ dan di $u\to\infty$, jadi punya minimum di antaranya. ¦ It is infinite at $h(u) = r$ and as $u\to\infty$, so it has a minimum in between.
-. **Asumsi:** kapasitansi sendirinya $cW$ di simpul yang sama dengan $C_L$, dan EKV kanal panjang. ¦ **Assumption:** its own capacitance is $cW$ at the same node as $C_L$, and long-channel EKV.
-. Dari EKV $g_m = 2\mu C_{ox}V_t\frac WL\,h(u)$, jadi $cW = \frac{g_m}{\omega_1h}$. Masukkan ke $g_m = \omega_u(C_L+cW)$: ¦ From EKV $g_m = 2\mu C_{ox}V_t\frac WL\,h(u)$, so $cW = \frac{g_m}{\omega_1h}$. Put it into $g_m = \omega_u(C_L+cW)$:
+# Arus yang terkecil ¦ The least current
+. $\frac{g_m}I$ yang besar menghemat arus, tetapi memerlukan transistor yang lebar. Transistor yang lebar menambah kapasitansi, dan kapasitansi itu memerlukan $g_m$ yang lebih besar lagi. Karena itu ada titik terbaik di antaranya. ¦ A large $\frac{g_m}I$ saves current but needs a wide transistor. A wide transistor adds capacitance, and that capacitance calls for a still larger $g_m$. So there is a best point in between.
+. Untuk menuliskannya kita memakai beberapa singkatan. $\omega_u=2\pi f_u$ adalah kecepatan yang diminta, dan $c$ kapasitansi transistornya per lebar. Tulis $u = \sqrt{IC}$ dan $h(u) = u(1-e^{-u})$. Frekuensi $\omega_1 = \frac{2\mu C_{ox}V_t}{cL}$ mencirikan teknologinya, dan $r = \frac{\omega_u}{\omega_1}$ adalah kecepatan yang diminta dibandingkan dengan teknologi itu. ¦ To write this down we use some abbreviations. $\omega_u=2\pi f_u$ is the required speed, and $c$ the capacitance of the transistor per width. Write $u = \sqrt{IC}$ and $h(u) = u(1-e^{-u})$. The frequency $\omega_1 = \frac{2\mu C_{ox}V_t}{cL}$ characterises the technology, and $r = \frac{\omega_u}{\omega_1}$ is the required speed compared with that technology.
+{! Arus yang diperlukan untuk beban $C_L$ adalah $I = nV_t\,\omega_uC_L\cdot\frac{u}{1-e^{-u}}\cdot\frac1{1-r/h(u)}$. Nilainya tak hingga di $h(u) = r$ dan untuk $u\to\infty$, sehingga ada minimum di antaranya. ¦ The current needed for a load $C_L$ is $I = nV_t\,\omega_uC_L\cdot\frac{u}{1-e^{-u}}\cdot\frac1{1-r/h(u)}$. It is infinite at $h(u) = r$ and for $u\to\infty$, so there is a minimum in between.
+. **Asumsi:** kapasitansi transistornya sendiri, $cW$, berada di simpul yang sama dengan $C_L$. Model EKV untuk kanal yang panjang berlaku. ¦ **Assumption:** the transistor's own capacitance, $cW$, sits at the same node as $C_L$. The EKV model for a long channel holds.
+. **Langkah 1: kapasitansinya sendiri.** Dari EKV $g_m = 2\mu C_{ox}V_t\frac WL\,h(u)$, sehingga $cW = \frac{g_m}{\omega_1h}$. ¦ **Step 1: its own capacitance.** From EKV $g_m = 2\mu C_{ox}V_t\frac WL\,h(u)$, so $cW = \frac{g_m}{\omega_1h}$.
+. **Langkah 2: syarat kecepatannya.** Masukkan ke $g_m = \omega_u(C_L+cW)$: ¦ **Step 2: the speed condition.** Put this into $g_m = \omega_u(C_L+cW)$:
 = g_m\left(1-\frac{r}{h(u)}\right) = \omega_uC_L
-. Bagi dengan $\frac{g_m}I = \frac{1-e^{-u}}{nV_tu}$. Fungsinya kontinu dan positif di antara dua ujung yang tak hingga. $\blacksquare$ ¦ Divide by $\frac{g_m}I = \frac{1-e^{-u}}{nV_tu}$. The function is continuous and positive between two infinite ends. $\blacksquare$
-. **Batas berlakunya:** kapasitansi kawat dan drain menambah $c$, dan kecepatan jenuh menggeser optimumnya ke $IC$ yang lebih kecil. ¦ **Where it stops:** wires and drains add to $c$, and velocity saturation pushes the optimum towards smaller $IC$.
+. **Langkah 3: arusnya.** Bagi dengan $\frac{g_m}I = \frac{1-e^{-u}}{nV_tu}$. Hasilnya adalah rumus tadi. Fungsinya kontinu dan positif di antara dua ujung yang tak hingga, sehingga minimumnya ada. $\blacksquare$ ¦ **Step 3: the current.** Divide by $\frac{g_m}I = \frac{1-e^{-u}}{nV_tu}$. The result is the formula above. The function is continuous and positive between two infinite ends, so the minimum exists. $\blacksquare$
+. **Artinya.** Faktor $nV_t\omega_uC_L$ adalah batas bawah yang tidak bisa dilewati transistor mana pun. ¦ **What it means.** The factor $nV_t\omega_uC_L$ is a floor that no transistor can get below.
+. **Batas berlakunya:** kapasitansi kawat dan drain memperbesar $c$. Kecepatan jenuh menggeser titik terbaiknya ke $IC$ yang lebih kecil. ¦ **Where it stops:** the capacitance of wires and drains increases $c$. Velocity saturation shifts the best point to a smaller $IC$.
 }
-& ms-arus Arus terhadap $IC$, dibagi batas bawah $nV_t\omega_uC_L$. Geser $r$, kecepatan yang diminta relatif terhadap teknologinya. ¦ Current against $IC$, divided by the floor $nV_t\omega_uC_L$. Move $r$, the speed asked for relative to the technology.
-{= $L = 0.2$ µm memberi $f_1 = 12.3$ GHz. Titik terbaik untuk $f_u = 1.23$ GHz dan 12.3 GHz? ¦ $L = 0.2$ µm gives $f_1 = 12.3$ GHz. The best point for $f_u = 1.23$ GHz and 12.3 GHz?
-. $r = 0.1$: $IC = 0.79$, arus 1.87 kali batas bawah, dan 19% bebannya transistor itu sendiri. $r = 1$: $IC = 7.2$ dan 4.8 kali. Rangkaian yang diperas kecepatannya boros **dan** membebani diri sendiri. ¦ $r = 0.1$: $IC = 0.79$, 1.87 times the floor, and 19% of the load is the transistor itself. $r = 1$: $IC = 7.2$ and 4.8 times. A circuit squeezed for speed is wasteful **and** loads itself.
+& ms-arus Arus terhadap $IC$, dibagi dengan batas bawah $nV_t\omega_uC_L$. Geser $r$, kecepatan yang diminta dibandingkan dengan teknologinya. ¦ Current against $IC$, divided by the floor $nV_t\omega_uC_L$. Slide $r$, the required speed compared with the technology.
+{= Panjang $L = 0.2$ µm memberi $f_1 = \frac{\omega_1}{2\pi} = 12.3$ GHz. Di mana titik terbaik untuk $f_u = 1.23$ GHz, dan di mana untuk 12.3 GHz? ¦ A length of $L = 0.2$ µm gives $f_1 = \frac{\omega_1}{2\pi} = 12.3$ GHz. Where is the best point for $f_u = 1.23$ GHz, and where for 12.3 GHz?
+. **Yang pertama.** $r = 0.1$ memberi $IC = 0.79$. Arusnya 1.87 kali batas bawah, dan 19% dari bebannya adalah transistor itu sendiri. ¦ **The first.** $r = 0.1$ gives $IC = 0.79$. The current is 1.87 times the floor, and 19% of the load is the transistor itself.
+. **Yang kedua.** $r = 1$ memberi $IC = 7.2$, dengan arus 4.8 kali batas bawah. ¦ **The second.** $r = 1$ gives $IC = 7.2$, with a current of 4.8 times the floor.
+. **Artinya.** Rangkaian yang bekerja di dekat batas kecepatan teknologinya memakai jauh lebih banyak arus per hertz. ¦ **What it means.** A circuit that runs near the speed limit of its technology uses far more current per hertz.
 }
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Arti ¦ Meaning | Hubungan ¦ Relation |
+| $\frac{g_m}I$ | transkonduktansi per arus ¦ transconductance per current | paling besar $\frac1{nV_t}$ ¦ at most $\frac1{nV_t}$ |
+| $IC$ | seberapa kuat transistornya menyala ¦ how strongly the transistor is on | $\frac{g_m}I=\frac{1-e^{-\sqrt{IC}}}{nV_t\sqrt{IC}}$ |
+| $I$ | arus yang diperlukan ¦ the current needed | $\frac{g_m}{g_m/I}$ |
+| $g_m$ | untuk kecepatan $\omega_u$ ¦ for a speed $\omega_u$ | $\omega_uC_L$ |
 # Tantangan ¦ Challenges
-{ Buktikan untuk $r\ll1$ optimumnya $IC\approx(4r)^{2/3}$. Cek di $r = 0.001$. ¦ Prove that for $r\ll1$ the optimum is $IC\approx(4r)^{2/3}$. Check it at $r = 0.001$.
-. Untuk $u$ kecil $\frac u{1-e^{-u}}\approx1+\frac u2$ dan $h\approx u^2$. Jadi $I\propto1+\frac u2+\frac r{u^2}$, turunannya $\frac12-\frac{2r}{u^3} = 0$: $u^3 = 4r$. $\blacksquare$ ¦ For small $u$, $\frac u{1-e^{-u}}\approx1+\frac u2$ and $h\approx u^2$. So $I\propto1+\frac u2+\frac r{u^2}$, whose derivative $\frac12-\frac{2r}{u^3} = 0$ gives $u^3 = 4r$. $\blacksquare$
-. $(0.004)^{2/3} = 0.0252$, hitungan penuh 0.0271. Rangkaian lambat bekerja jauh di bawah ambang. ¦ $(0.004)^{2/3} = 0.0252$, the full calculation 0.0271. Slow circuits run far below threshold.
+{ **Rangkaian yang lambat.** Buktikan bahwa untuk $r\ll1$ titik terbaiknya $IC\approx(4r)^{2/3}$. Periksa di $r = 0.001$. ¦ **Slow circuits.** Prove that for $r\ll1$ the best point is $IC\approx(4r)^{2/3}$. Check it at $r = 0.001$.
+. **Langkah 1: sederhanakan.** Untuk $u$ yang kecil $\frac u{1-e^{-u}}\approx1+\frac u2$ dan $h\approx u^2$. Jadi $I\propto1+\frac u2+\frac r{u^2}$. ¦ **Step 1: simplify.** For small $u$, $\frac u{1-e^{-u}}\approx1+\frac u2$ and $h\approx u^2$. So $I\propto1+\frac u2+\frac r{u^2}$.
+. **Langkah 2: minimumnya.** $\frac12-\frac{2r}{u^3} = 0$ memberi $u^3 = 4r$, dan $IC=u^2$. $\blacksquare$ ¦ **Step 2: the minimum.** $\frac12-\frac{2r}{u^3} = 0$ gives $u^3 = 4r$, and $IC=u^2$. $\blacksquare$
+. **Langkah 3: periksa.** $(0.004)^{2/3} = 0.0252$, sedangkan perhitungan lengkapnya memberi 0.0271. Rangkaian yang lambat sebaiknya bekerja jauh di bawah ambang. ¦ **Step 3: check.** $(0.004)^{2/3} = 0.0252$, while the full calculation gives 0.0271. Slow circuits should run far below threshold.
 }
-{ Penguatan sendiri adalah $\frac{g_m}I\cdot V_EL$ dengan $V_E = 5$ V/µm. Kamu butuh 40 dB dari satu transistor di $\frac{g_m}I = 15$. $L$-nya berapa, dan berapa kali $f_1$ turun dibanding $L = 0.2$ µm? ¦ The self-gain is $\frac{g_m}I\cdot V_EL$ with $V_E = 5$ V/µm. You need 40 dB from one transistor at $\frac{g_m}I = 15$. Which $L$, and by what factor does $f_1$ fall from $L = 0.2$ µm?
-. $L = \frac{100}{15\cdot5} = 1.33$ µm. $c = C_{ox}L$, jadi $\omega_1\propto\frac1{L^2}$: $6.67^2 = 44$ kali lebih lambat. Penguatan dan kecepatan dibeli dengan $L$ yang sama, dan harganya kuadrat. Itu alasan [kaskode](#/electronics/lessons/ms-teleskop) ada. ¦ $L = \frac{100}{15\cdot5} = 1.33$ µm. $c = C_{ox}L$, so $\omega_1\propto\frac1{L^2}$: $6.67^2 = 44$ times slower. Gain and speed are bought with the same $L$, at a quadratic price. That is why [cascodes](#/electronics/lessons/ms-teleskop) exist.
+{ **Penguatan atau kecepatan.** Penguatan intrinsik sebuah transistor adalah $\frac{g_m}I\cdot V_EL$ dengan $V_E = 5$ V/µm. Kita memerlukan 40 dB dari satu transistor pada $\frac{g_m}I = 15$ /V. Berapa $L$-nya, dan berapa kali $f_1$ turun dibandingkan dengan $L = 0.2$ µm? ¦ **Gain or speed.** The intrinsic gain of a transistor is $\frac{g_m}I\cdot V_EL$ with $V_E = 5$ V/µm. We need 40 dB from one transistor at $\frac{g_m}I = 15$ /V. What is $L$, and by what factor does $f_1$ fall compared with $L = 0.2$ µm?
+. **Langkah 1: panjangnya.** 40 dB berarti 100 kali, sehingga $L = \frac{100}{15\cdot5} = 1.33$ µm. ¦ **Step 1: the length.** 40 dB means 100 times, so $L = \frac{100}{15\cdot5} = 1.33$ µm.
+. **Langkah 2: kecepatannya.** Kapasitansi per lebar $c = C_{ox}L$, sehingga $\omega_1\propto\frac1{L^2}$. $f_1$ turun $6.67^2 = 44$ kali. $\blacksquare$ ¦ **Step 2: the speed.** The capacitance per width is $c = C_{ox}L$, so $\omega_1\propto\frac1{L^2}$. $f_1$ falls $6.67^2 = 44$ times. $\blacksquare$
+. **Artinya.** Penguatan yang didapat dari $L$ dibayar dengan kecepatan secara kuadrat. Karena itu dipakai [kaskode](#/electronics/lessons/ms-teleskop). ¦ **What it means.** Gain obtained from $L$ is paid for with speed, quadratically. This is why [cascodes](#/electronics/lessons/ms-teleskop) are used.
 }
-{ (Bias arus atau tegangan?) $V_T$ meleset 30 mV dari cetakannya. Dibandingkan rancangan $\frac{g_m}I = 15$, berapa kira-kira $I$ dan $g_m$ berubah kalau gerbangnya dibias tegangan tetap? Kalau dibias arus tetap? ¦ (Bias by current or voltage?) $V_T$ comes out 30 mV off. Compared with the design at $\frac{g_m}I = 15$, by how much do $I$ and $g_m$ roughly change if the gate is held at a fixed voltage? And with a fixed current?
-. Tegangan tetap: $\frac{\Delta I}I\approx\frac{g_m}I\Delta V_T = 15\cdot0.03 = 45\%$. Arus tetap: $V_{GS}$ ikut bergeser 30 mV, $IC$ tetap, jadi $g_m$ **nggak berubah**. $\blacksquare$ ¦ Fixed voltage: $\frac{\Delta I}I\approx\frac{g_m}I\Delta V_T = 15\cdot0.03 = 45\%$. Fixed current: $V_{GS}$ shifts along by 30 mV, $IC$ stays, so $g_m$ **does not change**. $\blacksquare$
-. Karena itu chip analog membagikan **arus**, bukan tegangan gerbang. ¦ That is why analogue chips hand out **currents**, not gate voltages.
+{ **Bias arus atau bias tegangan?** Pada sebuah chip $V_T$ meleset 30 mV dari nilai yang diharapkan. Transistornya dirancang dengan $\frac{g_m}I = 15$ /V. Kira-kira berapa perubahan $I$ dan $g_m$ kalau gerbangnya diberi tegangan tetap? Bagaimana kalau transistornya diberi arus tetap? ¦ **Bias by current or by voltage?** On one chip $V_T$ is 30 mV off its expected value. The transistor was designed with $\frac{g_m}I = 15$ /V. Roughly how much do $I$ and $g_m$ change if the gate is held at a fixed voltage? What if the transistor is given a fixed current?
+. **Langkah 1: tegangan tetap.** $\frac{\Delta I}I\approx\frac{g_m}I\Delta V_T = 15\cdot0.03 = 45\%$. ¦ **Step 1: fixed voltage.** $\frac{\Delta I}I\approx\frac{g_m}I\Delta V_T = 15\cdot0.03 = 45\%$.
+. **Langkah 2: arus tetap.** $V_{GS}$ ikut bergeser 30 mV, sedangkan $IC$ tetap. $g_m$ karena itu **tidak berubah**. $\blacksquare$ ¦ **Step 2: fixed current.** $V_{GS}$ shifts by 30 mV as well, while $IC$ stays the same. So $g_m$ **does not change**. $\blacksquare$
+. **Artinya.** Inilah alasan chip analog membagikan **arus** ke seluruh chip, bukan tegangan gerbang. ¦ **What it means.** This is why analogue chips distribute **currents** across the chip rather than gate voltages.
 }
-? Transistor diperlebar dua kali, tegangannya tetap. $\frac{g_m}I$? ¦ A transistor is made twice as wide at the same voltages. $\frac{g_m}I$?
-+ Tetap ¦ Unchanged
-- Dua kali ¦ Doubles
-- Separuh ¦ Halves
-- $\sqrt2$ kali ¦ Rises by $\sqrt2$
-^ $g_m$ dan $I$ sama-sama berlipat dua. ¦ $g_m$ and $I$ both double.
-? Butuh $g_m = 3$ mS di $\frac{g_m}I = 20$. Arusnya? ¦ You need $g_m = 3$ mS at $\frac{g_m}I = 20$. The current?
+? Sebuah transistor dibuat dua kali lebih lebar pada tegangan yang sama. Apa yang terjadi pada $\frac{g_m}I$? ¦ A transistor is made twice as wide at the same voltages. What happens to $\frac{g_m}I$?
++ Tetap ¦ It stays the same
+- Menjadi dua kali ¦ It doubles
+- Menjadi setengah ¦ It halves
+- Naik $\sqrt2$ kali ¦ It rises by $\sqrt2$
+^ $g_m$ dan $I$ keduanya menjadi dua kali. ¦ $g_m$ and $I$ both double.
+? Kita memerlukan $g_m = 3$ mS pada $\frac{g_m}I = 20$ /V. Berapa arusnya? ¦ We need $g_m = 3$ mS at $\frac{g_m}I = 20$ /V. What is the current?
 + 150 µA
 - 60 µA
 - 300 µA
 - 15 µA
 ^ $\frac{3\ \text{mS}}{20}$.
-? Rangkaian cepat 10 GHz. $\frac{g_m}I$ yang masuk akal? ¦ A fast 10 GHz circuit. Which $\frac{g_m}I$ makes sense?
+? Nilai $\frac{g_m}I$ mana yang masuk akal untuk rangkaian yang bekerja pada 10 GHz? ¦ Which value of $\frac{g_m}I$ makes sense for a circuit that works at 10 GHz?
 + 8 /V
 - 25 /V
 - 35 /V
 - 45 /V
-^ $f_T$ di 25 /V hanya 1.3 GHz, dan di atas 30 /V transistornya nggak ada. ¦ $f_T$ at 25 /V is only 1.3 GHz, and above 30 /V no such transistor exists.
-? $f_T$ naik kalau... ¦ $f_T$ rises when...
-+ $L$ diperpendek ¦ $L$ is made shorter
-- $W$ diperlebar ¦ $W$ is made wider
-- $\frac{g_m}I$ dibesarkan ¦ $\frac{g_m}I$ is made larger
-- Bebannya dikecilkan ¦ The load is made smaller
-^ $\propto\frac1{L^2}$. $f_T$ nggak tahu soal beban. ¦ $\propto\frac1{L^2}$. $f_T$ knows nothing of the load.
-? Kenapa arus terkecil bukan di $\frac{g_m}I$ terbesar? ¦ Why is the least current not at the largest $\frac{g_m}I$?
-+ Transistornya membebani diri sendiri ¦ The transistor loads itself
-- Deraunya naik ¦ Its noise rises
-- Ambangnya bergeser ¦ Its threshold shifts
-- Penguatannya hilang ¦ Its gain vanishes
-^ Lebarnya meledak di inversi lemah. ¦ Its width explodes in weak inversion.
-? Chip membagikan bias dalam bentuk arus karena... ¦ Chips distribute bias as currents because...
-+ $g_m$ lalu tahan terhadap sebaran $V_T$ ¦ $g_m$ then ignores the spread of $V_T$
-- Arus nggak bocor ¦ Currents do not leak
-- Kabelnya lebih pendek ¦ The wires are shorter
-- Catu dayanya lebih kecil ¦ The supply is smaller
-^ $\frac{g_m}I$ hanya bergantung $IC$. ¦ $\frac{g_m}I$ depends on $IC$ only.
+^ Pada 25 /V $f_T$ hanya 1.3 GHz, dan di atas 30 /V tidak ada transistor seperti itu. ¦ At 25 /V $f_T$ is only 1.3 GHz, and above 30 /V no such transistor exists.
+? Apa yang menaikkan $f_T$ sebuah transistor? ¦ What raises the $f_T$ of a transistor?
++ $L$ yang lebih pendek ¦ A shorter $L$
+- $W$ yang lebih lebar ¦ A wider $W$
+- $\frac{g_m}I$ yang lebih besar ¦ A larger $\frac{g_m}I$
+- Beban yang lebih kecil ¦ A smaller load
+^ $f_T\propto\frac1{L^2}$, dan nilainya tidak bergantung pada beban. ¦ $f_T\propto\frac1{L^2}$, and it does not depend on the load.
+? Mengapa arus terkecil tidak dicapai di $\frac{g_m}I$ yang terbesar? ¦ Why is the least current not reached at the largest $\frac{g_m}I$?
++ Karena kapasitansi transistornya sendiri menjadi beban ¦ Because the transistor's own capacitance becomes the load
+- Karena deraunya naik ¦ Because its noise rises
+- Karena ambangnya bergeser ¦ Because its threshold shifts
+- Karena penguatannya hilang ¦ Because its gain disappears
+^ Di inversi lemah lebar yang diperlukan menjadi sangat besar. ¦ In weak inversion the width needed becomes very large.
+? Mengapa chip membagikan bias dalam bentuk arus? ¦ Why do chips distribute bias in the form of currents?
++ Karena $g_m$ lalu tidak bergantung pada sebaran $V_T$ ¦ Because $g_m$ then does not depend on the spread of $V_T$
+- Karena arus tidak bocor ¦ Because currents do not leak
+- Karena kawatnya lebih pendek ¦ Because the wires are shorter
+- Karena catunya lebih kecil ¦ Because the supply is smaller
+^ $\frac{g_m}I$ hanya bergantung pada $IC$. ¦ $\frac{g_m}I$ depends only on $IC$.
 `),
 
-lesson('ms-dua-tahap', 'ms-rancang', 'Op-amp dua tahap dari spesifikasi ¦ A two-stage op-amp from a specification', 'Dari lembar spesifikasi ke arus tiap cabang, dan kenapa op-amp yang hemat selalu lamban di langkah besar. ¦ From a specification sheet to the current of every branch, and why frugal op-amps are always slow on large steps.', String.raw`
-. Pasangan diferensial, cermin arus, satu transistor sumber bersama, dan satu kapasitor $C_c$. [Kompensasinya](#/electronics/lessons/ss-kompensasi) sudah kamu pelajari. Sekarang kita balik arahnya: spesifikasi masuk, arus keluar. ¦ A differential pair, a current mirror, one common-source transistor and one capacitor $C_c$. You know its [compensation](#/electronics/lessons/ss-kompensasi). Now we turn it around: specification in, currents out.
-| Spesifikasi ¦ Specification | Yang menentukan ¦ What sets it
-| Lebar pita ¦ Bandwidth | $g_{m1} = \omega_uC_c$
-| Margin fase ¦ Phase margin | $g_{m2}\approx1.73\,\omega_uC_L$ untuk 60°, dengan $R_z = \frac1{g_{m2}}$ ¦ $g_{m2}\approx1.73\,\omega_uC_L$ for 60°, with $R_z = \frac1{g_{m2}}$
-| Slew | $I_{ekor} = SR\cdot C_c$, $I_2\ge SR\,(C_L+C_c)$ ¦ $I_{tail} = SR\cdot C_c$, $I_2\ge SR\,(C_L+C_c)$
-| Penguatan ¦ Gain | $\left(\frac{g_m}I\right)_1\left(\frac{g_m}I\right)_2\frac1{(\lambda_n+\lambda_p)^2}$
-| Derau ¦ Noise | $C_c$, lewat $\frac{kT}{C_c}$ ¦ $C_c$, through $\frac{kT}{C_c}$
-# Hemat berarti lamban ¦ Frugal means slow
-{! Slew dan lebar pita terikat: $SR = \frac{2\omega_u}{(g_m/I)_1}$. Op-amp yang ekornya paling hemat punya slew paling kecil. ¦ Slew rate and bandwidth are tied: $SR = \frac{2\omega_u}{(g_m/I)_1}$. The op-amp with the most frugal tail has the least slew rate.
-. **Asumsi:** slew ditentukan arus ekor $2I_1$ yang mengisi $C_c$, dan tahap kedua nggak kehabisan arus. ¦ **Assumption:** slewing is set by the tail current $2I_1$ charging $C_c$, and the second stage does not run out of current.
+lesson('ms-dua-tahap', 'ms-rancang', 'Op-amp dua tahap dari spesifikasi ¦ A two-stage op-amp from a specification', 'Bab ini menunjukkan bagaimana arus setiap cabang sebuah op-amp dihitung dari spesifikasinya, dan mengapa op-amp yang hemat arus lambat pada langkah yang besar. ¦ This chapter shows how the current of each branch of an op-amp is computed from its specification, and why op-amps that save current are slow on large steps.', String.raw`
+. Op-amp CMOS yang paling umum punya dua tahap. Tahap pertama adalah sebuah [pasangan diferensial](#/electronics/lessons/dv-diferensial) dengan cermin arus sebagai beban. Tahap kedua adalah satu transistor sumber bersama. Kapasitor $C_c$ di antara masukan dan keluaran tahap kedua membuatnya stabil. ¦ The most common CMOS op-amp has two stages. The first is a [differential pair](#/electronics/lessons/dv-diferensial) with a current mirror as its load. The second is one common-source transistor. A capacitor $C_c$ between the input and the output of the second stage makes it stable.
+. Di bab [kompensasi](#/electronics/lessons/ss-kompensasi) kita menganalisis rangkaian ini. Sekarang arahnya dibalik: spesifikasinya diketahui, dan kita mencari arus setiap cabangnya. ¦ In the chapter on [compensation](#/electronics/lessons/ss-kompensasi) we analysed this circuit. Now we go the other way: the specification is given, and we look for the current of every branch.
+: Arus ekor $I_{ekor}$ ¦ Tail current $I_{tail}$ :: arus tetap yang memberi makan pasangan diferensialnya. Tanpa sinyal setiap transistor mendapat setengahnya, $I_1$. ¦ the constant current that feeds the differential pair. Without a signal each transistor gets half of it, $I_1$.
+: Slew rate $SR$ :: kecepatan perubahan terbesar tegangan keluaran, dalam V/µs. ¦ the fastest rate of change of the output voltage, in V/µs.
+. Tabel berikut mengumpulkan apa yang menentukan setiap spesifikasi. Indeks 1 berarti pasangan masukan, 2 tahap kedua. $R_z$ adalah hambatan seri dengan $C_c$, dan $\lambda$ menyatakan [modulasi panjang kanal](#/electronics/lessons/dv-model). ¦ The following table collects what sets each specification. Index 1 stands for the input pair, 2 for the second stage. $R_z$ is the resistance in series with $C_c$, and $\lambda$ describes [channel-length modulation](#/electronics/lessons/dv-model).
+| Spesifikasi ¦ Specification | Yang menentukan ¦ What sets it |
+| Lebar pita ¦ Bandwidth | $g_{m1} = \omega_uC_c$ |
+| Margin fase ¦ Phase margin | $g_{m2}\approx1.73\,\omega_uC_L$ untuk 60°, dengan $R_z = \frac1{g_{m2}}$ ¦ $g_{m2}\approx1.73\,\omega_uC_L$ for 60°, with $R_z = \frac1{g_{m2}}$ |
+| Slew rate | $I_{ekor} = SR\cdot C_c$, $I_2\ge SR\,(C_L+C_c)$ ¦ $I_{tail} = SR\cdot C_c$, $I_2\ge SR\,(C_L+C_c)$ |
+| Penguatan ¦ Gain | $\left(\frac{g_m}I\right)_1\left(\frac{g_m}I\right)_2\frac1{(\lambda_n+\lambda_p)^2}$ |
+| Derau ¦ Noise | $C_c$, lewat $\frac{kT}{C_c}$ ¦ $C_c$, through $\frac{kT}{C_c}$ |
+# Hubungan slew rate dan lebar pita ¦ How slew rate and bandwidth are tied
+{! Slew rate dan lebar pita saling terikat: $SR = \frac{2\omega_u}{(g_m/I)_1}$. Op-amp dengan pasangan masukan yang paling hemat arus karena itu punya slew rate yang paling kecil. ¦ Slew rate and bandwidth are tied together: $SR = \frac{2\omega_u}{(g_m/I)_1}$. The op-amp whose input pair uses current most efficiently therefore has the smallest slew rate.
+. **Asumsi:** pada langkah yang besar seluruh arus ekor $2I_1$ mengisi $C_c$, dan tahap keduanya tidak kekurangan arus. ¦ **Assumption:** on a large step the whole tail current $2I_1$ charges $C_c$, and the second stage does not run short of current.
+. **Langkah 1.** Tegangan $C_c$ berubah dengan kecepatan $\frac{2I_1}{C_c}$. Kalikan dan bagi dengan $g_{m1}$, lalu pakai $\omega_u=\frac{g_{m1}}{C_c}$: ¦ **Step 1.** The voltage of $C_c$ changes at a rate $\frac{2I_1}{C_c}$. Multiply and divide by $g_{m1}$, and use $\omega_u=\frac{g_{m1}}{C_c}$:
 = SR = \frac{2I_1}{C_c} = \frac{2I_1}{g_{m1}}\cdot\frac{g_{m1}}{C_c} = \frac{2\,\omega_u}{(g_m/I)_1} \qquad\blacksquare
-. Karena $\frac{g_m}I\le\frac1{nV_t}$, selalu $SR\ge2nV_t\omega_u$: 21 V/µs untuk 50 MHz dan $n = 1.3$. BJT ($n = 1$) lebih parah: itulah slew 0.6 V/µs milik [741](#/electronics/lessons/ss-741). ¦ Since $\frac{g_m}I\le\frac1{nV_t}$, always $SR\ge2nV_t\omega_u$: 21 V/µs at 50 MHz and $n = 1.3$. A BJT ($n = 1$) is worse: hence the 0.6 V/µs of the [741](#/electronics/lessons/ss-741).
-. **Batas berlakunya:** rangkaian kelas AB menaikkan arus ekornya sendiri saat masukannya besar, dan lolos dari ikatan ini. ¦ **Where it stops:** class AB circuits raise their own tail current when the input is large, and escape this bond.
+. **Artinya.** Karena $\frac{g_m}I\le\frac1{nV_t}$, slew rate-nya selalu sekurang-kurangnya $2nV_t\omega_u$, yaitu 21 V/µs untuk 50 MHz dan $n = 1.3$. Dengan BJT ($n = 1$) nilainya lebih kecil lagi. Itulah asal slew rate 0.6 V/µs dari [741](#/electronics/lessons/ss-741). ¦ **What it means.** Because $\frac{g_m}I\le\frac1{nV_t}$, the slew rate is always at least $2nV_t\omega_u$, which is 21 V/µs at 50 MHz and $n = 1.3$. With a BJT ($n = 1$) it is smaller still. That is where the 0.6 V/µs of the [741](#/electronics/lessons/ss-741) comes from.
+. **Batas berlakunya:** rangkaian kelas AB menaikkan arus ekornya sendiri kalau masukannya besar, sehingga tidak terikat oleh hubungan ini. ¦ **Where it stops:** class AB circuits raise their own tail current when the input is large, so they are not bound by this relation.
 }
-{! (Offset sistematik) Tahap kedua, transistor 6 dengan beban sumber arus 7, tepat seimbang di masukan nol kalau $\frac{(W/L)_6}{(W/L)_4} = 2\,\frac{(W/L)_7}{(W/L)_5}$, dengan 4 cermin dan 5 ekor. ¦ (Systematic offset) The second stage, transistor 6 with current-source load 7, balances exactly at zero input if $\frac{(W/L)_6}{(W/L)_4} = 2\,\frac{(W/L)_7}{(W/L)_5}$, with 4 the mirror and 5 the tail.
-. **Asumsi:** pasangan dan cerminnya simetris sempurna, $L$ sama di tiap pasang yang dibandingkan. ¦ **Assumption:** a perfectly symmetric pair and mirror, equal $L$ within each pair compared.
-. Di masukan nol, simetri membuat drain 4 bertegangan sama dengan drain 3, yang tersambung ke gerbangnya sendiri. Jadi $V_{GS6} = V_{GS4}$ dan $I_6 = \frac{(W/L)_6}{(W/L)_4}\cdot\frac{I_5}2$. Bebannya memberi $I_7 = \frac{(W/L)_7}{(W/L)_5}I_5$. Samakan. $\blacksquare$ ¦ At zero input symmetry puts the drain of 4 at the voltage of the drain of 3, which is tied to its own gate. So $V_{GS6} = V_{GS4}$ and $I_6 = \frac{(W/L)_6}{(W/L)_4}\cdot\frac{I_5}2$. The load gives $I_7 = \frac{(W/L)_7}{(W/L)_5}I_5$. Equate them. $\blacksquare$
-. **Batas berlakunya:** ini hanya menghapus offset yang **sama di semua chip**. Yang acak datang dari [ketidakcocokan](#/electronics/lessons/ms-cocok). ¦ **Where it stops:** this removes only the offset that is **the same on every chip**. The random part comes from [mismatch](#/electronics/lessons/ms-cocok).
+# Offset sistematik ¦ Systematic offset
+: Offset sistematik ¦ Systematic offset :: tegangan masukan yang diperlukan supaya keluarannya seimbang, dan yang sama besar di semua chip karena berasal dari rancangannya. ¦ the input voltage needed to balance the output, equal on all chips because it comes from the design.
+{! Tahap kedua terdiri dari transistor 6 dengan sumber arus 7 sebagai beban. Ia seimbang tepat di masukan nol kalau $\frac{(W/L)_6}{(W/L)_4} = 2\,\frac{(W/L)_7}{(W/L)_5}$. Transistor 4 adalah keluaran cermin tahap pertama, dan 5 sumber arus ekornya. ¦ The second stage consists of transistor 6 with current source 7 as its load. It balances exactly at zero input if $\frac{(W/L)_6}{(W/L)_4} = 2\,\frac{(W/L)_7}{(W/L)_5}$. Transistor 4 is the output of the mirror in the first stage, and 5 the source of the tail current.
+. **Asumsi:** pasangan dan cerminnya benar-benar simetris, dan transistor yang dibandingkan punya $L$ yang sama. ¦ **Assumption:** the pair and the mirror are perfectly symmetric, and transistors that are compared have the same $L$.
+. **Langkah 1: gerbang transistor 6.** Di masukan nol kedua sisi tahap pertama sama. Drain transistor 4 karena itu bertegangan sama dengan drain transistor 3, yang tersambung ke gerbangnya sendiri. Jadi $V_{GS6} = V_{GS4}$. ¦ **Step 1: the gate of transistor 6.** At zero input both sides of the first stage are alike. The drain of transistor 4 therefore has the same voltage as the drain of transistor 3, which is tied to its own gate. So $V_{GS6} = V_{GS4}$.
+. **Langkah 2: kedua arusnya.** $I_6 = \frac{(W/L)_6}{(W/L)_4}\cdot\frac{I_5}2$, dan sumber arusnya memberi $I_7 = \frac{(W/L)_7}{(W/L)_5}I_5$. Samakan keduanya. $\blacksquare$ ¦ **Step 2: the two currents.** $I_6 = \frac{(W/L)_6}{(W/L)_4}\cdot\frac{I_5}2$, and the current source gives $I_7 = \frac{(W/L)_7}{(W/L)_5}I_5$. Set them equal. $\blacksquare$
+. **Artinya.** Offset ini hilang hanya dengan memilih perbandingan ukuran yang benar. ¦ **What it means.** This offset disappears simply by choosing the right ratio of sizes.
+. **Batas berlakunya:** bagian offset yang acak dan berbeda di setiap chip tetap ada. Bagian itu berasal dari [ketidakcocokan](#/electronics/lessons/ms-cocok) transistor. ¦ **Where it stops:** the random part of the offset, which differs from chip to chip, remains. That part comes from the [mismatch](#/electronics/lessons/ms-cocok) of the transistors.
 }
-{= Rancang: $C_L = 5$ pF, $f_u = 50$ MHz, $SR = 40$ V/µs, $PM = 60°$, penguatan $\ge70$ dB. $\lambda_n = \lambda_p = 0.1$ /V. ¦ Design: $C_L = 5$ pF, $f_u = 50$ MHz, $SR = 40$ V/µs, $PM = 60°$, gain $\ge70$ dB. $\lambda_n = \lambda_p = 0.1$ /V.
-. Pilih $C_c = 1.5$ pF. $g_{m1} = 0.471$ mS, ekor $40\cdot1.5 = 60$ µA, jadi $\left(\frac{g_m}I\right)_1 = \frac{0.471}{0.030} = 15.7$ /V: ada di tabel. ¦ Choose $C_c = 1.5$ pF. $g_{m1} = 0.471$ mS, a tail of $40\cdot1.5 = 60$ µA, so $\left(\frac{g_m}I\right)_1 = \frac{0.471}{0.030} = 15.7$ /V: it is in the table.
-. $g_{m2} = 1.73\cdot2\pi\cdot5\cdot10^7\cdot5\ \text{pF} = 2.72$ mS. Dengan $\frac{g_m}I = 10$: 272 µA, dan $R_z = 368$ Ω. Slew keluarannya $\frac{272}{6.5} = 42$ V/µs ✓. ¦ $g_{m2} = 1.73\cdot2\pi\cdot5\cdot10^7\cdot5\ \text{pF} = 2.72$ mS. At $\frac{g_m}I = 10$: 272 µA, and $R_z = 368$ Ω. The output slews at $\frac{272}{6.5} = 42$ V/µs ✓.
-. Penguatannya $\frac{15.7}{0.2}\cdot\frac{10}{0.2} = 3930$, 71.9 dB ✓. Total 332 µA, 82% di tahap kedua. ¦ The gain is $\frac{15.7}{0.2}\cdot\frac{10}{0.2} = 3930$, 71.9 dB ✓. In all 332 µA, 82% of it in the second stage.
+{= Rancang op-amp dengan $C_L = 5$ pF, $f_u = 50$ MHz, $SR = 40$ V/µs, margin fase 60°, dan penguatan sekurang-kurangnya 70 dB. Teknologinya punya $\lambda_n = \lambda_p = 0.1$ /V. ¦ Design an op-amp with $C_L = 5$ pF, $f_u = 50$ MHz, $SR = 40$ V/µs, a phase margin of 60° and a gain of at least 70 dB. The technology has $\lambda_n = \lambda_p = 0.1$ /V.
+. **Tahap pertama.** Pilih $C_c = 1.5$ pF. Maka $g_{m1} = 0.471$ mS, dan arus ekornya $40\cdot1.5 = 60$ µA. Setiap sisi mendapat 30 µA, sehingga $\left(\frac{g_m}I\right)_1 = \frac{0.471}{0.030} = 15.7$ /V. Nilai itu ada di [tabel](#/electronics/lessons/ms-gmid). ¦ **The first stage.** Choose $C_c = 1.5$ pF. Then $g_{m1} = 0.471$ mS, and the tail current is $40\cdot1.5 = 60$ µA. Each side gets 30 µA, so $\left(\frac{g_m}I\right)_1 = \frac{0.471}{0.030} = 15.7$ /V. That value is in the [table](#/electronics/lessons/ms-gmid).
+. **Tahap kedua.** $g_{m2} = 1.73\cdot2\pi\cdot5\cdot10^7\cdot5\ \text{pF} = 2.72$ mS. Dengan $\frac{g_m}I = 10$ /V arusnya 272 µA, dan $R_z = 368$ Ω. Slew rate keluarannya $\frac{272}{6.5} = 42$ V/µs, yang cukup. ¦ **The second stage.** $g_{m2} = 1.73\cdot2\pi\cdot5\cdot10^7\cdot5\ \text{pF} = 2.72$ mS. At $\frac{g_m}I = 10$ /V its current is 272 µA, and $R_z = 368$ Ω. The output slews at $\frac{272}{6.5} = 42$ V/µs, which is enough.
+. **Penguatannya.** $\frac{15.7}{0.2}\cdot\frac{10}{0.2} = 3930$, atau 71.9 dB, yang juga cukup. ¦ **The gain.** $\frac{15.7}{0.2}\cdot\frac{10}{0.2} = 3930$, or 71.9 dB, which is enough as well.
+. **Artinya.** Totalnya 332 µA, dan 82% dari itu dipakai tahap kedua. ¦ **What it means.** The total is 332 µA, and 82% of it goes to the second stage.
 }
-# Langkah besar ¦ A large step
-{= Op-amp itu sebagai pengikut menerima langkah 1 V. Kapan galatnya 0.1%? ¦ That op-amp, as a follower, gets a 1 V step. When is its error 0.1%?
-. Selama galatnya di atas $\frac{SR}{\omega_u} = 0.127$ V, pasangannya jenuh dan keluarannya lurus: $\frac{0.873}{40} = 21.8$ ns. Sisanya eksponensial: $\frac{1}{\omega_u}\ln\frac{0.127}{0.001} = 15.4$ ns. ¦ While the error exceeds $\frac{SR}{\omega_u} = 0.127$ V the pair is saturated and the output is a straight line: $\frac{0.873}{40} = 21.8$ ns. The rest is exponential: $\frac{1}{\omega_u}\ln\frac{0.127}{0.001} = 15.4$ ns.
-. Total 37 ns, dibanding 22 ns kalau ia linear. Menggandakan $f_u$ tanpa menaikkan $SR$ hanya memperbaiki bagian yang kecil. ¦ 37 ns in all, against 22 ns if it were linear. Doubling $f_u$ without raising $SR$ improves only the smaller part.
+# Langkah yang besar ¦ A large step
+: Waktu mapan ¦ Settling time :: waktu sampai keluaran tetap berada di dalam galat yang diizinkan setelah masukannya melompat. ¦ the time until the output stays within the allowed error after the input jumps.
+{= Op-amp tadi dipakai sebagai pengikut dan menerima langkah 1 V. Berapa lama sampai galatnya 0.1%, yaitu 1 mV? ¦ The op-amp above is used as a follower and receives a step of 1 V. How long does it take until its error is 0.1%, that is 1 mV?
+. **Bagian yang lurus.** Selama galatnya di atas $\frac{SR}{\omega_u} = 0.127$ V, pasangan masukannya jenuh dan keluarannya naik dengan kemiringan tetap. Itu memerlukan $\frac{0.873}{40} = 21.8$ ns. ¦ **The straight part.** As long as the error exceeds $\frac{SR}{\omega_u} = 0.127$ V, the input pair is saturated and the output rises at a constant slope. That takes $\frac{0.873}{40} = 21.8$ ns.
+. **Bagian yang eksponensial.** Sesudah itu $\frac{1}{\omega_u}\ln\frac{0.127}{0.001} = 15.4$ ns. ¦ **The exponential part.** After that, $\frac{1}{\omega_u}\ln\frac{0.127}{0.001} = 15.4$ ns.
+. **Artinya.** Totalnya 37 ns, dibandingkan dengan 22 ns kalau op-ampnya linear untuk semua langkah. Menggandakan $f_u$ tanpa menaikkan $SR$ hanya memperbaiki bagian yang lebih kecil. ¦ **What it means.** The total is 37 ns, compared with 22 ns if the op-amp were linear for all steps. Doubling $f_u$ without raising $SR$ improves only the smaller part.
 }
-& ms-mapan Galat pengikut setelah langkah 1 V, di skala log. Geser slew-nya: garis lurusnya melengkung di skala ini sampai loop-nya mengambil alih. ¦ The error of a follower after a 1 V step, on a log scale. Move the slew rate: the straight ramp bends on this scale until the loop takes over.
+& ms-mapan Galat sebuah pengikut setelah langkah 1 V, di skala logaritma. Geser slew rate-nya. Garis yang lurus terlihat melengkung di skala ini, sampai umpan baliknya bekerja secara linear. ¦ The error of a follower after a 1 V step, on a logarithmic scale. Slide the slew rate. The straight ramp looks curved on this scale, until the feedback works linearly.
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Rumus ¦ Formula |
+| Lebar pita ¦ Bandwidth | $\omega_u=\frac{g_{m1}}{C_c}$ |
+| Slew rate | $\frac{2\omega_u}{(g_m/I)_1}$ |
+| Tanpa offset sistematik ¦ No systematic offset | $\frac{(W/L)_6}{(W/L)_4} = 2\,\frac{(W/L)_7}{(W/L)_5}$ |
+| Batas langkah yang linear ¦ Limit of a linear step | $\frac{SR}{\omega_u}$ |
 # Tantangan ¦ Challenges
-{ Buktikan waktu mapan untuk langkah $V>\frac{SR}{\omega_u}$ sampai galat $\varepsilon$ adalah $\frac V{SR}+\frac1{\omega_u}\left(\ln\frac{SR}{\omega_u\varepsilon}-1\right)$, kalau kemiringannya kontinu saat pindah. ¦ Prove that settling after a step $V>\frac{SR}{\omega_u}$ to an error $\varepsilon$ takes $\frac V{SR}+\frac1{\omega_u}\left(\ln\frac{SR}{\omega_u\varepsilon}-1\right)$ if the slope is continuous at the change-over.
-. Bagian linear: $\dot e = -\omega_ue$. Kemiringannya sama dengan $SR$ tepat saat $e = \frac{SR}{\omega_u}$. Slew menempuh $V-\frac{SR}{\omega_u}$, butuh $\frac V{SR}-\frac1{\omega_u}$. Lalu $e = \frac{SR}{\omega_u}e^{-\omega_ut}$ mencapai $\varepsilon$ setelah $\frac1{\omega_u}\ln\frac{SR}{\omega_u\varepsilon}$. $\blacksquare$ ¦ The linear part: $\dot e = -\omega_ue$. Its slope equals $SR$ exactly when $e = \frac{SR}{\omega_u}$. Slewing covers $V-\frac{SR}{\omega_u}$ in $\frac V{SR}-\frac1{\omega_u}$. Then $e = \frac{SR}{\omega_u}e^{-\omega_ut}$ reaches $\varepsilon$ after $\frac1{\omega_u}\ln\frac{SR}{\omega_u\varepsilon}$. $\blacksquare$
+{ **Waktu mapan.** Buktikan bahwa untuk langkah $V>\frac{SR}{\omega_u}$ waktu sampai galat $\varepsilon$ adalah $\frac V{SR}+\frac1{\omega_u}\left(\ln\frac{SR}{\omega_u\varepsilon}-1\right)$, kalau kemiringannya kontinu di titik peralihannya. ¦ **Settling time.** Prove that for a step $V>\frac{SR}{\omega_u}$ the time to an error $\varepsilon$ is $\frac V{SR}+\frac1{\omega_u}\left(\ln\frac{SR}{\omega_u\varepsilon}-1\right)$, if the slope is continuous at the change-over.
+. **Langkah 1: titik peralihannya.** Di bagian yang linear $\dot e = -\omega_ue$. Kemiringannya sama dengan $SR$ tepat saat $e = \frac{SR}{\omega_u}$. ¦ **Step 1: the change-over.** In the linear part $\dot e = -\omega_ue$. Its slope equals $SR$ exactly when $e = \frac{SR}{\omega_u}$.
+. **Langkah 2: bagian yang lurus.** Keluarannya menempuh $V-\frac{SR}{\omega_u}$ dalam waktu $\frac V{SR}-\frac1{\omega_u}$. ¦ **Step 2: the straight part.** The output covers $V-\frac{SR}{\omega_u}$ in a time $\frac V{SR}-\frac1{\omega_u}$.
+. **Langkah 3: bagian yang eksponensial.** $e = \frac{SR}{\omega_u}e^{-\omega_ut}$ mencapai $\varepsilon$ setelah $\frac1{\omega_u}\ln\frac{SR}{\omega_u\varepsilon}$. Jumlahkan keduanya. $\blacksquare$ ¦ **Step 3: the exponential part.** $e = \frac{SR}{\omega_u}e^{-\omega_ut}$ reaches $\varepsilon$ after $\frac1{\omega_u}\ln\frac{SR}{\omega_u\varepsilon}$. Add the two. $\blacksquare$
 }
-{ ($C_c$ terbaik) Dengan kapasitansi $C_1$ di masukan tahap kedua, $p_2 = \frac{g_{m2}}{C_L+C_1+C_1C_L/C_c}$. Cari $C_c$ yang meminimalkan arus total untuk $p_2 = k\omega_u$. Hitung untuk $k = 1.73$, $\left(\frac{g_m}I\right)_{1,2} = 15, 10$, $C_1 = 0.3$ pF, $C_L = 5$ pF. ¦ (The best $C_c$) With a capacitance $C_1$ at the input of the second stage, $p_2 = \frac{g_{m2}}{C_L+C_1+C_1C_L/C_c}$. Find the $C_c$ with the least total current for $p_2 = k\omega_u$. Work it out for $k = 1.73$, $\left(\frac{g_m}I\right)_{1,2} = 15, 10$, $C_1 = 0.3$ pF, $C_L = 5$ pF.
-. $\frac{I}{\omega_u} = \frac{2C_c}{g_1}+\frac k{g_2}\left(C_L+C_1+\frac{C_1C_L}{C_c}\right)$, dengan $g_i = \left(\frac{g_m}I\right)_i$. Turunannya nol di $C_c = \sqrt{\frac{k\,g_1}{2g_2}C_1C_L} = 1.40$ pF. $\blacksquare$ ¦ $\frac{I}{\omega_u} = \frac{2C_c}{g_1}+\frac k{g_2}\left(C_L+C_1+\frac{C_1C_L}{C_c}\right)$ with $g_i = \left(\frac{g_m}I\right)_i$. The derivative vanishes at $C_c = \sqrt{\frac{k\,g_1}{2g_2}C_1C_L} = 1.40$ pF. $\blacksquare$
-. Di sekitar minimum kurvanya datar, jadi derau boleh ikut memilih. ¦ The curve is flat around the minimum, so noise may have a say.
+{ **Memilih $C_c$.** Kalau ada kapasitansi $C_1$ di masukan tahap kedua, pole keduanya $p_2 = \frac{g_{m2}}{C_L+C_1+C_1C_L/C_c}$. Cari $C_c$ dengan arus total terkecil untuk $p_2 = k\omega_u$. Hitung untuk $k = 1.73$, $\left(\frac{g_m}I\right)_1=15$ /V, $\left(\frac{g_m}I\right)_2 = 10$ /V, $C_1 = 0.3$ pF, dan $C_L = 5$ pF. ¦ **Choosing $C_c$.** With a capacitance $C_1$ at the input of the second stage, the second pole is $p_2 = \frac{g_{m2}}{C_L+C_1+C_1C_L/C_c}$. Find the $C_c$ with the least total current for $p_2 = k\omega_u$. Compute it for $k = 1.73$, $\left(\frac{g_m}I\right)_1=15$ /V, $\left(\frac{g_m}I\right)_2 = 10$ /V, $C_1 = 0.3$ pF and $C_L = 5$ pF.
+. **Langkah 1: arus totalnya.** Tulis $g_i = \left(\frac{g_m}I\right)_i$. Maka $\frac{I}{\omega_u} = \frac{2C_c}{g_1}+\frac k{g_2}\left(C_L+C_1+\frac{C_1C_L}{C_c}\right)$. ¦ **Step 1: the total current.** Write $g_i = \left(\frac{g_m}I\right)_i$. Then $\frac{I}{\omega_u} = \frac{2C_c}{g_1}+\frac k{g_2}\left(C_L+C_1+\frac{C_1C_L}{C_c}\right)$.
+. **Langkah 2: minimumnya.** Turunannya nol di $C_c = \sqrt{\frac{k\,g_1}{2g_2}C_1C_L} = 1.40$ pF. $\blacksquare$ ¦ **Step 2: the minimum.** The derivative vanishes at $C_c = \sqrt{\frac{k\,g_1}{2g_2}C_1C_L} = 1.40$ pF. $\blacksquare$
+. **Artinya.** Kurvanya datar di sekitar minimum itu, sehingga $C_c$ masih boleh disesuaikan dengan syarat deraunya. ¦ **What it means.** The curve is flat around that minimum, so $C_c$ can still be adjusted to meet the noise requirement.
 }
-{ (Beban berlipat dua) Rancangan tadi, $p_2 = 1.73\,\omega_u$, tiba-tiba menggerakkan $2C_L$. Berapa margin fasenya kalau penyilangannya dihitung dengan benar? ¦ (The load doubles) The design above, $p_2 = 1.73\,\omega_u$, suddenly drives $2C_L$. What is its phase margin with the crossing worked out properly?
-. $p_2 = 0.866\,\omega_u$. $|L| = 1$: $x\sqrt{1+(x/0.866)^2} = 1$ dengan $x = \frac\omega{\omega_u}$ memberi $x = 0.754$. $PM = 90°-\arctan\frac{0.754}{0.866} = 49°$. ¦ $p_2 = 0.866\,\omega_u$. $|L| = 1$: $x\sqrt{1+(x/0.866)^2} = 1$ with $x = \frac\omega{\omega_u}$ gives $x = 0.754$. $PM = 90°-\arctan\frac{0.754}{0.866} = 49°$.
-. Taksiran kasar di $\omega_u$ bilang 41°. Pole kedua memotong penguatan juga, dan itu menolong. Rancangan awalnya pun sebenarnya 62.8°, bukan 60°. ¦ The rough estimate at $\omega_u$ says 41°. The second pole also cuts the gain, and that helps. The original design, too, really has 62.8°, not 60°.
+{ **Beban menjadi dua kali.** Rancangan tadi, dengan $p_2 = 1.73\,\omega_u$, harus menggerakkan $2C_L$. Berapa margin fasenya kalau frekuensi penyilangannya dihitung dengan teliti? ¦ **The load doubles.** The design above, with $p_2 = 1.73\,\omega_u$, has to drive $2C_L$. What is its phase margin if the crossover frequency is computed exactly?
+. **Langkah 1: pole yang baru.** $p_2 = 0.866\,\omega_u$. ¦ **Step 1: the new pole.** $p_2 = 0.866\,\omega_u$.
+. **Langkah 2: penyilangannya.** Tulis $x = \frac\omega{\omega_u}$. Penguatan loopnya satu kalau $x\sqrt{1+(x/0.866)^2} = 1$, yang memberi $x = 0.754$. ¦ **Step 2: the crossover.** Write $x = \frac\omega{\omega_u}$. The loop gain is one when $x\sqrt{1+(x/0.866)^2} = 1$, which gives $x = 0.754$.
+. **Langkah 3: marginnya.** $90°-\arctan\frac{0.754}{0.866} = 49°$. $\blacksquare$ ¦ **Step 3: the margin.** $90°-\arctan\frac{0.754}{0.866} = 49°$. $\blacksquare$
+. **Artinya.** Taksiran kasar di $\omega_u$ memberi 41°. Pole kedua juga menurunkan penguatannya, dan itu menolong. Rancangan semula karena itu sebenarnya punya 62.8°, bukan 60°. ¦ **What it means.** The rough estimate at $\omega_u$ gives 41°. The second pole also lowers the gain, and that helps. The original design therefore really has 62.8°, not 60°.
 }
-? $C_c$ digandakan, arus tetap. Lebar pita dan slew? ¦ $C_c$ is doubled at the same currents. Bandwidth and slew rate?
-+ Keduanya separuh ¦ Both halve
-- Lebar pita separuh, slew tetap ¦ Bandwidth halves, slew stays
-- Slew separuh, lebar pita tetap ¦ Slew halves, bandwidth stays
-- Keduanya tetap ¦ Both stay
-^ $\frac{g_{m1}}{C_c}$ dan $\frac{2I_1}{C_c}$. ¦ $\frac{g_{m1}}{C_c}$ and $\frac{2I_1}{C_c}$.
-? $f_u = 20$ MHz, $\left(\frac{g_m}I\right)_1 = 10$. $SR$?
+? $C_c$ dibuat dua kali lebih besar dengan arus yang sama. Apa yang terjadi pada lebar pita dan slew rate? ¦ $C_c$ is made twice as large at the same currents. What happens to the bandwidth and the slew rate?
++ Keduanya menjadi setengah ¦ Both halve
+- Lebar pita menjadi setengah, slew rate tetap ¦ The bandwidth halves, the slew rate stays
+- Slew rate menjadi setengah, lebar pita tetap ¦ The slew rate halves, the bandwidth stays
+- Keduanya tetap ¦ Both stay the same
+^ Rumusnya $\frac{g_{m1}}{C_c}$ dan $\frac{2I_1}{C_c}$. ¦ The formulas are $\frac{g_{m1}}{C_c}$ and $\frac{2I_1}{C_c}$.
+? Sebuah op-amp punya $f_u = 20$ MHz dan $\left(\frac{g_m}I\right)_1 = 10$ /V. Berapa slew rate-nya? ¦ An op-amp has $f_u = 20$ MHz and $\left(\frac{g_m}I\right)_1 = 10$ /V. What is its slew rate?
 + 25 V/µs
 - 12.6 V/µs
 - 4 V/µs
 - 50 V/µs
 ^ $\frac{2\cdot2\pi\cdot2\cdot10^7}{10}$.
-? Bagian mana yang biasanya memakan arus terbanyak? ¦ Which part usually takes the most current?
+? Bagian mana dari op-amp dua tahap yang biasanya memakai arus terbanyak? ¦ Which part of a two-stage op-amp usually uses the most current?
 + Tahap kedua ¦ The second stage
-- Pasangan masukan ¦ The input pair
-- Cermin arus ¦ The current mirror
-- Rangkaian bias ¦ The bias circuit
-^ Ia harus mendorong $p_2$ melewati $\omega_u$ dengan $C_L$ di pundaknya. ¦ It must push $p_2$ past $\omega_u$ with $C_L$ on its shoulders.
-? Offset sistematik hilang dengan... ¦ Systematic offset goes away with...
-+ Perbandingan ukuran yang tepat ¦ The right ratio of sizes
-- Transistor yang lebih besar ¦ Larger transistors
-- $C_c$ yang lebih besar ¦ A larger $C_c$
-- Arus yang lebih besar ¦ More current
-^ Luas hanya mengurangi yang acak. ¦ Area reduces only the random part.
-? $SR = 40$ V/µs, $\omega_u = 2\cdot10^8$ rad/s. Langkah terbesar yang masih linear? ¦ $SR = 40$ V/µs, $\omega_u = 2\cdot10^8$ rad/s. The largest step that is still linear?
+- Pasangan masukannya ¦ The input pair
+- Cermin arusnya ¦ The current mirror
+- Rangkaian biasnya ¦ The bias circuit
+^ Tahap ini harus menempatkan $p_2$ di atas $\omega_u$ dengan beban $C_L$. ¦ This stage has to place $p_2$ above $\omega_u$ with the load $C_L$.
+? Bagaimana offset sistematik dihilangkan? ¦ How is systematic offset removed?
++ Dengan perbandingan ukuran yang tepat ¦ With the right ratio of sizes
+- Dengan transistor yang lebih besar ¦ With larger transistors
+- Dengan $C_c$ yang lebih besar ¦ With a larger $C_c$
+- Dengan arus yang lebih besar ¦ With more current
+^ Luas yang lebih besar hanya mengurangi bagian yang acak. ¦ A larger area only reduces the random part.
+? Sebuah op-amp punya $SR = 40$ V/µs dan $\omega_u = 2\cdot10^8$ rad/s. Berapa langkah terbesar yang masih ditanggapi secara linear? ¦ An op-amp has $SR = 40$ V/µs and $\omega_u = 2\cdot10^8$ rad/s. What is the largest step to which it still responds linearly?
 + 0.2 V
 - 0.1 V
 - 0.4 V
 - 2 V
 ^ $\frac{SR}{\omega_u}$.
-? Penguatan dua tahap naik kalau arusnya diperkecil karena... ¦ The two-stage gain rises when the current is reduced because...
-+ $\frac{g_m}I$ naik dan $r_o\propto\frac1I$ ¦ $\frac{g_m}I$ rises and $r_o\propto\frac1I$
-- $g_m$ naik ¦ $g_m$ rises
-- $C_c$ mengecil ¦ $C_c$ shrinks
-- $V_T$ turun ¦ $V_T$ falls
+? Mengapa penguatan dua tahap naik kalau arusnya diperkecil? ¦ Why does the gain of two stages rise when the current is reduced?
++ Karena $\frac{g_m}I$ naik dan $r_o\propto\frac1I$ ¦ Because $\frac{g_m}I$ rises and $r_o\propto\frac1I$
+- Karena $g_m$ naik ¦ Because $g_m$ rises
+- Karena $C_c$ mengecil ¦ Because $C_c$ shrinks
+- Karena $V_T$ turun ¦ Because $V_T$ falls
 ^ $g_mr_o = \frac{g_m}I\cdot\frac1\lambda$.
 `),
 
-lesson('ms-teleskop', 'ms-rancang', 'Teleskopik, terlipat, dan penguat pembantu ¦ Telescopic, folded and gain-boosted', 'Menumpuk transistor memberi penguatan dan mengambil ayunan. Di catu 1 volt, tiap 150 mV diperebutkan. ¦ Stacking transistors gives gain and takes swing. On a 1 volt supply every 150 mV is fought over.', String.raw`
-. Op-amp satu tahap punya satu pole dominan di bebannya sendiri, jadi beban besar malah membuatnya **lebih** stabil. Penguatannya datang dari [kaskode](#/electronics/lessons/ss-kaskode), dan harganya dibayar dalam volt. ¦ A single-stage op-amp has its dominant pole at its own load, so a large load makes it **more** stable. Its gain comes from [cascodes](#/electronics/lessons/ss-kaskode), and the price is paid in volts.
-# Siapa memakan berapa volt ¦ Who eats how many volts
-{! Kalau tiap transistor butuh paling sedikit $V_{ov}$ di antara drain dan source-nya, ayunan keluaran satu sisi adalah $V-5V_{ov}$ untuk teleskopik diferensial, $V-4V_{ov}$ untuk kaskode terlipat, dan $V-2V_{ov}$ untuk tahap kedua sumber bersama. ¦ If each transistor needs at least $V_{ov}$ between drain and source, the swing of one output is $V-5V_{ov}$ for a differential telescopic amplifier, $V-4V_{ov}$ for a folded cascode, and $V-2V_{ov}$ for a common-source second stage.
-. **Asumsi:** semua $V_{ov}$ sama, dan tegangan bias kaskodenya ditaruh tepat di tepi. ¦ **Assumption:** all $V_{ov}$ equal, and the cascode bias voltages placed exactly at the edge.
-. Hitung transistor dari keluaran ke kedua rel. Teleskopik: ke bawah kaskode, masukan, ekor. Ke atas kaskode dan sumber arus. Lima. Terlipat: masukannya pindah ke cabang lain, tinggal dua di bawah dan dua di atas. Sumber bersama: satu dan satu. Keluaran boleh ada di mana pun di antaranya. $\blacksquare$ ¦ Count transistors from the output to both rails. Telescopic: down through cascode, input, tail. Up through cascode and current source. Five. Folded: the inputs move to another branch, leaving two below and two above. Common source: one and one. The output may be anywhere in between. $\blacksquare$
-. **Batas berlakunya:** tepat di tepi jenuh $r_o$ sudah jatuh, jadi rancangan nyata menambah 50 mV sampai 100 mV per transistor. ¦ **Where it stops:** right at the edge of saturation $r_o$ has already collapsed, so real designs add 50 mV to 100 mV per transistor.
+lesson('ms-teleskop', 'ms-rancang', 'Teleskopik, terlipat, dan penguat pembantu ¦ Telescopic, folded and gain-boosted', 'Bab ini membandingkan tiga cara mendapat penguatan yang tinggi dari satu tahap, dan menghitung berapa ayunan tegangan yang harus dikorbankan untuk masing-masing. ¦ This chapter compares three ways of getting a high gain from a single stage, and computes how much voltage swing each of them costs.', String.raw`
+. Op-amp dua tahap memerlukan kapasitor kompensasi, dan beban yang besar mengurangi margin fasenya. Op-amp dengan **satu** tahap tidak punya kesulitan itu. Pole dominannya berada di bebannya sendiri, sehingga beban yang lebih besar membuatnya **lebih** stabil. ¦ A two-stage op-amp needs a compensation capacitor, and a large load reduces its phase margin. An op-amp with a **single** stage does not have that difficulty. Its dominant pole lies at its own load, so a larger load makes it **more** stable.
+. Satu transistor hanya memberi penguatan sekitar $g_mr_o$, yang tidak cukup. Karena itu dipakai [kaskode](#/electronics/lessons/ss-kaskode): transistor yang ditumpuk di atas transistor lain, sehingga hambatan keluarannya naik $g_mr_o$ kali. Harganya adalah tegangan, karena setiap transistor di tumpukan itu memerlukan sebagian dari catunya. ¦ One transistor gives a gain of only about $g_mr_o$, which is not enough. So [cascodes](#/electronics/lessons/ss-kaskode) are used: transistors stacked on top of others, which raises the output resistance by a factor $g_mr_o$. The price is voltage, because every transistor in the stack needs a part of the supply.
+: Teleskopik ¦ Telescopic :: penguat diferensial dengan kaskode yang ditumpuk langsung di atas transistor masukannya, di cabang yang sama. ¦ a differential amplifier whose cascodes are stacked directly on the input transistors, in the same branch.
+: Kaskode terlipat ¦ Folded cascode :: penguat dengan transistor masukan di satu cabang dan kaskodenya di cabang lain. Arus sinyalnya "dilipat" ke cabang yang kedua itu. ¦ an amplifier with the input transistors in one branch and the cascodes in another. The signal current is "folded" into that second branch.
+: Ayunan ¦ Swing :: selisih antara tegangan keluaran tertinggi dan terendah yang masih membiarkan semua transistor di daerah jenuh. ¦ the difference between the highest and the lowest output voltage at which all transistors are still in saturation.
+# Berapa volt yang dipakai setiap transistor ¦ How many volts each transistor takes
+{! Kalau setiap transistor memerlukan sekurang-kurangnya $V_{ov}$ di antara drain dan source, ayunan satu keluarannya $V-5V_{ov}$ untuk teleskopik diferensial, $V-4V_{ov}$ untuk kaskode terlipat, dan $V-2V_{ov}$ untuk tahap kedua sumber bersama. ¦ If each transistor needs at least $V_{ov}$ between drain and source, the swing of one output is $V-5V_{ov}$ for a differential telescopic amplifier, $V-4V_{ov}$ for a folded cascode, and $V-2V_{ov}$ for a common-source second stage.
+. **Asumsi:** semua transistor punya tegangan lebih $V_{ov}$ yang sama, dan bias kaskodenya diatur tepat di batas daerah jenuh. $V$ adalah tegangan catunya. ¦ **Assumption:** all transistors have the same overdrive $V_{ov}$, and the cascode bias is set exactly at the edge of saturation. $V$ is the supply voltage.
+. **Langkah 1: teleskopik.** Dari keluaran ke bawah ada kaskode, transistor masukan, dan sumber arus ekor. Ke atas ada kaskode dan sumber arus. Seluruhnya lima. ¦ **Step 1: telescopic.** From the output downwards there are the cascode, the input transistor and the tail current source. Upwards there are a cascode and a current source. That is five in all.
+. **Langkah 2: terlipat.** Transistor masukannya ada di cabang lain. Tersisa dua di bawah dan dua di atas. ¦ **Step 2: folded.** The input transistors are in another branch. That leaves two below and two above.
+. **Langkah 3: sumber bersama.** Satu di bawah dan satu di atas. Di setiap kasus keluarannya boleh berada di mana pun di antara kedua batas itu. $\blacksquare$ ¦ **Step 3: common source.** One below and one above. In each case the output may be anywhere between those two limits. $\blacksquare$
+. **Artinya.** Setiap transistor tambahan di tumpukan mengurangi ayunan sebesar $V_{ov}$, biasanya 0.1 sampai 0.2 V. ¦ **What it means.** Each extra transistor in the stack reduces the swing by $V_{ov}$, usually 0.1 to 0.2 V.
+. **Batas berlakunya:** tepat di batas daerah jenuh $r_o$ sudah turun banyak. Rancangan yang sesungguhnya karena itu menambah 50 mV sampai 100 mV per transistor. ¦ **Where it stops:** right at the edge of saturation $r_o$ has already dropped a lot. Real designs therefore add 50 mV to 100 mV per transistor.
 }
-{= $V = 1.2$ V, $V_{ov} = 0.15$ V, dan rangkaiannya dibatasi derau $\frac{kT}C$. Topologi mana yang paling hemat untuk SNR yang sama? ¦ $V = 1.2$ V, $V_{ov} = 0.15$ V, and the circuit is limited by $\frac{kT}C$ noise. Which topology is the most frugal for the same SNR?
-. SNR $\propto CS^2$ dengan $S$ ayunannya, jadi $C\propto\frac1{S^2}$, dan arusnya $\propto C$. Terlipat butuh cabang kedua: arus dua kali. ¦ SNR $\propto CS^2$ with $S$ the swing, so $C\propto\frac1{S^2}$, and the current is $\propto C$. The folded one needs a second branch: twice the current.
-| | $S$ (V) | $\frac1{S^2}$ kali cabang ¦ $\frac1{S^2}$ times branches
-| Teleskopik ¦ Telescopic | 0.45 | 4.94
-| Terlipat ¦ Folded | 0.60 | 5.56
-. Hampir seri. Di 1.0 V teleskopik jadi 16 dan terlipat 12.5: catu yang turun memihak yang terlipat. ¦ Almost a tie. At 1.0 V telescopic gives 16 and folded 12.5: a falling supply favours the folded one.
+{= Sebuah rangkaian punya $V = 1.2$ V dan $V_{ov} = 0.15$ V, dan deraunya ditentukan oleh [derau kapasitor](#/circuits/lessons/derau) $\frac{kT}C$. Topologi mana yang memakai daya paling sedikit untuk perbandingan sinyal terhadap derau (SNR) yang sama? ¦ A circuit has $V = 1.2$ V and $V_{ov} = 0.15$ V, and its noise is set by the [capacitor noise](#/circuits/lessons/derau) $\frac{kT}C$. Which topology uses the least power for the same signal-to-noise ratio (SNR)?
+. **Hubungannya.** Dengan ayunan $S$ daya sinyalnya sebanding dengan $S^2$, sehingga SNR $\propto CS^2$. Untuk SNR yang sama $C\propto\frac1{S^2}$, dan arusnya sebanding dengan $C$. Kaskode terlipat punya cabang kedua, sehingga arusnya dua kali. ¦ **The relation.** With a swing $S$ the signal power goes as $S^2$, so SNR $\propto CS^2$. For the same SNR $C\propto\frac1{S^2}$, and the current is proportional to $C$. The folded cascode has a second branch, so its current is doubled.
+| Topologi ¦ Topology | $S$ (V) | $\frac1{S^2}$ kali banyaknya cabang ¦ $\frac1{S^2}$ times the number of branches |
+| Teleskopik ¦ Telescopic | 0.45 | 4.94 |
+| Terlipat ¦ Folded | 0.60 | 5.56 |
+. **Artinya.** Pada 1.2 V keduanya hampir sama. Pada 1.0 V nilainya 16 untuk teleskopik dan 12.5 untuk yang terlipat. Catu yang lebih rendah menguntungkan yang terlipat. ¦ **What it means.** At 1.2 V the two are almost equal. At 1.0 V the values are 16 for the telescopic one and 12.5 for the folded one. A lower supply favours the folded cascode.
 }
-& ms-ayunan Daya relatif untuk SNR yang sama terhadap catu daya. Geser $V_{ov}$. ¦ Relative power for the same SNR against the supply. Move $V_{ov}$.
-# Penguat pembantu ¦ The helper amplifier
-. Menumpuk kaskode ketiga memakan volt lagi. Lebih baik mengatur gerbang kaskode dengan penguat kecil yang menahan simpul di bawahnya tetap diam. ¦ A third cascode would eat more volts. Better to drive the cascode's gate with a small amplifier that holds the node below it still.
-{! Dengan penguat pembantu berpenguatan $A$, hambatan keluaran kaskode menjadi $R = r_{o1}+r_{o2}+(A+1)g_{m2}r_{o1}r_{o2}$, kira-kira $A+1$ kali lipat, tanpa memakan ayunan. ¦ With a helper of gain $A$, the output resistance of a cascode becomes $R = r_{o1}+r_{o2}+(A+1)g_{m2}r_{o1}r_{o2}$, about $A+1$ times larger, at no cost in swing.
-. **Asumsi:** sinyal kecil, efek badan diabaikan, dan pembantunya jauh lebih cepat dari loop utama. ¦ **Assumption:** small signals, no body effect, and a helper much faster than the main loop.
-. Paksa arus uji $i$ ke keluaran. Simpul tengah $v_x = ir_{o1}$. Pembantunya menaruh gerbang di $-Av_x$, jadi $v_{gs2} = -(A+1)v_x$. Arus lewat $r_{o2}$ adalah $i+g_{m2}(A+1)v_x$: ¦ Force a test current $i$ into the output. The middle node is at $v_x = ir_{o1}$. The helper puts the gate at $-Av_x$, so $v_{gs2} = -(A+1)v_x$. The current through $r_{o2}$ is $i+g_{m2}(A+1)v_x$:
+& ms-ayunan Daya relatif untuk SNR yang sama terhadap tegangan catu. Geser $V_{ov}$. ¦ Relative power for the same SNR against the supply voltage. Slide $V_{ov}$.
+# Penguat pembantu ¦ The auxiliary amplifier
+. Kalau penguatannya masih kurang, menambah kaskode ketiga memakan tegangan lagi. Ada cara lain. Kaskode bekerja karena ia menahan tegangan di simpul bawahnya hampir tetap. Sebuah penguat kecil yang mengatur gerbang kaskode bisa menahannya jauh lebih baik. ¦ If the gain is still too low, adding a third cascode takes more voltage. There is another way. A cascode works because it keeps the voltage at the node below it nearly constant. A small amplifier that drives the gate of the cascode can hold it far better.
+: Penguat pembantu ¦ Auxiliary amplifier :: penguat kecil dengan penguatan $A$ yang merasakan simpul di bawah kaskode dan mengatur gerbang kaskode itu. Teknik ini disebut gain boosting. ¦ a small amplifier of gain $A$ that senses the node below a cascode and drives the gate of that cascode. The technique is called gain boosting.
+{! Dengan penguat pembantu berpenguatan $A$, hambatan keluaran sebuah kaskode menjadi $R = r_{o1}+r_{o2}+(A+1)g_{m2}r_{o1}r_{o2}$. Itu kira-kira $A+1$ kali lebih besar, tanpa mengurangi ayunan. ¦ With an auxiliary amplifier of gain $A$, the output resistance of a cascode becomes $R = r_{o1}+r_{o2}+(A+1)g_{m2}r_{o1}r_{o2}$. That is about $A+1$ times larger, without reducing the swing.
+. **Asumsi:** sinyalnya kecil, efek badan diabaikan, dan penguat pembantunya jauh lebih cepat daripada loop utamanya. Transistor 1 berada di bawah, dan 2 adalah kaskodenya. ¦ **Assumption:** the signals are small, the body effect is neglected, and the auxiliary amplifier is much faster than the main loop. Transistor 1 is at the bottom, and 2 is the cascode.
+. **Langkah 1: arus uji.** Alirkan arus uji $i$ ke keluaran. Arus yang sama melewati transistor 1, sehingga simpul tengahnya $v_x = ir_{o1}$. ¦ **Step 1: a test current.** Send a test current $i$ into the output. The same current flows through transistor 1, so the middle node is at $v_x = ir_{o1}$.
+. **Langkah 2: gerbang kaskodenya.** Penguat pembantu menaruh gerbang itu di $-Av_x$, sehingga $v_{gs2} = -(A+1)v_x$. ¦ **Step 2: the gate of the cascode.** The auxiliary amplifier puts that gate at $-Av_x$, so $v_{gs2} = -(A+1)v_x$.
+. **Langkah 3: keluarannya.** Arus lewat $r_{o2}$ adalah $i+g_{m2}(A+1)v_x$. Jadi ¦ **Step 3: the output.** The current through $r_{o2}$ is $i+g_{m2}(A+1)v_x$. So
 = v_o = ir_{o1}+r_{o2}\left[i+(A+1)g_{m2}r_{o1}i\right] \qquad\blacksquare
-. **Batas berlakunya:** pembantunya punya frekuensi penguatan satu sendiri. Kalau itu jatuh di dalam pita loop, muncul pasangan pole dan zero dengan [ekor lambat](#/electronics/lessons/ss-kompensasi). Taruh di antara $\beta\omega_u$ dan pole kedua. ¦ **Where it stops:** the helper has a unity-gain frequency of its own. If that falls inside the loop's band, a pole-zero pair with a [slow tail](#/electronics/lessons/ss-kompensasi) appears. Put it between $\beta\omega_u$ and the second pole.
+. **Artinya.** Penguatannya naik $A+1$ kali, sedangkan banyaknya transistor di tumpukan tetap. ¦ **What it means.** The gain rises $A+1$ times, while the number of transistors in the stack stays the same.
+. **Batas berlakunya:** penguat pembantunya punya frekuensi penguatan satu sendiri. Kalau frekuensi itu jatuh di dalam pita loop utamanya, muncul pasangan pole dan zero dengan [ekor yang lambat](#/electronics/lessons/ss-kompensasi). Karena itu frekuensinya diletakkan di antara $\beta\omega_u$ (lebar pita loop dengan faktor umpan balik $\beta$) dan pole kedua. ¦ **Where it stops:** the auxiliary amplifier has a unity-gain frequency of its own. If that falls inside the band of the main loop, a pole-zero pair with a [slow tail](#/electronics/lessons/ss-kompensasi) appears. So it is placed between $\beta\omega_u$ (the loop bandwidth with feedback factor $\beta$) and the second pole.
 }
-{= $\frac{g_m}I = 15$ dan $\lambda = 0.2$ /V di semua transistor. Penguatan teleskopik biasa, dan dengan pembantu $A = 50$ di kedua sisi? ¦ $\frac{g_m}I = 15$ and $\lambda = 0.2$ /V in all transistors. The gain of a plain telescopic amplifier, and with $A = 50$ helpers on both sides?
-. $g_mr_o = 75$. Dua kaskode paralel (atas dan bawah): $\frac{75^2}2 = 2810$, 69 dB. Dengan pembantu kira-kira 51 kali lagi: 103 dB, dengan ayunan yang sama. ¦ $g_mr_o = 75$. Two cascodes in parallel (above and below): $\frac{75^2}2 = 2810$, 69 dB. With helpers about 51 times more: 103 dB, at the same swing.
+{= Semua transistor punya $\frac{g_m}I = 15$ /V dan $\lambda = 0.2$ /V. Berapa penguatan teleskopik biasa, dan berapa dengan penguat pembantu $A = 50$ di sisi atas dan bawah? ¦ All transistors have $\frac{g_m}I = 15$ /V and $\lambda = 0.2$ /V. What is the gain of a plain telescopic amplifier, and what with auxiliary amplifiers of $A = 50$ on the upper and lower side?
+. **Yang biasa.** $g_mr_o = \frac{15}{0.2}=75$. Kaskode atas dan bawah paralel di keluarannya: $\frac{75^2}2 = 2810$, atau 69 dB. ¦ **The plain one.** $g_mr_o = \frac{15}{0.2}=75$. The upper and lower cascodes are in parallel at the output: $\frac{75^2}2 = 2810$, or 69 dB.
+. **Dengan pembantu.** Kira-kira 51 kali lebih besar: 103 dB, dengan ayunan yang sama. ¦ **With auxiliary amplifiers.** About 51 times more: 103 dB, at the same swing.
 }
+# Ringkasan ¦ Summary
+| Topologi ¦ Topology | Ayunan satu sisi ¦ One-sided swing | Penguatan ¦ Gain | Cabang arus ¦ Current branches |
+| Teleskopik ¦ Telescopic | $V-5V_{ov}$ | $\approx\frac{(g_mr_o)^2}2$ | 1 |
+| Kaskode terlipat ¦ Folded cascode | $V-4V_{ov}$ | sedikit lebih kecil ¦ slightly less | 2 |
+| Dua tahap ¦ Two stages | $V-2V_{ov}$ | $\approx\frac{(g_mr_o)^2}4$ | 2 |
+| Dengan penguat pembantu ¦ With auxiliary amplifiers | tidak berubah ¦ unchanged | $A+1$ kali ¦ $A+1$ times | tidak berubah ¦ unchanged |
 # Tantangan ¦ Challenges
-{ Buktikan terlipat lebih hemat dari teleskopik tepat saat $V<\frac{5\sqrt2-4}{\sqrt2-1}V_{ov}$. ¦ Prove that the folded amplifier beats the telescopic one exactly when $V<\frac{5\sqrt2-4}{\sqrt2-1}V_{ov}$.
-. $\frac2{(V-4v)^2}<\frac1{(V-5v)^2}$, artinya $V-4v>\sqrt2(V-5v)$, jadi $(\sqrt2-1)V<(5\sqrt2-4)v$. $\blacksquare$ Untuk $v = 0.15$ V: 1.11 V, tepat di sekitar catu teknologi 130 nm ke bawah. ¦ $\frac2{(V-4v)^2}<\frac1{(V-5v)^2}$ means $V-4v>\sqrt2(V-5v)$, so $(\sqrt2-1)V<(5\sqrt2-4)v$. $\blacksquare$ For $v = 0.15$ V: 1.11 V, right around the supplies of 130 nm technology and below.
+{ **Kapan yang terlipat lebih hemat.** Buktikan bahwa kaskode terlipat memakai daya lebih sedikit daripada teleskopik tepat kalau $V<\frac{5\sqrt2-4}{\sqrt2-1}V_{ov}$. ¦ **When folding saves power.** Prove that the folded cascode uses less power than the telescopic amplifier exactly when $V<\frac{5\sqrt2-4}{\sqrt2-1}V_{ov}$.
+. **Langkah 1.** Syaratnya $\frac2{(V-4V_{ov})^2}<\frac1{(V-5V_{ov})^2}$, atau $V-4V_{ov}>\sqrt2(V-5V_{ov})$. ¦ **Step 1.** The condition is $\frac2{(V-4V_{ov})^2}<\frac1{(V-5V_{ov})^2}$, or $V-4V_{ov}>\sqrt2(V-5V_{ov})$.
+. **Langkah 2.** Jadi $(\sqrt2-1)V<(5\sqrt2-4)V_{ov}$. $\blacksquare$ ¦ **Step 2.** So $(\sqrt2-1)V<(5\sqrt2-4)V_{ov}$. $\blacksquare$
+. **Artinya.** Untuk $V_{ov} = 0.15$ V batasnya 1.11 V, di sekitar catu teknologi 130 nm dan yang lebih baru. ¦ **What it means.** For $V_{ov} = 0.15$ V the limit is 1.11 V, around the supplies of 130 nm technology and newer.
 }
-{ (Teleskopik sebagai pengikut) Keluaran teleskopik disambung ke masukannya sendiri. Kaskodenya bergerbang tetap $V_b$. Buktikan keluarannya hanya boleh bergerak selebar $V_T-V_{ov}$. ¦ (A telescopic follower) The output of a telescopic amplifier is tied to its own input. Its cascode has a fixed gate $V_b$. Prove that the output may move only over a range of $V_T-V_{ov}$.
-. Transistor masukan jenuh: drain-nya $V_b-V_{GS}\ge V_o-V_T$, jadi $V_o\le V_b-V_{GS}+V_T$. Kaskodenya jenuh: $V_o\ge V_b-V_T$. Selisihnya $2V_T-V_{GS} = V_T-V_{ov}$. $\blacksquare$ Untuk 0.4 dan 0.15 V: hanya 0.25 V. ¦ The input transistor is saturated: its drain $V_b-V_{GS}\ge V_o-V_T$, so $V_o\le V_b-V_{GS}+V_T$. The cascode is saturated: $V_o\ge V_b-V_T$. The difference is $2V_T-V_{GS} = V_T-V_{ov}$. $\blacksquare$ For 0.4 and 0.15 V: just 0.25 V.
+{ **Teleskopik sebagai pengikut.** Keluaran sebuah penguat teleskopik dihubungkan ke masukannya sendiri. Gerbang kaskodenya bertegangan tetap $V_b$. Buktikan bahwa keluarannya hanya boleh bergerak selebar $V_T-V_{ov}$. ¦ **A telescopic follower.** The output of a telescopic amplifier is connected to its own input. The gate of its cascode has a fixed voltage $V_b$. Prove that the output may move only over a range of $V_T-V_{ov}$.
+. **Langkah 1: transistor masukannya jenuh.** Drainnya $V_b-V_{GS}$ harus sekurang-kurangnya $V_o-V_T$, sehingga $V_o\le V_b-V_{GS}+V_T$. ¦ **Step 1: the input transistor is saturated.** Its drain $V_b-V_{GS}$ must be at least $V_o-V_T$, so $V_o\le V_b-V_{GS}+V_T$.
+. **Langkah 2: kaskodenya jenuh.** $V_o\ge V_b-V_T$. ¦ **Step 2: the cascode is saturated.** $V_o\ge V_b-V_T$.
+. **Langkah 3.** Selisih kedua batasnya $2V_T-V_{GS} = V_T-V_{ov}$. $\blacksquare$ Untuk 0.4 V dan 0.15 V rentangnya hanya 0.25 V. ¦ **Step 3.** The difference between the two limits is $2V_T-V_{GS} = V_T-V_{ov}$. $\blacksquare$ For 0.4 V and 0.15 V the range is just 0.25 V.
 }
-{ (Kenapa arus lipat dua) Di kaskode terlipat, sumber arus $I_P$ di tiap titik lipat memberi makan transistor masukan dan kaskodenya. Saat slew, seluruh ekor $I_{SS}$ pindah ke satu sisi. Tunjukkan kaskode di sisi itu mati kalau $I_P<I_{SS}$, dan hitung arus total terkecil yang aman. ¦ (Why twice the current) In a folded cascode a current source $I_P$ at each folding point feeds the input transistor and the cascode. While slewing the whole tail $I_{SS}$ goes to one side. Show that the cascode there shuts off if $I_P<I_{SS}$, and find the least safe total current.
-. Kaskodenya mendapat $I_P-I_{SS}$. Kalau negatif ia mati, simpul lipatnya jatuh sampai sesuatu masuk triode, dan pulihnya butuh waktu lama. Jadi $I_P\ge I_{SS}$ di kedua sisi: total $2I_{SS}$, dua kali teleskopik. $\blacksquare$ ¦ The cascode gets $I_P-I_{SS}$. If that is negative it shuts off, the folding node falls until something enters triode, and recovery is slow. So $I_P\ge I_{SS}$ on both sides: $2I_{SS}$ in all, twice the telescopic one. $\blacksquare$
+{ **Mengapa arusnya dua kali.** Di kaskode terlipat sumber arus $I_P$ di setiap titik lipat memberi makan transistor masukan dan kaskodenya. Pada langkah yang besar seluruh arus ekor $I_{SS}$ berpindah ke satu sisi. Tunjukkan bahwa kaskode di sisi itu mati kalau $I_P<I_{SS}$, dan hitung arus total terkecil yang aman. ¦ **Why the current doubles.** In a folded cascode a current source $I_P$ at each folding point feeds the input transistor and the cascode. On a large step the whole tail current $I_{SS}$ moves to one side. Show that the cascode on that side turns off if $I_P<I_{SS}$, and compute the smallest safe total current.
+. **Langkah 1.** Kaskodenya mendapat sisanya, $I_P-I_{SS}$. Kalau nilainya negatif, kaskodenya mati dan tegangan titik lipatnya jatuh sampai sebuah transistor masuk ke daerah triode. Pemulihannya lama. ¦ **Step 1.** The cascode gets what is left, $I_P-I_{SS}$. If that is negative, the cascode turns off and the voltage of the folding point falls until a transistor enters the triode region. Recovery takes long.
+. **Langkah 2.** Jadi $I_P\ge I_{SS}$ di kedua sisi. Totalnya $2I_{SS}$, dua kali penguat teleskopik. $\blacksquare$ ¦ **Step 2.** So $I_P\ge I_{SS}$ on both sides. The total is $2I_{SS}$, twice that of the telescopic amplifier. $\blacksquare$
 }
-? Op-amp satu tahap diberi beban dua kali lebih besar. Margin fasenya? ¦ A single-stage op-amp gets twice the load. Its phase margin?
-+ Naik ¦ Rises
-- Turun ¦ Falls
-- Tetap ¦ Unchanged
-- Jadi nol ¦ Becomes zero
-^ $\omega_u$ turun, pole lainnya diam. ¦ $\omega_u$ falls, the other poles stay.
-? $V = 1$ V, $V_{ov} = 0.1$ V. Ayunan satu sisi teleskopik diferensial? ¦ $V = 1$ V, $V_{ov} = 0.1$ V. The one-sided swing of a differential telescopic amplifier?
+? Sebuah op-amp satu tahap mendapat beban dua kali lebih besar. Apa yang terjadi pada margin fasenya? ¦ A single-stage op-amp gets twice the load. What happens to its phase margin?
++ Naik ¦ It rises
+- Turun ¦ It falls
+- Tetap ¦ It stays the same
+- Menjadi nol ¦ It becomes zero
+^ $\omega_u$ turun, sedangkan pole yang lain tetap di tempatnya. ¦ $\omega_u$ falls, while the other poles stay where they are.
+? Berapa ayunan satu sisi penguat teleskopik diferensial dengan $V = 1$ V dan $V_{ov} = 0.1$ V? ¦ What is the one-sided swing of a differential telescopic amplifier with $V = 1$ V and $V_{ov} = 0.1$ V?
 + 0.5 V
 - 0.6 V
 - 0.8 V
 - 0.4 V
 ^ $V-5V_{ov}$.
-? Apa keuntungan terlipat dibanding teleskopik? ¦ What does folding gain over telescopic?
-+ Ayunan dan rentang masukan ¦ Swing and input range
+? Apa keuntungan kaskode terlipat dibandingkan dengan teleskopik? ¦ What is the advantage of the folded cascode over the telescopic amplifier?
++ Ayunan dan rentang masukan yang lebih besar ¦ A larger swing and input range
 - Arus yang lebih kecil ¦ Less current
 - Derau yang lebih kecil ¦ Less noise
-- Kecepatan yang lebih tinggi ¦ More speed
-^ Ketiga yang lain justru lebih buruk. ¦ The other three get worse.
-? Penguat pembantu menaikkan penguatan tanpa... ¦ A helper amplifier raises the gain without...
-+ Memakan ayunan ¦ Eating swing
-- Memakan daya ¦ Taking power
-- Menambah pole ¦ Adding poles
-- Menambah transistor ¦ Adding transistors
-^ Ia duduk di samping tumpukan, bukan di dalamnya. ¦ It sits beside the stack, not in it.
-? Ayunan digandakan pada SNR yang dibatasi $\frac{kT}C$. Kapasitornya boleh jadi... ¦ The swing doubles in a circuit whose SNR is limited by $\frac{kT}C$. The capacitor may become...
+- Kecepatan yang lebih tinggi ¦ A higher speed
+^ Arus, derau, dan kecepatannya justru lebih buruk. ¦ Its current, noise and speed are in fact worse.
+? Apa yang tidak dikorbankan kalau penguatan dinaikkan dengan penguat pembantu? ¦ What is not sacrificed when the gain is raised with an auxiliary amplifier?
++ Ayunan ¦ Swing
+- Daya ¦ Power
+- Kesederhanaan loopnya ¦ The simplicity of the loop
+- Banyaknya transistor ¦ The number of transistors
+^ Penguat itu berada di samping tumpukan, bukan di dalamnya. ¦ The amplifier sits beside the stack, not inside it.
+? SNR sebuah rangkaian dibatasi oleh $\frac{kT}C$, dan ayunannya menjadi dua kali. Menjadi berapa kapasitor yang diperlukan? ¦ The SNR of a circuit is limited by $\frac{kT}C$, and its swing doubles. What becomes of the capacitor needed?
 + Seperempat ¦ A quarter
-- Separuh ¦ Half
+- Setengah ¦ Half
 - Tetap ¦ The same
 - Dua kali ¦ Double
 ^ $C\propto\frac1{S^2}$.
-? $g_mr_o = 40$ di semua transistor. Penguatan teleskopik kira-kira... ¦ $g_mr_o = 40$ in all transistors. A telescopic gain of about...
+? Semua transistor punya $g_mr_o = 40$. Kira-kira berapa penguatan sebuah penguat teleskopik? ¦ All transistors have $g_mr_o = 40$. Roughly what is the gain of a telescopic amplifier?
 + 800
 - 1600
 - 40
@@ -247,71 +313,98 @@ lesson('ms-teleskop', 'ms-rancang', 'Teleskopik, terlipat, dan penguat pembantu 
 ^ $\frac{40^2}2$.
 `),
 
-lesson('ms-diferensial', 'ms-rancang', 'Diferensial penuh dan CMFB ¦ Fully differential circuits and CMFB', 'Dua keluaran menghapus gangguan dan harmonik genap, lalu memberimu satu masalah baru: siapa yang menentukan rata-ratanya? ¦ Two outputs cancel interference and even harmonics, then hand you one new problem: who sets their average?', String.raw`
-. Di samping op-amp kecilmu ada prosesor yang berteriak satu miliar kali per detik. Hampir semua rangkaian presisi di chip menjawabnya dengan cara yang sama: setiap sinyal dikirim sebagai **selisih** dua kawat. ¦ Next to your small op-amp sits a processor shouting a billion times a second. Nearly every precise circuit on a chip answers in the same way: each signal is sent as the **difference** of two wires.
-# Yang genap hilang ¦ Even parts vanish
-{! Untuk dua jalur identik $f$ yang diberi $+v$ dan $-v$, selisih keluarannya fungsi ganjil dari $v$. Semua harmonik genap dan semua gangguan yang sama di kedua sisi hilang. ¦ For two identical paths $f$ driven by $+v$ and $-v$, the difference of the outputs is an odd function of $v$. All even harmonics, and all interference common to both sides, vanish.
-. **Asumsi:** kedua jalur identik, dan gangguan $w$ masuk sama besar di keduanya. ¦ **Assumption:** identical paths, and interference $w$ enters both equally.
-. $y(v) = f(v,w)-f(-v,w)$ memenuhi $y(-v) = -y(v)$, jadi deret Taylor-nya hanya berisi pangkat ganjil. Untuk $v = \cos\omega t$ pangkat ganjil hanya memberi harmonik ganjil, dan $y(0) = 0$ untuk setiap $w$. $\blacksquare$ ¦ $y(v) = f(v,w)-f(-v,w)$ satisfies $y(-v) = -y(v)$, so its Taylor series holds odd powers only. For $v = \cos\omega t$ odd powers give odd harmonics only, and $y(0) = 0$ for every $w$. $\blacksquare$
-. **Batas berlakunya:** gangguannya hilang kalau sinyalnya nol. Saat $v\ne0$ ia masih bisa **memodulasi** penguatan. Dan jalur yang meleset 1% menyisakan sebagian. ¦ **Where it stops:** interference vanishes when the signal is zero. With $v\ne0$ it can still **modulate** the gain. And paths 1% apart leave a remainder.
+lesson('ms-diferensial', 'ms-rancang', 'Diferensial penuh dan CMFB ¦ Fully differential circuits and CMFB', 'Bab ini menjelaskan mengapa rangkaian presisi memakai dua keluaran, dan bagaimana rata-rata kedua keluaran itu dijaga tetap. ¦ This chapter explains why precise circuits use two outputs, and how the average of those two outputs is held in place.', String.raw`
+. Di satu chip sebuah op-amp yang kecil bisa berada di samping prosesor yang beralih miliaran kali per detik. Gangguan dari prosesor itu masuk lewat catu, substrat, dan kapasitansi antarkawat. Hampir semua rangkaian yang teliti mengatasinya dengan cara yang sama. ¦ On one chip a small op-amp may sit next to a processor that switches billions of times a second. Interference from the processor enters through the supply, the substrate and the capacitance between wires. Nearly all precise circuits deal with it in the same way.
+: Sinyal diferensial ¦ Differential signal :: sinyal yang dibawa sebagai selisih tegangan dua kawat, $v_+-v_-$. ¦ a signal carried as the difference between the voltages of two wires, $v_+-v_-$.
+: Mode bersama ¦ Common mode :: rata-rata tegangan kedua kawat itu, $\frac{v_++v_-}2$. Nilainya tidak membawa sinyal. ¦ the average voltage of the two wires, $\frac{v_++v_-}2$. It carries no signal.
+. Gangguan yang masuk sama besar ke kedua kawat hanya mengubah mode bersama. Selisihnya, yaitu sinyalnya, tidak berubah. ¦ Interference that enters both wires equally changes only the common mode. The difference, which is the signal, does not change.
+# Harmonik genap hilang ¦ Even harmonics vanish
+. Keuntungan kedua menyangkut distorsi. Penguat yang tidak persis linear menambahkan harmonik, yaitu kelipatan frekuensi masukannya. Setengah dari harmonik itu hilang dengan sendirinya. ¦ The second advantage concerns distortion. An amplifier that is not exactly linear adds harmonics, multiples of the input frequency. Half of those harmonics disappear by themselves.
+{! Untuk dua jalur $f$ yang identik, dengan masukan $+v$ dan $-v$, selisih keluarannya adalah fungsi ganjil dari $v$. Semua harmonik genap hilang, dan begitu juga semua gangguan yang sama di kedua jalur kalau sinyalnya nol. ¦ For two identical paths $f$, with inputs $+v$ and $-v$, the difference of the outputs is an odd function of $v$. All even harmonics vanish, and so does all interference common to both paths when the signal is zero.
+. **Asumsi:** kedua jalurnya identik, dan gangguan $w$ masuk sama besar ke keduanya. ¦ **Assumption:** the two paths are identical, and the interference $w$ enters both equally.
+. **Langkah 1.** Tulis $y(v) = f(v,w)-f(-v,w)$. Menukar tanda $v$ menukar kedua sukunya, sehingga $y(-v) = -y(v)$. ¦ **Step 1.** Write $y(v) = f(v,w)-f(-v,w)$. Changing the sign of $v$ swaps the two terms, so $y(-v) = -y(v)$.
+. **Langkah 2.** Deret Taylor fungsi ganjil hanya berisi pangkat ganjil. Untuk $v = \cos\omega t$ pangkat ganjil hanya memberi harmonik ganjil. Selain itu $y(0) = 0$ untuk setiap $w$. $\blacksquare$ ¦ **Step 2.** The Taylor series of an odd function contains only odd powers. For $v = \cos\omega t$ odd powers give only odd harmonics. Also $y(0) = 0$ for every $w$. $\blacksquare$
+. **Artinya.** Harmonik kedua, yang biasanya paling besar, tidak muncul di selisihnya. ¦ **What it means.** The second harmonic, usually the largest, does not appear in the difference.
+. **Batas berlakunya:** saat $v\ne0$ gangguannya masih bisa mengubah **penguatan** rangkaiannya. Selain itu dua jalur yang berbeda 1% menyisakan sebagian harmonik dan gangguannya. ¦ **Where it stops:** with $v\ne0$ the interference can still change the **gain** of the circuit. Also, two paths that differ by 1% leave part of the harmonics and interference behind.
 }
-. Sinyalnya dua kali lebih besar (daya empat kali), deraunya dari dua sisi yang bebas (daya dua kali): SNR naik 3 dB. Tapi daya dan kapasitansinya juga dua kali. ¦ The signal is twice as large (four times the power), the noise comes from two independent sides (twice the power): SNR rises by 3 dB. But power and capacitance double as well.
-# Rata-ratanya melayang ¦ The average floats
-. Di tiap cabang ada sumber arus di atas dan sumber arus di bawah. Loop umpan balik luar hanya melihat **selisih**. Nggak ada yang menjaga rata-ratanya. ¦ Each branch has a current source above and one below. The outer feedback loop sees the **difference** only. Nobody looks after the average.
-{! Kalau sumber atas dan bawah beda $\Delta I$ dan hambatan keluarannya $R_o$, mode bersamanya bergeser $\Delta I\,R_o$. Dengan umpan balik mode bersama bertranskonduktansi $G_c$, pergeserannya tinggal $\frac{\Delta I}{G_c+1/R_o}$. ¦ If the upper and lower sources differ by $\Delta I$ and the output resistance is $R_o$, the common mode moves by $\Delta I\,R_o$. With common-mode feedback of transconductance $G_c$ the shift is just $\frac{\Delta I}{G_c+1/R_o}$.
-. **Asumsi:** semua transistor tetap jenuh, dan rangkaian perasanya nggak membebani keluaran. ¦ **Assumption:** all transistors stay saturated, and the sensing circuit does not load the output.
-. Hukum arus di keluaran: $\Delta I = \frac{v_c}{R_o}+G_cv_c$, karena CMFB mengembalikan arus $G_cv_c$. $\blacksquare$ ¦ Current law at the output: $\Delta I = \frac{v_c}{R_o}+G_cv_c$, since the CMFB returns a current $G_cv_c$. $\blacksquare$
-. **Batas berlakunya:** loop CMFB adalah loop sungguhan dengan margin fase sendiri, dan ia harus kira-kira secepat loop utama supaya gangguan nggak menggoyang ayunannya. ¦ **Where it stops:** the CMFB is a real loop with a phase margin of its own, and it must be about as fast as the main loop or disturbances will eat the swing.
+. Bagaimana dengan derau acak? Sinyal selisihnya dua kali lebih besar, sehingga dayanya empat kali. Derau kedua sisi saling bebas, sehingga dayanya hanya dua kali. SNR-nya naik 3 dB. Tetapi arus dan kapasitansi rangkaiannya juga menjadi dua kali. ¦ What about random noise? The difference signal is twice as large, so its power is four times as large. The noise of the two sides is independent, so its power only doubles. The SNR rises by 3 dB. But the current and capacitance of the circuit double as well.
+# Siapa yang menentukan mode bersama? ¦ What sets the common mode?
+. Di setiap cabang keluaran ada sumber arus di atas dan sumber arus di bawah. Kalau keduanya tidak persis sama, selisih arusnya mendorong **kedua** keluaran ke arah yang sama. Umpan balik di luar op-amp hanya merasakan selisih kedua keluaran, sehingga tidak memperbaikinya. ¦ Every output branch has a current source above and one below. If the two are not exactly equal, the difference in current pushes **both** outputs in the same direction. The feedback around the op-amp senses only the difference between the outputs, so it does not correct this.
+: CMFB :: common-mode feedback, loop kedua yang merasakan rata-rata kedua keluaran dan mengatur salah satu sumber arusnya supaya rata-rata itu tetap. ¦ common-mode feedback, a second loop that senses the average of the two outputs and adjusts one of the current sources to hold that average in place.
+{! Kalau sumber atas dan bawah berbeda $\Delta I$, dan hambatan keluarannya $R_o$, mode bersamanya bergeser sejauh $\Delta I\,R_o$. Dengan CMFB yang bertranskonduktansi $G_c$ pergeserannya hanya $\frac{\Delta I}{G_c+1/R_o}$. ¦ If the upper and lower sources differ by $\Delta I$, and the output resistance is $R_o$, the common mode shifts by $\Delta I\,R_o$. With a CMFB of transconductance $G_c$ the shift is only $\frac{\Delta I}{G_c+1/R_o}$.
+. **Asumsi:** semua transistor tetap di daerah jenuh, dan rangkaian yang merasakan rata-ratanya tidak membebani keluaran. ¦ **Assumption:** all transistors stay in saturation, and the circuit that senses the average does not load the output.
+. **Langkah 1.** Sebut $v_c$ pergeseran mode bersamanya. Selisih arus $\Delta I$ harus mengalir lewat $R_o$ atau dikembalikan oleh CMFB: $\Delta I = \frac{v_c}{R_o}+G_cv_c$. $\blacksquare$ ¦ **Step 1.** Call $v_c$ the shift of the common mode. The current difference $\Delta I$ must flow through $R_o$ or be taken back by the CMFB: $\Delta I = \frac{v_c}{R_o}+G_cv_c$. $\blacksquare$
+. **Artinya.** CMFB bekerja seperti hambatan kecil $\frac1{G_c}$ yang hanya dirasakan oleh mode bersama. ¦ **What it means.** The CMFB acts like a small resistance $\frac1{G_c}$ that only the common mode feels.
+. **Batas berlakunya:** CMFB adalah sebuah loop dengan margin fasenya sendiri. Loop itu harus kira-kira secepat loop utamanya, supaya gangguan tidak menggeser keluaran terlalu lama. ¦ **Where it stops:** the CMFB is a loop with a phase margin of its own. It has to be about as fast as the main loop, so that a disturbance does not shift the outputs for too long.
 }
-{= Sumber 100 µA dengan selisih 1%, $R_o = 1$ MΩ. Tanpa CMFB dan dengan $G_c = 0.5$ mS? ¦ 100 µA sources 1% apart, $R_o = 1$ MΩ. Without CMFB, and with $G_c = 0.5$ mS?
-. $1\ \text{µA}\cdot1\ \text{MΩ} = 1$ V: keluarannya menabrak rel. Dengan CMFB: $\frac{1\ \text{µA}}{0.501\ \text{mS}} = 2$ mV. **Tiap** op-amp diferensial penuh berpenguatan tinggi butuh CMFB. ¦ $1\ \text{µA}\cdot1\ \text{MΩ} = 1$ V: the output hits a rail. With CMFB: $\frac{1\ \text{µA}}{0.501\ \text{mS}} = 2$ mV. **Every** high-gain fully differential op-amp needs CMFB.
+{= Dua sumber arus 100 µA berbeda 1%, dan $R_o = 1$ MΩ. Berapa pergeseran mode bersamanya tanpa CMFB, dan berapa dengan $G_c = 0.5$ mS? ¦ Two current sources of 100 µA differ by 1%, and $R_o = 1$ MΩ. What is the shift of the common mode without CMFB, and what with $G_c = 0.5$ mS?
+. **Tanpa CMFB.** $1\ \text{µA}\cdot1\ \text{MΩ} = 1$ V. Keluarannya terdorong sampai ke catu atau ground. ¦ **Without CMFB.** $1\ \text{µA}\cdot1\ \text{MΩ} = 1$ V. The output is pushed all the way to the supply or to ground.
+. **Dengan CMFB.** $\frac{1\ \text{µA}}{0.501\ \text{mS}} = 2$ mV. ¦ **With CMFB.** $\frac{1\ \text{µA}}{0.501\ \text{mS}} = 2$ mV.
+. **Artinya.** **Setiap** op-amp diferensial penuh dengan penguatan yang tinggi memerlukan CMFB. ¦ **What it means.** **Every** fully differential op-amp with a high gain needs CMFB.
 }
-& ms-cmfb Pergeseran mode bersama terhadap selisih arus, dengan rel sebagai batas. Geser $G_c$. ¦ Common-mode shift against the current error, limited by the rails. Move $G_c$.
-# Merasakan rata-rata ¦ Sensing the average
-{= Dua resistor $R$ dari kedua keluaran bertemu di rata-ratanya. $R_o = 1$ MΩ dan $R = 100$ kΩ. Berapa dB penguatan diferensial yang hilang? ¦ Two resistors $R$ from both outputs meet at the average. $R_o = 1$ MΩ and $R = 100$ kΩ. How many dB of differential gain are lost?
-. Untuk sinyal diferensial titik tengahnya ground semu, jadi tiap sisi dibebani $R$: $\frac{100}{100+1000} = \frac1{11}$, hilang 20.8 dB. Rangkaian kapasitor tersaklar merasakan rata-rata tanpa menarik arus searah, jadi itulah pilihan biasa di ADC. ¦ For a differential signal the midpoint is a virtual ground, so each side is loaded by $R$: $\frac{100}{100+1000} = \frac1{11}$, a loss of 20.8 dB. Switched capacitors sense the average without drawing direct current, which is why they are the usual choice in ADCs.
+& ms-cmfb Pergeseran mode bersama terhadap selisih arus, dibatasi oleh catu dan ground. Geser $G_c$. ¦ Shift of the common mode against the current error, limited by the supply and ground. Slide $G_c$.
+# Merasakan rata-ratanya ¦ Sensing the average
+. Cara yang paling sederhana memakai dua resistor yang sama, dari setiap keluaran ke satu titik tengah. Tegangan titik tengah itu adalah rata-rata kedua keluaran. ¦ The simplest way uses two equal resistors, from each output to one midpoint. The voltage of that midpoint is the average of the two outputs.
+{= Dua resistor $R=100$ kΩ dipasang di keluaran sebuah op-amp dengan $R_o = 1$ MΩ. Berapa dB penguatan diferensial yang hilang? ¦ Two resistors $R=100$ kΩ are placed at the outputs of an op-amp with $R_o = 1$ MΩ. How many dB of differential gain are lost?
+. **Bebannya.** Untuk sinyal diferensial titik tengahnya tidak bergerak, seperti ground. Setiap sisi karena itu dibebani $R$. ¦ **The load.** For a differential signal the midpoint does not move, like a ground. Each side is therefore loaded by $R$.
+. **Kerugiannya.** $\frac{100}{100+1000} = \frac1{11}$, atau 20.8 dB. ¦ **The loss.** $\frac{100}{100+1000} = \frac1{11}$, or 20.8 dB.
+. **Artinya.** Rangkaian [kapasitor tersaklar](#/electronics/lessons/ss-muatan) merasakan rata-ratanya tanpa menarik arus searah. Karena itu cara ini biasa dipakai di pengubah analog ke digital. ¦ **What it means.** [Switched-capacitor](#/electronics/lessons/ss-muatan) circuits sense the average without drawing direct current. This is why they are common in analogue-to-digital converters.
 }
+# Ringkasan ¦ Summary
+| Besaran ¦ Quantity | Hasil ¦ Result |
+| Sinyal ¦ Signal | $v_+-v_-$ |
+| Mode bersama ¦ Common mode | $\frac{v_++v_-}2$ |
+| Pergeseran tanpa CMFB ¦ Shift without CMFB | $\Delta I\,R_o$ |
+| Pergeseran dengan CMFB ¦ Shift with CMFB | $\frac{\Delta I}{G_c+1/R_o}$ |
+| Harmonik genap kalau jalurnya berbeda $\delta$ ¦ Even harmonics if the paths differ by $\delta$ | $\frac\delta2$ kali satu jalur ¦ $\frac\delta2$ times one path |
 # Tantangan ¦ Challenges
-{ (Benarkah gratis 3 dB?) Bandingkan rangkaian satu sisi berkapasitansi $C$ dan arus $I$ dengan yang diferensial berkapasitansi **total** $C$ dan arus **total** $I$, ayunan per sisi sama. SNR $\frac{kT}C$-nya? ¦ (Are the 3 dB free?) Compare a single-ended circuit of capacitance $C$ and current $I$ with a differential one of **total** capacitance $C$ and **total** current $I$, with the same swing per side. Their $\frac{kT}C$ SNR?
-. Tiap sisi punya $\frac C2$: derau $\frac{2kT}C$, dua sisi $\frac{4kT}C$. Daya sinyal 4 kali. Hasilnya **seri**. $\blacksquare$ Yang kamu beli dengan diferensial bukan derau termal, tapi kekebalan terhadap gangguan dan harmonik genap. ¦ Each side has $\frac C2$: noise $\frac{2kT}C$, both sides $\frac{4kT}C$. The signal power is 4 times larger. It is a **tie**. $\blacksquare$ What differential circuits buy is not thermal noise but immunity to interference and even harmonics.
+{ **Apakah 3 dB itu gratis?** Bandingkan rangkaian satu sisi dengan kapasitansi $C$ dan arus $I$ dengan rangkaian diferensial yang kapasitansi **totalnya** $C$ dan arus **totalnya** $I$. Ayunan setiap sisinya sama. Bagaimana SNR keduanya kalau deraunya $\frac{kT}C$? ¦ **Are the 3 dB free?** Compare a single-ended circuit of capacitance $C$ and current $I$ with a differential circuit whose **total** capacitance is $C$ and whose **total** current is $I$. The swing of each side is the same. How do their SNRs compare if the noise is $\frac{kT}C$?
+. **Langkah 1: deraunya.** Setiap sisi punya $\frac C2$, dengan derau $\frac{2kT}C$. Dua sisi memberi $\frac{4kT}C$, empat kali rangkaian satu sisi. ¦ **Step 1: the noise.** Each side has $\frac C2$, with noise $\frac{2kT}C$. Two sides give $\frac{4kT}C$, four times that of the single-ended circuit.
+. **Langkah 2: sinyalnya.** Daya sinyalnya juga empat kali. SNR keduanya **sama**. $\blacksquare$ ¦ **Step 2: the signal.** The signal power is four times as large too. The two SNRs are **equal**. $\blacksquare$
+. **Artinya.** Yang didapat dari rangkaian diferensial bukan derau termal yang lebih kecil, melainkan ketahanan terhadap gangguan dan harmonik genap. ¦ **What it means.** What a differential circuit gives is not less thermal noise, but resistance to interference and even harmonics.
 }
-{ Kedua jalur meleset: penguatannya $1\pm\frac\delta2$. Tunjukkan harmonik kedua turun $\frac2\delta$ kali dibanding satu jalur. Berapa dB untuk 1%? ¦ The two paths differ: their gains are $1\pm\frac\delta2$. Show that the second harmonic is $\frac2\delta$ times lower than in one path. How many dB for 1%?
-. $\left(1+\frac\delta2\right)(a_1v+a_2v^2)-\left(1-\frac\delta2\right)(-a_1v+a_2v^2) = 2a_1v+\delta a_2v^2$. Perbandingan genap ke ganjil $\frac{\delta}2\cdot\frac{a_2v}{a_1}$. $\blacksquare$ 1%: 200 kali, 46 dB. ¦ $\left(1+\frac\delta2\right)(a_1v+a_2v^2)-\left(1-\frac\delta2\right)(-a_1v+a_2v^2) = 2a_1v+\delta a_2v^2$. The ratio of even to odd is $\frac{\delta}2\cdot\frac{a_2v}{a_1}$. $\blacksquare$ 1%: 200 times, 46 dB.
+{ **Dua jalur yang tidak sama.** Penguatan kedua jalurnya $1\pm\frac\delta2$. Tunjukkan bahwa harmonik keduanya $\frac2\delta$ kali lebih kecil daripada di satu jalur. Berapa dB untuk perbedaan 1%? ¦ **Two unequal paths.** The gains of the two paths are $1\pm\frac\delta2$. Show that the second harmonic is $\frac2\delta$ times smaller than in one path. How many dB is that for a difference of 1%?
+. **Langkah 1: kurangkan.** Untuk $f=a_1v+a_2v^2$: ¦ **Step 1: subtract.** For $f=a_1v+a_2v^2$:
+= \left(1+\tfrac\delta2\right)(a_1v+a_2v^2)-\left(1-\tfrac\delta2\right)(-a_1v+a_2v^2) = 2a_1v+\delta a_2v^2
+. **Langkah 2: perbandingannya.** Bagian genap dibagi bagian ganjil adalah $\frac{\delta}2\cdot\frac{a_2v}{a_1}$. Satu jalur punya $\frac{a_2v}{a_1}$. $\blacksquare$ ¦ **Step 2: the ratio.** The even part over the odd part is $\frac{\delta}2\cdot\frac{a_2v}{a_1}$. One path has $\frac{a_2v}{a_1}$. $\blacksquare$
+. **Langkah 3.** Untuk 1% harmoniknya 200 kali lebih kecil, atau 46 dB. ¦ **Step 3.** For 1% the harmonic is 200 times smaller, or 46 dB.
 }
-{ (CMFB kapasitor tersaklar) Kapasitor tetap $C_1$ menyimpan selisih antara rata-rata dan tegangan gerbang. Tiap siklus $C_2$ yang diisi ke nilai idealnya disambungkan paralel. Berapa siklus sampai galat awalnya tinggal 0.1% kalau $C_1 = 4C_2$? ¦ (Switched-capacitor CMFB) A fixed capacitor $C_1$ stores the difference between the average and the gate voltage. Each cycle a $C_2$ charged to the ideal value is connected in parallel. How many cycles until 0.1% of the initial error is left if $C_1 = 4C_2$?
-. Pembagian muatan: galat baru $= \frac{C_1}{C_1+C_2}$ kali galat lama $= 0.8$. $0.8^n<10^{-3}$: $n = \frac{\ln1000}{\ln1.25} = 30.96$, jadi 31 siklus. $C_2$ lebih besar lebih cepat, tapi membebani op-amp. $\blacksquare$ ¦ Charge sharing: the new error is $\frac{C_1}{C_1+C_2} = 0.8$ times the old one. $0.8^n<10^{-3}$: $n = \frac{\ln1000}{\ln1.25} = 30.96$, so 31 cycles. A larger $C_2$ is faster but loads the op-amp. $\blacksquare$
+{ **CMFB dengan kapasitor tersaklar.** Kapasitor $C_1$ menyimpan selisih antara rata-rata keluaran dan tegangan gerbang sumber arusnya. Di setiap siklus sebuah kapasitor $C_2$, yang sudah diisi ke nilai idealnya, dihubungkan paralel dengannya. Berapa siklus sampai galat awalnya tinggal 0.1%, kalau $C_1 = 4C_2$? ¦ **Switched-capacitor CMFB.** A capacitor $C_1$ stores the difference between the output average and the gate voltage of the current source. In every cycle a capacitor $C_2$, charged to the ideal value, is connected in parallel with it. How many cycles does it take until 0.1% of the initial error is left, if $C_1 = 4C_2$?
+. **Langkah 1: satu siklus.** Muatan keduanya terbagi, sehingga galat yang baru $\frac{C_1}{C_1+C_2} = 0.8$ kali galat yang lama. ¦ **Step 1: one cycle.** The two share their charge, so the new error is $\frac{C_1}{C_1+C_2} = 0.8$ times the old one.
+. **Langkah 2: banyaknya siklus.** $0.8^n<10^{-3}$ memberi $n = \frac{\ln1000}{\ln1.25} = 30.96$, sehingga 31 siklus. $\blacksquare$ ¦ **Step 2: the number of cycles.** $0.8^n<10^{-3}$ gives $n = \frac{\ln1000}{\ln1.25} = 30.96$, so 31 cycles. $\blacksquare$
+. **Artinya.** $C_2$ yang lebih besar mempercepatnya, tetapi juga membebani op-ampnya. ¦ **What it means.** A larger $C_2$ makes this faster, but it also loads the op-amp.
 }
-? Harmonik mana yang tersisa di rangkaian diferensial ideal? ¦ Which harmonics remain in an ideal differential circuit?
-+ Hanya yang ganjil ¦ Odd ones only
-- Hanya yang genap ¦ Even ones only
-- Semua, lebih kecil ¦ All, but smaller
-- Nggak ada ¦ None
-^ Selisihnya fungsi ganjil. ¦ The difference is an odd function.
-? Umpan balik luar nggak bisa menjaga mode bersama karena... ¦ The outer feedback cannot hold the common mode because...
-+ Ia hanya merasakan selisih ¦ It senses only the difference
-- Ia terlalu lambat ¦ It is too slow
-- Penguatannya terlalu kecil ¦ Its gain is too small
-- Ia dari resistor ¦ It is made of resistors
-^ Karena itu butuh loop kedua. ¦ Hence a second loop.
-? $\Delta I = 2$ µA, $G_c = 1$ mS, $R_o$ sangat besar. Pergeserannya? ¦ $\Delta I = 2$ µA, $G_c = 1$ mS, $R_o$ very large. The shift?
+? Harmonik mana yang tersisa di rangkaian diferensial yang ideal? ¦ Which harmonics remain in an ideal differential circuit?
++ Hanya yang ganjil ¦ Only the odd ones
+- Hanya yang genap ¦ Only the even ones
+- Semuanya, tetapi lebih kecil ¦ All of them, but smaller
+- Tidak ada ¦ None
+^ Selisih kedua keluarannya adalah fungsi ganjil. ¦ The difference of the two outputs is an odd function.
+? Mengapa umpan balik di luar op-amp tidak bisa menjaga mode bersamanya? ¦ Why can the feedback around the op-amp not hold the common mode?
++ Karena ia hanya merasakan selisih kedua keluaran ¦ Because it senses only the difference of the outputs
+- Karena ia terlalu lambat ¦ Because it is too slow
+- Karena penguatannya terlalu kecil ¦ Because its gain is too small
+- Karena ia dibuat dari resistor ¦ Because it is made of resistors
+^ Karena itu diperlukan loop yang kedua. ¦ This is why a second loop is needed.
+? Selisih arusnya $\Delta I = 2$ µA, $G_c = 1$ mS, dan $R_o$ sangat besar. Berapa pergeseran mode bersamanya? ¦ The current error is $\Delta I = 2$ µA, $G_c = 1$ mS, and $R_o$ is very large. What is the shift of the common mode?
 + 2 mV
 - 0.5 mV
 - 20 mV
 - 2 V
 ^ $\frac{\Delta I}{G_c}$.
-? Dengan daya dan kapasitansi total sama, SNR termal diferensial dibanding satu sisi? ¦ At equal total power and capacitance, thermal SNR of differential against single-ended?
-+ Sama ¦ The same
-- 3 dB lebih baik ¦ 3 dB better
-- 6 dB lebih baik ¦ 6 dB better
-- 3 dB lebih buruk ¦ 3 dB worse
-^ Sinyal 4 kali, derau 4 kali. ¦ Signal 4 times, noise 4 times.
-? Kenapa CMFB resistif sering dihindari? ¦ Why is resistive CMFB often avoided?
-+ Ia menurunkan penguatan ¦ It lowers the gain
-- Ia menambah harmonik genap ¦ It adds even harmonics
-- Ia butuh clock ¦ It needs a clock
-- Ia membalik fase ¦ It inverts the phase
+? Rangkaian diferensial dan rangkaian satu sisi punya daya dan kapasitansi total yang sama. Bagaimana SNR termal keduanya? ¦ A differential and a single-ended circuit have the same total power and capacitance. How do their thermal SNRs compare?
++ Sama ¦ They are equal
+- Diferensial 3 dB lebih baik ¦ Differential is 3 dB better
+- Diferensial 6 dB lebih baik ¦ Differential is 6 dB better
+- Diferensial 3 dB lebih buruk ¦ Differential is 3 dB worse
+^ Daya sinyal dan daya deraunya sama-sama empat kali. ¦ Signal power and noise power are both four times larger.
+? Mengapa CMFB dengan resistor sering dihindari? ¦ Why is CMFB with resistors often avoided?
++ Karena menurunkan penguatannya ¦ Because it lowers the gain
+- Karena menambah harmonik genap ¦ Because it adds even harmonics
+- Karena memerlukan clock ¦ Because it needs a clock
+- Karena membalik fasenya ¦ Because it inverts the phase
 ^ Hambatannya paralel dengan $R_o$. ¦ Its resistance is in parallel with $R_o$.
-? Gangguan 50 mV masuk ke kedua kawat, dengan selisih 0.4%. Sisa di selisihnya? ¦ 50 mV of interference enters both wires, 0.4% apart. What remains in the difference?
+? Gangguan 50 mV masuk ke kedua kawat, dengan perbedaan 0.4%. Berapa yang tersisa di selisihnya? ¦ Interference of 50 mV enters both wires, with a difference of 0.4%. How much remains in the difference signal?
 + 0.2 mV
 - 50 mV
 - 2 mV
