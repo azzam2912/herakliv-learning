@@ -117,6 +117,13 @@ const H1 = zero((x) => action(x * 1e-6) - h, 1, 100) * 1e-6;
 /** Waves on a level side of length s at height dh compared with the lower one. */
 const lag = (lam, A, phi) => { const s = 0.03; const p = h / lam; const p2 = sqrt(p * p - 2 * mn * mn * 9.8 * (A / s) * sin(phi)); return ((p - p2) * s) / h; };
 const disc = (f) => { let s = 0; let n = 0; for (let i = 0; i < 800; i++) for (let j = 0; j < 800; j++) { const [x, y] = [(i + 0.5) / 400 - 1, (j + 0.5) / 400 - 1]; if (x * x + y * y < 1) { s += f(x, y); n++; } } return s / n; };
+/** Smallest spread of angles when only the distance from the centre of the mirror is uncertain. */
+const radialBound = (R, lam) => { const r = (x, y) => hypot(x, y); const spread = R * sqrt(disc((x, y) => r(x, y) ** 2) - disc(r) ** 2); return hbar / (2 * spread) / (h / lam); };
+/** Pressure (in P0) of gas sharing its heat with a solid piston, at volume v (in V0): the energy balance in small steps. */
+const squeeze = (v, n = 20000) => { let P = 1; const d = (v - 1) / n; for (let i = 0; i < n; i++) { const V = 1 + i * d; const T = P * V; P = (T - (P * d) / 4.5) / (V + d); } return P; };
+/** Period of the piston from energy conservation: ½ẏ² + gy + 4.5 g(y T ratio) with a small push; height h0 at rest. */
+const bounce = (h0) => { const g = 9.8; let [y, v, T, time] = [h0 * 1.001, 0, 1, 0]; T = squeeze(1.001) * 1.001; const E = 0.5 * v * v + g * y + 4.5 * g * h0 * T; const f = (x, w) => { const heatLeft = (E - g * x - 0.5 * w * w) / (4.5 * g * h0); return (g * h0 * heatLeft) / x - g; };
+  const d = 1e-4; let ups = 0; let first = 0; while (ups < 2) { const v1 = v + (d / 2) * f(y, v); y += d * v1; const w = v1 + (d / 2) * f(y, v1); time += d; if (v < 0 && w >= 0) { ups++; if (ups === 1) first = time - (d * w) / (w - v); else return time - (d * w) / (w - v) - first; } v = w; } return 0; };
 const quanta = (a, f = (n) => n) => { let [s, z] = [0, 0]; for (let n = 0; n < 4000; n++) { const w = exp(-n * a); s += f(n) * w; z += w; } return s / z; };
 const heat = (a) => a * a * (quanta(a, (n) => n * n) - quanta(a) ** 2); // fluctuations of the energy
 const fall = zero((z) => slope((x) => hbar ** 2 / (2 * mn * (x * 1e-6) ** 2) + mn * 9.81 * x * 1e-6, z), 1, 50) * 1e-6;
@@ -166,9 +173,13 @@ const SECOND = {
   'ku-x-hidrogen': [() => peak(p2, 0, 20), () => radial(p2, (r) => r), () => { let best = 180; for (let m = -2; m <= 2; m++) best = min(best, (Math.acos(m / sqrt(6)) * 180) / PI); return best; }, () => { const R = 13.605693 * e; return ((h * c) / (R / 100 ** 2 - R / 101 ** 2)) * 100; },
     () => { const a = 8.8541878e-12; const E = (n) => -((me / 2) * e ** 4) / (8 * a * a * h * h * n * n); return ((h * c) / (E(2) - E(1))) * 1e9; }, () => 1 - radial((r) => r * r * exp(-2 * r), (r) => (r < 2 ? 1 : 0))],
   'ku-x-neutron': [() => { const v = zero((x) => (x * x) / (2 * 9.81) - 60e-6, 0, 1); return v; }, () => 8 * 2 * area((z) => 1 / sqrt(2 * 9.81 * (60e-6 - z)), 0, 60e-6, 2000000) * 100, () => { const N = (H) => area((z) => 2 * sqrt(2 * 9.81 * (H - z)), 0, H); return N(60e-6) / N(20e-6); }, () => H1 * 1e6, () => floor(action(60e-6) / h), () => ((mn * 9.81 * H1) / e) * 1e12, () => ((8 * hbar) / (mn * 9.81 * H1)) * 1000],
-  'ku-x-gravitasi': [() => ((0.5 * mn * (h / (mn * 1.5e-10)) ** 2) / e) * 1000, () => lag(1.5e-10, 1e-3, PI / 2), () => lag(1.5e-10, 1e-3, PI / 2) - lag(1.5e-10, 1e-3, -PI / 2), () => (zero((x) => lag(1.5e-10, 1e-3, x) - 0.5, 0, 1) * 180) / PI, () => zero((A) => lag(1.8e-10, A * 1e-4, PI / 2) - lag(1.8e-10, A * 1e-4, -PI / 2) - 25, 1, 40)],
-  'ku-x-teleskop': [() => { const r = (x, y) => hypot(x, y); return sqrt(disc((x, y) => r(x, y) ** 2) - disc(r) ** 2); }, () => sqrt(disc((x) => x * x)), () => { const dx = 3.25 * sqrt(disc((x) => x * x)); return (hbar / (2 * dx) / (h / 2e-6)) * 1e6; }, () => ((1.22 / 2) * (h / hbar)), () => zero((R) => 7e8 / 4e16 - (hbar / R) / (h / 5e-7), 0.1, 100)],
-  'ku-x-einstein': [() => quanta(4.4), () => heat(4.4), () => 1320 / zero((a) => (a * a) / 12 - 0.1, 0, 3), () => heat(7 / 30), () => zero((a) => 0.5 - quanta(a), 0.5, 3)],
+  'ku-x-gravitasi': [() => ((0.5 * mn * (h / (mn * 1.5e-10)) ** 2) / e) * 1000, () => lag(1.5e-10, 1e-3, PI / 2), () => lag(1.5e-10, 1e-3, PI / 2) - lag(1.5e-10, 1e-3, -PI / 2), () => (zero((x) => lag(1.5e-10, 1e-3, x) - 0.5, 0, 1) * 180) / PI, () => zero((A) => lag(1.8e-10, A * 1e-4, PI / 2) - lag(1.8e-10, A * 1e-4, -PI / 2) - 25, 1, 40),
+    () => { const [x, y] = [3.6, 3.6 * Math.tan((22.1 * PI) / 180)]; return 0.5 * 2 * x * 2 * y; }, // half the product of the diagonals
+    () => { const q = (22.1 * PI) / 180; const s = 3.6 / cos(q); return s * sin(2 * q) * sin(PI / 6); }, () => zero((L) => lag(L * 1e-9, 2 * 0.036 ** 2 * Math.tan((22.1 * PI) / 180), PI / 2) - lag(L * 1e-9, 2 * 0.036 ** 2 * Math.tan((22.1 * PI) / 180), -PI / 2) - 19, 0.05, 0.5)],
+  'ku-x-teleskop': [() => { const r = (x, y) => hypot(x, y); return sqrt(disc((x, y) => r(x, y) ** 2) - disc(r) ** 2); }, () => sqrt(disc((x) => x * x)), () => { const dx = 3.25 * sqrt(disc((x) => x * x)); return (hbar / (2 * dx) / (h / 2e-6)) * 1e6; }, () => ((1.22 / 2) * (h / hbar)), () => zero((R) => 7e8 / 4e16 - (hbar / R) / (h / 5e-7), 0.1, 100),
+    () => radialBound(3.25, 2e-6) * 1e6, () => zero((R) => radialBound(R, 5e-7) - 1.75e-8, 1, 100)],
+  'ku-x-einstein': [() => quanta(4.4), () => heat(4.4), () => 1320 / zero((a) => (a * a) / 12 - 0.1, 0, 3), () => heat(7 / 30), () => zero((a) => 0.5 - quanta(a), 0.5, 3), () => (heat(0.05) - 1) / 0.0025,
+    () => { const d = 1e-4; return (squeeze(1 + d) - squeeze(1 - d)) / (2 * d); }, () => 2 * PI / bounce(0.5)],
 };
 checkExams({ lessons: QUANTUM_LESSONS, topics: QUANTUM_EXAM_TOPICS, second: SECOND });
 
