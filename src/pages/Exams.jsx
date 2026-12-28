@@ -24,7 +24,7 @@ function Paragraphs({ text, className }) {
 }
 
 function Rows({ text }) {
-  const [head, ...rows] = text.trim().split('\n').map((line) => line.trim().slice(1, -1).split(' | ').map((c) => c.trim()));
+  const [head, ...rows] = text.trim().split('\n').map((line) => line.trim().slice(1, -1).split(/ \|(?= )/).map((c) => c.trim()));
   return (
     <div className="overflow-x-auto">
       <table className="text-[15px] leading-[1.6] text-left">

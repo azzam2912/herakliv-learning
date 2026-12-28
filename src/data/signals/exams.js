@@ -178,35 +178,254 @@ const LAPLACE = [
 const rootLC = sqrt(2e-3 * 5e-9);
 const half = (f) => (PI * f * rootLC); // ω√(LC)/2
 const OLYMPIAD = [
-  exam('ss-kisi-lc', 'filter-ideal', 40, ['Gelombang di tangga LC', 'Waves on an LC ladder'],
-    [r`Rantai tak hingga: tiap bagian punya induktor seri $L = 2$ mH dan kapasitor ke ground $C = 5$ nF, panjangnya $A = 1$ cm. Gelombang sinus merambat, dan tegangan dua kapasitor bertetangga berbeda fase $\Phi$. (Angkanya buatan sendiri.)`, r`An infinite chain: each section has a series inductor $L = 2$ mH and a capacitor to ground $C = 5$ nF, and is $A = 1$ cm long. A sine wave travels along it, and the voltages of neighbouring capacitors differ in phase by $\Phi$. (The numbers are our own.)`],
-    src(r`IPhO 1987 (Jena), T3`, 'https://martin.hi.is/raunvis/ipho_problems/ipho_1987_T3-P.pdf'),
-    [r`KCL di kapasitor ke-$n$: $\frac{V_{n-1} - V_n}{j\omega L} + \frac{V_{n+1} - V_n}{j\omega L} = j\omega CV_n$. Coba $V_n = V_0e^{-jn\Phi}$.`, r`KCL at capacitor $n$: $\frac{V_{n-1} - V_n}{j\omega L} + \frac{V_{n+1} - V_n}{j\omega L} = j\omega CV_n$. Try $V_n = V_0e^{-jn\Phi}$.`],
-    part([r`Cari $\Phi(\omega)$. Berapa derajat di 50 kHz?`, r`Find $\Phi(\omega)$. How many degrees is it at 50 kHz?`], '°', (2 * asin(half(50e3))) / deg, [r`Substitusi memberi $2\cos\Phi - 2 = -\omega^2LC$, jadi $\sin\frac\Phi2 = \frac{\omega\sqrt{LC}}{2}$ dan $\Phi = 2\arcsin\frac{\omega\sqrt{LC}}{2}$. Di 50 kHz: $2\arcsin0.4967 = 59.6°$.`, r`Substitution gives $2\cos\Phi - 2 = -\omega^2LC$, so $\sin\frac\Phi2 = \frac{\omega\sqrt{LC}}{2}$ and $\Phi = 2\arcsin\frac{\omega\sqrt{LC}}{2}$. At 50 kHz: $2\arcsin0.4967 = 59.6°$.`]),
-    part([r`Frekuensi tertinggi yang masih merambat?`, r`The highest frequency that still travels?`], 'Hz', 1 / (PI * rootLC), [r`$\sin\frac\Phi2 \le 1$ memberi $\omega_{max} = \frac{2}{\sqrt{LC}}$, yaitu 100.7 kHz. Di sana $\Phi = 180°$: kapasitor bertetangga berlawanan fase. Ini batas Nyquist untuk rantai yang diskrit di ruang.`, r`$\sin\frac\Phi2 \le 1$ gives $\omega_{max} = \frac{2}{\sqrt{LC}}$, that is, 100.7 kHz. There $\Phi = 180°$: neighbouring capacitors are in antiphase. This is the Nyquist limit of a chain that is discrete in space.`]),
-    part([r`Kapan kecepatannya hampir nggak bergantung pada $\omega$, dan berapa kecepatan itu?`, r`When is the speed almost independent of $\omega$, and what is it?`], 'm/s', 0.01 / rootLC, [r`$v = \frac{\omega A}{\Phi}$. Untuk $\omega \ll \frac{2}{\sqrt{LC}}$, $\Phi \approx \omega\sqrt{LC}$ dan $v_0 = \frac{A}{\sqrt{LC}} = 3162$ m/s: panjang gelombangnya jauh lebih besar dari satu bagian, jadi rantainya terlihat menerus.`, r`$v = \frac{\omega A}{\Phi}$. For $\omega \ll \frac{2}{\sqrt{LC}}$, $\Phi \approx \omega\sqrt{LC}$ and $v_0 = \frac{A}{\sqrt{LC}} = 3162$ m/s: the wavelength is much longer than a section, so the chain looks continuous.`]),
-    part([r`(Tambahan) Kecepatan paket energi, $A\,\frac{d\omega}{d\Phi}$, di 50 kHz?`, r`(Extra) The speed of an energy packet, $A\,\frac{d\omega}{d\Phi}$, at 50 kHz?`], 'm/s', (0.01 / rootLC) * sqrt(1 - half(50e3) ** 2), [r`$\omega = \frac{2}{\sqrt{LC}}\sin\frac\Phi2$, jadi $v_g = v_0\cos\frac\Phi2 = 2745$ m/s. Di frekuensi putus nilainya nol: gelombangnya berdiri di tempat.`, r`$\omega = \frac{2}{\sqrt{LC}}\sin\frac\Phi2$, so $v_g = v_0\cos\frac\Phi2 = 2745$ m/s. At cut-off it is zero: the wave stands still.`]),
-    part([r`(Tambahan) Di 150 kHz gelombangnya meluruh. Berapa dB redaman tiap bagian? Lalu carikan sistem mekanik yang setara.`, r`(Extra) At 150 kHz the wave decays. How many dB are lost per section? Then find an equivalent mechanical system.`], 'dB', 20 * log10(exp(2 * acosh(half(150e3)))), [r`Coba $V_n = V_0(-1)^ne^{-n\alpha}$: $\cosh\frac\alpha2 = \frac{\omega\sqrt{LC}}{2} = 1.490$, jadi $\alpha = 1.912$ dan redamannya $8.686\alpha = 16.6$ dB. Nggak ada resistor, jadi energinya dipantulkan, bukan jadi panas. **Mekanik:** massa $m$ dihubungkan pegas $k$ memenuhi $m\ddot x_n = k(x_{n+1} - 2x_n + x_{n-1})$, dan muatan yang lewat induktor memenuhi $L\ddot Q_n = \frac1C(Q_{n+1} - 2Q_n + Q_{n-1})$. Jadi $L \leftrightarrow m$, $\frac1C \leftrightarrow k$, arus $\leftrightarrow$ kecepatan.`, r`Try $V_n = V_0(-1)^ne^{-n\alpha}$: $\cosh\frac\alpha2 = \frac{\omega\sqrt{LC}}{2} = 1.490$, so $\alpha = 1.912$ and the loss is $8.686\alpha = 16.6$ dB. There are no resistors, so the energy is reflected, not turned into heat. **Mechanics:** masses $m$ joined by springs $k$ obey $m\ddot x_n = k(x_{n+1} - 2x_n + x_{n-1})$, and the charge through each inductor obeys $L\ddot Q_n = \frac1C(Q_{n+1} - 2Q_n + Q_{n-1})$. So $L \leftrightarrow m$, $\frac1C \leftrightarrow k$, current $\leftrightarrow$ velocity.`])),
+  exam('ss-kisi-lc', 'filter-ideal', 50, ['Gelombang di tangga LC', 'Waves on an LC ladder'],
+    [r`Sebuah rantai yang tak berujung terdiri dari bagian-bagian yang sama. Setiap bagian punya satu induktor seri $L=2$ mH dan satu kapasitor $C=5$ nF ke tanah. Panjang satu bagian $A=1$ cm. Komponennya ideal, tanpa hambatan.
 
-  exam('ss-lock-in', 'modulasi', 40, ['Penguat lock-in', 'The lock-in amplifier'],
-    [r`Penguat lock-in mengalikan sinyal dengan acuan $V_R\sin\omega t$, lalu hanya meloloskan DC. (Pengalinya memberi 1 V untuk 1 V × 1 V.) Alat ini membaca getaran lengan mikroskop: $m\ddot z + b\dot z + kz = F$, dengan $m = 1.0\times10^{-12}$ kg, $k = 1.0$ N/m, $\frac bm = 1.0\times10^3\ \text{s}^{-1}$.`, r`A lock-in amplifier multiplies its input by a reference $V_R\sin\omega t$ and passes only DC. (The multiplier gives 1 V for 1 V × 1 V.) It reads the vibration of a microscope arm: $m\ddot z + b\dot z + kz = F$, with $m = 1.0\times10^{-12}$ kg, $k = 1.0$ N/m, $\frac bm = 1.0\times10^3\ \text{s}^{-1}$.`],
-    src(r`IPhO 2004 (Pohang), T3`, 'https://martin.hi.is/raunvis/ipho_problems/ipho_2004_T3-P.pdf'),
-    [r`Hasil kali dua sinus punya DC hanya kalau frekuensinya sama. Lengannya tertinggal fase $\phi$ dengan $\tan\phi = \frac{(b/m)\omega}{\omega_0^2-\omega^2}$.`, r`A product of two sinusoids has DC only if the frequencies match. The arm lags by $\phi$ with $\tan\phi = \frac{(b/m)\omega}{\omega_0^2-\omega^2}$.`],
-    part([r`Masukannya $V_i\sin(\omega_it - 40°)$ dengan $V_i = 50$ mV dan $V_R = 2$ V. Kapan keluarannya nggak nol, dan berapa nilainya?`, r`The input is $V_i\sin(\omega_it - 40°)$ with $V_i = 50$ mV and $V_R = 2$ V. When is the output nonzero, and what is it?`], 'V', 0.05 * cos(40 * deg), [r`$\sin\omega t\sin(\omega_it-\phi) = \tfrac12\cos((\omega-\omega_i)t+\phi) - \tfrac12\cos((\omega+\omega_i)t-\phi)$. DC hanya kalau $\omega = \omega_i$: $\tfrac12V_RV_i\cos\phi = 38.3$ mV.`, r`$\sin\omega t\sin(\omega_it-\phi) = \tfrac12\cos((\omega-\omega_i)t+\phi) - \tfrac12\cos((\omega+\omega_i)t-\phi)$. DC only if $\omega = \omega_i$: $\tfrac12V_RV_i\cos\phi = 38.3$ mV.`]),
-    part([r`Berapa kali lebih besar amplitudo getar di resonansi dibanding dorongan statis yang sama besar?`, r`How many times larger is the vibration at resonance than the deflection under a static force of the same size?`], '', 1000, [r`Di $\omega_0 = \sqrt{k/m} = 10^6$ rad/s: $A = \frac{F_0}{b\omega_0}$, sedangkan statis $\frac{F_0}{k}$. Rasionya $\frac{k}{b\omega_0} = \frac{\omega_0}{b/m} = 1000$, yaitu $Q$.`, r`At $\omega_0 = \sqrt{k/m} = 10^6$ rad/s: $A = \frac{F_0}{b\omega_0}$, while the static deflection is $\frac{F_0}{k}$. The ratio is $\frac{k}{b\omega_0} = \frac{\omega_0}{b/m} = 1000$, which is $Q$.`]),
-    part([r`Acuannya digeser $90°$ dulu untuk menggerakkan lengan, dan detektornya memberi sinyal dengan amplitudo 80 mV di $\omega = \omega_0$. Berapa keluaran lock-in ($V_R = 2$ V)?`, r`The reference is first shifted by $90°$ to drive the arm, and the detector gives a signal of amplitude 80 mV at $\omega = \omega_0$. What is the lock-in output ($V_R = 2$ V)?`], 'V', 0.08, [r`Gayanya $\propto \sin(\omega t + 90°)$, dan lengan tertinggal $90°$ di resonansi, jadi sinyalnya tepat sefase dengan acuan: $\tfrac12\cdot2\cdot0.08 = 80$ mV, nilai terbesar.`, r`The force is $\propto \sin(\omega t + 90°)$ and the arm lags by $90°$ at resonance, so the signal is exactly in phase with the reference: $\tfrac12\cdot2\cdot0.08 = 80$ mV, the largest value.`]),
-    part([r`Fase bisa dibaca sampai $\frac{\pi}{1800}$ di $\omega_0$ semula. Perubahan massa relatif terkecil, $\frac{\Delta m}{m}$, dalam bagian per juta?`, r`Phase can be read to $\frac{\pi}{1800}$ at the original $\omega_0$. The smallest detectable relative change of mass, $\frac{\Delta m}{m}$, in parts per million?`], '', 1e6 * (PI / 1800) * 1e-3, [r`Di dekat resonansi $\Delta\phi \approx \frac{2\Delta\omega_0}{b/m}$, jadi $\Delta\omega_0 = 0.873\ \text{s}^{-1}$. Dari $\omega_0 \propto m^{-1/2}$: $\frac{\Delta m}{m} = \frac{2\Delta\omega_0}{\omega_0} = 1.75\times10^{-6}$, yaitu $1.7\times10^{-18}$ kg.`, r`Near resonance $\Delta\phi \approx \frac{2\Delta\omega_0}{b/m}$, so $\Delta\omega_0 = 0.873\ \text{s}^{-1}$. From $\omega_0 \propto m^{-1/2}$: $\frac{\Delta m}{m} = \frac{2\Delta\omega_0}{\omega_0} = 1.75\times10^{-6}$, that is, $1.7\times10^{-18}$ kg.`]),
-    part([r`(Tambahan) Filter DC-nya berupa rata-rata selama $T$. Ada gangguan yang frekuensinya meleset 250 Hz dari acuan. $T$ terpendek yang menghapusnya?`, r`(Extra) The DC filter is an average over $T$. There is interference 250 Hz away from the reference. The shortest $T$ that removes it?`], 's', 4e-3, [r`Setelah pengali, gangguannya ada di 250 Hz (dan di dekat $2\omega$, yang lebih cepat hilang). Rata-rata selama $T$ punya nol di kelipatan $\frac1T$, jadi $T = 4$ ms. Makin lama merata-ratakan, makin sempit penyaringnya: itu rahasia lock-in, dan juga algoritma Goertzel.`, r`After the multiplier the interference sits at 250 Hz (and near $2\omega$, which averages away sooner). An average over $T$ has zeros at multiples of $\frac1T$, so $T = 4$ ms. The longer you average, the narrower the filter: that is the secret of the lock-in, and of the Goertzel algorithm too.`])),
+Gelombang sinus dengan frekuensi sudut $\omega$ merambat di sepanjang rantai itu. Tegangan semua kapasitor punya amplitudo yang sama, tetapi tegangan dua kapasitor yang bertetangga berbeda fase sebesar $\Phi$. Dengan fasor kita tulis $V_n=V_0e^{-jn\Phi}$ untuk kapasitor ke-$n$.
 
-  exam('ss-modus', 'deret-fourier', 35, ['Laser yang modenya terkunci', 'A mode-locked laser'],
-    [r`Dua cermin berjarak $L = 1.5$ m di vakum. Hanya gelombang berdiri yang muat yang bertahan. Medium penguat menghidupkan $N = 101$ mode berurutan di sekitar $\omega_0$, semuanya beramplitudo $E_0$ dan sefase di $t = 0$. Pakai $c = 3.00\times10^8$ m/s. (Angkanya buatan sendiri.)`, r`Two mirrors stand $L = 1.5$ m apart in vacuum. Only standing waves that fit survive. A gain medium keeps $N = 101$ consecutive modes alive around $\omega_0$, all with amplitude $E_0$ and in phase at $t = 0$. Use $c = 3.00\times10^8$ m/s. (The numbers are our own.)`],
-    src(r`USAPhO 2025, B3`, 'https://www.aapt.org/physicsteam/upload/2025-USAPhO-Exam_solutions.pdf'),
-    [r`$\sum_{k=-(N-1)/2}^{(N-1)/2}\cos(\omega_0+k\Delta\omega)t = \cos\omega_0t\,\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$: kernel Dirichlet dari materi ini, dengan waktu dan frekuensi bertukar peran.`, r`$\sum_{k=-(N-1)/2}^{(N-1)/2}\cos(\omega_0+k\Delta\omega)t = \cos\omega_0t\,\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$: the Dirichlet kernel, with time and frequency trading places.`],
-    part([r`Jarak antar mode, dalam hertz?`, r`The spacing between modes, in hertz?`], 'Hz', 1e8, [r`Yang muat: $m\frac\lambda2 = L$, jadi $\omega_m = \frac{m\pi c}{L}$ dan $\frac{\Delta\omega}{2\pi} = \frac{c}{2L} = 100$ MHz.`, r`What fits: $m\frac\lambda2 = L$, so $\omega_m = \frac{m\pi c}{L}$ and $\frac{\Delta\omega}{2\pi} = \frac{c}{2L} = 100$ MHz.`]),
-    part([r`Intensitas puncaknya berapa kali intensitas puncak satu mode?`, r`How many times the peak intensity of a single mode is the overall peak intensity?`], '', 101 ** 2, [r`Di $t = 0$ pecahan sinusnya mendekati $N$ (dengan L'Hôpital), jadi medannya $NE_0$ dan intensitasnya $N^2 = 10201$ kali.`, r`At $t = 0$ the ratio of sines tends to $N$ (by L'Hôpital), so the field is $NE_0$ and the intensity $N^2 = 10201$ times.`]),
-    part([r`Jarak waktu antar pulsa?`, r`The time between pulses?`], 's', 1e-8, [r`Semua mode sefase lagi di $\Delta\omega t = 2\pi$: 10 ns. Itu persis waktu cahaya bolak-balik, $\frac{2L}{c}$: satu pulsa pendek memantul di antara cermin.`, r`All modes are in phase again at $\Delta\omega t = 2\pi$: 10 ns. That is exactly the round-trip time of light, $\frac{2L}{c}$: one short pulse bouncing between the mirrors.`]),
-    part([r`Waktu dari puncak pulsa ke nol pertama selubungnya?`, r`The time from the peak of a pulse to the first zero of its envelope?`], 's', 1e-8 / 101, [r`$\frac{N\Delta\omega t}{2} = \pi$, jadi $t = \frac{2\pi}{N\Delta\omega} = 99.0$ ps. Durasi kali lebar pita $N\Delta\omega$ selalu berorde 1, sesuai prinsip ketidakpastian.`, r`$\frac{N\Delta\omega t}{2} = \pi$, so $t = \frac{2\pi}{N\Delta\omega} = 99.0$ ps. Duration times bandwidth $N\Delta\omega$ is always of order 1, as the uncertainty principle demands.`]),
-    part([r`(Tambahan) Intensitas rata-rata dibagi intensitas puncak?`, r`(Extra) The average intensity divided by the peak intensity?`], '', 1 / 202, [r`Parseval: mode yang berbeda ortogonal, jadi rata-ratanya $N\cdot\tfrac12$ dalam satuan puncak satu mode. Dibagi $N^2$: $\frac{1}{2N} = 0.00495$. Mengunci fase nggak menambah energi, hanya mengumpulkannya.`, r`Parseval: different modes are orthogonal, so the average is $N\cdot\tfrac12$ in units of one mode's peak. Divided by $N^2$: $\frac{1}{2N} = 0.00495$. Locking the phases adds no energy, it only gathers it.`])),
+Di bab sinyal kita membahas sampel yang diskrit di waktu. Rantai ini diskrit di **ruang**: tegangannya hanya ada di titik $0,A,2A,\dots$. Karena itu ia juga punya batas seperti frekuensi Nyquist.`, r`An endless chain consists of equal sections. Each section has one series inductor $L=2$ mH and one capacitor $C=5$ nF to ground. The length of a section is $A=1$ cm. The components are ideal, without resistance.
+
+A sine wave with the angular frequency $\omega$ travels along this chain. The voltages of all capacitors have the same amplitude, but the voltages of two neighbouring capacitors differ in phase by $\Phi$. With phasors we write $V_n=V_0e^{-jn\Phi}$ for the $n$-th capacitor.
+
+In the signals chapters we treat samples that are discrete in time. This chain is discrete in **space**: its voltage exists only at the points $0,A,2A,\dots$. That is why it also has a limit like the Nyquist frequency.`],
+    src(r`IPhO 1987 (Jena), soal 3 (ditulis ulang, dengan angka; (b), (d), dan (e) ditambahkan)`, 'https://martin.hi.is/raunvis/ipho_problems/ipho_1987_T3-P.pdf'),
+    [r`Tulis hukum arus di kapasitor ke-$n$: $\frac{V_{n-1}-V_n}{j\omega L}+\frac{V_{n+1}-V_n}{j\omega L}=j\omega CV_n$. Masukkan $V_n=V_0e^{-jn\Phi}$.`, r`Write the current law at the $n$-th capacitor: $\frac{V_{n-1}-V_n}{j\omega L}+\frac{V_{n+1}-V_n}{j\omega L}=j\omega CV_n$. Insert $V_n=V_0e^{-jn\Phi}$.`],
+    part([r`Cari $\Phi$ sebagai fungsi $\omega$. Berapa derajat $\Phi$ pada 50 kHz?`, r`Find $\Phi$ as a function of $\omega$. How many degrees is $\Phi$ at 50 kHz?`], '°', (2 * asin(half(50e3))) / deg, [r`Masukkan gelombangnya ke hukum arus dan bagi dengan $V_n$. Karena $e^{j\Phi}+e^{-j\Phi}=2\cos\Phi$, didapat
+
+$$2\cos\Phi-2=-\omega^2LC$$
+
+Pakai $1-\cos\Phi=2\sin^2\frac\Phi2$:
+
+$$\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2\quad\Rightarrow\quad\Phi=2\arcsin\frac{\omega\sqrt{LC}}2$$
+
+Pada 50 kHz $\frac{\omega\sqrt{LC}}2=0.4967$, jadi $\Phi=59.6°$.`, r`Insert the wave into the current law and divide by $V_n$. Since $e^{j\Phi}+e^{-j\Phi}=2\cos\Phi$, we get
+
+$$2\cos\Phi-2=-\omega^2LC$$
+
+Use $1-\cos\Phi=2\sin^2\frac\Phi2$:
+
+$$\sin\frac\Phi2=\frac{\omega\sqrt{LC}}2\quad\Rightarrow\quad\Phi=2\arcsin\frac{\omega\sqrt{LC}}2$$
+
+At 50 kHz $\frac{\omega\sqrt{LC}}2=0.4967$, so $\Phi=59.6°$.`]),
+    part([r`Berapa frekuensi tertinggi yang masih bisa merambat di rantai ini?`, r`What is the highest frequency that can still travel along this chain?`], 'Hz', 1 / (PI * rootLC), [r`Nilai sinus tidak bisa lebih dari 1. Jadi $\omega_{\max}=\frac2{\sqrt{LC}}$, dan
+
+$$f_{\max}=\frac1{\pi\sqrt{LC}}=100.7\text{ kHz}$$
+
+Di frekuensi itu $\Phi=180°$: kapasitor yang bertetangga selalu berlawanan tanda. Pola yang berganti tanda di setiap titik adalah pola tercepat yang bisa digambarkan oleh titik-titik yang diskrit. Itu persis arti batas Nyquist.`, r`A sine cannot exceed 1. So $\omega_{\max}=\frac2{\sqrt{LC}}$, and
+
+$$f_{\max}=\frac1{\pi\sqrt{LC}}=100.7\text{ kHz}$$
+
+At this frequency $\Phi=180°$: neighbouring capacitors always have opposite signs. A pattern that changes sign at every point is the fastest pattern that discrete points can represent. That is exactly the meaning of the Nyquist limit.`]),
+    part([r`Kapan kecepatan rambatnya hampir tidak bergantung pada $\omega$? Berapa kecepatan itu?`, r`When is the speed of propagation almost independent of $\omega$? What is this speed?`], 'm/s', 0.01 / rootLC, [r`Sebuah puncak gelombang menempuh satu bagian, sepanjang $A$, selama $\frac\Phi\omega$. Jadi $v=\frac{\omega A}\Phi$. Kalau $\omega\ll\frac2{\sqrt{LC}}$, sudutnya kecil dan $\Phi\approx\omega\sqrt{LC}$. Lalu
+
+$$v_0=\frac A{\sqrt{LC}}=3162\text{ m/s}$$
+
+Panjang gelombangnya lalu jauh lebih besar daripada satu bagian, sehingga rantai itu berperilaku seperti kabel yang menerus.`, r`A crest of the wave covers one section, of length $A$, in the time $\frac\Phi\omega$. So $v=\frac{\omega A}\Phi$. If $\omega\ll\frac2{\sqrt{LC}}$, the angle is small and $\Phi\approx\omega\sqrt{LC}$. Then
+
+$$v_0=\frac A{\sqrt{LC}}=3162\text{ m/s}$$
+
+The wavelength is then much longer than a section, so the chain behaves like a continuous cable.`]),
+    part([r`Energi sebuah paket gelombang bergerak dengan **kecepatan grup** $v_g=A\,\frac{d\omega}{d\Phi}$. Berapa itu pada 50 kHz?`, r`The energy of a wave packet moves with the **group velocity** $v_g=A\,\frac{d\omega}{d\Phi}$. What is it at 50 kHz?`], 'm/s', (0.01 / rootLC) * sqrt(1 - half(50e3) ** 2), [r`Dari (a) $\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$. Turunannya
+
+$$v_g=\frac A{\sqrt{LC}}\cos\frac\Phi2=3162\cdot\cos29.8°=2745\text{ m/s}$$
+
+Di frekuensi batas $\Phi=180°$ dan $v_g=0$. Gelombangnya lalu berdiri di tempat dan tidak mengangkut energi.`, r`From (a) $\omega=\frac2{\sqrt{LC}}\sin\frac\Phi2$. The derivative is
+
+$$v_g=\frac A{\sqrt{LC}}\cos\frac\Phi2=3162\cdot\cos29.8°=2745\text{ m/s}$$
+
+At the limiting frequency $\Phi=180°$ and $v_g=0$. The wave then stands still and carries no energy.`]),
+    part([r`Pada 150 kHz, di atas batas itu, tegangannya mengecil dari bagian ke bagian. Berapa dB redamannya di setiap bagian?`, r`At 150 kHz, above this limit, the voltage gets smaller from section to section. How many dB are lost in each section?`], 'dB', 20 * log10(exp(2 * acosh(half(150e3)))), [r`Coba $V_n=V_0(-1)^ne^{-n\alpha}$, yaitu tanda yang berganti-ganti dan amplitudo yang meluruh. Hukum arus lalu memberi $2\cosh\alpha+2=\omega^2LC$, atau
+
+$$\cosh\frac\alpha2=\frac{\omega\sqrt{LC}}2=1.490\quad\Rightarrow\quad\alpha=1.912$$
+
+Setiap bagian mengalikan amplitudonya dengan $e^{-1.912}$, dan itu $20\log_{10}e^{1.912}=16.6$ dB. Di rantai ini tidak ada hambatan, jadi energinya tidak menjadi panas. Energi itu dipantulkan kembali ke sumbernya. Rantai LC adalah filter lolos-bawah.`, r`Try $V_n=V_0(-1)^ne^{-n\alpha}$, which means alternating signs and a decaying amplitude. The current law then gives $2\cosh\alpha+2=\omega^2LC$, or
+
+$$\cosh\frac\alpha2=\frac{\omega\sqrt{LC}}2=1.490\quad\Rightarrow\quad\alpha=1.912$$
+
+Every section multiplies the amplitude by $e^{-1.912}$, which is $20\log_{10}e^{1.912}=16.6$ dB. There is no resistance in this chain, so the energy does not turn into heat. It is reflected back to the source. An LC chain is a low-pass filter.`]),
+    part([r`Usulkan sebuah sistem mekanis yang mengikuti persamaan yang sama. Sebagai contoh, manik-manik 2.0 g berjarak 1.0 cm dihubungkan oleh pegas dengan tetapan 50 N/m. Berapa kecepatan gelombang yang panjang di rantai manik itu?`, r`Propose a mechanical system that follows the same equations. As an example, beads of 2.0 g at distances of 1.0 cm are connected by springs with the constant 50 N/m. What is the speed of long waves along this chain of beads?`], 'm/s', 0.01 * sqrt(50 / 0.002), [r`**Persamaannya.** Untuk manik ke-$n$ dengan massa $m$, simpangan $x_n$, dan tetapan pegas $k$, hukum Newton memberi $m\ddot x_n=k(x_{n+1}-2x_n+x_{n-1})$. Tulis $Q_n$ untuk muatan yang sudah lewat induktor ke-$n$. Hukum tegangan memberi $L\ddot Q_n=\frac1C(Q_{n+1}-2Q_n+Q_{n-1})$. Bentuknya sama. Jadi $L$ berperan seperti $m$, $\frac1C$ seperti $k$, dan arus seperti kecepatan.
+
+**Contohnya.** Ganti $LC$ dengan $\frac mk$ di hasil (c):
+
+$$v_0=A\sqrt{\frac km}=0.010\cdot\sqrt{\frac{50}{0.0020}}=1.58\text{ m/s}$$`, r`**The equations.** For the $n$-th bead with mass $m$, displacement $x_n$ and spring constant $k$, Newton's law gives $m\ddot x_n=k(x_{n+1}-2x_n+x_{n-1})$. Write $Q_n$ for the charge that has passed the $n$-th inductor. The voltage law gives $L\ddot Q_n=\frac1C(Q_{n+1}-2Q_n+Q_{n-1})$. The form is the same. So $L$ plays the part of $m$, $\frac1C$ that of $k$, and the current that of the velocity.
+
+**The example.** Replace $LC$ by $\frac mk$ in the result of (c):
+
+$$v_0=A\sqrt{\frac km}=0.010\cdot\sqrt{\frac{50}{0.0020}}=1.58\text{ m/s}$$`])),
+
+  exam('ss-lock-in', 'modulasi', 60, ['Penguat lock-in', 'The lock-in amplifier'],
+    [r`Mikroskop gaya atom memeriksa permukaan dengan jarum di ujung sebuah lengan kecil yang bergetar. Cahaya laser dipantulkan oleh lengan itu ke sebuah detektor, dan detektor memberi tegangan yang sebanding dengan simpangannya. Sinyal itu sangat lemah dan tertutup derau. Karena itu dipakai **penguat lock-in**.
+
+**Penguatnya.** Alat ini mengalikan masukannya dengan sebuah acuan $V_R\sin\omega t$, lalu hanya meloloskan bagian yang tetap (DC) dari hasil kalinya. Pengalinya memberi 1 V untuk masukan 1 V dan 1 V.
+
+**Lengannya.** Simpangan $z(t)$ memenuhi
+
+$$m\ddot z+b\dot z+kz=F(t)$$
+
+dengan massa $m=1.0\times10^{-12}$ kg, tetapan pegas $k=1.0$ N/m, dan redaman $\frac bm=1.0\times10^3$ s⁻¹. Frekuensi alaminya $\omega_0=\sqrt{\frac km}$. Gaya penggeraknya $F(t)=F_0\sin\omega t$, dan setelah beberapa lama lengannya bergetar menurut $z=A\sin(\omega t-\phi)$.`, r`An atomic force microscope examines a surface with a tip at the end of a small vibrating arm. Laser light is reflected by the arm to a detector, and the detector gives a voltage proportional to the displacement. This signal is very weak and buried in noise. That is why a **lock-in amplifier** is used.
+
+**The amplifier.** This device multiplies its input by a reference $V_R\sin\omega t$, and then passes only the constant part (DC) of the product. The multiplier gives 1 V for inputs of 1 V and 1 V.
+
+**The arm.** Its displacement $z(t)$ satisfies
+
+$$m\ddot z+b\dot z+kz=F(t)$$
+
+with the mass $m=1.0\times10^{-12}$ kg, the spring constant $k=1.0$ N/m and the damping $\frac bm=1.0\times10^3$ s⁻¹. Its natural frequency is $\omega_0=\sqrt{\frac km}$. The driving force is $F(t)=F_0\sin\omega t$, and after a while the arm vibrates as $z=A\sin(\omega t-\phi)$.`],
+    src(r`IPhO 2004 (Pohang), soal 3 (ditulis ulang, sebagian angka dari kami; (e) ditambahkan)`, 'https://martin.hi.is/raunvis/ipho_problems/ipho_2004_T3-P.pdf'),
+    [r`Hasil kali dua sinus punya bagian DC hanya kalau frekuensinya sama. Untuk lengannya, tunjukkan dahulu bahwa $A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}}$ dan $\tan\phi=\frac{(b/m)\,\omega}{\omega_0^2-\omega^2}$.`, r`The product of two sines has a DC part only if their frequencies are equal. For the arm, first show that $A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}}$ and $\tan\phi=\frac{(b/m)\,\omega}{\omega_0^2-\omega^2}$.`],
+    part([r`Masukan penguat itu $V_i\sin(\omega_it-40°)$ dengan $V_i=50$ mV, dan acuannya punya $V_R=2$ V. Pada syarat apa keluaran DC-nya tidak nol, dan berapa nilainya saat itu?`, r`The input of the amplifier is $V_i\sin(\omega_it-40°)$ with $V_i=50$ mV, and the reference has $V_R=2$ V. Under which condition is the DC output not zero, and what is it then?`], 'V', 0.05 * cos(40 * deg), [r`Tulis hasil kali dua sinus sebagai selisih dua kosinus:
+
+$$\sin\omega t\,\sin(\omega_it-\phi)=\tfrac12\cos\left((\omega-\omega_i)t+\phi\right)-\tfrac12\cos\left((\omega+\omega_i)t-\phi\right)$$
+
+Suku kedua selalu berayun, jadi rata-ratanya nol. Suku pertama tetap hanya kalau $\omega=\omega_i$. Keluarannya lalu
+
+$$\tfrac12V_RV_i\cos\phi=\tfrac12\cdot2\cdot0.050\cdot\cos40°=38.3\text{ mV}$$`, r`Write the product of two sines as a difference of two cosines:
+
+$$\sin\omega t\,\sin(\omega_it-\phi)=\tfrac12\cos\left((\omega-\omega_i)t+\phi\right)-\tfrac12\cos\left((\omega+\omega_i)t-\phi\right)$$
+
+The second term always oscillates, so its mean is zero. The first term is constant only if $\omega=\omega_i$. The output is then
+
+$$\tfrac12V_RV_i\cos\phi=\tfrac12\cdot2\cdot0.050\cdot\cos40°=38.3\text{ mV}$$`]),
+    part([r`Cari amplitudo $A$ dan fase $\phi$ lengannya. Berapa kali lebih besar amplitudo di resonansi, $\omega=\omega_0$, dibandingkan dengan simpangan oleh gaya tetap sebesar $F_0$?`, r`Find the amplitude $A$ and the phase $\phi$ of the arm. How many times larger is the amplitude at resonance, $\omega=\omega_0$, than the displacement under a constant force of size $F_0$?`], '', 1000, [r`**Amplitudo dan fase.** Dengan fasor, $\ddot z$ menjadi $-\omega^2z$ dan $\dot z$ menjadi $j\omega z$. Jadi
+
+$$z=\frac{F_0/m}{\omega_0^2-\omega^2+j\omega b/m}$$
+
+Besarnya adalah $A$ dan sudut tertinggalnya $\phi$:
+
+$$A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}},\qquad\tan\phi=\frac{(b/m)\,\omega}{\omega_0^2-\omega^2}$$
+
+**Di resonansi.** $\omega_0=\sqrt{\frac km}=10^6$ rad/s, $\phi=90°$, dan $A=\frac{F_0}{b\omega_0}$. Gaya tetap memberi $\frac{F_0}k$. Perbandingannya
+
+$$\frac k{b\omega_0}=\frac{\omega_0}{b/m}=\frac{10^6}{10^3}=1000$$
+
+Ini faktor kualitas $Q$ lengannya.`, r`**Amplitude and phase.** With phasors, $\ddot z$ becomes $-\omega^2z$ and $\dot z$ becomes $j\omega z$. So
+
+$$z=\frac{F_0/m}{\omega_0^2-\omega^2+j\omega b/m}$$
+
+Its size is $A$ and its lag is $\phi$:
+
+$$A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}},\qquad\tan\phi=\frac{(b/m)\,\omega}{\omega_0^2-\omega^2}$$
+
+**At resonance.** $\omega_0=\sqrt{\frac km}=10^6$ rad/s, $\phi=90°$, and $A=\frac{F_0}{b\omega_0}$. A constant force gives $\frac{F_0}k$. The ratio is
+
+$$\frac k{b\omega_0}=\frac{\omega_0}{b/m}=\frac{10^6}{10^3}=1000$$
+
+This is the quality factor $Q$ of the arm.`]),
+    part([r`Acuannya, $V_R\sin\omega t$ dengan $V_R=2$ V, juga dipakai untuk menggerakkan lengan. Sebelum itu fasenya digeser maju $90°$. Pada $\omega=\omega_0$ detektornya memberi sinyal dengan amplitudo 80 mV. Berapa keluaran DC penguatnya?`, r`The reference, $V_R\sin\omega t$ with $V_R=2$ V, is also used to drive the arm. Before that its phase is advanced by $90°$. At $\omega=\omega_0$ the detector gives a signal of amplitude 80 mV. What is the DC output of the amplifier?`], 'V', 0.08, [r`Gayanya sebanding dengan $\sin(\omega t+90°)$. Menurut (b) lengannya tertinggal $90°$ di resonansi. Jadi sinyal detektornya sebanding dengan $\sin\omega t$, tepat sefase dengan acuannya. Dengan $\phi=0$ di hasil (a):
+
+$$\tfrac12\cdot2\cdot0.080=80\text{ mV}$$
+
+Itu nilai terbesar yang mungkin. Karena itu penggeser fase dipasang di alat ini.`, r`The force is proportional to $\sin(\omega t+90°)$. By (b) the arm lags by $90°$ at resonance. So the detector signal is proportional to $\sin\omega t$, exactly in phase with the reference. With $\phi=0$ in the result of (a):
+
+$$\tfrac12\cdot2\cdot0.080=80\text{ mV}$$
+
+This is the largest value possible. That is why a phase shifter is built into this device.`]),
+    part([r`Massa lengannya bertambah sedikit, $\Delta m$, misalnya karena ada molekul yang menempel. Frekuensi penggeraknya tetap $\omega_0$ yang semula. Fase bisa dibaca sampai $\frac\pi{1800}$ radian. Berapa perubahan massa relatif $\frac{\Delta m}m$ yang terkecil yang masih terlihat, dalam bagian per juta?`, r`The mass of the arm grows a little, by $\Delta m$, for example because a molecule sticks to it. The driving frequency stays at the original $\omega_0$. The phase can be read to $\frac\pi{1800}$ radians. What is the smallest relative change of mass $\frac{\Delta m}m$ that can still be seen, in parts per million?`], '', 1e6 * (PI / 1800) * 1e-3, [r`**Fase dan frekuensi.** Kalau frekuensi alaminya bergeser sebesar $\Delta\omega_0$, maka $\omega_0'^2-\omega^2\approx2\omega_0\Delta\omega_0$. Di dekat resonansi berlaku $\tan\left(\frac\pi2+x\right)\approx-\frac1x$, jadi pergeseran fasenya
+
+$$\lvert\Delta\phi\rvert\approx\frac{2\lvert\Delta\omega_0\rvert}{b/m}\quad\Rightarrow\quad\lvert\Delta\omega_0\rvert=\frac12\cdot10^3\cdot\frac\pi{1800}=0.873\text{ s}^{-1}$$
+
+**Frekuensi dan massa.** $\omega_0$ sebanding dengan $m^{-1/2}$, jadi $\frac{\Delta m}m=2\,\frac{\lvert\Delta\omega_0\rvert}{\omega_0}=1.75\times10^{-6}$.
+
+Itu 1.75 bagian per juta, atau $\Delta m=1.7\times10^{-18}$ kg.`, r`**Phase and frequency.** If the natural frequency shifts by $\Delta\omega_0$, then $\omega_0'^2-\omega^2\approx2\omega_0\Delta\omega_0$. Near resonance $\tan\left(\frac\pi2+x\right)\approx-\frac1x$, so the shift of the phase is
+
+$$\lvert\Delta\phi\rvert\approx\frac{2\lvert\Delta\omega_0\rvert}{b/m}\quad\Rightarrow\quad\lvert\Delta\omega_0\rvert=\frac12\cdot10^3\cdot\frac\pi{1800}=0.873\text{ s}^{-1}$$
+
+**Frequency and mass.** $\omega_0$ is proportional to $m^{-1/2}$, so $\frac{\Delta m}m=2\,\frac{\lvert\Delta\omega_0\rvert}{\omega_0}=1.75\times10^{-6}$.
+
+This is 1.75 parts per million, or $\Delta m=1.7\times10^{-18}$ kg.`]),
+    part([r`Filter di penguat itu mengambil rata-rata selama waktu $T$. Ada sinyal pengganggu yang frekuensinya berbeda 250 Hz dari frekuensi acuan. Berapa $T$ terpendek yang menghapus gangguan itu?`, r`The filter in the amplifier takes the mean over a time $T$. There is an interfering signal whose frequency differs from the reference by 250 Hz. What is the shortest $T$ that removes this interference?`], 's', 4e-3, [r`Menurut (a) hasil kalinya mengandung ayunan dengan frekuensi selisih, 250 Hz, dan ayunan di dekat dua kali frekuensi acuan. Yang terakhir jauh lebih cepat dan hampir habis di dalam rata-rata.
+
+Rata-rata sebuah sinus nol kalau $T$ memuat bilangan bulat periode. Yang terpendek satu periode: $T=\frac1{250}=4$ ms. Makin lama rata-ratanya diambil, makin sempit daerah frekuensi yang masih lolos. Karena itu lock-in bisa menemukan sinyal yang jauh lebih lemah daripada deraunya.`, r`By (a) the product contains an oscillation at the difference frequency, 250 Hz, and one near twice the reference frequency. The latter is much faster and almost vanishes in the mean.
+
+The mean of a sine is zero if $T$ contains a whole number of periods. The shortest is one period: $T=\frac1{250}=4$ ms. The longer the mean is taken, the narrower the range of frequencies that still passes. That is why a lock-in can find a signal much weaker than the noise.`]),
+    part([r`Sekarang jarumnya didekatkan ke sebuah permukaan. Permukaan itu menambah gaya $f(h)$ yang hanya bergantung pada jarak $h$. Di sekitar jarak setimbang yang baru gaya itu berubah secara linear, $f(h)\approx f(h_0)+c_3(h-h_0)$ dengan $c_3=-4.0\times10^{-5}$ N/m. Berapa kenaikan frekuensi resonansinya, dalam rad/s?`, r`Now the tip is brought close to a surface. The surface adds a force $f(h)$ that depends only on the distance $h$. Around the new equilibrium distance this force changes linearly, $f(h)\approx f(h_0)+c_3(h-h_0)$ with $c_3=-4.0\times10^{-5}$ N/m. By how much does the resonance frequency rise, in rad/s?`], '', 20, [r`Ukur simpangan $z$ dari letak setimbang yang baru. Bagian tetap $f(h_0)$ hanya menggeser letak itu. Persamaannya menjadi $m\ddot z+b\dot z+(k-c_3)z=F$. Jadi gaya itu mengubah tetapan pegasnya:
+
+$$\omega_0'=\sqrt{\omega_0^2-\frac{c_3}m}\approx\omega_0-\frac{c_3}{2m\omega_0}$$
+
+Kenaikannya $\frac{4.0\times10^{-5}}{2\cdot10^{-12}\cdot10^6}=20$ rad/s. Gaya tolak yang melemah dengan jarak punya $c_3<0$, jadi pegasnya seolah-olah lebih kaku.`, r`Measure the displacement $z$ from the new equilibrium. The constant part $f(h_0)$ only shifts this position. The equation becomes $m\ddot z+b\dot z+(k-c_3)z=F$. So the force changes the spring constant:
+
+$$\omega_0'=\sqrt{\omega_0^2-\frac{c_3}m}\approx\omega_0-\frac{c_3}{2m\omega_0}$$
+
+The rise is $\frac{4.0\times10^{-5}}{2\cdot10^{-12}\cdot10^6}=20$ rad/s. A repulsive force that weakens with distance has $c_3<0$, so the spring seems stiffer.`], 0.005),
+    part([r`Jarumnya bermuatan $Q=6e$ dan lewat di atas satu elektron yang terjebak di bawah permukaan, dengan muatan yang besarnya $q=e$. Besar gaya antara keduanya $\frac{k_eqQ}{h^2}$. Pergeseran frekuensi terbesar yang terbaca 20 rad/s. Berapa jarak jarum ke elektron saat itu, dalam nm? Pakai $k_e=9.0\times10^9$ N m²/C² dan $e=1.6\times10^{-19}$ C.`, r`The tip carries the charge $Q=6e$ and passes above a single electron trapped below the surface, with a charge of size $q=e$. The size of the force between them is $\frac{k_eqQ}{h^2}$. The largest frequency shift read is 20 rad/s. How far is the tip from the electron at that moment, in nm? Use $k_e=9.0\times10^9$ N m²/C² and $e=1.6\times10^{-19}$ C.`], '', 1e9 * Math.cbrt((9e9 * 6 * 1.6e-19 ** 2) / (1e-12 * 1e6 * 20)), [r`Pergeserannya paling besar tepat di atas elektron, karena gayanya di sana searah dengan getaran lengannya. Turunan gaya itu terhadap $h$ besarnya $\lvert c_3\rvert=\frac{2k_eqQ}{d_0^3}$. Masukkan ke hasil (f):
+
+$$\Delta\omega_0=\frac{k_eqQ}{m\omega_0d_0^3}\quad\Rightarrow\quad d_0=\left(\frac{k_eqQ}{m\,\omega_0\,\Delta\omega_0}\right)^{1/3}=41\text{ nm}$$
+
+Jadi dengan cara ini satu elektron di bawah permukaan bisa ditemukan.`, r`The shift is largest exactly above the electron, because there the force points along the vibration of the arm. The derivative of this force with respect to $h$ has the size $\lvert c_3\rvert=\frac{2k_eqQ}{d_0^3}$. Insert it into the result of (f):
+
+$$\Delta\omega_0=\frac{k_eqQ}{m\omega_0d_0^3}\quad\Rightarrow\quad d_0=\left(\frac{k_eqQ}{m\,\omega_0\,\Delta\omega_0}\right)^{1/3}=41\text{ nm}$$
+
+So a single electron below a surface can be found in this way.`])),
+
+  exam('ss-modus', 'deret-fourier', 50, ['Laser yang modenya terkunci', 'A mode-locked laser'],
+    [r`Dua cermin yang sejajar berdiri berhadapan pada jarak $L=1.5$ m. Di antaranya hampa udara, jadi semua frekuensi cahaya berjalan dengan kecepatan yang sama, $c=3.00\times10^8$ m/s. Cahaya memantul bolak-balik di antara kedua cermin.
+
+**Mode.** Gelombang berdiri hanya bisa bertahan kalau sebuah bilangan bulat setengah panjang gelombang muat di antara kedua cermin. Setiap gelombang seperti itu disebut sebuah **mode**. Frekuensi sudut dua mode yang berurutan berbeda sebesar $\Delta\omega$.
+
+**Penguatnya.** Sebuah bahan penguat menghidupkan $N=101$ mode yang berurutan, dengan mode tengah di frekuensi sudut $\omega_0$. Semua mode punya amplitudo $E_0$ yang sama, dan semuanya sefase di $t=0$. Keadaan ini disebut **penguncian mode**. Medan listrik di sebuah titik perut lalu
+
+$$E(t)=E_0\sum_{k=-(N-1)/2}^{(N-1)/2}\cos\left((\omega_0+k\,\Delta\omega)t\right)$$
+
+Intensitas cahaya sebanding dengan kuadrat medannya, $I=\gamma E^2$.`, r`Two parallel mirrors face each other at the distance $L=1.5$ m. Between them is vacuum, so all frequencies of light travel at the same speed, $c=3.00\times10^8$ m/s. Light bounces back and forth between the mirrors.
+
+**Modes.** A standing wave can survive only if a whole number of half wavelengths fits between the mirrors. Each such wave is called a **mode**. The angular frequencies of two successive modes differ by $\Delta\omega$.
+
+**The amplifier.** An amplifying material keeps $N=101$ successive modes alive, with the middle one at the angular frequency $\omega_0$. All modes have the same amplitude $E_0$, and all are in phase at $t=0$. This state is called **mode locking**. The electric field at an antinode is then
+
+$$E(t)=E_0\sum_{k=-(N-1)/2}^{(N-1)/2}\cos\left((\omega_0+k\,\Delta\omega)t\right)$$
+
+The intensity of light is proportional to the square of the field, $I=\gamma E^2$.`],
+    src(r`USAPhO 2025, soal B3 (ditulis ulang, dengan angka; (e) ditambahkan)`, 'https://www.aapt.org/physicsteam/upload/2025-USAPhO-Exam_solutions.pdf'),
+    [r`Jumlahkan modenya dengan bilangan kompleks: hasilnya deret geometri, dan $E(t)=E_0\cos(\omega_0t)\,\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$. Pecahan ini kernel Dirichlet dari bab ini, dengan waktu dan frekuensi yang bertukar peran.`, r`Add the modes with complex numbers: the result is a geometric series, and $E(t)=E_0\cos(\omega_0t)\,\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$. This fraction is the Dirichlet kernel of this chapter, with time and frequency exchanged.`],
+    part([r`Tulis syarat sebuah mode, dan cari frekuensi sudutnya. Berapa jarak antara dua mode yang berurutan, $\frac{\Delta\omega}{2\pi}$, dalam hertz?`, r`Write the condition for a mode, and find its angular frequency. What is the spacing of two successive modes, $\frac{\Delta\omega}{2\pi}$, in hertz?`], 'Hz', 1e8, [r`Syaratnya $m\frac\lambda2=L$ dengan $m$ bilangan bulat positif. Dengan $\omega=\frac{2\pi c}\lambda$ didapat
+
+$$\omega_m=\frac{m\pi c}L,\qquad\Delta\omega=\omega_{m+1}-\omega_m=\frac{\pi c}L$$
+
+Jadi $\frac{\Delta\omega}{2\pi}=\frac c{2L}=\frac{3.00\times10^8}{3.0}=100$ MHz.`, r`The condition is $m\frac\lambda2=L$ with a positive whole number $m$. With $\omega=\frac{2\pi c}\lambda$ we get
+
+$$\omega_m=\frac{m\pi c}L,\qquad\Delta\omega=\omega_{m+1}-\omega_m=\frac{\pi c}L$$
+
+So $\frac{\Delta\omega}{2\pi}=\frac c{2L}=\frac{3.00\times10^8}{3.0}=100$ MHz.`]),
+    part([r`Cari rumus tertutup untuk $E(t)$. Berapa kali intensitas puncak satu mode adalah intensitas puncak seluruh cahayanya?`, r`Find a closed formula for $E(t)$. How many times the peak intensity of a single mode is the peak intensity of the whole light?`], '', 101 ** 2, [r`**Rumusnya.** $E(t)$ adalah bagian real dari $E_0e^{j\omega_0t}\sum_ke^{jk\Delta\omega t}$. Jumlah itu deret geometri, dan karena simetris hasilnya real:
+
+$$\sum_{k=-(N-1)/2}^{(N-1)/2}e^{jk\Delta\omega t}=\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$$
+
+Jadi $E(t)=E_0\cos(\omega_0t)\cdot\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$: gelombang cepat dengan selubung yang lambat.
+
+**Puncaknya.** Di $t=0$ pembilang dan penyebutnya nol. Menurut aturan L'Hôpital pecahannya menuju $N$. Medannya $NE_0$, dan intensitasnya $N^2=10\,201$ kali intensitas puncak satu mode, $\gamma E_0^2$.`, r`**The formula.** $E(t)$ is the real part of $E_0e^{j\omega_0t}\sum_ke^{jk\Delta\omega t}$. This sum is a geometric series, and because it is symmetric the result is real:
+
+$$\sum_{k=-(N-1)/2}^{(N-1)/2}e^{jk\Delta\omega t}=\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$$
+
+So $E(t)=E_0\cos(\omega_0t)\cdot\frac{\sin(N\Delta\omega t/2)}{\sin(\Delta\omega t/2)}$: a fast wave with a slow envelope.
+
+**The peak.** At $t=0$ numerator and denominator are zero. By L'Hôpital's rule the fraction tends to $N$. The field is $NE_0$, and the intensity is $N^2=10{,}201$ times the peak intensity of one mode, $\gamma E_0^2$.`]),
+    part([r`Pada saat apa saja intensitasnya mencapai puncak? Berapa waktu antara dua denyut yang berurutan?`, r`At which moments does the intensity reach its peak? What is the time between two successive pulses?`], 's', 1e-8, [r`Penyebutnya nol kalau $\frac{\Delta\omega t}2=\pi m$. Di sana pecahannya lagi-lagi menuju $\pm N$. Jadi puncaknya di $t=\frac{2\pi m}{\Delta\omega}$, dan jaraknya
+
+$$\frac{2\pi}{\Delta\omega}=\frac{2L}c=10\text{ ns}$$
+
+Itu tepat waktu yang dibutuhkan cahaya untuk pergi dan kembali. Jadi di antara kedua cermin hanya ada satu denyut pendek yang memantul bolak-balik.`, r`The denominator is zero if $\frac{\Delta\omega t}2=\pi m$. There the fraction again tends to $\pm N$. So the peaks are at $t=\frac{2\pi m}{\Delta\omega}$, and their spacing is
+
+$$\frac{2\pi}{\Delta\omega}=\frac{2L}c=10\text{ ns}$$
+
+This is exactly the time light needs to go and come back. So there is just one short pulse bouncing between the mirrors.`]),
+    part([r`Berapa waktu dari puncak sebuah denyut sampai selubungnya pertama kali nol? Bandingkan hasilnya dengan prinsip ketidakpastian $\Delta t\cdot\Delta\Omega\gtrsim1$, dengan $\Delta\Omega$ lebar seluruh daerah frekuensinya.`, r`How long is it from the peak of a pulse until its envelope is first zero? Compare the result with the uncertainty principle $\Delta t\cdot\Delta\Omega\gtrsim1$, where $\Delta\Omega$ is the width of the whole range of frequencies.`], 's', 1e-8 / 101, [r`Pembilangnya pertama kali nol di $\frac{N\Delta\omega t}2=\pi$:
+
+$$t=\frac{2\pi}{N\,\Delta\omega}=\frac{10\text{ ns}}{101}=99.0\text{ ps}$$
+
+Lebar daerah frekuensinya $\Delta\Omega=N\Delta\omega$. Jadi lama denyut kali lebar frekuensi adalah $2\pi$, sebuah bilangan yang tidak bergantung pada $N$ atau $L$. Itu sesuai dengan prinsip ketidakpastian. Untuk denyut yang lebih pendek diperlukan lebih banyak mode.`, r`The numerator is first zero at $\frac{N\Delta\omega t}2=\pi$:
+
+$$t=\frac{2\pi}{N\,\Delta\omega}=\frac{10\text{ ns}}{101}=99.0\text{ ps}$$
+
+The width of the frequency range is $\Delta\Omega=N\Delta\omega$. So the duration of the pulse times the width in frequency is $2\pi$, a number that does not depend on $N$ or $L$. This agrees with the uncertainty principle. A shorter pulse needs more modes.`]),
+    part([r`Berapa perbandingan intensitas rata-rata dan intensitas puncaknya?`, r`What is the ratio of the mean intensity to the peak intensity?`], '', 1 / 202, [r`Mode yang berbeda saling ortogonal: rata-rata hasil kalinya nol. Jadi menurut rumus Parseval, rata-rata kuadrat medannya adalah jumlah rata-rata setiap mode, $N\cdot\frac12E_0^2$. Kuadrat puncaknya $N^2E_0^2$. Perbandingannya
+
+$$\frac1{2N}=\frac1{202}=0.00495$$
+
+Penguncian fase tidak menambah energi. Ia hanya mengumpulkan energi yang sama di dalam denyut-denyut yang pendek.`, r`Different modes are orthogonal: the mean of their product is zero. So by Parseval's formula the mean square of the field is the sum of the means of all modes, $N\cdot\frac12E_0^2$. The square of the peak is $N^2E_0^2$. The ratio is
+
+$$\frac1{2N}=\frac1{202}=0.00495$$
+
+Locking the phases adds no energy. It only gathers the same energy into short pulses.`])),
 ];
 
 export const SIGNAL_EXAM_TOPICS = [
