@@ -2,379 +2,542 @@
 import { lesson } from '../notation.js';
 
 export const CONSERVED = [
-lesson('fi-momentum', 'fi-kekal', 'Momentum dan pusat massa ¦ Momentum and the centre of mass', 'Gaya di dalam sistem saling hapus. Yang tersisa satu titik yang bergerak seolah semua massanya ada di sana. ¦ Forces inside a system cancel. What remains is one point that moves as if all the mass were there.', String.raw`
-. Saat granat meledak di udara, ratusan pecahan terbang ke segala arah dengan gaya yang nggak mungkin kamu hitung. Tapi satu hal tetap persis di parabola semula. ¦ When a shell bursts in flight, hundreds of fragments fly off under forces you could never compute. Yet one thing stays exactly on the original parabola.
-{! $\frac{d\vec P}{dt}=\sum\vec F_{\text{luar}}$, dan pusat massa bergerak menurut $M\vec a_{pm}=\sum\vec F_{\text{luar}}$. ¦ $\frac{d\vec P}{dt}=\sum\vec F_{\text{ext}}$, and the centre of mass moves by $M\vec a_{cm}=\sum\vec F_{\text{ext}}$.
-. **Asumsi:** kumpulan benda yang tetap (nggak ada massa keluar masuk), dan hukum ketiga berlaku untuk setiap pasang. ¦ **Assumption:** a fixed set of bodies (no mass enters or leaves), and the third law holds for every pair.
-. $\sum_i\dot{\vec p}_i=\sum_i\vec F_i^{\text{luar}}+\sum_i\sum_{j\ne i}\vec F_{ij}$. Di jumlah ganda, $\vec F_{ij}$ dan $\vec F_{ji}$ muncul berpasangan dan saling hapus. ¦ $\sum_i\dot{\vec p}_i=\sum_i\vec F_i^{\text{ext}}+\sum_i\sum_{j\ne i}\vec F_{ij}$. In the double sum $\vec F_{ij}$ and $\vec F_{ji}$ appear in pairs and cancel.
-. $\vec R=\frac1M\sum m_i\vec r_i$, jadi $M\dot{\vec R}=\vec P$, dan yang kedua mengikuti. $\blacksquare$ ¦ $\vec R=\frac1M\sum m_i\vec r_i$, so $M\dot{\vec R}=\vec P$, and the second follows. $\blacksquare$
-. **Batas berlakunya:** kekekalannya per komponen. Bola yang memantul di lantai kehilangan kekekalan arah tegak, tapi arah mendatarnya utuh kalau lantainya licin. ¦ **Where it stops:** conservation holds component by component. A ball bouncing off the floor loses it vertically, but keeps it horizontally if the floor is smooth.
+lesson('fi-momentum', 'fi-kekal', 'Momentum dan pusat massa ¦ Momentum and the centre of mass', 'Bab ini menjelaskan momentum, kenapa momentum total sebuah sistem tidak bisa diubah dari dalam, dan titik yang disebut pusat massa. ¦ This chapter explains momentum, why the total momentum of a system cannot be changed from inside, and the point called the centre of mass.', String.raw`
+. Bayangkan sebuah peluru meriam yang meledak di udara. Ratusan pecahan terbang ke segala arah, didorong gaya ledakan yang tidak mungkin kita hitung satu per satu. Walau begitu ada satu titik yang geraknya tetap bisa dihitung dengan tepat: rata-rata posisi semua pecahan itu tetap mengikuti parabola semula, seolah ledakannya tidak pernah terjadi. Bab ini menjelaskan titik itu dan kenapa sifatnya demikian. ¦ Imagine a cannon shell that bursts in the air. Hundreds of fragments fly off in all directions, pushed by explosive forces that we could never compute one by one. Even so, there is one point whose motion can still be computed exactly: the average position of all the fragments keeps following the original parabola, as if the burst had never happened. This chapter explains that point and why it behaves this way.
+# Momentum sebuah sistem ¦ The momentum of a system
+. Hukum kedua Newton di [bab hukum Newton](#/physics/lessons/fi-newton) ditulis untuk satu benda. Untuk banyak benda sekaligus kita perlu beberapa istilah. ¦ Newton's second law in the [chapter on Newton's laws](#/physics/lessons/fi-newton) is written for one body. For many bodies at once we need a few terms.
+: Momentum $\vec p$ ¦ Momentum $\vec p$ :: massa kali kecepatan sebuah benda, $\vec p=m\vec v$. Momentum adalah vektor yang searah dengan kecepatannya, dan satuannya kg·m/s, sama dengan N·s. ¦ the mass of a body times its velocity, $\vec p=m\vec v$. Momentum is a vector along the velocity, and its unit is kg·m/s, the same as N·s.
+: Sistem ¦ System :: kumpulan benda yang kita pilih untuk diamati bersama. Pilihannya bebas, tetapi harus tetap selama perhitungan. ¦ a set of bodies that we choose to look at together. The choice is free, but it must stay the same during the calculation.
+: Gaya dalam dan gaya luar ¦ Internal and external forces :: gaya dalam bekerja antara dua benda di dalam sistem. Gaya luar datang dari benda di luar sistem, misalnya berat, yang datang dari Bumi. ¦ an internal force acts between two bodies inside the system. An external force comes from a body outside the system, for example weight, which comes from the Earth.
+. Momentum total $\vec P$ adalah jumlah momentum semua benda di dalam sistem, $\vec P=\sum_im_i\vec v_i$. Indeks $i$ memberi nomor pada benda-bendanya, dan $M=\sum_im_i$ adalah massa totalnya. ¦ The total momentum $\vec P$ is the sum of the momenta of all bodies in the system, $\vec P=\sum_im_i\vec v_i$. The index $i$ numbers the bodies, and $M=\sum_im_i$ is the total mass.
+: Pusat massa ¦ Centre of mass :: titik $\vec R=\frac1M\sum_im_i\vec r_i$, yaitu rata-rata posisi semua bagian, dengan massa tiap bagian sebagai bobotnya. ¦ the point $\vec R=\frac1M\sum_im_i\vec r_i$, the average position of all the parts, each weighted by its mass.
+{! Untuk sistem yang tetap berlaku $\frac{d\vec P}{dt}=\sum\vec F_{\text{luar}}$, dan pusat massanya bergerak menurut $M\vec a_{pm}=\sum\vec F_{\text{luar}}$. ¦ For a fixed system $\frac{d\vec P}{dt}=\sum\vec F_{\text{ext}}$, and its centre of mass moves by $M\vec a_{cm}=\sum\vec F_{\text{ext}}$.
+. **Asumsi:** kumpulan bendanya tetap, jadi tidak ada massa yang masuk atau keluar. Hukum ketiga Newton berlaku untuk setiap pasang benda. ¦ **Assumption:** the set of bodies is fixed, so no mass enters or leaves. Newton's third law holds for every pair of bodies.
+. **Langkah 1: hukum kedua untuk tiap benda.** Tulis $\vec F_{ij}$ untuk gaya pada benda $i$ dari benda $j$. Untuk benda $i$ berlaku $\dot{\vec p}_i=\vec F_i^{\text{luar}}+\sum_{j\ne i}\vec F_{ij}$. ¦ **Step 1: the second law for each body.** Write $\vec F_{ij}$ for the force on body $i$ from body $j$. For body $i$ we have $\dot{\vec p}_i=\vec F_i^{\text{ext}}+\sum_{j\ne i}\vec F_{ij}$.
+. **Langkah 2: jumlahkan untuk semua benda.** Di ruas kanan muncul jumlah ganda $\sum_i\sum_{j\ne i}\vec F_{ij}$. Di dalamnya setiap pasang muncul dua kali, sebagai $\vec F_{ij}$ dan sebagai $\vec F_{ji}$. Menurut hukum ketiga $\vec F_{ji}=-\vec F_{ij}$, sehingga setiap pasang berjumlah nol. Yang tersisa hanya gaya luar. ¦ **Step 2: add over all bodies.** On the right a double sum $\sum_i\sum_{j\ne i}\vec F_{ij}$ appears. Every pair occurs in it twice, as $\vec F_{ij}$ and as $\vec F_{ji}$. By the third law $\vec F_{ji}=-\vec F_{ij}$, so each pair adds to zero. Only the external forces remain.
+. **Langkah 3: pusat massa.** Turunkan definisi pusat massa terhadap waktu: $M\dot{\vec R}=\sum_im_i\vec v_i=\vec P$. Turunkan sekali lagi: $M\vec a_{pm}=\dot{\vec P}$, dan menurut langkah 2 nilainya sama dengan jumlah gaya luar. $\blacksquare$ ¦ **Step 3: the centre of mass.** Differentiate the definition of the centre of mass with respect to time: $M\dot{\vec R}=\sum_im_i\vec v_i=\vec P$. Differentiate once more: $M\vec a_{cm}=\dot{\vec P}$, which by step 2 equals the sum of the external forces. $\blacksquare$
+. **Artinya.** Pusat massa bergerak seperti satu titik bermassa $M$ yang menerima semua gaya luar. Kalau jumlah gaya luar nol, momentum total tidak berubah: momentumnya **kekal**. Gaya dalam boleh sebesar apa pun. ¦ **What it means.** The centre of mass moves like a single point of mass $M$ that receives all the external forces. If the external forces add to zero, the total momentum does not change: it is **conserved**. The internal forces may be as large as they like.
+. **Batas berlakunya:** kekekalan berlaku untuk tiap komponen secara terpisah. Bola yang memantul di lantai menerima gaya luar yang tegak dari lantai, jadi komponen tegak momentumnya tidak kekal. Komponen mendatarnya tetap kekal kalau lantainya licin. ¦ **Where it stops:** conservation holds for each component separately. A ball bouncing off the floor receives a vertical external force from the floor, so the vertical component of its momentum is not conserved. The horizontal component still is if the floor is smooth.
 }
-{= Peluru meledak jadi dua bagian sama besar di puncak lintasannya, 45 m di atas tanah, saat lajunya 20 m/s. Satu bagian jatuh lurus ke bawah dari diam. Di mana yang lain mendarat? ¦ A shell bursts into two equal halves at the top of its path, 45 m up, moving at 20 m/s. One half drops straight down from rest. Where does the other land?
-. Momentum mendatar: yang lain 40 m/s. Keduanya jatuh selama $\sqrt{\frac{90}{9.8}}=3.03$ s. Jaraknya 121 m dari titik di bawah ledakan. ¦ Horizontal momentum: the other half has 40 m/s. Both fall for $\sqrt{\frac{90}{9.8}}=3.03$ s. It lands 121 m from the point below the burst.
-. Periksa: pusat massanya di 60.6 m, tepat di tempat peluru utuh akan jatuh. ¦ Check: the centre of mass is at 60.6 m, exactly where the whole shell would have landed.
+{= Sebuah peluru meledak menjadi dua bagian yang massanya sama di puncak lintasannya, 45 m di atas tanah, saat lajunya 20 m/s mendatar. Satu bagian jatuh lurus ke bawah dari keadaan diam. Di mana bagian yang lain mendarat? ¦ A shell bursts into two halves of equal mass at the top of its path, 45 m above the ground, while moving at 20 m/s horizontally. One half drops straight down from rest. Where does the other half land?
+. **Diketahui:** massa peluru $m$, massa tiap bagian $\frac m2$, laju $20$ m/s, dan tinggi $45$ m. Ledakan berlangsung begitu singkat sehingga berat tidak sempat mengubah momentum. ¦ **Given:** the mass of the shell $m$, the mass of each half $\frac m2$, the speed $20$ m/s, and the height $45$ m. The burst is so short that weight has no time to change the momentum.
+. **Kecepatan bagian kedua.** Momentum mendatar kekal: $m\cdot20=\frac m2\cdot0+\frac m2v$, jadi $v=40$ m/s. ¦ **Velocity of the second half.** The horizontal momentum is conserved: $m\cdot20=\frac m2\cdot0+\frac m2v$, so $v=40$ m/s.
+. **Waktu jatuh.** Kedua bagian mulai tanpa kecepatan tegak, jadi $45=\frac12gt^2$ memberi $t=\sqrt{\frac{90}{9.8}}=3.03$ s. ¦ **Time of fall.** Both halves start without vertical velocity, so $45=\frac12gt^2$ gives $t=\sqrt{\frac{90}{9.8}}=3.03$ s.
+. **Jarak.** Bagian kedua mendarat $40\cdot3.03=121$ m dari titik yang tepat di bawah ledakan. ¦ **Distance.** The second half lands $40\cdot3.03=121$ m from the point directly below the burst.
+. **Pemeriksaan.** Bagian pertama mendarat di 0 m, sehingga pusat massanya di $\frac{0+121}2=60.6$ m. Peluru yang utuh akan mendarat di $20\cdot3.03=60.6$ m juga. ¦ **Check.** The first half lands at 0 m, so the centre of mass is at $\frac{0+121}2=60.6$ m. The whole shell would have landed at $20\cdot3.03=60.6$ m as well.
 }
 # Impuls ¦ Impulse
-{! $\int\vec F\,dt=\Delta\vec p$, dan untuk benturan singkat gaya biasa seperti berat boleh diabaikan. ¦ $\int\vec F\,dt=\Delta\vec p$, and in a short impact ordinary forces such as weight may be ignored.
-. **Asumsi:** lama benturan $\Delta t$ kecil, sementara $\Delta\vec p$ dari benturan berhingga. ¦ **Assumption:** the impact time $\Delta t$ is small while the $\Delta\vec p$ of the impact is finite.
-. Integralkan hukum kedua. Berat menyumbang $mg\Delta t\to0$. Gaya benturannya sendiri rata-rata $\frac{\Delta p}{\Delta t}\to\infty$. Posisi berubah $\sim v\Delta t\to0$. $\blacksquare$ ¦ Integrate the second law. Weight contributes $mg\Delta t\to0$. The impact force averages $\frac{\Delta p}{\Delta t}\to\infty$. Positions change by $\sim v\Delta t\to0$. $\blacksquare$
-. **Batas berlakunya:** gaya **kendala** ikut membesar. Normal dan gesekan saat benturan nggak boleh diabaikan: gesekan impulsifnya sampai $\mu\int N\,dt$. ¦ **Where it stops:** **constraint** forces grow too. Normal force and friction during an impact may not be ignored: impulsive friction reaches $\mu\int N\,dt$.
+. Saat bola dipukul, gayanya sangat besar tetapi hanya bekerja beberapa milidetik, dan nilainya berubah-ubah selama itu. Yang mudah diukur bukan gayanya, melainkan akibatnya, yaitu perubahan momentum. ¦ When a ball is hit, the force is very large but acts for only a few milliseconds, and its value keeps changing meanwhile. What is easy to measure is not the force but its effect, the change of momentum.
+: Impuls $\vec J$ ¦ Impulse $\vec J$ :: gaya yang dijumlahkan sepanjang waktu bekerjanya, $\vec J=\int\vec F\,dt$, dalam N·s. Kalau gayanya tetap, impulsnya $\vec F\Delta t$. ¦ the force added up over the time it acts, $\vec J=\int\vec F\,dt$, in N·s. If the force is constant, the impulse is $\vec F\Delta t$.
+{! Impuls sama dengan perubahan momentum, $\int\vec F\,dt=\Delta\vec p$, dan dalam benturan yang sangat singkat gaya biasa seperti berat boleh diabaikan. ¦ Impulse equals the change of momentum, $\int\vec F\,dt=\Delta\vec p$, and in a very short impact ordinary forces such as weight may be ignored.
+. **Asumsi:** lama benturan $\Delta t$ kecil, sedangkan perubahan momentum $\Delta\vec p$ akibat benturan itu berhingga dan tidak ikut mengecil. ¦ **Assumption:** the duration $\Delta t$ of the impact is small, while the change of momentum $\Delta\vec p$ it causes is finite and does not shrink along with it.
+. **Langkah 1: integralkan hukum kedua.** Dari $\vec F=\frac{d\vec p}{dt}$ langsung didapat $\int\vec F\,dt=\Delta\vec p$, selama selang waktu mana pun. ¦ **Step 1: integrate the second law.** From $\vec F=\frac{d\vec p}{dt}$ we get at once $\int\vec F\,dt=\Delta\vec p$, over any interval of time.
+. **Langkah 2: sumbangan berat.** Selama benturan berat menyumbang impuls $mg\Delta t$, yang menuju nol kalau $\Delta t$ menuju nol. ¦ **Step 2: the share of the weight.** During the impact the weight contributes an impulse $mg\Delta t$, which goes to zero as $\Delta t$ does.
+. **Langkah 3: sumbangan gaya benturan.** Gaya benturan rata-rata $\frac{\Delta p}{\Delta t}$. Nilainya makin besar kalau $\Delta t$ makin kecil, sehingga impulsnya tetap $\Delta p$. ¦ **Step 3: the share of the impact force.** The average impact force is $\frac{\Delta p}{\Delta t}$. It grows as $\Delta t$ shrinks, so its impulse stays at $\Delta p$.
+. **Langkah 4: posisi.** Selama benturan benda hanya berpindah sekitar $v\Delta t$, yang juga menuju nol. Kita boleh menganggap posisinya tidak berubah. $\blacksquare$ ¦ **Step 4: the position.** During the impact the body moves only about $v\Delta t$, which goes to zero too. We may treat its position as unchanged. $\blacksquare$
+. **Batas berlakunya:** gaya normal dan gesekan di tempat benturan ikut menjadi sangat besar, jadi keduanya tidak boleh diabaikan. Impuls gesekannya bisa mencapai $\mu\int N\,dt$, dengan $\mu$ koefisien gesek dan $N$ gaya normal selama benturan. ¦ **Where it stops:** the normal force and friction at the place of impact become very large as well, so they may not be ignored. The impulse of friction can reach $\mu\int N\,dt$, with $\mu$ the coefficient of friction and $N$ the normal force during the impact.
 }
-{= Telur 60 g jatuh dari 1 m ke lantai (berhenti dalam 1 ms) dan ke busa (50 ms). Gaya rata-ratanya? ¦ A 60 g egg falls 1 m onto a floor (stops in 1 ms) and onto foam (50 ms). The average forces?
-. $v=4.43$ m/s, $\Delta p=0.266$ kg m/s: 266 N dan 5.3 N (ditambah beratnya, 0.6 N). Kantong udara mobil adalah busa itu. ¦ $v=4.43$ m/s, $\Delta p=0.266$ kg m/s: 266 N and 5.3 N (plus its weight, 0.6 N). A car's airbag is that foam.
+{= Sebutir telur 60 g jatuh dari ketinggian 1 m. Di lantai telur berhenti dalam 1 ms, dan di atas busa dalam 50 ms. Berapa gaya rata-ratanya? ¦ A 60 g egg falls from a height of 1 m. On the floor it stops in 1 ms, and on foam in 50 ms. What are the average forces?
+. **Diketahui:** $m=0.060$ kg, $h=1$ m, $\Delta t_1=1$ ms, dan $\Delta t_2=50$ ms. ¦ **Given:** $m=0.060$ kg, $h=1$ m, $\Delta t_1=1$ ms, and $\Delta t_2=50$ ms.
+. **Momentum sebelum berhenti.** Lajunya $v=\sqrt{2gh}=4.43$ m/s, jadi $\Delta p=0.060\cdot4.43=0.266$ kg·m/s. Nilai ini sama di kedua kasus. ¦ **Momentum before stopping.** The speed is $v=\sqrt{2gh}=4.43$ m/s, so $\Delta p=0.060\cdot4.43=0.266$ kg·m/s. This value is the same in both cases.
+. **Gaya rata-rata.** $\frac{\Delta p}{\Delta t}$ adalah 266 N di lantai dan 5.3 N di busa. Berat telur, 0.6 N, masih harus ditambahkan. Di lantai tambahan itu tidak terasa. ¦ **Average force.** $\frac{\Delta p}{\Delta t}$ is 266 N on the floor and 5.3 N on the foam. The weight of the egg, 0.6 N, must still be added. On the floor that makes no difference.
+. **Artinya.** Momentum yang harus dihentikan sama besar, tetapi waktu yang lebih panjang membuat gayanya lebih kecil. Kantong udara di mobil bekerja dengan cara yang sama. ¦ **What it means.** The momentum to be stopped is the same, but a longer time makes the force smaller. The airbag of a car works in the same way.
 }
 # Mencari pusat massa ¦ Finding the centre of mass
-. Untuk benda kontinu $\vec R=\frac1M\int\vec r\,dm$. Tiga jalan pintas: simetri, ganti bagian dengan pusat massanya sendiri, dan lubang sebagai massa **negatif**. ¦ For a continuous body $\vec R=\frac1M\int\vec r\,dm$. Three shortcuts: symmetry, replacing a part by its own centre, and treating a hole as **negative** mass.
-| Benda ¦ Body | Pusat massa dari alas ¦ Centre above the base
-| Kawat setengah lingkaran ¦ Semicircular wire | $\frac{2R}\pi$
-| Pelat setengah lingkaran ¦ Semicircular plate | $\frac{4R}{3\pi}$
-| Setengah bola pejal ¦ Solid hemisphere | $\frac38R$
-| Kerucut pejal ¦ Solid cone | $\frac14h$
+. Untuk benda yang massanya tersebar, jumlah di definisi berubah menjadi integral: $\vec R=\frac1M\int\vec r\,dm$. Di sini $dm$ adalah massa sepotong kecil benda itu, dan $\vec r$ posisinya. Sering kali integralnya bisa dihindari dengan tiga cara. ¦ For a body whose mass is spread out, the sum in the definition becomes an integral: $\vec R=\frac1M\int\vec r\,dm$. Here $dm$ is the mass of a small piece of the body, and $\vec r$ its position. Often the integral can be avoided in three ways.
+* **Simetri.** Kalau benda itu punya sumbu atau bidang simetri, pusat massanya ada di sana. ¦ **Symmetry.** If the body has an axis or plane of symmetry, the centre of mass lies on it.
+* **Menggabungkan bagian.** Setiap bagian boleh diganti dengan satu titik yang massanya sama dan terletak di pusat massa bagian itu. ¦ **Combining parts.** Each part may be replaced by a single point of the same mass at the centre of mass of that part.
+* **Lubang sebagai massa negatif.** Benda yang berlubang sama dengan benda utuh ditambah benda bermassa negatif di tempat lubangnya. ¦ **A hole as negative mass.** A body with a hole equals the whole body plus a body of negative mass where the hole is.
+. Tabel ini memuat hasil untuk bentuk yang sering muncul. $R$ adalah jari-jarinya dan $h$ tinggi kerucutnya. Setiap benda diletakkan dengan sisi datarnya di bawah. ¦ This table holds the results for common shapes. $R$ is the radius and $h$ the height of the cone. Each body rests with its flat side down.
+| Benda ¦ Body | Tinggi pusat massa di atas alas ¦ Height of the centre above the base |
+| Kawat setengah lingkaran ¦ Semicircular wire | $\frac{2R}\pi$ |
+| Pelat setengah lingkaran ¦ Semicircular plate | $\frac{4R}{3\pi}$ |
+| Setengah bola pejal ¦ Solid hemisphere | $\frac38R$ |
+| Kerucut pejal ¦ Solid cone | $\frac14h$ |
+# Ringkasan ¦ Summary
+| Besaran atau hasil ¦ Quantity or result | Rumus ¦ Formula | Kapan berlaku ¦ When it holds |
+| Momentum ¦ Momentum | $\vec p=m\vec v$ | selalu, untuk laju jauh di bawah laju cahaya ¦ always, for speeds far below that of light |
+| Pusat massa ¦ Centre of mass | $\vec R=\frac1M\sum m_i\vec r_i$ | definisi ¦ definition |
+| Momentum total ¦ Total momentum | $\dot{\vec P}=\sum\vec F_{\text{luar}}$ ¦ $\dot{\vec P}=\sum\vec F_{\text{ext}}$ | tidak ada massa masuk atau keluar ¦ no mass enters or leaves |
+| Impuls ¦ Impulse | $\int\vec F\,dt=\Delta\vec p$ | selalu ¦ always |
 # Tantangan ¦ Challenges
-{ Orang 60 kg berjalan 4 m dari ujung ke ujung perahu 140 kg di air tenang. Sejauh apa perahunya bergeser? Dan bagaimana kalau ada hambatan air $F=-bv$ yang kecil? ¦ A 60 kg person walks 4 m from end to end of a 140 kg boat in still water. How far does the boat move? And what if there is a small water drag $F=-bv$?
-. Tanpa hambatan pusat massa diam: $\frac{60}{200}\cdot4=1.2$ m. ¦ Without drag the centre of mass stays put: $\frac{60}{200}\cdot4=1.2$ m.
-. Dengan hambatan linear: dari diam sampai diam, $\Delta P=0=-b\int v\,dt=-b\,\Delta x_{\text{perahu}}$. Setelah menunggu cukup lama perahunya kembali **tepat** ke tempat semula, sekecil apa pun $b$. ¦ With linear drag: from rest to rest, $\Delta P=0=-b\int v\,dt=-b\,\Delta x_{\text{boat}}$. After a long enough wait the boat returns **exactly** to its place, however small $b$ is.
+{ **Berjalan di atas perahu.** Seseorang bermassa 60 kg berjalan 4 m dari ujung ke ujung perahu 140 kg yang mula-mula diam di air tenang. Sejauh apa perahunya bergeser kalau air tidak menghambat? Bagaimana hasil akhirnya kalau ada hambatan air yang kecil, $F=-bv$, dengan $v$ kecepatan perahu? ¦ **Walking on a boat.** A person of mass 60 kg walks 4 m from end to end of a 140 kg boat that is initially at rest in still water. How far does the boat move if the water gives no drag? What is the final result if there is a small water drag, $F=-bv$, with $v$ the velocity of the boat?
+. **Tanpa hambatan.** Tidak ada gaya luar mendatar, dan semuanya mula-mula diam, jadi pusat massanya tetap di tempat. Kalau perahu bergeser $x$ ke belakang, orang itu bergeser $4-x$ ke depan terhadap air. Dari $60(4-x)=140x$ didapat $x=\frac{60}{200}\cdot4=1.2$ m. ¦ **Without drag.** There is no horizontal external force, and everything starts at rest, so the centre of mass stays put. If the boat moves $x$ backwards, the person moves $4-x$ forwards relative to the water. From $60(4-x)=140x$ we get $x=\frac{60}{200}\cdot4=1.2$ m.
+. **Dengan hambatan.** Sekarang ada gaya luar $-bv$. Dari keadaan diam di awal sampai diam lagi di akhir perubahan momentum totalnya nol: $0=-b\int v\,dt=-b\,\Delta x$. Integral kecepatan perahu adalah pergeserannya, jadi $\Delta x=0$. ¦ **With drag.** Now there is an external force $-bv$. From rest at the start to rest at the end the change of total momentum is zero: $0=-b\int v\,dt=-b\,\Delta x$. The integral of the boat's velocity is its displacement, so $\Delta x=0$.
+. **Artinya.** Setelah kita menunggu cukup lama, perahunya kembali **tepat** ke tempat semula, sekecil apa pun $b$. Kalau $b$ kecil, perjalanan kembali itu hanya berlangsung sangat lama. ¦ **What it means.** After a long enough wait the boat returns **exactly** to its original place, however small $b$ is. If $b$ is small, the return merely takes very long.
 }
-{ Sepuluh orang bermassa $m$ di gerobak $M$ yang licin melompat ke belakang dengan laju $u$ relatif gerobak. Mana yang lebih cepat: melompat bersama, atau satu per satu? ¦ Ten people of mass $m$ on a frictionless cart $M$ jump off backwards at speed $u$ relative to the cart. Which gives more speed: together or one by one?
-. Bersama: $V=\frac{10mu}{M+10m}$. Satu per satu: $V=\sum_{k=1}^{10}\frac{mu}{M+km}$ (laju $u$ relatif gerobak **sesudah** lompatan). ¦ Together: $V=\frac{10mu}{M+10m}$. One by one: $V=\sum_{k=1}^{10}\frac{mu}{M+km}$ (speed $u$ relative to the cart **after** the jump).
-. Tiap suku $\ge\frac{mu}{M+10m}$, jadi satu per satu menang. Roket adalah limitnya: sangat banyak lompatan sangat kecil. $\blacksquare$ ¦ Every term is $\ge\frac{mu}{M+10m}$, so one by one wins. A rocket is the limit: very many very small jumps. $\blacksquare$
+{ **Melompat bersama atau satu per satu.** Sepuluh orang, masing-masing bermassa $m$, berdiri di gerobak bermassa $M$ yang diam di rel licin. Mereka melompat ke belakang dengan laju $u$ relatif terhadap gerobak **sesudah** lompatan. Mana yang memberi laju gerobak lebih besar: semua melompat bersama, atau satu per satu? ¦ **Jumping together or one by one.** Ten people, each of mass $m$, stand on a cart of mass $M$ at rest on smooth rails. They jump off backwards at speed $u$ relative to the cart **after** the jump. Which gives the cart more speed: all jumping together, or one by one?
+. **Satu lompatan.** Misalkan gerobak dan orang yang tersisa bermassa $M'$ sesudah massa $m'$ melompat, dan lajunya bertambah $\Delta V$. Di kerangka gerobak sebelum lompatan momentum totalnya nol: $M'\Delta V+m'(\Delta V-u)=0$, jadi $\Delta V=\frac{m'u}{M'+m'}$. Penyebutnya adalah massa total **sebelum** lompatan. ¦ **One jump.** Let the cart with the people who remain have mass $M'$ after a mass $m'$ has jumped, and let its speed grow by $\Delta V$. In the frame of the cart before the jump the total momentum is zero: $M'\Delta V+m'(\Delta V-u)=0$, so $\Delta V=\frac{m'u}{M'+m'}$. The denominator is the total mass **before** the jump.
+. **Bersama.** Dengan $m'=10m$ didapat $V=\frac{10mu}{M+10m}$. ¦ **Together.** With $m'=10m$ we get $V=\frac{10mu}{M+10m}$.
+. **Satu per satu.** Saat masih ada $k$ orang massanya $M+km$, sehingga $V=\sum_{k=1}^{10}\frac{mu}{M+km}$. ¦ **One by one.** While $k$ people are still aboard the mass is $M+km$, so $V=\sum_{k=1}^{10}\frac{mu}{M+km}$.
+. **Perbandingan.** Setiap suku paling kecil $\frac{mu}{M+10m}$, dan hanya suku $k=10$ yang sama dengan itu. Jumlah sepuluh suku jadi lebih besar dari $\frac{10mu}{M+10m}$: satu per satu memberi laju lebih besar. Roket adalah kasus batasnya, dengan sangat banyak lompatan yang sangat kecil. $\blacksquare$ ¦ **Comparison.** Every term is at least $\frac{mu}{M+10m}$, and only the term $k=10$ equals it. The sum of ten terms is therefore larger than $\frac{10mu}{M+10m}$: one by one gives more speed. A rocket is the limiting case, with very many very small jumps. $\blacksquare$
 }
-{ Dari piringan berjari-jari $R$ dibuang piringan bergaris tengah $R$ yang menyinggung tepi. Di mana pusat massa sisanya? Berapa jari-jari lubang (menyinggung tepi) supaya pusat massanya tepat di tepi lubang? ¦ A disc of diameter $R$, touching the rim, is cut from a disc of radius $R$. Where is the centre of mass of the rest? What radius of hole (touching the rim) puts the centre exactly on the hole's edge?
-. $x=\frac{0-\frac14\cdot\frac R2}{1-\frac14}=-\frac R6$. ¦ $x=\frac{0-\frac14\cdot\frac R2}{1-\frac14}=-\frac R6$.
-. Lubang $r$: pusatnya di $R-r$, tepinya di $R-2r$. $-\frac{r^2(R-r)}{R^2-r^2}=-\frac{r^2}{R+r}=R-2r$, jadi $-r^2=R^2-rR-2r^2$, $r^2+rR-R^2=0$, dan $r=\frac{\sqrt5-1}2R$: rasio emas. ¦ A hole $r$: centre at $R-r$, edge at $R-2r$. $-\frac{r^2(R-r)}{R^2-r^2}=-\frac{r^2}{R+r}=R-2r$, so $-r^2=R^2-rR-2r^2$, $r^2+rR-R^2=0$ and $r=\frac{\sqrt5-1}2R$: the golden ratio.
+{ **Piringan berlubang.** Dari piringan berjari-jari $R$ dipotong sebuah lubang bundar yang garis tengahnya $R$ dan menyinggung tepi piringan. Di mana pusat massa sisanya? Berapa seharusnya jari-jari lubang yang menyinggung tepi, supaya pusat massanya tepat di tepi lubang itu? ¦ **A disc with a hole.** A round hole of diameter $R$, touching the rim, is cut from a disc of radius $R$. Where is the centre of mass of what remains? What radius should a hole touching the rim have so that the centre of mass lies exactly on the edge of the hole?
+. **Lubang bergaris tengah $R$.** Letakkan titik nol di pusat piringan dan ambil arah positif ke lubang. Massa sebanding dengan luas: piringan utuh 1, lubangnya $\frac14$ dengan pusat di $\frac R2$. Anggap lubangnya bermassa negatif: $x=\frac{0-\frac14\cdot\frac R2}{1-\frac14}=-\frac R6$. ¦ **Hole of diameter $R$.** Put the origin at the centre of the disc and take the positive direction towards the hole. Mass is proportional to area: the whole disc 1, the hole $\frac14$ with its centre at $\frac R2$. Treat the hole as negative mass: $x=\frac{0-\frac14\cdot\frac R2}{1-\frac14}=-\frac R6$.
+. **Lubang berjari-jari $r$.** Pusatnya di $R-r$, dan tepinya yang lebih dekat ke pusat piringan ada di $R-2r$. Pusat massanya di $-\frac{r^2(R-r)}{R^2-r^2}$, dan karena $R^2-r^2=(R-r)(R+r)$ nilainya $-\frac{r^2}{R+r}$. ¦ **Hole of radius $r$.** Its centre is at $R-r$, and its edge nearer the centre of the disc is at $R-2r$. The centre of mass is at $-\frac{r^2(R-r)}{R^2-r^2}$, and because $R^2-r^2=(R-r)(R+r)$ this is $-\frac{r^2}{R+r}$.
+. **Syaratnya.** $-\frac{r^2}{R+r}=R-2r$. Kalikan dengan $R+r$: $-r^2=R^2-rR-2r^2$, jadi $r^2+rR-R^2=0$. Akar positifnya $r=\frac{\sqrt5-1}2R\approx0.618R$, yaitu rasio emas. ¦ **The condition.** $-\frac{r^2}{R+r}=R-2r$. Multiply by $R+r$: $-r^2=R^2-rR-2r^2$, so $r^2+rR-R^2=0$. Its positive root is $r=\frac{\sqrt5-1}2R\approx0.618R$, the golden ratio.
 }
-? Dua astronot (60 dan 90 kg) saling dorong. Yang ringan 3 m/s. Yang berat? ¦ Two astronauts (60 and 90 kg) push apart. The lighter gets 3 m/s. The heavier?
+? Dua astronot bermassa 60 kg dan 90 kg mula-mula diam, lalu saling mendorong. Astronot yang lebih ringan bergerak dengan 3 m/s. Berapa laju yang lebih berat? ¦ Two astronauts of mass 60 kg and 90 kg are at rest and then push each other apart. The lighter one moves off at 3 m/s. What is the speed of the heavier one?
 + 2 m/s
 - 3 m/s
 - 4.5 m/s
 - 1.5 m/s
-^ $\frac{60\cdot3}{90}$.
-? Bola 0.2 kg menumbuk tembok 10 m/s dan memantul 8 m/s. Impulsnya? ¦ A 0.2 kg ball hits a wall at 10 m/s and rebounds at 8 m/s. The impulse?
-+ 3.6 N s
-- 0.4 N s
-- 2 N s
-- 1.6 N s
-^ $0.2\cdot(10+8)$.
-? Kapan momentum total sistem kekal? ¦ When is the total momentum of a system conserved?
+^ Momentum totalnya tetap nol, jadi $90v=60\cdot3$ dan $v=2$ m/s. ¦ The total momentum stays zero, so $90v=60\cdot3$ and $v=2$ m/s.
+? Bola 0.2 kg menumbuk tembok dengan laju 10 m/s dan memantul balik dengan 8 m/s. Berapa besar impuls dari tembok? ¦ A 0.2 kg ball hits a wall at 10 m/s and rebounds at 8 m/s. How large is the impulse from the wall?
++ 3.6 N·s
+- 0.4 N·s
+- 2 N·s
+- 1.6 N·s
+^ Arah geraknya berbalik, jadi kedua laju dijumlahkan: $0.2\cdot(10+8)=3.6$ N·s. ¦ The direction of motion reverses, so the two speeds add: $0.2\cdot(10+8)=3.6$ N·s.
+? Kapan momentum total sebuah sistem kekal? ¦ When is the total momentum of a system conserved?
 + Kalau jumlah gaya luarnya nol ¦ When the external forces add to zero
-- Kalau energinya kekal ¦ When its energy is conserved
-- Kalau nggak ada gaya di dalamnya ¦ When there are no internal forces
-- Selalu ¦ Always
-^ Gaya dalam boleh sebesar apa pun. ¦ Internal forces may be as large as they like.
-? Pusat massa Bumi (81) dan Bulan (1), berjarak 384 000 km. Dari pusat Bumi? ¦ The centre of mass of the Earth (81) and Moon (1), 384,000 km apart. From the Earth's centre?
+- Hanya kalau energi kinetiknya juga kekal ¦ Only when its kinetic energy is conserved too
+- Hanya kalau tidak ada gaya di dalam sistem ¦ Only when there are no forces inside the system
+- Selalu, dalam keadaan apa pun ¦ Always, whatever happens
+^ Gaya dalam saling menghapus berpasangan, sebesar apa pun gaya itu. Hanya gaya luar yang bisa mengubah momentum total. ¦ Internal forces cancel in pairs, however large they are. Only external forces can change the total momentum.
+? Massa Bumi 81 kali massa Bulan, dan jaraknya 384 000 km. Seberapa jauh pusat massa keduanya dari pusat Bumi? ¦ The Earth has 81 times the mass of the Moon, and they are 384,000 km apart. How far is their common centre of mass from the centre of the Earth?
 + 4 700 km
 - 192 000 km
-- 0
+- 0 km
 - 38 400 km
-^ $\frac{384000}{82}$: masih di dalam Bumi. ¦ $\frac{384000}{82}$: still inside the Earth.
-? Pelompat tinggi melengkung di atas mistar. Pusat massanya bisa... ¦ A high jumper arches over the bar. Their centre of mass can...
-+ lewat di bawah mistar ¦ pass below the bar
-- hanya di atas mistar ¦ only pass above the bar
-- berhenti di puncak selama melengkung ¦ stop at the top while arching
-- keluar dari parabola ¦ leave the parabola
-^ Pusat massa boleh ada di luar badan. ¦ The centre of mass may lie outside the body.
-? Pasir jatuh tegak ke gerobak yang meluncur bebas di rel licin. Lajunya? ¦ Sand falls vertically into a cart coasting on smooth rails. Its speed?
-+ Turun ¦ Falls
-- Naik ¦ Rises
-- Tetap ¦ Stays
-- Nol seketika ¦ Zero at once
-^ Momentum mendatar tetap, massa bertambah. ¦ Horizontal momentum is constant, the mass grows.
+^ $\frac{1\cdot384000}{81+1}\approx4700$ km. Jari-jari Bumi 6 400 km, jadi titik itu masih di dalam Bumi. ¦ $\frac{1\cdot384000}{81+1}\approx4700$ km. The radius of the Earth is 6,400 km, so the point is still inside the Earth.
+? Seorang pelompat tinggi melengkungkan badannya saat melewati mistar. Apa yang bisa terjadi dengan pusat massanya? ¦ A high jumper arches their body while crossing the bar. What can happen to their centre of mass?
++ Pusat massanya bisa lewat di bawah mistar ¦ It can pass below the bar
+- Pusat massanya harus lewat di atas mistar ¦ It must pass above the bar
+- Pusat massanya bisa berhenti di puncak selama badannya melengkung ¦ It can stop at the top while the body is arched
+- Pusat massanya bisa keluar dari parabola ¦ It can leave the parabola
+^ Pusat massa badan yang melengkung bisa terletak di luar badan. Lintasannya tetap parabola, karena satu-satunya gaya luar adalah berat. ¦ The centre of mass of an arched body can lie outside the body. Its path stays a parabola, because the only external force is the weight.
+? Pasir jatuh tegak lurus ke dalam gerobak yang meluncur bebas di rel licin. Apa yang terjadi dengan laju gerobaknya? ¦ Sand falls vertically into a cart that coasts freely on smooth rails. What happens to the speed of the cart?
++ Lajunya turun ¦ It falls
+- Lajunya naik ¦ It rises
+- Lajunya tetap ¦ It stays the same
+- Lajunya langsung menjadi nol ¦ It drops to zero at once
+^ Momentum mendatar totalnya tetap, sedangkan massa yang ikut bergerak bertambah. ¦ The total horizontal momentum stays constant, while the moving mass grows.
 `),
 
-lesson('fi-massa', 'fi-kekal', 'Aliran massa dan roket ¦ Mass flow and rockets', 'Kalau massanya mengalir, $F=ma$ perlu ditulis ulang dengan hati-hati. Hasilnya persamaan yang membawa orang ke Bulan. ¦ When mass flows, $F=ma$ must be rewritten with care. The result is the equation that took people to the Moon.', String.raw`
-. Hukum kedua berlaku untuk **kumpulan benda yang tetap**. Untuk roket atau ban berjalan, ikuti massa yang sama selama $dt$, lalu tulis momentumnya sebelum dan sesudah. Jangan asal menulis $\frac{d(mv)}{dt}$. ¦ The second law holds for a **fixed set of matter**. For a rocket or a conveyor belt, follow the same matter for a time $dt$ and write its momentum before and after. Never just write $\frac{d(mv)}{dt}$.
-{! (Tsiolkovsky) $m\dot v=-u\dot m+F_{\text{luar}}$, dan tanpa gaya luar $\Delta v=u\ln\frac{m_0}{m_1}$. ¦ (Tsiolkovsky) $m\dot v=-u\dot m+F_{\text{ext}}$, and without external force $\Delta v=u\ln\frac{m_0}{m_1}$.
-. **Asumsi:** gas keluar dengan laju tetap $u$ relatif roket, ke belakang. ¦ **Assumption:** gas leaves at constant speed $u$ relative to the rocket, backwards.
-. Sebelum: $mv$. Sesudah: roket $(m+dm)(v+dv)$ dengan $dm<0$, dan gas $-dm$ dengan kecepatan $v-u$: ¦ Before: $mv$. After: the rocket $(m+dm)(v+dv)$ with $dm<0$, and gas $-dm$ at velocity $v-u$:
-= (m+dm)(v+dv)-dm(v-u)-mv=m\,dv+u\,dm=F_{\text{luar}}\,dt
-. $dm\,dv$ orde dua. Tanpa gaya luar $dv=-u\frac{dm}m$. $\blacksquare$ ¦ $dm\,dv$ is second order. Without external force $dv=-u\frac{dm}m$. $\blacksquare$
-. **Batas berlakunya:** $\Delta v$ nggak bergantung pada seberapa cepat bahan bakarnya dibakar, **kecuali** ada gravitasi: selama membakar kamu kehilangan $gt$, jadi bakar cepat. ¦ **Where it stops:** $\Delta v$ does not depend on how fast you burn, **unless** there is gravity: while burning you lose $gt$, so burn fast.
+lesson('fi-massa', 'fi-kekal', 'Aliran massa dan roket ¦ Mass flow and rockets', 'Bab ini menjelaskan cara memakai hukum Newton kalau massa mengalir masuk atau keluar, misalnya pada roket, ban berjalan, dan rantai yang jatuh. ¦ This chapter explains how to use Newton’s laws when mass flows in or out, for example in a rocket, a conveyor belt and a falling chain.', String.raw`
+. Di ruang hampa tidak ada jalan atau udara yang bisa didorong. Walau begitu roket bisa menambah lajunya, dengan membuang gas ke belakang. Massa roket itu sendiri berkurang terus selama mesinnya menyala, jadi rumus $F=ma$ dengan massa tetap tidak bisa langsung dipakai. Bab ini menjelaskan cara menanganinya dengan benar. ¦ In empty space there is no road or air to push against. A rocket can still gain speed, by throwing gas out backwards. The mass of the rocket itself keeps shrinking while the engine burns, so the formula $F=ma$ with constant mass cannot be used directly. This chapter explains how to handle this correctly.
+# Ikuti massa yang sama ¦ Follow the same matter
+. Di [bab momentum](#/physics/lessons/fi-momentum) kita membuktikan $\frac{d\vec P}{dt}=\sum\vec F_{\text{luar}}$ dengan syarat kumpulan bendanya tetap. Roket saja bukan kumpulan yang tetap, sebab gasnya keluar. Roket **bersama** gas yang keluar selama selang waktu itu adalah kumpulan yang tetap. ¦ In the [chapter on momentum](#/physics/lessons/fi-momentum) we proved $\frac{d\vec P}{dt}=\sum\vec F_{\text{ext}}$ on the condition that the set of bodies is fixed. The rocket alone is not a fixed set, because gas leaves it. The rocket **together with** the gas that leaves during the interval is one.
+. Cara kerjanya selalu sama. Pilih selang waktu yang sangat pendek $dt$. Tulis momentum semua massa yang terlibat sebelum dan sesudah selang itu. Selisihnya sama dengan $F_{\text{luar}}\,dt$. ¦ The method is always the same. Choose a very short interval $dt$. Write the momentum of all the matter involved before and after it. The difference equals $F_{\text{ext}}\,dt$.
+! Jangan langsung menulis $F=\frac{d(mv)}{dt}$ untuk benda yang massanya berubah. Rumus itu hanya benar kalau massa yang masuk atau keluar kebetulan tidak membawa momentum. ¦ Do not simply write $F=\frac{d(mv)}{dt}$ for a body whose mass changes. That formula is right only if the mass entering or leaving happens to carry no momentum.
+# Persamaan roket ¦ The rocket equation
+: Laju semburan $u$ ¦ Exhaust speed $u$ :: laju gas yang keluar, diukur terhadap roket, dalam m/s. Untuk mesin roket kimia nilainya 2 sampai 4.5 km/s. ¦ the speed of the gas leaving, measured relative to the rocket, in m/s. For chemical rocket engines it is 2 to 4.5 km/s.
+: Gaya dorong ¦ Thrust :: gaya dari gas yang disembur pada roket, $u\lvert\dot m\rvert$. $\dot m=\frac{dm}{dt}$ adalah perubahan massa roket per sekon, dan nilainya negatif. ¦ the force of the expelled gas on the rocket, $u\lvert\dot m\rvert$. $\dot m=\frac{dm}{dt}$ is the change of the rocket's mass per second, and it is negative.
+{! (Tsiolkovsky) Roket memenuhi $m\dot v=-u\dot m+F_{\text{luar}}$, dan tanpa gaya luar lajunya bertambah $\Delta v=u\ln\frac{m_0}{m_1}$ saat massanya turun dari $m_0$ ke $m_1$. ¦ (Tsiolkovsky) A rocket satisfies $m\dot v=-u\dot m+F_{\text{ext}}$, and without external force its speed grows by $\Delta v=u\ln\frac{m_0}{m_1}$ as its mass falls from $m_0$ to $m_1$.
+. **Asumsi:** gas keluar ke belakang dengan laju tetap $u$ relatif terhadap roket, dan geraknya sepanjang satu garis lurus. ¦ **Assumption:** the gas leaves backwards at a constant speed $u$ relative to the rocket, and the motion is along a straight line.
+. **Langkah 1: momentum sebelum.** Pada saat $t$ roket bermassa $m$ dan berkecepatan $v$. Momentumnya $mv$. ¦ **Step 1: momentum before.** At time $t$ the rocket has mass $m$ and velocity $v$. Its momentum is $mv$.
+. **Langkah 2: momentum sesudah.** Pada saat $t+dt$ massa roket $m+dm$, dengan $dm$ negatif, dan kecepatannya $v+dv$. Gas yang keluar bermassa $-dm$, dan kecepatannya terhadap tanah $v-u$. ¦ **Step 2: momentum after.** At time $t+dt$ the rocket has mass $m+dm$, with $dm$ negative, and velocity $v+dv$. The gas that left has mass $-dm$, and its velocity relative to the ground is $v-u$.
+. **Langkah 3: selisihnya.** Kurangkan momentum sebelum dari momentum sesudah. Suku $v\,dm$ saling menghapus, dan $dm\,dv$ adalah hasil kali dua besaran yang sangat kecil, jadi boleh dibuang. ¦ **Step 3: the difference.** Subtract the momentum before from the momentum after. The terms $v\,dm$ cancel, and $dm\,dv$ is a product of two very small quantities, so it may be dropped.
+= (m+dm)(v+dv)-dm\,(v-u)-mv=m\,dv+u\,dm
+. Selisih ini sama dengan $F_{\text{luar}}\,dt$. Bagi dengan $dt$, dan didapat $m\dot v=-u\dot m+F_{\text{luar}}$. ¦ This difference equals $F_{\text{ext}}\,dt$. Divide by $dt$, and we have $m\dot v=-u\dot m+F_{\text{ext}}$.
+. **Langkah 4: tanpa gaya luar.** Yang tersisa $dv=-u\frac{dm}m$. Integralkan dari $m_0$ sampai $m_1$: $\Delta v=-u\ln\frac{m_1}{m_0}=u\ln\frac{m_0}{m_1}$. $\blacksquare$ ¦ **Step 4: without external force.** What remains is $dv=-u\frac{dm}m$. Integrate from $m_0$ to $m_1$: $\Delta v=-u\ln\frac{m_1}{m_0}=u\ln\frac{m_0}{m_1}$. $\blacksquare$
+. **Artinya.** Pertambahan laju hanya bergantung pada laju semburan dan perbandingan massa. Karena ada logaritma, menggandakan perbandingan massa hanya menambah $0.69u$. ¦ **What it means.** The gain in speed depends only on the exhaust speed and the ratio of masses. Because of the logarithm, doubling the mass ratio adds only $0.69u$.
+. **Batas berlakunya:** tanpa gaya luar tidak penting seberapa cepat bahan bakarnya dibakar. Dengan gravitasi hal itu penting. Roket yang naik tegak kehilangan laju $gt$ selama waktu pembakaran $t$, jadi bahan bakarnya sebaiknya dibakar cepat. ¦ **Where it stops:** without external force it does not matter how fast the fuel is burned. With gravity it does. A rocket rising vertically loses a speed $gt$ during the burning time $t$, so the fuel had better be burned quickly.
 }
-{= Ke orbit rendah butuh kira-kira 9.4 km/s termasuk kerugian. Dengan $u=3.0$ km/s, berapa bagian massa awal yang boleh sampai? Bandingkan dengan $u=4.4$ km/s. ¦ Low orbit takes about 9.4 km/s including losses. With $u=3.0$ km/s, what fraction of the initial mass can arrive? Compare with $u=4.4$ km/s.
-. $e^{-9.4/3}=4.4\%$, dan itu termasuk tangki dan mesinnya. Hidrogen cair: $e^{-9.4/4.4}=11.8\%$. Karena logaritma, bahan bakar yang lebih baik jauh lebih berharga dari bahan bakar yang lebih banyak. ¦ $e^{-9.4/3}=4.4\%$, tanks and engines included. Liquid hydrogen: $e^{-9.4/4.4}=11.8\%$. Because of the logarithm, better fuel is worth far more than more fuel.
+{= Untuk mencapai orbit rendah dibutuhkan pertambahan laju sekitar 9.4 km/s, termasuk kerugian karena gravitasi dan udara. Berapa bagian massa awal yang bisa sampai dengan $u=3.0$ km/s, dan dengan $u=4.4$ km/s? ¦ To reach low orbit takes a gain in speed of about 9.4 km/s, including losses to gravity and air. What fraction of the initial mass can arrive with $u=3.0$ km/s, and with $u=4.4$ km/s?
+. **Diketahui:** $\Delta v=9.4$ km/s. Bahan bakar minyak tanah dengan oksigen memberi $u=3.0$ km/s, dan hidrogen cair dengan oksigen memberi 4.4 km/s. ¦ **Given:** $\Delta v=9.4$ km/s. Kerosene with oxygen gives $u=3.0$ km/s, and liquid hydrogen with oxygen gives 4.4 km/s.
+. **Rumus umum.** Dari persamaan roket $\frac{m_1}{m_0}=e^{-\Delta v/u}$. ¦ **General formula.** From the rocket equation $\frac{m_1}{m_0}=e^{-\Delta v/u}$.
+. **Hasil.** $e^{-9.4/3.0}=4.4\%$ dan $e^{-9.4/4.4}=11.8\%$. Angka ini masih mencakup tangki dan mesinnya, jadi muatannya lebih kecil lagi. ¦ **Result.** $e^{-9.4/3.0}=4.4\%$ and $e^{-9.4/4.4}=11.8\%$. These figures still include the tanks and engines, so the payload is even smaller.
+. **Artinya.** Laju semburan ada di dalam pangkat eksponennya. Karena itu bahan bakar yang lebih baik jauh lebih berguna daripada bahan bakar yang lebih banyak. ¦ **What it means.** The exhaust speed sits in the exponent. That is why better fuel helps far more than more fuel.
 }
 # Ban berjalan ¦ The conveyor belt
-{! Menjaga ban berlaju $v$ saat pasir jatuh $\dot m$ butuh gaya $\dot mv$ dan daya $\dot mv^2$: dua kali energi kinetik yang didapat pasirnya. ¦ Keeping a belt at speed $v$ while sand lands at $\dot m$ needs a force $\dot mv$ and a power $\dot mv^2$: twice the kinetic energy the sand gains.
-. **Asumsi:** pasir jatuh tanpa kecepatan mendatar, dan akhirnya bergerak bersama ban. ¦ **Assumption:** sand lands without horizontal velocity and ends up moving with the belt.
-. Tiap $dt$, massa $\dot m\,dt$ mendapat momentum $\dot mv\,dt$. Dayanya $Fv=\dot mv^2$, sementara $\frac{dK}{dt}=\frac12\dot mv^2$. ¦ In each $dt$ a mass $\dot m\,dt$ gains momentum $\dot mv\,dt$. The power is $Fv=\dot mv^2$, while $\frac{dK}{dt}=\frac12\dot mv^2$.
-. Separuh yang hilang adalah panas: butir pasir tergelincir sejauh $\frac{v^2}{2a}$ sementara ban maju $\frac{v^2}a$, berapa pun gesekannya. $\blacksquare$ ¦ The missing half is heat: a grain slides $\frac{v^2}{2a}$ while the belt advances $\frac{v^2}a$, whatever the friction. $\blacksquare$
-. **Batas berlakunya:** separuh yang sama hilang saat mengisi kapasitor lewat resistor. Kalau pasirnya sudah datang dengan kecepatan $v$, nggak ada yang hilang. ¦ **Where it stops:** the same half is lost when charging a capacitor through a resistor. If the sand already arrives at speed $v$, nothing is lost.
+. Sekarang kasus sebaliknya: massa masuk ke benda yang bergerak. Pasir jatuh dari corong ke ban berjalan. Setiap butir datang tanpa kecepatan mendatar dan harus dipercepat sampai secepat ban. ¦ Now the opposite case: mass enters a moving body. Sand falls from a hopper onto a conveyor belt. Each grain arrives without horizontal velocity and has to be accelerated to the speed of the belt.
+{! Menjaga ban berlaju $v$ saat pasir jatuh sebanyak $\dot m$ per sekon membutuhkan gaya $\dot mv$ dan daya $\dot mv^2$, yaitu dua kali energi kinetik yang didapat pasirnya per sekon. ¦ Keeping a belt at speed $v$ while sand lands at a rate $\dot m$ needs a force $\dot mv$ and a power $\dot mv^2$, twice the kinetic energy the sand gains per second.
+. **Asumsi:** pasir jatuh tanpa kecepatan mendatar, dan akhirnya bergerak bersama ban. Ban itu sendiri berjalan tanpa gesekan. ¦ **Assumption:** the sand lands without horizontal velocity and ends up moving with the belt. The belt itself runs without friction.
+. **Langkah 1: gaya.** Selama $dt$ massa $\dot m\,dt$ mendapat momentum mendatar $\dot mv\,dt$. Gaya adalah momentum per waktu, jadi $F=\dot mv$. ¦ **Step 1: force.** During $dt$ a mass $\dot m\,dt$ gains horizontal momentum $\dot mv\,dt$. Force is momentum per time, so $F=\dot mv$.
+. **Langkah 2: daya.** Daya, yaitu energi yang diberikan per sekon, adalah gaya kali laju: $P=Fv=\dot mv^2$. Energi kinetik pasir hanya bertambah $\frac12\dot mv^2$ per sekon. ¦ **Step 2: power.** Power, the energy supplied per second, is force times speed: $P=Fv=\dot mv^2$. The kinetic energy of the sand grows by only $\frac12\dot mv^2$ per second.
+. **Langkah 3: ke mana separuhnya.** Butir pasir dipercepat gesekan dengan percepatan $a$, sehingga menempuh $\frac{v^2}{2a}$ selama waktu $\frac va$. Selama itu ban maju $\frac{v^2}a$. Butir itu tergelincir sejauh selisihnya, $\frac{v^2}{2a}$, dan panas gesekannya $ma\cdot\frac{v^2}{2a}=\frac12mv^2$. Nilai $a$ hilang dari hasilnya. $\blacksquare$ ¦ **Step 3: where the other half goes.** Friction gives a grain an acceleration $a$, so it covers $\frac{v^2}{2a}$ in the time $\frac va$. Meanwhile the belt advances $\frac{v^2}a$. The grain slides by the difference, $\frac{v^2}{2a}$, and the heat of friction is $ma\cdot\frac{v^2}{2a}=\frac12mv^2$. The value of $a$ drops out of the result. $\blacksquare$
+. **Artinya.** Tepat separuh energinya menjadi panas, sekasar atau selicin apa pun bannya. Hal yang sama terjadi saat [kapasitor](#/circuits/lessons/transien) diisi lewat resistor dari sumber tegangan tetap. ¦ **What it means.** Exactly half the energy becomes heat, however rough or smooth the belt. The same happens when a [capacitor](#/circuits/lessons/transien) is charged through a resistor from a constant voltage.
+. **Batas berlakunya:** kalau pasirnya sudah datang dengan kecepatan mendatar $v$, tidak ada yang tergelincir, dan tidak dibutuhkan gaya maupun daya. ¦ **Where it stops:** if the sand already arrives with horizontal velocity $v$, nothing slides, and neither force nor power is needed.
 }
-{= Pasir 50 kg/s jatuh ke ban 2 m/s. Gaya, daya, dan panasnya? ¦ Sand lands at 50 kg/s on a belt moving at 2 m/s. The force, power and heat?
-. 100 N, 200 W, dan 100 W jadi panas. ¦ 100 N, 200 W, and 100 W becomes heat.
+{= Pasir 50 kg/s jatuh ke ban yang berlaju 2 m/s. Berapa gaya, daya, dan panasnya? ¦ Sand lands at 50 kg/s on a belt moving at 2 m/s. What are the force, the power and the heat?
+. **Diketahui:** $\dot m=50$ kg/s dan $v=2$ m/s. ¦ **Given:** $\dot m=50$ kg/s and $v=2$ m/s.
+. **Gaya dan daya.** $F=\dot mv=100$ N, dan $P=\dot mv^2=200$ W. ¦ **Force and power.** $F=\dot mv=100$ N, and $P=\dot mv^2=200$ W.
+. **Panas.** Energi kinetik pasir bertambah $\frac12\cdot50\cdot2^2=100$ J tiap sekon. Sisanya, 100 W, menjadi panas. ¦ **Heat.** The kinetic energy of the sand grows by $\frac12\cdot50\cdot2^2=100$ J each second. The rest, 100 W, becomes heat.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula | Arti hurufnya ¦ Meaning of the letters |
+| Gaya dorong ¦ Thrust | $u\lvert\dot m\rvert$ | $u$ laju semburan relatif roket, $\dot m$ aliran massa ¦ $u$ exhaust speed relative to the rocket, $\dot m$ mass flow |
+| Persamaan roket ¦ Rocket equation | $\Delta v=u\ln\frac{m_0}{m_1}$ | $m_0$ massa awal, $m_1$ massa akhir ¦ $m_0$ initial mass, $m_1$ final mass |
+| Gaya pada ban ¦ Force on the belt | $\dot mv$ | $v$ laju ban ¦ $v$ speed of the belt |
+| Daya untuk ban ¦ Power for the belt | $\dot mv^2$ | separuhnya menjadi panas ¦ half of it becomes heat |
 # Tantangan ¦ Challenges
-{ Rantai panjang $L$, massa $M$ digantung tepat menyentuh timbangan, lalu dilepas. Berapa yang ditunjukkan timbangan saat $x$ sudah mendarat? ¦ A chain of length $L$, mass $M$ hangs just touching a scale and is released. What does the scale read when $x$ has landed?
-. Yang masih jatuh bebas berlaju $v^2=2gx$. Momentum yang dihentikan per detik $\frac MLv\cdot v=2Mg\frac xL$, ditambah berat yang sudah diam $Mg\frac xL$: totalnya $3Mg\frac xL$. ¦ What still falls freely has $v^2=2gx$. The momentum stopped per second is $\frac MLv\cdot v=2Mg\frac xL$, plus the weight at rest $Mg\frac xL$: together $3Mg\frac xL$.
-. Tepat sebelum selesai timbangan menunjukkan **tiga kali** beratnya. ¦ Just before the end the scale shows **three times** the weight.
+{ **Rantai yang jatuh ke timbangan.** Rantai lentur sepanjang $L$ dan bermassa $M$ digantung tegak sehingga ujung bawahnya tepat menyentuh timbangan, lalu dilepas. Apa yang ditunjukkan timbangan saat bagian sepanjang $x$ sudah mendarat? ¦ **A chain falling onto a scale.** A flexible chain of length $L$ and mass $M$ hangs upright so that its lower end just touches a scale, and is then released. What does the scale read when a length $x$ has landed?
+. **Laju bagian yang jatuh.** Rantainya lentur, jadi bagian yang masih di atas jatuh bebas. Setelah jatuh sejauh $x$ lajunya memenuhi $v^2=2gx$. ¦ **Speed of the falling part.** The chain is flexible, so the part still above falls freely. After falling a distance $x$ its speed satisfies $v^2=2gx$.
+. **Gaya untuk menghentikan rantai.** Tiap sekon mendarat massa $\frac MLv$ yang berlaju $v$. Timbangan harus memberi gaya sebesar momentum yang dihentikan per sekon: $\frac MLv\cdot v=2Mg\frac xL$. ¦ **Force to stop the chain.** Each second a mass $\frac MLv$ lands at speed $v$. The scale must supply a force equal to the momentum stopped per second: $\frac MLv\cdot v=2Mg\frac xL$.
+. **Berat yang sudah diam.** Bagian yang sudah mendarat menekan dengan $Mg\frac xL$. Totalnya $3Mg\frac xL$. ¦ **Weight already at rest.** The part that has landed presses with $Mg\frac xL$. The total is $3Mg\frac xL$.
+. **Artinya.** Tepat sebelum ujung terakhir mendarat timbangan menunjukkan **tiga kali** berat rantai itu, lalu langsung turun menjadi satu kali. ¦ **What it means.** Just before the last end lands the scale shows **three times** the weight of the chain, and then drops at once to its weight.
 }
-{ Tetes hujan jatuh menembus kabut dan mengumpulkan massa sebanding jaraknya, $m=kx$, mulai dari nol. Cari percepatannya. ¦ A raindrop falls through mist and gathers mass in proportion to distance, $m=kx$, starting from nothing. Find its acceleration.
-. Kabut yang ditelan diam, jadi $\frac{d(mv)}{dt}=mg$ di sini benar: $k(v^2+xa)=kxg$. Coba $a$ tetap: $v^2=2ax$, $3a=g$. $a=\frac g3$. ¦ The mist swallowed is at rest, so here $\frac{d(mv)}{dt}=mg$ is right: $k(v^2+xa)=kxg$. Try constant $a$: $v^2=2ax$, $3a=g$. $a=\frac g3$.
-. Kalau tetesnya bola yang menyapu kabut, $m\propto x^3$, dan hasilnya $\frac g7$. ¦ If the drop is a sphere sweeping up mist, $m\propto x^3$, and the answer is $\frac g7$.
+{ **Tetes hujan di dalam kabut.** Setetes air jatuh menembus kabut yang diam dan menangkap air sehingga massanya sebanding dengan jarak yang ditempuh, $m=kx$, mulai dari nol. Hambatan udara diabaikan. Cari percepatannya. ¦ **A raindrop in mist.** A drop falls through mist at rest and picks up water so that its mass is proportional to the distance fallen, $m=kx$, starting from nothing. Air drag is neglected. Find its acceleration.
+. **Persamaannya.** Kabut yang tertangkap mula-mula diam, jadi tidak membawa momentum. Karena itu di sini $\frac{d(mv)}{dt}=mg$ memang benar. Masukkan $m=kx$, dengan $\dot m=kv$ dan $a=\dot v$: $k(v^2+xa)=kxg$. ¦ **The equation.** The mist that is caught was at rest, so it carries no momentum. That is why $\frac{d(mv)}{dt}=mg$ really is right here. Insert $m=kx$, with $\dot m=kv$ and $a=\dot v$: $k(v^2+xa)=kxg$.
+. **Penyelesaiannya.** Coba percepatan yang tetap, sehingga $v^2=2ax$. Persamaannya menjadi $2ax+ax=gx$, jadi $a=\frac g3$. Hasil ini tidak bergantung pada $x$, sehingga dugaannya cocok. ¦ **The solution.** Try a constant acceleration, so that $v^2=2ax$. The equation becomes $2ax+ax=gx$, so $a=\frac g3$. This result does not depend on $x$, so the guess is consistent.
+. **Bentuk lain.** Tetes bulat yang menyapu semua kabut di jalurnya bertambah besar menurut $m\propto x^3$. Cara yang sama memberi $6a+a=g$, jadi $a=\frac g7$. ¦ **Another shape.** A round drop that sweeps up all the mist in its path grows as $m\propto x^3$. The same method gives $6a+a=g$, so $a=\frac g7$.
 }
-{ Roket dua tingkat. Tiap tingkat 10% massanya adalah struktur kosong. Muatan $1\%$ dari massa awal. Bagaimana membagi massanya supaya $\Delta v$ terbesar ($u$ sama)? ¦ A two-stage rocket. In each stage 10% of the mass is empty structure. The payload is $1\%$ of the initial mass. How should the mass be split for the largest $\Delta v$ (same $u$)?
-. Sebut massa total di awal tiap tahap $1$, $\lambda$, lalu muatan $0.01$. $\Delta v=u\ln\frac{1}{0.1(1-\lambda)+\lambda}+u\ln\frac{\lambda}{0.1(\lambda-0.01)+0.01}$. ¦ Call the total mass at the start of each stage $1$, $\lambda$, and then the payload $0.01$. $\Delta v=u\ln\frac{1}{0.1(1-\lambda)+\lambda}+u\ln\frac{\lambda}{0.1(\lambda-0.01)+0.01}$.
-. Dengan rasio $\rho$ muatan per massa, tiap tahap memberi $-\ln(0.1+0.9\rho)$, dan $\rho_1\rho_2=0.01$. Simetri memberi $\rho=0.1$: $\Delta v=2u\ln\frac1{0.19}=3.32u$. Satu tingkat hanya $u\ln\frac1{0.109}=2.22u$. ¦ With $\rho$ the payload ratio, each stage gives $-\ln(0.1+0.9\rho)$, and $\rho_1\rho_2=0.01$. Symmetry gives $\rho=0.1$: $\Delta v=2u\ln\frac1{0.19}=3.32u$. A single stage gives only $u\ln\frac1{0.109}=2.22u$.
+{ **Roket dua tingkat.** Di setiap tingkat 10% massa tingkat itu sendiri adalah struktur kosong yang dibuang setelah bahan bakarnya habis. Muatannya 1% dari massa awal seluruh roket, dan $u$ sama di kedua tingkat. Bagaimana massa dibagi supaya $\Delta v$ terbesar, dan berapa hasilnya dibanding roket satu tingkat? ¦ **A two-stage rocket.** In each stage 10% of the mass of that stage itself is empty structure, dropped once its fuel is used up. The payload is 1% of the initial mass of the whole rocket, and $u$ is the same in both stages. How should the mass be divided for the largest $\Delta v$, and how does the result compare with a single-stage rocket?
+. **Satu tingkat.** Sebut $\rho$ perbandingan massa yang dibawa tingkat itu terhadap massa total saat tingkat itu mulai menyala. Dari massa total 1, bagian $1-\rho$ adalah tingkatnya, dan sepersepuluhnya struktur. Massa di akhir pembakaran $0.1(1-\rho)+\rho=0.1+0.9\rho$, jadi $\Delta v=-u\ln(0.1+0.9\rho)$. ¦ **One stage.** Let $\rho$ be the mass carried by the stage divided by the total mass when that stage starts to burn. Of a total mass 1, the part $1-\rho$ is the stage, and a tenth of it is structure. The mass at the end of the burn is $0.1(1-\rho)+\rho=0.1+0.9\rho$, so $\Delta v=-u\ln(0.1+0.9\rho)$.
+. **Dua tingkat.** Tingkat pertama membawa tingkat kedua dan muatan, dan tingkat kedua membawa muatan. Hasil kali kedua perbandingannya tetap, $\rho_1\rho_2=0.01$. Kita ingin hasil kali $(0.1+0.9\rho_1)(0.1+0.9\rho_2)=0.01+0.09(\rho_1+\rho_2)+0.81\cdot0.01$ sekecil mungkin. ¦ **Two stages.** The first stage carries the second stage and the payload, and the second carries the payload. The product of the two ratios is fixed, $\rho_1\rho_2=0.01$. We want the product $(0.1+0.9\rho_1)(0.1+0.9\rho_2)=0.01+0.09(\rho_1+\rho_2)+0.81\cdot0.01$ to be as small as possible.
+. **Pembagian terbaik.** Jumlah dua bilangan positif dengan hasil kali tetap paling kecil kalau keduanya sama, jadi $\rho_1=\rho_2=0.1$. Hasilnya $\Delta v=2u\ln\frac1{0.19}=3.32u$. ¦ **Best division.** The sum of two positive numbers with a fixed product is smallest when they are equal, so $\rho_1=\rho_2=0.1$. The result is $\Delta v=2u\ln\frac1{0.19}=3.32u$.
+. **Perbandingan.** Roket satu tingkat dengan $\rho=0.01$ hanya mencapai $u\ln\frac1{0.109}=2.22u$. Membuang struktur kosong di tengah jalan menambah laju sebanyak setengah kali lipat. ¦ **Comparison.** A single-stage rocket with $\rho=0.01$ reaches only $u\ln\frac1{0.109}=2.22u$. Dropping empty structure on the way adds half as much speed again.
 }
-? Roket membuang 63% massanya sebagai gas. $\Delta v$-nya? ¦ A rocket throws out 63% of its mass as gas. Its $\Delta v$?
+? Sebuah roket di ruang hampa membuang 63% massanya sebagai gas dengan laju semburan $u$. Berapa pertambahan lajunya? ¦ A rocket in empty space throws out 63% of its mass as gas at exhaust speed $u$. How much speed does it gain?
 + $u$
 - $0.63u$
 - $2u$
 - $0.37u$
-^ $\ln\frac1{0.37}=1$.
-? Gaya dorong roket: 200 kg/s dengan $u=2500$ m/s? ¦ A rocket's thrust: 200 kg/s at $u=2500$ m/s?
+^ Yang tersisa 37%, dan $\ln\frac1{0.37}\approx1$, jadi $\Delta v\approx u$. ¦ 37% remains, and $\ln\frac1{0.37}\approx1$, so $\Delta v\approx u$.
+? Mesin roket membuang 200 kg gas per sekon dengan laju 2500 m/s. Berapa gaya dorongnya? ¦ A rocket engine expels 200 kg of gas per second at 2500 m/s. What is its thrust?
 + 500 kN
 - 12.5 kN
 - 625 MN
 - 250 kN
-^ $u|\dot m|$.
-? Bisakah roket bergerak lebih cepat dari $u$? ¦ Can a rocket go faster than $u$?
-+ Ya, kalau $\frac{m_0}{m_1}>e$ ¦ Yes, if $\frac{m_0}{m_1}>e$
-- Nggak pernah ¦ Never
-- Hanya di atmosfer ¦ Only in the atmosphere
-- Hanya kalau $u$ berubah ¦ Only if $u$ varies
-^ Gasnya lalu bergerak ke depan juga, dilihat dari Bumi. ¦ The gas then moves forwards too, seen from the Earth.
-? Selang menyemprot tembok: 3 kg/s, 10 m/s, airnya jatuh. Gayanya? ¦ A hose hits a wall: 3 kg/s at 10 m/s, and the water drops. The force?
+^ Gaya dorong adalah $u\lvert\dot m\rvert=2500\cdot200=500\,000$ N. ¦ The thrust is $u\lvert\dot m\rvert=2500\cdot200=500\,000$ N.
+? Bisakah sebuah roket yang mulai dari diam akhirnya bergerak lebih cepat dari laju semburannya $u$? ¦ Can a rocket that starts from rest end up moving faster than its exhaust speed $u$?
++ Bisa, kalau perbandingan massanya $\frac{m_0}{m_1}$ lebih besar dari $e$ ¦ Yes, if its mass ratio $\frac{m_0}{m_1}$ is larger than $e$
+- Tidak pernah bisa ¦ No, never
+- Bisa, tetapi hanya di dalam atmosfer ¦ Yes, but only inside the atmosphere
+- Bisa, tetapi hanya kalau $u$ berubah-ubah ¦ Yes, but only if $u$ varies
+^ $u\ln\frac{m_0}{m_1}>u$ kalau $\frac{m_0}{m_1}>e\approx2.72$. Dilihat dari tanah, gas yang keluar sesudah itu juga bergerak ke depan. ¦ $u\ln\frac{m_0}{m_1}>u$ if $\frac{m_0}{m_1}>e\approx2.72$. Seen from the ground, the gas leaving after that moves forwards too.
+? Selang menyemprotkan 3 kg air per sekon dengan laju 10 m/s tegak lurus ke tembok. Airnya lalu mengalir turun di tembok. Berapa gaya pada tembok? ¦ A hose sprays 3 kg of water per second at 10 m/s straight at a wall. The water then runs down the wall. What is the force on the wall?
 + 30 N
 - 60 N
 - 150 N
 - 300 N
-^ $\dot mv$. Dua kali lipat kalau airnya memantul balik. ¦ $\dot mv$. Twice that if the water bounced back.
-? Gerobak penuh pasir bocor lurus ke bawah sambil meluncur di rel licin. Lajunya? ¦ A cart of sand leaks straight down while coasting on smooth rails. Its speed?
-+ Tetap ¦ Stays
-- Naik ¦ Rises
-- Turun ¦ Falls
-- Naik lalu turun ¦ Rises, then falls
-^ Pasirnya pergi membawa momentumnya sendiri: $u=0$. ¦ The sand leaves with its own momentum: $u=0$.
-? Helikopter 1000 kg melayang, meniup udara ke bawah 20 m/s. Aliran udaranya? ¦ A 1000 kg helicopter hovers, blowing air down at 20 m/s. The air flow?
+^ Momentum yang dihentikan per sekon $\dot mv=30$ N. Kalau airnya memantul balik dengan laju yang sama, gayanya dua kali lipat. ¦ The momentum stopped per second is $\dot mv=30$ N. If the water bounced straight back at the same speed, the force would be twice that.
+? Gerobak berisi pasir meluncur di rel licin, dan pasirnya bocor lurus ke bawah lewat lubang di lantai gerobak. Apa yang terjadi dengan laju gerobak? ¦ A cart full of sand coasts on smooth rails, and the sand leaks straight down through a hole in its floor. What happens to the speed of the cart?
++ Lajunya tetap ¦ It stays the same
+- Lajunya naik ¦ It rises
+- Lajunya turun ¦ It falls
+- Lajunya naik, lalu turun ¦ It rises and then falls
+^ Pasir yang keluar tetap bergerak ke depan secepat gerobak, jadi pasir itu membawa pergi momentumnya sendiri. Laju semburan relatifnya nol. ¦ The sand that leaves keeps moving forwards as fast as the cart, so it takes away its own momentum. Its exhaust speed relative to the cart is zero.
+? Helikopter 1000 kg melayang diam dengan meniup udara ke bawah pada 20 m/s. Berapa massa udara yang harus ditiup tiap sekon? ¦ A 1000 kg helicopter hovers by blowing air down at 20 m/s. What mass of air must it blow each second?
 + 490 kg/s
 - 50 kg/s
 - 9800 kg/s
 - 24.5 kg/s
-^ $\frac{mg}v$.
+^ Gaya dari udara harus sama dengan berat, $\dot mv=mg$, jadi $\dot m=\frac{9800}{20}=490$ kg/s. ¦ The force from the air must equal the weight, $\dot mv=mg$, so $\dot m=\frac{9800}{20}=490$ kg/s.
 `),
 
-lesson('fi-kerja', 'fi-kekal', 'Kerja dan energi kinetik ¦ Work and kinetic energy', 'Integralkan gaya sepanjang jarak, bukan waktu, dan semua detail waktunya hilang dari soal. ¦ Integrate force over distance instead of time, and every detail of the timing drops out of the problem.', String.raw`
-. Momentum menjawab "berapa lama". Energi menjawab "sejauh apa". Kalau soal nggak menyebut waktu, mulailah dari energi. ¦ Momentum answers "for how long". Energy answers "how far". If a problem never mentions time, start with energy.
-{! $\int\vec F\cdot d\vec r=\frac12mv_2^2-\frac12mv_1^2$, dengan $\vec F$ jumlah semua gaya. ¦ $\int\vec F\cdot d\vec r=\frac12mv_2^2-\frac12mv_1^2$, with $\vec F$ the sum of all forces.
-. **Asumsi:** massa tetap, kerangka inersia, benda diperlakukan sebagai titik. ¦ **Assumption:** constant mass, an inertial frame, the body treated as a point.
-= \frac{d}{dt}\left(\tfrac12m\vec v\cdot\vec v\right)=m\vec a\cdot\vec v=\vec F\cdot\vec v\ \Rightarrow\ \Delta K=\int\vec F\cdot\vec v\,dt=\int\vec F\cdot d\vec r\quad\blacksquare
-. **Batas berlakunya:** untuk benda yang bisa berubah bentuk, gaya di titik yang **diam** nggak melakukan kerja walau mempercepat pusat massanya. Lantai nggak memberi energi saat kamu melompat; ototmu yang memberi. ¦ **Where it stops:** for a deformable body, a force on a point at **rest** does no work even while it accelerates the centre of mass. The floor gives you no energy when you jump; your muscles do.
+lesson('fi-kerja', 'fi-kekal', 'Kerja dan energi kinetik ¦ Work and kinetic energy', 'Bab ini menjelaskan apa itu kerja, energi kinetik dan daya, dan bagaimana ketiganya menyelesaikan soal gerak tanpa menghitung waktu. ¦ This chapter explains what work, kinetic energy and power are, and how they solve problems of motion without computing time.', String.raw`
+. Sebuah mobil direm dari laju 100 km/jam. Ada dua pertanyaan yang bisa diajukan: berapa **lama** sampai berhenti, dan berapa **jauh**. [Momentum](#/physics/lessons/fi-momentum) menjawab yang pertama, sebab impuls adalah gaya yang dijumlahkan sepanjang waktu. Bab ini membahas besaran yang menjawab yang kedua, yaitu gaya yang dijumlahkan sepanjang **jarak**. Kalau sebuah soal tidak menyebut waktu sama sekali, cara ini biasanya yang paling pendek. ¦ A car brakes from a speed of 100 km/h. Two questions can be asked: how **long** until it stops, and how **far**. [Momentum](#/physics/lessons/fi-momentum) answers the first, since impulse is force added up over time. This chapter is about the quantity that answers the second, force added up over **distance**. If a problem never mentions time, this route is usually the shortest.
+# Kerja dan energi kinetik ¦ Work and kinetic energy
+. Hanya bagian gaya yang searah dengan perpindahan yang mengubah laju benda. Untuk mengambil bagian itu kita memakai [hasil kali titik](#/math/lessons/mv-vektor) $\vec F\cdot d\vec r=F\,dr\cos\theta$, dengan $\theta$ sudut antara gaya dan perpindahan kecil $d\vec r$. ¦ Only the part of a force along the displacement changes the speed of a body. To pick out that part we use the [dot product](#/math/lessons/mv-vektor) $\vec F\cdot d\vec r=F\,dr\cos\theta$, with $\theta$ the angle between the force and the small displacement $d\vec r$.
+: Kerja $W$ ¦ Work $W$ :: $W=\int\vec F\cdot d\vec r$, yaitu gaya dikali perpindahan yang searah dengannya, dijumlahkan sepanjang lintasan. Satuannya joule: 1 J = 1 N·m. ¦ $W=\int\vec F\cdot d\vec r$, force times the displacement along it, added up along the path. Its unit is the joule: 1 J = 1 N·m.
+: Energi kinetik $K$ ¦ Kinetic energy $K$ :: $K=\frac12mv^2$, energi yang dimiliki benda bermassa $m$ karena bergerak dengan laju $v$. Satuannya juga joule. ¦ $K=\frac12mv^2$, the energy a body of mass $m$ has because it moves at speed $v$. Its unit is the joule as well.
+. Kerja bisa negatif. Gesekan berlawanan arah dengan gerak, sehingga $\cos\theta=-1$, dan kerjanya mengurangi energi kinetik. ¦ Work can be negative. Friction points against the motion, so $\cos\theta=-1$, and its work reduces the kinetic energy.
+{! (Teorema kerja-energi) Kerja semua gaya bersama-sama sama dengan perubahan energi kinetik: $\int\vec F\cdot d\vec r=\frac12mv_2^2-\frac12mv_1^2$. ¦ (The work-energy theorem) The work of all forces together equals the change of kinetic energy: $\int\vec F\cdot d\vec r=\frac12mv_2^2-\frac12mv_1^2$.
+. **Asumsi:** massanya tetap, kerangkanya inersia, dan bendanya diperlakukan sebagai titik. $\vec F$ adalah jumlah semua gaya, dan $v_1$ dan $v_2$ laju di awal dan di akhir. ¦ **Assumption:** the mass is constant, the frame is inertial, and the body is treated as a point. $\vec F$ is the sum of all forces, and $v_1$ and $v_2$ are the speeds at the start and the end.
+. **Langkah 1: turunkan energi kinetik.** Tulis $v^2=\vec v\cdot\vec v$ dan pakai aturan hasil kali. Dua sukunya sama, sehingga faktor $\frac12$ hilang. ¦ **Step 1: differentiate the kinetic energy.** Write $v^2=\vec v\cdot\vec v$ and use the product rule. The two terms are equal, so the factor $\frac12$ goes.
+= \frac{d}{dt}\left(\tfrac12m\,\vec v\cdot\vec v\right)=m\vec a\cdot\vec v=\vec F\cdot\vec v
+. Tanda sama dengan yang terakhir adalah hukum kedua Newton. ¦ The last equals sign is Newton's second law.
+. **Langkah 2: integralkan terhadap waktu.** Karena $\vec v\,dt=d\vec r$, didapat $\Delta K=\int\vec F\cdot\vec v\,dt=\int\vec F\cdot d\vec r$. $\blacksquare$ ¦ **Step 2: integrate over time.** Because $\vec v\,dt=d\vec r$, we get $\Delta K=\int\vec F\cdot\vec v\,dt=\int\vec F\cdot d\vec r$. $\blacksquare$
+. **Artinya.** Waktu sudah hilang dari rumusnya. Untuk mobil yang direm dengan gaya tetap $F$ berlaku $Fd=\frac12mv^2$, jadi jarak berhenti menjadi empat kali lipat kalau lajunya dua kali lipat. ¦ **What it means.** Time has vanished from the formula. For a car braked by a constant force $F$ we have $Fd=\frac12mv^2$, so the stopping distance is four times as long at twice the speed.
+. **Batas berlakunya:** untuk benda yang bisa berubah bentuk, gaya yang bekerja di titik yang **diam** tidak melakukan kerja, walaupun gaya itu mempercepat pusat massanya. Saat kamu melompat, lantai mendorongmu ke atas tetapi tidak memberi energi. Energinya datang dari ototmu. ¦ **Where it stops:** for a body that can change shape, a force acting at a point at **rest** does no work, even though it accelerates the centre of mass. When you jump, the floor pushes you up but gives no energy. The energy comes from your muscles.
 }
-. Gaya yang tegak lurus gerak (normal, tegangan bandul, gaya magnet) nggak pernah bekerja. Daya adalah $P=\vec F\cdot\vec v$. ¦ A force perpendicular to the motion (normal force, pendulum tension, magnetic force) never does work. Power is $P=\vec F\cdot\vec v$.
-{= Mobil 1000 kg dengan daya tetap 60 kW ke roda. Berapa lama 0 sampai 100 km/jam, dan seberapa jauh? ¦ A 1000 kg car with a constant 60 kW at the wheels. How long from 0 to 100 km/h, and how far?
-. $Pt=\frac12mv^2$: $t=\frac{1000\cdot27.8^2}{2\cdot60000}=6.4$ s. $v=\sqrt{\frac{2Pt}m}$, jadi $x=\frac23vt=119$ m. ¦ $Pt=\frac12mv^2$: $t=\frac{1000\cdot27.8^2}{2\cdot60000}=6.4$ s. $v=\sqrt{\frac{2Pt}m}$, so $x=\frac23vt=119$ m.
-. Di awal rumusnya memberi percepatan tak hingga. Mobil sungguhan dibatasi ban ($a\le\mu g$) dulu, baru mesinnya. ¦ At the start the formula gives infinite acceleration. A real car is limited by its tyres first ($a\le\mu g$), then by its engine.
+# Daya ¦ Power
+: Daya $P$ ¦ Power $P$ :: kerja per satuan waktu. Untuk gaya $\vec F$ pada benda berkecepatan $\vec v$ berlaku $P=\vec F\cdot\vec v$. Satuannya watt: 1 W = 1 J/s. ¦ work per unit time. For a force $\vec F$ on a body of velocity $\vec v$ we have $P=\vec F\cdot\vec v$. Its unit is the watt: 1 W = 1 J/s.
+. Gaya yang selalu tegak lurus dengan gerak tidak pernah melakukan kerja, sebab $\cos90°=0$. Contohnya gaya normal di bidang yang diam, tegangan tali bandul, dan gaya magnet. Gaya seperti itu hanya membelokkan benda. ¦ A force that is always perpendicular to the motion never does work, since $\cos90°=0$. Examples are the normal force of a surface at rest, the tension of a pendulum string, and the magnetic force. Such a force only changes the direction of motion.
+{= Mobil 1000 kg menerima daya tetap 60 kW di rodanya. Berapa lama mobil itu dipercepat dari 0 sampai 100 km/jam, dan seberapa jauh jaraknya? ¦ A 1000 kg car receives a constant 60 kW at its wheels. How long does it take from 0 to 100 km/h, and over what distance?
+. **Diketahui:** $m=1000$ kg, $P=60$ kW, dan laju akhir $v=100$ km/jam $=27.8$ m/s. Hambatan udara diabaikan. ¦ **Given:** $m=1000$ kg, $P=60$ kW, and the final speed $v=100$ km/h $=27.8$ m/s. Air drag is neglected.
+. **Waktu.** Energi yang diberikan selama $t$ adalah $Pt$, dan semuanya menjadi energi kinetik: $Pt=\frac12mv^2$. Jadi $t=\frac{1000\cdot27.8^2}{2\cdot60000}=6.4$ s. ¦ **Time.** The energy supplied during $t$ is $Pt$, and all of it becomes kinetic energy: $Pt=\frac12mv^2$. So $t=\frac{1000\cdot27.8^2}{2\cdot60000}=6.4$ s.
+. **Jarak.** Dari persamaan yang sama $v=\sqrt{\frac{2Pt}m}$, yang sebanding dengan $t^{1/2}$. Integralnya $x=\frac23vt=\frac23\cdot27.8\cdot6.4=119$ m. ¦ **Distance.** From the same equation $v=\sqrt{\frac{2Pt}m}$, proportional to $t^{1/2}$. Its integral is $x=\frac23vt=\frac23\cdot27.8\cdot6.4=119$ m.
+. **Di mana model ini gagal.** Pada saat $t=0$ rumusnya memberi percepatan tak hingga. Mobil sungguhan mula-mula dibatasi gesekan bannya, $a\le\mu g$, dan baru kemudian oleh daya mesinnya. ¦ **Where this model fails.** At $t=0$ the formula gives infinite acceleration. A real car is limited first by the friction of its tyres, $a\le\mu g$, and only then by the power of its engine.
 }
 # Gaya yang berubah ¦ Varying forces
-. Pegas $F=-kx$: kerja menarik dari 0 sampai $x$ adalah $\frac12kx^2$. Untuk gaya lain, luas di bawah grafik $F(x)$. ¦ A spring $F=-kx$: the work to stretch from 0 to $x$ is $\frac12kx^2$. For other forces, the area under the $F(x)$ graph.
-{! Menarik benda **perlahan** lewat bukit bentuk apa pun, dengan gaya sepanjang lintasan, butuh kerja $mgh+\mu mgd$, dengan $d$ jarak **mendatar**. ¦ Pulling a body **slowly** over a hill of any shape, with the force along the path, takes work $mgh+\mu mgd$, with $d$ the **horizontal** distance.
-. **Asumsi:** sangat pelan ($v^2/r$ diabaikan), arah tarikannya selalu menyinggung lintasan, dan lintasannya nggak berbalik. ¦ **Assumption:** very slow ($v^2/r$ ignored), the pull always along the path, and the path never doubles back.
-. Di kemiringan $\theta$: $N=mg\cos\theta$, jadi kerja melawan gesekan $\mu mg\cos\theta\,ds=\mu mg\,dx$. Melawan gravitasi $mg\sin\theta\,ds=mg\,dy$. Integralkan. $\blacksquare$ ¦ At slope $\theta$: $N=mg\cos\theta$, so the work against friction is $\mu mg\cos\theta\,ds=\mu mg\,dx$. Against gravity $mg\sin\theta\,ds=mg\,dy$. Integrate. $\blacksquare$
-. **Batas berlakunya:** kalau bergerak cepat, $N$ mendapat tambahan $\pm\frac{mv^2}r$, dan bentuk bukitnya jadi penting. ¦ **Where it stops:** moving fast, $N$ gains $\pm\frac{mv^2}r$, and the shape of the hill matters.
+. Kalau gayanya bergantung pada posisi, kerja adalah luas di bawah grafik $F(x)$. Contoh yang paling penting adalah pegas. ¦ If the force depends on position, the work is the area under the graph of $F(x)$. The most important example is a spring.
+: Tetapan pegas $k$ ¦ Spring constant $k$ :: gaya yang dibutuhkan untuk menarik pegas per meter, dalam N/m. Pegas yang ditarik sejauh $x$ menarik balik dengan $F=-kx$ (hukum Hooke). ¦ the force needed to stretch a spring per metre, in N/m. A spring stretched by $x$ pulls back with $F=-kx$ (Hooke's law).
+. Untuk menarik pegas perlahan dari 0 sampai $x$ kita memberi gaya $kx'$ yang bertambah secara merata. Luas segitiga di bawah grafiknya memberi kerja $\int_0^xkx'\,dx'=\frac12kx^2$. Energi itu tersimpan di dalam pegas. ¦ To stretch a spring slowly from 0 to $x$ we apply a force $kx'$ that grows evenly. The area of the triangle under its graph gives the work $\int_0^xkx'\,dx'=\frac12kx^2$. That energy is stored in the spring.
+{! Menarik benda **perlahan** melewati bukit berbentuk apa pun setinggi $h$, dengan gaya yang selalu sepanjang lintasan, membutuhkan kerja $mgh+\mu mgd$, dengan $d$ jarak **mendatar** dan $\mu$ koefisien gesek. ¦ Pulling a body **slowly** over a hill of any shape and height $h$, with a force always along the path, takes work $mgh+\mu mgd$, with $d$ the **horizontal** distance and $\mu$ the coefficient of friction.
+. **Asumsi:** geraknya sangat pelan, sehingga $\frac{mv^2}r$ boleh diabaikan. Tarikannya selalu menyinggung lintasan, dan lintasannya tidak pernah berbalik arah. ¦ **Assumption:** the motion is very slow, so $\frac{mv^2}r$ may be neglected. The pull is always along the path, and the path never doubles back.
+. **Langkah 1: sepotong kecil lintasan.** Ambil potongan sepanjang $ds$ dengan kemiringan $\theta$. Potongan itu maju mendatar $dx=ds\cos\theta$ dan naik $dy=ds\sin\theta$. ¦ **Step 1: a small piece of the path.** Take a piece of length $ds$ with slope angle $\theta$. It goes forwards by $dx=ds\cos\theta$ and up by $dy=ds\sin\theta$.
+. **Langkah 2: kerja melawan gesekan.** Karena tarikannya sejajar lintasan, gaya normalnya $N=mg\cos\theta$. Kerja melawan gesekan $\mu N\,ds=\mu mg\cos\theta\,ds=\mu mg\,dx$. ¦ **Step 2: work against friction.** Because the pull is along the path, the normal force is $N=mg\cos\theta$. The work against friction is $\mu N\,ds=\mu mg\cos\theta\,ds=\mu mg\,dx$.
+. **Langkah 3: kerja melawan gravitasi.** $mg\sin\theta\,ds=mg\,dy$. ¦ **Step 3: work against gravity.** $mg\sin\theta\,ds=mg\,dy$.
+. **Langkah 4: jumlahkan.** Integral $dx$ sepanjang lintasan adalah $d$, dan integral $dy$ adalah $h$. $\blacksquare$ ¦ **Step 4: add up.** The integral of $dx$ along the path is $d$, and that of $dy$ is $h$. $\blacksquare$
+. **Artinya.** Di lereng yang curam lintasannya lebih panjang, tetapi gaya normalnya lebih kecil. Kedua pengaruh itu tepat saling mengimbangi. ¦ **What it means.** On a steep slope the path is longer, but the normal force is smaller. The two effects balance exactly.
+. **Batas berlakunya:** kalau bendanya bergerak cepat, gaya normalnya mendapat tambahan $\pm\frac{mv^2}r$, dengan $r$ jari-jari kelengkungan lintasan. Bentuk bukitnya lalu ikut menentukan hasilnya. ¦ **Where it stops:** if the body moves fast, the normal force gains $\pm\frac{mv^2}r$, with $r$ the radius of curvature of the path. The shape of the hill then affects the result.
 }
-{= Balok 2 kg didorong pegas ($k=500$ N/m, ditekan 20 cm) di lantai dengan $\mu=0.3$. Sejauh apa ia meluncur dari titik lepas? ¦ A 2 kg block is launched by a spring ($k=500$ N/m, compressed 20 cm) over a floor with $\mu=0.3$. How far does it travel in all?
-. $\frac12\cdot500\cdot0.04=10$ J $=\mu mgd=5.88d$: $d=1.70$ m dihitung dari posisi tertekan. ¦ $\frac12\cdot500\cdot0.04=10$ J $=\mu mgd=5.88d$: $d=1.70$ m, measured from the compressed position.
+{= Sebuah balok 2 kg didorong pegas dengan $k=500$ N/m yang ditekan 20 cm, di lantai dengan $\mu=0.3$. Sejauh apa balok itu bergerak sampai berhenti? ¦ A 2 kg block is pushed by a spring with $k=500$ N/m compressed by 20 cm, over a floor with $\mu=0.3$. How far does the block move before it stops?
+. **Diketahui:** $m=2$ kg, $k=500$ N/m, tekanan pegas $x=0.20$ m, dan $\mu=0.3$. Baloknya tidak menempel pada pegas. ¦ **Given:** $m=2$ kg, $k=500$ N/m, spring compression $x=0.20$ m, and $\mu=0.3$. The block is not attached to the spring.
+. **Persamaan energi.** Balok mulai dari diam dan berakhir diam, jadi jumlah semua kerja nol: $\frac12kx^2-\mu mgd=0$. ¦ **Energy equation.** The block starts at rest and ends at rest, so all the work adds to zero: $\frac12kx^2-\mu mgd=0$.
+. **Hasil.** $\frac12\cdot500\cdot0.04=10$ J dan $\mu mg=5.88$ N, jadi $d=\frac{10}{5.88}=1.70$ m. Jarak ini dihitung dari posisi pegas tertekan, sebab gesekan bekerja sejak awal. ¦ **Result.** $\frac12\cdot500\cdot0.04=10$ J and $\mu mg=5.88$ N, so $d=\frac{10}{5.88}=1.70$ m. This distance is measured from the compressed position, since friction acts from the start.
 }
+# Ringkasan ¦ Summary
+| Besaran atau hasil ¦ Quantity or result | Rumus ¦ Formula | Satuan ¦ Unit |
+| Kerja ¦ Work | $W=\int\vec F\cdot d\vec r$ | J |
+| Energi kinetik ¦ Kinetic energy | $K=\frac12mv^2=\frac{p^2}{2m}$ | J |
+| Teorema kerja-energi ¦ Work-energy theorem | $W_{\text{total}}=\Delta K$ | J |
+| Daya ¦ Power | $P=\vec F\cdot\vec v$ | W |
+| Kerja menarik pegas ¦ Work to stretch a spring | $\frac12kx^2$ | J |
 # Tantangan ¦ Challenges
-{ Pelompat bungee 70 kg, tali 20 m dengan $k=50$ N/m. Seberapa dalam ia jatuh, dan berapa percepatan terbesarnya? ¦ A 70 kg bungee jumper, a 20 m cord with $k=50$ N/m. How far do they fall, and what is the greatest acceleration?
-. $mg(20+x)=\frac12kx^2$: $25x^2-686x-13720=0$, $x=40.9$ m, jadi total 60.9 m. Di dasar $\frac{kx}m-g=19.4$ m/s², hampir $2g$. ¦ $mg(20+x)=\frac12kx^2$: $25x^2-686x-13720=0$, $x=40.9$ m, so 60.9 m in all. At the bottom $\frac{kx}m-g=19.4$ m/s², almost $2g$.
+{ **Lompat bungee.** Seorang pelompat 70 kg memakai tali yang panjang santainya 20 m dan tetapan pegasnya $k=50$ N/m. Hambatan udara diabaikan. Seberapa dalam pelompat itu jatuh, dan berapa percepatan terbesarnya? ¦ **Bungee jumping.** A 70 kg jumper uses a cord with a relaxed length of 20 m and spring constant $k=50$ N/m. Air drag is neglected. How far does the jumper fall, and what is the greatest acceleration?
+. **Persamaan energi.** Di titik terdalam lajunya nol. Gravitasi bekerja sepanjang $20+x$, dan tali menegang sejauh $x$: $mg(20+x)=\frac12kx^2$. ¦ **Energy equation.** At the deepest point the speed is zero. Gravity acts over $20+x$, and the cord stretches by $x$: $mg(20+x)=\frac12kx^2$.
+. **Penyelesaian.** Dengan $mg=686$ N: $25x^2-686x-13720=0$. Akar positifnya $x=40.9$ m, jadi pelompat itu jatuh sejauh 60.9 m. ¦ **Solution.** With $mg=686$ N: $25x^2-686x-13720=0$. The positive root is $x=40.9$ m, so the jumper falls 60.9 m.
+. **Percepatan terbesar.** Percepatan terbesar terjadi di titik terdalam, tempat tali paling tegang: $\frac{kx}m-g=\frac{50\cdot40.9}{70}-9.8=19.4$ m/s² ke atas, hampir $2g$. ¦ **Greatest acceleration.** It occurs at the deepest point, where the cord is tightest: $\frac{kx}m-g=\frac{50\cdot40.9}{70}-9.8=19.4$ m/s² upwards, almost $2g$.
 }
-{ Di kereta berlaju $V$ kamu melempar bola ke depan dengan laju $v$. Kamu memberi $\frac12mv^2$. Orang di tanah melihat energinya bertambah $\frac12m(V+v)^2-\frac12mV^2$, yang jauh lebih besar. Siapa yang membayar selisihnya? ¦ On a train at speed $V$ you throw a ball forwards at $v$. You give it $\frac12mv^2$. Someone on the ground sees its energy grow by $\frac12m(V+v)^2-\frac12mV^2$, far more. Who pays the difference?
-. Selisihnya $mvV$. Saat melempar, kakimu mendorong kereta ke belakang dengan impuls $mv$. Mesin (atau energi kinetik kereta) melakukan kerja $mv\cdot V$ untuk menjaga lajunya. $\blacksquare$ ¦ The difference is $mvV$. While throwing, your feet push the train backwards with impulse $mv$. The engine (or the train's kinetic energy) does work $mv\cdot V$ to keep its speed. $\blacksquare$
-. Kerja bergantung kerangka, tapi teorema kerja-energi benar di semuanya. ¦ Work depends on the frame, yet the work-energy theorem holds in all of them.
+{ **Energi di kereta.** Di dalam kereta yang berlaju $V$ kamu melempar bola bermassa $m$ ke depan dengan laju $v$ terhadap kereta. Menurutmu bola itu mendapat energi $\frac12mv^2$. Orang di tanah melihat energinya bertambah $\frac12m(V+v)^2-\frac12mV^2$, yang jauh lebih besar. Dari mana datangnya selisih itu? ¦ **Energy on a train.** Inside a train moving at speed $V$ you throw a ball of mass $m$ forwards at speed $v$ relative to the train. To you the ball gains the energy $\frac12mv^2$. Someone on the ground sees its energy grow by $\frac12m(V+v)^2-\frac12mV^2$, which is far more. Where does the difference come from?
+. **Besar selisihnya.** Jabarkan kuadratnya: $\frac12m(V+v)^2-\frac12mV^2-\frac12mv^2=mvV$. ¦ **Size of the difference.** Expand the square: $\frac12m(V+v)^2-\frac12mV^2-\frac12mv^2=mvV$.
+. **Yang memberi energi itu.** Saat melempar, kakimu mendorong lantai kereta ke belakang dengan impuls $mv$. Supaya lajunya tetap, mesin kereta harus memberi impuls yang sama ke depan. Gaya mesin bekerja pada kereta yang berlaju $V$, jadi kerjanya $mv\cdot V$. Nilai ini tepat sama dengan selisih tadi. $\blacksquare$ ¦ **Who supplies it.** While you throw, your feet push the floor of the train backwards with impulse $mv$. To keep its speed, the engine must supply the same impulse forwards. The engine's force acts on a train moving at $V$, so its work is $mv\cdot V$. This is exactly the difference. $\blacksquare$
+. **Artinya.** Besarnya kerja dan energi kinetik bergantung pada kerangka acuan, tetapi teorema kerja-energi berlaku di setiap kerangka inersia. ¦ **What it means.** The amounts of work and kinetic energy depend on the frame of reference, yet the work-energy theorem holds in every inertial frame.
 }
-{ Roket membakar bahan bakar yang sama banyak di tempat jauh dari planet, atau saat melintas cepat di dekat planet. Mana yang memberi energi lebih besar? ¦ A rocket burns the same fuel far from a planet, or while passing it at high speed. Which gives more energy?
-. Dorongan singkat memberi $\Delta v$ yang sama, tapi $\Delta K=mv\Delta v+\frac12m\Delta v^2$ lebih besar kalau $v$ besar. Namanya efek Oberth, dan karena itu wahana menyalakan mesin di titik terdekatnya. ¦ A short burn gives the same $\Delta v$, but $\Delta K=mv\Delta v+\frac12m\Delta v^2$ is larger when $v$ is large. It is called the Oberth effect, and it is why probes fire their engines at closest approach.
-. Energi tambahannya diambil dari bahan bakar yang dibuang: ia tertinggal lebih dalam di sumur gravitasi. ¦ The extra energy comes from the fuel thrown out: it is left deeper in the gravity well.
+{ **Menyalakan roket di dekat planet.** Sebuah roket membakar sejumlah bahan bakar yang sama, sekali di tempat yang jauh dari planet saat lajunya kecil, dan sekali saat melintas cepat di dekat planet. Di mana energi kinetik roket bertambah lebih banyak? ¦ **Firing a rocket near a planet.** A rocket burns the same amount of fuel, once far from a planet while moving slowly, and once while passing close to it at high speed. Where does the kinetic energy of the rocket grow more?
+. **Perbandingan.** Pembakaran singkat memberi pertambahan laju $\Delta v$ yang sama di kedua tempat, menurut [persamaan roket](#/physics/lessons/fi-massa). Energi kinetiknya bertambah $\Delta K=mv\Delta v+\frac12m\Delta v^2$, dan suku pertama lebih besar kalau $v$ besar. ¦ **Comparison.** A short burn gives the same gain in speed $\Delta v$ in both places, by the [rocket equation](#/physics/lessons/fi-massa). The kinetic energy grows by $\Delta K=mv\Delta v+\frac12m\Delta v^2$, and the first term is larger when $v$ is large.
+. **Kesimpulan.** Pembakaran di dekat planet memberi energi lebih banyak. Ini disebut efek Oberth, dan karena itu wahana antariksa menyalakan mesinnya di titik terdekat dengan planet. ¦ **Conclusion.** Burning near the planet gives more energy. This is called the Oberth effect, and it is why spacecraft fire their engines at the point closest to the planet.
+. **Asal energinya.** Gas yang dibuang tertinggal lebih dekat ke planet dengan energi yang lebih rendah. Energi yang hilang dari gas itulah yang didapat roketnya. ¦ **Where the energy comes from.** The expelled gas is left closer to the planet with lower energy. What the gas loses, the rocket gains.
 }
-? Momentum benda dijadikan dua kali. Energi kinetiknya? ¦ A body's momentum doubles. Its kinetic energy?
+? Momentum sebuah benda bermassa tetap menjadi dua kali lipat. Menjadi berapa kali energi kinetiknya? ¦ The momentum of a body of constant mass doubles. By what factor does its kinetic energy grow?
 + 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
 - 8 kali ¦ 8 times
 - $\sqrt2$ kali ¦ $\sqrt2$ times
-^ $\frac{p^2}{2m}$.
-? Kerja gravitasi pada satelit di orbit lingkaran, satu putaran? ¦ The work gravity does on a satellite in circular orbit, per turn?
+^ $K=\frac{p^2}{2m}$, jadi energi kinetik sebanding dengan kuadrat momentum. ¦ $K=\frac{p^2}{2m}$, so the kinetic energy is proportional to the square of the momentum.
+? Sebuah satelit bermassa $m$ berada di orbit lingkaran berjari-jari $r$. Berapa kerja gravitasi pada satelit itu selama satu putaran? ¦ A satellite of mass $m$ is in a circular orbit of radius $r$. How much work does gravity do on it during one turn?
 + 0
 - $2\pi rmg$
 - $mgr$
 - $\frac12mv^2$
-^ Selalu tegak lurus geraknya. ¦ Always perpendicular to the motion.
-? Truk dan mobil berenergi kinetik sama, gaya rem sama. Jarak berhentinya? ¦ A lorry and a car have equal kinetic energy and equal braking force. Their stopping distances?
-+ Sama ¦ Equal
-- Truk lebih jauh ¦ The lorry's is longer
-- Mobil lebih jauh ¦ The car's is longer
-- Bergantung pada laju ¦ It depends on speed
-^ $Fd=K$. Waktunya yang beda. ¦ $Fd=K$. The times differ.
-? Gaya $F=6x^2$ N dari 0 sampai 2 m. Kerjanya? ¦ A force $F=6x^2$ N from 0 to 2 m. The work?
+^ Gravitasi mengarah ke pusat, selalu tegak lurus dengan arah gerak, jadi hasil kali titiknya nol. ¦ Gravity points to the centre, always perpendicular to the direction of motion, so the dot product is zero.
+? Sebuah truk dan sebuah mobil punya energi kinetik yang sama dan direm dengan gaya yang sama. Bagaimana perbandingan jarak berhentinya? ¦ A lorry and a car have the same kinetic energy and brake with the same force. How do their stopping distances compare?
++ Jaraknya sama ¦ They are equal
+- Truk butuh jarak lebih jauh ¦ The lorry needs a longer distance
+- Mobil butuh jarak lebih jauh ¦ The car needs a longer distance
+- Bergantung pada laju masing-masing ¦ It depends on their speeds
+^ Dari $Fd=K$ jaraknya sama. Yang berbeda adalah waktunya, sebab momentum truk lebih besar. ¦ From $Fd=K$ the distances are equal. What differs is the time, because the lorry has more momentum.
+? Sebuah gaya $F=6x^2$ N (dengan $x$ dalam meter) bekerja searah gerak dari $x=0$ sampai $x=2$ m. Berapa kerjanya? ¦ A force $F=6x^2$ N (with $x$ in metres) acts along the motion from $x=0$ to $x=2$ m. How much work does it do?
 + 16 J
 - 48 J
 - 24 J
 - 12 J
-^ $2x^3$.
-? Mesin 30 kW mendorong mobil pada 30 m/s tetap. Gaya hambat totalnya? ¦ An engine gives 30 kW at a steady 30 m/s. The total drag?
+^ $\int_0^26x^2\,dx=2x^3\big|_0^2=16$ J. ¦ The work is the integral $\int_0^26x^2\,dx=2x^3\big|_0^2=16$ J.
+? Mesin mobil memberi 30 kW di roda saat mobil melaju tetap pada 30 m/s. Berapa jumlah semua gaya hambatnya? ¦ A car's engine gives 30 kW at the wheels while the car travels at a steady 30 m/s. What is the total drag on it?
 + 1000 N
 - 900 N
 - 900 kN
-- 0
-^ $\frac Pv$.
-? Hambatan udara $\propto v^2$. Daya untuk laju dua kali? ¦ Air drag $\propto v^2$. The power for twice the speed?
+- 0 N
+^ Pada laju tetap gaya dorong sama dengan gaya hambat, dan $F=\frac Pv=\frac{30\,000}{30}=1000$ N. ¦ At steady speed the driving force equals the drag, and $F=\frac Pv=\frac{30\,000}{30}=1000$ N.
+? Hambatan udara sebanding dengan $v^2$. Menjadi berapa kali daya yang dibutuhkan untuk melaju dua kali lebih cepat? ¦ Air drag is proportional to $v^2$. By what factor does the power needed grow when the speed doubles?
 + 8 kali ¦ 8 times
 - 4 kali ¦ 4 times
 - 2 kali ¦ 2 times
 - 16 kali ¦ 16 times
-^ $Fv\propto v^3$.
+^ Daya adalah $Fv$, jadi sebanding dengan $v^2\cdot v=v^3$, dan $2^3=8$. ¦ Power is $Fv$, so it is proportional to $v^2\cdot v=v^3$, and $2^3=8$.
 `),
 
-lesson('fi-potensial', 'fi-kekal', 'Energi potensial dan kestabilan ¦ Potential energy and stability', 'Kalau kerja nggak bergantung pada jalannya, gayanya cukup digambar sebagai lereng. Benda meluncur, berayun, atau terjebak di sana. ¦ If work does not depend on the path, a force can be drawn as a slope. Bodies slide, swing or get trapped on it.', String.raw`
-. Grafik energi potensial adalah peta. Tanpa menyelesaikan satu persamaan gerak pun, kamu bisa melihat di mana benda setimbang, di mana ia berbalik, dan apakah ia bisa lepas. ¦ A graph of potential energy is a map. Without solving a single equation of motion you can see where a body balances, where it turns back, and whether it can escape.
-{! Untuk gaya yang hanya bergantung posisi di satu dimensi, $U(x)=-\int^xF\,dx'$ membuat $\frac12mv^2+U(x)$ tetap, dan $F=-\frac{dU}{dx}$. ¦ For a force depending only on position in one dimension, $U(x)=-\int^xF\,dx'$ makes $\frac12mv^2+U(x)$ constant, and $F=-\frac{dU}{dx}$.
-. **Asumsi:** $F$ kontinu dan hanya fungsi $x$. ¦ **Assumption:** $F$ is continuous and a function of $x$ alone.
-= \frac d{dt}\left(\tfrac12mv^2+U\right)=mv\dot v+\frac{dU}{dx}v=v\,(m\dot v-F)=0\quad\blacksquare
-. **Batas berlakunya:** gesekan bergantung pada **arah** gerak, jadi nggak punya $U$. Di dua dan tiga dimensi $F(\vec r)$ saja belum cukup: kerjanya mengelilingi lintasan tertutup harus nol. ¦ **Where it stops:** friction depends on the **direction** of motion, so it has no $U$. In two and three dimensions $F(\vec r)$ is not enough: its work round every closed path must vanish.
+lesson('fi-potensial', 'fi-kekal', 'Energi potensial dan kestabilan ¦ Potential energy and stability', 'Bab ini menjelaskan energi potensial, cara membaca gerak dari grafiknya, dan kapan sebuah posisi setimbang stabil atau tidak stabil. ¦ This chapter explains potential energy, how to read motion from its graph, and when an equilibrium is stable or unstable.', String.raw`
+. Letakkan kelereng di dalam mangkuk, lalu dorong sedikit. Kelereng itu berayun dan kembali ke dasar. Letakkan kelereng yang sama di puncak mangkuk yang dibalik, dan sentuhan sekecil apa pun membuatnya jatuh. Di kedua tempat jumlah gayanya nol, tetapi perilakunya berlawanan. Energi potensial membuat perbedaan itu bisa dilihat dari sebuah grafik, tanpa menyelesaikan persamaan gerak. ¦ Put a marble in a bowl and push it a little. It swings and returns to the bottom. Put the same marble on top of an upturned bowl, and the slightest touch makes it fall. In both places the forces add to zero, yet the behaviour is opposite. Potential energy lets us see that difference from a graph, without solving an equation of motion.
+# Energi potensial ¦ Potential energy
+. Di [bab sebelumnya](#/physics/lessons/fi-kerja) kerja dihitung sepanjang lintasan. Untuk beberapa gaya, misalnya berat, kerjanya hanya bergantung pada posisi awal dan akhir. Mengangkat buku 1 m butuh kerja $mg\cdot1$ m, lewat jalan mana pun. Kerja itu tidak hilang: kalau bukunya dilepas, gravitasi mengembalikannya sebagai energi kinetik. ¦ In the [previous chapter](#/physics/lessons/fi-kerja) work was computed along a path. For some forces, such as weight, the work depends only on the initial and final positions. Lifting a book by 1 m takes work $mg\cdot1$ m, by whatever route. That work is not lost: if the book is released, gravity gives it back as kinetic energy.
+: Gaya konservatif ¦ Conservative force :: gaya yang kerjanya antara dua titik tidak bergantung pada lintasan. Sama artinya: kerjanya mengelilingi setiap lintasan tertutup nol. ¦ a force whose work between two points does not depend on the path. Equivalently, its work round every closed path is zero.
+: Energi potensial $U$ ¦ Potential energy $U$ :: energi yang tersimpan karena posisi, didefinisikan untuk gaya konservatif sebagai $U(x)=-\int^xF\,dx'$. Titik nolnya boleh dipilih bebas. ¦ energy stored because of position, defined for a conservative force as $U(x)=-\int^xF\,dx'$. Its zero may be chosen freely.
+: Energi mekanik $E$ ¦ Mechanical energy $E$ :: jumlah energi kinetik dan energi potensial, $E=\frac12mv^2+U(x)$. ¦ the sum of kinetic and potential energy, $E=\frac12mv^2+U(x)$.
+{! Untuk gaya yang hanya bergantung pada posisi di satu dimensi, $U(x)=-\int^xF\,dx'$ membuat $\frac12mv^2+U(x)$ tetap, dan $F=-\frac{dU}{dx}$. ¦ For a force depending only on position in one dimension, $U(x)=-\int^xF\,dx'$ makes $\frac12mv^2+U(x)$ constant, and $F=-\frac{dU}{dx}$.
+. **Asumsi:** $F$ kontinu, hanya bergantung pada $x$, dan merupakan satu-satunya gaya yang melakukan kerja. ¦ **Assumption:** $F$ is continuous, depends only on $x$, and is the only force that does work.
+. **Langkah 1: gaya dari $U$.** Turunan integral terhadap batas atasnya adalah fungsi yang diintegralkan. Jadi $\frac{dU}{dx}=-F$. ¦ **Step 1: the force from $U$.** The derivative of an integral with respect to its upper limit is the function being integrated. So $\frac{dU}{dx}=-F$.
+. **Langkah 2: turunkan energi mekanik terhadap waktu.** Untuk suku $U(x(t))$ pakai aturan rantai. ¦ **Step 2: differentiate the mechanical energy with respect to time.** For the term $U(x(t))$ use the chain rule.
+= \frac d{dt}\left(\tfrac12mv^2+U\right)=mv\dot v+\frac{dU}{dx}v=v\,(m\dot v-F)=0
+. Tanda kurung terakhir nol menurut hukum kedua Newton. $\blacksquare$ ¦ The last bracket is zero by Newton's second law. $\blacksquare$
+. **Artinya.** Gaya selalu mengarah ke tempat dengan $U$ lebih rendah, dan besarnya sama dengan kemiringan grafik $U$. Menggeser seluruh grafik naik atau turun tidak mengubah apa pun. ¦ **What it means.** The force always points towards lower $U$, and its size is the slope of the graph of $U$. Shifting the whole graph up or down changes nothing.
+. **Batas berlakunya:** gesekan bergantung pada **arah** gerak, bukan hanya pada posisi, jadi tidak punya energi potensial. Di dua dan tiga dimensi gaya yang bergantung pada posisi saja belum tentu konservatif: kerjanya mengelilingi setiap lintasan tertutup harus nol. ¦ **Where it stops:** friction depends on the **direction** of motion, not only on position, so it has no potential energy. In two and three dimensions a force depending on position alone need not be conservative: its work round every closed path must be zero.
 }
-| Gaya ¦ Force | $U$
-| Berat ¦ Weight | $mgy$
-| Pegas ¦ Spring | $\frac12kx^2$
-| Gravitasi ¦ Gravity | $-\frac{GMm}r$
-| Muatan ¦ Charges | $\frac{q_1q_2}{4\pi\varepsilon_0r}$
+. Tabel ini memuat energi potensial yang paling sering dipakai. $y$ adalah ketinggian, $x$ regangan pegas dengan tetapan $k$, dan $r$ jarak antara kedua benda. $G$ adalah tetapan gravitasi, $M$ dan $m$ kedua massanya, $q_1$ dan $q_2$ kedua muatan listriknya, dan $\varepsilon_0$ tetapan listrik. ¦ This table holds the potential energies used most often. $y$ is height, $x$ the stretch of a spring with constant $k$, and $r$ the distance between the two bodies. $G$ is the gravitational constant, $M$ and $m$ the two masses, $q_1$ and $q_2$ the two electric charges, and $\varepsilon_0$ the electric constant.
+| Gaya ¦ Force | Energi potensial $U$ ¦ Potential energy $U$ | $U=0$ dipilih di ¦ $U=0$ is chosen at |
+| Berat di dekat permukaan ¦ Weight near the surface | $mgy$ | $y=0$ |
+| Pegas ¦ Spring | $\frac12kx^2$ | pegas santai ¦ relaxed spring |
+| Gravitasi dua massa ¦ Gravity of two masses | $-\frac{GMm}r$ | jarak tak hingga ¦ infinite distance |
+| Dua muatan listrik ¦ Two electric charges | $\frac{q_1q_2}{4\pi\varepsilon_0r}$ | jarak tak hingga ¦ infinite distance |
 # Membaca grafiknya ¦ Reading the graph
-& fi-potensial $U=\frac14x^4-\frac a2x^2$ dan gayanya. Naikkan $a$ lewat nol: satu lembah pecah jadi dua. ¦ $U=\frac14x^4-\frac a2x^2$ and its force. Raise $a$ through zero: one valley splits into two.
-* Gerak hanya mungkin di tempat $E\ge U(x)$. Titik $E=U$ adalah titik balik. ¦ Motion is possible only where $E\ge U(x)$. Points with $E=U$ are turning points.
-* $U'=0$ setimbang; $U''>0$ stabil, $U''<0$ nggak stabil. ¦ $U'=0$ is equilibrium; $U''>0$ stable, $U''<0$ unstable.
-{! Di dekat minimum $x_0$ dengan $U''(x_0)>0$, benda berayun dengan $\omega=\sqrt{\frac{U''(x_0)}m}$. ¦ Near a minimum $x_0$ with $U''(x_0)>0$ a body oscillates with $\omega=\sqrt{\frac{U''(x_0)}m}$.
-. **Asumsi:** simpangannya cukup kecil sehingga suku pangkat tiga diabaikan. ¦ **Assumption:** the displacement is small enough to drop the cubic term.
-. Taylor: $U\approx U_0+0+\frac12U''(x_0)(x-x_0)^2$, jadi $m\ddot x=-U''(x_0)(x-x_0)$. $\blacksquare$ **Setiap** lembah yang mulus adalah pegas kalau dilihat cukup dekat. ¦ Taylor: $U\approx U_0+0+\frac12U''(x_0)(x-x_0)^2$, so $m\ddot x=-U''(x_0)(x-x_0)$. $\blacksquare$ **Every** smooth valley is a spring if you look closely enough.
-. **Batas berlakunya:** kalau $U''(x_0)=0$ (misalnya $U=\alpha x^4$), periodenya bergantung pada amplitudo: $T\propto\frac1A$. ¦ **Where it stops:** if $U''(x_0)=0$ (say $U=\alpha x^4$) the period depends on amplitude: $T\propto\frac1A$.
+. Gambarkan $U(x)$, lalu tarik garis mendatar setinggi energi mekanik $E$. Jarak dari grafik sampai garis itu adalah energi kinetiknya. Energi kinetik tidak pernah negatif, jadi benda hanya bisa berada di tempat dengan $U(x)\le E$. ¦ Draw $U(x)$, then a horizontal line at the height of the mechanical energy $E$. The distance from the graph up to that line is the kinetic energy. Kinetic energy is never negative, so the body can only be where $U(x)\le E$.
+: Titik balik ¦ Turning point :: titik dengan $U(x)=E$. Di sana lajunya nol dan benda berbalik arah. ¦ a point with $U(x)=E$. There the speed is zero and the body turns back.
+: Titik setimbang ¦ Equilibrium :: titik dengan $U'(x)=0$, tempat gayanya nol. ¦ a point with $U'(x)=0$, where the force is zero.
+* **Stabil** kalau $U''>0$: titiknya di dasar lembah. Kalau benda digeser sedikit, gayanya mengarah kembali. ¦ **Stable** if $U''>0$: the point is at the bottom of a valley. If the body is moved a little, the force points back.
+* **Tidak stabil** kalau $U''<0$: titiknya di puncak bukit. Kalau benda digeser sedikit, gayanya mendorong lebih jauh. ¦ **Unstable** if $U''<0$: the point is on top of a hill. If the body is moved a little, the force pushes it further away.
+& fi-potensial $U=\frac14x^4-\frac a2x^2$ dan gayanya. Naikkan $a$ melewati nol: titik setimbang di tengah berubah dari stabil menjadi tidak stabil, dan satu lembah pecah menjadi dua. ¦ $U=\frac14x^4-\frac a2x^2$ and its force. Raise $a$ through zero: the equilibrium in the middle changes from stable to unstable, and one valley splits into two.
+# Ayunan kecil di dekat dasar lembah ¦ Small oscillations near the bottom of a valley
+{! Di dekat minimum $x_0$ dengan $U''(x_0)>0$ benda bermassa $m$ berayun dengan frekuensi sudut $\omega=\sqrt{\frac{U''(x_0)}m}$. ¦ Near a minimum $x_0$ with $U''(x_0)>0$ a body of mass $m$ oscillates with angular frequency $\omega=\sqrt{\frac{U''(x_0)}m}$.
+. **Asumsi:** simpangan dari $x_0$ cukup kecil sehingga suku pangkat tiga di deret Taylor boleh diabaikan. Frekuensi sudut $\omega$ dalam rad/s, dan satu ayunan penuh berlangsung selama $T=\frac{2\pi}\omega$. ¦ **Assumption:** the displacement from $x_0$ is small enough to neglect the cubic term of the Taylor series. The angular frequency $\omega$ is in rad/s, and one full swing takes $T=\frac{2\pi}\omega$.
+. **Langkah 1: deret Taylor.** Dengan [deret Taylor](#/math/lessons/ka-aproksimasi) di sekitar $x_0$ berlaku $U\approx U(x_0)+U'(x_0)(x-x_0)+\frac12U''(x_0)(x-x_0)^2$. Suku tengahnya nol, sebab $x_0$ sebuah minimum. ¦ **Step 1: Taylor series.** With the [Taylor series](#/math/lessons/ka-aproksimasi) about $x_0$ we have $U\approx U(x_0)+U'(x_0)(x-x_0)+\frac12U''(x_0)(x-x_0)^2$. The middle term is zero, since $x_0$ is a minimum.
+. **Langkah 2: gayanya.** Turunkan dan balik tandanya: $m\ddot x=-U''(x_0)(x-x_0)$. Bentuknya sama dengan hukum Hooke dengan tetapan pegas $k=U''(x_0)$. ¦ **Step 2: the force.** Differentiate and change the sign: $m\ddot x=-U''(x_0)(x-x_0)$. This has the form of Hooke's law with spring constant $k=U''(x_0)$.
+. **Langkah 3: geraknya.** Fungsi $x-x_0=A\cos\omega t$ memenuhi persamaan itu kalau $m\omega^2=U''(x_0)$. $\blacksquare$ ¦ **Step 3: the motion.** The function $x-x_0=A\cos\omega t$ satisfies the equation if $m\omega^2=U''(x_0)$. $\blacksquare$
+. **Artinya.** **Setiap** lembah yang mulus berperilaku seperti pegas kalau dilihat dari cukup dekat. Karena itu model pegas muncul di hampir semua cabang fisika. ¦ **What it means.** **Every** smooth valley behaves like a spring if you look closely enough. That is why the model of a spring appears in almost every branch of physics.
+. **Batas berlakunya:** kalau $U''(x_0)=0$, misalnya untuk $U=\alpha x^4$, tidak ada suku kuadrat yang tersisa. Periodenya lalu bergantung pada amplitudo $A$, yaitu $T\propto\frac1A$. ¦ **Where it stops:** if $U''(x_0)=0$, for example for $U=\alpha x^4$, no quadratic term is left. The period then depends on the amplitude $A$, namely $T\propto\frac1A$.
 }
-{= Dua atom argon: $U=\varepsilon\left[\left(\frac{r_0}r\right)^{12}-2\left(\frac{r_0}r\right)^6\right]$ dengan $\varepsilon=1.65\cdot10^{-21}$ J, $r_0=0.382$ nm. Seberapa kaku "pegas"-nya? ¦ Two argon atoms: $U=\varepsilon\left[\left(\frac{r_0}r\right)^{12}-2\left(\frac{r_0}r\right)^6\right]$ with $\varepsilon=1.65\cdot10^{-21}$ J, $r_0=0.382$ nm. How stiff is their "spring"?
-. $U'(r_0)=0$ dan $U''(r_0)=\frac{\varepsilon}{r_0^2}(156-84)=\frac{72\varepsilon}{r_0^2}=0.81$ N/m: sekaku pegas mainan, tapi di antara dua atom. ¦ $U'(r_0)=0$ and $U''(r_0)=\frac{\varepsilon}{r_0^2}(156-84)=\frac{72\varepsilon}{r_0^2}=0.81$ N/m: like a toy spring, but between two atoms.
+{= Energi potensial dua atom argon berjarak $r$ kira-kira $U=\varepsilon\left[\left(\frac{r_0}r\right)^{12}-2\left(\frac{r_0}r\right)^6\right]$ dengan $\varepsilon=1.65\cdot10^{-21}$ J dan $r_0=0.382$ nm. Berapa tetapan pegas ikatan keduanya? ¦ The potential energy of two argon atoms at distance $r$ is roughly $U=\varepsilon\left[\left(\frac{r_0}r\right)^{12}-2\left(\frac{r_0}r\right)^6\right]$ with $\varepsilon=1.65\cdot10^{-21}$ J and $r_0=0.382$ nm. What is the spring constant of the bond between them?
+. **Arti suku-sukunya.** Suku pertama adalah tolakan kuat saat kedua atom terlalu dekat. Suku kedua adalah tarikan lemah saat keduanya lebih jauh. ¦ **What the terms mean.** The first term is the strong repulsion when the atoms are too close. The second is the weak attraction when they are further apart.
+. **Titik setimbang.** $U'=\varepsilon\left(-\frac{12r_0^{12}}{r^{13}}+\frac{12r_0^6}{r^7}\right)$, yang nol di $r=r_0$. ¦ **Equilibrium.** $U'=\varepsilon\left(-\frac{12r_0^{12}}{r^{13}}+\frac{12r_0^6}{r^7}\right)$, which is zero at $r=r_0$.
+. **Turunan kedua.** Di $r=r_0$: $U''(r_0)=\frac{\varepsilon}{r_0^2}(156-84)=\frac{72\varepsilon}{r_0^2}=0.81$ N/m. ¦ **Second derivative.** At $r=r_0$: $U''(r_0)=\frac{\varepsilon}{r_0^2}(156-84)=\frac{72\varepsilon}{r_0^2}=0.81$ N/m.
+. **Artinya.** Tetapan ini sebesar tetapan pegas mainan yang lunak, padahal menghubungkan dua atom. ¦ **What it means.** This constant is like that of a soft toy spring, although it connects two atoms.
 }
-{= Benda kecil meluncur dari puncak bola licin berjari-jari $R$. Di sudut mana ia lepas? ¦ A small body slides from the top of a smooth sphere of radius $R$. At which angle does it leave?
-. Energi: $v^2=2gR(1-\cos\theta)$. Lepas saat $N=mg\cos\theta-\frac{mv^2}R=0$: $\cos\theta=\frac23$, $\theta=48.2°$. ¦ Energy: $v^2=2gR(1-\cos\theta)$. It leaves when $N=mg\cos\theta-\frac{mv^2}R=0$: $\cos\theta=\frac23$, $\theta=48.2°$.
-. Kebalikannya: untuk melewati lingkaran tegak berjari-jari $R$, mulailah dari ketinggian minimal $\frac52R$. ¦ The reverse: to get round a vertical loop of radius $R$, start from a height of at least $\frac52R$.
+{= Sebuah benda kecil meluncur dari keadaan diam di puncak bola licin berjari-jari $R$. Pada sudut berapa dari arah tegak benda itu lepas dari bola? ¦ A small body slides from rest at the top of a smooth sphere of radius $R$. At which angle from the vertical does it leave the sphere?
+. **Energi.** Pada sudut $\theta$ benda sudah turun $R(1-\cos\theta)$, jadi $v^2=2gR(1-\cos\theta)$. Gaya normal tidak melakukan kerja, karena tegak lurus dengan gerak. ¦ **Energy.** At angle $\theta$ the body has dropped by $R(1-\cos\theta)$, so $v^2=2gR(1-\cos\theta)$. The normal force does no work, because it is perpendicular to the motion.
+. **Gaya ke arah pusat.** $mg\cos\theta-N=\frac{mv^2}R$. Benda lepas saat gaya normal $N$ menjadi nol: $\cos\theta=\frac{v^2}{gR}=2(1-\cos\theta)$. ¦ **Force towards the centre.** $mg\cos\theta-N=\frac{mv^2}R$. The body leaves when the normal force $N$ becomes zero: $\cos\theta=\frac{v^2}{gR}=2(1-\cos\theta)$.
+. **Hasil.** $\cos\theta=\frac23$, jadi $\theta=48.2°$. Massa, jari-jari dan gravitasi tidak ikut menentukan. ¦ **Result.** $\cos\theta=\frac23$, so $\theta=48.2°$. The mass, the radius and gravity play no part.
+. **Soal kebalikannya.** Benda yang harus melewati bagian dalam lingkaran tegak berjari-jari $R$ membutuhkan $v^2\ge gR$ di puncak. Dari kekekalan energi benda itu harus dilepas dari ketinggian paling rendah $2R+\frac R2=\frac52R$. ¦ **The reverse problem.** A body that is to run round the inside of a vertical loop of radius $R$ needs $v^2\ge gR$ at the top. By conservation of energy it must be released from a height of at least $2R+\frac R2=\frac52R$.
 }
+# Ringkasan ¦ Summary
+| Pertanyaan ¦ Question | Dibaca dari ¦ Read from |
+| Berapa gayanya? ¦ What is the force? | $F=-U'(x)$, kemiringan dengan tanda terbalik ¦ $F=-U'(x)$, the slope with its sign reversed |
+| Di mana benda berbalik? ¦ Where does the body turn back? | $U(x)=E$ |
+| Di mana titik setimbangnya? ¦ Where are the equilibria? | $U'(x)=0$ |
+| Stabil atau tidak? ¦ Stable or not? | stabil kalau $U''>0$, tidak stabil kalau $U''<0$ ¦ stable if $U''>0$, unstable if $U''<0$ |
+| Seberapa cepat ayunan kecilnya? ¦ How fast are small oscillations? | $\omega=\sqrt{\frac{U''}m}$ |
 # Tantangan ¦ Challenges
-{ Manik di gelang yang diputar $\omega$ (dari materi gerak melingkar). Pakai potensial efektif untuk menunjukkan kapan dasar gelang berhenti stabil. ¦ The bead on a hoop spun at $\omega$ (from the circular motion lesson). Use an effective potential to show when the bottom stops being stable.
+{ **Manik di gelang yang berputar.** Sebuah manik bermassa $m$ bisa meluncur tanpa gesekan di gelang tegak berjari-jari $R$, yang diputar dengan $\omega$ pada garis tengah tegaknya (lihat [bab gerak melingkar](#/physics/lessons/fi-melingkar)). $\theta$ adalah sudut manik dari dasar. Pakai energi potensial efektif untuk menunjukkan kapan dasar gelang berhenti stabil. ¦ **A bead on a spinning hoop.** A bead of mass $m$ slides without friction on a vertical hoop of radius $R$, spun at $\omega$ about its vertical diameter (see the [chapter on circular motion](#/physics/lessons/fi-melingkar)). $\theta$ is the angle of the bead from the bottom. Use an effective potential energy to show when the bottom of the hoop stops being stable.
+. **Energi potensial efektif.** Di kerangka yang ikut berputar ada gaya sentrifugal $m\omega^2\rho$ ke luar, dengan $\rho=R\sin\theta$ jarak dari sumbu. Gaya itu hanya bergantung pada posisi, jadi punya energi potensial $-\frac12m\omega^2\rho^2$. Tambahkan pada energi potensial gravitasi. ¦ **Effective potential energy.** In the frame turning with the hoop there is an outward centrifugal force $m\omega^2\rho$, with $\rho=R\sin\theta$ the distance from the axis. It depends only on position, so it has the potential energy $-\frac12m\omega^2\rho^2$. Add it to the gravitational potential energy.
 = U_{\text{ef}}=mgR(1-\cos\theta)-\tfrac12m\omega^2R^2\sin^2\theta,\qquad U_{\text{ef}}''(0)=mgR-m\omega^2R^2
-. Tandanya berubah di $\omega^2=\frac gR$. Di atas itu, di $\cos\theta_0=\frac g{\omega^2R}$: $U''=m\omega^2R^2\sin^2\theta_0>0$, stabil. Frekuensi ayunannya $\omega\sin\theta_0$. $\blacksquare$ ¦ Its sign changes at $\omega^2=\frac gR$. Above that, at $\cos\theta_0=\frac g{\omega^2R}$: $U''=m\omega^2R^2\sin^2\theta_0>0$, stable. The bead then swings at $\omega\sin\theta_0$. $\blacksquare$
+. **Kestabilan dasar.** Turunan kedua di $\theta=0$ berubah tanda di $\omega^2=\frac gR$. Di bawah nilai itu dasarnya stabil, dan di atasnya tidak stabil. ¦ **Stability of the bottom.** The second derivative at $\theta=0$ changes sign at $\omega^2=\frac gR$. Below that value the bottom is stable, above it unstable.
+. **Titik setimbang yang baru.** Untuk $\omega^2>\frac gR$ turunan pertama juga nol di $\cos\theta_0=\frac g{\omega^2R}$. Di sana $U''=m\omega^2R^2\sin^2\theta_0>0$, jadi stabil. ¦ **The new equilibrium.** For $\omega^2>\frac gR$ the first derivative is also zero at $\cos\theta_0=\frac g{\omega^2R}$. There $U''=m\omega^2R^2\sin^2\theta_0>0$, so it is stable.
+. **Ayunan di sekitarnya.** Energi kinetiknya $\frac12mR^2\dot\theta^2$, sehingga $mR^2$ berperan sebagai massa. Frekuensinya $\sqrt{\frac{U''}{mR^2}}=\omega\sin\theta_0$. $\blacksquare$ ¦ **Oscillation about it.** The kinetic energy is $\frac12mR^2\dot\theta^2$, so $mR^2$ plays the part of the mass. The frequency is $\sqrt{\frac{U''}{mR^2}}=\omega\sin\theta_0$. $\blacksquare$
 }
-{ Kubus bersisi $2b$ diletakkan di puncak silinder kasar berjari-jari $R$. Kapan ia stabil? ¦ A cube of side $2b$ balances on top of a rough cylinder of radius $R$. When is it stable?
-. Kubus menggelinding tanpa slip sejauh sudut $\theta$: tinggi pusatnya $h=(R+b)\cos\theta+R\theta\sin\theta$. $h''(0)=-(R+b)+2R=R-b$. ¦ The cube rolls without slipping through an angle $\theta$: its centre is at height $h=(R+b)\cos\theta+R\theta\sin\theta$. $h''(0)=-(R+b)+2R=R-b$.
-. Stabil kalau $b<R$: kubus yang lebih kecil dari silindernya aman. $\blacksquare$ ¦ Stable when $b<R$: a cube smaller than the cylinder is safe. $\blacksquare$
+{ **Kubus di atas silinder.** Sebuah kubus bersisi $2b$ diletakkan mendatar di puncak silinder kasar yang diam dan berjari-jari $R$. Kubus itu bisa menggelinding tanpa tergelincir. Untuk ukuran kubus berapa posisi itu stabil? ¦ **A cube on a cylinder.** A cube of side $2b$ lies flat on top of a fixed rough cylinder of radius $R$. It can roll without slipping. For what sizes of cube is this position stable?
+. **Tinggi pusat kubus.** Miringkan kubus dengan sudut $\theta$. Titik sentuhnya pindah sejauh $R\theta$ di alas kubus, sebab kubus tidak tergelincir. Dari pusat silinder, titik sentuh ada di ketinggian $R\cos\theta$. Dari sana pusat kubus $b\cos\theta$ lebih tinggi, ditambah $R\theta\sin\theta$ karena titik sentuhnya bergeser: $h=(R+b)\cos\theta+R\theta\sin\theta$. ¦ **Height of the cube's centre.** Tilt the cube by an angle $\theta$. The point of contact moves by $R\theta$ along the base of the cube, because the cube does not slip. Measured from the centre of the cylinder, the contact is at height $R\cos\theta$. From there the centre of the cube is $b\cos\theta$ higher, plus $R\theta\sin\theta$ because the contact has moved: $h=(R+b)\cos\theta+R\theta\sin\theta$.
+. **Turunan kedua.** Energi potensialnya $mgh$. Untuk sudut kecil $\cos\theta\approx1-\frac{\theta^2}2$ dan $\sin\theta\approx\theta$, sehingga $h\approx R+b+\frac12(R-b)\theta^2$. Jadi $h''(0)=R-b$. ¦ **Second derivative.** The potential energy is $mgh$. For small angles $\cos\theta\approx1-\frac{\theta^2}2$ and $\sin\theta\approx\theta$, so $h\approx R+b+\frac12(R-b)\theta^2$. Hence $h''(0)=R-b$.
+. **Kesimpulan.** Posisinya stabil kalau $b<R$, yaitu kalau sisi kubus lebih pendek dari garis tengah silinder. $\blacksquare$ ¦ **Conclusion.** The position is stable if $b<R$, that is, if the side of the cube is shorter than the diameter of the cylinder. $\blacksquare$
 }
-{ Partikel di $U=\alpha|x|^n$. Bagaimana periodenya bergantung pada energi? ¦ A particle in $U=\alpha|x|^n$. How does its period depend on energy?
+{ **Periode di lembah berbentuk pangkat.** Sebuah partikel bermassa $m$ bergerak di $U=\alpha\lvert x\rvert^n$ dengan energi $E$. Bagaimana periodenya bergantung pada $E$? ¦ **Period in a power-law valley.** A particle of mass $m$ moves in $U=\alpha\lvert x\rvert^n$ with energy $E$. How does its period depend on $E$?
+. **Waktu dari energi.** Dari $\frac12mv^2=E-U$ didapat lajunya di setiap titik, dan $dt=\frac{dx}v$. Satu periode terdiri dari empat bagian yang sama, masing-masing dari 0 sampai amplitudo $A$ dengan $\alpha A^n=E$. Ganti $x=Au$. ¦ **Time from energy.** From $\frac12mv^2=E-U$ we get the speed at each point, and $dt=\frac{dx}v$. One period consists of four equal parts, each from 0 to the amplitude $A$ with $\alpha A^n=E$. Substitute $x=Au$.
 = T=4\int_0^A\frac{dx}{\sqrt{\frac2m(E-\alpha x^n)}}=\frac{4A}{\sqrt{2E/m}}\int_0^1\frac{du}{\sqrt{1-u^n}},\qquad A=\left(\frac E\alpha\right)^{1/n}
-. $T\propto E^{\frac1n-\frac12}$. Hanya $n=2$ yang periodenya nggak bergantung pada energi: jam butuh lembah parabola. $\blacksquare$ ¦ $T\propto E^{\frac1n-\frac12}$. Only $n=2$ gives a period free of energy: clocks need a parabolic valley. $\blacksquare$
+. **Hasil.** Integral terakhir hanya sebuah bilangan. Ketergantungan pada energi ada di $\frac A{\sqrt E}$, jadi $T\propto E^{\frac1n-\frac12}$. $\blacksquare$ ¦ **Result.** The last integral is just a number. The dependence on energy is in $\frac A{\sqrt E}$, so $T\propto E^{\frac1n-\frac12}$. $\blacksquare$
+. **Artinya.** Hanya untuk $n=2$ periodenya tidak bergantung pada energi. Karena itu jam yang memakai ayunan membutuhkan lembah berbentuk parabola. ¦ **What it means.** Only for $n=2$ is the period independent of the energy. That is why a clock based on oscillation needs a parabolic valley.
 }
-? $U=3x^2-x^3$. Titik setimbangnya? ¦ $U=3x^2-x^3$. Its equilibria?
-+ $x=0$ stabil, $x=2$ nggak ¦ $x=0$ stable, $x=2$ not
-- $x=0$ dan $x=2$ stabil ¦ $x=0$ and $x=2$ stable
-- $x=3$ stabil ¦ $x=3$ stable
-- $x=0$ nggak stabil, $x=2$ stabil ¦ $x=0$ unstable, $x=2$ stable
-^ $U''=6-6x$.
-? Laju lepas dari planet berjari-jari sama tapi 4 kali lebih padat? ¦ The escape speed from a planet of equal radius but 4 times the density?
+? Energi potensial sebuah benda $U=3x^2-x^3$ (dalam joule, $x$ dalam meter). Di mana titik setimbangnya, dan mana yang stabil? ¦ A body has potential energy $U=3x^2-x^3$ (in joules, $x$ in metres). Where are its equilibria, and which is stable?
++ $x=0$ stabil dan $x=2$ tidak stabil ¦ $x=0$ is stable and $x=2$ is unstable
+- $x=0$ dan $x=2$ keduanya stabil ¦ $x=0$ and $x=2$ are both stable
+- Hanya $x=3$, dan titik itu stabil ¦ Only $x=3$, and it is stable
+- $x=0$ tidak stabil dan $x=2$ stabil ¦ $x=0$ is unstable and $x=2$ is stable
+^ $U'=6x-3x^2$ nol di 0 dan 2. $U''=6-6x$ bernilai 6 di $x=0$ dan $-6$ di $x=2$. ¦ $U'=6x-3x^2$ is zero at 0 and 2. $U''=6-6x$ is 6 at $x=0$ and $-6$ at $x=2$.
+? Sebuah planet punya jari-jari sama dengan Bumi, tetapi massa jenisnya 4 kali lebih besar. Berapa kali lebih besar laju lepasnya? ¦ A planet has the same radius as the Earth but 4 times the density. By what factor is its escape speed larger?
 + 2 kali ¦ 2 times
 - 4 kali ¦ 4 times
 - 16 kali ¦ 16 times
-- Sama ¦ The same
-^ $\sqrt{\frac{2GM}R}$.
-? Energi total satelit di orbit lingkaran? ¦ The total energy of a satellite in a circular orbit?
+- Sama besar ¦ The same
+^ Laju lepas adalah laju dengan $\frac12mv^2-\frac{GMm}R=0$, jadi $v=\sqrt{\frac{2GM}R}$. Massanya 4 kali lipat, dan akarnya 2. ¦ The escape speed is the speed with $\frac12mv^2-\frac{GMm}R=0$, so $v=\sqrt{\frac{2GM}R}$. The mass is 4 times as large, and its root 2.
+? Berapa energi mekanik satelit bermassa $m$ di orbit lingkaran berjari-jari $r$ mengelilingi planet bermassa $M$, dengan $U=0$ di jarak tak hingga? ¦ What is the mechanical energy of a satellite of mass $m$ in a circular orbit of radius $r$ about a planet of mass $M$, with $U=0$ at infinite distance?
 + $-\frac{GMm}{2r}$
 - $\frac{GMm}{2r}$
 - $-\frac{GMm}r$
 - 0
-^ $K=-\frac12U$. Menurunkan energinya justru mempercepatnya. ¦ $K=-\frac12U$. Lowering its energy makes it faster.
-? $U$ digeser naik 100 J di mana-mana. Geraknya? ¦ $U$ is raised by 100 J everywhere. The motion?
-+ Nggak berubah ¦ Unchanged
-- Lebih cepat ¦ Faster
-- Lebih lambat ¦ Slower
-- Setimbangnya pindah ¦ The equilibrium moves
-^ Hanya kemiringannya yang jadi gaya. ¦ Only the slope is a force.
-? Pegas tegak: beban $m$ dilepas dari posisi pegas santai. Regangan terbesarnya? ¦ A vertical spring: a load $m$ is released with the spring relaxed. The greatest stretch?
+^ Dari $\frac{mv^2}r=\frac{GMm}{r^2}$ didapat $K=\frac{GMm}{2r}=-\frac12U$, jadi $E=K+U=\frac12U$. ¦ From $\frac{mv^2}r=\frac{GMm}{r^2}$ we get $K=\frac{GMm}{2r}=-\frac12U$, so $E=K+U=\frac12U$.
+? Semua nilai $U$ dinaikkan 100 J di setiap titik. Apa yang berubah pada geraknya? ¦ All values of $U$ are raised by 100 J at every point. What changes in the motion?
++ Tidak ada yang berubah ¦ Nothing changes
+- Benda bergerak lebih cepat ¦ The body moves faster
+- Benda bergerak lebih lambat ¦ The body moves more slowly
+- Titik setimbangnya pindah ¦ The equilibrium moves
+^ Gaya adalah kemiringan grafik $U$, dan kemiringan tidak berubah kalau seluruh grafik digeser. ¦ The force is the slope of the graph of $U$, and the slope does not change when the whole graph is shifted.
+? Beban $m$ digantung pada pegas tegak dengan tetapan $k$, lalu dilepas saat pegasnya masih santai. Berapa regangan terbesarnya? ¦ A load $m$ is hung on a vertical spring of constant $k$ and released while the spring is still relaxed. What is the greatest stretch?
 + $\frac{2mg}k$
 - $\frac{mg}k$
 - $\frac{mg}{2k}$
 - $\frac{4mg}k$
-^ $mgx=\frac12kx^2$: dua kali posisi setimbang. ¦ $mgx=\frac12kx^2$: twice the equilibrium stretch.
-? Gaya mana yang **nggak** punya energi potensial? ¦ Which force has **no** potential energy?
-+ Gesekan ¦ Friction
-- Pegas ¦ A spring
-- Gravitasi ¦ Gravity
-- Gaya listrik muatan diam ¦ The electric force of charges at rest
-^ Kerjanya bergantung pada panjang jalan. ¦ Its work depends on the length of the path.
+^ Di titik terendah lajunya nol, jadi $mgx=\frac12kx^2$ dan $x=\frac{2mg}k$. Itu dua kali regangan di posisi setimbang. ¦ At the lowest point the speed is zero, so $mgx=\frac12kx^2$ and $x=\frac{2mg}k$. That is twice the stretch at equilibrium.
+? Gaya mana yang **tidak** punya energi potensial? ¦ Which force has **no** potential energy?
++ Gaya gesek ¦ Friction
+- Gaya pegas ¦ The force of a spring
+- Gaya gravitasi ¦ Gravity
+- Gaya listrik dari muatan yang diam ¦ The electric force of charges at rest
+^ Kerja gesekan bergantung pada panjang lintasannya, dan tidak nol mengelilingi lintasan tertutup. ¦ The work of friction depends on the length of the path, and is not zero round a closed path.
 `),
 
-lesson('fi-tumbukan', 'fi-kekal', 'Tumbukan ¦ Collisions', 'Pindah ke kerangka pusat massa, dan setiap tumbukan jadi sederhana: kecepatan cuma berbalik atau berputar. ¦ Move to the centre-of-mass frame, and every collision becomes simple: velocities just reverse or turn.', String.raw`
-. Momentum selalu kekal di tumbukan. Energi kinetik kekal kalau tumbukannya **lenting**. Di antaranya ada koefisien restitusi $e$: laju berpisah dibagi laju mendekat. ¦ Momentum is always conserved in a collision. Kinetic energy is conserved if it is **elastic**. In between is the coefficient of restitution $e$: speed of separation over speed of approach.
+lesson('fi-tumbukan', 'fi-kekal', 'Tumbukan ¦ Collisions', 'Bab ini menjelaskan apa yang kekal dalam tumbukan, berapa energi yang bisa hilang, dan kenapa semuanya lebih sederhana dilihat dari pusat massa. ¦ This chapter explains what is conserved in a collision, how much energy can be lost, and why everything is simpler seen from the centre of mass.', String.raw`
+. Dua bola biliar bertumbukan selama kurang dari satu milidetik. Gaya di antara keduanya sangat besar dan rumit, dan kita hampir tidak pernah tahu nilainya. Walau begitu kecepatan sesudah tumbukan bisa dihitung, sebab dua hukum kekekalan sudah cukup untuk menentukannya. ¦ Two billiard balls collide for less than a millisecond. The force between them is large and complicated, and we hardly ever know its value. Even so the velocities after the collision can be computed, because two conservation laws are enough to fix them.
+# Jenis tumbukan ¦ Kinds of collision
+. Selama tumbukan yang singkat impuls gaya luar bisa diabaikan, seperti yang dibuktikan di [bab momentum](#/physics/lessons/fi-momentum). Karena itu momentum total **selalu** kekal dalam tumbukan. Energi kinetik belum tentu. ¦ During a short collision the impulse of external forces can be neglected, as proved in the [chapter on momentum](#/physics/lessons/fi-momentum). So total momentum is **always** conserved in a collision. Kinetic energy need not be.
+: Tumbukan lenting ¦ Elastic collision :: tumbukan yang tidak mengubah energi kinetik total. ¦ a collision that leaves the total kinetic energy unchanged.
+: Tumbukan tak lenting ¦ Inelastic collision :: tumbukan yang mengubah sebagian energi kinetik menjadi panas, bunyi, atau perubahan bentuk. Kalau kedua benda menempel, tumbukannya tak lenting sama sekali. ¦ a collision that turns part of the kinetic energy into heat, sound or deformation. If the two bodies stick together, it is perfectly inelastic.
+: Koefisien restitusi $e$ ¦ Coefficient of restitution $e$ :: laju berpisah sesudah tumbukan dibagi laju mendekat sebelumnya. Nilainya 1 untuk tumbukan lenting dan 0 kalau kedua benda menempel. ¦ the speed of separation after the collision divided by the speed of approach before it. It is 1 for an elastic collision and 0 if the bodies stick together.
 # Kerangka pusat massa ¦ The centre-of-mass frame
-{! $K=\frac12MV^2+\frac12\mu u^2$ dengan $V$ kecepatan pusat massa, $u$ kecepatan relatif, dan $\mu=\frac{m_1m_2}{m_1+m_2}$. ¦ $K=\frac12MV^2+\frac12\mu u^2$ with $V$ the velocity of the centre of mass, $u$ the relative velocity, and $\mu=\frac{m_1m_2}{m_1+m_2}$.
-. **Asumsi:** dua benda titik, $M=m_1+m_2$. ¦ **Assumption:** two point bodies, $M=m_1+m_2$.
-. $\vec v_1=\vec V+\frac{m_2}M\vec u$ dan $\vec v_2=\vec V-\frac{m_1}M\vec u$. Kuadratkan dan jumlahkan: suku $\vec V\cdot\vec u$ saling hapus, sisanya $\frac12\frac{m_1m_2^2+m_2m_1^2}{M^2}u^2=\frac12\mu u^2$. $\blacksquare$ ¦ $\vec v_1=\vec V+\frac{m_2}M\vec u$ and $\vec v_2=\vec V-\frac{m_1}M\vec u$. Square and add: the $\vec V\cdot\vec u$ terms cancel, leaving $\frac12\frac{m_1m_2^2+m_2m_1^2}{M^2}u^2=\frac12\mu u^2$. $\blacksquare$
-. Suku pertama nggak bisa disentuh gaya dalam. Hanya suku kedua yang bisa jadi panas, dan hilang $\frac12\mu u^2(1-e^2)$. ¦ Internal forces cannot touch the first term. Only the second can turn into heat, and the loss is $\frac12\mu u^2(1-e^2)$.
-. **Batas berlakunya:** itulah alasan penumbuk partikel mengadu dua berkas: menembak sasaran diam membuang hampir semua energinya di suku pertama. (Dekat laju cahaya selisihnya lebih parah lagi.) ¦ **Where it stops:** that is why colliders smash two beams together: firing at a target at rest wastes most of the energy in the first term. (Near the speed of light the waste is even worse.)
+. Pusat massa tetap bergerak dengan kecepatan yang sama selama tumbukan, sebab tidak ada gaya luar. Jadi kita boleh ikut bergerak bersamanya. Dari sana momentum totalnya nol: kedua benda datang berhadapan dengan momentum yang sama besar. Untuk memakainya kita membutuhkan tiga besaran. ¦ The centre of mass keeps moving at the same velocity during the collision, because there is no external force. So we may move along with it. Seen from there the total momentum is zero: the two bodies approach each other with momenta of equal size. To use this we need three quantities.
+: Kecepatan pusat massa $\vec V$ ¦ Velocity of the centre of mass $\vec V$ :: $\vec V=\frac{m_1\vec v_1+m_2\vec v_2}{M}$, dengan $M=m_1+m_2$. ¦ $\vec V=\frac{m_1\vec v_1+m_2\vec v_2}{M}$, with $M=m_1+m_2$.
+: Kecepatan relatif $\vec u$ ¦ Relative velocity $\vec u$ :: $\vec u=\vec v_1-\vec v_2$, yaitu kecepatan benda 1 dilihat dari benda 2. ¦ $\vec u=\vec v_1-\vec v_2$, the velocity of body 1 as seen from body 2.
+: Massa tereduksi $\mu$ ¦ Reduced mass $\mu$ :: $\mu=\frac{m_1m_2}{m_1+m_2}$. Nilainya selalu lebih kecil dari kedua massanya. Huruf ini sama dengan huruf untuk koefisien gesek, tetapi artinya lain. ¦ $\mu=\frac{m_1m_2}{m_1+m_2}$. It is always smaller than either mass. The letter is the same as for the coefficient of friction, but the meaning is different.
+{! Energi kinetik dua benda terbagi menjadi $K=\frac12MV^2+\frac12\mu u^2$, dengan $V$ kecepatan pusat massa, $u$ kecepatan relatif, dan $\mu$ massa tereduksi. ¦ The kinetic energy of two bodies splits into $K=\frac12MV^2+\frac12\mu u^2$, with $V$ the velocity of the centre of mass, $u$ the relative velocity, and $\mu$ the reduced mass.
+. **Asumsi:** kedua benda diperlakukan sebagai titik, jadi tidak ada energi putaran. ¦ **Assumption:** both bodies are treated as points, so there is no energy of rotation.
+. **Langkah 1: nyatakan kecepatannya.** Dari definisi $\vec V$ dan $\vec u$ didapat $\vec v_1=\vec V+\frac{m_2}M\vec u$ dan $\vec v_2=\vec V-\frac{m_1}M\vec u$. ¦ **Step 1: express the velocities.** From the definitions of $\vec V$ and $\vec u$ we get $\vec v_1=\vec V+\frac{m_2}M\vec u$ and $\vec v_2=\vec V-\frac{m_1}M\vec u$.
+. **Langkah 2: kuadratkan dan jumlahkan.** Suku silang benda 1 adalah $\frac{m_1m_2}M\vec V\cdot\vec u$, dan suku silang benda 2 adalah $-\frac{m_2m_1}M\vec V\cdot\vec u$. Keduanya saling menghapus. ¦ **Step 2: square and add.** The cross term of body 1 is $\frac{m_1m_2}M\vec V\cdot\vec u$, and that of body 2 is $-\frac{m_2m_1}M\vec V\cdot\vec u$. They cancel.
+. **Langkah 3: suku yang tersisa.** Suku dengan $u^2$ adalah $\frac12\frac{m_1m_2^2+m_2m_1^2}{M^2}u^2=\frac12\frac{m_1m_2}Mu^2=\frac12\mu u^2$. $\blacksquare$ ¦ **Step 3: what is left.** The term with $u^2$ is $\frac12\frac{m_1m_2^2+m_2m_1^2}{M^2}u^2=\frac12\frac{m_1m_2}Mu^2=\frac12\mu u^2$. $\blacksquare$
+. **Artinya.** Suku pertama tidak bisa diubah oleh gaya dalam, sebab $V$ tetap. Hanya suku kedua yang bisa menjadi panas. Setelah tumbukan laju relatifnya $eu$, sehingga energi yang hilang $\frac12\mu u^2(1-e^2)$. ¦ **What it means.** Internal forces cannot change the first term, because $V$ is constant. Only the second term can become heat. After the collision the relative speed is $eu$, so the energy lost is $\frac12\mu u^2(1-e^2)$.
+. **Pemakaiannya.** Di penumbuk partikel hanya suku kedua yang bisa dipakai untuk membuat partikel baru. Kalau sasarannya diam, sebagian besar energi terbuang di suku pertama. Karena itu dua berkas partikel ditembakkan berhadapan. ¦ **An application.** In a particle collider only the second term can be used to make new particles. With a target at rest, most of the energy is wasted in the first term. That is why two beams are fired at each other.
+. **Batas berlakunya:** rumus ini hanya untuk laju jauh di bawah laju cahaya. Di dekat laju cahaya energi yang terbuang pada sasaran diam lebih besar lagi. ¦ **Where it stops:** this formula is only for speeds far below that of light. Near the speed of light even more energy is wasted on a target at rest.
 }
-{! Di tumbukan lenting satu dimensi kecepatan relatif berbalik: $v_1'=\frac{m_1-m_2}Mv_1+\frac{2m_2}Mv_2$. ¦ In a one-dimensional elastic collision the relative velocity reverses: $v_1'=\frac{m_1-m_2}Mv_1+\frac{2m_2}Mv_2$.
-. **Asumsi:** lenting, segaris, tanpa gaya luar selama tumbukan. ¦ **Assumption:** elastic, along a line, no external forces during the collision.
-. $V$ tetap, jadi $\frac12\mu u^2$ tetap, jadi $u'=\pm u$. Tanda plus berarti nggak bertumbukan, jadi $u'=-u$. $v_1'=V-\frac{m_2}Mu$. $\blacksquare$ ¦ $V$ is constant, so $\frac12\mu u^2$ is, so $u'=\pm u$. Plus means no collision, so $u'=-u$. $v_1'=V-\frac{m_2}Mu$. $\blacksquare$
-. **Batas berlakunya:** di dua dimensi $|\vec u|$ tetap tapi **arahnya** ditentukan bentuk bendanya. Untuk massa sama dengan satu diam, kedua arah keluarnya selalu tegak lurus: pemain biliar hidup dari fakta ini. ¦ **Where it stops:** in two dimensions $|\vec u|$ is constant but its **direction** is set by the shapes. For equal masses with one at rest the outgoing directions are always perpendicular: snooker players live by this.
+# Tumbukan lenting segaris ¦ Elastic collisions along a line
+{! Dalam tumbukan lenting satu dimensi kecepatan relatifnya berbalik, $u'=-u$, sehingga $v_1'=\frac{m_1-m_2}Mv_1+\frac{2m_2}Mv_2$. ¦ In a one-dimensional elastic collision the relative velocity reverses, $u'=-u$, so that $v_1'=\frac{m_1-m_2}Mv_1+\frac{2m_2}Mv_2$.
+. **Asumsi:** tumbukannya lenting dan segaris, dan tidak ada gaya luar selama tumbukan. Tanda aksen menandai kecepatan sesudah tumbukan. ¦ **Assumption:** the collision is elastic and along a line, and no external forces act during it. A prime marks velocities after the collision.
+. **Langkah 1: $u^2$ tidak berubah.** $K$ kekal karena lenting, dan $\frac12MV^2$ kekal karena momentum kekal. Jadi $\frac12\mu u^2$ juga kekal, dan $u'=\pm u$. ¦ **Step 1: $u^2$ does not change.** $K$ is conserved because the collision is elastic, and $\frac12MV^2$ because momentum is conserved. So $\frac12\mu u^2$ is conserved too, and $u'=\pm u$.
+. **Langkah 2: pilih tandanya.** $u'=+u$ berarti kedua benda tetap bergerak seperti semula, seolah saling menembus. Kalau benar-benar bertumbukan, $u'=-u$. ¦ **Step 2: choose the sign.** $u'=+u$ means that both bodies go on as before, as if they passed through each other. If they really collide, $u'=-u$.
+. **Langkah 3: kembali ke kerangka tanah.** $v_1'=V+\frac{m_2}Mu'=V-\frac{m_2}M(v_1-v_2)$. Masukkan $V=\frac{m_1v_1+m_2v_2}M$, dan didapat rumusnya. $\blacksquare$ ¦ **Step 3: back to the ground frame.** $v_1'=V+\frac{m_2}Mu'=V-\frac{m_2}M(v_1-v_2)$. Insert $V=\frac{m_1v_1+m_2v_2}M$, and the formula follows. $\blacksquare$
+. **Artinya.** Kalau massanya sama, $v_1'=v_2$: kedua benda bertukar kecepatan. Kalau $m_2$ jauh lebih besar dan diam, $v_1'=-v_1$: benda yang ringan memantul seperti dari tembok. ¦ **What it means.** If the masses are equal, $v_1'=v_2$: the bodies exchange velocities. If $m_2$ is much larger and at rest, $v_1'=-v_1$: the light body bounces off as from a wall.
+. **Batas berlakunya:** di dua dimensi besar $\lvert\vec u\rvert$ tetap, tetapi **arahnya** ditentukan oleh bentuk benda dan tempat sentuhnya. Untuk massa yang sama dengan satu benda diam, kedua arah keluarnya selalu tegak lurus. Pemain biliar memakai sifat ini. ¦ **Where it stops:** in two dimensions the size $\lvert\vec u\rvert$ is constant, but its **direction** is set by the shapes and the point of contact. For equal masses with one at rest, the two outgoing directions are always perpendicular. Billiard players make use of this.
 }
-& fi-tumbukan Bagian energi yang pindah ke sasaran diam, terhadap perbandingan massa. Paling besar kalau massanya sama. ¦ The share of energy passed to a target at rest, against the mass ratio. Largest for equal masses.
-{= Bandul balistik: peluru 10 g berlaju 400 m/s bersarang di balok 1.99 kg. Seberapa tinggi balok terayun? ¦ The ballistic pendulum: a 10 g bullet at 400 m/s lodges in a 1.99 kg block. How high does the block swing?
-. Momentum dulu: $V=\frac{4}{2.00}=2.00$ m/s. **Baru** energi: $h=\frac{V^2}{2g}=20.4$ cm. ¦ Momentum first: $V=\frac{4}{2.00}=2.00$ m/s. **Only then** energy: $h=\frac{V^2}{2g}=20.4$ cm.
-. Memakai energi dari awal memberi 40.8 m, salah 200 kali: 99.5% energinya jadi panas. ¦ Using energy from the start gives 40.8 m, wrong by a factor of 200: 99.5% of the energy became heat.
+& fi-tumbukan Bagian energi yang pindah ke sasaran yang diam, terhadap perbandingan massanya. Bagian itu paling besar kalau kedua massanya sama. ¦ The share of the energy passed to a target at rest, against the ratio of the masses. The share is largest when the two masses are equal.
+{= Bandul balistik mengukur laju peluru. Peluru 10 g dengan laju 400 m/s bersarang di balok 1.99 kg yang tergantung diam. Seberapa tinggi balok itu terayun? ¦ A ballistic pendulum measures the speed of a bullet. A 10 g bullet at 400 m/s lodges in a 1.99 kg block hanging at rest. How high does the block swing?
+. **Diketahui:** $m=0.010$ kg, $v=400$ m/s, dan massa balok 1.99 kg. Massa keduanya bersama 2.00 kg. ¦ **Given:** $m=0.010$ kg, $v=400$ m/s, and the mass of the block 1.99 kg. Together they have mass 2.00 kg.
+. **Selama tumbukan: momentum.** Pelurunya menempel, jadi energi kinetik tidak kekal, tetapi momentum kekal: $0.010\cdot400=2.00V$, dan $V=2.00$ m/s. ¦ **During the collision: momentum.** The bullet sticks, so kinetic energy is not conserved, but momentum is: $0.010\cdot400=2.00V$, and $V=2.00$ m/s.
+. **Sesudah tumbukan: energi.** Saat balok terayun naik, hanya gravitasi yang bekerja, jadi energi mekaniknya kekal: $h=\frac{V^2}{2g}=20.4$ cm. ¦ **After the collision: energy.** While the block swings up, only gravity does work, so mechanical energy is conserved: $h=\frac{V^2}{2g}=20.4$ cm.
+. **Kesalahan yang umum.** Memakai kekekalan energi sejak awal memberi 40.8 m, 200 kali terlalu tinggi. Sebenarnya 99.5% energi peluru menjadi panas. ¦ **A common mistake.** Using conservation of energy from the start gives 40.8 m, 200 times too high. In fact 99.5% of the bullet's energy becomes heat.
 }
-{= Neutron cepat harus diperlambat di reaktor. Berapa energi yang tersisa setelah tumbukan lenting berhadapan dengan inti karbon, dan dengan proton? ¦ Fast neutrons must be slowed in a reactor. What energy remains after a head-on elastic collision with a carbon nucleus, and with a proton?
-. $\left(\frac{1-12}{13}\right)^2=0.716$, dan proton: nol. Karena itu air (penuh hidrogen) memperlambat neutron jauh lebih cepat daripada grafit. ¦ $\left(\frac{1-12}{13}\right)^2=0.716$, and a proton: zero. So water (full of hydrogen) slows neutrons far faster than graphite.
+{= Di banyak reaktor nuklir neutron yang cepat harus diperlambat supaya lebih mudah ditangkap uranium. Berapa bagian energi yang masih dimiliki neutron setelah satu tumbukan lenting berhadapan dengan inti karbon, dan dengan proton? ¦ In many nuclear reactors fast neutrons must be slowed down so that uranium captures them more easily. What fraction of its energy does a neutron keep after one head-on elastic collision with a carbon nucleus, and with a proton?
+. **Diketahui:** massa neutron kira-kira 1 satuan, inti karbon 12 satuan, dan proton 1 satuan. Kedua inti itu mula-mula diam. ¦ **Given:** the neutron has a mass of about 1 unit, the carbon nucleus 12 units, and the proton 1 unit. Both nuclei are at rest at first.
+. **Rumus umum.** Dengan $v_2=0$ berlaku $\frac{v_1'}{v_1}=\frac{m_1-m_2}{m_1+m_2}$, dan energinya sebanding dengan kuadratnya. ¦ **General formula.** With $v_2=0$ we have $\frac{v_1'}{v_1}=\frac{m_1-m_2}{m_1+m_2}$, and the energy goes as its square.
+. **Hasil.** Karbon: $\left(\frac{1-12}{13}\right)^2=0.716$. Proton: 0, sebab massanya sama dan neutronnya berhenti. ¦ **Result.** Carbon: $\left(\frac{1-12}{13}\right)^2=0.716$. Proton: 0, because the masses are equal and the neutron stops.
+. **Artinya.** Air mengandung banyak hidrogen, yang intinya proton. Karena itu air memperlambat neutron dalam jauh lebih sedikit tumbukan daripada grafit, yang berisi karbon. ¦ **What it means.** Water contains much hydrogen, whose nucleus is a proton. That is why water slows neutrons in far fewer collisions than graphite, which is carbon.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Rumus ¦ Formula | Kapan berlaku ¦ When it holds |
+| Momentum kekal ¦ Momentum is conserved | $m_1\vec v_1+m_2\vec v_2=M\vec V$ | setiap tumbukan singkat ¦ every short collision |
+| Pembagian energi ¦ Split of the energy | $K=\frac12MV^2+\frac12\mu u^2$ | dua benda titik ¦ two point bodies |
+| Energi yang hilang ¦ Energy lost | $\frac12\mu u^2(1-e^2)$ | $e$ koefisien restitusi, segaris ¦ $e$ coefficient of restitution, along a line |
+| Lenting segaris ¦ Elastic along a line | $u'=-u$ | $e=1$ |
 # Tantangan ¦ Challenges
-{ Bola tenis kecil diletakkan di atas bola basket, keduanya dijatuhkan dari $h$. Setinggi apa bola tenis memantul kalau semuanya lenting dan $m\ll M$? ¦ A tennis ball rests on a basketball and both are dropped from $h$. How high does the tennis ball bounce if all is elastic and $m\ll M$?
-. Basket memantul dulu: naik $v$, sementara tenis masih turun $v$. Di kerangka basket, tenis datang $2v$ dan pergi $2v$; di tanah $3v$. Tingginya $9h$. ¦ The basketball bounces first: up at $v$, while the tennis ball still falls at $v$. In the basketball's frame the tennis ball comes in at $2v$ and leaves at $2v$; on the ground that is $3v$. The height is $9h$.
-. Dengan $n$ bola: $(2^n-1)^2h$. Supernova melempar lapisan luarnya dengan cara serupa. ¦ With $n$ balls: $(2^n-1)^2h$. A supernova throws off its outer layers in a similar way.
+{ **Bola tenis di atas bola basket.** Bola tenis bermassa $m$ diletakkan di atas bola basket bermassa $M$, dan keduanya dijatuhkan bersama dari ketinggian $h$. Semua tumbukan lenting, $m\ll M$, dan ukuran bolanya diabaikan. Setinggi apa bola tenis memantul? Bagaimana kalau ada $n$ bola yang ditumpuk, masing-masing jauh lebih ringan dari yang di bawahnya? ¦ **A tennis ball on a basketball.** A tennis ball of mass $m$ rests on a basketball of mass $M$, and both are dropped together from height $h$. All collisions are elastic, $m\ll M$, and the size of the balls is neglected. How high does the tennis ball bounce? And what if $n$ balls are stacked, each much lighter than the one below?
+. **Dua bola.** Keduanya tiba di lantai dengan laju $v=\sqrt{2gh}$. Bola basket memantul lebih dulu dan bergerak ke atas dengan $v$, sementara bola tenis masih turun dengan $v$. Dilihat dari bola basket, bola tenis datang dengan $2v$ dan memantul dengan $2v$. Terhadap lantai lajunya $2v+v=3v$, dan tinggi pantulannya $\frac{(3v)^2}{2g}=9h$. ¦ **Two balls.** Both reach the floor at speed $v=\sqrt{2gh}$. The basketball bounces first and moves up at $v$, while the tennis ball still falls at $v$. Seen from the basketball, the tennis ball comes in at $2v$ and bounces off at $2v$. Relative to the floor its speed is $2v+v=3v$, and it rises to $\frac{(3v)^2}{2g}=9h$.
+. **Banyak bola.** Kalau sebuah bola bergerak ke atas dengan $w$, bola di atasnya memantul dengan $2w+v$. Mulai dari $v$ urutannya $v,3v,7v,\dots,(2^n-1)v$, jadi tingginya $(2^n-1)^2h$. ¦ **Many balls.** If a ball moves up at $w$, the one above it bounces off at $2w+v$. Starting from $v$ the sequence is $v,3v,7v,\dots,(2^n-1)v$, so the height is $(2^n-1)^2h$.
+. **Di alam.** Pada supernova gelombang yang memantul dari inti bintang mempercepat lapisan luar yang lebih ringan dengan cara serupa. ¦ **In nature.** In a supernova a wave bouncing off the star's core accelerates the lighter outer layers in a similar way.
 }
-{ Partikel berat $M$ menumbuk partikel diam $m<M$ secara lenting. Buktikan sudut beloknya paling besar $\arcsin\frac mM$. ¦ A heavy particle $M$ hits a particle $m<M$ at rest elastically. Prove that it is deflected by at most $\arcsin\frac mM$.
-. Di kerangka pusat massa $M$ berlaju $\frac{m}{M+m}v$ dengan arah bebas. Pusat massanya $\frac M{M+m}v$. Kecepatan di lab ada di lingkaran berjari-jari pertama yang berpusat di ujung yang kedua: garis singgungnya memberi $\sin\theta=\frac mM$. $\blacksquare$ ¦ In the centre-of-mass frame $M$ has speed $\frac{m}{M+m}v$ in any direction. The centre moves at $\frac M{M+m}v$. The lab velocity lies on a circle with the first as radius, centred at the tip of the second: the tangent gives $\sin\theta=\frac mM$. $\blacksquare$
-. Partikel alfa nggak pernah bisa dipantulkan balik oleh elektron. Karena itu Rutherford tahu ada sesuatu yang berat di atom emas. ¦ An alpha particle can never be bounced back by an electron. That is how Rutherford knew there was something heavy in the gold atom.
+{ **Sudut belok terbesar.** Partikel bermassa $M$ menumbuk partikel diam yang lebih ringan, $m<M$, secara lenting. Buktikan bahwa partikel berat itu berbelok paling banyak $\arcsin\frac mM$. ¦ **Greatest angle of deflection.** A particle of mass $M$ collides elastically with a lighter particle at rest, $m<M$. Prove that the heavy particle is deflected by at most $\arcsin\frac mM$.
+. **Kerangka pusat massa.** Laju pusat massa $\frac M{M+m}v$. Di kerangka itu partikel berat datang dengan laju $v-\frac M{M+m}v=\frac m{M+m}v$. Sesudah tumbukan lenting lajunya sama, tetapi arahnya boleh apa saja. ¦ **Centre-of-mass frame.** The centre of mass moves at $\frac M{M+m}v$. In that frame the heavy particle comes in at speed $v-\frac M{M+m}v=\frac m{M+m}v$. After an elastic collision its speed is the same, but its direction may be anything.
+. **Kembali ke laboratorium.** Kecepatan di laboratorium adalah kecepatan pusat massa ditambah vektor tadi. Ujung vektornya terletak di lingkaran berjari-jari $\frac m{M+m}v$, yang pusatnya sejauh $\frac M{M+m}v$ dari titik awal. ¦ **Back to the laboratory.** The laboratory velocity is the velocity of the centre of mass plus that vector. Its tip lies on a circle of radius $\frac m{M+m}v$, whose centre is at a distance $\frac M{M+m}v$ from the starting point.
+. **Sudut terbesar.** Sudutnya terbesar kalau arah kecepatannya menyinggung lingkaran itu. Dari segitiga siku-sikunya $\sin\theta=\frac mM$. $\blacksquare$ ¦ **Largest angle.** The angle is largest when the velocity is tangent to that circle. From the right triangle $\sin\theta=\frac mM$. $\blacksquare$
+. **Artinya.** Partikel alfa sekitar 7300 kali lebih berat dari elektron, jadi tidak pernah bisa dipantulkan balik oleh elektron. Waktu Rutherford melihat partikel alfa memantul balik dari lapisan emas, itu berarti ada sesuatu yang berat di dalam atomnya: inti. ¦ **What it means.** An alpha particle is about 7300 times as heavy as an electron, so an electron can never bounce it back. When Rutherford saw alpha particles bounce back from a gold foil, it meant there was something heavy inside the atom: the nucleus.
 }
-{ Bola dijatuhkan dari $h$ dengan restitusi $e$ tiap pantulan. Berapa jarak total dan waktu total sampai diam? ¦ A ball is dropped from $h$ with restitution $e$ at each bounce. The total distance and time until rest?
-. Tinggi ke-$n$: $he^{2n}$. Jarak: $h+2h\sum_{n\ge1}e^{2n}=h\frac{1+e^2}{1-e^2}$. Waktu: $\sqrt{\frac{2h}g}\left(1+2\sum e^n\right)=\sqrt{\frac{2h}g}\frac{1+e}{1-e}$. ¦ Height $n$: $he^{2n}$. Distance: $h+2h\sum_{n\ge1}e^{2n}=h\frac{1+e^2}{1-e^2}$. Time: $\sqrt{\frac{2h}g}\left(1+2\sum e^n\right)=\sqrt{\frac{2h}g}\frac{1+e}{1-e}$.
-. Tak hingga pantulan dalam waktu berhingga. $e=0.9$, $h=1$ m: 9.5 m dan 8.6 s. ¦ Infinitely many bounces in finite time. $e=0.9$, $h=1$ m: 9.5 m and 8.6 s.
+{ **Bola yang terus memantul.** Sebuah bola dijatuhkan dari ketinggian $h$, dan koefisien restitusinya $e$ di setiap pantulan. Berapa jarak total dan waktu total sampai bola itu diam? Hitung untuk $e=0.9$ dan $h=1$ m. ¦ **A ball that keeps bouncing.** A ball is dropped from height $h$ and has coefficient of restitution $e$ at each bounce. What are the total distance and the total time until it is at rest? Evaluate for $e=0.9$ and $h=1$ m.
+. **Tinggi pantulan.** Laju dikalikan $e$ di setiap pantulan, dan tinggi sebanding dengan kuadrat laju. Jadi pantulan ke-$n$ mencapai $he^{2n}$. ¦ **Height of the bounces.** The speed is multiplied by $e$ at each bounce, and height goes as the square of the speed. So bounce $n$ reaches $he^{2n}$.
+. **Jarak total.** Setiap pantulan ditempuh naik dan turun. Dengan [deret geometri](#/math/lessons/ka-deret): $h+2h\sum_{n\ge1}e^{2n}=h\frac{1+e^2}{1-e^2}$. ¦ **Total distance.** Each bounce is covered up and down. With the [geometric series](#/math/lessons/ka-deret): $h+2h\sum_{n\ge1}e^{2n}=h\frac{1+e^2}{1-e^2}$.
+. **Waktu total.** Jatuh pertama butuh $\sqrt{\frac{2h}g}$, dan pantulan ke-$n$ butuh dua kali $e^n$ dari waktu itu. Jumlahnya $\sqrt{\frac{2h}g}\left(1+2\sum_{n\ge1}e^n\right)=\sqrt{\frac{2h}g}\,\frac{1+e}{1-e}$. ¦ **Total time.** The first fall takes $\sqrt{\frac{2h}g}$, and bounce $n$ takes twice $e^n$ of that time. The sum is $\sqrt{\frac{2h}g}\left(1+2\sum_{n\ge1}e^n\right)=\sqrt{\frac{2h}g}\,\frac{1+e}{1-e}$.
+. **Hasil.** 9.5 m dan 8.6 s. Menurut model ini bola memantul tak hingga kali, tetapi semuanya selesai dalam waktu yang berhingga. ¦ **Result.** 9.5 m and 8.6 s. In this model the ball bounces infinitely many times, yet all of it is over in a finite time.
 }
-? Dua mobil sama massa bertabrakan dan menempel, satunya diam. Energi yang hilang? ¦ Two equal cars collide and stick, one of them at rest. The energy lost?
+? Dua mobil dengan massa yang sama bertabrakan dan menempel. Salah satunya mula-mula diam. Berapa bagian energi kinetik yang hilang? ¦ Two cars of equal mass collide and stick together. One of them was at rest. What fraction of the kinetic energy is lost?
 + 50%
-- 0
+- 0%
 - 25%
 - 100%
-^ $\frac12\mu u^2$ dengan $\mu=\frac m2$. ¦ $\frac12\mu u^2$ with $\mu=\frac m2$.
-? Bola pingpong menumbuk bola boling yang diam. Kecepatan bola boling sesudahnya kira-kira? ¦ A table-tennis ball at $v$ hits a bowling ball at rest. The bowling ball then moves at about?
-+ 0, tapi momentumnya $2mv$ ¦ 0, but with momentum $2mv$
-- $v$
-- $2v$
-- 0, dan momentumnya 0 ¦ 0, with zero momentum
-^ Momentum besar, energi kecil sekali. ¦ Much momentum, almost no energy.
-? Bola boling berlaju $v$ menumbuk bola pingpong diam, lenting. Laju bola pingpong? ¦ A bowling ball at $v$ hits a table-tennis ball at rest elastically. The small ball leaves at?
+^ Yang hilang adalah $\frac12\mu u^2$, dengan $\mu=\frac m2$ dan $u=v$: $\frac14mv^2$, separuh dari $\frac12mv^2$. ¦ What is lost is $\frac12\mu u^2$, with $\mu=\frac m2$ and $u=v$: $\frac14mv^2$, half of $\frac12mv^2$.
+? Bola pingpong bermassa $m$ dan berlaju $v$ menumbuk bola boling yang diam secara lenting. Bagaimana keadaan bola boling sesudahnya? ¦ A table-tennis ball of mass $m$ and speed $v$ collides elastically with a bowling ball at rest. What is the bowling ball like afterwards?
++ Lajunya hampir 0, tetapi momentumnya $2mv$ ¦ Its speed is almost 0, but its momentum is $2mv$
+- Lajunya $v$ ¦ Its speed is $v$
+- Lajunya $2v$ ¦ Its speed is $2v$
+- Laju dan momentumnya 0 ¦ Its speed and momentum are both 0
+^ Bola pingpong memantul balik dengan $-v$, jadi momentumnya berubah $2mv$. Bola boling menerima momentum itu dengan laju dan energi yang sangat kecil. ¦ The table-tennis ball bounces back at $-v$, so its momentum changes by $2mv$. The bowling ball takes up that momentum with very little speed and energy.
+? Bola boling berlaju $v$ menumbuk bola pingpong yang diam secara lenting. Berapa laju bola pingpong sesudahnya? ¦ A bowling ball at speed $v$ collides elastically with a table-tennis ball at rest. How fast is the table-tennis ball afterwards?
 + $2v$
 - $v$
 - $3v$
 - $\frac v2$
-^ Di kerangka bola boling ia datang $v$ dan pergi $v$. ¦ In the bowling ball's frame it comes in at $v$ and leaves at $v$.
-? Bola jatuh dari 1 m memantul 0.64 m. $e$? ¦ A ball dropped from 1 m bounces to 0.64 m. $e$?
+^ Dilihat dari bola boling, bola pingpong datang dengan $v$ dan memantul dengan $v$. Terhadap tanah lajunya $v+v=2v$. ¦ Seen from the bowling ball, the small ball comes in at $v$ and bounces off at $v$. Relative to the ground its speed is $v+v=2v$.
+? Sebuah bola dijatuhkan dari ketinggian 1 m dan memantul sampai 0.64 m. Berapa koefisien restitusinya? ¦ A ball is dropped from a height of 1 m and bounces to 0.64 m. What is its coefficient of restitution?
 + 0.8
 - 0.64
 - 0.36
 - 0.41
-^ $\sqrt{0.64}$.
-? Dua massa sama, lenting, satu diam. Satu keluar $30°$. Yang lain? ¦ Equal masses, elastic, one at rest. One leaves at $30°$. The other?
-+ $60°$ di sisi lain ¦ $60°$ on the other side
-- $30°$ di sisi lain ¦ $30°$ on the other side
-- $90°$ di sisi lain ¦ $90°$ on the other side
-- $0°$
-^ Keduanya tegak lurus. ¦ The two are perpendicular.
-? Besaran mana yang sama di semua kerangka inersia? ¦ Which quantity is the same in every inertial frame?
-+ Energi yang hilang jadi panas ¦ The energy lost as heat
-- Energi kinetik total ¦ Total kinetic energy
-- Momentum total ¦ Total momentum
-- Kecepatan pusat massa ¦ Velocity of the centre of mass
-^ Hanya bergantung pada kecepatan relatif. ¦ It depends only on the relative velocity.
+^ Tinggi sebanding dengan kuadrat laju, jadi $e=\sqrt{0.64}=0.8$. ¦ Height goes as the square of the speed, so $e=\sqrt{0.64}=0.8$.
+? Dua bola bermassa sama bertumbukan lenting, dan salah satunya mula-mula diam. Satu bola keluar pada sudut $30°$ dari arah semula. Ke mana bola yang lain bergerak? ¦ Two balls of equal mass collide elastically, and one of them was at rest. One ball leaves at $30°$ to the original direction. Where does the other one go?
++ $60°$ di sisi yang lain ¦ $60°$ on the other side
+- $30°$ di sisi yang lain ¦ $30°$ on the other side
+- $90°$ di sisi yang lain ¦ $90°$ on the other side
+- $0°$, lurus ke depan ¦ $0°$, straight ahead
+^ Untuk massa yang sama dan satu bola diam kedua arah keluarnya tegak lurus, jadi $90°-30°=60°$. ¦ For equal masses with one at rest the two outgoing directions are perpendicular, so $90°-30°=60°$.
+? Besaran mana yang nilainya sama di semua kerangka inersia? ¦ Which quantity has the same value in every inertial frame?
++ Energi yang berubah menjadi panas dalam tumbukan ¦ The energy turned into heat in the collision
+- Energi kinetik total ¦ The total kinetic energy
+- Momentum total ¦ The total momentum
+- Kecepatan pusat massa ¦ The velocity of the centre of mass
+^ Panasnya $\frac12\mu u^2(1-e^2)$ dan hanya bergantung pada kecepatan relatif, yang sama di setiap kerangka. ¦ The heat is $\frac12\mu u^2(1-e^2)$ and depends only on the relative velocity, which is the same in every frame.
 `),
 ];
