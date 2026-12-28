@@ -321,98 +321,123 @@ _ constraint even   { a.sum() with (int'(item)) % 2 == 0; }
 ^ Waktu simulasi itu mahal. Arahkan tesnya ke tempat-tempat yang menarik. ¦ Simulation time is expensive. Aim the tests at the interesting places.
 `),
 
-lesson('coverage', 'sv', 'Functional coverage: tahu apa yang belum dites ¦ Functional coverage: knowing what you have not tested', 'Covergroup, cross, closure, dan kenapa 100% bisa menipu. ¦ Covergroups, crosses, closure, and why 100% can mislead.', String.raw`
-. Dengan stimulus acak, kamu nggak tahu persis apa yang sudah terjadi. Coverage adalah alat ukurnya: daftar kejadian yang **wajib pernah terjadi**, dan penghitung untuk masing-masing. ¦ With random stimulus you do not know exactly what happened. Coverage measures it: a list of events that **must have occurred**, with a counter for each.
-# Dua jenis ¦ Two kinds
-| Jenis ¦ Kind | Dari mana ¦ Where it comes from | Menjawab ¦ Answers
-| Code coverage | Otomatis dari RTL: baris, cabang, toggle, FSM ¦ Automatic, from the RTL: line, branch, toggle, FSM | Bagian RTL mana yang belum pernah jalan? ¦ Which RTL has never run?
-| Functional coverage | Kamu tulis dari spesifikasi ¦ You write it, from the specification | Skenario mana yang belum pernah terjadi? ¦ Which scenarios have never happened?
-. Keduanya melihat arah yang berlawanan. Kalau desainer **lupa** mengimplementasikan satu fitur, nggak ada baris yang tersisa, jadi code coverage tetap 100%. Hanya functional coverage yang punya lubang di situ. ¦ They look in opposite directions. If the designer **forgot** to implement a feature, there is no line left uncovered, so code coverage still says 100%. Only functional coverage has a hole there.
-# Contoh pada FIFO ¦ Example on the FIFO
+lesson('coverage', 'sv', 'Functional coverage: tahu apa yang belum dites ¦ Functional coverage: knowing what you have not tested', 'Bab ini menjelaskan cara mengukur keadaan mana yang sudah terjadi dalam tes acak, cara menutup yang belum, dan apa yang tidak dikatakan oleh angka 100%. ¦ This chapter explains how to measure which situations have occurred in random tests, how to close the gaps, and what the number 100% does not say.', String.raw`
+. Dengan tes yang ditulis tangan kamu tahu persis apa yang diuji. Dengan tes acak tidak lagi. Sepuluh ribu transaksi sudah lewat, semuanya lulus. Tetapi apakah FIFO-nya pernah penuh? Apakah pernah ada push dan pop bersamaan saat ia kosong? ¦ With hand-written tests you know exactly what is being tested. With random tests you no longer do. Ten thousand transactions have passed, and all were right. But was the FIFO ever full? Was there ever a push and a pop together while it was empty?
+: Coverage ¦ Coverage :: Ukuran tentang berapa bagian dari hal-hal yang ingin kita uji yang benar-benar sudah terjadi. ¦ A measure of what part of the things we want to test has really occurred.
+. Gagasannya sederhana. Kita membuat daftar dari keadaan-keadaan yang **harus pernah terjadi**, dan menghitung untuk masing-masing berapa kali ia terjadi. ¦ The idea is simple. We make a list of situations that **must have occurred**, and count for each how many times it did.
+# Dua jenis coverage ¦ Two kinds of coverage
+| Jenis ¦ Kind | Dari mana ¦ Where it comes from | Pertanyaan yang dijawabnya ¦ The question it answers |
+| **Code coverage** | Diukur otomatis dari RTL: baris, cabang, dan bit mana yang pernah berubah ¦ Measured automatically from the RTL: which lines, branches and bits were ever active | Bagian mana dari kode yang belum pernah dijalankan? ¦ Which part of the code has never been run? |
+| **Functional coverage** | Kamu tulis sendiri, dari spesifikasinya ¦ You write it yourself, from the specification | Keadaan mana yang belum pernah terjadi? ¦ Which situations have never occurred? |
+. Keduanya melihat dari arah yang berlawanan. Bayangkan bahwa perancangnya **lupa** membuat sebuah fitur. Lalu tidak ada baris kode untuk fitur itu, jadi juga tidak ada baris yang belum dijalankan. Code coverage tetap 100%. Hanya functional coverage yang menunjukkan sebuah lubang di sana. ¦ The two look from opposite directions. Imagine that the designer **forgot** to build a feature. Then there is no line of code for it, so there is no line that has not been run either. Code coverage remains 100%. Only functional coverage shows a hole there.
+# Contoh: coverage untuk FIFO ¦ An example: coverage for the FIFO
+: Bin ¦ Bin :: Satu keadaan di dalam daftar, dengan penghitungnya sendiri. Sebuah bin “terisi” kalau keadaannya pernah terjadi. ¦ One situation in the list, with a counter of its own. A bin is “hit” if its situation has occurred.
+: Coverpoint ¦ Coverpoint :: Satu besaran yang diamati, dibagi menjadi beberapa bin. ¦ One quantity that is observed, divided into several bins.
+: Cross ¦ Cross :: Semua kombinasi dari bin-bin dua coverpoint. ¦ All combinations of the bins of two coverpoints.
+: Covergroup ¦ Covergroup :: Kumpulan coverpoint dan cross yang diamati pada saat yang sama. ¦ A set of coverpoints and crosses that are observed at the same moment.
+. Untuk FIFO dengan kedalaman 4 kita mengamati dua hal: seberapa penuh ia, dalam tiga bin, dan operasi apa yang diminta, dalam empat bin. Cross-nya punya $3\times4=12$ kombinasi. ¦ For the FIFO of depth 4 we observe two things: how full it is, in three bins, and which operation is requested, in four bins. Their cross has $3\times4=12$ combinations.
 $ sv/cover.sv
 > cover
-. Fase pertama kebanyakan pop, jadi FIFO nggak pernah penuh: ‹level› berhenti di 2 dari 3 bin, 67%. ‹op› sudah 100%, dan kalau cuma itu yang diukur, kamu akan mengira tesnya cukup. **Cross** menunjukkan yang sebenarnya: hanya 8 dari 12 kombinasi yang pernah terjadi. ¦ The first phase mostly pops, so the FIFO never fills: ‹level› stops at 2 of 3 bins, 67%. ‹op› is already 100%, and if that were all you measured you would think the test was enough. The **cross** shows the truth: only 8 of 12 combinations happened.
-. Fase kedua membalik bobotnya dan lubangnya tertutup. Itulah siklus kerja sehari-hari: **jalankan, lihat lubang, ubah bobot atau tambah tes, ulangi.** Namanya coverage closure. ¦ The second phase flips the weights and the hole closes. That is the daily loop: **run, look at the holes, change weights or add a test, repeat.** It is called coverage closure.
+. **Bagian pertama** dari tes ini kebanyakan melakukan pop. FIFO-nya tidak pernah penuh, jadi hanya 2 dari 3 bin untuk isinya yang terisi, yaitu 67%. Bin untuk operasi sudah 100%. Kalau hanya itu yang diukur, kamu akan mengira tesnya cukup. Cross menunjukkan keadaan yang sebenarnya: hanya 8 dari 12 kombinasi yang pernah terjadi. ¦ **The first part** of this test mostly pops. The FIFO is never full, so only 2 of the 3 bins for its contents are hit, which is 67%. The bins for the operation are at 100% already. If that were all you measured, you would think the test was enough. The cross shows the true state: only 8 of the 12 combinations ever occurred.
+. **Bagian kedua** membalik bobotnya, dan lubangnya tertutup. ¦ **The second part** reverses the weights, and the hole is closed.
+: Coverage closure ¦ Coverage closure :: Pekerjaan menutup lubang satu per satu: jalankan, lihat bin yang masih kosong, ubah bobotnya atau tambahkan sebuah tes, dan ulangi. ¦ The work of closing the holes one by one: run, look at the bins that are still empty, change the weights or add a test, and repeat.
 # Menulis bin yang berarti ¦ Writing bins that mean something
-| Tulisan ¦ Notation | Gunanya ¦ Use
-| ‹bins low = {[0:15]}› | Satu bin untuk rentang ¦ One bin for a range
-| ‹bins each[] = {[0:3]}› | Satu bin per nilai ¦ One bin per value
-| ‹bins up = (0 => 1 => 2)› | Urutan nilai antar sampel ¦ A sequence of values across samples
-| ‹ignore_bins› | Nggak relevan, keluarkan dari hitungan ¦ Irrelevant, leave it out of the count
-| ‹illegal_bins› | Kalau terjadi, itu error ¦ If it happens, it is an error
-| ‹binsof(a) intersect {0}› | Memilih potongan cross ¦ Selects part of a cross
-! Jangan menandai bin sebagai ‹ignore› cuma karena susah dicapai. Yang susah dicapai justru yang menarik. Keluarkan hanya yang **mustahil**, dan tulis alasannya. ¦ Do not mark a bin ‹ignore› just because it is hard to reach. Hard to reach is what makes it interesting. Leave out only the **impossible**, and write down why.
-# Kapan disampel ¦ When to sample
-. Covergroup menyampel saat dipicu. Kalau pemicunya setiap siklus, termasuk saat ‹valid› = 0, kamu mengumpulkan data sampah yang terlihat seperti kemajuan. Sampel hanya saat transaksinya **diterima dan sudah dicek**: skenario yang terjadi tapi hasilnya nggak diperiksa bukan skenario yang teruji. ¦ A covergroup samples when triggered. If that is every cycle, even when ‹valid› = 0, you collect garbage that looks like progress. Sample only when a transaction is **accepted and checked**: a scenario that happened but was not checked is not a tested scenario.
-# Berapa lama sampai penuh ¦ How long until it is full
-. Kalau ada $N$ bin yang sama mungkinnya, rata-rata sampel sampai semuanya terisi adalah masalah kolektor kupon: ¦ With $N$ equally likely bins, the mean number of samples to fill them all is the coupon collector problem:
-= E = N\,H_N \approx N(\ln N + 0.577)
-. Untuk 100 bin: 519 sampel. Separuh pertama bin terisi dalam sekitar 69 sampel, sedangkan bin terakhir sendirian butuh rata-rata 100. Dan itu kalau **merata**. Bin dengan peluang $10^{-6}$ butuh sejuta sampel, dan di sanalah kamu berhenti menunggu dan mulai mengarahkan. ¦ For 100 bins: 519 samples. The first half fills in about 69 samples, while the last bin alone takes 100 on average. And that is if they are **equally likely**. A bin with probability $10^{-6}$ needs a million samples, and that is where you stop waiting and start aiming.
-{ Tulis rencana coverage untuk handshake valid/ready dengan data 8 bit. Bin apa yang berarti, dan mana yang cuma terlihat rajin? ¦ Write a coverage plan for a valid/ready handshake with 8-bit data. Which bins mean something, and which only look diligent?
-* Lama ‹valid› menunggu ‹ready›: 0, 1, 2 sampai 7, 8 ke atas. ¦ How long ‹valid› waits for ‹ready›: 0, 1, 2 to 7, 8 or more.
-* Lama ‹ready› menunggu ‹valid›, dengan bin yang sama. ¦ How long ‹ready› waits for ‹valid›, same bins.
-* Transfer berturut-turut tanpa jeda: 1, 2 sampai 7, 8 ke atas. ¦ Back-to-back transfers: 1, 2 to 7, 8 or more.
-* Reset datang saat transfer tertahan. ¦ Reset arriving while a transfer is stalled.
-* Cross: lama menunggu × jenis transaksi. ¦ Cross: waiting time × kind of transaction.
-. Yang cuma terlihat rajin: 256 bin untuk tiap nilai data. Kalau datanya hanya lewat, nilainya nggak memengaruhi perilaku. Cukup nol semua, satu semua, dan sisanya. Bin yang baik memisahkan keadaan yang diperlakukan **berbeda** oleh desain. ¦ Merely diligent: 256 bins, one for every data value. If data just passes through, its value does not affect behaviour. All zeros, all ones and the rest are enough. Good bins separate situations that the design treats **differently**.
+| Tulisan ¦ Notation | Gunanya ¦ What it is for |
+| ‹bins low = {[0:15]}› | Satu bin untuk seluruh rentang ¦ One bin for the whole range |
+| ‹bins each[] = {[0:3]}› | Satu bin untuk setiap nilai ¦ One bin for every value |
+| ‹bins up = (0 => 1 => 2)› | Urutan nilai di pengamatan yang berurutan ¦ A sequence of values in consecutive observations |
+| ‹ignore_bins› | Tidak ikut dihitung ¦ Is left out of the count |
+| ‹illegal_bins› | Memberi pesan kesalahan kalau terjadi ¦ Gives an error message if it happens |
+| ‹binsof(a) intersect {0}› | Memilih sebagian dari sebuah cross ¦ Selects a part of a cross |
+! Jangan mengeluarkan sebuah bin dengan ‹ignore_bins› hanya karena ia sulit dicapai. Justru karena sulit dicapai, ia menarik. Keluarkan hanya yang **mustahil**, dan tulis alasannya. ¦ Do not leave a bin out with ‹ignore_bins› only because it is hard to reach. Being hard to reach is what makes it interesting. Leave out only what is **impossible**, and write down why.
+# Kapan mengamati ¦ When to observe
+. Sebuah covergroup mengamati setiap kali ia dipicu. Kalau itu terjadi di setiap periode, juga saat ‹valid› bernilai 0, kamu mengumpulkan nilai-nilai yang tidak berarti. Angkanya naik, dan itu kelihatan seperti kemajuan. ¦ A covergroup observes every time it is triggered. If that happens in every period, even while ‹valid› is 0, you collect values without meaning. The number rises, and that looks like progress.
+. Amatilah hanya kalau sebuah transaksi **diterima dan hasilnya sudah diperiksa**. Keadaan yang terjadi, tetapi tidak diperiksa hasilnya, belum diuji. ¦ Observe only when a transaction has been **accepted and its result checked**. A situation that occurred, but whose result was not checked, has not been tested.
+# Berapa lama sampai penuh? ¦ How long until it is full?
+. Misalkan ada $N$ bin, dan setiap transaksi mengisi salah satunya secara acak dengan peluang yang sama. Berapa transaksi $E$ diperlukan rata-rata, sampai semuanya terisi? ¦ Suppose there are $N$ bins, and every transaction hits one of them at random with equal probability. How many transactions $E$ are needed on average, until all are hit?
+. Kalau masih ada $k$ bin yang kosong, peluang mengisi salah satunya adalah $\frac kN$, jadi rata-rata itu memerlukan $\frac Nk$ transaksi. Kita menjumlahkan untuk $k=N$ sampai 1: ¦ If $k$ bins are still empty, the probability of hitting one of them is $\frac kN$, so on average that takes $\frac Nk$ transactions. We add this up for $k=N$ down to 1:
+= E = N\left(1+\frac12+\dots+\frac1N\right) \approx N(\ln N + 0.577)
+. Untuk 100 bin itu 519 transaksi. Separuh yang pertama terisi setelah kira-kira 69 transaksi. Bin yang terakhir sendirian memerlukan rata-rata 100. Jadi sebagian besar waktu habis untuk beberapa bin terakhir. ¦ For 100 bins that is 519 transactions. The first half is hit after about 69 transactions. The last bin alone takes 100 on average. So most of the time goes to the last few bins.
+. Dan itu masih dengan peluang yang **sama**. Sebuah bin dengan peluang $10^{-6}$ memerlukan sejuta transaksi. Di sana kita berhenti menunggu, dan mulai mengarahkan tesnya seperti di [bab sebelumnya](#/chips/lessons/randomisasi). ¦ And that is still with **equal** probabilities. A bin with probability $10^{-6}$ needs a million transactions. That is where we stop waiting, and start directing the tests as in the [previous chapter](#/chips/lessons/randomisasi).
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Code coverage | Kode mana yang pernah dijalankan ¦ Which code has been run |
+| Functional coverage | Keadaan mana dari spesifikasi yang pernah terjadi ¦ Which situations of the specification have occurred |
+| Bin, coverpoint, cross | Satu keadaan, satu besaran, dan kombinasi dari dua besaran ¦ One situation, one quantity, and combinations of two quantities |
+| Closure | Menutup lubang satu per satu ¦ Closing the holes one by one |
+| Batasnya ¦ Its limit | Coverage mengukur masukan, dan bukan apakah hasilnya diperiksa ¦ Coverage measures the inputs, and not whether the results were checked |
+# Tantangan ¦ Challenges
+{ **Rencana untuk sebuah handshake.** Tulis rencana coverage untuk antarmuka valid/ready dengan data 8 bit. Bin mana yang berarti, dan mana yang hanya kelihatan rajin? ¦ **A plan for a handshake.** Write a coverage plan for a valid/ready interface with 8-bit data. Which bins mean something, and which only look diligent?
+. **Yang berarti:** ¦ **Those that mean something:**
+* Berapa lama ‹valid› menunggu ‹ready›, dalam bin 0, 1, 2 sampai 7, serta 8 atau lebih periode. ¦ How long ‹valid› waits for ‹ready›, in bins of 0, 1, 2 to 7, and 8 or more periods.
+* Berapa lama ‹ready› menunggu ‹valid›, dengan bin yang sama. ¦ How long ‹ready› waits for ‹valid›, in the same bins.
+* Banyaknya transfer berturut-turut tanpa jeda: 1, 2 sampai 7, serta 8 atau lebih. ¦ The number of transfers in a row without a pause: 1, 2 to 7, and 8 or more.
+* Reset yang datang saat sebuah transfer sedang menunggu. ¦ A reset that arrives while a transfer is waiting.
+* Cross dari lamanya menunggu dan jenis transaksinya. ¦ The cross of the waiting time and the kind of transaction.
+. **Yang hanya kelihatan rajin** adalah 256 bin, satu untuk setiap nilai data. Kalau datanya hanya lewat, nilainya tidak memengaruhi perilaku rancangannya. Cukup tiga bin: nol semua, satu semua, dan sisanya. ¦ **What only looks diligent** are 256 bins, one for every value of the data. If the data merely pass through, their value does not affect how the design behaves. Three bins are enough: all zeros, all ones, and the rest.
+. **Artinya.** Bin yang baik memisahkan keadaan-keadaan yang diperlakukan **berbeda** oleh rancangannya. ¦ **What it means.** Good bins separate situations that the design treats **differently**.
 }
-{ Sepuluh bin. Sembilan berpeluang 11% per tes, dan satu cuma 1%. Berapa tes rata-rata sampai semuanya kena? Bandingkan dengan sepuluh bin yang masing-masing 10%. ¦ Ten bins. Nine have an 11% chance per test, and one has just 1%. How many tests on average until all are hit? Compare with ten bins of 10% each.
-. Yang jarang sendirian butuh rata-rata $\frac1{0.01}=100$ tes, jadi totalnya pasti **minimal** 100. Untuk nilai tepatnya, biarkan tes datang secara acak dengan laju 1 per satuan waktu. Bin-bin jadi saling bebas: ¦ The rare one alone needs $\frac1{0.01}=100$ tests on average, so the total is **at least** 100. For the exact value, let tests arrive at random at a rate of 1 per unit of time. The bins become independent:
+{ **Satu bin yang jarang.** Ada sepuluh bin. Sembilan di antaranya masing-masing terisi dengan peluang 11% per transaksi, dan satu hanya dengan 1%. Berapa transaksi diperlukan rata-rata sampai semuanya terisi? Bandingkan dengan sepuluh bin yang masing-masing 10%. ¦ **One rare bin.** There are ten bins. Nine of them are each hit with a probability of 11% per transaction, and one with only 1%. How many transactions are needed on average until all are hit? Compare with ten bins of 10% each.
+. **Langkah 1: batas bawahnya.** Bin yang jarang sendirian memerlukan rata-rata $\frac1{0.01}=100$ transaksi. Jadi jawabannya pasti **paling sedikit** 100. ¦ **Step 1: a lower bound.** The rare bin alone takes $\frac1{0.01}=100$ transactions on average. So the answer is certainly **at least** 100.
+. **Langkah 2: nilai yang tepat.** Kita pakai sebuah trik. Biarkan transaksi datang pada saat-saat acak, rata-rata satu per satuan waktu. Rata-rata waktunya lalu sama dengan rata-rata banyaknya transaksi. Dalam model ini bin-bin terisi saling bebas, dan bin dengan peluang $p_i$ masih kosong pada waktu $t$ dengan peluang $e^{-p_it}$. Peluang bahwa belum semuanya terisi adalah satu dikurangi hasil kali dari $1-e^{-p_it}$, dan rata-rata waktunya adalah integralnya: ¦ **Step 2: the exact value.** We use a trick. Let the transactions arrive at random moments, on average one per unit of time. The mean time then equals the mean number of transactions. In this model the bins are hit independently, and a bin with probability $p_i$ is still empty at time $t$ with probability $e^{-p_it}$. The probability that not all are hit is one minus the product of $1-e^{-p_it}$, and the mean time is its integral:
 = E=\int_0^\infty\Bigl(1-\prod_i\bigl(1-e^{-p_it}\bigr)\Bigr)dt\approx104
-. Untuk peluang yang rata: $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$. Menaikkan satu bin dari 1% ke 10% memotong waktu jadi kurang dari sepertiga. Mempercepat simulator nggak akan semurah itu. ¦ With equal chances: $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$. Raising one bin from 1% to 10% cuts the time to less than a third. Speeding up the simulator would never be that cheap.
-. Pelajarannya: waktu closure ditentukan oleh bin yang **paling jarang**. Urutkan bin yang belum kena menurut perkiraan peluangnya, dan ubah batasannya untuk yang teratas. ¦ The lesson: closure time is set by the **rarest** bin. Sort the missing bins by estimated probability, and change the constraints for the worst ones.
+. **Langkah 3: bandingkan.** Dengan sepuluh peluang yang sama hasilnya $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$. ¦ **Step 3: compare.** With ten equal probabilities the result is $10\left(1+\tfrac12+\dots+\tfrac1{10}\right)=29.3$.
+. **Artinya.** Menaikkan satu bin dari 1% ke 10% memotong waktunya menjadi kurang dari sepertiga. Lama closure ditentukan oleh bin yang **paling jarang**. Jadi urutkan bin yang masih kosong menurut perkiraan peluangnya, dan ubah constraint untuk yang paling jarang dulu. ¦ **What it means.** Raising one bin from 1% to 10% cuts the time to less than a third. The time to closure is set by the **rarest** bin. So sort the empty bins by their estimated probability, and change the constraints for the rarest first.
 }
-? Code coverage 100%, functional coverage 80%. Kemungkinan terbaik? ¦ Code coverage is 100%, functional coverage 80%. The best interpretation?
-+ Semua RTL pernah jalan, tapi ada skenario spesifikasi yang belum terjadi ¦ All RTL has run, but some specified scenarios have not occurred
-- Desainnya selesai diverifikasi ¦ The design is fully verified
-- Ada RTL yang mati ¦ There is dead RTL
-- Alat ukurnya rusak ¦ The measuring tool is broken
-^ Termasuk kemungkinan fitur yang belum diimplementasikan sama sekali. ¦ Including the possibility that a feature was never implemented.
-? Coverpoint A punya 4 bin, B punya 5, dan 2 kombinasi mustahil di-‹ignore›. Berapa bin cross? ¦ Coverpoint A has 4 bins, B has 5, and 2 impossible combinations are ignored. How many cross bins?
+? Code coverage sudah 100%, dan functional coverage 80%. Apa kesimpulan yang paling tepat? ¦ Code coverage is at 100%, and functional coverage at 80%. What is the best conclusion?
++ Semua RTL pernah dijalankan, tetapi ada keadaan dari spesifikasi yang belum terjadi ¦ All RTL has been run, but some situations of the specification have not occurred
+- Rancangannya sudah selesai diverifikasi ¦ The design is fully verified
+- Ada RTL yang tidak akan pernah dijalankan ¦ There is RTL that will never be run
+- Alat ukurnya pasti rusak ¦ The measuring tool must be broken
+^ Termasuk kemungkinan bahwa sebuah fitur sama sekali belum dibuat. ¦ That includes the possibility that a feature was never built at all.
+? Coverpoint A punya 4 bin dan B punya 5. Dua kombinasi mustahil terjadi, dan dikeluarkan. Berapa bin di cross-nya? ¦ Coverpoint A has 4 bins and B has 5. Two combinations cannot occur, and are left out. How many bins does their cross have?
 + 18
 - 20
 - 9
 - 7
-^ $4\times5-2$. Cross tumbuh sebagai perkalian, jadi pilih dengan sengaja. ¦ $4\times5-2$. Crosses grow as products, so choose them deliberately.
-? Bin yang seharusnya mustahil ternyata terisi. Jenis bin apa yang melaporkannya sebagai error? ¦ A bin that should be impossible gets hit. Which kind of bin reports that as an error?
+^ $4\times5-2=18$. Sebuah cross tumbuh sebagai hasil kali, jadi pilihlah dengan sengaja. ¦ $4\times5-2=18$. A cross grows as a product, so choose it deliberately.
+? Sebuah keadaan yang seharusnya mustahil ternyata terjadi. Jenis bin apa yang melaporkannya sebagai kesalahan? ¦ A situation that should be impossible happens after all. Which kind of bin reports it as an error?
 + ‹illegal_bins›
 - ‹ignore_bins›
 - ‹bins x[]›
 - ‹default›
-^ ‹ignore_bins› membuangnya diam-diam. ¦ ‹ignore_bins› drops it silently.
-? Coverage disampel di setiap clock walaupun ‹valid› = 0. Akibatnya? ¦ Coverage samples at every clock even when ‹valid› = 0. The effect?
-+ Bin terisi oleh nilai yang nggak pernah benar-benar ditransfer ¦ Bins get filled by values that were never transferred
-- Coverage selalu 0 ¦ Coverage is always 0
-- Simulasi berhenti ¦ The simulation stops
-- Cross-nya jadi mustahil ¦ The cross becomes impossible
-^ Angkanya naik, pengetahuanmu nggak. ¦ The number rises, your knowledge does not.
-? 10 bin sama mungkin. Kira-kira berapa sampel rata-rata sampai semuanya terisi? ¦ Ten equally likely bins. About how many samples on average to fill them all?
+^ ‹ignore_bins› membuangnya tanpa mengatakan apa pun. ¦ ‹ignore_bins› drops it without saying anything.
+? Sebuah covergroup mengamati di setiap clock, juga saat ‹valid› bernilai 0. Apa akibatnya? ¦ A covergroup observes at every clock, even while ‹valid› is 0. What is the effect?
++ Bin-binnya terisi oleh nilai yang tidak pernah benar-benar dikirim ¦ Bins are hit by values that were never really transferred
+- Coverage-nya selalu 0 ¦ Coverage is always 0
+- Simulasinya berhenti ¦ The simulation stops
+- Cross-nya tidak bisa dihitung lagi ¦ The cross can no longer be computed
+^ Angkanya naik, tetapi pengetahuanmu tidak. ¦ The number rises, but your knowledge does not.
+? Ada 10 bin dengan peluang yang sama. Kira-kira berapa transaksi diperlukan rata-rata sampai semuanya terisi? ¦ There are 10 bins with equal probability. About how many transactions are needed on average until all are hit?
 + 29
 - 10
 - 100
 - 55
-^ $10\,(1+\tfrac12+\dots+\tfrac1{10})=29.3$. ¦ $10\,(1+\tfrac12+\dots+\tfrac1{10})=29.3$.
-? Coverage 100%, semua tes lulus, tapi scoreboard ternyata nggak tersambung. Apa yang sudah terbukti? ¦ Coverage is 100%, all tests pass, but the scoreboard was never connected. What has been shown?
-+ Hampir nggak ada: skenarionya terjadi, hasilnya nggak diperiksa ¦ Almost nothing: the scenarios happened, the results were not checked
-- Desainnya benar untuk semua skenario di daftar ¦ The design is right in all listed scenarios
+^ $10\,(1+\tfrac12+\dots+\tfrac1{10})=29.3$. ¦ $10\,(1+\tfrac12+\dots+\tfrac1{10})=29.3$ by the formula above.
+? Coverage sudah 100% dan semua tes lulus. Lalu ternyata bagian yang memeriksa hasilnya tidak pernah tersambung. Apa yang sudah ditunjukkan? ¦ Coverage is at 100% and all tests pass. Then it turns out that the part that checks the results was never connected. What has been shown?
++ Hampir tidak ada: keadaannya terjadi, tetapi hasilnya tidak diperiksa ¦ Almost nothing: the situations occurred, but the results were not checked
+- Rancangannya benar di semua keadaan dalam daftar ¦ The design is right in all situations on the list
 - RTL-nya bisa disintesis ¦ The RTL can be synthesised
-- Constraint-nya konsisten ¦ The constraints are consistent
-^ Coverage mengukur stimulus, bukan pengecekan. Karena itu mutasi dan bug yang disuntikkan tetap berguna. ¦ Coverage measures stimulus, not checking. That is why mutations and injected bugs remain useful.
+- Constraint-nya tidak saling bertentangan ¦ The constraints do not contradict each other
+^ Coverage mengukur masukan, dan bukan pemeriksaannya. Karena itu mutan tetap berguna. ¦ Coverage measures the inputs, and not the checking. That is why mutants remain useful.
 `),
 
-lesson('assertion', 'sv', 'Assertion: menulis aturan tentang waktu ¦ Assertions: writing rules about time', 'SVA, dan bug sungguhan yang ditemukannya di FIFO kursus ini. ¦ SVA, and the real bug it found in this course\'s FIFO.', String.raw`
-. Assertion konkuren menyatakan aturan yang harus berlaku di **setiap** siklus: "kalau ini terjadi, itu harus menyusul". Ia berjaga terus selama semua tes, dan saat gagal ia menunjuk siklus persis tempat aturannya dilanggar, bukan ribuan siklus kemudian saat datanya keluar salah. ¦ A concurrent assertion states a rule that must hold in **every** cycle: "if this happens, that must follow". It keeps watch during all tests, and when it fails it points at the exact cycle the rule was broken, not thousands of cycles later when wrong data comes out.
+lesson('assertion', 'sv', 'Assertion: menulis aturan tentang waktu ¦ Assertions: writing rules about time', 'Bab ini menjelaskan cara menuliskan aturan yang harus berlaku di setiap periode clock, dan menceritakan sebuah kesalahan nyata yang ditemukan olehnya. ¦ This chapter explains how to write down rules that must hold in every clock period, and tells of a real mistake that they found.', String.raw`
+. Sebuah testbench biasanya memeriksa hasil di ujung. Kalau sesuatu salah di dalam rancangannya, akibatnya mungkin baru keluar ribuan periode kemudian, dan kamu harus mencari jejaknya kembali. Lebih baik ada penjaga di **dalam**, yang berteriak pada saat dan di tempat aturannya dilanggar. ¦ A testbench usually checks the results at the end. If something goes wrong inside the design, the consequence may come out only thousands of periods later, and you must trace it back. It would be better to have a guard **inside**, that calls out at the moment and the place where the rule is broken.
+: Assertion ¦ Assertion :: Sebuah aturan yang ditulis di dalam kode dan diperiksa terus-menerus selama simulasi. ¦ A rule that is written in the code and checked all the time during simulation.
+: SVA (SystemVerilog Assertions) ¦ SVA (SystemVerilog Assertions) :: Bagian dari SystemVerilog untuk menulis aturan tentang **urutan waktu**, misalnya “kalau ini terjadi, itu harus menyusul di periode berikutnya”. ¦ The part of SystemVerilog for writing rules about the **order in time**, such as “if this happens, that must follow in the next period”.
 # Bahasanya ¦ The language
-| Tulisan ¦ Notation | Arti ¦ Meaning
-| ‹a |-> b› | Kalau a, maka b di siklus yang **sama** ¦ If a, then b in the **same** cycle
-| ‹a |=> b› | Kalau a, maka b di siklus **berikutnya** ¦ If a, then b in the **next** cycle
-| ‹a ##2 b› | b dua siklus setelah a ¦ b two cycles after a
-| ‹a ##[1:3] b› | b dalam satu sampai tiga siklus ¦ b within one to three cycles
-| ‹a[*3]› | a tiga siklus berturut-turut ¦ a for three cycles in a row
-| ‹$rose(a)›, ‹$fell(a)›, ‹$stable(a)› | Dibanding siklus lalu ¦ Compared with the previous cycle
-| ‹$past(a, n)› | Nilai a, n siklus lalu ¦ The value of a, n cycles ago
-| ‹disable iff (rst)› | Abaikan selama reset ¦ Ignore during reset
-. Tiga aturan valid/ready dari materi FIFO, sekarang bisa dijalankan: ¦ The valid/ready rules from the FIFO lesson, now executable:
+. Hampir setiap aturan punya bentuk “kalau … maka …”. Yang di sebelah kiri panah adalah **pemicunya**, dan yang di sebelah kanan adalah kewajibannya. ¦ Almost every rule has the form “if … then …”. What stands to the left of the arrow is the **trigger**, and what stands to its right is the obligation.
+| Tulisan ¦ Notation | Artinya ¦ Meaning |
+| ‹a |-> b› | Kalau a, maka b di periode yang **sama** ¦ If a, then b in the **same** period |
+| ‹a |=> b› | Kalau a, maka b di periode **berikutnya** ¦ If a, then b in the **next** period |
+| ‹a ##2 b› | b dua periode setelah a ¦ b two periods after a |
+| ‹a ##[1:3] b› | b dalam satu sampai tiga periode setelah a ¦ b within one to three periods after a |
+| ‹a[*3]› | a selama tiga periode berturut-turut ¦ a during three periods in a row |
+| ‹$rose(a)›, ‹$fell(a)›, ‹$stable(a)› | a baru naik, baru turun, atau tidak berubah sejak periode lalu ¦ a has just risen, just fallen, or not changed since the last period |
+| ‹$past(a, n)› | Nilai a pada n periode yang lalu ¦ The value of a, n periods ago |
+| ‹disable iff (rst)› | Aturannya tidak berlaku selama reset ¦ The rule does not apply during reset |
+. Sebagai contoh kita tulis salah satu aturan valid/ready dari [bab tentang FIFO](#/chips/lessons/fifo-pipeline). Dalam kata-kata: kalau ‹valid› sudah naik dan ‹ready› belum, maka di periode berikutnya ‹valid› harus tetap naik dan datanya tidak boleh berubah. ¦ As an example we write one of the valid/ready rules from the [chapter on the FIFO](#/chips/lessons/fifo-pipeline). In words: if ‹valid› is up and ‹ready› is not, then in the next period ‹valid› must still be up and the data must not have changed.
 _ // once raised, valid stays until accepted, and data does not move
 _ assert property (@(posedge clk) disable iff (rst)
 _   valid && !ready |=> valid && $stable(data));
@@ -421,160 +446,191 @@ _   valid && !ready |=> valid && $stable(data));
 ~ ready 0...10..
 ~ data x=.=.x.. A B
 % Melanggar aturan: ‹data› berganti dari ‹A› ke ‹B› selagi ‹valid› menunggu ‹ready›. Assertion-nya gagal tepat di tepi setelah pergantian itu. ¦ This breaks the rule: ‹data› changes from ‹A› to ‹B› while ‹valid› waits for ‹ready›. The assertion fails right at the edge after the change.
-! Nilai di assertion disampel **sesaat sebelum** tepi clock (region Preponed), sama seperti yang dilihat flip-flop. Saat membaca waveform, lihat nilai di sebelah kiri tepi. ¦ Values in assertions are sampled **just before** the clock edge (the Preponed region), the same as a flip-flop sees. On a waveform, read the values to the left of the edge.
-# Cerita: bug yang benar-benar terjadi ¦ A story: a bug that really happened
-. Saat menulis FIFO untuk kursus ini, versi pertamanya menghitung penuh begini: ¦ While writing the FIFO for this course, the first version computed full like this:
+! Sebuah assertion membaca nilai **sesaat sebelum** tepi clock, sama seperti sebuah flip-flop. Kalau kamu membandingkannya dengan sebuah waveform, lihatlah nilai di sebelah kiri tepinya. ¦ An assertion reads the values **just before** the clock edge, the same as a flip-flop does. When you compare it with a waveform, look at the values to the left of the edge.
+# Kesalahan yang benar-benar terjadi ¦ A mistake that really happened
+. Saat kami menulis FIFO untuk jalur ini dalam SystemVerilog, versi pertamanya menghitung ‹full› dengan selisih kedua pointernya: ¦ When we wrote the FIFO of this track in SystemVerilog, its first version computed ‹full› from the difference of the two pointers:
 _ logic [AW:0] wp, rp;                  // 3 bits for depth 4
 _ assign full = (wp - rp) == DEPTH;     // DEPTH is an int
-. Kelihatannya benar. Rumusnya persis yang di buku. Tiga assertion dipasang: ¦ It looks right. It is the textbook formula. Three assertions were attached:
+. Rumusnya kelihatan benar. Persis seperti itu ia tertulis di buku-buku. Kami memasang tiga assertion di sampingnya: isinya tidak pernah lebih dari 4, ‹full› dan ‹empty› tidak pernah bersamaan, dan setelah sebuah push ke FIFO yang kosong ‹empty› harus turun. ¦ The formula looks right. That is exactly how it stands in textbooks. We put three assertions beside it: it never holds more than 4 words, ‹full› and ‹empty› are never up together, and after a push into an empty FIFO ‹empty› must fall.
 $ sv/sva.sv
-. Hasil dengan versi pertama itu: ¦ The result with that first version:
+. Inilah hasilnya dengan versi yang pertama itu. ¦ This is the result with that first version.
 > sva_bug
-. Tes yang ditulis kebanyakan orang (isi sampai penuh, lihat ‹full›) **lulus**. Beberapa siklus kemudian FIFO berisi lima kata padahal muatnya empat. ¦ The test most people write (fill it, look at ‹full›) **passes**. A few cycles later the FIFO holds five words with room for four.
-. Penyebabnya aturan lebar dari materi Verilog. ‹DEPTH› itu ‹int› 32 bit, jadi pengurangannya dikerjakan dalam 32 bit. Begitu ‹wp› wrap ke 0 dengan ‹rp› = 4: ¦ The cause is the width rule from the Verilog lesson. ‹DEPTH› is a 32-bit ‹int›, so the subtraction is done in 32 bits. Once ‹wp› wraps to 0 with ‹rp› = 4:
-= 0-4 = 2^{32}-4 \ne 4 \qquad\text{padahal/whereas}\qquad (0-4) \bmod 8 = 4
-. ‹full› nggak pernah naik lagi. Perbaikannya satu baris: simpan hasilnya di vektor 3 bit dulu, supaya wrap-nya benar. ¦ ‹full› never rises again. The fix is one line: store the difference in a 3-bit vector first, so that it wraps correctly.
+. Tes yang ditulis kebanyakan orang, yaitu mengisi FIFO sampai penuh dan melihat ‹full›, **lulus**. Beberapa periode kemudian ada lima kata di dalam FIFO yang hanya muat empat. ¦ The test that most people write, which fills the FIFO and looks at ‹full›, **passes**. A few periods later there are five words in a FIFO with room for four.
+. **Penyebabnya** adalah aturan lebar dari [bab tentang Verilog](#/chips/lessons/verilog-dasar). ‹DEPTH› adalah sebuah ‹int› dengan 32 bit. Karena itu juga pengurangannya dikerjakan dalam 32 bit. Pointer 3 bit kembali ke 0 setelah 7. Begitu ‹wp› bernilai 0 dan ‹rp› bernilai 4, hasilnya ¦ **The cause** is the width rule of the [Verilog chapter](#/chips/lessons/verilog-dasar). ‹DEPTH› is an ‹int› of 32 bits. So the subtraction is done in 32 bits as well. A 3-bit pointer returns to 0 after 7. As soon as ‹wp› is 0 and ‹rp› is 4, the result is
+= 0-4 = 2^{32}-4 \ne 4
+. Dalam 3 bit hasilnya akan benar, karena $(0-4) \bmod 8 = 4$. Jadi ‹full› tidak naik, dan penulis terus menulis. Di pengisian yang pertama ‹rp› masih 0, dan di sana kesalahannya tidak kelihatan. Perbaikannya satu baris: simpan selisihnya dulu di sebuah vektor 3 bit, yang bernama ‹used›. ¦ In 3 bits the result would be right, because $(0-4) \bmod 8 = 4$. So ‹full› does not rise, and the writer goes on writing. At the first fill ‹rp› is still 0, and there the mistake does not show. The repair is one line: first store the difference in a 3-bit vector, called ‹used›.
 $ sv/fifo.sv
 > sva
-. Pelajarannya bukan "hati-hati dengan lebar". Semua orang sudah tahu itu. Pelajarannya: **rumus yang jelas benar pun perlu dijaga**, dan penjaga yang murah menemukannya dalam hitungan menit. ¦ The lesson is not "mind your widths". Everyone knows that. The lesson: **even an obviously right formula needs a guard**, and a cheap guard found this within minutes.
-# Lulus karena nggak pernah diuji ¦ Passing because it was never tested
-. ‹a |-> b› dianggap benar kalau ‹a› nggak pernah terjadi. Itu **vacuous pass**. Assertion ‹push_shows› di atas nggak membuktikan apa-apa kalau nggak pernah ada push saat kosong. Pasangkan setiap assertion penting dengan ‹cover property› untuk pemicunya. ¦ ‹a |-> b› counts as true when ‹a› never happens. That is a **vacuous pass**. The ‹push_shows› assertion above proves nothing if no push ever happens while empty. Pair every important assertion with a ‹cover property› for its trigger.
+. **Artinya.** Semua orang tahu bahwa lebar bit harus diperhatikan, dan kami juga. Pelajarannya adalah bahwa rumus yang **jelas benar** pun perlu dijaga. Penjaga yang ditulis dalam tiga baris menemukan kesalahannya di periode yang persis. ¦ **What it means.** Everyone knows that bit widths need care, and so did we. The lesson is that even a formula that is **obviously right** needs a guard. A guard written in three lines found the mistake in the exact period.
+# Lulus karena tidak pernah diuji ¦ Passing because it was never tested
+. Kalimat “kalau hujan, aku membawa payung” tidak dilanggar pada hari yang cerah. Begitu juga ‹a |-> b› dianggap benar kalau ‹a› tidak pernah terjadi. ¦ The sentence “if it rains, I carry an umbrella” is not broken on a sunny day. In the same way ‹a |-> b› counts as true if ‹a› never happens.
+: Vacuous pass ¦ Vacuous pass :: Assertion yang lulus hanya karena pemicunya tidak pernah terjadi. Ia belum menunjukkan apa pun. ¦ An assertion that passes only because its trigger never happened. It has not shown anything.
+. Assertion ‹push_shows› di atas misalnya tidak berarti kalau tidak pernah ada push ke FIFO yang kosong. Karena itu tulis untuk setiap assertion yang penting juga sebuah ‹cover property›. Perintah itu menghitung berapa kali pemicunya terjadi. ¦ The assertion ‹push_shows› above, for example, means nothing if there was never a push into an empty FIFO. So for every important assertion also write a ‹cover property›. That statement counts how many times the trigger occurred.
 _ cover property (@(posedge clk) disable iff (rst) push && empty);
-{ Tulis assertion: (1) ‹grant› nggak boleh ada tanpa ‹req› di siklus yang sama, (2) tiap ‹req› yang naik dijawab ‹ack› dalam 1 sampai 4 siklus, (3) arbiter one-hot, (4) ‹busy› nggak pernah naik lebih dari 10 siklus berturut-turut. ¦ Write assertions: (1) no ‹grant› without ‹req› in the same cycle, (2) every rising ‹req› is answered by ‹ack› within 1 to 4 cycles, (3) a one-hot arbiter, (4) ‹busy› never stays high for more than 10 cycles in a row.
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| Assertion | Aturan yang diperiksa di setiap tepi clock ¦ A rule that is checked at every clock edge |
+| ‹|->›, ‹|=>› | Kewajiban di periode yang sama, atau yang berikutnya ¦ Obligation in the same period, or in the next |
+| Vacuous pass | Lulus karena pemicunya tidak pernah terjadi ¦ Passes because the trigger never occurred |
+| ‹cover property› | Menunjukkan bahwa pemicunya memang terjadi ¦ Shows that the trigger did occur |
+# Tantangan ¦ Challenges
+{ **Empat aturan.** Tulis assertion untuk kalimat-kalimat berikut. (1) ‹grant› tidak boleh ada tanpa ‹req› di periode yang sama. (2) Setiap ‹req› yang baru naik dijawab oleh ‹ack› dalam 1 sampai 4 periode. (3) Dari beberapa bit ‹gnt› paling banyak satu yang bernilai 1. (4) ‹busy› tidak pernah naik lebih dari 10 periode berturut-turut. ¦ **Four rules.** Write assertions for the following sentences. (1) There must be no ‹grant› without ‹req› in the same period. (2) Every ‹req› that has just risen is answered by ‹ack› within 1 to 4 periods. (3) Of the several bits of ‹gnt› at most one is 1. (4) ‹busy› is never up for more than 10 periods in a row.
 _ // inside: default clocking @(posedge clk); default disable iff (rst);
 _ a1: assert property (grant |-> req);
 _ a2: assert property ($rose(req) |-> ##[1:4] ack);
 _ a3: assert property ($onehot0(gnt));
 _ a4: assert property (busy[*10] |=> !busy);
-. Perhatikan ‹$onehot0›, bukan ‹$onehot›: nggak ada yang diberi grant juga sah. Dan a2 punya lubang: dua ‹req› berurutan bisa dijawab oleh **satu** ‹ack› yang sama. Kalau tiap permintaan harus punya jawaban sendiri, itu urusan menghitung, jadi pakai counter bantu atau scoreboard. ¦ Note ‹$onehot0›, not ‹$onehot›: granting nobody is legal too. And a2 has a gap: two requests in a row can be satisfied by **one** ‹ack›. If each request needs its own answer, that is counting, so use a helper counter or a scoreboard.
+. **Tentang a3.** ‹$onehot0› berarti “satu atau tidak ada bit yang bernilai 1”. ‹$onehot› menuntut tepat satu, dan itu akan salah kalau tidak ada yang meminta. ¦ **About a3.** ‹$onehot0› means “one bit or no bit is 1”. ‹$onehot› demands exactly one, and that would be wrong when nobody asks.
+. **Tentang a2.** Aturan ini punya sebuah lubang. Dua permintaan yang berurutan bisa puas dengan **satu** ‹ack› yang sama. Tantangan berikutnya membahas hal itu. ¦ **About a2.** This rule has a gap. Two requests in a row can be satisfied by **one** and the same ‹ack›. The next challenge is about that.
 }
-{ ‹req |-> ##[1:4] ack› dipakai untuk memeriksa bahwa tiap permintaan dijawab. Carilah jejak terpendek yang lulus walau satu permintaan nggak pernah dijawab, lalu tulis pemeriksaan yang menangkapnya. ¦ ‹req |-> ##[1:4] ack› is used to check that every request gets an answer. Find the shortest trace that passes although one request is never answered, then write a check that catches it.
+{ **Satu jawaban untuk dua pertanyaan.** Aturan ‹req |-> ##[1:4] ack› dipakai untuk memeriksa bahwa setiap permintaan dijawab. Cari contoh terpendek yang lulus walaupun satu permintaan tidak pernah dijawab. Lalu tulis pemeriksaan yang menangkapnya. ¦ **One answer for two questions.** The rule ‹req |-> ##[1:4] ack› is used to check that every request is answered. Find the shortest example that passes although one request is never answered. Then write a check that catches it.
 ~ clk ppppp
 ~ req 110..
 ~ ack 0.10.
 % Dua permintaan, satu jawaban, dan assertion-nya lulus. ¦ Two requests, one answer, and the assertion passes.
-. Tiap ‹req› memulai pemeriksaannya sendiri, dan keduanya puas dengan ‹ack› **yang sama**. Assertion itu bilang "ada ack sesudahnya", bukan "ada ack **untukku**". ¦ Each ‹req› starts its own check, and both are satisfied by the **same** ‹ack›. The assertion says "an ack follows", not "an ack **for me** follows".
-. Simpan jumlah yang belum dijawab sebagai kode pembantu biasa: ¦ Track the number still open in ordinary helper code:
+. **Langkah 1: kenapa lulus?** Setiap ‹req› memulai pemeriksaannya sendiri, dan keduanya menemukan ‹ack› **yang sama**. Aturannya berbunyi “ada sebuah jawaban sesudahnya”, dan bukan “ada sebuah jawaban **untuk permintaan ini**”. ¦ **Step 1: why does it pass?** Every ‹req› starts a check of its own, and both find the **same** ‹ack›. The rule says “an answer follows”, and not “an answer **for this request** follows”.
+. **Langkah 2: hitung yang belum dijawab.** Untuk itu kita memakai kode biasa di samping assertion-nya. ‹MAX› adalah banyaknya permintaan yang boleh menunggu sekaligus. ¦ **Step 2: count the open ones.** For that we use ordinary code beside the assertions. ‹MAX› is the number of requests that may wait at the same time.
 _ always_ff @(posedge clk)
 _   if (rst) open <= 0; else open <= open + req - ack;
 _ assert property (@(posedge clk) disable iff (rst) ack |-> open > 0);
 _ assert property (@(posedge clk) disable iff (rst) open <= MAX);
 _ final assert (open == 0);
-. Batas waktunya juga harus diperbaiki: catat waktu permintaan tertua, atau beri tiap permintaan nomor (tag) dan periksa per tag. Kalau protokolnya memang hanya mengizinkan satu permintaan terbuka, tulis aturan **itu** sebagai assertion. Setelah itu versi sederhananya jadi benar. ¦ The time limit needs fixing too: record the time of the oldest request, or number the requests (a tag) and check per tag. If the protocol really allows only one open request, assert **that**. Then the simple version becomes correct.
+. **Langkah 3: batas waktunya.** Juga batas 4 periode harus diperbaiki. Catat kapan permintaan yang paling lama dimulai, atau beri setiap permintaan sebuah nomor, dan periksa untuk setiap nomor. Kalau protokolnya hanya mengizinkan satu permintaan yang terbuka, tulis **itu** sebagai assertion. Setelah itu aturan yang sederhana sudah benar. ¦ **Step 3: the time limit.** The limit of 4 periods must be repaired too. Record when the oldest request began, or give every request a number, and check for each number. If the protocol allows only one open request, write **that** as an assertion. After that the simple rule is right.
 }
-? ‹$rose(req) |=> ack›. ‹req› naik dan terlihat di tepi ke-5. ‹ack› harus 1 di tepi? ¦ ‹$rose(req) |=> ack›. ‹req› is seen rising at edge 5. At which edge must ‹ack› be 1?
-+ 6
-- 5
-- 7
-- 5 atau 6 ¦ 5 or 6
-^ ‹|=>› sama dengan ‹|-> ##1›. ¦ ‹|=>› equals ‹|-> ##1›.
-? Assertion ‹err |-> !valid› lulus di semua tes, tapi ‹err› nggak pernah 1. Statusnya? ¦ The assertion ‹err |-> !valid› passes in all tests, but ‹err› was never 1. Its status?
-+ Lulus secara vacuous, belum membuktikan apa pun ¦ A vacuous pass, nothing has been shown
-- Terbukti benar ¦ Proven true
-- Gagal ¦ Failed
-- Error kompilasi ¦ A compile error
-^ ‹cover property (err)› akan memberi tahu bahwa pemicunya belum pernah terjadi. ¦ ‹cover property (err)› would tell you the trigger never happened.
-? ‹logic [3:0] w, r;› dan ‹(w - r) == 8› (8 berupa ‹int›). ‹w = 2, r = 10›. Hasilnya? ¦ ‹logic [3:0] w, r;› and ‹(w - r) == 8› (8 is an ‹int›). ‹w = 2, r = 10›. The result?
+? Diketahui ‹$rose(req) |=> ack›. Di tepi ke-5 ‹req› terlihat baru naik. Di tepi mana ‹ack› harus bernilai 1? ¦ Given is ‹$rose(req) |=> ack›. At edge 5 ‹req› is seen to have just risen. At which edge must ‹ack› be 1?
++ Di tepi ke-6 ¦ At edge 6
+- Di tepi ke-5 ¦ At edge 5
+- Di tepi ke-7 ¦ At edge 7
+- Di tepi ke-5 atau ke-6 ¦ At edge 5 or 6
+^ ‹|=>› sama dengan ‹|-> ##1›, jadi satu periode kemudian. ¦ ‹|=>› is the same as ‹|-> ##1›, so one period later.
+? Assertion ‹err |-> !valid› lulus di semua tes, tetapi ‹err› tidak pernah bernilai 1. Apa artinya? ¦ The assertion ‹err |-> !valid› passes in all tests, but ‹err› was never 1. What does that mean?
++ Ia lulus secara vacuous, dan belum menunjukkan apa pun ¦ It passes vacuously, and has not shown anything
+- Aturannya terbukti benar ¦ The rule is proven true
+- Aturannya sebenarnya gagal ¦ The rule has really failed
+- Assertion-nya salah ditulis ¦ The assertion is written wrongly
+^ ‹cover property (err)› akan memberitahumu bahwa pemicunya belum pernah terjadi. ¦ ‹cover property (err)› would tell you that the trigger has never occurred.
+? Diketahui ‹logic [3:0] w, r;› dan rumus ‹(w - r) == 8›, dengan 8 sebuah ‹int›. Nilainya ‹w = 2› dan ‹r = 10›. Apa hasilnya? ¦ Given are ‹logic [3:0] w, r;› and the formula ‹(w - r) == 8›, where 8 is an ‹int›. The values are ‹w = 2› and ‹r = 10›. What is the result?
 + Salah, karena dihitung dalam 32 bit ¦ False, because it is computed in 32 bits
-- Benar, karena 2 − 10 = 8 modulo 16 ¦ True, because 2 − 10 = 8 modulo 16
-- ‹x›
-- Benar, karena vektornya 4 bit ¦ True, because the vectors are 4 bits
-^ Ini bug yang sama dengan di FIFO. ‹4'(w - r) == 8› memberi jawaban yang diinginkan. ¦ The same bug as in the FIFO. ‹4'(w - r) == 8› gives the intended answer.
-? Kenapa bug FIFO itu lolos dari tes "isi sampai penuh"? ¦ Why did that FIFO bug escape the "fill it up" test?
-+ Rumusnya baru salah setelah pointer tulis wrap ¦ The formula only fails after the write pointer wraps
-- ‹full› nggak dicek ¦ ‹full› was not checked
-- Tesnya memakai data nol ¦ The test used zero data
-- Assertion-nya dimatikan selama reset ¦ The assertion was off during reset
-^ Pada pengisian pertama wp = 4 dan rp = 0, jadi 4 − 0 = 4 di lebar berapa pun. ¦ On the first fill wp = 4 and rp = 0, so 4 − 0 = 4 at any width.
-? Keuntungan utama assertion di dalam RTL dibanding scoreboard di ujung? ¦ The main advantage of assertions inside the RTL over a scoreboard at the end?
-+ Kegagalan terlihat di waktu dan tempat kejadian ¦ Failures show up when and where they occur
-- Nggak perlu stimulus ¦ No stimulus is needed
-- Menggantikan semua pengecekan data ¦ They replace all data checking
-- Ikut jadi gerbang di chip ¦ They become gates on the chip
-^ Dari penyebab sampai data salah keluar bisa ribuan siklus. Assertion memotong pencarian itu. ¦ Thousands of cycles can pass between the cause and wrong data coming out. Assertions cut that search short.
-? ‹req |-> ##[1:$] ack› disebut properti liveness. Kenapa simulasi susah menyalahkannya? ¦ ‹req |-> ##[1:$] ack› is a liveness property. Why can simulation hardly refute it?
-+ Selalu mungkin ‹ack› datang setelah simulasi berhenti ¦ ‹ack› might always come after the simulation ends
-- Karena ‹$› bukan angka ¦ Because ‹$› is not a number
-- Karena ‹req› nggak pernah 1 ¦ Because ‹req› is never 1
-- Karena butuh dua clock ¦ Because it needs two clocks
-^ Beri batas atas yang masuk akal, atau serahkan ke formal. ¦ Give it a sensible upper bound, or hand it to formal.
+- Benar, karena $2-10=8$ modulo 16 ¦ True, because $2-10=8$ modulo 16
+- ‹x›, karena hasilnya negatif ¦ ‹x›, because the result is negative
+- Benar, karena vektornya 4 bit ¦ True, because the vectors have 4 bits
+^ Ini kesalahan yang sama dengan di FIFO. ‹4'(w - r) == 8› memberi jawaban yang dimaksud. ¦ This is the same mistake as in the FIFO. ‹4'(w - r) == 8› gives the intended answer.
+? Kenapa kesalahan di FIFO itu lolos dari tes yang mengisinya satu kali sampai penuh? ¦ Why did the mistake in the FIFO escape the test that fills it once?
++ Rumusnya baru salah setelah pointer tulisnya kembali ke nol ¦ The formula is wrong only after the write pointer has returned to zero
+- ‹full› tidak diperiksa di tes itu ¦ ‹full› was not checked in that test
+- Tes itu hanya memakai data nol ¦ That test used only zeros as data
+- Assertion-nya dimatikan selama reset ¦ The assertion was switched off during reset
+^ Di pengisian pertama ‹wp› adalah 4 dan ‹rp› adalah 0. $4-0=4$ benar di lebar berapa pun. ¦ At the first fill ‹wp› is 4 and ‹rp› is 0. $4-0=4$ is right at any width.
+? Apa keuntungan utama dari assertion di dalam RTL, dibanding pemeriksaan di ujung? ¦ What is the main advantage of assertions inside the RTL, compared with checking at the end?
++ Kesalahannya ketahuan pada saat dan di tempat ia terjadi ¦ The mistake is found when and where it happens
+- Masukan tidak diperlukan lagi ¦ Inputs are no longer needed
+- Semua pemeriksaan data bisa dihapus ¦ All checking of data can be removed
+- Assertion-nya ikut menjadi gerbang di dalam chip ¦ The assertions become gates on the chip
+^ Di antara penyebabnya dan data salah yang keluar bisa ada ribuan periode. Assertion menghemat pencarian itu. ¦ Between the cause and the wrong data coming out there can be thousands of periods. Assertions save that search.
+? ‹req |-> ##[1:$] ack› berarti “suatu saat nanti ‹ack› akan datang”. Kenapa simulasi hampir tidak bisa menunjukkan bahwa aturan ini dilanggar? ¦ ‹req |-> ##[1:$] ack› means “some day ‹ack› will come”. Why can a simulation hardly ever show that this rule is broken?
++ Karena ‹ack› masih mungkin datang setelah simulasinya berhenti ¦ Because ‹ack› might still come after the simulation has ended
+- Karena ‹$› bukan sebuah bilangan ¦ Because ‹$› is not a number
+- Karena ‹req› tidak pernah bernilai 1 ¦ Because ‹req› is never 1
+- Karena aturan ini memerlukan dua clock ¦ Because this rule needs two clocks
+^ Beri sebuah batas atas yang masuk akal, atau serahkan aturan itu ke verifikasi formal. ¦ Give a sensible upper limit, or hand the rule to formal verification.
 `),
 
-lesson('formal', 'sv', 'Formal: membuktikan, bukan mencoba ¦ Formal: proving instead of trying', 'Bounded model checking dan induksi, dijalankan pada FIFO yang sama. ¦ Bounded model checking and induction, run on the same FIFO.', String.raw`
-. Simulasi memilih beberapa jalur dari jumlah yang nggak terbayangkan. Verifikasi formal mengubah desain dan assertion jadi rumus logika, lalu bertanya ke solver SAT/SMT: **adakah** urutan masukan yang melanggar aturan ini? Kalau kamu pernah belajar logika, kompleksitas, atau program analysis, ini rumahmu. ¦ Simulation picks a few paths out of an unimaginable number. Formal verification turns design and assertions into a logical formula and asks a SAT/SMT solver: **is there** any input sequence that breaks this rule? If you have studied logic, complexity or program analysis, this is home.
+lesson('formal', 'sv', 'Formal: membuktikan, bukan mencoba ¦ Formal: proving instead of trying', 'Bab ini menjelaskan bagaimana sebuah program bisa membuktikan bahwa sebuah aturan berlaku untuk semua masukan, dengan bounded model checking dan induksi. ¦ This chapter explains how a program can prove that a rule holds for all inputs, by bounded model checking and induction.', String.raw`
+. Sebuah simulasi mencoba beberapa urutan masukan dari jumlah yang tidak terbayangkan. Kalau semuanya lulus, kita tahu bahwa **urutan-urutan itu** benar, dan tidak lebih. Bisakah kita memeriksa semuanya sekaligus? Untuk blok yang kecil bisa. ¦ A simulation tries a few sequences of inputs out of an unimaginable number. If all pass, we know that **those sequences** are right, and nothing more. Can we check all of them at once? For small blocks we can.
+: Verifikasi formal ¦ Formal verification :: Mengubah rancangan dan aturannya menjadi satu rumus logika, dan membiarkan sebuah program membuktikan bahwa aturannya tidak bisa dilanggar. ¦ Turning the design and its rules into one logical formula, and letting a program prove that the rules cannot be broken.
+: Solver SAT ¦ SAT solver :: Program yang untuk sebuah rumus logika mencari nilai-nilai yang membuatnya benar, atau membuktikan bahwa nilai seperti itu tidak ada. ¦ A program that, for a logical formula, finds values that make it true, or proves that no such values exist.
+. Pertanyaan yang kita berikan ke solver dibalik: **adakah** sebuah urutan masukan yang melanggar aturan ini? Kalau ada, jawabannya adalah urutan itu sendiri, jadi langsung sebuah tes. Kalau tidak ada, aturannya terbukti. ¦ The question that we give to the solver is turned around: **is there** a sequence of inputs that breaks this rule? If there is, the answer is that very sequence, so a test at once. If there is none, the rule is proven.
 # Bounded model checking
-. Bentangkan desain $k$ siklus: state $s_0$ dari reset, dan $s_{i+1}=T(s_i,x_i)$ dengan masukan $x_i$ **bebas**. Lalu tanyakan: ¦ Unroll the design for $k$ cycles: state $s_0$ from reset, and $s_{i+1}=T(s_i,x_i)$ with **free** inputs $x_i$. Then ask:
+: Bounded model checking (BMC) ¦ Bounded model checking (BMC) :: Memeriksa semua urutan masukan yang panjangnya paling banyak $k$ periode, mulai dari reset. ¦ Checking all sequences of inputs of at most $k$ periods, starting from reset.
+. Kita menulis keadaan rancangannya, yaitu isi semua register, di periode $i$ sebagai $s_i$, dan masukannya sebagai $x_i$. Rancangannya sendiri adalah sebuah fungsi $T$ yang dari keadaan dan masukan sekarang menghitung keadaan berikutnya: $s_{i+1}=T(s_i,x_i)$. $I(s_0)$ berarti bahwa $s_0$ adalah keadaan awal yang sah, dan $P(s)$ berarti bahwa aturannya berlaku di keadaan $s$. ¦ We write the state of the design, meaning the contents of all registers, in period $i$ as $s_i$, and its inputs as $x_i$. The design itself is a function $T$ that computes the next state from the present state and inputs: $s_{i+1}=T(s_i,x_i)$. $I(s_0)$ means that $s_0$ is a legal starting state, and $P(s)$ means that the rule holds in state $s$.
+. Pertanyaannya lalu menjadi satu rumus. Adakah masukan $x_0$ sampai $x_{k-1}$, sehingga rancangannya mulai dengan benar, setiap langkahnya mengikuti $T$, dan di salah satu periode aturannya dilanggar? ¦ The question then becomes one formula. Are there inputs $x_0$ to $x_{k-1}$, such that the design starts correctly, every step follows $T$, and in one of the periods the rule is broken?
 = \exists\,x_0\dots x_{k-1}:\; I(s_0)\wedge\bigwedge_{i<k} s_{i+1}=T(s_i,x_i)\;\wedge\;\bigvee_{i\le k}\neg P(s_i)
-. Kalau bisa dipenuhi, solusinya adalah **tes** yang memicu bug, siap dibuka sebagai waveform. Kalau nggak bisa, nggak ada bug yang tercapai dalam $k$ siklus. ¦ If satisfiable, the solution is a **test** that triggers the bug, ready to open as a waveform. If not, no bug is reachable within $k$ cycles.
+. Tanda $\exists$ dibaca “ada”, $\wedge$ dibaca “dan”, $\vee$ dibaca “atau”, dan $\neg$ dibaca “tidak”. Setiap gerbang adalah rumus logika kecil, jadi seluruh rumus ini bisa disusun otomatis dari netlist-nya. ¦ The sign $\exists$ is read “there exist”, $\wedge$ is read “and”, $\vee$ is read “or”, and $\neg$ is read “not”. Every gate is a small logical formula, so this whole formula can be built automatically from the netlist.
+. Kita terapkan ini pada FIFO dari [bab sebelumnya](#/chips/lessons/assertion). ¦ We apply this to the FIFO of the [previous chapter](#/chips/lessons/assertion).
 $ formal/fifo_formal.sv
-. Nggak ada stimulus di berkas itu. ‹assume› membatasi masukan (siklus pertama harus reset), ‹assert› yang harus dibuktikan. Dijalankan pada FIFO dengan bug lebar dari materi sebelumnya: ¦ There is no stimulus in that file. ‹assume› restricts inputs (the first cycle must be a reset), ‹assert› is what must be proven. Run on the FIFO with the width bug from the previous lesson:
+. Di berkas ini tidak ada masukan acak dan tidak ada putaran. Modul ini hanya berisi sebuah penghitung ‹level› sebagai model, dan dua jenis kalimat. ‹assume› membatasi apa yang boleh dilakukan solver: periode pertama harus sebuah reset. ‹assert› adalah yang harus dibuktikan. Bagian di dalam ‹ifdef INVARIANT› akan kita perlukan nanti. ¦ This file has no random inputs and no loops. The module contains only a counter ‹level› as a model, and two kinds of statement. ‹assume› limits what the solver may do: the first period must be a reset. ‹assert› is what must be proven. The part inside ‹ifdef INVARIANT› will be needed later.
+. Kita jalankan dulu dengan FIFO yang masih punya kesalahan lebar. Untuk menghemat tempat, langkah 2 sampai 8 dan 10 tidak ditampilkan. ¦ First we run it on the FIFO that still has the width mistake. To save space, steps 2 to 8 and 10 are not shown.
 > formal_bug
-. (Baris langkah 2 sampai 8 dan 10 disembunyikan supaya ringkas.) Solver menemukannya dalam waktu kurang dari sedetik di langkah 9, dan itu **urutan terpendek yang mungkin**: satu siklus reset, lalu delapan push supaya ‹wp› wrap dari 7 ke 0, dengan empat pop di antaranya. Nggak ada orang yang menulis tes itu. ¦ (Lines for steps 2 to 8 and 10 are hidden for brevity.) The solver finds it in under a second at step 9, and it is the **shortest possible sequence**: one reset cycle, then eight pushes to wrap ‹wp› from 7 to 0, with four pops in between. Nobody wrote that test.
-. Versi yang sudah diperbaiki: ¦ The fixed version:
+. Solver menemukan pelanggarannya di langkah 9, dalam waktu kurang dari satu detik. Karena ia memeriksa panjang demi panjang, itu urutan **terpendek** yang ada: satu periode reset, lalu delapan push sampai ‹wp› kembali dari 7 ke 0, dengan empat pop di antaranya. Tidak ada orang yang menulis tes itu. ¦ The solver finds the violation at step 9, in less than one second. Because it checks length by length, it is the **shortest** sequence there is: one period of reset, then eight pushes until ‹wp› returns from 7 to 0, with four pops in between. Nobody wrote that test.
+. Dan inilah hasilnya untuk versi yang sudah diperbaiki. ¦ And this is the result for the repaired version.
 > formal
-. Tapi bacalah dengan jujur: ini berarti nggak ada bug **dalam 12 siklus**. Bug yang butuh 13 siklus belum tersentuh. ¦ But read it honestly: this means no bug **within 12 cycles**. A bug that takes 13 is untouched.
-# Induksi: untuk selamanya ¦ Induction: forever
-. Sama seperti induksi matematika. Basisnya BMC. Langkah induksinya: dari state **mana pun** yang sudah memenuhi $P$ selama $k$ siklus, siklus berikutnya juga memenuhi $P$. ¦ Just like mathematical induction. The base case is BMC. The step: from **any** state that satisfied $P$ for $k$ cycles, the next cycle satisfies it too.
-= P(s_0)\wedge\dots\wedge P(s_{k-1})\wedge T\ldots \;\Rightarrow\; P(s_k)
+. Bacalah ini dengan teliti. Yang terbukti adalah bahwa tidak ada pelanggaran **dalam 12 langkah**. Tentang sebuah kesalahan yang memerlukan 13 periode ia tidak mengatakan apa pun. ¦ Read this with care. What is proven is that there is no violation **within 12 steps**. About a mistake that takes 13 periods it says nothing.
+# Induksi: untuk selamanya ¦ Induction: for ever
+. Di matematika kita membuktikan sesuatu untuk semua bilangan dengan induksi: benar untuk yang pertama, dan kalau benar untuk satu, juga benar untuk yang berikutnya. Cara yang sama berlaku di sini, dengan periode sebagai ganti bilangan. ¦ In mathematics we prove something for all numbers by induction: true for the first, and if it is true for one, it is also true for the next. The same method works here, with periods in place of numbers.
+: Induksi dengan $k$ langkah ¦ $k$-step induction :: **Awalnya:** aturannya berlaku di $k$ periode pertama. **Langkahnya:** kalau aturannya berlaku selama $k$ periode berturut-turut, mulai dari keadaan **mana pun**, ia juga berlaku di periode berikutnya. ¦ **The base:** the rule holds in the first $k$ periods. **The step:** if the rule holds during $k$ periods in a row, starting from **any** state, it also holds in the next period.
+. Bagian awalnya adalah BMC, dan itu sudah lulus. Langkah induksinya adalah satu pertanyaan lagi untuk solver: ¦ The base is BMC, and that has already passed. The induction step is one more question for the solver:
+= P(s_0)\wedge\dots\wedge P(s_{k-1})\;\Rightarrow\; P(s_k)
+. di mana setiap keadaan mengikuti dari yang sebelumnya lewat $T$. Kita coba. ¦ where every state follows from the one before through $T$. Let us try.
 > formal_guess
-. Gagal, padahal desainnya benar! Kenapa? Langkah induksi mulai dari state sembarang, termasuk yang **mustahil tercapai**: misalnya penghitung ‹level› bilang 2 sementara selisih pointer bilang 3. Solver nggak tahu keduanya selalu cocok, karena kita nggak pernah bilang. ¦ It fails although the design is right! Why? The induction step starts from arbitrary states, including **unreachable** ones: say the ‹level› counter says 2 while the pointers differ by 3. The solver does not know these always agree, because we never said so.
-. Obatnya sama seperti di pembuktian tangan: **perkuat hipotesisnya**. Tambahkan invarian ‹level == wp - rp›: ¦ The cure is the same as in proofs by hand: **strengthen the hypothesis**. Add the invariant ‹level == wp - rp›:
+. Gagal, padahal rancangannya benar! Kenapa? Langkah induksi mulai dari keadaan **mana pun**, termasuk yang tidak mungkin dicapai dari reset. Misalnya keadaan di mana penghitung ‹level› mengatakan 2 dan kedua pointernya berselisih 3. Kita tahu bahwa itu tidak pernah terjadi, tetapi solver tidak, karena kita tidak pernah mengatakannya. ¦ It fails, although the design is right! Why? The induction step starts from **any** state, including those that cannot be reached from reset. For example a state in which the counter ‹level› says 2 and the two pointers differ by 3. We know that this never happens, but the solver does not, because we never said so.
+: Invarian ¦ Invariant :: Kalimat yang benar di setiap keadaan yang bisa dicapai. ¦ A statement that is true in every state that can be reached.
+. Obatnya sama seperti dalam pembuktian dengan tangan: buat pernyataannya **lebih kuat**. Kita menambahkan invarian bahwa ‹level› selalu sama dengan selisih kedua pointernya. Ia ditulis sebagai ‹assert›, jadi ia ikut dibuktikan. ¦ The cure is the same as in a proof by hand: make the statement **stronger**. We add the invariant that ‹level› always equals the difference of the two pointers. It is written as an ‹assert›, so it is proven along with the rest.
 > formal_proof
-. Sekarang terbukti untuk **semua** masukan dan **semua** waktu. Nggak ada jumlah simulasi yang bisa mengatakan itu. ¦ Now it is proven for **all** inputs and **all** time. No amount of simulation can say that.
-# Kenapa nggak semuanya formal ¦ Why not formal for everything
-* **Ledakan state.** Masalahnya PSPACE-complete terhadap jumlah bit state. Kontrol, arbiter, dan FIFO kecil cocok. Pengali 64 bit dan sistem lengkap nggak. ¦ **State explosion.** The problem is PSPACE-complete in the number of state bits. Control logic, arbiters and small FIFOs fit. 64-bit multipliers and whole systems do not.
-* **Hanya membuktikan yang kamu tulis.** Kami membuktikan bendera FIFO, belum urutan datanya. ¦ **It only proves what you wrote.** We proved the FIFO's flags, not yet the order of its data.
-* **‹assume› yang terlalu ketat** membuat bug mustahil terlihat, dan buktinya kosong. Selalu tambah ‹cover› untuk memastikan skenario menarik masih mungkin. ¦ **An ‹assume› that is too strict** makes bugs impossible to see, and the proof is empty. Always add ‹cover› to confirm that interesting scenarios remain possible.
-| Simulasi ¦ Simulation | Formal
-| Desain sebesar apa pun ¦ Designs of any size | Blok kecil, terutama kontrol ¦ Small blocks, control above all
-| Menunjukkan adanya bug ¦ Shows that bugs exist | Bisa menunjukkan ketiadaannya ¦ Can show that they do not
-| Butuh stimulus dan model ¦ Needs stimulus and a model | Butuh properti dan asumsi ¦ Needs properties and assumptions
-{ Buktikan urutan data FIFO tanpa menyimpan seluruh isinya. Petunjuk: pilih satu kata secara simbolik. ¦ Prove a FIFO's data order without storing its whole contents. Hint: choose one word symbolically.
-. Pakai satu konstanta bebas $n$ yang dipilih solver: "kata ke-$n$ yang masuk". Simpan nilainya saat push ke-$n$ terjadi, lalu assert bahwa pop ke-$n$ mengeluarkan nilai itu. ¦ Use one free constant $n$ chosen by the solver: "the $n$-th word to enter". Save its value when push number $n$ happens, then assert that pop number $n$ delivers that value.
+. Sekarang aturannya terbukti untuk **semua** masukan dan **semua** waktu. Tidak ada simulasi, selama apa pun, yang bisa mengatakan itu. ¦ Now the rules are proven for **all** inputs and **all** time. No simulation, however long, can say that.
+# Kenapa tidak semuanya dibuktikan? ¦ Why not prove everything?
+* **Banyaknya keadaan.** Setiap flip-flop menggandakan banyaknya keadaan. Dalam teori, waktu yang diperlukan tumbuh sangat cepat dengan banyaknya flip-flop (soalnya PSPACE-complete). Logika kendali, arbiter, dan FIFO kecil bisa. Pengali 64 bit dan sistem yang lengkap tidak. ¦ **The number of states.** Every flip-flop doubles the number of states. In theory the time needed grows very fast with the number of flip-flops (the problem is PSPACE-complete). Control logic, arbiters and small FIFOs can be done. 64-bit multipliers and complete systems cannot.
+* **Yang terbukti hanya yang kamu tulis.** Tadi kita membuktikan bendera dari FIFO. Tentang urutan datanya kita belum mengatakan apa pun. ¦ **Only what you wrote is proven.** Above we proved the flags of the FIFO. About the order of its data we have said nothing yet.
+* **‹assume› yang terlalu ketat.** Kalau masukannya terlalu dibatasi, kesalahannya tidak bisa muncul, dan buktinya kosong. Tambahkan ‹cover›, untuk memastikan bahwa keadaan yang menarik masih mungkin. ¦ **An ‹assume› that is too strict.** If the inputs are limited too much, the mistake cannot appear, and the proof is empty. Add ‹cover›, to make sure that the interesting situations are still possible.
+| Simulasi ¦ Simulation | Formal ¦ Formal verification |
+| Untuk rancangan sebesar apa pun ¦ For designs of any size | Untuk blok kecil, terutama logika kendali ¦ For small blocks, above all control logic |
+| Bisa menunjukkan adanya kesalahan ¦ Can show that there are mistakes | Juga bisa menunjukkan bahwa tidak ada ¦ Can also show that there are none |
+| Memerlukan masukan dan sebuah model ¦ Needs inputs and a model | Memerlukan aturan dan asumsi ¦ Needs rules and assumptions |
+# Ringkasan ¦ Summary
+| Istilah ¦ Term | Isinya ¦ What it says |
+| BMC | Semua urutan sampai $k$ periode dari reset ¦ All sequences up to $k$ periods from reset |
+| Induksi ¦ Induction | Semua waktu, kalau langkahnya berhasil ¦ All time, if the step succeeds |
+| Invarian ¦ Invariant | Kalimat tambahan yang menyingkirkan keadaan mustahil ¦ An extra statement that rules out impossible states |
+| ‹assume›, ‹assert› | Yang boleh dianggap, dan yang harus dibuktikan ¦ What may be taken for granted, and what must be proven |
+# Tantangan ¦ Challenges
+{ **Urutan data dengan satu lambang.** Buktikan bahwa sebuah FIFO mengeluarkan data dalam urutan yang benar, tanpa menyimpan seluruh isinya di dalam model. Petunjuk: pilih satu kata, tanpa mengatakan yang mana. ¦ **The order of data with one symbol.** Prove that a FIFO delivers its data in the right order, without storing all its contents in the model. Hint: choose one word, without saying which.
+. **Langkah 1.** Ambil sebuah bilangan $n$ yang dipilih bebas oleh solver dan lalu tidak pernah berubah. Artinya: “kata ke-$n$ yang masuk”. ¦ **Step 1.** Take a number $n$ that is chosen freely by the solver and then never changes. It means: “the $n$-th word to enter”.
 _ (* anyconst *) logic [3:0] n;      // the solver picks it, then it never changes
 _ // when pushes == n: saved <= din;  when pops == n and popping: assert (dout == saved);
-. Karena $n$ sembarang, buktinya berlaku untuk semua kata. Ini sama dengan membuktikan $\forall n$ dengan mengambil $n$ sembarang. Teknik satu simbol ini mengubah properti tentang banyak kata jadi properti tentang satu register. ¦ Since $n$ is arbitrary, the proof covers every word. It is the same as proving $\forall n$ by taking an arbitrary $n$. This one-symbol trick turns a property about many words into a property about one register.
+. **Langkah 2.** Saat push ke-$n$ terjadi, simpan nilainya. Saat pop ke-$n$ terjadi, buktikan bahwa nilai yang keluar sama. ¦ **Step 2.** When push number $n$ happens, store its value. When pop number $n$ happens, prove that the value that comes out is the same.
+. **Langkah 3: kenapa cukup.** Karena $n$ sembarang, buktinya berlaku untuk setiap kata. Dalam matematika kita melakukan hal yang sama kalau kita membuktikan sesuatu untuk semua $n$ dengan mengambil satu $n$ sembarang. ¦ **Step 3: why this is enough.** Because $n$ is arbitrary, the proof holds for every word. In mathematics we do the same when we prove something for all $n$ by taking one arbitrary $n$.
+. **Artinya.** Aturan tentang banyak kata menjadi aturan tentang satu register saja, dan itu jauh lebih mudah untuk solver. ¦ **What it means.** A rule about many words becomes a rule about a single register, and that is far easier for the solver.
 }
-{ Penghitung 4 bit: mulai dari 0, setelah 9 kembali ke 0. Buktikan ‹c != 12› dengan induksi. Kenapa induksi biasa ($k=1$) gagal padahal sifatnya benar? Berapa $k$ terkecil yang berhasil, dan cara lain apa yang lebih baik? ¦ A 4-bit counter starts at 0 and returns to 0 after 9. Prove ‹c != 12› by induction. Why does plain induction ($k=1$) fail although the property is true? What is the smallest $k$ that works, and what is the better way?
-. $k=1$ bertanya: dari **sembarang** keadaan dengan $c\ne12$, apakah berikutnya $c\ne12$? Contoh sangkalannya $c=11$. Keadaan itu nggak bisa dicapai dari 0, tapi induksi nggak tahu. ¦ $k=1$ asks: from **any** state with $c\ne12$, is the next one $\ne12$? The counterexample is $c=11$. That state cannot be reached from 0, but induction does not know it.
-. $k$ lebih besar menuntut $k$ keadaan berurutan yang semuanya baik sebelum 12: 11, lalu 10, 11. Untuk $k=3$ dibutuhkan pendahulu 10, dan itu nggak ada, karena 9 pergi ke 0. Jadi **$k=3$** berhasil. ¦ A larger $k$ demands $k$ good states in a row before 12: 11, then 10, 11. For $k=3$ a predecessor of 10 is needed, and there is none, since 9 goes to 0. So **$k=3$** works.
-. Yang lebih baik: buktikan sifat yang **lebih kuat**, ‹c <= 9›. Itu lulus dengan $k=1$, karena dari $c\le9$ berikutnya selalu $\le9$, dan ‹c != 12› ikut terbukti. Membuktikan lebih banyak ternyata lebih mudah, sama seperti menguatkan hipotesis induksi di matematika. Untuk penghitung 32 bit, $k$ bisa jadi miliaran sedangkan invariannya tetap satu baris. ¦ The better way: prove something **stronger**, ‹c <= 9›. It passes with $k=1$, since from $c\le9$ the next is always $\le9$, and ‹c != 12› follows. Proving more turns out to be easier, just like strengthening an induction hypothesis in mathematics. For a 32-bit counter $k$ could reach billions, while the invariant is still one line.
+{ **Membuktikan lebih banyak itu lebih mudah.** Sebuah penghitung 4 bit ‹c› mulai dari 0, dan setelah 9 kembali ke 0. Kita ingin membuktikan ‹c != 12› dengan induksi. Kenapa induksi dengan $k=1$ gagal, padahal aturannya benar? Berapa $k$ terkecil yang berhasil? Cara apa yang lebih baik? ¦ **Proving more is easier.** A 4-bit counter ‹c› starts at 0, and returns to 0 after 9. We want to prove ‹c != 12› by induction. Why does induction with $k=1$ fail, although the rule is true? What is the smallest $k$ that works? What is a better way?
+. **Langkah 1: $k=1$.** Pertanyaannya: dari keadaan **mana pun** dengan $c\ne12$, apakah keadaan berikutnya juga bukan 12? Untuk $c=11$ tidak. Keadaan 11 tidak bisa dicapai dari 0, tetapi induksi tidak tahu itu. ¦ **Step 1: $k=1$.** The question is: from **any** state with $c\ne12$, is the next state also not 12? For $c=11$ it is not. State 11 cannot be reached from 0, but induction does not know that.
+. **Langkah 2: $k$ yang lebih besar.** Sekarang diperlukan $k$ keadaan yang berurutan sebelum 12. Untuk $k=2$ ada 10, 11. Untuk $k=3$ diperlukan sebuah keadaan yang datang sebelum 10, dan itu tidak ada, karena 9 pergi ke 0. Jadi **$k=3$** berhasil. ¦ **Step 2: a larger $k$.** Now $k$ states in a row are needed before 12. For $k=2$ there are 10, 11. For $k=3$ a state is needed that comes before 10, and there is none, because 9 goes to 0. So **$k=3$** works.
+. **Langkah 3: cara yang lebih baik.** Buktikan sesuatu yang **lebih kuat**, yaitu ‹c <= 9›. Itu lulus dengan $k=1$: dari setiap $c\le9$ keadaan berikutnya juga $\le9$. Lalu ‹c != 12› ikut terbukti. ¦ **Step 3: a better way.** Prove something **stronger**, namely ‹c <= 9›. That passes with $k=1$: from every $c\le9$ the next state is also $\le9$. And ‹c != 12› follows from it.
+. **Artinya.** Membuktikan lebih banyak bisa lebih mudah, karena anggapan di langkah induksinya juga menjadi lebih kuat. Untuk sebuah penghitung 32 bit $k$ yang diperlukan bisa mencapai miliaran, sedangkan invariannya tetap satu baris. ¦ **What it means.** Proving more can be easier, because the assumption in the induction step becomes stronger as well. For a 32-bit counter the $k$ that is needed can reach billions, while the invariant remains one line.
 }
-? BMC lulus sampai 20 langkah. Yang terbukti? ¦ BMC passes up to 20 steps. What is proven?
-+ Nggak ada pelanggaran yang bisa dicapai dalam 20 siklus dari reset ¦ No violation is reachable within 20 cycles of reset
-- Desainnya benar selamanya ¦ The design is right forever
-- Coverage 100% ¦ Coverage is 100%
-- Desain benar kalau masukannya acak ¦ The design is right for random inputs
-^ Untuk selamanya butuh induksi, atau tahu bahwa semua state tercapai dalam 20 langkah. ¦ Forever takes induction, or knowing that all states are reached within 20 steps.
-? Langkah induksi gagal, dan contohnya dimulai dari state yang mustahil. Yang harus dilakukan? ¦ The induction step fails, and the example starts from an impossible state. What to do?
-+ Tambah invarian yang menyingkirkan state itu, dan buktikan juga ¦ Add an invariant that excludes the state, and prove it too
-- Perbaiki RTL ¦ Fix the RTL
-- Hapus assertion-nya ¦ Delete the assertion
-- ‹assume› bahwa bug-nya nggak terjadi ¦ ‹assume› that the bug does not happen
-^ Invarian ditulis sebagai ‹assert›, jadi ikut dibuktikan. ‹assume› akan membuatnya jadi klaim tanpa bukti. ¦ The invariant is an ‹assert›, so it is proven as well. An ‹assume› would make it a claim without proof.
-? Apa bahaya ‹assume (!push)›? ¦ What is the danger of ‹assume (!push)›?
-+ Hampir semua properti terbukti, karena nggak ada yang pernah terjadi ¦ Almost any property is proven, because nothing ever happens
-- Solver jadi lebih lambat ¦ The solver slows down
-- RTL-nya berubah ¦ The RTL changes
-- Nggak ada bahayanya ¦ None
-^ Asumsi menghapus perilaku dari pertanyaan. Pastikan dengan ‹cover› bahwa yang penting masih bisa terjadi. ¦ Assumptions remove behaviour from the question. Use ‹cover› to make sure what matters can still occur.
-? Blok mana yang paling cocok untuk formal? ¦ Which block suits formal best?
-+ Arbiter 4 masukan ¦ A 4-input arbiter
-- Pengali floating point 64 bit ¦ A 64-bit floating point multiplier
-- Satu SoC lengkap ¦ A complete SoC
-- Pengontrol DRAM beserta modelnya ¦ A DRAM controller with its model
-^ State-nya sedikit, aturannya tajam: one-hot, adil, nggak ada grant tanpa request. ¦ Little state and sharp rules: one-hot, fair, no grant without a request.
-? Kenapa bug FIFO baru ditemukan di langkah 9, bukan lebih awal? ¦ Why is the FIFO bug found at step 9 and no earlier?
-+ Butuh satu reset dan delapan push supaya ‹wp› wrap ke 0 ¦ It takes one reset and eight pushes for ‹wp› to wrap to 0
-- Solver selalu melewati langkah ganjil ¦ The solver always skips odd steps
-- Karena kedalamannya 9 ¦ Because the depth is 9
-- Karena langkah awal nggak dicek ¦ Because early steps are not checked
-^ BMC memeriksa langkah demi langkah, jadi contoh pertamanya otomatis yang terpendek. ¦ BMC checks step by step, so its first example is automatically the shortest.
-? Beda utama hasil simulasi dan bukti formal? ¦ The main difference between a simulation result and a formal proof?
-+ Simulasi hanya berbicara tentang jalur yang dijalankan ¦ Simulation only speaks about the paths it ran
-- Formal nggak butuh spesifikasi ¦ Formal needs no specification
-- Simulasi nggak pernah menemukan bug ¦ Simulation never finds bugs
-- Formal selalu lebih cepat ¦ Formal is always faster
-^ Kata Dijkstra, tes bisa menunjukkan adanya bug, tapi nggak pernah ketiadaannya. ¦ As Dijkstra put it, testing can show the presence of bugs, never their absence.
+? BMC lulus sampai 20 langkah. Apa yang sudah terbukti? ¦ BMC passes up to 20 steps. What has been proven?
++ Tidak ada pelanggaran yang bisa dicapai dalam 20 periode dari reset ¦ No violation can be reached within 20 periods of reset
+- Rancangannya benar untuk selamanya ¦ The design is right for ever
+- Coverage-nya 100% ¦ Coverage is 100%
+- Rancangannya benar kalau masukannya acak ¦ The design is right if its inputs are random
+^ Untuk selamanya diperlukan induksi, atau pengetahuan bahwa semua keadaan tercapai dalam 20 langkah. ¦ For ever takes induction, or the knowledge that all states are reached within 20 steps.
+? Langkah induksinya gagal, dan contohnya mulai dari keadaan yang mustahil. Apa yang harus dilakukan? ¦ The induction step fails, and its example starts from an impossible state. What should be done?
++ Tambahkan sebuah invarian yang menyingkirkan keadaan itu, dan buktikan juga ¦ Add an invariant that rules out that state, and prove it as well
+- Perbaiki RTL-nya ¦ Repair the RTL
+- Hapus assertion yang gagal itu ¦ Delete the assertion that fails
+- Tulis ‹assume› bahwa kesalahannya tidak terjadi ¦ Write an ‹assume› that the mistake does not happen
+^ Invarian ditulis sebagai ‹assert›, jadi ia ikut dibuktikan. Sebuah ‹assume› hanya akan menjadi anggapan tanpa bukti. ¦ The invariant is written as an ‹assert›, so it is proven too. An ‹assume› would only be a claim without proof.
+? Apa bahaya dari ‹assume (!push)› untuk sebuah FIFO? ¦ What is the danger of ‹assume (!push)› for a FIFO?
++ Hampir setiap aturan terbukti, karena tidak pernah ada yang terjadi ¦ Almost every rule is proven, because nothing ever happens
+- Solver-nya menjadi jauh lebih lambat ¦ The solver becomes much slower
+- RTL-nya ikut berubah ¦ The RTL changes with it
+- Tidak ada bahaya apa pun ¦ There is no danger at all
+^ Sebuah asumsi menghapus kemungkinan dari pertanyaannya. Periksa dengan ‹cover› bahwa yang penting masih bisa terjadi. ¦ An assumption removes possibilities from the question. Check with ‹cover› that what matters can still happen.
+? Blok mana yang paling cocok untuk verifikasi formal? ¦ Which block is best suited to formal verification?
++ Sebuah arbiter dengan 4 masukan ¦ An arbiter with 4 inputs
+- Sebuah pengali floating-point 64 bit ¦ A 64-bit floating-point multiplier
+- Sebuah sistem lengkap di dalam satu chip ¦ A complete system on one chip
+- Pengendali DRAM beserta model memorinya ¦ A DRAM controller with a model of its memory
+^ Keadaannya sedikit dan aturannya tajam: paling banyak satu pemenang, dan tidak ada pemenang yang tidak meminta. ¦ It has few states and sharp rules: at most one winner, and no winner that did not ask.
+? Kenapa kesalahan di FIFO itu baru ditemukan di langkah 9, dan tidak lebih awal? ¦ Why is the mistake in the FIFO found only at step 9, and not earlier?
++ Diperlukan satu reset dan delapan push sampai ‹wp› kembali ke 0 ¦ It takes one reset and eight pushes until ‹wp› returns to 0
+- Solver selalu melewatkan langkah yang ganjil ¦ The solver always skips the odd steps
+- Karena kedalaman FIFO itu 9 ¦ Because the depth of that FIFO is 9
+- Karena langkah-langkah awal tidak diperiksa ¦ Because the early steps are not checked
+^ BMC memeriksa langkah demi langkah. Jadi contoh pertama yang ditemukannya adalah yang terpendek. ¦ BMC checks step by step. So the first example it finds is the shortest.
+? Apa perbedaan utama di antara hasil simulasi dan bukti formal? ¦ What is the main difference between a simulation result and a formal proof?
++ Simulasi hanya mengatakan sesuatu tentang urutan masukan yang dijalankan ¦ A simulation only says something about the sequences of inputs that were run
+- Verifikasi formal tidak memerlukan spesifikasi ¦ Formal verification needs no specification
+- Simulasi tidak pernah menemukan kesalahan ¦ A simulation never finds mistakes
+- Verifikasi formal selalu lebih cepat ¦ Formal verification is always faster
+^ Seperti kata Dijkstra, sebuah tes bisa menunjukkan adanya kesalahan, tetapi tidak pernah ketiadaannya. ¦ As Dijkstra said, testing can show the presence of mistakes, but never their absence.
 `),
 ];
