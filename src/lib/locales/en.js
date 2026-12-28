@@ -3,7 +3,7 @@ export default {
   common: {
     lesson: 'Lesson {n}', done: 'Done', markDone: 'Mark as done', undone: 'Mark as not done', next: 'Next', back: 'Back', listen: 'Listen', close: 'Close',
     tools: 'Practice tools', onPage: 'On this page', lessonList: 'All lessons', overview: 'Overview', prev: 'Previous', prevNext: 'Previous and next lesson', proof: 'Proof', challenge: 'Challenge', showProof: 'Show the proof', showSolution: 'Show the solution', hide: 'Hide',
-    form: 'Form', translation: 'Show translation', furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
+    form: 'Form', translation: 'Show translation', furigana: 'Furigana', romaji: 'Romaji', example: 'Example', note: 'Note', definition: 'Definition', quiz: 'Check yourself', right: 'Right', wrong: 'Not quite', openLab: 'Open in the lab', progress: '{done} of {total} lessons', search: 'Search', skip: 'Skip to content',
   },
   levels: {
     basic: 'Basic', deep: 'Intermediate', advanced: 'Advanced', pemula: 'Beginner', n5: 'N5', n4: 'N4', n3: 'N3', all: 'All', label: 'Difficulty',

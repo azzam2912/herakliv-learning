@@ -3,7 +3,7 @@ export default {
   common: {
     lesson: 'Materi {n}', done: 'Selesai', markDone: 'Tandai selesai', undone: 'Batal tandai selesai', next: 'Berikutnya', prev: 'Sebelumnya', prevNext: 'Materi sebelum dan sesudah', back: 'Kembali', listen: 'Dengarkan', close: 'Tutup',
     tools: 'Alat latihan', onPage: 'Di halaman ini', lessonList: 'Daftar materi', overview: 'Ringkasan', proof: 'Bukti', challenge: 'Tantangan', showProof: 'Lihat buktinya', showSolution: 'Lihat solusinya', hide: 'Sembunyikan',
-    form: 'Bentuk', translation: 'Lihat terjemahan', furigana: 'Furigana', romaji: 'Romaji', example: 'Contoh', note: 'Catatan', quiz: 'Cek pemahaman', right: 'Benar', wrong: 'Belum tepat', openLab: 'Buka di lab', progress: '{done} dari {total} materi', search: 'Cari', skip: 'Langsung ke isi',
+    form: 'Bentuk', translation: 'Lihat terjemahan', furigana: 'Furigana', romaji: 'Romaji', example: 'Contoh', note: 'Catatan', definition: 'Definisi', quiz: 'Cek pemahaman', right: 'Benar', wrong: 'Belum tepat', openLab: 'Buka di lab', progress: '{done} dari {total} materi', search: 'Cari', skip: 'Langsung ke isi',
   },
   levels: {
     basic: 'Dasar', deep: 'Menengah', advanced: 'Lanjut', pemula: 'Pemula', n5: 'N5', n4: 'N4', n3: 'N3', all: 'Semua', label: 'Tingkat kesulitan',

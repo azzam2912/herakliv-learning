@@ -4,6 +4,8 @@
 export const h = (id, en) => ({ type: 'h', text: { id, en } });
 export const p = (id, en) => ({ type: 'p', text: { id, en } });
 export const note = (id, en) => ({ type: 'note', text: { id, en } });
+/** A definition: the term, then what it means. */
+export const def = (termId, termEn, id, en) => ({ type: 'def', term: { id: termId, en: termEn }, text: { id, en } });
 export const math = (...lines) => ({ type: 'math', lines });
 export const list = (...items) => ({ type: 'list', items: items.map(([id, en]) => ({ id, en })) });
 export const ex = (...rows) => ({ type: 'ex', rows: rows.map(([jp, romaji, id, en]) => ({ jp, romaji, meaning: { id, en } })) });

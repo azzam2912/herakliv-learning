@@ -77,6 +77,13 @@ function Block({ block, id }) {
           <p><RichText text={tx(block.text)} /></p>
         </aside>
       );
+    case 'def':
+      return (
+        <div className="border-l-2 border-navy bg-surface rounded-r-md px-4 py-3">
+          <p className="font-mono text-[11px] uppercase tracking-widish text-navy-ink font-medium mb-1">{t('common.definition')}</p>
+          <p><strong className="font-semibold text-ink"><RichText text={tx(block.term)} />.</strong> <RichText text={tx(block.text)} /></p>
+        </div>
+      );
     case 'math':
       return <div className="space-y-2.5 py-1 text-ink text-[17px]">{block.lines.map((x) => <Tex key={x} block>{x}</Tex>)}</div>;
     case 'list':

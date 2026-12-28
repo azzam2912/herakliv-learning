@@ -58,7 +58,7 @@ export function checkLessons({ lessons, problems, exams, levels, graphs, diagram
       if (b.type === 'diagram') assert.ok(diagrams[b.name], `${l.id}: ${b.name}`);
       const { blocks, ...own } = b;
       for (const s of strings(own)) checkText(s, l.id);
-      if (['p', 'note'].includes(b.type)) assert.ok(b.text.id !== b.text.en || !/[a-z]{4}/.test(b.text.en.replace(/\$[^$]*\$/g, '')), `${l.id}: not translated: ${b.text.en}`);
+      if (['p', 'note', 'def'].includes(b.type)) assert.ok(b.text.id !== b.text.en || !/[a-z]{4}/.test(b.text.en.replace(/\$[^$]*\$/g, '')), `${l.id}: not translated: ${b.text.en}`);
     }
     for (const q of l.quiz) {
       for (const s of strings(q)) checkText(s, l.id);

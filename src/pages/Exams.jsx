@@ -14,6 +14,11 @@ import Schematic from '../components/Schematic.jsx';
 const NONE = [];
 const meta = 'font-mono text-[12px] text-ink-mute';
 
+/** Text with a blank line between its paragraphs. */
+function Paragraphs({ text, className }) {
+  return <div className={`${className} space-y-3`}>{text.split(/\n\s*\n/).map((x) => <p key={x}><RichText text={x} /></p>)}</div>;
+}
+
 /** `topics` is a list of { id, items }. Every exam id is unique across tracks, because it is saved progress. */
 export default function Exams({ track, topics }) {
   const { t } = useT();
@@ -65,7 +70,7 @@ function Part({ part, i, solved, onSolved, tone }) {
       </p>
       <details className="mt-2">
         <summary className="cursor-pointer py-2.5 text-[14.5px] text-navy hover:text-crimson">{t('exam.solution')}</summary>
-        <div className="pt-1 text-[15.5px] leading-[2] text-ink-soft overflow-x-auto"><RichText text={tx(part.sol)} /></div>
+        <Paragraphs text={tx(part.sol)} className="pt-1 text-[15.5px] leading-[2] text-ink-soft overflow-x-auto" />
         <p className="mt-3 text-[15px]">{t('practice.answer')}: <strong className="font-mono font-medium text-ink">{showAnswer(part.answer, part.unit)}</strong></p>
       </details>
     </Card>
@@ -84,12 +89,12 @@ function ExamBody({ exam: x, track, topics }) {
     <Page narrow>
       <PageHeader back={{ to: `${track}/exam`, label: t('exam.all') }} eyebrow={t(`exam.topics.${topics.find((g) => g.items.includes(x)).id}`)} title={tx(x.title)} />
       <p className={`${meta} -mt-4 mb-6`}>{t('exam.parts', { done: solved.length, n: x.parts.length })} · {t('exam.minutes', { n: x.minutes })}</p>
-      <p className="text-[17px] leading-[1.75] text-ink"><RichText text={tx(x.ask)} /></p>
+      <Paragraphs text={tx(x.ask)} className="text-[17px] leading-[1.75] text-ink" />
       {x.source && <p className="mt-3 text-[14.5px] text-ink-mute">{t('exam.source')}: <a href={x.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-crimson">{x.source.name}</a>. {t('exam.rewritten')}</p>}
       {x.els && <Card className="mt-6 p-5 flex justify-center"><Schematic els={x.els} alt={tx(x.title)} /></Card>}
       <details className="mt-4 mb-6">
         <summary className="cursor-pointer py-2.5 text-[15px] text-navy hover:text-crimson">{t('exam.hint')}</summary>
-        <p className="text-[15.5px] leading-[1.8] text-ink-soft"><RichText text={tx(x.hint)} /></p>
+        <Paragraphs text={tx(x.hint)} className="text-[15.5px] leading-[1.8] text-ink-soft" />
       </details>
       <p className="mb-3 text-[14px] text-ink-mute">{t('exam.unitHint')}</p>
       <div className="space-y-4">

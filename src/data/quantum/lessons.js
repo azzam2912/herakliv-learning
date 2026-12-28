@@ -1,4 +1,5 @@
 // Quantum track, in reading order: quantum physics 1 and 2, then quantum systems engineering, quantum computing and quantum platforms.
+import { AMPLITUDE } from './amplitude.js';
 import { WAVES_1 } from './waves-1.js';
 import { WAVES_2 } from './waves-2.js';
 import { FORMAL } from './formal.js';
@@ -19,4 +20,4 @@ import { QC_CODES } from './comp-4.js';
 import { PK_LIGHT } from './platform-1.js';
 import { PK_MACHINE, PK_MATTER } from './platform-2.js';
 
-export const QUANTUM_LESSONS = [...WAVES_1, ...WAVES_2, ...FORMAL, ...BOUND, ...SCATTER, ...SP_STATES, ...SP_MOTION, ...SP_WAVES, ...SP_TOGETHER, ...QS_QUBITS, ...QS_CONTROL, ...QS_NOISE, ...QS_USES, ...QC_BASE, ...QC_PERIOD, ...QC_SEARCH, ...QC_CODES, ...PK_LIGHT, ...PK_MATTER, ...PK_MACHINE];
+export const QUANTUM_LESSONS = [...AMPLITUDE, ...WAVES_1, ...WAVES_2, ...FORMAL, ...BOUND, ...SCATTER, ...SP_STATES, ...SP_MOTION, ...SP_WAVES, ...SP_TOGETHER, ...QS_QUBITS, ...QS_CONTROL, ...QS_NOISE, ...QS_USES, ...QC_BASE, ...QC_PERIOD, ...QC_SEARCH, ...QC_CODES, ...PK_LIGHT, ...PK_MATTER, ...PK_MACHINE];

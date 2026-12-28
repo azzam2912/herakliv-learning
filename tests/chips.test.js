@@ -88,7 +88,7 @@ test('chip lessons are complete and bilingual', () => {
 
 test('texts with two languages differ, so no translation was forgotten', () => {
   for (const l of CHIP_LESSONS) for (const b of flatten(l.blocks)) {
-    if (['p', 'note'].includes(b.type)) assert.notEqual(b.text.id, b.text.en, `${l.id}: ${b.text.en}`);
+    if (['p', 'note', 'def'].includes(b.type)) assert.notEqual(b.text.id, b.text.en, `${l.id}: ${b.text.en}`);
   }
 });
 

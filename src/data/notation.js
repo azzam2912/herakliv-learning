@@ -10,8 +10,9 @@
 //   @ diagram-name caption    (@ skema/name caption: a circuit drawing from circuits/drawings.js;
 //                             @ gambar/name.png caption: a picture from public/, described by its caption)    & graph-name caption (data/signals/graphs.js)
 //   { challenge   {! proof    {= worked example (starts open)    the lines up to } are its solution
+//   : term :: definition      a boxed definition; term and text both as "Indonesia ¦ English"
 //   ? question    + right answer    - wrong answer    ^ why
-import { challenge, example, h, list, note, p, proof, quiz } from './blocks.js';
+import { challenge, def, example, h, list, note, p, proof, quiz } from './blocks.js';
 
 const pair = (s) => { const f = s.split('¦').map((x) => x.trim()); return f.length > 1 ? f : [f[0], f[0]]; };
 const text = (s) => { const [id, en] = pair(s); return { id, en }; };
@@ -27,6 +28,7 @@ export function lesson(id, level, title, summary, source) {
     if (!'*|_~%='.includes(mark)) open = null;
     if (mark === '#') out.push(h(...pair(rest)));
     else if (mark === '.') out.push(p(...pair(rest)));
+    else if (mark === ':') { const [term, body, more] = rest.split(' :: '); if (!body || more !== undefined) fail(); out.push(def(...pair(term), ...pair(body))); }
     else if (mark === '!') out.push(note(...pair(rest)));
     else if (mark === '*') join('list', () => list()).items.push(text(rest));
     else if (mark === '|') {

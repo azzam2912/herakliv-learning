@@ -184,9 +184,11 @@ checkExams({
       () => { let [w, n] = [0, 6 * cos(30 * D)]; const d = n / 10000; for (; n > d / 2; n -= d) w += (0.1 * d * 0.05) / (0.4 * 0.05 ** 2); return w; },
     ],
     'fi-o-sentak': [
-      () => 100 * zero((e) => 50 * e - 0.5 * 2 * g, 0, 1), () => jerk(stopped)[0], () => 100 * jerk(stopped)[1],
+      () => 100 * zero((e) => 50 * e - 0.5 * 2 * g, 0, 1), () => 100 * jerk((t) => t >= 0.3)[1], () => jerk(stopped)[0], () => 100 * jerk(stopped)[1],
       () => { const a = jerk((t, [x]) => t > 0.01 && 25 * (0.196 + 0.1 * t - x) - 0.3 * g <= 0); return a[2]; },
       () => { const a = jerk((t, [, v]) => t > 0.3 && v <= 0.1); return 100 * (0.196 + 0.1 * a[0] - a[1]); },
+      // The smallest r for which the simulated stretch never falls below zero.
+      () => zero((r) => { const [t, x] = follow((t, [x, v]) => [v, 25 * (0.196 * (1 - r) + 0.1 * t - x)], [0, 0], (t, [, v]) => t > 0.3 && v <= 0.1); return 0.196 + 0.1 * t - x; }, 0.3, 0.9),
       () => { const [t, x] = jerk(stopped); return (0.196 - (0.196 + 0.1 * t - x)) / 0.1; },
     ],
     'fi-o-domino': [
@@ -195,11 +197,27 @@ checkExams({
       () => { const p = (s) => { const h = hypot(0.05 * s, 0.008 * s); return sqrt((2 * 0.01 * s ** 3 * h * h * 0.01 * s ** 3 * g * (h - 0.05 * s)) / 6) / (0.05 * s); }; return p(2) / p(1); },
       () => { const { h } = domino(); const q0 = 1e-7; return follow((t, [q, w]) => [w, (1.5 * g * sin(q)) / h], [q0, 0], (t, [q]) => q >= PI / 2 - atan(0.16), 0.0005)[2] * h; },
       () => { const [v] = hit(1, 1, 1, 0, 0); return 1 - 2 * v * v; },
+      // True geometry of two very thin dominoes: U = h cos q + t sin q, and the corner of the first rests on the back of the second.
+      () => {
+        const t = 1e-3; const U = (q) => cos(q) + t * sin(q) - 1; const top = hypot(1, t) - 1;
+        const spare = (x) => {
+          const l = x * t; const first = (q2) => zero((q) => sin(q) * cos(q2) - (l + t) * cos(q2) - cos(q) * sin(q2) + t, 0, 0.1);
+          const q1 = first(0); const peak = best((q) => U(first(q)) + U(q), 0, 3 * t); return (top - U(q1)) / 2 + U(q1) - U(first(peak)) - U(peak);
+        };
+        return 8 * zero(spare, 1.1, 2);
+      },
+      // The time a scaled domino takes to fall must double when it is twice as large.
+      () => { const time = (h, a) => follow((t, [q, w]) => [w, (1.5 * a * sin(q)) / h], [0.01, 0], (t, [q]) => q >= 1)[0]; return zero((a) => 2 * time(0.05, g) - time(0.1, a), 1, 9.8); },
     ],
     'fi-o-silinder': [
       () => -(at[4] + 0.2 * at[2]) / at[4], () => at[4] + 0.2 * at[2], () => 0.1 * g + 0.1 * 0.2 * at[2] ** 2,
       () => -100 * slide(2, (t, [q, w]) => q > 0 && w <= 0)[3], () => smooth[4] + 0.2 * smooth[2],
     ],
-    'fi-o-slinky': [() => 0.06 / (0.2 * g), () => slinky.y, () => slinky.t, () => slinky.v, () => slinky.spring],
+    'fi-o-slinky': [
+      // Six closed pieces of 1 cm share the stretched length F/k.
+      () => (100 * 0.5) / 6, () => 0.06 / (0.2 * g), () => slinky.y, () => slinky.t,
+      () => { const a = 0.06 / 1.96; return sqrt(2 * g * area((l) => (1 - l / 0.06) * (l / (a * 0.06) - 1), 0.03, 0.06)) / 0.5; },
+      () => slinky.v, () => slinky.t * g, () => slinky.spring,
+    ],
   },
 });
