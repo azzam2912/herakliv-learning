@@ -109,7 +109,7 @@ Check the assumption: the centre moves at $u=v(\sin\theta-\mu\cos\theta)=2.48$ m
   exam('fi-o-sentak', 'fi-osilasi', 60, ['Kotak yang tersentak-sentak', 'The box that moves in jerks'],
     [r`Sebuah kotak bermassa $m$ diam di lantai datar. Koefisien gesekan statis antara kotak dan lantai adalah $\mu_0$, dan koefisien gesekan kinetisnya $\mu$, dengan $\mu<\mu_0$. Di sisi kanan kotak terpasang sebuah pegas ringan dengan konstanta $k$, yang mula-mula tidak teregang.
 
-Mulai suatu saat, ujung pegas yang bebas ditarik ke kanan dengan laju **tetap** $v_0$. Mula-mula kotak tetap diam dan pegasnya memanjang. Begitu tarikan pegas melebihi gesekan statis terbesar, kotak mulai meluncur. Gesekannya mendadak turun ke nilai kinetis, sehingga kotak melompat maju, menyusul ujung pegas, lalu berhenti lagi. Proses ini berulang terus. Gerak seperti ini disebut **diam-luncur** (*stick-slip*), dan ditemukan pada dawai biola yang digesek, engsel pintu yang berderit, dan patahan gempa.
+Mulai suatu saat, ujung pegas yang bebas ditarik ke kanan dengan laju **tetap** $v_0$. Mula-mula kotak tetap diam dan pegasnya memanjang. Begitu tarikan pegas melebihi gesekan statis terbesar, kotak mulai meluncur. Gesekannya mendadak turun ke nilai kinetis, sehingga kotak melompat maju, menyusul ujung pegas, lalu berhenti lagi. Proses ini berulang terus. Gerak seperti ini disebut **diam-luncur** (stick-slip), dan ditemukan pada dawai biola yang digesek, engsel pintu yang berderit, dan patahan gempa.
 
 Anggap kotak tidak pernah terguling. Pakai singkatan berikut: $\omega=\sqrt{\frac km}$, $r=\frac\mu{\mu_0}$, dan $s$ untuk regangan pegas pada saat kotak mulai bergerak.
 

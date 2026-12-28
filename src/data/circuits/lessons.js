@@ -1,96 +1,11 @@
 import { h, p, note, math, list, table, drawing, quiz } from '../blocks.js';
+import { START } from './start.js';
 import { DEEP_1 } from './deep-1.js';
 import { DEEP_2 } from './deep-2.js';
 import { ADV_1 } from './advanced-1.js';
 import { ADV_2 } from './advanced-2.js';
 
 const BASIC = [
-  {
-    id: 'besaran-dasar',
-    level: 'basic',
-    title: { id: 'Arus, tegangan, daya', en: 'Current, voltage, power' },
-    summary: { id: 'Tiga besaran dan satu aturan tanda.', en: 'Three quantities and one sign rule.' },
-    blocks: [
-      h('Tiga besaran', 'Three quantities'),
-      p('**Arus** adalah laju muatan yang lewat. **Tegangan** adalah energi per muatan di antara dua titik. **Daya** adalah hasil kali keduanya.',
-        '**Current** is the rate at which charge flows. **Voltage** is energy per charge between two points. **Power** is their product.'),
-      math('i = \\frac{dq}{dt}\\ [\\text{A}]', 'v = \\frac{dw}{dq}\\ [\\text{V}]', 'p = v\\,i\\ [\\text{W}]'),
-      note('Tegangan selalu antara **dua** titik. "Tegangan di titik A" artinya antara A dan titik acuan (ground).',
-        'Voltage is always between **two** points. "The voltage at A" means between A and the reference (ground).'),
-      h('Konvensi tanda pasif', 'Passive sign convention'),
-      drawing('passive', 'Arus masuk lewat terminal +', 'Current enters at the + terminal'),
-      p('Kalau arus didefinisikan masuk ke terminal **+**, maka $p = vi$ adalah daya yang **diserap**. Hasil negatif berarti elemen itu justru memberi daya.',
-        'If the current is defined as entering the **+** terminal, then $p = vi$ is the power **absorbed**. A negative result means the element is delivering power.'),
-      p('Arah arus boleh kamu tebak bebas. Kalau tebakannya terbalik, hasilnya cuma jadi negatif.',
-        'You may guess any current direction. If the guess is backwards, the answer simply comes out negative.'),
-      h('Contoh: baterai', 'Example: a battery'),
-      p('Contoh: baterai 9 V mengalirkan 0,2 A keluar dari terminal +. Arus yang masuk ke + adalah $-0.2$ A, jadi $p = 9 \\times (-0.2) = -1.8$ W: baterai memberi 1,8 W.',
-        'Example: a 9 V battery pushes 0.2 A out of its + terminal. The current entering + is $-0.2$ A, so $p = 9 \\times (-0.2) = -1.8$ W: the battery delivers 1.8 W.'),
-    ],
-    quiz: [
-      quiz('Muatan 6 C lewat dalam 2 s. Arusnya?', '6 C passes in 2 s. The current is?', ['12 A', '3 A', '0.33 A'], 1, '$i = 6/2 = 3$ A.', '$i = 6/2 = 3$ A.'),
-      quiz('Dengan konvensi pasif, $p = -5$ W berarti elemen itu...', 'Under the passive convention, $p = -5$ W means the element...', [['menyerap 5 W', 'absorbs 5 W'], ['memberi 5 W', 'delivers 5 W'], ['rusak', 'is broken']], 1,
-        'Daya serap negatif sama dengan memberi daya.', 'Negative absorbed power is delivered power.'),
-      quiz('Jumlah daya semua elemen dalam satu rangkaian?', 'The sum of absorbed power over a whole circuit?', [['Nol', 'Zero'], ['Selalu positif', 'Always positive'], ['Tergantung sumbernya', 'Depends on the source']], 0,
-        'Energi kekal: yang diberikan sama dengan yang diserap. Bagus buat cek hasil.', 'Energy is conserved: delivered equals absorbed. A handy check.'),
-    ],
-  },
-  {
-    id: 'ohm-seri-paralel',
-    level: 'basic',
-    title: { id: 'Hukum Ohm, seri, dan paralel', en: "Ohm's law, series and parallel" },
-    summary: { id: 'Sederhanakan resistor sampai tinggal satu.', en: 'Reduce resistors until one is left.' },
-    blocks: [
-      h('Hukum Ohm', "Ohm's law"),
-      math('v = iR', 'p = i^2R = \\frac{v^2}{R}'),
-      drawing('ohm', '$I = 12/4 = 3$ A', '$I = 12/4 = 3$ A'),
-      h('Seri dan paralel', 'Series and parallel'),
-      list(['**Seri**: arusnya sama. $R_{eq} = R_1 + R_2 + \\dots$', '**Series**: same current. $R_{eq} = R_1 + R_2 + \\dots$'],
-        ['**Paralel**: tegangannya sama. $\\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\dots$', '**Parallel**: same voltage. $\\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\dots$']),
-      p('Khusus dua resistor paralel: $R_1 \\parallel R_2 = \\frac{R_1R_2}{R_1+R_2}$. Hasilnya selalu lebih kecil dari yang terkecil.',
-        'For exactly two in parallel: $R_1 \\parallel R_2 = \\frac{R_1R_2}{R_1+R_2}$. The result is always below the smallest one.'),
-      h('Contoh', 'Example'),
-      drawing('seriesParallel'),
-      p('$R_2$ dan $R_3$ berbagi dua simpul yang sama, jadi paralel: $12 \\parallel 6 = 4\\,\\Omega$. Lalu seri dengan $R_1$: $R_{eq} = 4 + 4 = 8\\,\\Omega$.',
-        '$R_2$ and $R_3$ share the same two nodes, so they are parallel: $12 \\parallel 6 = 4\\,\\Omega$. That is in series with $R_1$: $R_{eq} = 4 + 4 = 8\\,\\Omega$.'),
-      math('I = \\frac{24}{8} = 3\\ \\text{A}', 'V_b = 3 \\times 4 = 12\\ \\text{V}'),
-      note('Cek pakai simpul, bukan bentuk gambar. Dua elemen paralel kalau **kedua** ujungnya di simpul yang sama, walau digambar berjauhan.',
-        'Check nodes, not the shape of the drawing. Two elements are parallel when **both** ends share nodes, however far apart they are drawn.'),
-    ],
-    quiz: [
-      quiz('$6\\,\\Omega$ paralel $3\\,\\Omega$?', '$6\\,\\Omega$ in parallel with $3\\,\\Omega$?', ['9 Ω', '4.5 Ω', '2 Ω'], 2, '$18/9 = 2\\,\\Omega$.', '$18/9 = 2\\,\\Omega$.'),
-      quiz('Tegangan di resistor dilipatgandakan 2×. Dayanya jadi...', 'The voltage across a resistor doubles. Its power becomes...', ['2×', '4×', '½×'], 1, '$p = v^2/R$, jadi kuadratnya.', '$p = v^2/R$, so it goes with the square.'),
-      quiz('Yang pasti sama pada resistor seri?', 'What is always equal in series resistors?', [['Arus', 'Current'], ['Tegangan', 'Voltage'], ['Daya', 'Power']], 0,
-        'Satu jalur, satu arus.', 'One path, one current.'),
-    ],
-  },
-  {
-    id: 'kirchhoff',
-    level: 'basic',
-    title: { id: 'Hukum Kirchhoff', en: "Kirchhoff's laws" },
-    summary: { id: 'KCL di simpul, KVL di loop.', en: 'KCL at nodes, KVL around loops.' },
-    blocks: [
-      h('KCL: arus di simpul', 'KCL: current at a node'),
-      p('Muatan nggak menumpuk di simpul. Total arus masuk sama dengan total arus keluar.', 'Charge does not pile up at a node. Total current in equals total current out.'),
-      drawing('kcl', '$5 = 2 + i$, jadi $i = 3$ A', '$5 = 2 + i$, so $i = 3$ A'),
-      math('\\sum i_{\\text{masuk/in}} = \\sum i_{\\text{keluar/out}}'),
-      h('KVL: tegangan di loop', 'KVL: voltage around a loop'),
-      p('Keliling loop lalu balik ke titik awal, jumlah tegangannya nol.', 'Walk around a loop back to where you started and the voltages add to zero.'),
-      math('\\sum_{\\text{loop}} v = 0'),
-      h('Contoh: satu loop', 'Example: one loop'),
-      drawing('kvl'),
-      p('Ikuti arah $I$ searah jarum jam. Tulis tanda yang pertama kamu temui di tiap elemen:', 'Follow $I$ clockwise. Write the sign you meet first at each element:'),
-      math('-12 + 2I + 4 + 2I = 0', 'I = \\frac{8}{4} = 2\\ \\text{A}'),
-      note('Kesalahan paling umum itu tanda. Pilih satu arah, tulis + dan − di gambar dulu, baru tulis persamaannya.',
-        'Signs are the most common mistake. Pick one direction, mark + and − on the drawing first, then write the equation.'),
-    ],
-    quiz: [
-      quiz('Masuk 4 A dan 3 A, keluar 5 A dan $i$. Nilai $i$?', '4 A and 3 A enter, 5 A and $i$ leave. What is $i$?', ['2 A', '−2 A', '12 A'], 0, '$7 = 5 + i$.', '$7 = 5 + i$.'),
-      quiz('KVL sebenarnya menyatakan kekekalan...', 'KVL is really conservation of...', [['muatan', 'charge'], ['energi', 'energy'], ['massa', 'mass']], 1,
-        'Tegangan itu energi per muatan. KCL yang soal muatan.', 'Voltage is energy per charge. KCL is the one about charge.'),
-      quiz('Loop: sumber 9 V, lalu tiga resistor. Dua di antaranya 2 V dan 3 V. Yang ketiga?', 'A loop has a 9 V source and three resistors. Two drop 2 V and 3 V. The third?', ['14 V', '4 V', '5 V'], 1, '$9 - 2 - 3 = 4$ V.', '$9 - 2 - 3 = 4$ V.'),
-    ],
-  },
   {
     id: 'pembagi',
     level: 'basic',
@@ -333,4 +248,4 @@ const BASIC = [
 ];
 
 // Reading order; each lesson's `level` decides which list it shows up in.
-export const CIRCUIT_LESSONS = [...BASIC, ...DEEP_1, ...DEEP_2, ...ADV_1, ...ADV_2];
+export const CIRCUIT_LESSONS = [...START, ...BASIC, ...DEEP_1, ...DEEP_2, ...ADV_1, ...ADV_2];

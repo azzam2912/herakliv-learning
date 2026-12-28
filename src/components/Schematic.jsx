@@ -51,7 +51,7 @@ export default function Schematic({ els, alt, className = '' }) {
   const labels = [];
   const label = (key, x, y, anchor, t, v) => {
     const n = (t ? splitSub(t).join('').length : 0) + (v ? v.length + 1 : 0);
-    const width = n * CHAR;
+    const width = (n + 0.5 * (t?.match(/[A-Z]/g)?.length || 0)) * CHAR;
     const x1 = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
     grow(x1, y - 14, x1 + width, y + 6);
     labels.push(
@@ -161,6 +161,7 @@ export default function Schematic({ els, alt, className = '' }) {
       if (e.t) label(`t${i}`, x, e.v ? my - 3 : my + 5, anchor, e.t);
       if (e.v) label(`v${i}`, x, my + 15, anchor, null, e.v);
     } else {
+      if ('V AC I VD ID'.split(' ').includes(e.k)) grow(mx, my - 18, mx, my + 18);
       label(`t${i}`, mx, e.side === -1 ? my + 27 : my - ({ C: 21, box: 22, R: 16, L: 16, D: 16, S: 16 }[e.k] || 24), 'middle', e.t, e.v);
     }
   });

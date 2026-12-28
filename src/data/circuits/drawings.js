@@ -3,11 +3,13 @@
 // ({ node: value } and { element: current }), so worked examples can't drift from the drawing.
 
 import { DEEP_DRAWINGS } from './drawings-deep.js';
+import { SYMBOL_DRAWINGS } from './drawings-symbols.js';
 import { ELECTRONIC_DRAWINGS } from '../electronics/drawings.js';
 
 const w = (...pts) => pts.slice(1).map((b, i) => ({ k: 'W', a: pts[i], b }));
 
 export const DRAWINGS = {
+  ...SYMBOL_DRAWINGS,
   ...DEEP_DRAWINGS,
   ...ELECTRONIC_DRAWINGS,
   ohm: {
