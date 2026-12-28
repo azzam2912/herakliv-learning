@@ -224,241 +224,308 @@ lesson('pd-numerik', 'pd-satu', 'Metode numerik ¦ Numerical methods', 'Bab ini 
 ^ Satu pangkat hilang karena galat dari $\frac Th$ langkah dijumlahkan. ¦ One power is lost because the errors of $\frac Th$ steps add up.
 `),
 
-lesson('pd-linear', 'pd-satu', 'Orde satu linear ¦ First-order linear equations', 'Satu trik, faktor integrasi, menyelesaikan semua persamaan linear orde satu. ¦ One trick, the integrating factor, solves every first-order linear equation.', String.raw`
-. Rangkaian RC, tangki pencampur, kopi yang mendingin, obat di dalam darah: semuanya $y'+p(t)y=q(t)$. Kiri adalah sistemnya, kanan adalah masukannya. ¦ RC circuits, mixing tanks, cooling coffee, medicine in the blood: all are $y'+p(t)y=q(t)$. The left side is the system, the right side its input.
+lesson('pd-linear', 'pd-satu', 'Orde satu linear ¦ First-order linear equations', 'Bab ini menjelaskan persamaan linear berorde satu, cara menyelesaikannya dengan faktor integrasi, dan arti dari transien dan keadaan tunak. ¦ This chapter explains first-order linear equations, how to solve them with an integrating factor, and what the transient and the steady state mean.', String.raw`
+. Kopi yang mendingin, obat yang dikeluarkan tubuh dari darah, garam di sebuah tangki dan [kapasitor yang terisi lewat sebuah resistor](#/circuits/lessons/transien) tampak tidak berhubungan. Tetapi semuanya mengikuti aturan yang sama: sesuatu hilang sebanding dengan banyaknya yang ada, dan sesuatu ditambahkan dari luar. ¦ Cooling coffee, a medicine that the body removes from the blood, salt in a tank and [a capacitor charged through a resistor](#/circuits/lessons/transien) seem unrelated. But all of them follow the same rule: something is lost in proportion to how much there is, and something is added from outside.
+: Persamaan linear berorde satu ¦ First-order linear equation :: persamaan yang bisa ditulis sebagai $y'+p(t)\,y=q(t)$. Di sini $y$ dan $y'$ hanya muncul dengan pangkat satu. Ruas kiri menggambarkan **sistemnya**, dan $q(t)$ adalah **masukannya**. ¦ an equation that can be written as $y'+p(t)\,y=q(t)$. Here $y$ and $y'$ appear only to the first power. The left side describes the **system**, and $q(t)$ is its **input**.
+: Persamaan homogen ¦ Homogeneous equation :: persamaan yang sama dengan masukan nol: $y'+p(t)y=0$. ¦ the same equation with zero input: $y'+p(t)y=0$.
 # Faktor integrasi ¦ The integrating factor
-{! Semua solusi $y'+p(t)y=q(t)$ adalah $y=\frac1\mu\left(\int\mu q\,dt+C\right)$ dengan $\mu=e^{\int p\,dt}$. ¦ All solutions of $y'+p(t)y=q(t)$ are $y=\frac1\mu\left(\int\mu q\,dt+C\right)$ with $\mu=e^{\int p\,dt}$.
-. **Asumsi:** $p$ dan $q$ kontinu di selangnya. ¦ **Assumption:** $p$ and $q$ are continuous on the interval.
-. Kalikan dengan $\mu$. Karena $\mu'=p\mu$, ruas kiri jadi $\mu y'+\mu'y=(\mu y)'$ ✓. ¦ Multiply by $\mu$. Since $\mu'=p\mu$, the left side becomes $\mu y'+\mu'y=(\mu y)'$ ✓.
-. $(\mu y)'=\mu q$, integralkan, lalu bagi dengan $\mu$, yang nggak pernah nol. Tiap langkah bisa dibalik, jadi nggak ada solusi yang hilang. $\blacksquare$ ¦ $(\mu y)'=\mu q$; integrate, then divide by $\mu$, which is never zero. Every step can be reversed, so no solution is lost. $\blacksquare$
-. **Batas berlakunya:** solusinya ada di seluruh selang tempat $p,q$ kontinu, nggak meledak lebih awal seperti $y'=y^2$. Tapi di titik $p$ rusak, misalnya $y'+\frac yt=1$ di $t=0$, jaminannya hilang. ¦ **Where it stops:** the solution exists on the whole interval where $p,q$ are continuous, with no early blow-up as in $y'=y^2$. But where $p$ breaks down, such as $t=0$ in $y'+\frac yt=1$, the guarantee is lost.
+. Kalau ruas kiri sebuah persamaan adalah turunan dari satu besaran, kita tinggal mengintegralkan. $y'+py$ hampir seperti itu: ia mirip [aturan hasil kali](#/math/lessons/ka-turunan) $(\mu y)'=\mu y'+\mu'y$. Jadi kita mengalikan persamaannya dengan fungsi $\mu(t)$ yang dipilih supaya keduanya cocok. ¦ If the left side of an equation is the derivative of a single quantity, all we have to do is integrate. $y'+py$ is almost like that: it resembles the [product rule](#/math/lessons/ka-turunan) $(\mu y)'=\mu y'+\mu'y$. So we multiply the equation by a function $\mu(t)$ chosen to make the two match.
+: Faktor integrasi ¦ Integrating factor :: fungsi $\mu(t)=e^{\int p\,dt}$. Ia memenuhi $\mu'=p\mu$, dan ia tidak pernah nol. ¦ the function $\mu(t)=e^{\int p\,dt}$. It satisfies $\mu'=p\mu$, and it is never zero.
+{! Semua penyelesaian $y'+p(t)y=q(t)$ adalah $y=\frac1\mu\left(\int\mu q\,dt+C\right)$, dengan $\mu=e^{\int p\,dt}$ dan $C$ bilangan apa pun. ¦ All solutions of $y'+p(t)y=q(t)$ are $y=\frac1\mu\left(\int\mu q\,dt+C\right)$, with $\mu=e^{\int p\,dt}$ and $C$ any number.
+. **Asumsi:** $p$ dan $q$ kontinu di selang yang dilihat. ¦ **Assumption:** $p$ and $q$ are continuous on the interval considered.
+. **Langkah 1: kalikan dengan $\mu$.** Karena $\mu'=p\mu$, ruas kiri menjadi $\mu y'+\mu'y=(\mu y)'$. Jadi $(\mu y)'=\mu q$. ¦ **Step 1: multiply by $\mu$.** As $\mu'=p\mu$, the left side becomes $\mu y'+\mu'y=(\mu y)'$. So $(\mu y)'=\mu q$.
+. **Langkah 2: integralkan dan bagi.** $\mu y=\int\mu q\,dt+C$, lalu bagi dengan $\mu$, yang tidak pernah nol. ¦ **Step 2: integrate and divide.** $\mu y=\int\mu q\,dt+C$, then divide by $\mu$, which is never zero.
+. **Langkah 3: tidak ada yang hilang.** Setiap langkah tadi bisa dibalik, jadi tidak ada penyelesaian lain. $\blacksquare$ ¦ **Step 3: nothing is lost.** Every one of these steps can be reversed, so there are no other solutions. $\blacksquare$
+. **Batas berlakunya:** penyelesaiannya ada di seluruh selang tempat $p$ dan $q$ kontinu. Ia tidak menjadi tak hingga lebih awal, berbeda dengan $y'=y^2$. Tetapi di titik tempat $p$ sendiri rusak, misalnya $t=0$ di $y'+\frac yt=1$, jaminan itu hilang. ¦ **Where it stops:** the solution exists on the whole interval where $p$ and $q$ are continuous. It does not become infinite earlier, unlike $y'=y^2$. But at a point where $p$ itself breaks down, such as $t=0$ in $y'+\frac yt=1$, that guarantee is lost.
 }
-{= Tangki 100 L berisi air murni. Air garam 10 g/L masuk 4 L/menit, campurannya keluar 2 L/menit. Tangkinya muat 200 L. Berapa gram garam saat ia penuh? ¦ A tank holds 100 L of pure water. Brine of 10 g/L flows in at 4 L/min, the mixture flows out at 2 L/min. The tank holds 200 L. How many grams of salt when it is full?
-. $V=100+2t$. Garam keluar $2\cdot\frac yV$, jadi $y'+\frac{2y}V=40$. ¦ $V=100+2t$. Salt leaves at $2\cdot\frac yV$, so $y'+\frac{2y}V=40$.
-. $\mu=e^{\int2\,dt/V}=V$. $(Vy)'=40V$, jadi $Vy=10\left(V^2-100^2\right)$ (cek: turunannya $20V\cdot2$ ✓). ¦ $\mu=e^{\int2\,dt/V}=V$. $(Vy)'=40V$, so $Vy=10\left(V^2-100^2\right)$ (check: its derivative is $20V\cdot2$ ✓).
-. Di $V=200$: $y=\frac{10\cdot30000}{200}=1500$ g, yaitu 7.5 g/L. ¦ At $V=200$: $y=\frac{10\cdot30000}{200}=1500$ g, or 7.5 g/L.
+{= Sebuah tangki berisi 100 L air murni. Air garam dengan 10 g/L masuk dengan laju 4 L/menit. Campurannya selalu teraduk rata, dan keluar dengan laju 2 L/menit. Tangki itu muat 200 L. Berapa gram garam di dalamnya saat ia penuh? ¦ A tank holds 100 L of pure water. Brine of 10 g/L flows in at 4 L/min. The mixture is always well stirred, and flows out at 2 L/min. The tank can hold 200 L. How many grams of salt does it contain when it is full?
+. **Susun persamaannya.** Sebut $y$ massa garamnya. Volumenya $V=100+2t$. Garam masuk $4\cdot10=40$ g/menit, dan keluar $2\cdot\frac yV$. Jadi $y'+\frac{2y}V=40$. ¦ **Set up the equation.** Call the mass of the salt $y$. The volume is $V=100+2t$. Salt enters at $4\cdot10=40$ g/min, and leaves at $2\cdot\frac yV$. So $y'+\frac{2y}V=40$.
+. **Faktor integrasinya.** $\int\frac{2\,dt}{100+2t}=\ln V$, jadi $\mu=V$. ¦ **The integrating factor.** $\int\frac{2\,dt}{100+2t}=\ln V$, so $\mu=V$.
+. **Integralkan.** $(Vy)'=40V$, dan $y=0$ saat $V=100$. Jadi $Vy=10\left(V^2-100^2\right)$. Periksa: turunannya $10\cdot2V\cdot V'=40V$. ¦ **Integrate.** $(Vy)'=40V$, and $y=0$ when $V=100$. So $Vy=10\left(V^2-100^2\right)$. Check: its derivative is $10\cdot2V\cdot V'=40V$.
+. **Saat penuh.** Di $V=200$ didapat $y=\frac{10\cdot30000}{200}=1500$ g, yaitu 7.5 g/L. ¦ **When it is full.** At $V=200$ this gives $y=\frac{10\cdot30000}{200}=1500$ g, which is 7.5 g/L.
 }
-# Bentuk solusinya: khusus ditambah homogen ¦ The shape of the solution: particular plus homogeneous
-{! Kalau $y_p$ satu solusi $y'+py=q$, semua solusi adalah $y_p+Cy_h$ dengan $y_h=e^{-\int p}$. Kalau $q=q_1+q_2$, solusinya juga boleh dijumlahkan. ¦ If $y_p$ is one solution of $y'+py=q$, all solutions are $y_p+Cy_h$ with $y_h=e^{-\int p}$. If $q=q_1+q_2$, solutions may be added too.
-. **Asumsi:** persamaannya linear: $D[y]=y'+py$ memenuhi $D[ay+bz]=aD[y]+bD[z]$. ¦ **Assumption:** the equation is linear: $D[y]=y'+py$ satisfies $D[ay+bz]=aD[y]+bD[z]$.
-. $y$ solusi lain: $D[y-y_p]=q-q=0$, jadi $y-y_p$ solusi homogen, yaitu $Ce^{-\int p}$ ✓. ¦ For another solution $y$: $D[y-y_p]=q-q=0$, so $y-y_p$ solves the homogeneous equation and is $Ce^{-\int p}$ ✓.
-. $D[y_1+y_2]=q_1+q_2$ ✓: superposisi. $\blacksquare$ ¦ $D[y_1+y_2]=q_1+q_2$ ✓: superposition. $\blacksquare$
-. **Batas berlakunya:** cuma untuk persamaan linear. Dua solusi $y'=y^2$ nggak boleh dijumlahkan. ¦ **Where it stops:** only for linear equations. Two solutions of $y'=y^2$ may not be added.
+# Bentuk penyelesaiannya ¦ The shape of the solution
+. Rumus tadi terdiri dari dua bagian: $\frac1\mu\int\mu q\,dt$, yang bergantung pada masukan, dan $\frac C\mu$, yang tidak. Pembagian itu berlaku untuk semua persamaan linear, juga yang berorde lebih tinggi. ¦ That formula has two parts: $\frac1\mu\int\mu q\,dt$, which depends on the input, and $\frac C\mu$, which does not. This division holds for all linear equations, also those of higher order.
+{! Kalau $y_p$ satu penyelesaian $y'+py=q$, semua penyelesaiannya adalah $y_p+Cy_h$, dengan $y_h=e^{-\int p}$ penyelesaian persamaan homogennya. Penyelesaian untuk $q_1$ ditambah yang untuk $q_2$ adalah penyelesaian untuk $q_1+q_2$ (**superposisi**). ¦ If $y_p$ is one solution of $y'+py=q$, all its solutions are $y_p+Cy_h$, with $y_h=e^{-\int p}$ the solution of the homogeneous equation. A solution for $q_1$ plus one for $q_2$ is a solution for $q_1+q_2$ (**superposition**).
+. **Asumsi:** persamaannya linear. Tulis $D[y]=y'+py$. Maka $D[ay+bz]=aD[y]+bD[z]$ untuk semua bilangan $a$ dan $b$. ¦ **Assumption:** the equation is linear. Write $D[y]=y'+py$. Then $D[ay+bz]=aD[y]+bD[z]$ for all numbers $a$ and $b$.
+. **Langkah 1: selisih dua penyelesaian.** Kalau $y$ penyelesaian yang lain, $D[y-y_p]=q-q=0$. Jadi $y-y_p$ memenuhi persamaan homogennya, dan menurut rumus tadi dengan $q=0$ ia sama dengan $Ce^{-\int p}$. ¦ **Step 1: the difference of two solutions.** If $y$ is another solution, $D[y-y_p]=q-q=0$. So $y-y_p$ satisfies the homogeneous equation, and by the formula above with $q=0$ it equals $Ce^{-\int p}$.
+. **Langkah 2: superposisi.** $D[y_1+y_2]=q_1+q_2$. $\blacksquare$ ¦ **Step 2: superposition.** $D[y_1+y_2]=q_1+q_2$ too. $\blacksquare$
+. **Batas berlakunya:** ini hanya untuk persamaan linear. Jumlah dua penyelesaian $y'=y^2$ bukan penyelesaian. ¦ **Where it stops:** this is only for linear equations. The sum of two solutions of $y'=y^2$ is not a solution.
 }
-. Untuk $p=k>0$ konstan, $Ce^{-kt}$ mati: itu **transien**. Yang tinggal adalah **keadaan tunak**, sama untuk semua titik awal. ¦ For constant $p=k>0$, $Ce^{-kt}$ dies out: that is the **transient**. What stays is the **steady state**, the same for every starting point.
-. Solusi dengan syarat awal di $t=0$ berbentuk ¦ The solution with an initial value at $t=0$ is
+. Kalau $p=k>0$ konstan, bagian homogennya $Ce^{-kt}$ mengecil sampai tidak terlihat. ¦ If $p=k>0$ is constant, the homogeneous part $Ce^{-kt}$ shrinks until it can no longer be seen.
+: Transien ¦ Transient :: bagian penyelesaian yang bergantung pada syarat awal dan yang hilang sesudah beberapa waktu. ¦ the part of the solution that depends on the initial condition and that disappears after some time.
+: Keadaan tunak ¦ Steady state :: bagian yang tinggal. Ia sama untuk setiap titik awal. ¦ the part that stays. It is the same for every starting point.
+. Dengan $p=k$ dan syarat awal di $t=0$ rumusnya menjadi ¦ With $p=k$ and an initial condition at $t=0$ the formula becomes
 = y(t)=e^{-kt}y(0)+\int_0^te^{-k(t-s)}q(s)\,ds
-. Bacaannya: masukan di waktu $s$ sudah meluruh selama $t-s$. Itu konvolusi pertama kita. ¦ Read it as: the input at time $s$ has been decaying for $t-s$. That is our first convolution.
-{= Suhu luar berayun $20+8\cos\omega t$ °C dengan periode 24 jam. Rumah mengikuti $T'=-0.25(T-T_{luar})$ per jam. Ayunan di dalam, dan berapa jam terlambat? ¦ The outdoor temperature swings as $20+8\cos\omega t$ °C with a period of 24 hours. A house follows $T'=-0.25(T-T_{out})$ per hour. The swing indoors, and how many hours late?
-. Bagian konstan: 20 °C. Untuk $y'+ky=k\cos\omega t$ coba $y=A\cos\omega t+B\sin\omega t$: $B\omega+kA=k$, $-A\omega+kB=0$. Jadi $y=\frac{k}{\sqrt{k^2+\omega^2}}\cos(\omega t-\phi)$, $\tan\phi=\frac\omega k$. ¦ The constant part: 20 °C. For $y'+ky=k\cos\omega t$ try $y=A\cos\omega t+B\sin\omega t$: $B\omega+kA=k$, $-A\omega+kB=0$. So $y=\frac{k}{\sqrt{k^2+\omega^2}}\cos(\omega t-\phi)$, $\tan\phi=\frac\omega k$.
-. $\omega=0.2618$: faktornya 0.691, ayunannya 5.52 °C, dan terlambat $\frac\phi\omega=\frac{0.8085}{0.2618}=3.09$ jam. ¦ $\omega=0.2618$: the factor is 0.691, the swing 5.52 °C, and it is late by $\frac\phi\omega=\frac{0.8085}{0.2618}=3.09$ hours.
+. Bacalah begini: masukan yang datang di waktu $s$ sudah meluruh selama $t-s$, dan sumbangan dari semua waktu itu dijumlahkan. Bentuk seperti ini disebut **konvolusi**, dan ia muncul di seluruh [jalur sinyal](#/signals/lessons/konvolusi). ¦ Read it like this: the input that arrived at time $s$ has been decaying for a time $t-s$, and the contributions of all those times are added. This form is called a **convolution**, and it appears throughout the [signals track](#/signals/lessons/konvolusi).
+{= Suhu di luar berayun menurut $20+8\cos\omega t$ °C dengan periode 24 jam. Suhu $T$ di dalam sebuah rumah mengikuti $T'=-0.25\,(T-T_{\text{luar}})$, dengan $t$ dalam jam. Berapa besar ayunan di dalam, dan berapa jam ia terlambat? ¦ The temperature outside swings as $20+8\cos\omega t$ °C with a period of 24 hours. The temperature $T$ inside a house follows $T'=-0.25\,(T-T_{\text{out}})$, with $t$ in hours. How large is the swing inside, and by how many hours is it late?
+. **Pisahkan masukannya.** Menurut superposisi bagian yang konstan dan yang berayun boleh dihitung sendiri-sendiri. Yang konstan memberi 20 °C. ¦ **Split the input.** By superposition the constant part and the swinging part may be computed separately. The constant part gives 20 °C.
+. **Bagian yang berayun.** Untuk $y'+ky=k\cos\omega t$ coba $y=A\cos\omega t+B\sin\omega t$. Menyamakan suku kosinus dan suku sinus memberi $B\omega+kA=k$ dan $-A\omega+kB=0$. ¦ **The swinging part.** For $y'+ky=k\cos\omega t$ try $y=A\cos\omega t+B\sin\omega t$. Equating the cosine terms and the sine terms gives $B\omega+kA=k$ and $-A\omega+kB=0$.
+. **Tulis sebagai satu kosinus.** Penyelesaiannya $y=\frac{k}{\sqrt{k^2+\omega^2}}\cos(\omega t-\phi)$, dengan $\tan\phi=\frac\omega k$. ¦ **Write it as one cosine.** The solution is $y=\frac{k}{\sqrt{k^2+\omega^2}}\cos(\omega t-\phi)$, with $\tan\phi=\frac\omega k$.
+. **Masukkan angkanya.** $\omega=\frac{2\pi}{24}=0.2618$ dan $k=0.25$. Faktornya 0.691, jadi ayunannya $8\cdot0.691=5.52$ °C. Terlambatnya $\frac\phi\omega=\frac{0.8085}{0.2618}=3.09$ jam. ¦ **Insert the numbers.** $\omega=\frac{2\pi}{24}=0.2618$ and $k=0.25$. The factor is 0.691, so the swing is $8\cdot0.691=5.52$ °C. The delay is $\frac\phi\omega=\frac{0.8085}{0.2618}=3.09$ hours.
 }
-& pd-tunak $y'+y=\cos\omega t$ dari tiga titik awal. Setelah beberapa satuan waktu ketiganya nggak bisa dibedakan. Penggeser: $\omega$. ¦ $y'+y=\cos\omega t$ from three starting points. After a few units of time they cannot be told apart. Slider: $\omega$.
+& pd-tunak $y'+y=\cos\omega t$ dari tiga titik awal. Setelah beberapa satuan waktu ketiganya tidak bisa dibedakan. Penggeser: $\omega$. ¦ $y'+y=\cos\omega t$ from three starting points. After a few units of time they cannot be told apart. Slider: $\omega$.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $y'+p(t)y=q(t)$ | Persamaan linear berorde satu dengan masukan $q$ ¦ First-order linear equation with input $q$ |
+| $\mu=e^{\int p\,dt}$ | Faktor integrasi ¦ Integrating factor |
+| $(\mu y)'=\mu q$ | Persamaannya sesudah dikalikan $\mu$ ¦ The equation after multiplying by $\mu$ |
+| $y_p+Cy_h$ | Penyelesaian khusus ditambah homogen ¦ Particular plus homogeneous solution |
+| $Ce^{-kt}$ | Transien ¦ Transient |
+| $\frac k{\sqrt{k^2+\omega^2}}$, $\tan\phi=\frac\omega k$ | Faktor dan keterlambatan untuk masukan $k\cos\omega t$ ¦ Factor and delay for the input $k\cos\omega t$ |
 # Tantangan ¦ Challenges
-{ (Bernoulli) Ubah $y'+p(t)y=q(t)y^n$ jadi persamaan linear, lalu selesaikan $y'+y=y^3$, $y(0)=\frac12$. ¦ (Bernoulli) Turn $y'+p(t)y=q(t)y^n$ into a linear equation, then solve $y'+y=y^3$, $y(0)=\frac12$.
-. $u=y^{1-n}$: $u'=(1-n)y^{-n}y'=(1-n)(q-pu)$. Jadi linear ✓. ¦ $u=y^{1-n}$: $u'=(1-n)y^{-n}y'=(1-n)(q-pu)$. So it is linear ✓.
-. $n=3$: $u'=2u-2$, $u(0)=4$, jadi $u=1+3e^{2t}$ dan $y=\frac1{\sqrt{1+3e^{2t}}}$. Untuk $t$ besar $y\approx\frac{e^{-t}}{\sqrt3}$. $\blacksquare$ ¦ $n=3$: $u'=2u-2$, $u(0)=4$, so $u=1+3e^{2t}$ and $y=\frac1{\sqrt{1+3e^{2t}}}$. For large $t$, $y\approx\frac{e^{-t}}{\sqrt3}$. $\blacksquare$
+{ **Persamaan Bernoulli.** Persamaan $y'+p(t)y=q(t)y^n$ dengan $n\ne1$ tidak linear. Ubahlah menjadi persamaan linear dengan mengganti variabelnya, lalu selesaikan $y'+y=y^3$ dengan $y(0)=\frac12$. ¦ **Bernoulli’s equation.** The equation $y'+p(t)y=q(t)y^n$ with $n\ne1$ is not linear. Turn it into a linear equation by changing the variable, then solve $y'+y=y^3$ with $y(0)=\frac12$.
+. **Penggantinya.** Ambil $u=y^{1-n}$. Maka $u'=(1-n)y^{-n}y'=(1-n)(q-pu)$, dan ini linear untuk $u$. ¦ **The substitution.** Take $u=y^{1-n}$. Then $u'=(1-n)y^{-n}y'=(1-n)(q-pu)$, and this is linear in $u$.
+. **Contohnya.** Di sini $n=3$, $p=q=1$ dan $u=y^{-2}$. Jadi $u'=2u-2$ dengan $u(0)=4$, dan $u=1+3e^{2t}$. Hasilnya $y=\frac1{\sqrt{1+3e^{2t}}}$. ¦ **The example.** Here $n=3$, $p=q=1$ and $u=y^{-2}$. So $u'=2u-2$ with $u(0)=4$, and $u=1+3e^{2t}$. The result is $y=\frac1{\sqrt{1+3e^{2t}}}$.
+. **Periksa untuk $t$ besar.** $y\approx\frac{e^{-t}}{\sqrt3}$. Itu masuk akal, karena untuk $y$ yang kecil suku $y^3$ bisa diabaikan. $\blacksquare$ ¦ **Check for large $t$.** $y\approx\frac{e^{-t}}{\sqrt3}$. That makes sense, because for small $y$ the term $y^3$ can be neglected. $\blacksquare$
 }
-{ (Satu yang terbatas) $f$ kontinu dan terbatas di seluruh garis real. Buktikan $y'+y=f$ punya tepat satu solusi yang terbatas untuk semua $t$, dari $-\infty$ sampai $\infty$. ¦ (The only bounded one) $f$ is continuous and bounded on the whole real line. Prove that $y'+y=f$ has exactly one solution that is bounded for all $t$, from $-\infty$ to $\infty$.
-. $y_p(t)=\int_{-\infty}^te^{-(t-s)}f(s)ds$ konvergen dan $|y_p|\le\max|f|$ ✓. Turunannya $f(t)-y_p$ ✓. ¦ $y_p(t)=\int_{-\infty}^te^{-(t-s)}f(s)ds$ converges and $|y_p|\le\max|f|$ ✓. Its derivative is $f(t)-y_p$ ✓.
-. Solusi lain $y_p+Ce^{-t}$, dan $e^{-t}$ nggak terbatas saat $t\to-\infty$. Jadi $C=0$. Itulah arti "keadaan tunak" tanpa menyebut kosinus. $\blacksquare$ ¦ Other solutions are $y_p+Ce^{-t}$, and $e^{-t}$ is unbounded as $t\to-\infty$. So $C=0$. This is what "steady state" means without mentioning cosines. $\blacksquare$
+{ **Satu yang terbatas.** Fungsi $f$ kontinu dan terbatas di seluruh garis real. Buktikan bahwa $y'+y=f$ punya tepat satu penyelesaian yang terbatas untuk semua $t$, dari $-\infty$ sampai $\infty$. ¦ **The only bounded one.** The function $f$ is continuous and bounded on the whole real line. Prove that $y'+y=f$ has exactly one solution that is bounded for all $t$, from $-\infty$ to $\infty$.
+. **Yang terbatas memang ada.** Ambil $y_p(t)=\int_{-\infty}^te^{-(t-s)}f(s)\,ds$. Integralnya konvergen, dan $|y_p|\le\max|f|$, karena luas di bawah $e^{-(t-s)}$ sama dengan 1. Turunannya $f(t)-y_p$, jadi ia sebuah penyelesaian. ¦ **A bounded one exists.** Take $y_p(t)=\int_{-\infty}^te^{-(t-s)}f(s)\,ds$. The integral converges, and $|y_p|\le\max|f|$, because the area under $e^{-(t-s)}$ equals 1. Its derivative is $f(t)-y_p$, so it is a solution.
+. **Yang lain tidak terbatas.** Penyelesaian lain adalah $y_p+Ce^{-t}$, dan $e^{-t}$ tidak terbatas untuk $t\to-\infty$. Jadi $C=0$. $\blacksquare$ ¦ **The others are unbounded.** The other solutions are $y_p+Ce^{-t}$, and $e^{-t}$ is unbounded as $t\to-\infty$. So $C=0$. $\blacksquare$
+. **Artinya.** Inilah arti "keadaan tunak" untuk masukan apa pun, bukan hanya untuk kosinus. ¦ **What it means.** This is what "steady state" means for any input, not only for cosines.
 }
-{ (Bajak salju) Salju mulai turun sebelum tengah hari dengan laju tetap. Bajak salju berangkat jam 12.00, dan lajunya berbanding terbalik dengan tebal salju. Jam pertama ia menempuh 2 km, jam kedua 1 km. Jam berapa salju mulai turun? ¦ (The snowplough) Snow began to fall before noon at a steady rate. A plough starts at 12:00, and its speed is inversely proportional to the depth of the snow. It covers 2 km in the first hour and 1 km in the second. When did the snow start?
-. Misalkan salju mulai $a$ jam sebelum 12.00: $x'=\frac k{t+a}$, $x=k\ln\frac{t+a}a$ ✓. ¦ Let the snow start $a$ hours before 12:00: $x'=\frac k{t+a}$, $x=k\ln\frac{t+a}a$ ✓.
-. $\ln\frac{1+a}a=2\ln\frac{2+a}{1+a}$, jadi $(1+a)^3=a(2+a)^2$, yang menyusut jadi $a^2+a-1=0$. $a=0.618$ jam: jam 11.23. $\blacksquare$ ¦ $\ln\frac{1+a}a=2\ln\frac{2+a}{1+a}$, so $(1+a)^3=a(2+a)^2$, which reduces to $a^2+a-1=0$. $a=0.618$ hours: at 11:23. $\blacksquare$
+{ **Bajak salju.** Salju mulai turun sebelum tengah hari dan terus turun dengan laju yang tetap. Sebuah bajak salju berangkat jam 12.00. Kecepatannya berbanding terbalik dengan tebal salju di tempatnya. Selama jam pertama ia menempuh 2 km, dan selama jam kedua 1 km. Jam berapa salju mulai turun? ¦ **The snowplough.** Snow began to fall before noon and kept falling at a steady rate. A snowplough sets out at 12:00. Its speed is inversely proportional to the depth of the snow where it is. During the first hour it covers 2 km, and during the second 1 km. At what time did the snow begin?
+. **Susun persamaannya.** Misalkan salju mulai $a$ jam sebelum 12.00. Pada $t$ jam sesudah 12.00 tebalnya sebanding dengan $t+a$. Jadi $x'=\frac k{t+a}$, dan $x=k\ln\frac{t+a}a$. ¦ **Set up the equation.** Let the snow begin $a$ hours before 12:00. At $t$ hours after 12:00 its depth is proportional to $t+a$. So $x'=\frac k{t+a}$, and $x=k\ln\frac{t+a}a$.
+. **Pakai kedua jarak itu.** Jam pertama dua kali jam kedua: $\ln\frac{1+a}a=2\ln\frac{2+a}{1+a}$. Jadi $(1+a)^3=a(2+a)^2$, dan sesudah disederhanakan $a^2+a-1=0$. ¦ **Use the two distances.** The first hour is twice the second: $\ln\frac{1+a}a=2\ln\frac{2+a}{1+a}$. So $(1+a)^3=a(2+a)^2$, which simplifies to $a^2+a-1=0$.
+. **Jawabannya.** $a=\frac{\sqrt5-1}2=0.618$ jam, yaitu 37 menit. Salju mulai turun jam 11.23. $\blacksquare$ ¦ **The answer.** $a=\frac{\sqrt5-1}2=0.618$ hours, which is 37 minutes. The snow began at 11:23. $\blacksquare$
 }
-? Faktor integrasi untuk $y'+\frac3ty=t^2$ ($t>0$)? ¦ The integrating factor for $y'+\frac3ty=t^2$ ($t>0$)?
+? Apa faktor integrasi untuk $y'+\frac3ty=t^2$, dengan $t>0$? ¦ What is the integrating factor for $y'+\frac3ty=t^2$, with $t>0$?
 + $t^3$
 - $3\ln t$
 - $e^{3t}$
 - $t^{-3}$
-^ $e^{3\ln t}$.
-? $y'+2y=6$, $y(0)=0$. $y(\infty)$?
+^ $\mu=e^{\int3\,dt/t}=e^{3\ln t}=t^3$.
+? $y'+2y=6$ dan $y(0)=0$. Ke nilai berapa $y$ menuju untuk $t\to\infty$? ¦ $y'+2y=6$ and $y(0)=0$. To which value does $y$ tend as $t\to\infty$?
 + 3
 - 6
 - 12
 - 0
-^ Saat tunak $y'=0$. ¦ In the steady state $y'=0$.
-? $y'+y=e^{-t}$, $y(0)=0$?
+^ Di keadaan tunak $y'=0$, jadi $2y=6$. ¦ In the steady state $y'=0$, so $2y=6$.
+? Apa penyelesaian $y'+y=e^{-t}$ dengan $y(0)=0$? ¦ What is the solution of $y'+y=e^{-t}$ with $y(0)=0$?
 + $te^{-t}$
 - $e^{-t}$
 - $1-e^{-t}$
 - $\frac12e^{-t}$
-^ $(e^ty)'=1$.
-? Untuk $y'+ky=k\cos\omega t$ dengan $\omega\gg k$, keluarannya? ¦ For $y'+ky=k\cos\omega t$ with $\omega\gg k$, the output is?
-+ Kecil dan hampir $90°$ terlambat ¦ Small and nearly $90°$ late
+^ Dengan $\mu=e^t$ persamaannya menjadi $(e^ty)'=1$, jadi $e^ty=t$. ¦ With $\mu=e^t$ the equation becomes $(e^ty)'=1$, so $e^ty=t$.
+? $y'+ky=k\cos\omega t$ dengan $\omega$ jauh lebih besar dari $k$. Seperti apa keluaran $y$ di keadaan tunak? ¦ $y'+ky=k\cos\omega t$ with $\omega$ much larger than $k$. What is the output $y$ like in the steady state?
++ Kecil dan terlambat hampir $90°$ ¦ Small and late by nearly $90°$
 - Hampir sama dengan masukannya ¦ Nearly the same as the input
-- Kecil dan hampir $180°$ terlambat ¦ Small and nearly $180°$ late
-- Besar dan sefase ¦ Large and in phase
-^ $\frac k{\sqrt{k^2+\omega^2}}\to0$, $\tan\phi=\frac\omega k\to\infty$.
-? $y_1$ dan $y_2$ solusi $y'+py=q$. Mana yang juga solusi? ¦ $y_1$ and $y_2$ solve $y'+py=q$. Which one is also a solution?
+- Kecil dan terlambat hampir $180°$ ¦ Small and late by nearly $180°$
+- Besar dan sefase dengan masukannya ¦ Large and in phase with the input
+^ $\frac k{\sqrt{k^2+\omega^2}}\to0$, dan $\tan\phi=\frac\omega k\to\infty$. ¦ $\frac k{\sqrt{k^2+\omega^2}}\to0$, and $\tan\phi=\frac\omega k\to\infty$.
+? $y_1$ dan $y_2$ adalah penyelesaian $y'+py=q$. Mana yang pasti juga sebuah penyelesaian? ¦ $y_1$ and $y_2$ are solutions of $y'+py=q$. Which one is certainly a solution too?
 + $2y_1-y_2$
 - $y_1+y_2$
 - $y_1-y_2$
 - $2y_1$
-^ $D[2y_1-y_2]=2q-q$.
-? Kopi 90 °C di ruang 20 °C menjadi 55 °C setelah 10 menit. Setelah 20 menit? ¦ Coffee at 90 °C in a room at 20 °C is at 55 °C after 10 minutes. After 20 minutes?
+^ $D[2y_1-y_2]=2q-q=q$. Yang lain memberi $2q$ atau 0. ¦ $D[2y_1-y_2]=2q-q=q$. The others give $2q$ or 0.
+? Kopi dengan suhu 90 °C di ruangan 20 °C menjadi 55 °C sesudah 10 menit. Berapa suhunya sesudah 20 menit? ¦ Coffee at 90 °C in a room at 20 °C is at 55 °C after 10 minutes. What is its temperature after 20 minutes?
 + 37.5 °C
 - 20 °C
 - 40 °C
 - 27.5 °C
-^ Selisihnya $70\to35\to17.5$. ¦ The difference goes $70\to35\to17.5$.
+^ Selisihnya dengan ruangan menjadi setengahnya setiap 10 menit: $70\to35\to17.5$. ¦ Its difference from the room halves every 10 minutes: $70\to35\to17.5$.
 `),
-lesson('pd-fasor', 'pd-satu', 'Eksponensial kompleks ¦ Complex exponentials', 'Rumus Euler adalah solusi sebuah persamaan diferensial. Dengannya masukan sinus jadi soal bagi. ¦ Euler\'s formula is the solution of a differential equation. With it, sinusoidal inputs become a division.', String.raw`
-. Di kelas rangkaian, [fasor](#/circuits/lessons/fasor) terasa seperti trik. Di sini kelihatan kenapa ia bekerja: $e^{i\omega t}$ adalah satu-satunya jenis fungsi yang oleh turunan cuma dikalikan. ¦ In circuits, [phasors](#/circuits/lessons/fasor) feel like a trick. Here you see why they work: $e^{i\omega t}$ is the only kind of function that differentiation merely multiplies.
-# Rumus Euler dari sebuah persamaan ¦ Euler's formula from an equation
-{! $e^{it}=\cos t+i\sin t$, dengan $e^{it}$ didefinisikan sebagai solusi $z'=iz$, $z(0)=1$. ¦ $e^{it}=\cos t+i\sin t$, where $e^{it}$ is defined as the solution of $z'=iz$, $z(0)=1$.
-. **Asumsi:** Teorema Picard, yang berlaku juga untuk $z=x+iy$, karena ia cuma pasangan dua persamaan real dengan $L=1$. ¦ **Assumption:** Picard's theorem, which also holds for $z=x+iy$, as that is just a pair of real equations with $L=1$.
-. $w=\cos t+i\sin t$: $w'=-\sin t+i\cos t=iw$ dan $w(0)=1$ ✓. Solusinya tunggal, jadi $w=e^{it}$. $\blacksquare$ ¦ $w=\cos t+i\sin t$: $w'=-\sin t+i\cos t=iw$ and $w(0)=1$ ✓. The solution is unique, so $w=e^{it}$. $\blacksquare$
-. **Artinya:** $z'=iz$ bilang kecepatannya selalu tegak lurus posisi dan sama besarnya. Itu gerak melingkar dengan laju 1. ¦ **What it means:** $z'=iz$ says that the velocity is always perpendicular to the position and equally large. That is circular motion at speed 1.
-. **Batas berlakunya:** $e^{(a+ib)t}=e^{at}(\cos bt+i\sin bt)$ berlaku untuk $a,b$ real yang konstan. Untuk koefisien yang berubah, eksponennya jadi $\int$, seperti faktor integrasi. ¦ **Where it stops:** $e^{(a+ib)t}=e^{at}(\cos bt+i\sin bt)$ holds for constant real $a,b$. For changing coefficients the exponent becomes an $\int$, as in the integrating factor.
+lesson('pd-fasor', 'pd-satu', 'Eksponensial kompleks ¦ Complex exponentials', 'Bab ini menjelaskan mengapa eksponensial kompleks sama dengan kosinus dan sinus, dan bagaimana ia mengubah persamaan diferensial dengan masukan sinus menjadi satu pembagian. ¦ This chapter explains why the complex exponential equals a cosine and a sine, and how it turns a differential equation with a sinusoidal input into one division.', String.raw`
+. Di [bab sebelum ini](#/math/lessons/pd-linear) kita mencari jawaban untuk masukan $\cos\omega t$ dengan mencoba kosinus dan sinus sekaligus, lalu memecahkan dua persamaan. Itu bekerja, tetapi untuk rangkaian yang lebih besar ia cepat menjadi panjang. Penyebabnya adalah bahwa turunan sebuah kosinus bukan kosinus lagi. ¦ In the [chapter before this one](#/math/lessons/pd-linear) we found the answer to an input $\cos\omega t$ by trying a cosine and a sine together and solving two equations. That works, but for larger circuits it soon becomes long. The cause is that the derivative of a cosine is not a cosine again.
+. Fungsi $e^{rt}$ lebih mudah: turunannya $re^{rt}$, jadi turunan hanya **mengalikannya** dengan $r$. Kita akan melihat bahwa kosinus bisa ditulis dengan fungsi seperti itu, asalkan $r$ boleh sebuah bilangan kompleks. Itulah sebabnya [fasor](#/circuits/lessons/fasor) di teori rangkaian bekerja. ¦ The function $e^{rt}$ is easier: its derivative is $re^{rt}$, so differentiation only **multiplies** it by $r$. We shall see that a cosine can be written with such functions, provided $r$ may be a complex number. That is why [phasors](#/circuits/lessons/fasor) in circuit theory work.
+: Bilangan kompleks ¦ Complex number :: $z=x+iy$ dengan $i^2=-1$. $x=\operatorname{Re}z$ adalah bagian realnya, $y=\operatorname{Im}z$ bagian imajinernya, dan kita menggambarnya sebagai titik $(x,y)$ di bidang. ¦ $z=x+iy$ with $i^2=-1$. $x=\operatorname{Re}z$ is its real part, $y=\operatorname{Im}z$ its imaginary part, and we draw it as the point $(x,y)$ in the plane.
+: Besar dan sudut ¦ Modulus and argument :: $|z|=\sqrt{x^2+y^2}$ adalah jarak titik itu dari 0, dan $\arg z$ adalah sudutnya terhadap sumbu real. ¦ $|z|=\sqrt{x^2+y^2}$ is the distance of that point from 0, and $\arg z$ is its angle from the real axis.
+# Rumus Euler ¦ Euler’s formula
+. Apa arti "$e$ pangkat bilangan imajiner"? Mengalikan $e$ dengan dirinya sendiri $i$ kali tidak ada artinya. Tetapi kita bisa memakai sifat yang mendefinisikan eksponensial: $e^{rt}$ adalah penyelesaian $z'=rz$ dengan $z(0)=1$. Definisi itu tetap masuk akal untuk $r=i$. ¦ What does "$e$ to an imaginary power" mean? Multiplying $e$ by itself $i$ times makes no sense. But we can use the property that defines the exponential: $e^{rt}$ is the solution of $z'=rz$ with $z(0)=1$. That definition still makes sense for $r=i$.
+{! $e^{it}=\cos t+i\sin t$, dengan $e^{it}$ didefinisikan sebagai penyelesaian $z'=iz$ dengan $z(0)=1$. ¦ $e^{it}=\cos t+i\sin t$, where $e^{it}$ is defined as the solution of $z'=iz$ with $z(0)=1$.
+. **Asumsi:** [teorema Picard](#/math/lessons/pd-arah). Ia berlaku juga untuk $z=x+iy$, karena $z'=iz$ hanyalah sepasang persamaan real, $x'=-y$ dan $y'=x$, dengan konstanta Lipschitz 1. ¦ **Assumption:** [Picard’s theorem](#/math/lessons/pd-arah). It also holds for $z=x+iy$, because $z'=iz$ is just a pair of real equations, $x'=-y$ and $y'=x$, with Lipschitz constant 1.
+. **Langkah 1: periksa calonnya.** Ambil $w=\cos t+i\sin t$. Maka $w'=-\sin t+i\cos t=i(\cos t+i\sin t)=iw$, dan $w(0)=1$. ¦ **Step 1: check the candidate.** Take $w=\cos t+i\sin t$. Then $w'=-\sin t+i\cos t=i(\cos t+i\sin t)=iw$, and $w(0)=1$.
+. **Langkah 2: tidak ada yang lain.** Penyelesaiannya hanya satu, jadi $w=e^{it}$. $\blacksquare$ ¦ **Step 2: there is no other.** There is only one solution, so $w=e^{it}$. $\blacksquare$
+. **Artinya.** Mengalikan dengan $i$ memutar sebuah titik $90°$. Jadi $z'=iz$ mengatakan bahwa kecepatannya selalu tegak lurus pada posisinya dan sama besarnya. Itu gerak melingkar dengan jari-jari 1 dan laju 1. ¦ **What it means.** Multiplying by $i$ turns a point through $90°$. So $z'=iz$ says that the velocity is always perpendicular to the position and equally large. That is circular motion with radius 1 at speed 1.
+. **Batas berlakunya:** dengan cara yang sama $e^{(a+ib)t}=e^{at}(\cos bt+i\sin bt)$ untuk $a$ dan $b$ real yang **konstan**. Untuk koefisien yang berubah eksponennya menjadi sebuah integral, seperti di faktor integrasi. ¦ **Where it stops:** in the same way $e^{(a+ib)t}=e^{at}(\cos bt+i\sin bt)$ for **constant** real $a$ and $b$. For changing coefficients the exponent becomes an integral, as in the integrating factor.
 }
-. Dua turunannya dipakai terus: $\cos t=\frac{e^{it}+e^{-it}}2$ dan $\sin t=\frac{e^{it}-e^{-it}}{2i}$. ¦ Two consequences are used all the time: $\cos t=\frac{e^{it}+e^{-it}}2$ and $\sin t=\frac{e^{it}-e^{-it}}{2i}$.
+. Menjumlahkan dan mengurangkan $e^{it}$ dan $e^{-it}=\cos t-i\sin t$ memberi dua rumus yang terus dipakai: ¦ Adding and subtracting $e^{it}$ and $e^{-it}=\cos t-i\sin t$ gives two formulas that are used all the time:
+= \cos t=\frac{e^{it}+e^{-it}}2,\qquad\sin t=\frac{e^{it}-e^{-it}}{2i}
 # Jumlah sinus jadi satu sinus ¦ A sum of sinusoids is one sinusoid
-{! Jumlah sinusoid berfrekuensi sama, $\sum_kA_k\cos(\omega t-\phi_k)$, adalah satu sinusoid $A\cos(\omega t-\phi)$ dengan $Ae^{-i\phi}=\sum_kA_ke^{-i\phi_k}$. ¦ A sum of sinusoids of the same frequency, $\sum_kA_k\cos(\omega t-\phi_k)$, is one sinusoid $A\cos(\omega t-\phi)$ with $Ae^{-i\phi}=\sum_kA_ke^{-i\phi_k}$.
-. **Asumsi:** frekuensinya persis sama, dan $A_k,\phi_k$ konstan. ¦ **Assumption:** the frequencies are exactly equal, and $A_k,\phi_k$ are constant.
-. $A_k\cos(\omega t-\phi_k)=\operatorname{Re}\left(A_ke^{-i\phi_k}e^{i\omega t}\right)$. Bagian real sebuah jumlah adalah jumlah bagian realnya, dan $e^{i\omega t}$ keluar sebagai faktor ✓. $\blacksquare$ ¦ $A_k\cos(\omega t-\phi_k)=\operatorname{Re}\left(A_ke^{-i\phi_k}e^{i\omega t}\right)$. The real part of a sum is the sum of the real parts, and $e^{i\omega t}$ factors out ✓. $\blacksquare$
-. Kasus yang paling sering: $a\cos\omega t+b\sin\omega t=\sqrt{a^2+b^2}\cos(\omega t-\phi)$ dengan $\phi$ sudut titik $(a,b)$. ¦ The most common case: $a\cos\omega t+b\sin\omega t=\sqrt{a^2+b^2}\cos(\omega t-\phi)$ with $\phi$ the angle of the point $(a,b)$.
-. **Batas berlakunya:** frekuensi yang berbeda nggak pernah melebur jadi satu sinusoid. Yang keluar adalah layangan. ¦ **Where it stops:** different frequencies never merge into one sinusoid. What comes out is a beat.
+: Sinusoid ¦ Sinusoid :: fungsi $A\cos(\omega t-\phi)$, dengan **amplitudo** $A$, **frekuensi sudut** $\omega$ (radian per satuan waktu) dan **fase** $\phi$. ¦ a function $A\cos(\omega t-\phi)$, with **amplitude** $A$, **angular frequency** $\omega$ (radians per unit of time) and **phase** $\phi$.
+{! Jumlah sinusoid dengan frekuensi yang sama, $\sum_kA_k\cos(\omega t-\phi_k)$, adalah satu sinusoid $A\cos(\omega t-\phi)$, dengan $Ae^{-i\phi}=\sum_kA_ke^{-i\phi_k}$. ¦ A sum of sinusoids of the same frequency, $\sum_kA_k\cos(\omega t-\phi_k)$, is one sinusoid $A\cos(\omega t-\phi)$, with $Ae^{-i\phi}=\sum_kA_ke^{-i\phi_k}$.
+. **Asumsi:** frekuensinya persis sama, dan semua $A_k$ dan $\phi_k$ konstan. ¦ **Assumption:** the frequencies are exactly equal, and all $A_k$ and $\phi_k$ are constant.
+. **Langkah 1: tulis setiap suku sebagai bagian real.** $A_k\cos(\omega t-\phi_k)=\operatorname{Re}\left(A_ke^{-i\phi_k}e^{i\omega t}\right)$. ¦ **Step 1: write each term as a real part.** $A_k\cos(\omega t-\phi_k)=\operatorname{Re}\left(A_ke^{-i\phi_k}e^{i\omega t}\right)$.
+. **Langkah 2: jumlahkan.** Jumlah bagian-bagian real adalah bagian real dari jumlahnya, dan $e^{i\omega t}$ bisa dikeluarkan sebagai faktor. Yang tersisa adalah satu bilangan kompleks, dan kita menyebutnya $Ae^{-i\phi}$. $\blacksquare$ ¦ **Step 2: add.** The sum of the real parts is the real part of the sum, and $e^{i\omega t}$ can be taken out as a factor. What remains is one complex number, and we call it $Ae^{-i\phi}$. $\blacksquare$
+. **Kasus yang paling sering.** $a\cos\omega t+b\sin\omega t=\sqrt{a^2+b^2}\cos(\omega t-\phi)$, dengan $\phi$ sudut titik $(a,b)$. ¦ **The most common case.** $a\cos\omega t+b\sin\omega t=\sqrt{a^2+b^2}\cos(\omega t-\phi)$, with $\phi$ the angle of the point $(a,b)$.
+. **Batas berlakunya:** dua frekuensi yang berbeda tidak pernah melebur menjadi satu sinusoid. Yang muncul adalah **layangan**: sebuah ayunan yang amplitudonya sendiri naik dan turun. ¦ **Where it stops:** two different frequencies never merge into one sinusoid. What appears is a **beat**: an oscillation whose amplitude itself rises and falls.
 }
-{= Tulis $3\cos2t+4\sin2t$ sebagai satu kosinus. Kapan pertama kali ia maksimum? ¦ Write $3\cos2t+4\sin2t$ as one cosine. When is it first at its maximum?
-. $\sqrt{9+16}=5$, $\phi=\arctan\frac43=0.927$. Jadi $5\cos(2t-0.927)$, maksimum di $t=0.464$. ¦ $\sqrt{9+16}=5$, $\phi=\arctan\frac43=0.927$. So $5\cos(2t-0.927)$, with its maximum at $t=0.464$.
+{= Tulis $3\cos2t+4\sin2t$ sebagai satu kosinus. Kapan ia mencapai maksimumnya untuk pertama kali sesudah $t=0$? ¦ Write $3\cos2t+4\sin2t$ as one cosine. When does it first reach its maximum after $t=0$?
+. **Amplitudo dan fasenya.** $\sqrt{9+16}=5$, dan $\phi=\arctan\frac43=0.927$ rad. Jadi fungsinya $5\cos(2t-0.927)$. ¦ **Its amplitude and phase.** $\sqrt{9+16}=5$, and $\phi=\arctan\frac43=0.927$ rad. So the function is $5\cos(2t-0.927)$.
+. **Maksimumnya** tercapai saat $2t=0.927$, yaitu di $t=0.464$. ¦ **Its maximum** is reached when $2t=0.927$, that is at $t=0.464$.
 }
 & pd-jumlah $\cos t+b\sin t$ dan kedua bagiannya. Amplitudonya $\sqrt{1+b^2}$, puncaknya bergeser ke $\arctan b$. ¦ $\cos t+b\sin t$ and its two parts. The amplitude is $\sqrt{1+b^2}$, and the peak moves to $\arctan b$.
 # Mengganti kosinus dengan eksponensial ¦ Replacing the cosine by an exponential
-. Untuk $y'+ky=\cos\omega t$, selesaikan dulu $\tilde y'+k\tilde y=e^{i\omega t}$. Karena $k$ real, bagian real $\tilde y$ menyelesaikan soal aslinya. Coba $\tilde y=Ge^{i\omega t}$: ¦ For $y'+ky=\cos\omega t$, first solve $\tilde y'+k\tilde y=e^{i\omega t}$. Because $k$ is real, the real part of $\tilde y$ solves the original problem. Try $\tilde y=Ge^{i\omega t}$:
-= (i\omega+k)G=1\quad\Rightarrow\quad G=\frac1{k+i\omega},\quad |G|=\frac1{\sqrt{k^2+\omega^2}},\quad \arg G=-\arctan\frac\omega k
-. Kalkulusnya hilang, tinggal satu pembagian. ¦ The calculus is gone, and one division is left.
-{= Keadaan tunak $y'+2y=3\cos4t$? ¦ The steady state of $y'+2y=3\cos4t$?
-. $G=\frac3{2+4i}$, $|G|=\frac3{\sqrt{20}}=0.671$, terlambat $\arctan2=63.4°$: $y=0.671\cos(4t-1.107)$. ¦ $G=\frac3{2+4i}$, $|G|=\frac3{\sqrt{20}}=0.671$, late by $\arctan2=63.4°$: $y=0.671\cos(4t-1.107)$.
-. Bentuk lain: $\operatorname{Re}\frac{3(2-4i)}{20}e^{4it}=0.3\cos4t+0.6\sin4t$. Keduanya sama, dan yang kedua lebih enak untuk syarat awal. ¦ Another form: $\operatorname{Re}\frac{3(2-4i)}{20}e^{4it}=0.3\cos4t+0.6\sin4t$. They are equal, and the second is handier for initial conditions.
+. Sekarang kita kembali ke $y'+ky=\cos\omega t$. Selesaikan dulu soal yang lebih mudah, $\tilde y'+k\tilde y=e^{i\omega t}$. Karena $k$ real, mengambil bagian real dari seluruh persamaan memberi soal yang asli untuk $\operatorname{Re}\tilde y$. Jadi $y=\operatorname{Re}\tilde y$. ¦ Now we return to $y'+ky=\cos\omega t$. First solve an easier problem, $\tilde y'+k\tilde y=e^{i\omega t}$. Because $k$ is real, taking the real part of the whole equation gives the original problem for $\operatorname{Re}\tilde y$. So $y=\operatorname{Re}\tilde y$.
+. Coba $\tilde y=Ge^{i\omega t}$ dengan $G$ sebuah bilangan kompleks. Turunannya $i\omega Ge^{i\omega t}$, dan $e^{i\omega t}$ bisa dicoret: ¦ Try $\tilde y=Ge^{i\omega t}$ with $G$ a complex number. Its derivative is $i\omega Ge^{i\omega t}$, and $e^{i\omega t}$ cancels:
+= (i\omega+k)G=1\quad\Rightarrow\quad G=\frac1{k+i\omega}
+= |G|=\frac1{\sqrt{k^2+\omega^2}},\qquad\arg G=-\arctan\frac\omega k
+. Kalkulusnya hilang, dan yang tersisa satu pembagian. Bilangan $G$ mengandung keduanya: besarnya memberi amplitudo keluaran, dan sudutnya memberi keterlambatannya. ¦ The calculus has gone, and one division is left. The number $G$ contains both things: its modulus gives the amplitude of the output, and its angle gives the delay.
+{= Cari keadaan tunak dari $y'+2y=3\cos4t$. ¦ Find the steady state of $y'+2y=3\cos4t$.
+. **Satu pembagian.** $G=\frac3{2+4i}$, jadi $|G|=\frac3{\sqrt{20}}=0.671$, dan keluarannya terlambat $\arctan2=63.4°=1.107$ rad. Jadi $y=0.671\cos(4t-1.107)$. ¦ **One division.** $G=\frac3{2+4i}$, so $|G|=\frac3{\sqrt{20}}=0.671$, and the output is late by $\arctan2=63.4°=1.107$ rad. So $y=0.671\cos(4t-1.107)$.
+. **Bentuk yang lain.** Mengalikan atas dan bawah dengan $2-4i$ memberi $G=\frac{3(2-4i)}{20}$, jadi $y=\operatorname{Re}\left(Ge^{4it}\right)=0.3\cos4t+0.6\sin4t$. Keduanya sama. Bentuk kedua lebih mudah kalau sebuah syarat awal harus dipenuhi. ¦ **Another form.** Multiplying top and bottom by $2-4i$ gives $G=\frac{3(2-4i)}{20}$, so $y=\operatorname{Re}\left(Ge^{4it}\right)=0.3\cos4t+0.6\sin4t$. The two are equal. The second form is easier when an initial condition has to be met.
 }
-! Triknya butuh **linear** dan koefisien **real**. $\operatorname{Re}(z^2)\ne(\operatorname{Re}z)^2$, jadi daya, $v\cdot i$, nggak boleh dihitung dengan mengalikan dua fasor begitu saja. ¦ The trick needs **linearity** and **real** coefficients. $\operatorname{Re}(z^2)\ne(\operatorname{Re}z)^2$, so power, $v\cdot i$, cannot be found by simply multiplying two phasors.
+! Cara ini membutuhkan persamaan yang **linear** dengan koefisien **real**. Umumnya $\operatorname{Re}(z^2)\ne(\operatorname{Re}z)^2$. Karena itu daya $v\cdot i$ tidak boleh dihitung dengan hanya mengalikan dua fasor. ¦ This method needs a **linear** equation with **real** coefficients. In general $\operatorname{Re}(z^2)\ne(\operatorname{Re}z)^2$. That is why power, $v\cdot i$, may not be found by simply multiplying two phasors.
+# Ringkasan ¦ Summary
+| Lambang ¦ Symbol | Artinya ¦ Meaning |
+| $e^{it}=\cos t+i\sin t$ | Rumus Euler ¦ Euler’s formula |
+| $\lvert z\rvert$, $\arg z$ | Besar dan sudut bilangan kompleks ¦ Modulus and argument of a complex number |
+| $Ae^{-i\phi}$ | Fasor dari $A\cos(\omega t-\phi)$ ¦ Phasor of $A\cos(\omega t-\phi)$ |
+| $G=\frac1{k+i\omega}$ | Keluaran $y'+ky=e^{i\omega t}$ dibagi masukannya ¦ Output of $y'+ky=e^{i\omega t}$ divided by its input |
+| $a\cos\omega t+b\sin\omega t$ | Sinusoid dengan amplitudo $\sqrt{a^2+b^2}$ ¦ Sinusoid of amplitude $\sqrt{a^2+b^2}$ |
 # Tantangan ¦ Challenges
-{ (Tiga fase) Buktikan $\cos\omega t+\cos\left(\omega t-\frac{2\pi}3\right)+\cos\left(\omega t+\frac{2\pi}3\right)=0$, dan bahwa jumlah **kuadratnya** konstan. Kenapa itu penting untuk listrik? ¦ (Three phases) Prove $\cos\omega t+\cos\left(\omega t-\frac{2\pi}3\right)+\cos\left(\omega t+\frac{2\pi}3\right)=0$, and that the sum of their **squares** is constant. Why does that matter for the power grid?
-. $1+e^{-2\pi i/3}+e^{2\pi i/3}=0$: akar ketiga dari 1 ✓. ¦ $1+e^{-2\pi i/3}+e^{2\pi i/3}=0$: the cube roots of 1 ✓.
-. $\cos^2x=\frac12+\frac12\cos2x$. Sudut gandanya bergeser $\mp\frac{4\pi}3$, yang juga saling meniadakan. Sisanya $\frac32$. Arus netralnya nol dan dayanya rata: motor tiga fase berputar tanpa bergetar. $\blacksquare$ ¦ $\cos^2x=\frac12+\frac12\cos2x$. The doubled angles are shifted by $\mp\frac{4\pi}3$, which also cancel. What is left is $\frac32$. The neutral current is zero and the power is steady: a three-phase motor turns without shaking. $\blacksquare$
+{ **Tiga fase.** Jaringan listrik memakai tiga tegangan yang bergeser sepertiga periode satu sama lain. Buktikan $\cos\omega t+\cos\left(\omega t-\frac{2\pi}3\right)+\cos\left(\omega t+\frac{2\pi}3\right)=0$, dan bahwa jumlah **kuadratnya** konstan. Mengapa kedua hal itu penting? ¦ **Three phases.** The power grid uses three voltages shifted by a third of a period from one another. Prove $\cos\omega t+\cos\left(\omega t-\frac{2\pi}3\right)+\cos\left(\omega t+\frac{2\pi}3\right)=0$, and that the sum of their **squares** is constant. Why do these two facts matter?
+. **Jumlahnya.** Fasornya $1+e^{-2\pi i/3}+e^{2\pi i/3}$. Ketiganya berjarak sama di lingkaran satuan, jadi jumlahnya 0. ¦ **The sum.** The phasors are $1+e^{-2\pi i/3}+e^{2\pi i/3}$. The three are equally spaced on the unit circle, so their sum is 0.
+. **Jumlah kuadratnya.** Pakai $\cos^2x=\frac12+\frac12\cos2x$. Sudut gandanya bergeser $\mp\frac{4\pi}3$, dan ketiga kosinus itu juga saling meniadakan. Sisanya $\frac32$. ¦ **The sum of the squares.** Use $\cos^2x=\frac12+\frac12\cos2x$. The doubled angles are shifted by $\mp\frac{4\pi}3$, and those three cosines cancel as well. What is left is $\frac32$.
+. **Artinya.** Dengan beban yang sama di ketiga fase tidak ada arus yang harus kembali lewat kabel netral, dan daya totalnya tidak berdenyut. Karena itu motor tiga fase berputar tanpa bergetar. $\blacksquare$ ¦ **What it means.** With equal loads on the three phases no current has to return through the neutral wire, and the total power does not pulsate. That is why a three-phase motor turns without shaking. $\blacksquare$
 }
-{ (Integral tanpa integral parsial) Hitung $\int e^{at}\cos bt\,dt$ dengan satu pembagian. ¦ (Integration without parts) Find $\int e^{at}\cos bt\,dt$ with one division.
-. $\int e^{(a+ib)t}dt=\frac{e^{(a+ib)t}}{a+ib}=\frac{(a-ib)e^{at}(\cos bt+i\sin bt)}{a^2+b^2}$. ¦ $\int e^{(a+ib)t}dt=\frac{e^{(a+ib)t}}{a+ib}=\frac{(a-ib)e^{at}(\cos bt+i\sin bt)}{a^2+b^2}$.
-. Bagian realnya: $\frac{e^{at}(a\cos bt+b\sin bt)}{a^2+b^2}+C$. Contoh: $\int_0^\infty e^{-t}\cos2t\,dt=\frac15$. $\blacksquare$ ¦ Its real part: $\frac{e^{at}(a\cos bt+b\sin bt)}{a^2+b^2}+C$. Example: $\int_0^\infty e^{-t}\cos2t\,dt=\frac15$. $\blacksquare$
+{ **Integral tanpa integral parsial.** Hitung $\int e^{at}\cos bt\,dt$ dengan satu pembagian saja, untuk $a$ dan $b$ real yang tidak keduanya nol. ¦ **Integration without parts.** Compute $\int e^{at}\cos bt\,dt$ with only one division, for real $a$ and $b$ that are not both zero.
+. **Integralkan eksponensialnya.** ¦ **Integrate the exponential.** This gives
+= \int e^{(a+ib)t}\,dt=\frac{e^{(a+ib)t}}{a+ib}=\frac{(a-ib)\,e^{at}(\cos bt+i\sin bt)}{a^2+b^2}
+. **Ambil bagian realnya.** Hasilnya $\frac{e^{at}(a\cos bt+b\sin bt)}{a^2+b^2}+C$. ¦ **Take the real part.** The result is $\frac{e^{at}(a\cos bt+b\sin bt)}{a^2+b^2}+C$.
+. **Contoh.** Dengan $a=-1$ dan $b=2$ didapat $\int_0^\infty e^{-t}\cos2t\,dt=\frac15$. $\blacksquare$ ¦ **An example.** With $a=-1$ and $b=2$ this gives $\int_0^\infty e^{-t}\cos2t\,dt=\frac15$. $\blacksquare$
 }
-{ (Deret yang melompat tiga) $y=1+\frac{t^3}{3!}+\frac{t^6}{6!}+\dots$ Cari bentuk tertutupnya. ¦ (A series that skips by three) $y=1+\frac{t^3}{3!}+\frac{t^6}{6!}+\dots$ Find a closed form.
-. $y'''=y$ dengan $y(0)=1$, $y'(0)=y''(0)=0$. Coba $e^{rt}$: $r^3=1$, jadi $r=1,\ -\frac12\pm\frac{\sqrt3}2i$ ✓. ¦ $y'''=y$ with $y(0)=1$, $y'(0)=y''(0)=0$. Try $e^{rt}$: $r^3=1$, so $r=1,\ -\frac12\pm\frac{\sqrt3}2i$ ✓.
-. Rata-rata ketiganya, $\frac13\sum_re^{rt}$, punya turunan ke-$m$ di 0 sebesar $\frac13\sum r^m$, yaitu 1 untuk $m=0$ dan 0 untuk $m=1,2$ ✓. $y=\frac13\left(e^t+2e^{-t/2}\cos\frac{\sqrt3t}2\right)$, dan $y(1)=1.16806$. $\blacksquare$ ¦ The mean of the three, $\frac13\sum_re^{rt}$, has an $m$-th derivative at 0 of $\frac13\sum r^m$, which is 1 for $m=0$ and 0 for $m=1,2$ ✓. $y=\frac13\left(e^t+2e^{-t/2}\cos\frac{\sqrt3t}2\right)$, and $y(1)=1.16806$. $\blacksquare$
+{ **Deret yang melompat tiga.** Cari bentuk tertutup, yaitu rumus tanpa deret, untuk $y=1+\frac{t^3}{3!}+\frac{t^6}{6!}+\dots$ ¦ **A series that skips by three.** Find a closed form, that is a formula without a series, for $y=1+\frac{t^3}{3!}+\frac{t^6}{6!}+\dots$
+. **Cari persamaannya.** Menurunkan tiga kali mengembalikan deret yang sama, jadi $y'''=y$ dengan $y(0)=1$ dan $y'(0)=y''(0)=0$. ¦ **Find its equation.** Differentiating three times returns the same series, so $y'''=y$ with $y(0)=1$ and $y'(0)=y''(0)=0$.
+. **Coba $e^{rt}$.** Maka $r^3=1$, jadi $r=1$ atau $r=-\frac12\pm\frac{\sqrt3}2i$. ¦ **Try $e^{rt}$.** Then $r^3=1$, so $r=1$ or $r=-\frac12\pm\frac{\sqrt3}2i$.
+. **Rata-rata ketiganya.** Turunan ke-$m$ dari $\frac13\sum_re^{rt}$ di 0 adalah $\frac13\sum_rr^m$. Itu 1 untuk $m=0$, dan 0 untuk $m=1$ dan $m=2$, tepat syarat awalnya. ¦ **The mean of the three.** The $m$-th derivative of $\frac13\sum_re^{rt}$ at 0 is $\frac13\sum_rr^m$. That is 1 for $m=0$, and 0 for $m=1$ and $m=2$, exactly the initial conditions.
+. **Hasilnya** $y=\frac13\left(e^t+2e^{-t/2}\cos\frac{\sqrt3t}2\right)$. Periksa: $y(1)=1.16806$, dan $1+\frac16+\frac1{720}=1.16806$ juga. $\blacksquare$ ¦ **The result** is $y=\frac13\left(e^t+2e^{-t/2}\cos\frac{\sqrt3t}2\right)$. Check: $y(1)=1.16806$, and $1+\frac16+\frac1{720}=1.16806$ as well. $\blacksquare$
 }
-? Amplitudo $5\cos t-12\sin t$? ¦ The amplitude of $5\cos t-12\sin t$?
+? Berapa amplitudo $5\cos t-12\sin t$? ¦ What is the amplitude of $5\cos t-12\sin t$?
 + 13
 - 17
 - 7
 - 12
-^ $\sqrt{25+144}$.
-? $e^{i\pi/3}+e^{-i\pi/3}$?
+^ $\sqrt{25+144}=13$.
+? Berapa $e^{i\pi/3}+e^{-i\pi/3}$? ¦ What is $e^{i\pi/3}+e^{-i\pi/3}$?
 + 1
 - $\sqrt3$
 - 2
 - $i\sqrt3$
-^ $2\cos60°$.
-? Keadaan tunak $y'+3y=e^{2it}$? ¦ The steady state of $y'+3y=e^{2it}$?
+^ Jumlah itu sama dengan $2\cos60°$. ¦ That sum equals $2\cos60°$.
+? Apa keadaan tunak dari $y'+3y=e^{2it}$? ¦ What is the steady state of $y'+3y=e^{2it}$?
 + $\frac{e^{2it}}{3+2i}$
 - $\frac{e^{2it}}{3-2i}$
 - $\frac{e^{2it}}{5}$
 - $(3+2i)e^{2it}$
-^ $(2i+3)G=1$.
-? $|e^{(-2+5i)t}|$ di $t=1$? ¦ $|e^{(-2+5i)t}|$ at $t=1$?
+^ Dengan $y=Ge^{2it}$ didapat $(2i+3)G=1$. ¦ With $y=Ge^{2it}$ we get $(2i+3)G=1$.
+? Berapa besar $|e^{(-2+5i)t}|$ di $t=1$? ¦ What is the modulus $|e^{(-2+5i)t}|$ at $t=1$?
 + $e^{-2}$
 - $e^3$
 - $1$
 - $e^{\sqrt{29}}$
-^ $|e^{5it}|=1$.
-? $\cos10t+\cos12t$ sama dengan? ¦ $\cos10t+\cos12t$ equals?
+^ $|e^{5it}|=1$, jadi hanya bagian real eksponennya yang menentukan besarnya. ¦ $|e^{5it}|=1$, so only the real part of the exponent determines the modulus.
+? $\cos10t+\cos12t$ sama dengan fungsi yang mana? ¦ Which function is $\cos10t+\cos12t$ equal to?
 + $2\cos t\cos11t$
 - $\cos22t$
 - $2\cos11t$
 - $2\cos2t\cos11t$
-^ $e^{i11t}(e^{-it}+e^{it})$.
-? $\operatorname{Re}(iz)$ untuk $z=a+ib$? ¦ $\operatorname{Re}(iz)$ for $z=a+ib$?
+^ Bagian real dari $e^{11it}\left(e^{-it}+e^{it}\right)=2\cos t\,e^{11it}$. Ini sebuah layangan. ¦ The real part of $e^{11it}\left(e^{-it}+e^{it}\right)=2\cos t\,e^{11it}$. This is a beat.
+? Berapa $\operatorname{Re}(iz)$ untuk $z=a+ib$? ¦ What is $\operatorname{Re}(iz)$ for $z=a+ib$?
 + $-b$
 - $a$
 - $b$
 - $-a$
 ^ $i(a+ib)=ia-b$.
 `),
-lesson('pd-otonom', 'pd-satu', 'Persamaan otonom ¦ Autonomous equations', 'Kalau hukumnya nggak bergantung waktu, satu garis sudah menceritakan semuanya: di mana sistem diam, dan mana yang stabil. ¦ When the law does not depend on time, one line tells everything: where the system rests, and which of those are stable.', String.raw`
-. $y'=f(y)$: kemiringannya cuma bergantung pada $y$, jadi medan arahnya sama di tiap kolom. Geser sebuah solusi dalam waktu, hasilnya solusi lagi. Semua informasinya muat di satu garis. ¦ $y'=f(y)$: the slope depends on $y$ only, so the direction field is the same in every column. Shift a solution in time and you have a solution again. All the information fits on one line.
+lesson('pd-otonom', 'pd-satu', 'Persamaan otonom ¦ Autonomous equations', 'Bab ini menjelaskan persamaan yang hukumnya tidak bergantung pada waktu, dan bagaimana titik setimbang serta kestabilannya bisa dibaca tanpa menyelesaikan apa pun. ¦ This chapter explains equations whose law does not depend on time, and how equilibria and their stability can be read without solving anything.', String.raw`
+. Sekolam ikan berkembang biak menurut aturan yang sama hari ini dan tahun depan. Seorang penerjun jatuh menurut hukum yang sama di jam berapa pun. Untuk hal-hal seperti itu perubahannya hanya bergantung pada keadaan sekarang, bukan pada tanggalnya. ¦ A pond of fish breeds by the same rule today and next year. A skydiver falls by the same law at any hour. For such things the change depends only on the present state, not on the date.
+: Persamaan otonom ¦ Autonomous equation :: persamaan $y'=f(y)$, yang ruas kanannya tidak memuat waktu $t$. ¦ an equation $y'=f(y)$, whose right side does not contain the time $t$.
+. Di [medan arah](#/math/lessons/pd-arah)-nya semua kolom sama, karena kemiringannya hanya bergantung pada $y$. Kalau sebuah penyelesaian digeser dalam waktu, hasilnya sebuah penyelesaian lagi. Jadi seluruh informasinya muat di satu garis. ¦ In its [direction field](#/math/lessons/pd-arah) all columns are the same, because the slope depends only on $y$. If a solution is shifted in time, the result is a solution again. So all the information fits on one line.
 # Garis fase ¦ The phase line
-. Cari $f(y)=0$: itu **titik setimbang**. Di antaranya, tanda $f$ menentukan arahnya. Naik kalau $f>0$, turun kalau $f<0$. ¦ Find $f(y)=0$: those are the **equilibria**. Between them the sign of $f$ gives the direction. Up if $f>0$, down if $f<0$.
-{! Solusi $y'=f(y)$ selalu monoton. Kalau terbatas, ia menuju titik setimbang. ¦ A solution of $y'=f(y)$ is always monotonic. If it is bounded, it tends to an equilibrium.
-. **Asumsi:** $f$ kontinu dan Lipschitz, solusinya ada untuk semua $t\ge0$. ¦ **Assumption:** $f$ is continuous and Lipschitz, and the solution exists for all $t\ge0$.
-. Kalau $f(y(t_0))=0$ di suatu waktu, solusi konstan lewat titik yang sama, jadi menurut keunikan $y$ konstan. Kalau nggak, $f(y(t))$ nggak pernah nol, jadi tandanya tetap: monoton ✓. ¦ If $f(y(t_0))=0$ at some time, the constant solution passes through the same point, so by uniqueness $y$ is constant. If not, $f(y(t))$ is never zero, so its sign is fixed: monotonic ✓.
-. Fungsi monoton yang terbatas punya limit $a$. Lalu $y'\to f(a)$. Kalau $f(a)\ne0$, $y$ akan terus berubah dengan laju itu dan nggak terbatas. Jadi $f(a)=0$. $\blacksquare$ ¦ A bounded monotonic function has a limit $a$. Then $y'\to f(a)$. If $f(a)\ne0$, $y$ would keep changing at that rate and be unbounded. So $f(a)=0$. $\blacksquare$
-. **Batas berlakunya:** jadi orde satu otonom **nggak pernah berosilasi**. Osilator butuh minimal dua variabel keadaan, atau tundaan. ¦ **Where it stops:** so a first-order autonomous system **never oscillates**. An oscillator needs at least two state variables, or a delay.
+: Titik setimbang ¦ Equilibrium :: nilai $a$ dengan $f(a)=0$. Kalau $y=a$ sekarang, $y=a$ selamanya. ¦ a value $a$ with $f(a)=0$. If $y=a$ now, then $y=a$ for ever.
+: Garis fase ¦ Phase line :: garis semua nilai $y$, dengan titik-titik setimbangnya ditandai dan sebuah panah di antaranya: ke atas kalau $f>0$ (di sana $y$ naik), ke bawah kalau $f<0$. ¦ the line of all values $y$, with the equilibria marked and an arrow between them: up if $f>0$ (there $y$ rises), down if $f<0$.
+: Stabil ¦ Stable :: setimbang disebut stabil kalau penyelesaian yang mulai di dekatnya menuju ke sana, dan tidak stabil kalau mereka menjauh. ¦ an equilibrium is called stable if solutions that start near it tend to it, and unstable if they move away.
+{! Penyelesaian $y'=f(y)$ selalu monoton: ia hanya naik, hanya turun, atau konstan. Kalau ia terbatas, ia menuju sebuah titik setimbang. ¦ A solution of $y'=f(y)$ is always monotonic: it only rises, only falls, or is constant. If it is bounded, it tends to an equilibrium.
+. **Asumsi:** $f$ kontinu dan memenuhi syarat Lipschitz, dan penyelesaiannya ada untuk semua $t\ge0$. ¦ **Assumption:** $f$ is continuous and satisfies a Lipschitz condition, and the solution exists for all $t\ge0$.
+. **Langkah 1: tandanya tetap.** Kalau di suatu waktu $f(y(t_0))=0$, penyelesaian yang konstan melewati titik yang sama. Menurut keunikan $y$ lalu selalu konstan. Kalau tidak, $f(y(t))$ tidak pernah nol, jadi tandanya tidak berubah, dan $y$ monoton. ¦ **Step 1: the sign is fixed.** If $f(y(t_0))=0$ at some time, the constant solution passes through the same point. By uniqueness $y$ is then always constant. If not, $f(y(t))$ is never zero, so its sign does not change, and $y$ is monotonic.
+. **Langkah 2: limitnya.** Fungsi monoton yang terbatas punya limit $a$, jadi $y'=f(y)\to f(a)$. Kalau $f(a)\ne0$, $y$ akan terus berubah dengan laju kira-kira $f(a)$, dan ia tidak terbatas. Jadi $f(a)=0$. $\blacksquare$ ¦ **Step 2: the limit.** A bounded monotonic function has a limit $a$, so $y'=f(y)\to f(a)$. If $f(a)\ne0$, $y$ would keep changing at a rate of about $f(a)$, and would not be bounded. So $f(a)=0$. $\blacksquare$
+. **Artinya.** Sistem otonom berorde satu **tidak pernah berosilasi**. ¦ **What it means.** A first-order autonomous system **never oscillates**.
+. **Batas berlakunya:** dengan dua variabel keadaan, atau dengan sebuah tundaan waktu, osilasi mungkin. Sebuah pendulum misalnya membutuhkan posisi dan kecepatan. ¦ **Where it stops:** with two state variables, or with a time delay, oscillation is possible. A pendulum, for example, needs a position and a velocity.
 }
-{! (Kestabilan lewat turunan) Kalau $f(a)=0$ dan $f'(a)=-k<0$, solusi yang mulai cukup dekat menuju $a$, kira-kira seperti $e^{-kt}$. Kalau $f'(a)>0$, ia menjauh. ¦ (Stability from the derivative) If $f(a)=0$ and $f'(a)=-k<0$, solutions starting close enough tend to $a$, roughly like $e^{-kt}$. If $f'(a)>0$ they move away.
+. Untuk memutuskan apakah sebuah setimbang stabil kita bisa melihat panah di kedua sisinya. Turunan $f'(a)$, yaitu $\frac{df}{dy}$ di $y=a$, memberi jawabannya langsung, dan juga lajunya. ¦ To decide whether an equilibrium is stable we can look at the arrows on its two sides. The derivative $f'(a)$, which is $\frac{df}{dy}$ at $y=a$, gives the answer directly, and the rate as well.
+{! (Kestabilan lewat turunan) Kalau $f(a)=0$ dan $f'(a)=-k<0$, penyelesaian yang mulai cukup dekat menuju $a$, kira-kira seperti $e^{-kt}$. Kalau $f'(a)>0$, penyelesaian di dekat $a$ menjauh. ¦ (Stability from the derivative) If $f(a)=0$ and $f'(a)=-k<0$, solutions starting close enough tend to $a$, roughly like $e^{-kt}$. If $f'(a)>0$, solutions near $a$ move away.
 . **Asumsi:** $f$ punya turunan yang kontinu di sekitar $a$. ¦ **Assumption:** $f$ has a continuous derivative near $a$.
-. $u=y-a$. Untuk $\epsilon<k$ ada $\delta$ dengan $f(a+u)$ di antara $-(k-\epsilon)u$ dan $-(k+\epsilon)u$ selama $|u|<\delta$ ✓. ¦ $u=y-a$. For $\epsilon<k$ there is a $\delta$ with $f(a+u)$ between $-(k-\epsilon)u$ and $-(k+\epsilon)u$ while $|u|<\delta$ ✓.
-. Jadi $(u^2)'\le-2(k-\epsilon)u^2$, dan $|u|\le|u(0)|e^{-(k-\epsilon)t}$, yang juga menjaga $|u|<\delta$ ✓. Untuk $f'(a)>0$ tandanya terbalik. $\blacksquare$ ¦ So $(u^2)'\le-2(k-\epsilon)u^2$, and $|u|\le|u(0)|e^{-(k-\epsilon)t}$, which also keeps $|u|<\delta$ ✓. For $f'(a)>0$ the signs are reversed. $\blacksquare$
-. **Batas berlakunya:** kalau $f'(a)=0$ kamu harus melihat suku berikutnya. $y'=-y^3$ stabil tapi lambat ($\sim\frac1{\sqrt{2t}}$), $y'=y^3$ nggak stabil, $y'=y^2$ stabil dari satu sisi saja. ¦ **Where it stops:** if $f'(a)=0$ you must look at the next term. $y'=-y^3$ is stable but slow ($\sim\frac1{\sqrt{2t}}$), $y'=y^3$ is unstable, $y'=y^2$ is stable from one side only.
+. **Langkah 1: ganti $f$ dengan garis singgungnya.** Sebut $u=y-a$. Ambil $\epsilon<k$. Karena $f$ di dekat $a$ hampir lurus, ada $\delta$ sehingga $f(a+u)$ terletak di antara $-(k-\epsilon)u$ dan $-(k+\epsilon)u$ selama $|u|<\delta$. ¦ **Step 1: replace $f$ by its tangent.** Call $u=y-a$. Take $\epsilon<k$. As $f$ is almost straight near $a$, there is a $\delta$ such that $f(a+u)$ lies between $-(k-\epsilon)u$ and $-(k+\epsilon)u$ while $|u|<\delta$.
+. **Langkah 2: jaraknya mengecil.** Maka $(u^2)'=2uu'\le-2(k-\epsilon)u^2$, jadi $|u|\le|u(0)|e^{-(k-\epsilon)t}$. Itu juga menjamin bahwa $|u|<\delta$ tetap berlaku. ¦ **Step 2: the distance shrinks.** Then $(u^2)'=2uu'\le-2(k-\epsilon)u^2$, so $|u|\le|u(0)|e^{-(k-\epsilon)t}$. This also guarantees that $|u|<\delta$ remains true.
+. **Langkah 3: tanda yang lain.** Untuk $f'(a)>0$ semua pertidaksamaan itu terbalik, dan jaraknya membesar. $\blacksquare$ ¦ **Step 3: the other sign.** For $f'(a)>0$ all these inequalities are reversed, and the distance grows. $\blacksquare$
+. **Batas berlakunya:** kalau $f'(a)=0$, suku berikutnya yang memutuskan. $y'=-y^3$ stabil tetapi lambat (kira-kira seperti $\frac1{\sqrt{2t}}$), $y'=y^3$ tidak stabil, dan $y'=y^2$ stabil hanya dari satu sisi. ¦ **Where it stops:** if $f'(a)=0$, the next term decides. $y'=-y^3$ is stable but slow (roughly like $\frac1{\sqrt{2t}}$), $y'=y^3$ is unstable, and $y'=y^2$ is stable from one side only.
 }
 # Logistik dan panen ¦ Logistic growth and harvesting
-{= $y'=ry\left(1-\frac yK\right)$ dengan $r=0.5$ per tahun, $K=1000$, $y(0)=100$. Kapan $y=500$? ¦ $y'=ry\left(1-\frac yK\right)$ with $r=0.5$ per year, $K=1000$, $y(0)=100$. When is $y=500$?
-. Setimbang di 0 (nggak stabil, $f'=r$) dan $K$ (stabil, $f'=-r$). ¦ Equilibria at 0 (unstable, $f'=r$) and $K$ (stable, $f'=-r$).
-. Pisahkan variabel: $\left(\ln\frac y{K-y}\right)'=r$. $\frac y{K-y}$ harus naik dari $\frac19$ ke 1: $t=\frac{\ln9}{0.5}=4.39$ tahun. ¦ Separate variables: $\left(\ln\frac y{K-y}\right)'=r$. $\frac y{K-y}$ must rise from $\frac19$ to 1: $t=\frac{\ln9}{0.5}=4.39$ years.
+. Selama makanannya cukup, sebuah populasi tumbuh sebanding dengan besarnya sendiri. Tetapi kalau tempatnya penuh, pertumbuhan itu berhenti. Persamaan paling sederhana dengan kedua sifat itu adalah **persamaan logistik**: ¦ While there is enough food, a population grows in proportion to its own size. But when its place is full, that growth stops. The simplest equation with both properties is the **logistic equation**:
+= y'=ry\left(1-\frac yK\right)
+. Di sini $r$ adalah laju pertumbuhan saat populasinya kecil, dan $K$ adalah **daya dukung**, jumlah terbesar yang bisa hidup di sana terus-menerus. ¦ Here $r$ is the growth rate while the population is small, and $K$ is the **carrying capacity**, the largest number that can live there permanently.
+{= Sebuah kolam punya $r=0.5$ per tahun dan $K=1000$ ikan, dan mulai dengan 100 ikan. Kapan jumlahnya 500? ¦ A pond has $r=0.5$ per year and $K=1000$ fish, and starts with 100 fish. When are there 500?
+. **Titik setimbangnya.** $f=0$ di $y=0$ dan di $y=K$. Di 0 turunannya $f'=r>0$, jadi tidak stabil. Di $K$ turunannya $f'=-r$, jadi stabil. ¦ **Its equilibria.** $f=0$ at $y=0$ and at $y=K$. At 0 the derivative is $f'=r>0$, so it is unstable. At $K$ the derivative is $f'=-r$, so it is stable.
+. **Selesaikan.** [Pisahkan variabelnya](#/math/lessons/ka-terpisah). Dengan $\frac{K}{y(K-y)}=\frac1y+\frac1{K-y}$ didapat $\left(\ln\frac y{K-y}\right)'=r$. ¦ **Solve.** [Separate the variables](#/math/lessons/ka-terpisah). With $\frac{K}{y(K-y)}=\frac1y+\frac1{K-y}$ this gives $\left(\ln\frac y{K-y}\right)'=r$.
+. **Masukkan.** $\frac y{K-y}$ harus naik dari $\frac{100}{900}=\frac19$ ke 1. Jadi $t=\frac{\ln9}{0.5}=4.39$ tahun. ¦ **Substitute.** $\frac y{K-y}$ must rise from $\frac{100}{900}=\frac19$ to 1. So $t=\frac{\ln9}{0.5}=4.39$ years.
 }
-{= Sekarang $h$ ekor ikan diambil tiap tahun: $y'=ry\left(1-\frac yK\right)-h$. Apa yang terjadi dengan $h=80$, dan berapa $h$ terbesar yang aman? ¦ Now $h$ fish are taken each year: $y'=ry\left(1-\frac yK\right)-h$. What happens with $h=80$, and what is the largest safe $h$?
-. $y^2-1000y+160000=0$: $y=200$ (nggak stabil) dan $y=800$ (stabil). Di bawah 200 populasinya habis. ¦ $y^2-1000y+160000=0$: $y=200$ (unstable) and $y=800$ (stable). Below 200 the population dies out.
-. Puncak parabolanya $\frac{rK}4=125$. Lewat dari itu nggak ada setimbang lagi. Naik dari 124 ke 126 ekor mengubah "stabil di sekitar 500" jadi "habis": **bifurkasi**. ¦ The top of the parabola is $\frac{rK}4=125$. Beyond that no equilibrium is left. Going from 124 to 126 fish turns "stable near 500" into "extinct": a **bifurcation**.
+{= Sekarang $h$ ikan ditangkap setiap tahun: $y'=ry\left(1-\frac yK\right)-h$, dengan $r$ dan $K$ yang sama. Apa yang terjadi dengan $h=80$, dan berapa $h$ terbesar yang aman? ¦ Now $h$ fish are caught every year: $y'=ry\left(1-\frac yK\right)-h$, with the same $r$ and $K$. What happens with $h=80$, and what is the largest safe $h$?
+. **Setimbang untuk $h=80$.** $y^2-1000y+160000=0$ memberi $y=200$ (tidak stabil) dan $y=800$ (stabil). Kalau jumlahnya pernah di bawah 200, ikannya habis. ¦ **Equilibria for $h=80$.** $y^2-1000y+160000=0$ gives $y=200$ (unstable) and $y=800$ (stable). If the number ever falls below 200, the fish die out.
+. **Batasnya.** Puncak parabola $ry\left(1-\frac yK\right)$ ada di $y=\frac K2$ dan setinggi $\frac{rK}4=125$. Kalau $h$ lebih besar, tidak ada setimbang yang tersisa. ¦ **The limit.** The top of the parabola $ry\left(1-\frac yK\right)$ is at $y=\frac K2$ and has the height $\frac{rK}4=125$. If $h$ is larger, no equilibrium is left.
+. **Artinya.** Dari 124 ke 126 ikan per tahun mengubah "stabil di sekitar 500" menjadi "habis". Perubahan mendadak dari jumlah atau jenis setimbang seperti ini disebut **bifurkasi**. ¦ **What it means.** Going from 124 to 126 fish a year turns "stable near 500" into "extinct". Such a sudden change in the number or kind of the equilibria is called a **bifurcation**.
 }
 & pd-panen Populasi terhadap waktu dari beberapa titik awal, dalam satuan $K$, dengan $r=1$. Naikkan $h$ melewati 0.25 dan lihat semuanya jatuh. ¦ The population against time from several starting points, in units of $K$, with $r=1$. Raise $h$ past 0.25 and watch them all fall.
-. Transistor juga begini: latch CMOS punya dua setimbang stabil dan satu nggak stabil di antaranya. Keputusan yang mulai di dekat titik tengah itu lama sekali keluar: [metastabilitas](#/electronics/lessons/ic-meta). ¦ Transistors do this as well: a CMOS latch has two stable equilibria and an unstable one between them. A decision that starts near the middle one takes very long to come out: [metastability](#/electronics/lessons/ic-meta).
+. Hal yang sama terjadi di elektronika. Sebuah latch, rangkaian yang menyimpan satu bit, punya dua setimbang yang stabil (0 dan 1) dan satu yang tidak stabil di antaranya. Kalau ia mulai sangat dekat dengan yang di tengah, lama sekali sebelum ia memutuskan. Itu disebut [metastabilitas](#/electronics/lessons/ic-meta). ¦ The same happens in electronics. A latch, a circuit that stores one bit, has two stable equilibria (0 and 1) and an unstable one between them. If it starts very close to the middle one, it takes very long to decide. That is called [metastability](#/electronics/lessons/ic-meta).
+# Ringkasan ¦ Summary
+| Hal ¦ Item | Artinya ¦ Meaning |
+| $y'=f(y)$ | Persamaan otonom ¦ Autonomous equation |
+| $f(a)=0$ | $a$ sebuah titik setimbang ¦ $a$ is an equilibrium |
+| $f'(a)<0$ | Stabil, mendekat seperti $e^{f'(a)t}$ ¦ Stable, approached like $e^{f'(a)t}$ |
+| $f'(a)>0$ | Tidak stabil ¦ Unstable |
+| $ry\left(1-\frac yK\right)$ | Pertumbuhan logistik dengan daya dukung $K$ ¦ Logistic growth with carrying capacity $K$ |
+| $\frac{rK}4$ | Panen tetap terbesar ¦ Largest constant harvest |
 # Tantangan ¦ Challenges
-{ (Leher botol) $y'=y^2+\epsilon$ dengan $\epsilon>0$ kecil nggak punya setimbang, tapi lambat sekali di dekat 0. Berapa lama ia lewat dari $-\infty$ ke $\infty$? ¦ (The bottleneck) $y'=y^2+\epsilon$ with small $\epsilon>0$ has no equilibrium but is very slow near 0. How long does it take from $-\infty$ to $\infty$?
-. $T=\int_{-\infty}^\infty\frac{dy}{y^2+\epsilon}=\frac\pi{\sqrt\epsilon}$ ✓. ¦ $T=\int_{-\infty}^\infty\frac{dy}{y^2+\epsilon}=\frac\pi{\sqrt\epsilon}$ ✓.
-. Seratus kali lebih dekat ke bifurkasi berarti sepuluh kali lebih lama. Sistem yang melambat aneh adalah tanda ia hampir jatuh. $\blacksquare$ ¦ A hundred times closer to the bifurcation means ten times longer. A system that slows down strangely is a sign that it is about to tip over. $\blacksquare$
+{ **Leher botol.** Persamaan $y'=y^2+\epsilon$ dengan $\epsilon>0$ yang kecil tidak punya titik setimbang, tetapi di dekat $y=0$ ia berjalan sangat lambat. Berapa lama ia membutuhkan dari $-\infty$ ke $\infty$? ¦ **The bottleneck.** The equation $y'=y^2+\epsilon$ with small $\epsilon>0$ has no equilibrium, but near $y=0$ it moves very slowly. How long does it take from $-\infty$ to $\infty$?
+. **Hitung waktunya.** Karena $dt=\frac{dy}{y^2+\epsilon}$, waktunya $T=\int_{-\infty}^\infty\frac{dy}{y^2+\epsilon}=\frac\pi{\sqrt\epsilon}$. ¦ **Compute the time.** As $dt=\frac{dy}{y^2+\epsilon}$, the time is $T=\int_{-\infty}^\infty\frac{dy}{y^2+\epsilon}=\frac\pi{\sqrt\epsilon}$.
+. **Artinya.** Seratus kali lebih dekat ke bifurkasinya berarti sepuluh kali lebih lama. Sistem yang melambat tanpa sebab yang terlihat bisa jadi hampir terguling. $\blacksquare$ ¦ **What it means.** A hundred times closer to the bifurcation means ten times longer. A system that slows down without a visible cause may be about to tip over. $\blacksquare$
 }
-{ (Panen yang ikut populasi) Ganti $h$ dengan $Ey$: usaha tetap, bukan jumlah tetap. Hasil terbesar yang lestari, dan kenapa ini lebih aman? ¦ (Harvest that follows the population) Replace $h$ by $Ey$: constant effort instead of a constant number. The largest sustainable yield, and why is this safer?
-. $y'=y\left(r-E-\frac{ry}K\right)$: setimbang $y^*=K\left(1-\frac Er\right)$, stabil dengan $f'=-(r-E)$ ✓. ¦ $y'=y\left(r-E-\frac{ry}K\right)$: the equilibrium $y^*=K\left(1-\frac Er\right)$ is stable with $f'=-(r-E)$ ✓.
-. Hasil $Ey^*$ maksimum di $E=\frac r2$: $\frac{rK}4$, sama dengan tadi. Tapi sekarang $y^*=\frac K2$ stabil, dan $y=0$ yang nggak stabil. Salah sedikit menurunkan hasil sedikit, nggak memusnahkan. $\blacksquare$ ¦ The yield $Ey^*$ is largest at $E=\frac r2$: $\frac{rK}4$, the same as before. But now $y^*=\frac K2$ is stable and $y=0$ is the unstable one. A small mistake lowers the yield a little instead of wiping out the fish. $\blacksquare$
+{ **Panen yang mengikuti populasi.** Ganti jumlah tetap $h$ dengan $Ey$: usaha menangkapnya yang tetap, bukan hasilnya. $E$ adalah bagian populasi yang ditangkap per tahun. Berapa hasil terbesar yang bisa dipertahankan, dan mengapa cara ini lebih aman? ¦ **A harvest that follows the population.** Replace the constant number $h$ by $Ey$: now the fishing effort is constant, not the catch. $E$ is the part of the population caught per year. What is the largest yield that can be sustained, and why is this way safer?
+. **Setimbangnya.** $y'=y\left(r-E-\frac{ry}K\right)$ punya setimbang $y^*=K\left(1-\frac Er\right)$. Di sana $f'=-(r-E)$, jadi ia stabil selama $E<r$. ¦ **The equilibrium.** $y'=y\left(r-E-\frac{ry}K\right)$ has the equilibrium $y^*=K\left(1-\frac Er\right)$. There $f'=-(r-E)$, so it is stable while $E<r$.
+. **Hasil terbesarnya.** $Ey^*$ maksimum di $E=\frac r2$, dengan nilai $\frac{rK}4$. Itu sama dengan panen tetap yang terbesar. ¦ **The largest yield.** $Ey^*$ is greatest at $E=\frac r2$, where it equals $\frac{rK}4$. That is the same as the largest constant harvest.
+. **Mengapa lebih aman.** Sekarang $y^*=\frac K2$ stabil, dan $y=0$ yang tidak stabil. Kesalahan kecil di $E$ hanya menurunkan hasilnya sedikit, dan ikannya tidak punah. $\blacksquare$ ¦ **Why it is safer.** Now $y^*=\frac K2$ is stable, and $y=0$ is the unstable one. A small mistake in $E$ only lowers the yield a little, and the fish do not die out. $\blacksquare$
 }
-{ (Penerjun) $v'=g-kv^2$ dengan kecepatan akhir 50 m/s dan $g=9.8$. Kecepatan dan jarak jatuh setelah 5 detik? ¦ (A skydiver) $v'=g-kv^2$ with a terminal speed of 50 m/s and $g=9.8$. The speed and the distance fallen after 5 seconds?
-. $k=\frac g{v_t^2}$. $v=v_t\tanh\frac{gt}{v_t}$. Cek: $v'=g\left(1-\tanh^2\right)=g-kv^2$ ✓. $v(5)=50\tanh0.98=37.7$ m/s. ¦ $k=\frac g{v_t^2}$. $v=v_t\tanh\frac{gt}{v_t}$. Check: $v'=g\left(1-\tanh^2\right)=g-kv^2$ ✓. $v(5)=50\tanh0.98=37.7$ m/s.
-. $x=\frac{v_t^2}g\ln\cosh\frac{gt}{v_t}=255.1\ln\cosh0.98=106.8$ m. Tanpa udara 122.5 m. $\blacksquare$ ¦ $x=\frac{v_t^2}g\ln\cosh\frac{gt}{v_t}=255.1\ln\cosh0.98=106.8$ m. Without air, 122.5 m. $\blacksquare$
+{ **Penerjun.** Kecepatan jatuh seorang penerjun memenuhi $v'=g-kv^2$, dengan $v(0)=0$, $g=9.8$ m/s² dan kecepatan akhir $v_t=50$ m/s, yaitu kecepatan setimbangnya. Hitung kecepatannya dan jarak jatuhnya sesudah 5 detik. ¦ **A skydiver.** The falling speed of a skydiver satisfies $v'=g-kv^2$, with $v(0)=0$, $g=9.8$ m/s² and a terminal speed of $v_t=50$ m/s, which is the equilibrium speed. Find the speed and the distance fallen after 5 seconds.
+. **Konstantanya.** Di setimbang $g=kv_t^2$, jadi $k=\frac g{v_t^2}$. ¦ **The constant.** At equilibrium $g=kv_t^2$, so $k=\frac g{v_t^2}$.
+. **Kecepatannya.** $v=v_t\tanh\frac{gt}{v_t}$, dengan $\tanh x=\frac{e^x-e^{-x}}{e^x+e^{-x}}$, yang turunannya $1-\tanh^2x$. Periksa: $v'=g\left(1-\tanh^2\frac{gt}{v_t}\right)=g-kv^2$. Jadi $v(5)=50\tanh0.98=37.7$ m/s. ¦ **The speed.** $v=v_t\tanh\frac{gt}{v_t}$, with $\tanh x=\frac{e^x-e^{-x}}{e^x+e^{-x}}$, whose derivative is $1-\tanh^2x$. Check: $v'=g\left(1-\tanh^2\frac{gt}{v_t}\right)=g-kv^2$. So $v(5)=50\tanh0.98=37.7$ m/s.
+. **Jaraknya.** Integral $\tanh$ adalah $\ln\cosh$, dengan $\cosh x=\frac{e^x+e^{-x}}2$. Jadi $x=\frac{v_t^2}g\ln\cosh\frac{gt}{v_t}=255.1\ln\cosh0.98=106.8$ m. Tanpa udara jaraknya $\frac12gt^2=122.5$ m. $\blacksquare$ ¦ **The distance.** The integral of $\tanh$ is $\ln\cosh$, with $\cosh x=\frac{e^x+e^{-x}}2$. So $x=\frac{v_t^2}g\ln\cosh\frac{gt}{v_t}=255.1\ln\cosh0.98=106.8$ m. Without air it would be $\frac12gt^2=122.5$ m. $\blacksquare$
 }
-? $y'=y(y-1)(y-3)$. Yang stabil? ¦ $y'=y(y-1)(y-3)$. Which is stable?
+? Titik setimbang mana dari $y'=y(y-1)(y-3)$ yang stabil? ¦ Which equilibrium of $y'=y(y-1)(y-3)$ is stable?
 + $y=1$
 - $y=0$
 - $y=3$
 - $y=0$ dan $y=3$ ¦ $y=0$ and $y=3$
-^ $f'(1)=1\cdot(1-3)=-2$.
-? Bisakah solusi $y'=f(y)$ berayun bolak-balik? ¦ Can a solution of $y'=f(y)$ swing back and forth?
-+ Nggak pernah ¦ Never
-- Bisa, kalau $f$ berganti tanda ¦ Yes, if $f$ changes sign
-- Bisa, kalau $f$ nggak linear ¦ Yes, if $f$ is not linear
-- Bisa, di dekat setimbang stabil ¦ Yes, near a stable equilibrium
-^ Solusinya monoton. ¦ Its solutions are monotonic.
-? Logistik dengan $K=1000$. Pertumbuhan tercepat terjadi di $y=$? ¦ Logistic growth with $K=1000$. The fastest growth is at $y=$?
+^ $f'(1)=1\cdot(1-3)=-2<0$. Di 0 dan di 3 turunannya positif. ¦ $f'(1)=1\cdot(1-3)=-2<0$. At 0 and at 3 the derivative is positive.
+? Bisakah sebuah penyelesaian $y'=f(y)$ berayun bolak-balik? ¦ Can a solution of $y'=f(y)$ swing back and forth?
++ Tidak pernah ¦ Never
+- Ya, kalau $f$ berganti tanda ¦ Yes, if $f$ changes sign
+- Ya, kalau $f$ tidak linear ¦ Yes, if $f$ is not linear
+- Ya, di dekat setimbang yang stabil ¦ Yes, near a stable equilibrium
+^ Penyelesaiannya selalu monoton. ¦ Its solutions are always monotonic.
+? Untuk pertumbuhan logistik dengan $K=1000$, di $y$ berapa pertumbuhannya paling cepat? ¦ For logistic growth with $K=1000$, at which $y$ is the growth fastest?
 + 500
 - 1000
 - 100
 - 250
-^ Puncak parabola $y(1-\frac yK)$. ¦ The top of the parabola $y(1-\frac yK)$.
-? $y'=1-y^2$, $y(0)=0$. $y(1)$?
+^ Itu puncak parabola $y\left(1-\frac yK\right)$, di $\frac K2$. ¦ That is the top of the parabola $y\left(1-\frac yK\right)$, at $\frac K2$.
+? $y'=1-y^2$ dan $y(0)=0$. Berapa $y(1)$? ¦ $y'=1-y^2$ and $y(0)=0$. What is $y(1)$?
 + $\tanh1$
 - $\tan1$
 - $1-e^{-1}$
 - $1$
-^ $\tanh'=1-\tanh^2$.
-? $y'=y^2$ di $y=0$? ¦ $y'=y^2$ at $y=0$?
-+ Stabil dari bawah, nggak stabil dari atas ¦ Stable from below, unstable from above
-- Stabil ¦ Stable
-- Nggak stabil di kedua sisi ¦ Unstable on both sides
-- Bukan setimbang ¦ Not an equilibrium
-^ $y'\ge0$ di kedua sisi. ¦ $y'\ge0$ on both sides.
-? $y'=0.8y(1-y)-h$ ($y$ dalam satuan $K$). $h$ terbesar yang masih punya setimbang? ¦ $y'=0.8y(1-y)-h$ ($y$ in units of $K$). The largest $h$ that still has an equilibrium?
+^ Turunan $\tanh t$ adalah $1-\tanh^2t$, dan $\tanh0=0$. ¦ The derivative of $\tanh t$ is $1-\tanh^2t$, and $\tanh0=0$.
+? Apa yang benar tentang $y=0$ untuk $y'=y^2$? ¦ What is true of $y=0$ for $y'=y^2$?
++ Stabil dari bawah, tidak stabil dari atas ¦ Stable from below, unstable from above
+- Stabil dari kedua sisi ¦ Stable from both sides
+- Tidak stabil di kedua sisi ¦ Unstable on both sides
+- Itu bukan titik setimbang ¦ It is not an equilibrium
+^ $y'>0$ di kedua sisi, jadi panahnya ke atas di mana-mana. ¦ $y'>0$ on both sides, so the arrow points up everywhere.
+? $y'=0.8y(1-y)-h$, dengan $y$ dalam satuan $K$. Berapa $h$ terbesar yang masih punya titik setimbang? ¦ $y'=0.8y(1-y)-h$, with $y$ in units of $K$. What is the largest $h$ that still has an equilibrium?
 + 0.2
 - 0.8
 - 0.4
 - 0.25
-^ $\frac r4$.
+^ Puncak parabolanya $\frac r4=\frac{0.8}4$. ¦ The top of the parabola is $\frac r4=\frac{0.8}4$.
 `),
 ];
