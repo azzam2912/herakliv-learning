@@ -320,171 +320,217 @@ $ hash.py
 `),
 
 
-lesson('ag-avl', 'ag-data', 'Pohon yang tetap seimbang ¦ Trees that stay balanced', 'Rotasi, tinggi yang terbukti logaritmik, dan pohon yang tahu lebih banyak dari kuncinya. ¦ Rotations, a height proved to be logarithmic, and trees that know more than their keys.', String.raw`
-. Hash nggak tahu urutan. "Kabel mana yang paling dekat di sebelah kiri ini?" butuh **pohon pencarian**: semua di kiri lebih kecil, semua di kanan lebih besar. Mencari menghabiskan waktu setinggi pohonnya, dan masukan yang terurut membuat pohon biasa jadi daftar. ¦ Hashing does not know order. "Which wire is nearest on the left of this one?" needs a **search tree**: all on the left smaller, all on the right larger. A search takes as long as the tree is high, and sorted input turns a plain tree into a list.
+lesson('ag-avl', 'ag-data', 'Pohon yang tetap seimbang ¦ Trees that stay balanced', 'Bab ini menjelaskan pohon pencarian yang memperbaiki dirinya sendiri, membuktikan bahwa tingginya selalu logaritmik, dan menunjukkan cara menyimpan informasi tambahan di dalamnya. ¦ This chapter explains search trees that repair themselves, proves that their height is always logarithmic, and shows how to store extra information in them.', String.raw`
+. Sebuah [tabel hash](#/math/lessons/ag-hash) cepat menjawab apakah sebuah kunci ada, tetapi ia tidak mengenal urutan. Di tata letak sebuah chip kita sering bertanya hal lain: kabel mana yang paling dekat di sebelah kiri kabel ini? Untuk itu data harus tetap terurut, juga saat data ditambah dan dihapus. ¦ A [hash table](#/math/lessons/ag-hash) quickly answers whether a key is present, but it knows no order. In the layout of a chip we often ask something else: which wire is nearest on the left of this wire? For that the data must stay in order, also while items are added and removed.
+# Pohon pencarian ¦ Search trees
+: Pohon biner ¦ Binary tree :: Simpul-simpul yang masing-masing punya paling banyak dua anak, kiri dan kanan. Simpul paling atas disebut akar, dan simpul tanpa anak disebut daun. Sebuah simpul bersama semua yang ada di bawahnya disebut subpohon. ¦ Nodes that each have at most two children, left and right. The top node is called the root, and a node without children is a leaf. A node together with everything below it is called a subtree.
+: Pohon pencarian ¦ Search tree :: Pohon biner dengan satu kunci di setiap simpul. Untuk setiap simpul, semua kunci di subpohon kirinya lebih kecil, dan semua kunci di subpohon kanannya lebih besar. ¦ A binary tree with one key at every node. For every node, all keys in its left subtree are smaller, and all keys in its right subtree are larger.
+: Tinggi ¦ Height :: Banyaknya simpul di jalur terpanjang dari akar ke sebuah daun. Satu simpul punya tinggi 1, dan pohon yang kosong tinggi 0. ¦ The number of nodes on the longest path from the root to a leaf. A single node has height 1, and an empty tree height 0.
+. Mencari sebuah kunci mulai dari akar. Di setiap simpul kita ke kiri kalau kuncinya lebih kecil, dan ke kanan kalau lebih besar. Jadi kerjanya paling banyak setinggi pohonnya. Pohon yang penuh dengan $n$ simpul punya tinggi sekitar $\log_2n$. Tetapi kalau kunci 1, 2, 3, … disisipkan berurutan, setiap kunci menjadi anak kanan dari yang sebelumnya, dan pohonnya hanya sebuah daftar yang panjang. ¦ A search for a key starts at the root. At every node we go left if the key is smaller, and right if it is larger. So the work is at most the height of the tree. A full tree of $n$ nodes has a height of about $\log_2n$. But if the keys 1, 2, 3, … are inserted in order, every key becomes the right child of the one before, and the tree is just a long list.
 # Tinggi dan rotasi ¦ Height and rotations
-. Adelson-Velsky dan Landis (1962): di tiap simpul, tinggi kiri dan kanan berbeda paling banyak 1. ¦ Adelson-Velsky and Landis (1962): at every node the heights on the left and right differ by at most 1.
+: Pohon AVL ¦ AVL tree :: Pohon pencarian di mana, di **setiap** simpul, tinggi subpohon kiri dan kanan berbeda paling banyak 1. Namanya dari penemunya, Adelson-Velsky dan Landis (1962). ¦ A search tree in which, at **every** node, the heights of the left and right subtree differ by at most 1. It is named after its inventors, Adelson-Velsky and Landis (1962).
 {! (Tinggi AVL) Pohon AVL dengan $n$ simpul tingginya kurang dari $1.4405\log_2(n+2)$. ¦ (AVL height) An AVL tree of $n$ nodes is less than $1.4405\log_2(n+2)$ high.
-. **Asumsi:** tinggi dihitung dalam simpul: satu simpul punya tinggi 1. ¦ **Assumption:** height is counted in nodes: a single node has height 1.
-. Misal $N_h$ banyaknya simpul paling sedikit untuk tinggi $h$. Satu anak punya tinggi $h-1$, yang lain paling sedikit $h-2$: $N_h=N_{h-1}+N_{h-2}+1$, dengan $N_0=0$, $N_1=1$. ¦ Let $N_h$ be the fewest nodes for height $h$. One child has height $h-1$, the other at least $h-2$: $N_h=N_{h-1}+N_{h-2}+1$, with $N_0=0$, $N_1=1$.
-. $N_h+1$ memenuhi rekurensi Fibonacci: $N_h+1=F_{h+2}$. Karena $F_k>\frac{\varphi^k}{\sqrt5}-\frac12$ dengan $\varphi=1.618$: ¦ $N_h+1$ obeys the Fibonacci recurrence: $N_h+1=F_{h+2}$. As $F_k>\frac{\varphi^k}{\sqrt5}-\frac12$ with $\varphi=1.618$:
-= n+2>\frac{\varphi^{h+2}}{\sqrt5}\quad\Rightarrow\quad h<\frac{\log_2(n+2)}{\log_2\varphi}+\log_\varphi\sqrt5-2<1.4405\log_2(n+2)
-. karena $\log_\varphi\sqrt5=1.672<2$. $\blacksquare$ ¦ since $\log_\varphi\sqrt5=1.672<2$. $\blacksquare$
+. **Asumsi:** pohonnya memenuhi syarat AVL di setiap simpul. ¦ **Assumption:** the tree satisfies the AVL condition at every node.
+. **Langkah 1: pohon yang paling kurus.** Sebut $N_h$ banyaknya simpul yang paling sedikit untuk tinggi $h$. Satu anak dari akar punya tinggi $h-1$, dan anak yang lain paling sedikit $h-2$. Jadi $N_h=N_{h-1}+N_{h-2}+1$, dengan $N_0=0$ dan $N_1=1$. ¦ **Step 1: the thinnest tree.** Call $N_h$ the smallest number of nodes for height $h$. One child of the root has height $h-1$, and the other at least $h-2$. So $N_h=N_{h-1}+N_{h-2}+1$, with $N_0=0$ and $N_1=1$.
+. **Langkah 2: bilangan Fibonacci.** $N_h+1$ memenuhi rekurensi Fibonacci, dan dengan $F_1=F_2=1$ didapat $N_h+1=F_{h+2}$. Untuk bilangan itu berlaku $F_k>\frac{\varphi^k}{\sqrt5}-\frac12$, dengan $\varphi=\frac{1+\sqrt5}2=1.618$. ¦ **Step 2: Fibonacci numbers.** $N_h+1$ satisfies the Fibonacci recurrence, and with $F_1=F_2=1$ we get $N_h+1=F_{h+2}$. For those numbers $F_k>\frac{\varphi^k}{\sqrt5}-\frac12$ holds, with $\varphi=\frac{1+\sqrt5}2=1.618$.
+. **Langkah 3: ambil logaritmanya.** Karena $n\ge N_h$, ¦ **Step 3: take logarithms.** As $n\ge N_h$,
+= n+2>\frac{\varphi^{h+2}}{\sqrt5}\quad\Rightarrow\quad h<\frac{\log_2(n+2)}{\log_2\varphi}+\log_\varphi\sqrt5-2
+. $\frac1{\log_2\varphi}=1.4405$, dan $\log_\varphi\sqrt5=1.672$ kurang dari 2. $\blacksquare$ ¦ $\frac1{\log_2\varphi}=1.4405$, and $\log_\varphi\sqrt5=1.672$ is less than 2. $\blacksquare$
+. **Artinya.** Dalam kasus yang terburuk pohon AVL hanya 44% lebih tinggi daripada pohon yang sempurna. ¦ **What it means.** In the worst case an AVL tree is only 44% higher than a perfect one.
+. **Batas berlakunya:** teorema ini berbicara tentang pohon yang **sudah** AVL. Kita masih harus menunjukkan bahwa syaratnya bisa dijaga dengan murah. ¦ **Where it stops:** this theorem speaks of trees that **are** AVL already. We still have to show that the condition can be maintained cheaply.
 }
+. Kalau sebuah penyisipan membuat satu sisi terlalu tinggi, pohonnya diperbaiki dengan sebuah rotasi. Di gambar ini $x$ dan $y$ adalah dua simpul, dan $A,B,C$ tiga subpohon. ¦ If an insertion makes one side too high, the tree is repaired with a rotation. In this picture $x$ and $y$ are two nodes, and $A,B,C$ three subtrees.
+: Rotasi ¦ Rotation :: Perubahan kecil di mana sebuah anak naik ke tempat orang tuanya, dan orang tuanya turun menjadi anaknya. Urutan semua kunci dari kiri ke kanan tidak berubah. ¦ A small change in which a child rises to the place of its parent, and the parent sinks to become its child. The order of all keys from left to right does not change.
 @ ag-rotasi Rotasi ke kanan. Urutan $A,x,B,y,C$ tetap, tapi $A$ naik satu tingkat dan $C$ turun satu. ¦ A right rotation. The order $A,x,B,y,C$ stays, but $A$ rises one level and $C$ sinks one.
 {! (Satu perbaikan cukup) Sesudah menyisipkan satu kunci ke pohon AVL, paling banyak satu rotasi ganda mengembalikan syaratnya. ¦ (One repair is enough) After inserting one key into an AVL tree, at most one double rotation restores the condition.
-. **Asumsi:** pohonnya AVL sebelum penyisipan. ¦ **Assumption:** the tree was AVL before the insertion.
-. Ambil simpul **terdalam** $y$ yang jadi timpang, misal ke kiri: anak kirinya $x$ setinggi $h+2$, anak kanannya $C$ setinggi $h$. Sebelumnya $x$ setinggi $h+1$, jadi seluruh pohon di $y$ setinggi $h+2$. ¦ Take the **deepest** node $y$ that became unbalanced, say to the left: its left child $x$ has height $h+2$, its right child $C$ height $h$. Before, $x$ had height $h+1$, so the whole tree at $y$ had height $h+2$.
-. **Kalau cucu luar $A$ yang tumbuh:** $A$ setinggi $h+1$, $B$ setinggi $h$. Rotasi kanan: $y$ punya $B$ dan $C$, keduanya $h$, jadi tingginya $h+1$, sama dengan $A$. Pohonnya setinggi $h+2$ lagi. ¦ **If the outer grandchild $A$ grew:** $A$ has height $h+1$, $B$ height $h$. A right rotation: $y$ has $B$ and $C$, both $h$, so its height is $h+1$, the same as $A$. The tree has height $h+2$ again.
-. **Kalau cucu dalam $B$ yang tumbuh:** putar $x$ ke kiri dulu, lalu $y$ ke kanan. Akar $B$ naik ke puncak, dan kedua bagiannya (setinggi $h$ dan $h-1$, atau keduanya $h$ kalau $B$ sendiri baru) dibagi ke $x$ dan $y$. Tingginya lagi $h+2$. ¦ **If the inner grandchild $B$ grew:** rotate $x$ left first, then $y$ right. The root of $B$ rises to the top, and its two parts (of heights $h$ and $h-1$, or both $h$ if $B$ itself is new) go to $x$ and $y$. The height is $h+2$ again.
-. Tingginya kembali seperti sebelum penyisipan, jadi semua di atasnya nggak merasakan apa pun. $\blacksquare$ ¦ The height is back to what it was before the insertion, so nothing above notices. $\blacksquare$
-. **Batas berlakunya:** menghapus bisa butuh satu rotasi di tiap tingkat. ¦ **Where it stops:** a removal may need a rotation at every level.
+. **Asumsi:** pohonnya AVL sebelum penyisipan. Rotasi ganda berarti dua rotasi berturut-turut di tempat yang sama. ¦ **Assumption:** the tree was AVL before the insertion. A double rotation means two rotations in a row at the same place.
+. **Langkah 1: keadaannya.** Ambil simpul **terdalam** $y$ yang sekarang melanggar syaratnya, misalnya karena sisi kirinya. Anak kirinya $x$ punya tinggi $h+2$, dan anak kanannya $C$ tinggi $h$. Sebelum penyisipan $x$ punya tinggi $h+1$, jadi seluruh subpohon di $y$ punya tinggi $h+2$. ¦ **Step 1: the situation.** Take the **deepest** node $y$ that now violates the condition, say because of its left side. Its left child $x$ has height $h+2$, and its right child $C$ height $h$. Before the insertion $x$ had height $h+1$, so the whole subtree at $y$ had height $h+2$.
+. **Langkah 2: subpohon luar $A$ yang tumbuh.** $A$ punya tinggi $h+1$, dan $B$ tinggi $h$. Lakukan satu rotasi ke kanan. $y$ sekarang punya $B$ dan $C$, keduanya setinggi $h$, jadi $y$ setinggi $h+1$, sama dengan $A$. Seluruhnya lagi setinggi $h+2$. ¦ **Step 2: the outer subtree $A$ grew.** $A$ has height $h+1$, and $B$ height $h$. Do one rotation to the right. $y$ now has $B$ and $C$, both of height $h$, so $y$ has height $h+1$, the same as $A$. The whole has height $h+2$ again.
+. **Langkah 3: subpohon dalam $B$ yang tumbuh.** Putar $x$ ke kiri dulu, dan sesudah itu $y$ ke kanan. Akar dari $B$ naik ke puncak. Kedua bagiannya, setinggi $h$ dan $h-1$ (atau keduanya $h$ kalau $B$ sendiri baru), dibagikan kepada $x$ dan $y$. Seluruhnya lagi setinggi $h+2$. ¦ **Step 3: the inner subtree $B$ grew.** Rotate $x$ to the left first, and $y$ to the right after that. The root of $B$ rises to the top. Its two parts, of heights $h$ and $h-1$ (or both $h$ if $B$ itself is new), go to $x$ and $y$. The whole has height $h+2$ again.
+. **Langkah 4: di atasnya.** Tingginya sama seperti sebelum penyisipan. Jadi untuk semua simpul di atas $y$ tidak ada yang berubah. $\blacksquare$ ¦ **Step 4: above it.** The height is the same as before the insertion. So for all nodes above $y$ nothing has changed. $\blacksquare$
+. **Batas berlakunya:** kalau sebuah kunci **dihapus**, subpohonnya bisa menjadi lebih rendah sesudah perbaikan. Lalu simpul di atasnya juga harus diperiksa, dan mungkin dibutuhkan satu rotasi di setiap tingkat. ¦ **Where it stops:** if a key is **removed**, the subtree may be lower after the repair. Then the nodes above must be checked too, and a rotation may be needed at every level.
 }
+. Program ini menyisipkan $n$ kunci, sekali berurutan dan sekali acak, ke pohon biasa dan ke pohon AVL, dan mencetak tingginya. ¦ This program inserts $n$ keys, once in order and once at random, into a plain tree and into an AVL tree, and prints the heights.
 $ avl.py
 > avl
-{= Paling tinggi berapa pohon AVL dengan sejuta simpul? Bandingkan dengan yang sempurna. ¦ How high can an AVL tree of a million nodes be? Compare with a perfect one.
-. $N_h=F_{h+2}-1$: $F_{30}=832\,040$ dan $F_{31}=1\,346\,269$. Jadi $N_{28}=832\,039\le10^6<N_{29}$: paling tinggi 28. Yang sempurna 20. ¦ $N_h=F_{h+2}-1$: $F_{30}=832\,040$ and $F_{31}=1\,346\,269$. So $N_{28}=832\,039\le10^6<N_{29}$: at most 28. A perfect one is 20.
+{= Paling tinggi berapa pohon AVL dengan sejuta simpul? Bandingkan dengan pohon yang sempurna. ¦ How high can an AVL tree of a million nodes be at most? Compare it with a perfect tree.
+. **Pohon yang paling kurus.** $N_h=F_{h+2}-1$, dengan $F_{30}=832\,040$ dan $F_{31}=1\,346\,269$. Jadi $N_{28}=832\,039$ masih muat di sejuta, dan $N_{29}$ tidak. Tingginya paling banyak 28. ¦ **The thinnest tree.** $N_h=F_{h+2}-1$, with $F_{30}=832\,040$ and $F_{31}=1\,346\,269$. So $N_{28}=832\,039$ still fits within a million, and $N_{29}$ does not. The height is at most 28.
+. **Pohon yang sempurna** punya tinggi 20, karena $2^{20}-1$ sedikit lebih dari sejuta. ¦ **A perfect tree** has height 20, because $2^{20}-1$ is slightly more than a million.
 }
 & ag-tinggi Tinggi terhadap $\log_2n$. Penggeser: selisih tinggi yang dibolehkan di tiap simpul. ¦ Height against $\log_2n$. Slider: the difference in height allowed at each node.
 # Pohon yang tahu lebih banyak ¦ Trees that know more
+. Berapa kunci ada di antara 100 dan 200? Kalau kita menyimpan di setiap simpul berapa simpul ada di subpohonnya, pertanyaan ini bisa dijawab tanpa mengunjungi semua kunci itu. Apakah bilangan tambahan seperti itu mahal untuk dijaga? ¦ How many keys lie between 100 and 200? If every node stores how many nodes are in its subtree, this question can be answered without visiting all those keys. Is such an extra number expensive to maintain?
 {! (Tambahan yang murah) Simpan di tiap simpul sebuah nilai $f$ yang bisa dihitung dari kuncinya dan dari $f$ kedua anaknya. Menyisipkan dan menghapus tetap $O(\log n)$. ¦ (Cheap extras) Store at each node a value $f$ that can be computed from its key and the $f$ of its two children. Insertion and removal stay $O(\log n)$.
-. **Asumsi:** menghitung $f$ dari kedua anak butuh waktu tetap. ¦ **Assumption:** computing $f$ from the two children takes constant time.
-. $f$ sebuah simpul cuma bergantung pada subpohonnya. Yang subpohonnya berubah cuma simpul di jalur dari akar, dan dua simpul per rotasi: $O(\log n)$ hitungan ulang. $\blacksquare$ ¦ The $f$ of a node depends only on its subtree. Subtrees change only for nodes on the path from the root and for two nodes per rotation: $O(\log n)$ recomputations. $\blacksquare$
-. **Contoh:** ukuran subpohon, jumlah, yang terbesar, nilai hash dari isinya. **Bukan contoh:** kedalaman simpul, karena ia bergantung pada yang di atas. ¦ **Examples:** subtree size, sum, maximum, a hash of the contents. **Not an example:** the depth of a node, since it depends on what is above.
+. **Asumsi:** menghitung $f$ dari kedua anak butuh waktu yang tetap. ¦ **Assumption:** computing $f$ from the two children takes constant time.
+. **Langkah 1: siapa yang berubah?** Nilai $f$ sebuah simpul hanya bergantung pada subpohonnya. Subpohon hanya berubah untuk simpul di jalur dari akar ke tempat perubahan, dan untuk simpul yang ikut di sebuah rotasi. ¦ **Step 1: who changes?** The value $f$ of a node depends only on its subtree. Subtrees change only for nodes on the path from the root to the place of the change, and for nodes that take part in a rotation.
+. **Langkah 2: hitung.** Itu $O(\log n)$ simpul, dan masing-masing butuh waktu yang tetap, kalau dihitung dari bawah ke atas. $\blacksquare$ ¦ **Step 2: count.** Those are $O(\log n)$ nodes, and each takes constant time, if computed from the bottom up. $\blacksquare$
+. **Artinya.** Ukuran subpohon, jumlah semua kunci, kunci yang terbesar, atau sebuah hash dari isinya bisa disimpan dengan murah. ¦ **What it means.** The size of the subtree, the sum of all keys, the largest key, or a hash of the contents can be stored cheaply.
+. **Batas berlakunya:** kedalaman sebuah simpul **tidak** termasuk, karena ia bergantung pada apa yang ada di atasnya. Satu rotasi di puncak mengubah kedalaman ribuan simpul. ¦ **Where it stops:** the depth of a node does **not** qualify, because it depends on what is above it. One rotation at the top changes the depth of thousands of nodes.
 }
-{= Dengan ukuran subpohon, berapa simpul yang lebih kecil dari kunci yang dicari? ¦ With subtree sizes, how many nodes are smaller than a key you search for?
-. Turun dari akar. Tiap kali ke **kanan**, tambahkan ukuran subpohon kiri plus 1. Di kuncinya sendiri, tambahkan ukuran subpohon kirinya. ¦ Go down from the root. Each time you go **right**, add the size of the left subtree plus 1. At the key itself, add the size of its left subtree.
-. Banyaknya kunci di antara $a$ dan $b$ adalah selisih dua hitungan seperti itu: $O(\log n)$, berapa pun hasilnya. ¦ The number of keys between $a$ and $b$ is a difference of two such counts: $O(\log n)$, however large the result.
+{= Setiap simpul menyimpan ukuran subpohonnya. Bagaimana kita menghitung berapa kunci yang lebih kecil daripada sebuah kunci yang ada di pohon? ¦ Every node stores the size of its subtree. How do we count the keys that are smaller than a key in the tree?
+. **Turun dari akar.** Setiap kali kita ke **kanan**, simpul itu dan seluruh subpohon kirinya lebih kecil. Jadi tambahkan ukuran subpohon kiri ditambah 1. Kalau ke kiri, jangan tambahkan apa pun. ¦ **Go down from the root.** Every time we go **right**, that node and its whole left subtree are smaller. So add the size of the left subtree plus 1. When going left, add nothing.
+. **Di kuncinya sendiri** tambahkan ukuran subpohon kirinya. ¦ **At the key itself** add the size of its left subtree.
+. **Rentang.** Banyaknya kunci di antara $a$ dan $b$ adalah selisih dari dua hitungan seperti itu. Itu $O(\log n)$ langkah, berapa pun besar hasilnya. ¦ **Ranges.** The number of keys between $a$ and $b$ is the difference of two such counts. That takes $O(\log n)$ steps, however large the result.
 }
+# Ringkasan ¦ Summary
+| Istilah atau rumus ¦ Term or formula | Artinya ¦ Meaning |
+| Pohon pencarian ¦ Search tree | Kiri lebih kecil, kanan lebih besar, di setiap simpul ¦ Left smaller, right larger, at every node |
+| Syarat AVL ¦ AVL condition | Tinggi kiri dan kanan berbeda paling banyak 1 ¦ Heights of left and right differ by at most 1 |
+| $N_h=F_{h+2}-1$ | Simpul paling sedikit untuk tinggi $h$ ¦ Fewest nodes for height $h$ |
+| $h<1.4405\log_2(n+2)$ | Batas tinggi pohon AVL ¦ Bound on the height of an AVL tree |
+| Rotasi ¦ Rotation | Mengubah tinggi tanpa mengubah urutan ¦ Changes heights without changing the order |
 # Tantangan ¦ Challenges
-{ (Tumpang tindih di tata letak) Simpan $n$ selang $[l,r]$ di pohon menurut $l$, dan di tiap simpul $M$ = $r$ terbesar di subpohonnya. Tunjukkan cara menemukan satu selang yang memotong $[a,b]$ dalam $O(\log n)$, dan buktikan bahwa memilih satu sisi saja cukup. ¦ (Overlaps in a layout) Store $n$ intervals $[l,r]$ in a tree by $l$, and at each node $M$ = the largest $r$ in its subtree. Show how to find one interval meeting $[a,b]$ in $O(\log n)$, and prove that choosing just one side is enough.
-. Di sebuah simpul: kalau selangnya memotong, selesai. Kalau anak kiri ada dan $M_{kiri}\ge a$, ke kiri. Kalau nggak, ke kanan. ¦ At a node: if its interval meets, done. If there is a left child with $M_{left}\ge a$, go left. Otherwise go right.
-. Ke kanan aman: semua di kiri berakhir sebelum $a$. Ke kiri aman: ada selang $[l,r]$ di kiri dengan $r\ge a$. Kalau di kiri nggak ada yang memotong, maka $l>b$, dan semua di kanan mulai di $\ge l>b$: di sana juga nggak ada. $\blacksquare$ ¦ Going right is safe: all on the left end before $a$. Going left is safe: some $[l,r]$ on the left has $r\ge a$. If nothing on the left meets, then $l>b$, and all on the right start at $\ge l>b$: nothing there either. $\blacksquare$
-. Pemeriksa aturan tata letak menyapu chip dengan garis tegak dan menyimpan persis selang seperti ini. ¦ Layout rule checkers sweep a vertical line over the chip and keep exactly such intervals.
+{ **Tumpang tindih di sebuah tata letak.** Kita menyimpan $n$ selang $[l,r]$ di sebuah pohon seimbang menurut $l$. Setiap simpul juga menyimpan $M$, nilai $r$ yang terbesar di subpohonnya. Tunjukkan cara menemukan satu selang yang memotong $[a,b]$ dalam $O(\log n)$ langkah, dan buktikan bahwa cukup melanjutkan di satu sisi saja. ¦ **Overlaps in a layout.** We store $n$ intervals $[l,r]$ in a balanced tree, ordered by $l$. Every node also stores $M$, the largest $r$ in its subtree. Show how to find one interval that meets $[a,b]$ in $O(\log n)$ steps, and prove that it is enough to continue on one side only.
+. **Caranya.** Kalau selang di simpul ini memotong $[a,b]$, kita selesai. Kalau ada anak kiri dan $M$ di sana paling sedikit $a$, pergi ke kiri. Selain itu pergi ke kanan. ¦ **The method.** If the interval at this node meets $[a,b]$, we are done. If there is a left child whose $M$ is at least $a$, go left. Otherwise go right.
+. **Ke kanan aman,** karena semua selang di kiri berakhir sebelum $a$. ¦ **Going right is safe,** because all intervals on the left end before $a$.
+. **Ke kiri aman.** Di kiri ada sebuah selang $[l,r]$ dengan $r\ge a$. Kalau tidak ada yang memotong di kiri, selang ini harus mulai sesudah $b$, jadi $l>b$. Semua selang di kanan mulai paling sedikit di $l$, jadi di sana juga tidak ada yang memotong. $\blacksquare$ ¦ **Going left is safe.** On the left there is an interval $[l,r]$ with $r\ge a$. If nothing on the left meets $[a,b]$, this interval must start after $b$, so $l>b$. All intervals on the right start at $l$ or later, so nothing meets there either. $\blacksquare$
+. **Pemakaiannya.** Program yang memeriksa aturan tata letak menggerakkan sebuah garis tegak melewati chip, dan menyimpan selang-selang seperti ini. ¦ **Its use.** Programs that check layout rules move a vertical line across the chip, and store intervals just like these.
 }
-{ (Pohon acak) Tanpa rotasi, $n$ kunci disisipkan dalam urutan acak. Tunjukkan bahwa rata-rata banyaknya leluhur sebuah simpul kurang dari $2\ln n$. ¦ (A random tree) Without rotations, $n$ keys are inserted in random order. Show that a node has fewer than $2\ln n$ ancestors on average.
-. Kunci ke-$j$ (menurut besar) adalah leluhur dari kunci ke-$i$ tepat kalau di antara semua kunci dari $i$ sampai $j$, $j$ masuk paling dulu. Peluangnya $\frac1{|i-j|+1}$. ¦ The $j$-th key (by size) is an ancestor of the $i$-th exactly if among all keys from $i$ to $j$, $j$ came first. The probability is $\frac1{|i-j|+1}$.
-. Jumlahkan atas $j\ne i$: paling banyak $2\left(\frac12+\frac13+\dots+\frac1n\right)<2\ln n$. Untuk 4000: di bawah 16.6 rata-rata. Tabelnya menunjukkan yang **terdalam**: 30. $\blacksquare$ ¦ Sum over $j\ne i$: at most $2\left(\frac12+\frac13+\dots+\frac1n\right)<2\ln n$. For 4000: below 16.6 on average. The table shows the **deepest**: 30. $\blacksquare$
+{ **Pohon dari urutan yang acak.** $n$ kunci disisipkan dalam urutan yang acak ke pohon biasa, tanpa rotasi. Tunjukkan bahwa sebuah simpul rata-rata punya kurang dari $2\ln n$ leluhur, yaitu simpul di jalur dari akar ke simpul itu. ¦ **A tree from a random order.** $n$ keys are inserted in random order into a plain tree, without rotations. Show that a node has fewer than $2\ln n$ ancestors on average, that is nodes on the path from the root to it.
+. **Kapan sebuah kunci menjadi leluhur?** Beri nomor pada kunci menurut besarnya. Kunci ke-$j$ adalah leluhur dari kunci ke-$i$ tepat kalau, di antara semua kunci dari $i$ sampai $j$, kunci ke-$j$ disisipkan paling dulu. Peluangnya $\frac1{|i-j|+1}$. ¦ **When is a key an ancestor?** Number the keys by size. Key $j$ is an ancestor of key $i$ exactly if, among all keys from $i$ to $j$, key $j$ was inserted first. The probability is $\frac1{|i-j|+1}$.
+. **Jumlahkan** untuk semua $j\ne i$: paling banyak $2\left(\frac12+\frac13+\dots+\frac1n\right)<2\ln n$. $\blacksquare$ ¦ **Add up** over all $j\ne i$: at most $2\left(\frac12+\frac13+\dots+\frac1n\right)<2\ln n$. $\blacksquare$
+. **Bandingkan dengan program.** Untuk $n=4000$ batas ini 16.6 leluhur. Tabel di atas menunjukkan simpul yang **terdalam**, dan itu ada di tinggi 30. ¦ **Compare with the program.** For $n=4000$ this bound is 16.6 ancestors. The table above shows the **deepest** node, and that is at height 30.
 }
-{ (Bentuk pohon) Berapa bentuk pohon pencarian yang mungkin untuk $n$ kunci tertentu? Hitung untuk $n=10$. Berapa yang AVL untuk $n=3$ dan $n=4$? ¦ (Shapes) How many shapes can a search tree of $n$ given keys have? Work it out for $n=10$. How many are AVL for $n=3$ and $n=4$?
-. Pilih akarnya: $C_n=\sum_kC_kC_{n-1-k}$, bilangan Catalan $\frac1{n+1}\binom{2n}n$. $C_{10}=16796$. ¦ Choose the root: $C_n=\sum_kC_kC_{n-1-k}$, the Catalan numbers $\frac1{n+1}\binom{2n}n$. $C_{10}=16796$.
-. AVL dengan 3 simpul: 1 (yang sempurna). Dengan 4: tinggi 3, akar dengan anak bertinggi 2 (2 bentuk, 2 simpul) dan tinggi 1: $2\cdot2=4$. $\blacksquare$ ¦ AVL with 3 nodes: 1 (the perfect one). With 4: height 3, a root with children of height 2 (2 shapes, 2 nodes) and height 1: $2\cdot2=4$. $\blacksquare$
+{ **Berapa bentuk yang ada?** Berapa pohon pencarian yang berbeda bisa dibuat dari $n$ kunci yang diberikan? Hitung untuk $n=10$. Berapa di antaranya pohon AVL, untuk $n=3$ dan $n=4$? ¦ **How many shapes are there?** How many different search trees can be made from $n$ given keys? Compute it for $n=10$. How many of them are AVL trees, for $n=3$ and $n=4$?
+. **Pilih akarnya.** Kalau akarnya punya $k$ kunci di kiri, ada $n-1-k$ di kanan. Jadi $C_n=\sum_{k=0}^{n-1}C_kC_{n-1-k}$ dengan $C_0=1$. Ini bilangan Catalan, $C_n=\frac1{n+1}\binom{2n}n$, dan $C_{10}=16796$. ¦ **Choose the root.** If the root has $k$ keys on the left, there are $n-1-k$ on the right. So $C_n=\sum_{k=0}^{n-1}C_kC_{n-1-k}$ with $C_0=1$. These are the Catalan numbers, $C_n=\frac1{n+1}\binom{2n}n$, and $C_{10}=16796$.
+. **Pohon AVL.** Dengan 3 simpul hanya pohon yang sempurna: 1. Dengan 4 simpul tingginya harus 3. Akarnya punya satu anak dengan 2 simpul (2 bentuk) dan satu anak dengan 1 simpul, dan sisinya bisa ditukar: $2\cdot2=4$. $\blacksquare$ ¦ **AVL trees.** With 3 nodes there is only the perfect tree: 1. With 4 nodes the height must be 3. The root has one child with 2 nodes (2 shapes) and one child with 1 node, and the sides can be swapped: $2\cdot2=4$. $\blacksquare$
 }
-? Kenapa rotasi nggak merusak pohon pencarian? ¦ Why does a rotation not break a search tree?
-+ Urutan dari kiri ke kanan tetap sama ¦ The order from left to right stays the same
-- Tingginya tetap sama ¦ The height stays the same
-- Akarnya nggak berubah ¦ The root does not change
-- Ia cuma memindah daun ¦ It only moves leaves
-^ $A<x<B<y<C$ sebelum dan sesudahnya. ¦ $A<x<B<y<C$ before and after.
-? Paling sedikit berapa simpul di pohon AVL setinggi 6? ¦ At least how many nodes does an AVL tree of height 6 have?
+? Mengapa sebuah rotasi tidak merusak pohon pencarian? ¦ Why does a rotation not break a search tree?
++ Urutan kunci dari kiri ke kanan tetap sama ¦ The order of the keys from left to right stays the same
+- Tinggi pohonnya tetap sama ¦ The height of the tree stays the same
+- Akar pohonnya tidak berubah ¦ The root of the tree does not change
+- Rotasi hanya memindahkan daun ¦ A rotation only moves leaves
+^ Sebelum dan sesudah rotasi berlaku $A<x<B<y<C$. ¦ Before and after the rotation $A<x<B<y<C$ holds.
+? Paling sedikit berapa simpul dimiliki sebuah pohon AVL dengan tinggi 6? ¦ At least how many nodes does an AVL tree of height 6 have?
 + 20
 - 63
 - 32
 - 12
-^ $1,2,4,7,12,20$. ¦ $1,2,4,7,12,20$.
-? Nilai mana yang **nggak** bisa disimpan murah di tiap simpul? ¦ Which value can **not** be stored cheaply at each node?
+^ Dari $N_h=N_{h-1}+N_{h-2}+1$ didapat $1,2,4,7,12,20$. ¦ From $N_h=N_{h-1}+N_{h-2}+1$ we get $1,2,4,7,12,20$.
+? Nilai mana yang **tidak** bisa disimpan dengan murah di setiap simpul? ¦ Which value can **not** be stored cheaply at every node?
 + Kedalaman simpul itu ¦ The depth of that node
 - Ukuran subpohonnya ¦ The size of its subtree
 - Kunci terbesar di subpohonnya ¦ The largest key in its subtree
 - Jumlah semua kunci di subpohonnya ¦ The sum of all keys in its subtree
-^ Satu rotasi di puncak mengubah kedalaman ribuan simpul. ¦ One rotation at the top changes the depth of thousands of nodes.
-? Kapan pohon seimbang lebih cocok dari tabel hash? ¦ When does a balanced tree suit better than a hash table?
-+ Waktu kamu butuh tetangga terdekat atau rentang ¦ When you need nearest neighbours or ranges
-- Waktu kamu cuma bertanya "ada atau nggak" ¦ When you only ask "present or not"
-- Waktu datanya nggak pernah berubah ¦ When the data never changes
-- Waktu semua kuncinya sama ¦ When all keys are equal
-^ Hash membuang urutannya. ¦ Hashing throws the order away.
-? Kunci 1 sampai 1000 disisipkan berurutan ke pohon tanpa rotasi. Tingginya? ¦ Keys 1 to 1000 are inserted in order into a tree without rotations. Its height?
+^ Kedalaman bergantung pada apa yang ada di atas simpul itu. Satu rotasi di puncak mengubah kedalaman ribuan simpul. ¦ The depth depends on what is above the node. One rotation at the top changes the depth of thousands of nodes.
+? Kapan sebuah pohon seimbang lebih cocok daripada sebuah tabel hash? ¦ When is a balanced tree more suitable than a hash table?
++ Kalau kita membutuhkan tetangga terdekat atau sebuah rentang ¦ When we need the nearest neighbour or a range
+- Kalau kita hanya bertanya apakah sebuah kunci ada ¦ When we only ask whether a key is present
+- Kalau datanya tidak pernah berubah ¦ When the data never changes
+- Kalau semua kuncinya sama ¦ When all keys are equal
+^ Tabel hash menyebar kunci tanpa melihat urutannya. ¦ A hash table spreads the keys without regard to their order.
+? Kunci 1 sampai 1000 disisipkan berurutan ke pohon pencarian tanpa rotasi. Berapa tingginya? ¦ The keys 1 to 1000 are inserted in order into a search tree without rotations. What is its height?
 + 1000
 - 10
 - 14
 - 500
-^ Setiap kunci jadi anak kanan dari yang sebelumnya. ¦ Every key becomes the right child of the one before.
-? Berapa rotasi (tunggal atau ganda) paling banyak sesudah satu penyisipan AVL? ¦ At most how many rotations (single or double) after one AVL insertion?
+^ Setiap kunci menjadi anak kanan dari kunci sebelumnya. ¦ Every key becomes the right child of the key before.
+? Paling banyak berapa rotasi (tunggal atau ganda) dibutuhkan sesudah satu penyisipan ke pohon AVL? ¦ At most how many rotations (single or double) are needed after one insertion into an AVL tree?
 + 1
 - $\log_2n$
-- 2 per tingkat ¦ 2 per level
+- 2 di setiap tingkat ¦ 2 at every level
 - $n$
-^ Sesudah satu perbaikan tingginya kembali seperti semula. ¦ After one repair the height is as before.
+^ Sesudah satu perbaikan tinggi subpohonnya sama seperti sebelum penyisipan. ¦ After one repair the height of the subtree is the same as before the insertion.
 `),
 
-lesson('ag-tumpuk', 'ag-data', 'Heap: yang terkecil dulu ¦ Heaps: the smallest first', 'Membangun dalam waktu linear, kenapa mengambil semuanya nggak bisa linear, dan memilih banyaknya anak. ¦ Building in linear time, why taking everything out cannot be linear, and choosing the number of children.', String.raw`
-. Simulator chip, penjadwal, dan router punya pertanyaan yang sama berjuta kali: **apa yang berikutnya?** Untuk itu nggak perlu urutan penuh. **Heap** cuma menjanjikan bahwa tiap orang tua nggak lebih besar dari anaknya. ¦ Chip simulators, schedulers and routers ask the same thing millions of times: **what is next?** That needs no full order. A **heap** only promises that each parent is no larger than its children.
-. Pohonnya disimpan rapat di larik: anak dari $i$ ada di $2i+1$ dan $2i+2$. Yang terkecil di puncak. Mengambilnya: pindahkan yang terakhir ke puncak dan tenggelamkan, $O(\log n)$. ¦ The tree lies densely in an array: the children of $i$ are at $2i+1$ and $2i+2$. The smallest is on top. To take it: move the last one to the top and let it sink, $O(\log n)$.
+lesson('ag-tumpuk', 'ag-data', 'Heap: yang terkecil dulu ¦ Heaps: the smallest first', 'Bab ini menjelaskan heap, struktur untuk terus mengambil data yang terkecil, dan membuktikan berapa kerja yang dibutuhkan untuk membangunnya dan untuk mengosongkannya. ¦ This chapter explains the heap, a structure for repeatedly taking the smallest item, and proves how much work it takes to build one and to empty it.', String.raw`
+. Sebuah simulator chip menyimpan jutaan kejadian yang akan datang, dan terus mengajukan satu pertanyaan: kejadian mana yang berikutnya? Penjadwal di sistem operasi dan program yang mencari rute kabel bertanya hal yang sama. Untuk itu semua data tidak perlu terurut. Yang dibutuhkan hanya yang terkecil. ¦ A chip simulator stores millions of future events, and keeps asking one question: which event is next? Schedulers in an operating system and programs that route wires ask the same. For that not all items need to be in order. Only the smallest one is needed.
+: Antrean prioritas ¦ Priority queue :: Struktur data dengan dua operasi: memasukkan sebuah data, dan mengambil data yang terkecil. ¦ A data structure with two operations: insert an item, and take out the smallest item.
+: Heap ¦ Heap :: [Pohon biner](#/math/lessons/ag-avl) yang diisi tingkat demi tingkat dari kiri, di mana setiap simpul tidak lebih besar daripada anak-anaknya. Jadi yang terkecil ada di puncak. ¦ A [binary tree](#/math/lessons/ag-avl) filled level by level from the left, in which every node is no larger than its children. So the smallest is at the top.
+. Karena pohonnya diisi tanpa lubang, ia bisa disimpan rapat di sebuah larik, tingkat demi tingkat. Anak dari simpul dengan indeks $i$ ada di indeks $2i+1$ dan $2i+2$, dan orang tuanya di $\lfloor\frac{i-1}2\rfloor$. Jadi tidak ada penunjuk yang perlu disimpan. ¦ Because the tree is filled without holes, it can be stored densely in an array, level by level. The children of the node with index $i$ are at the indices $2i+1$ and $2i+2$, and its parent at $\lfloor\frac{i-1}2\rfloor$. So no pointers need to be stored.
+. Untuk **memasukkan** sebuah data kita menaruhnya di ujung larik, dan membiarkannya **naik**: ditukar dengan orang tuanya selama ia lebih kecil. Untuk **mengambil** yang terkecil kita mengambil puncaknya, memindahkan data yang terakhir ke puncak, dan membiarkannya **tenggelam**: ditukar dengan anaknya yang terkecil selama anak itu lebih kecil. Keduanya mengikuti satu jalur, jadi $O(\log n)$ langkah. ¦ To **insert** an item we put it at the end of the array, and let it **rise**: it is swapped with its parent as long as it is smaller. To **take** the smallest we take the top, move the last item to the top, and let it **sink**: it is swapped with its smallest child as long as that child is smaller. Both follow one path, so $O(\log n)$ steps.
 # Membangun sekaligus ¦ Building at once
-{! (Membangun itu linear) Menenggelamkan semua simpul dari yang terbawah ke puncak butuh kurang dari $n$ pertukaran. ¦ (Building is linear) Sinking all nodes from the lowest up to the top takes fewer than $n$ swaps.
-. **Asumsi:** $n=2^H-1$, pohon penuh. Yang lain dibatasi oleh pohon penuh berikutnya. ¦ **Assumption:** $n=2^H-1$, a full tree. Others are bounded by the next full tree.
-. Benar: waktu simpul $i$ ditenggelamkan, kedua subpohonnya sudah heap, dan sesudahnya $i$ juga ✓. ¦ It is right: when node $i$ sinks, both its subtrees are heaps already, and afterwards so is $i$ ✓.
-. Simpul yang tingginya $k$ di atas dasar bisa turun paling banyak $k$. Ada $2^{H-1-k}$ simpul seperti itu: ¦ A node $k$ levels above the bottom sinks at most $k$. There are $2^{H-1-k}$ such nodes:
+. Misalkan semua $n$ data sudah ada di sebuah larik. Memasukkannya satu per satu bisa butuh $n\log_2n$ langkah. Ada cara yang lebih baik: tenggelamkan setiap simpul, mulai dari yang paling bawah sampai ke puncak. ¦ Suppose all $n$ items are already in an array. Inserting them one by one may take $n\log_2n$ steps. There is a better way: let every node sink, starting from the lowest and ending at the top.
+{! (Membangun itu linear) Menenggelamkan semua simpul dari yang terbawah ke puncak butuh kurang dari $n$ pertukaran, dan hasilnya sebuah heap. ¦ (Building is linear) Sinking all nodes from the lowest up to the top takes fewer than $n$ swaps, and the result is a heap.
+. **Asumsi:** $n=2^H-1$, jadi pohonnya penuh dengan $H$ tingkat. Untuk $n$ yang lain kerjanya paling banyak sebesar pohon penuh yang berikutnya. ¦ **Assumption:** $n=2^H-1$, so the tree is full with $H$ levels. For other $n$ the work is at most that of the next full tree.
+. **Langkah 1: ia benar.** Saat simpul $i$ ditenggelamkan, kedua subpohonnya sudah heap. Sesudahnya subpohon di $i$ juga heap. ¦ **Step 1: it is right.** When node $i$ sinks, its two subtrees are heaps already. Afterwards the subtree at $i$ is a heap too.
+. **Langkah 2: hitung pertukarannya.** Sebuah simpul yang ada $k$ tingkat di atas dasar bisa turun paling banyak $k$ kali. Ada $2^{H-1-k}$ simpul seperti itu, jadi seluruhnya paling banyak ¦ **Step 2: count the swaps.** A node $k$ levels above the bottom can sink at most $k$ times. There are $2^{H-1-k}$ such nodes, so in all at most
 = \sum_{k=0}^{H-1}k\,2^{H-1-k}=2^H-H-1<n
-. (Cek: $\sum_{k\ge0}\frac k{2^k}=2$, dikurangi ekornya.) $\blacksquare$ ¦ (Check: $\sum_{k\ge0}\frac k{2^k}=2$, less its tail.) $\blacksquare$
-. **Batas berlakunya:** menyisipkan satu per satu bisa butuh $n\log_2n$, karena di sana **sebagian besar** simpul ada di bawah dan harus naik jauh. ¦ **Where it stops:** inserting one by one may take $n\log_2n$, since there **most** nodes are at the bottom and must rise far.
+. Jumlah ini bisa diperiksa dengan $\sum_{k\ge0}\frac k{2^k}=2$. $\blacksquare$ ¦ This sum can be checked with $\sum_{k\ge0}\frac k{2^k}=2$. $\blacksquare$
+. **Artinya.** Separuh dari semua simpul adalah daun, dan daun tidak perlu bergerak. Hanya sedikit simpul yang bisa turun jauh. ¦ **What it means.** Half of all nodes are leaves, and leaves need not move. Only a few nodes can sink far.
+. **Batas berlakunya:** kalau data masuk satu per satu, setiap data harus **naik**. Sebagian besar data mulai di dekat dasar, jadi dalam kasus yang terburuk mereka naik jauh. ¦ **Where it stops:** if items are inserted one by one, every item has to **rise**. Most items start near the bottom, so in the worst case they rise far.
 }
+. Program ini menghitung pertukaran per data untuk kedua cara, untuk data yang turun dan untuk data yang acak. ¦ This program counts the swaps per item for both methods, for falling data and for random data.
 $ tumpuk.py
 > tumpuk
-. Untuk data yang turun, membangun sekaligus butuh 1.00 pertukaran per data, dan satu per satu 14. Untuk data acak keduanya murah: kebanyakan data baru cuma naik satu tingkat. ¦ For falling data, building at once takes 1.00 swap per item, and one by one 14. For random data both are cheap: most new items rise only a level.
-{= $n=1023$, data turun. Berapa pertukaran waktu dibangun sekaligus, tepatnya? ¦ $n=1023$, falling data. How many swaps when built at once, exactly?
-. Tiap simpul lebih besar dari semua di bawahnya, jadi turun sampai dasar: $2^{10}-10-1=1013$, yaitu 0.99 per data ✓. ¦ Every node is larger than all below it, so it sinks to the bottom: $2^{10}-10-1=1013$, which is 0.99 per item ✓.
+. Untuk data yang turun membangun sekaligus butuh 1.00 pertukaran per data, dan satu per satu butuh 14. Untuk data yang acak kedua cara murah, karena kebanyakan data yang baru hanya naik satu tingkat. ¦ For falling data, building at once takes 1.00 swap per item, and one by one takes 14. For random data both methods are cheap, because most new items rise only one level.
+{= Sebuah heap dibangun sekaligus dari $n=1023$ data yang turun. Berapa tepatnya banyaknya pertukaran? ¦ A heap is built at once from $n=1023$ falling items. Exactly how many swaps does it take?
+. **Kasus terburuk.** Setiap simpul lebih besar daripada semua yang ada di bawahnya. Jadi setiap simpul tenggelam sampai dasar, dan batas di atas tepat tercapai. ¦ **The worst case.** Every node is larger than all nodes below it. So every node sinks to the bottom, and the bound above is reached exactly.
+. **Hitung.** $H=10$, jadi $2^{10}-10-1=1013$ pertukaran, atau 0.99 per data. Itu sama dengan baris pertama tabel. ¦ **Compute.** $H=10$, so $2^{10}-10-1=1013$ swaps, or 0.99 per item. That agrees with the first line of the table.
 }
-{! (Nggak ada makan siang gratis) Kalau membangun butuh $O(n)$ perbandingan, mengambil yang terkecil nggak mungkin $o(\log n)$ rata-rata, dengan struktur perbandingan apa pun. ¦ (No free lunch) If building takes $O(n)$ comparisons, taking the smallest cannot be $o(\log n)$ on average, for any structure based on comparisons.
-. **Asumsi:** cuma perbandingan yang memberi informasi. ¦ **Assumption:** only comparisons give information.
-. Membangun lalu mengambil $n$ kali adalah mengurutkan. Itu butuh paling sedikit $\log_2n!\ge n\log_2n-1.45n$ [perbandingan](#/math/lessons/py-cari). Dikurangi $O(n)$ untuk membangun, sisanya $\ge\log_2n-O(1)$ per pengambilan. $\blacksquare$ ¦ Building and then taking $n$ times is sorting. That takes at least $\log_2n!\ge n\log_2n-1.45n$ [comparisons](#/math/lessons/py-cari). Less $O(n)$ for building, $\ge\log_2n-O(1)$ remain per item taken. $\blacksquare$
+. Bisakah mengambil yang terkecil juga dibuat dengan waktu yang tetap? Batas untuk mengurutkan memberi jawabannya. ¦ Could taking the smallest also be done in constant time? The limit for sorting gives the answer.
+{! (Tidak bisa dua-duanya murah) Kalau membangun butuh $O(n)$ perbandingan, mengambil yang terkecil butuh paling sedikit $\log_2n-O(1)$ perbandingan rata-rata, di struktur mana pun yang hanya membandingkan. ¦ (Not both can be cheap) If building takes $O(n)$ comparisons, taking the smallest needs at least $\log_2n-O(1)$ comparisons on average, in any structure that only compares.
+. **Asumsi:** informasi hanya datang dari perbandingan, dan kita melihat kasus yang terburuk. ¦ **Assumption:** information comes only from comparisons, and we look at the worst case.
+. **Langkah 1: sebuah heap bisa mengurutkan.** Bangun heapnya, dan ambil yang terkecil $n$ kali. Data keluar dalam urutan. ¦ **Step 1: a heap can sort.** Build the heap, and take the smallest $n$ times. The items come out in order.
+. **Langkah 2: pakai batasnya.** Mengurutkan butuh paling sedikit $\log_2n!\ge n\log_2n-1.45n$ [perbandingan](#/math/lessons/py-cari). Kurangi $O(n)$ untuk membangun, dan bagi dengan $n$. $\blacksquare$ ¦ **Step 2: use the limit.** Sorting takes at least $\log_2n!\ge n\log_2n-1.45n$ [comparisons](#/math/lessons/py-cari). Subtract $O(n)$ for building, and divide by $n$. $\blacksquare$
+. **Batas berlakunya:** kalau kuncinya bilangan bulat yang kecil, kita bisa memakai kuncinya sebagai alamat, dan batas ini tidak berlaku. ¦ **Where it stops:** if the keys are small whole numbers, we can use a key as an address, and this limit does not apply.
 }
 # Berapa anak? ¦ How many children?
-. Heap dengan $d$ anak lebih pendek: tingginya $\log_dn$. **Naik** cuma membandingkan dengan orang tua: $\log_dn$. **Tenggelam** harus mencari anak terkecil: $d\log_dn$. ¦ A heap with $d$ children is shorter: its height is $\log_dn$. **Rising** compares only with the parent: $\log_dn$. **Sinking** must find the smallest child: $d\log_dn$.
-{= Di [Dijkstra](#/math/lessons/ag-jalur) ada $n$ pengambilan dan sampai $m$ penurunan nilai. Untuk $\frac mn=8$, berapa anak yang terbaik? ¦ [Dijkstra](#/math/lessons/ag-jalur) has $n$ removals and up to $m$ decreases. For $\frac mn=8$, which number of children is best?
-. Biaya per simpul $\frac{d+8}{\log_2d}\log_2n$. $d=2$: 10. $d=4$: 6. $d=6$: 5.42. $d=7$: 5.34. $d=8$: 5.33. $d=9$: 5.36. $d=16$: 6. ¦ The cost per node is $\frac{d+8}{\log_2d}\log_2n$. $d=2$: 10. $d=4$: 6. $d=6$: 5.42. $d=7$: 5.34. $d=8$: 5.33. $d=9$: 5.36. $d=16$: 6.
-. Delapan anak berukuran 8 byte juga pas dalam satu blok cache 64 byte. ¦ Eight children of 8 bytes also just fit in one cache block of 64 bytes.
+. Mengapa setiap simpul harus punya dua anak? Dengan $d$ anak pohonnya lebih rendah: tingginya $\log_dn$. Data yang **naik** hanya dibandingkan dengan orang tuanya, jadi itu butuh $\log_dn$ perbandingan. Data yang **tenggelam** harus menemukan anak yang terkecil di setiap tingkat, jadi itu butuh sekitar $d\log_dn$. Yang terbaik bergantung pada seberapa sering masing-masing terjadi. ¦ Why should every node have two children? With $d$ children the tree is lower: its height is $\log_dn$. An item that **rises** is compared only with its parent, so that takes $\log_dn$ comparisons. An item that **sinks** must find the smallest child at every level, so that takes about $d\log_dn$. The best choice depends on how often each happens.
+{= [Algoritma Dijkstra](#/math/lessons/ag-jalur) untuk jalur terpendek mengambil yang terkecil $n$ kali, dan sampai $m$ kali mengecilkan sebuah nilai, yang lalu naik. Berapa anak yang terbaik kalau $\frac mn=8$? ¦ [Dijkstra’s algorithm](#/math/lessons/ag-jalur) for shortest paths takes the smallest $n$ times, and up to $m$ times it lowers a value, which then rises. What is the best number of children if $\frac mn=8$?
+. **Biaya per simpul.** Satu kali tenggelam dan 8 kali naik: $(d+8)\log_dn=\frac{d+8}{\log_2d}\log_2n$. ¦ **The cost per node.** One sink and 8 rises: $(d+8)\log_dn=\frac{d+8}{\log_2d}\log_2n$.
+. **Coba nilainya.** $\frac{d+8}{\log_2d}$ adalah 10 untuk $d=2$, 6 untuk $d=4$, 5.42 untuk $d=6$, 5.34 untuk $d=7$, 5.33 untuk $d=8$, 5.36 untuk $d=9$, dan 6 untuk $d=16$. Yang terbaik $d=8$. ¦ **Try values.** $\frac{d+8}{\log_2d}$ is 10 for $d=2$, 6 for $d=4$, 5.42 for $d=6$, 5.34 for $d=7$, 5.33 for $d=8$, 5.36 for $d=9$, and 6 for $d=16$. The best is $d=8$.
+. **Kebetulan yang baik.** Delapan anak dari 8 byte tepat muat di satu blok cache dari 64 byte, jadi semuanya diambil dari memori sekaligus. ¦ **A lucky coincidence.** Eight children of 8 bytes just fit in one cache block of 64 bytes, so all of them are fetched from memory at once.
 }
 & ag-anak Biaya per simpul terhadap banyaknya anak. Penggeser: berapa kali naik per satu kali tenggelam. ¦ The cost per node against the number of children. Slider: how many rises per sink.
+# Ringkasan ¦ Summary
+| Operasi atau rumus ¦ Operation or formula | Kerja atau arti ¦ Work or meaning |
+| Anak dari $i$ ¦ Children of $i$ | Indeks $2i+1$ dan $2i+2$ ¦ Indices $2i+1$ and $2i+2$ |
+| Memasukkan ¦ Insert | Naik, $O(\log n)$ ¦ Rise, $O(\log n)$ |
+| Mengambil yang terkecil ¦ Take the smallest | Tenggelam, $O(\log n)$ ¦ Sink, $O(\log n)$ |
+| Membangun sekaligus ¦ Build at once | Paling banyak $2^H-H-1<n$ pertukaran ¦ At most $2^H-H-1<n$ swaps |
+| $d$ anak ¦ $d$ children | Naik $\log_dn$, tenggelam $d\log_dn$ ¦ Rise $\log_dn$, sink $d\log_dn$ |
 # Tantangan ¦ Challenges
-{ (Gabungkan $k$ aliran) Gabungkan $k$ daftar terurut dengan total $n$ data dalam $O(n\log k)$. Berapa perbandingan per data dengan **turnamen**, dan kenapa itu dipakai di perangkat keras? ¦ (Merge $k$ streams) Merge $k$ sorted lists of $n$ items in all in $O(n\log k)$. How many comparisons per item does a **tournament** take, and why does hardware use it?
-. Heap berisi kepala tiap daftar: ambil yang terkecil, ganti dengan penerusnya, tenggelamkan. Sekitar $2\log_2k$ perbandingan. ¦ A heap holds the head of each list: take the smallest, replace it by its successor, sink it. About $2\log_2k$ comparisons.
-. Turnamen: simpan di tiap pertandingan yang **kalah**. Data baru dari daftar yang menang tadi cuma mengulang pertandingan di jalurnya ke atas: tepat $\log_2k$. Jalurnya tetap, tanpa memilih anak, jadi bisa jadi [pipeline](#/chips/lessons/fifo-pipeline): satu data per clock. $\blacksquare$ ¦ Tournament: store the **loser** of each match. The new item from the winning list only replays the matches on its way up: exactly $\log_2k$. The path is fixed, with no child to choose, so it can be a [pipeline](#/chips/lessons/fifo-pipeline): one item per clock. $\blacksquare$
+{ **Menggabungkan banyak daftar.** Diberikan $k$ daftar yang masing-masing sudah terurut, dengan seluruhnya $n$ data. Gabungkan menjadi satu daftar yang terurut dalam $O(n\log k)$. Berapa perbandingan per data yang dibutuhkan sebuah **turnamen**, dan mengapa perangkat keras memakainya? ¦ **Merging many lists.** Given are $k$ lists that are each sorted, with $n$ items in all. Merge them into one sorted list in $O(n\log k)$. How many comparisons per item does a **tournament** need, and why does hardware use it?
+. **Dengan sebuah heap.** Simpan data terdepan dari setiap daftar di sebuah heap. Ambil yang terkecil, ganti dengan data berikutnya dari daftar yang sama, dan biarkan tenggelam. Itu sekitar $2\log_2k$ perbandingan, karena di setiap tingkat kedua anak juga dibandingkan satu sama lain. ¦ **With a heap.** Keep the front item of every list in a heap. Take the smallest, replace it by the next item of the same list, and let it sink. That is about $2\log_2k$ comparisons, because at every level the two children are also compared with each other.
+. **Dengan sebuah turnamen.** Simpan di setiap pertandingan data yang **kalah**. Data baru dari daftar yang baru saja menang hanya mengulang pertandingan di jalurnya ke atas. Itu tepat $\log_2k$ perbandingan. ¦ **With a tournament.** Store at every match the item that **lost**. The new item from the list that just won only replays the matches on its way up. That is exactly $\log_2k$ comparisons.
+. **Di perangkat keras.** Jalurnya tetap, dan tidak ada anak yang harus dipilih. Karena itu ia bisa dibuat sebagai sebuah [pipeline](#/chips/lessons/fifo-pipeline) yang memberi satu data per clock. $\blacksquare$ ¦ **In hardware.** The path is fixed, and there is no child to choose. That is why it can be built as a [pipeline](#/chips/lessons/fifo-pipeline) that gives one item per clock. $\blacksquare$
 }
-{ (Median berjalan) Data datang satu per satu. Sesudah tiap data, sebutkan mediannya dalam $O(\log n)$ per data. ¦ (A running median) Items arrive one by one. After each one, state the median, in $O(\log n)$ per item.
-. Dua heap: yang terbesar di puncak untuk separuh bawah, yang terkecil di puncak untuk separuh atas. Invarian: semua di bawah $\le$ semua di atas, dan ukurannya berbeda paling banyak 1. ¦ Two heaps: largest on top for the lower half, smallest on top for the upper half. Invariant: all below $\le$ all above, and the sizes differ by at most 1.
-. Data baru masuk ke sisi menurut puncaknya. Kalau selisihnya jadi 2, pindahkan satu puncak. Mediannya ada di puncak yang lebih besar. $\blacksquare$ ¦ A new item goes to a side according to the tops. If the difference becomes 2, move one top over. The median is on top of the larger one. $\blacksquare$
+{ **Median yang terus diperbarui.** Data datang satu per satu. Sesudah setiap data, sebutkan median dari semua data sejauh ini, dengan $O(\log n)$ langkah per data. ¦ **A median that is kept up to date.** Items arrive one by one. After every item, state the median of all items so far, with $O(\log n)$ steps per item.
+. **Pakai dua heap.** Yang pertama berisi separuh data yang kecil, dengan yang **terbesar** di puncak. Yang kedua berisi separuh yang besar, dengan yang **terkecil** di puncak. ¦ **Use two heaps.** The first holds the smaller half of the items, with the **largest** on top. The second holds the larger half, with the **smallest** on top.
+. **Invariannya.** Tidak ada data di heap pertama yang lebih besar daripada data di heap kedua, dan ukuran keduanya berbeda paling banyak 1. ¦ **The invariant.** No item in the first heap is larger than an item in the second, and their sizes differ by at most 1.
+. **Menjaganya.** Bandingkan data yang baru dengan puncaknya, dan masukkan ke sisi yang benar. Kalau ukurannya sekarang berbeda 2, pindahkan satu puncak ke sisi lain. Mediannya ada di puncak heap yang lebih besar, atau di tengah kedua puncak kalau ukurannya sama. $\blacksquare$ ¦ **Keeping it.** Compare the new item with the tops, and insert it on the right side. If the sizes now differ by 2, move one top to the other side. The median is on top of the larger heap, or midway between the two tops if the sizes are equal. $\blacksquare$
 }
-{ (Yang ke-$k$ dari heap) Cari $k$ data terkecil dari heap berisi $n$ data dalam $O(k\log k)$, **tanpa** mengubah heapnya. ¦ (The $k$-th from a heap) Find the $k$ smallest items of a heap of $n$ in $O(k\log k)$, **without** changing the heap.
-. Heap kedua berisi calon: mulai dengan puncaknya. $k$ kali: ambil calon terkecil, lalu masukkan kedua anaknya. ¦ A second heap holds candidates: start with the top. $k$ times: take the smallest candidate, then put in its two children.
-. Yang terkecil berikutnya pasti anak dari yang sudah diambil, karena orang tuanya nggak lebih besar. Calonnya paling banyak $k+1$. $n$ nggak muncul sama sekali. $\blacksquare$ ¦ The next smallest is always a child of one taken already, as its parent is no larger. There are at most $k+1$ candidates. $n$ does not appear at all. $\blacksquare$
+{ **Yang terkecil tanpa merusak heapnya.** Temukan $k$ data yang terkecil dari sebuah heap dengan $n$ data dalam $O(k\log k)$ langkah, **tanpa** mengubah heap itu. ¦ **The smallest without disturbing the heap.** Find the $k$ smallest items of a heap with $n$ items in $O(k\log k)$ steps, **without** changing that heap.
+. **Sebuah heap kedua untuk calonnya.** Mulai dengan puncak dari heap yang besar. Ulangi $k$ kali: ambil calon yang terkecil, dan masukkan kedua anaknya sebagai calon baru. ¦ **A second heap for the candidates.** Start with the top of the large heap. Repeat $k$ times: take the smallest candidate, and insert its two children as new candidates.
+. **Mengapa itu benar?** Orang tua sebuah data tidak lebih besar daripada data itu. Jadi data terkecil yang berikutnya selalu punya orang tua yang sudah diambil, dan karena itu ia ada di antara calon. ¦ **Why is it right?** The parent of an item is no larger than the item. So the next smallest item always has a parent that was already taken, and is therefore among the candidates.
+. **Kerjanya.** Ada paling banyak $k+1$ calon, jadi setiap langkah butuh $O(\log k)$. $n$ tidak muncul sama sekali. $\blacksquare$ ¦ **The work.** There are at most $k+1$ candidates, so every step takes $O(\log k)$. $n$ does not appear at all. $\blacksquare$
 }
-? Anak dari simpul 11 ada di indeks? ¦ The children of node 11 are at which indices?
+? Di indeks mana anak-anak dari simpul dengan indeks 11 disimpan? ¦ At which indices are the children of the node with index 11 stored?
 + 23 dan 24 ¦ 23 and 24
 - 12 dan 13 ¦ 12 and 13
 - 22 dan 23 ¦ 22 and 23
 - 5 dan 6 ¦ 5 and 6
-^ $2i+1$ dan $2i+2$. ¦ $2i+1$ and $2i+2$.
-? Kenapa membangun dari bawah lebih murah dari menyisipkan satu per satu? ¦ Why is building from the bottom cheaper than inserting one by one?
-+ Kebanyakan simpul ada di dasar dan nggak perlu bergerak ¦ Most nodes are at the bottom and need not move
-- Ia memakai lebih sedikit memori ¦ It uses less memory
-- Ia nggak membandingkan ¦ It does not compare
-- Datanya sudah terurut ¦ The data is sorted already
-^ Yang bisa turun jauh cuma sedikit. ¦ Only a few can sink far.
-? Di mana data **terbesar** di heap dengan yang terkecil di puncak? ¦ Where is the **largest** item in a heap with the smallest on top?
+^ $2i+1=23$ dan $2i+2=24$. ¦ $2i+1=23$ and $2i+2=24$.
+? Mengapa membangun heap dari bawah lebih murah daripada memasukkan data satu per satu? ¦ Why is building a heap from the bottom cheaper than inserting the items one by one?
++ Kebanyakan simpul ada di dekat dasar dan hampir tidak perlu turun ¦ Most nodes are near the bottom and hardly need to sink
+- Cara itu memakai lebih sedikit memori ¦ That way uses less memory
+- Cara itu tidak membandingkan data ¦ That way does not compare items
+- Datanya sudah terurut sebelumnya ¦ The items are sorted beforehand
+^ Kalau dimasukkan satu per satu, justru simpul-simpul di dekat dasar itu yang harus naik jauh. ¦ When inserted one by one, it is exactly those nodes near the bottom that must rise far.
+? Di mana data yang **terbesar** berada di sebuah heap dengan yang terkecil di puncak, kalau semua data berbeda? ¦ Where is the **largest** item in a heap with the smallest on top, if all items differ?
 + Di salah satu daun ¦ In one of the leaves
-- Di indeks terakhir ¦ At the last index
+- Di indeks yang terakhir ¦ At the last index
 - Di indeks 1 atau 2 ¦ At index 1 or 2
-- Tepat di tengah ¦ Exactly in the middle
-^ Ia nggak punya anak, tapi ada $\frac n2$ daun. ¦ It has no children, but there are $\frac n2$ leaves.
-? Bisakah sebuah antrean prioritas dengan perbandingan punya menyisipkan **dan** mengambil dalam $O(1)$? ¦ Can a comparison-based priority queue insert **and** remove in $O(1)$?
-+ Nggak, karena itu akan mengurutkan dalam $O(n)$ ¦ No, since it would sort in $O(n)$
-- Ya, heap dengan banyak anak ¦ Yes, a heap with many children
-- Ya, dengan hash ¦ Yes, with hashing
-- Nggak, karena memorinya habis ¦ No, since memory runs out
-^ Batas pengurutan berlaku untuk semuanya. ¦ The sorting limit applies to all of them.
-? $n=2^{12}-1$, kasus terburuk. Berapa pertukaran untuk membangun? ¦ $n=2^{12}-1$, the worst case. How many swaps to build?
+- Tepat di tengah lariknya ¦ Exactly in the middle of the array
+^ Ia tidak bisa punya anak, karena anak tidak boleh lebih kecil. Ada sekitar $\frac n2$ daun, jadi mencarinya tetap mahal. ¦ It cannot have children, because a child may not be smaller. There are about $\frac n2$ leaves, so finding it is still expensive.
+? Bisakah sebuah antrean prioritas yang hanya membandingkan punya operasi memasukkan **dan** mengambil dengan $O(1)$ langkah? ¦ Can a priority queue that only compares have both insertion **and** removal in $O(1)$ steps?
++ Tidak, karena dengan itu kita bisa mengurutkan dalam $O(n)$ ¦ No, because with it we could sort in $O(n)$
+- Ya, dengan heap yang punya banyak anak ¦ Yes, with a heap that has many children
+- Ya, dengan sebuah tabel hash ¦ Yes, with a hash table
+- Tidak, karena memorinya akan habis ¦ No, because memory would run out
+^ Batas $\log_2n!$ untuk mengurutkan berlaku untuk semua struktur seperti itu. ¦ The limit $\log_2n!$ for sorting holds for all such structures.
+? Sebuah heap dibangun sekaligus dari $n=2^{12}-1$ data. Berapa pertukaran yang dibutuhkan di kasus terburuk? ¦ A heap is built at once from $n=2^{12}-1$ items. How many swaps are needed in the worst case?
 + 4083
 - 4095
 - 49140
 - 2047
-^ $4096-12-1$. ¦ $4096-12-1$.
-? Banyak sekali "naik" per "tenggelam". Banyaknya anak yang terbaik? ¦ Very many rises per sink. The best number of children?
-+ Lebih besar dari 2 ¦ More than 2
-- Selalu 2 ¦ Always 2
-- 1
-- Nggak berpengaruh ¦ It does not matter
-^ Pohon yang pendek membuat naik murah. ¦ A short tree makes rising cheap.
+^ $2^H-H-1=4096-12-1$.
+? Di sebuah program ada jauh lebih banyak "naik" daripada "tenggelam". Berapa anak per simpul yang terbaik? ¦ In a program there are far more rises than sinks. What is the best number of children per node?
++ Lebih dari 2 ¦ More than 2
+- Selalu tepat 2 ¦ Always exactly 2
+- Hanya 1 ¦ Only 1
+- Banyaknya anak tidak berpengaruh ¦ The number of children does not matter
+^ Pohon yang lebih rendah membuat naik lebih murah. ¦ A lower tree makes rising cheaper.
 `),
 ];
