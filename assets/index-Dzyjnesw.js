@@ -27034,266 +27034,321 @@ $ kuantisasi.py
 - Hanya kalau panjangnya genap ¦ Only if its length is even
 - Hanya di aritmetika titik tetap ¦ Only in fixed-point arithmetic
 ^ Setelah masukannya berhenti, keluarannya nol dalam $M$ sampel. ¦ Once the input stops, the output is zero within $M$ samples.
-`),f("desain-iir","dsp","Desain IIR ¦ IIR design","Butterworth, Chebyshev, dan band-pass digital dari spesifikasi. ¦ Butterworth, Chebyshev and digital band-pass filters from a specification.",String.raw`
-. Alurnya sudah kamu kenal dari materi Butterworth: lengkungkan tepi pita, rancang di $s$, ganti $s = \frac{1-z^{-1}}{1+z^{-1}}$. Yang bisa diperbaiki adalah tahap tengahnya. Butterworth menghabiskan semua ketelitiannya di $\omega = 0$. Kalau riak kecil dibolehkan di **seluruh** pita lolos, ordenya turun. ¦ You know the route from the Butterworth lesson: prewarp the band edges, design in $s$, substitute $s = \frac{1-z^{-1}}{1+z^{-1}}$. What can be improved is the middle step. Butterworth spends all its precision at $\omega = 0$. If a small ripple is allowed over the **whole** passband, the order drops.
+`),f("desain-iir","dsp","Desain IIR ¦ IIR design","Bab ini membandingkan filter Butterworth dan Chebyshev, dan menunjukkan cara merancang band-pass digital dari sebuah spesifikasi. ¦ This chapter compares the Butterworth and Chebyshev filters, and shows how to design a digital band-pass from a specification.",String.raw`
+. Jalan dari spesifikasi ke filter IIR sudah kita lalui di [bab Butterworth](#/signals/lessons/butterworth). Ada tiga langkah: lengkungkan tepi pitanya (prewarping), rancang filter analog $H(s)$, lalu ganti $s = \frac{1-z^{-1}}{1+z^{-1}}$. ¦ We walked the road from a specification to an IIR filter in the [chapter on Butterworth](#/signals/lessons/butterworth). There are three steps: prewarp the band edges, design an analogue filter $H(s)$, then substitute $s = \frac{1-z^{-1}}{1+z^{-1}}$.
+. Yang bisa diperbaiki adalah langkah kedua. Butterworth menghabiskan semua ketelitiannya di satu titik, $\Omega = 0$, dan di tepi pita galatnya sudah besar. Kalau kita membolehkan riak kecil di **seluruh** pita lolos, galatnya terbagi rata dan ordenya bisa turun. ¦ What can be improved is the second step. Butterworth spends all its precision at a single point, $\Omega = 0$, and at the band edge its error is already large. If we allow a small ripple over the **whole** passband, the error is spread evenly and the order can drop.
+: Pita lolos dan pita henti ¦ Passband and stopband :: Pita lolos adalah frekuensi yang harus diteruskan, sampai $\Omega_p$. Pita henti adalah frekuensi yang harus ditekan, mulai $\Omega_s$. Di antaranya ada pita transisi. ¦ The passband is the range of frequencies that must be passed, up to $\Omega_p$. The stopband is the range that must be suppressed, from $\Omega_s$. Between them lies the transition band.
+: Riak ¦ Ripple :: Naik turunnya $\lvert H\rvert$ di dalam sebuah pita. ¦ The variation of $\lvert H\rvert$ up and down inside a band.
 # Chebyshev ¦ Chebyshev
-= |H(j\Omega)|^2 = \frac{1}{1 + \varepsilon^2T_N^2(\Omega/\Omega_p)}, \qquad T_N(x) = \cos(N\arccos x) = \cosh(N\,\mathrm{arccosh}\,x)
-. $T_N$ polinom berderajat $N$: $T_0 = 1$, $T_1 = x$, $T_{N+1} = 2xT_N - T_{N-1}$. Di $|x| \le 1$ ia berayun di antara $\pm1$, di luar itu tumbuh secepat mungkin. ¦ $T_N$ is a polynomial of degree $N$: $T_0 = 1$, $T_1 = x$, $T_{N+1} = 2xT_N - T_{N-1}$. For $|x| \le 1$ it swings between $\pm1$, outside it grows as fast as possible.
-{! Di antara semua polinom $P$ berderajat $\le N$ dengan $|P(x)| \le 1$ di $[-1, 1]$, $T_N$ paling besar di setiap $x_0 > 1$. Jadi Chebyshev memberi redaman terbesar untuk orde dan riak yang sama, di antara filter tanpa nol berhingga. ¦ Among all polynomials $P$ of degree $\le N$ with $|P(x)| \le 1$ on $[-1, 1]$, $T_N$ is the largest at every $x_0 > 1$. So Chebyshev gives the most attenuation for a given order and ripple, among filters without finite zeros.
-. **Asumsi:** $|H|^2 = \frac{1}{1+\varepsilon^2P^2(\Omega/\Omega_p)}$, dengan $|P| \le 1$ di pita lolos. ¦ **Assumption:** $|H|^2 = \frac{1}{1+\varepsilon^2P^2(\Omega/\Omega_p)}$, with $|P| \le 1$ in the passband.
-. Misalkan ada $P$ dengan $P(x_0) > T_N(x_0)$. Buat $R(x) = T_N(x) - cP(x)$ dengan $c = \frac{T_N(x_0)}{P(x_0)} < 1$. Maka $R(x_0) = 0$. ¦ Suppose some $P$ has $P(x_0) > T_N(x_0)$. Form $R(x) = T_N(x) - cP(x)$ with $c = \frac{T_N(x_0)}{P(x_0)} < 1$. Then $R(x_0) = 0$.
-. Di $N+1$ titik $x_k = \cos\frac{k\pi}{N}$, $T_N = \pm1$ bergantian, sedangkan $|cP| < 1$. Jadi $R$ bertanda sama dengan $T_N$ di sana dan berganti tanda $N$ kali: $N$ akar di $[-1, 1]$. Ditambah $x_0$, jumlahnya $N+1$ akar untuk polinom berderajat $\le N$. Jadi $R \equiv 0$, dan $T_N = cP$. Tapi $|T_N(1)| = 1$ sedangkan $|cP(1)| < 1$. Kontradiksi. $\blacksquare$ ¦ At the $N+1$ points $x_k = \cos\frac{k\pi}{N}$, $T_N = \pm1$ alternately while $|cP| < 1$. So $R$ has the sign of $T_N$ there and changes sign $N$ times: $N$ roots in $[-1, 1]$. With $x_0$ that makes $N+1$ roots for a polynomial of degree $\le N$. So $R \equiv 0$ and $T_N = cP$. But $|T_N(1)| = 1$ while $|cP(1)| < 1$. Contradiction. $\blacksquare$
-. **Batas berlakunya:** kalau nol berhingga dibolehkan, filter **eliptik** (Cauer) lebih baik lagi: riak rata di kedua pita, orde terkecil dari semuanya. Harganya fase yang makin nggak lurus di tepi pita. ¦ **Where it stops:** if finite zeros are allowed, the **elliptic** (Cauer) filter does better still: even ripple in both bands and the lowest order of all. The price is a phase that bends more at the band edge.
+: Polinom Chebyshev $T_N$ ¦ Chebyshev polynomial $T_N$ :: Polinom berderajat $N$ dengan $T_N(x) = \cos(N\arccos x)$. Untuk $x > 1$ rumus yang sama menjadi $\cosh(N\,\mathrm{arccosh}\,x)$. ¦ The polynomial of degree $N$ with $T_N(x) = \cos(N\arccos x)$. For $x > 1$ the same formula becomes $\cosh(N\,\mathrm{arccosh}\,x)$.
+. Bahwa ini polinom terlihat dari rumus jumlah kosinus, yang memberi $T_{N+1} = 2xT_N - T_{N-1}$. Mulai dari $T_0 = 1$ dan $T_1 = x$ didapat $T_2 = 2x^2 - 1$ dan $T_3 = 4x^3 - 3x$. Untuk $\lvert x\rvert \le 1$ nilainya berayun di antara $-1$ dan $1$. Di luar itu ia tumbuh sangat cepat. ¦ That this is a polynomial follows from the cosine addition formula, which gives $T_{N+1} = 2xT_N - T_{N-1}$. Starting from $T_0 = 1$ and $T_1 = x$ we get $T_2 = 2x^2 - 1$ and $T_3 = 4x^3 - 3x$. For $\lvert x\rvert \le 1$ its value swings between $-1$ and $1$. Outside that it grows very fast.
+: Filter Chebyshev ¦ Chebyshev filter :: Filter dengan $\lvert H(j\Omega)\rvert^2 = \frac{1}{1 + \varepsilon^2T_N^2(\Omega/\Omega_p)}$. Bilangan $\varepsilon$ mengatur besar riaknya: di pita lolos $\lvert H\rvert^2$ berada di antara $\frac{1}{1+\varepsilon^2}$ dan 1. ¦ A filter with $\lvert H(j\Omega)\rvert^2 = \frac{1}{1 + \varepsilon^2T_N^2(\Omega/\Omega_p)}$. The number $\varepsilon$ sets the ripple: in the passband $\lvert H\rvert^2$ lies between $\frac{1}{1+\varepsilon^2}$ and 1.
+{! Di antara semua polinom $P$ berderajat $\le N$ dengan $\lvert P(x)\rvert \le 1$ di $[-1, 1]$, $T_N$ paling besar di setiap $x_0 > 1$. Jadi Chebyshev memberi redaman terbesar untuk orde dan riak yang sama, di antara filter tanpa nol berhingga. ¦ Among all polynomials $P$ of degree $\le N$ with $\lvert P(x)\rvert \le 1$ on $[-1, 1]$, $T_N$ is the largest at every $x_0 > 1$. So Chebyshev gives the most attenuation for a given order and ripple, among filters without finite zeros.
+. **Asumsi:** $\lvert H\rvert^2 = \frac{1}{1+\varepsilon^2P^2(\Omega/\Omega_p)}$, dengan $\lvert P\rvert \le 1$ di pita lolos. ¦ **Assumption:** $\lvert H\rvert^2 = \frac{1}{1+\varepsilon^2P^2(\Omega/\Omega_p)}$, with $\lvert P\rvert \le 1$ in the passband.
+. **Langkah 1: andaikan ada yang lebih baik.** Misalkan $P(x_0) > T_N(x_0)$ untuk suatu $P$. Buat selisih $R(x) = T_N(x) - cP(x)$ dengan $c = \frac{T_N(x_0)}{P(x_0)} < 1$. Dengan pilihan ini $R(x_0) = 0$. ¦ **Step 1: suppose something is better.** Let $P(x_0) > T_N(x_0)$ for some $P$. Form the difference $R(x) = T_N(x) - cP(x)$ with $c = \frac{T_N(x_0)}{P(x_0)} < 1$. With this choice $R(x_0) = 0$.
+. **Langkah 2: hitung akarnya.** Di $N+1$ titik $x_k = \cos\frac{k\pi}{N}$ nilai $T_N$ adalah $+1$ dan $-1$ bergantian, sedangkan $\lvert cP\rvert < 1$. Jadi $R$ bertanda sama dengan $T_N$ di sana dan berganti tanda $N$ kali. Itu memberi $N$ akar di antara $-1$ dan 1. Bersama $x_0$ jumlahnya $N+1$. ¦ **Step 2: count the roots.** At the $N+1$ points $x_k = \cos\frac{k\pi}{N}$ the value of $T_N$ is $+1$ and $-1$ in turn, while $\lvert cP\rvert < 1$. So $R$ has the sign of $T_N$ there and changes sign $N$ times. That gives $N$ roots between $-1$ and 1. Together with $x_0$ there are $N+1$.
+. **Langkah 3: kontradiksi.** Polinom berderajat paling banyak $N$ dengan $N+1$ akar pasti nol di mana-mana, jadi $T_N = cP$. Tetapi $\lvert T_N(1)\rvert = 1$, sedangkan $\lvert cP(1)\rvert < 1$. Jadi $P$ seperti itu tidak ada. $\blacksquare$ ¦ **Step 3: contradiction.** A polynomial of degree at most $N$ with $N+1$ roots is zero everywhere, so $T_N = cP$. But $\lvert T_N(1)\rvert = 1$, while $\lvert cP(1)\rvert < 1$. So no such $P$ exists. $\blacksquare$
+. **Artinya.** Filter terbaik dikenali dari riaknya yang sama tinggi di seluruh pita. ¦ **What it means.** The best filter is recognised by a ripple that is equally high across the band.
+. **Batas berlakunya:** kalau nol yang berhingga dibolehkan, filter **eliptik** atau filter Cauer lebih baik lagi. Riaknya rata di kedua pita, dan ordenya paling kecil dari semuanya. Harganya fase yang makin melengkung di tepi pita. ¦ **Where it stops:** if finite zeros are allowed, the **elliptic** or Cauer filter is better still. Its ripple is even in both bands, and its order is the lowest of all. The price is a phase that bends more at the band edge.
 }
-& chebyshev Orde $N$ dengan riak 1 dB: Chebyshev melawan Butterworth yang redamannya sama di tepi pita lolos. ¦ Order $N$ with 1 dB of ripple: Chebyshev against a Butterworth with the same loss at the passband edge.
-{= Spesifikasi dari materi Butterworth: 1 dB sampai $0.2\pi$, 15 dB mulai $0.3\pi$. Berapa orde Chebyshev-nya? ¦ The specification from the Butterworth lesson: 1 dB up to $0.2\pi$, 15 dB from $0.3\pi$. What Chebyshev order is needed?
-. $\varepsilon^2 = 10^{0.1} - 1 = 0.2589$. Di tepi pita henti $\varepsilon^2T_N^2(x) \ge 10^{1.5} - 1 = 30.62$ dengan $x = \frac{\tan0.15\pi}{\tan0.1\pi} = 1.568$: ¦ $\varepsilon^2 = 10^{0.1} - 1 = 0.2589$. At the stopband edge $\varepsilon^2T_N^2(x) \ge 10^{1.5} - 1 = 30.62$ with $x = \frac{\tan0.15\pi}{\tan0.1\pi} = 1.568$:
+& chebyshev Orde $N$ dengan riak 1 dB: filter Chebyshev dibandingkan dengan Butterworth yang redamannya sama di tepi pita lolos. ¦ Order $N$ with 1 dB of ripple: a Chebyshev filter compared with a Butterworth that has the same loss at the passband edge.
+{= Pakai spesifikasi digital dari bab Butterworth: redaman paling besar 1 dB sampai $0.2\pi$, dan paling sedikit 15 dB mulai $0.3\pi$. Berapa orde Chebyshev-nya? ¦ Use the digital specification from the Butterworth chapter: attenuation at most 1 dB up to $0.2\pi$, and at least 15 dB from $0.3\pi$. What Chebyshev order is needed?
+. **Riaknya.** Redaman 1 dB di tepi pita lolos, tempat $T_N(1) = 1$, memberi $\varepsilon^2 = 10^{0.1} - 1 = 0.2589$. ¦ **The ripple.** An attenuation of 1 dB at the passband edge, where $T_N(1) = 1$, gives $\varepsilon^2 = 10^{0.1} - 1 = 0.2589$.
+. **Tepi pita henti.** Perlu $\varepsilon^2T_N^2(x) \ge 10^{1.5} - 1 = 30.62$ di $x = \frac{\tan0.15\pi}{\tan0.1\pi} = 1.568$. Pakai bentuk $\cosh$ dan selesaikan untuk $N$: ¦ **The stopband edge.** We need $\varepsilon^2T_N^2(x) \ge 10^{1.5} - 1 = 30.62$ at $x = \frac{\tan0.15\pi}{\tan0.1\pi} = 1.568$. Use the $\cosh$ form and solve for $N$:
 = N \ge \frac{\mathrm{arccosh}\sqrt{30.62/0.2589}}{\mathrm{arccosh}\,1.568} = \frac{3.078}{1.021} = 3.014 \quad\Rightarrow\quad N = 4
-. Butterworth butuh 6. Sayang sekali 3.014 harus dibulatkan ke 4: kalau pelanggan mau menerima 1.03 dB, orde 3 cukup. Selalu tanyakan. ¦ Butterworth needed 6. A pity that 3.014 must round up to 4: if the customer accepts 1.03 dB, order 3 will do. Always ask.
+. **Bandingkan.** Butterworth butuh orde 6. Sayang sekali 3.014 harus dibulatkan ke 4. Kalau pemesannya mau menerima riak 1.03 dB, orde 3 sudah cukup, jadi selalu tanyakan dulu. ¦ **Compare.** Butterworth needed order 6. It is a pity that 3.014 must be rounded up to 4. If the customer accepts a ripple of 1.03 dB, order 3 is enough, so always ask first.
 }
 # Letak kutubnya ¦ Where the poles are
-{! Kutub Chebyshev ada di elips: $s_k = \Omega_p\left(-\sinh v\,\sin\theta_k + j\cosh v\,\cos\theta_k\right)$ dengan $\theta_k = \frac{(2k-1)\pi}{2N}$ dan $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$. ¦ The Chebyshev poles lie on an ellipse: $s_k = \Omega_p\left(-\sinh v\,\sin\theta_k + j\cosh v\,\cos\theta_k\right)$ with $\theta_k = \frac{(2k-1)\pi}{2N}$ and $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$.
-. **Asumsi:** $\Omega_p = 1$ (skala dikembalikan di akhir). ¦ **Assumption:** $\Omega_p = 1$ (the scale is restored at the end).
-. Kutub $H(s)H(-s)$ memenuhi $T_N(s/j) = \pm\frac j\varepsilon$. Tulis $s/j = \cos(\theta + jv)$, jadi $T_N = \cos(N\theta + jNv) = \cos N\theta\cosh Nv - j\sin N\theta\sinh Nv$. ¦ The poles of $H(s)H(-s)$ satisfy $T_N(s/j) = \pm\frac j\varepsilon$. Write $s/j = \cos(\theta + jv)$, so $T_N = \cos(N\theta + jNv) = \cos N\theta\cosh Nv - j\sin N\theta\sinh Nv$.
-. Bagian realnya nol: $\cosh Nv > 0$, jadi $\cos N\theta = 0$ dan $\theta = \theta_k$. Lalu $|\sin N\theta| = 1$ dan $\sinh Nv = \pm\frac1\varepsilon$. Maka ¦ The real part must vanish: $\cosh Nv > 0$, so $\cos N\theta = 0$ and $\theta = \theta_k$. Then $|\sin N\theta| = 1$ and $\sinh Nv = \pm\frac1\varepsilon$. Hence
+{! Kutub filter Chebyshev ada di sebuah elips: $s_k = \Omega_p\left(-\sinh v\,\sin\theta_k + j\cosh v\,\cos\theta_k\right)$ dengan $\theta_k = \frac{(2k-1)\pi}{2N}$ dan $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$. ¦ The poles of a Chebyshev filter lie on an ellipse: $s_k = \Omega_p\left(-\sinh v\,\sin\theta_k + j\cosh v\,\cos\theta_k\right)$ with $\theta_k = \frac{(2k-1)\pi}{2N}$ and $v = \frac1N\mathrm{arcsinh}\frac1\varepsilon$.
+. **Asumsi:** kita ambil $\Omega_p = 1$ dan mengalikan kembali dengan skalanya di akhir. ¦ **Assumption:** we take $\Omega_p = 1$ and multiply by the scale again at the end.
+. **Langkah 1: persamaannya.** Dengan $\Omega = s/j$, kutub $H(s)H(-s)$ memenuhi $T_N(s/j) = \pm\frac j\varepsilon$. Tulis $s/j = \cos(\theta + jv)$, sebuah kosinus dari bilangan kompleks: ¦ **Step 1: the equation.** With $\Omega = s/j$, the poles of $H(s)H(-s)$ satisfy $T_N(s/j) = \pm\frac j\varepsilon$. Write $s/j = \cos(\theta + jv)$, the cosine of a complex number:
+= T_N = \cos(N\theta + jNv) = \cos N\theta\cosh Nv - j\sin N\theta\sinh Nv
+. **Langkah 2: samakan bagian real dan imajinernya.** Bagian realnya harus nol. Karena $\cosh Nv > 0$, didapat $\cos N\theta = 0$, jadi $\theta = \theta_k$. Maka $\lvert\sin N\theta\rvert = 1$ dan $\sinh Nv = \pm\frac1\varepsilon$. ¦ **Step 2: match real and imaginary parts.** The real part must be zero. Since $\cosh Nv > 0$, we get $\cos N\theta = 0$, so $\theta = \theta_k$. Then $\lvert\sin N\theta\rvert = 1$ and $\sinh Nv = \pm\frac1\varepsilon$.
+. **Langkah 3: kembali ke $s$.** ¦ **Step 3: return to $s$.**
 = s = j\cos(\theta_k + jv) = \sinh v\,\sin\theta_k + j\cosh v\,\cos\theta_k
-. dan memilih $v < 0$ memberi kutub kiri. Karena $\left(\frac{\mathrm{Re}}{\sinh v}\right)^2 + \left(\frac{\mathrm{Im}}{\cosh v}\right)^2 = 1$, semuanya di elips. $\blacksquare$ ¦ and choosing $v < 0$ gives the left ones. Since $\left(\frac{\mathrm{Re}}{\sinh v}\right)^2 + \left(\frac{\mathrm{Im}}{\cosh v}\right)^2 = 1$, all lie on an ellipse. $\blacksquare$
-. **Batas berlakunya:** elips yang pipih berarti kutub lebih dekat ke sumbu: $Q$ lebih tinggi, dering lebih lama, dan lebih peka terhadap pembulatan. Orde kecil bukan makan siang gratis. ¦ **Where it stops:** a flat ellipse means poles closer to the axis: higher $Q$, longer ringing, more sensitivity to rounding. A low order is no free lunch.
+. Pilihan $v < 0$ memberi kutub yang di kiri. Karena $\left(\frac{\mathrm{Re}\,s}{\sinh v}\right)^2 + \left(\frac{\mathrm{Im}\,s}{\cosh v}\right)^2 = 1$, semuanya ada di sebuah elips. $\blacksquare$ ¦ The choice $v < 0$ gives the poles on the left. Since $\left(\frac{\mathrm{Re}\,s}{\sinh v}\right)^2 + \left(\frac{\mathrm{Im}\,s}{\cosh v}\right)^2 = 1$, they all lie on an ellipse. $\blacksquare$
+. **Artinya.** Elips ini adalah lingkaran Butterworth yang dipipihkan ke arah sumbu $j\Omega$. ¦ **What it means.** This ellipse is the Butterworth circle squeezed towards the $j\Omega$ axis.
+. **Batas berlakunya:** kutub yang lebih dekat ke sumbu berarti faktor kualitas yang lebih tinggi, dering yang lebih lama, dan kepekaan yang lebih besar terhadap pembulatan. Orde yang kecil ada harganya. ¦ **Where it stops:** poles closer to the axis mean a higher quality factor, longer ringing, and greater sensitivity to rounding. A low order has its price.
 }
-. Contoh: $N = 3$, riak 1 dB: $\varepsilon = 0.5088$, dan kutubnya $-0.494$ serta $-0.247 \pm j0.966$. ¦ Example: $N = 3$, 1 dB ripple: $\varepsilon = 0.5088$, and the poles are $-0.494$ and $-0.247 \pm j0.966$.
+. Sebagai contoh, untuk $N = 3$ dan riak 1 dB didapat $\varepsilon = 0.5088$, dengan kutub di $-0.494$ dan $-0.247 \pm j0.966$. ¦ As an example, for $N = 3$ and 1 dB of ripple we get $\varepsilon = 0.5088$, with poles at $-0.494$ and $-0.247 \pm j0.966$.
 # Low-pass menjadi band-pass ¦ From low-pass to band-pass
+. Kita tidak perlu mengulang semuanya untuk filter **band-pass**, yang meneruskan frekuensi antara $\Omega_1$ dan $\Omega_2$. Cukup rancang low-pass dengan batas 1, yang disebut **prototipe**, lalu ganti $s$: ¦ We need not start over for a **band-pass** filter, which passes the frequencies between $\Omega_1$ and $\Omega_2$. It is enough to design a low-pass with cut-off 1, called the **prototype**, and then replace $s$:
 = s \;\to\; \frac{s^2 + \Omega_0^2}{Bs}, \qquad \Omega_0^2 = \Omega_1\Omega_2, \quad B = \Omega_2 - \Omega_1
-. Di sumbu imajiner, $\Omega_{LP} = \frac{\Omega^2-\Omega_0^2}{B\Omega}$: $\Omega_0$ dipetakan ke 0, dan $\Omega_1$, $\Omega_2$ ke $\mp1$. Tiap kutub jadi dua, jadi ordenya berlipat. ¦ On the imaginary axis, $\Omega_{LP} = \frac{\Omega^2-\Omega_0^2}{B\Omega}$: $\Omega_0$ maps to 0, and $\Omega_1$, $\Omega_2$ to $\mp1$. Each pole becomes two, so the order doubles.
-{= Rancang band-pass digital orde dua dengan tepi $-3$ dB di 900 dan 1100 Hz, $f_s = 8$ kHz. ¦ Design a second-order digital band-pass with $-3$ dB edges at 900 and 1100 Hz, $f_s = 8$ kHz.
-. Lengkungkan: $\Omega_1 = \tan\frac{900\pi}{8000} = 0.3689$, $\Omega_2 = \tan\frac{1100\pi}{8000} = 0.4610$. $\Omega_0^2 = 0.1701$, $B = 0.0921$. Dari $\frac{1}{s+1}$: $H(s) = \frac{Bs}{s^2+Bs+\Omega_0^2}$. ¦ Prewarp: $\Omega_1 = \tan\frac{900\pi}{8000} = 0.3689$, $\Omega_2 = \tan\frac{1100\pi}{8000} = 0.4610$. $\Omega_0^2 = 0.1701$, $B = 0.0921$. From $\frac{1}{s+1}$: $H(s) = \frac{Bs}{s^2+Bs+\Omega_0^2}$.
-. Ganti $s$ dan kalikan $(1+z^{-1})^2$, dengan $a = 1 + B + \Omega_0^2 = 1.2622$: ¦ Substitute for $s$ and multiply by $(1+z^{-1})^2$, with $a = 1 + B + \Omega_0^2 = 1.2622$:
+. Di sini $B$ lebar pitanya dan $\Omega_0$ frekuensi tengahnya. Di sumbu imajiner penggantian itu berarti $\Omega_{LP} = \frac{\Omega^2-\Omega_0^2}{B\Omega}$. Frekuensi tengah $\Omega_0$ dipetakan ke 0, dan kedua tepinya ke $-1$ dan $1$. Setiap kutub menjadi dua kutub, jadi ordenya berlipat dua. ¦ Here $B$ is the bandwidth and $\Omega_0$ the centre frequency. On the imaginary axis the substitution means $\Omega_{LP} = \frac{\Omega^2-\Omega_0^2}{B\Omega}$. The centre frequency $\Omega_0$ maps to 0, and the two edges to $-1$ and $1$. Each pole becomes two poles, so the order doubles.
+{= Rancang band-pass digital orde dua dengan tepi $-3$ dB di 900 dan 1100 Hz pada $f_s = 8$ kHz. ¦ Design a second-order digital band-pass with $-3$ dB edges at 900 and 1100 Hz at $f_s = 8$ kHz.
+. **Prewarping.** $\Omega_1 = \tan\frac{900\pi}{8000} = 0.3689$ dan $\Omega_2 = \tan\frac{1100\pi}{8000} = 0.4610$. Jadi $\Omega_0^2 = 0.1701$ dan $B = 0.0921$. ¦ **Prewarping.** $\Omega_1 = \tan\frac{900\pi}{8000} = 0.3689$ and $\Omega_2 = \tan\frac{1100\pi}{8000} = 0.4610$. So $\Omega_0^2 = 0.1701$ and $B = 0.0921$.
+. **Filter analognya.** Prototipe orde satu $\frac{1}{s+1}$ menjadi $H(s) = \frac{Bs}{s^2+Bs+\Omega_0^2}$. ¦ **The analogue filter.** The first-order prototype $\frac{1}{s+1}$ becomes $H(s) = \frac{Bs}{s^2+Bs+\Omega_0^2}$.
+. **Filter digitalnya.** Ganti $s$ dan kalikan pembilang dan penyebut dengan $(1+z^{-1})^2$. Dengan $a = 1 + B + \Omega_0^2 = 1.2622$: ¦ **The digital filter.** Substitute for $s$ and multiply numerator and denominator by $(1+z^{-1})^2$. With $a = 1 + B + \Omega_0^2 = 1.2622$:
 = H(z) = \frac{B(1-z^{-2})/a}{1 + \frac{2(\Omega_0^2-1)}{a}z^{-1} + \frac{1-B+\Omega_0^2}{a}z^{-2}} = \frac{0.07296\,(1-z^{-2})}{1 - 1.3151z^{-1} + 0.8541z^{-2}}
-. Puncaknya di $\frac{8000}{\pi}\arctan\sqrt{0.1701} = 996$ Hz, bukan 1000: rata-rata geometri di sumbu yang melengkung. ¦ The peak is at $\frac{8000}{\pi}\arctan\sqrt{0.1701} = 996$ Hz, not 1000: a geometric mean on a warped axis.
+. **Puncaknya.** Letaknya di $\frac{8000}{\pi}\arctan\sqrt{0.1701} = 996$ Hz, bukan 1000 Hz. Penyebabnya rata-rata geometri dan sumbu frekuensi yang melengkung. ¦ **The peak.** It lies at $\frac{8000}{\pi}\arctan\sqrt{0.1701} = 996$ Hz, not 1000 Hz. The causes are the geometric mean and the warped frequency axis.
 }
+# Ringkasan ¦ Summary
+| Jenis filter ¦ Filter type | Pita lolos ¦ Passband | Pita henti ¦ Stopband | Orde ¦ Order |
+| Butterworth | Paling datar di nol ¦ Flattest at zero | Turun terus ¦ Keeps falling | Paling besar ¦ Highest |
+| Chebyshev | Riak rata $\varepsilon$ ¦ Even ripple $\varepsilon$ | Turun terus ¦ Keeps falling | Lebih kecil ¦ Lower |
+| Eliptik ¦ Elliptic | Riak rata ¦ Even ripple | Riak rata, dengan nol ¦ Even ripple, with zeros | Paling kecil ¦ Lowest |
 # Tantangan ¦ Challenges
-{ Di $\Omega \gg \Omega_p$, berapa dB keunggulan Chebyshev atas Butterworth dengan orde dan redaman tepi yang sama? ¦ For $\Omega \gg \Omega_p$, by how many dB does Chebyshev beat a Butterworth of the same order and edge loss?
-. Butterworth: $\varepsilon^2x^{2N}$. Chebyshev: $T_N(x) \approx 2^{N-1}x^N$ untuk $x$ besar (koefisien utama dari rekursi $2xT_N$), jadi $\varepsilon^22^{2(N-1)}x^{2N}$. ¦ Butterworth: $\varepsilon^2x^{2N}$. Chebyshev: $T_N(x) \approx 2^{N-1}x^N$ for large $x$ (the leading coefficient from the recursion $2xT_N$), so $\varepsilon^22^{2(N-1)}x^{2N}$.
-. Selisihnya $20(N-1)\log_{10}2 = 6.02(N-1)$ dB. Orde 5 unggul 24 dB. Kemiringan akhirnya sama, $20N$ dB per dekade, tapi Chebyshev mulai lebih cepat. ¦ The difference is $20(N-1)\log_{10}2 = 6.02(N-1)$ dB. Order 5 wins by 24 dB. The final slope is the same, $20N$ dB per decade, but Chebyshev gets going sooner.
+{ **Seberapa besar keunggulannya?** Untuk $\Omega \gg \Omega_p$, berapa dB keunggulan Chebyshev atas Butterworth dengan orde dan redaman tepi yang sama? ¦ **How large is the advantage?** For $\Omega \gg \Omega_p$, by how many dB does Chebyshev beat a Butterworth of the same order and edge loss?
+. **Langkah 1: bandingkan penyebutnya.** Untuk Butterworth suku yang besar adalah $\varepsilon^2x^{2N}$ dengan $x = \Omega/\Omega_p$. Untuk Chebyshev $T_N(x) \approx 2^{N-1}x^N$, karena setiap langkah rekursinya mengalikan dengan $2x$. Jadi sukunya $\varepsilon^22^{2(N-1)}x^{2N}$. ¦ **Step 1: compare the denominators.** For Butterworth the large term is $\varepsilon^2x^{2N}$ with $x = \Omega/\Omega_p$. For Chebyshev $T_N(x) \approx 2^{N-1}x^N$, because each step of the recursion multiplies by $2x$. So its term is $\varepsilon^22^{2(N-1)}x^{2N}$.
+. **Langkah 2: selisihnya.** $20(N-1)\log_{10}2 = 6.02(N-1)$ dB. Orde 5 unggul 24 dB. ¦ **Step 2: the difference.** $20(N-1)\log_{10}2 = 6.02(N-1)$ dB. Order 5 wins by 24 dB.
+. **Artinya.** Kemiringan akhirnya sama, $20N$ dB per dekade. Chebyshev hanya mulai turun lebih awal. ¦ **What it means.** The final slope is the same, $20N$ dB per decade. Chebyshev merely starts to fall earlier.
 }
-{ Transformasi $z^{-1} \to \frac{z^{-1}-\alpha}{1-\alpha z^{-1}}$ mengubah low-pass digital jadi low-pass lain. Buktikan kestabilan terjaga, dan cari $\alpha$ untuk memindahkan $\omega_c$ dari $\theta$ ke $\omega$. ¦ The transformation $z^{-1} \to \frac{z^{-1}-\alpha}{1-\alpha z^{-1}}$ turns one digital low-pass into another. Prove that it preserves stability, and find the $\alpha$ that moves $\omega_c$ from $\theta$ to $\omega$.
-. Ini all-pass, jadi lingkaran satuan ke lingkaran satuan. Untuk $|\alpha| < 1$ all-pass kausal stabil punya $|G(z)| < 1$ di luar lingkaran (prinsip maksimum), jadi bagian dalam dipetakan ke bagian dalam. $\blacksquare$ ¦ This is an all-pass, so the unit circle maps to the unit circle. For $|\alpha| < 1$ a causal stable all-pass has $|G(z)| < 1$ outside the circle (maximum principle), so inside maps to inside. $\blacksquare$
-. $e^{-j\theta} = \frac{e^{-j\omega}-\alpha}{1-\alpha e^{-j\omega}}$. Selesaikan untuk $\alpha$ dan keluarkan setengah sudutnya: ¦ $e^{-j\theta} = \frac{e^{-j\omega}-\alpha}{1-\alpha e^{-j\omega}}$. Solve for $\alpha$ and pull out half angles:
+{ **Filter yang bisa diputar.** Penggantian $z^{-1} \to \frac{z^{-1}-\alpha}{1-\alpha z^{-1}}$ mengubah sebuah low-pass digital menjadi low-pass lain. Buktikan bahwa kestabilannya terjaga, dan cari $\alpha$ yang memindahkan frekuensi potong dari $\theta$ ke $\omega$. ¦ **A tunable filter.** The substitution $z^{-1} \to \frac{z^{-1}-\alpha}{1-\alpha z^{-1}}$ turns one digital low-pass into another. Prove that it preserves stability, and find the $\alpha$ that moves the cut-off from $\theta$ to $\omega$.
+. **Langkah 1: kestabilan.** Penggantinya sebuah all-pass, jadi lingkaran satuan dipetakan ke lingkaran satuan. Untuk $\lvert\alpha\rvert < 1$ all-pass yang kausal dan stabil besarnya kurang dari 1 di luar lingkaran, menurut prinsip maksimum. Jadi bagian dalam dipetakan ke bagian dalam, dan kutubnya tetap di dalam. $\blacksquare$ ¦ **Step 1: stability.** The substitute is an all-pass, so the unit circle maps to the unit circle. For $\lvert\alpha\rvert < 1$ a causal, stable all-pass has magnitude below 1 outside the circle, by the maximum principle. So the inside maps to the inside, and the poles stay inside. $\blacksquare$
+. **Langkah 2: cari $\alpha$.** Syaratnya $e^{-j\theta} = \frac{e^{-j\omega}-\alpha}{1-\alpha e^{-j\omega}}$. Selesaikan untuk $\alpha$ dan keluarkan setengah sudutnya: ¦ **Step 2: find $\alpha$.** The condition is $e^{-j\theta} = \frac{e^{-j\omega}-\alpha}{1-\alpha e^{-j\omega}}$. Solve for $\alpha$ and take out half the angles:
 = \alpha = \frac{e^{-j\omega}-e^{-j\theta}}{1-e^{-j(\theta+\omega)}} = \frac{\sin\frac{\theta-\omega}{2}}{\sin\frac{\theta+\omega}{2}}
-. Satu angka menggeser frekuensi putus filter yang sedang jalan. Itu cara membuat filter yang bisa diputar. ¦ One number moves the cutoff of a running filter. That is how tunable filters are made.
+. **Artinya.** Satu bilangan menggeser frekuensi potong filter yang sedang berjalan. ¦ **What it means.** A single number moves the cut-off of a running filter.
 }
-{ Buktikan bahwa filter IIR kausal stabil (dengan kutub di luar $z = 0$) nggak mungkin punya fase lurus tepat. ¦ Prove that a causal stable IIR filter (with poles away from $z = 0$) cannot have exactly linear phase.
-. Fase lurus dengan $h$ real berarti $h$ simetris terhadap suatu titik $\frac M2$: $h[n] = \pm h[M-n]$. (Fungsi $e^{j\omega M/2}H$ real atau murni imajiner, dan DTFT dari $h[n]$ dan $h[M-n]$ jadi sama sampai tanda.) ¦ Linear phase with real $h$ means that $h$ is symmetric about some point $\frac M2$: $h[n] = \pm h[M-n]$. (The function $e^{j\omega M/2}H$ is real or purely imaginary, so the DTFTs of $h[n]$ and $h[M-n]$ agree up to sign.)
-. Kausal: $h[n] = 0$ untuk $n < 0$. Dengan simetri, $h[n] = 0$ juga untuk $n > M$. Jadi panjangnya berhingga: FIR. $\blacksquare$ (Fungsi rasional membuat $M$ bilangan bulat.) ¦ Causal: $h[n] = 0$ for $n < 0$. By symmetry $h[n] = 0$ for $n > M$ too. So the length is finite: an FIR. $\blacksquare$ (Rational functions force $M$ to be a whole number.)
+{ **IIR dan fase lurus.** Buktikan bahwa filter IIR yang kausal dan stabil, dengan kutub di luar $z = 0$, tidak mungkin punya fase yang tepat lurus. ¦ **IIR and linear phase.** Prove that a causal, stable IIR filter, with poles away from $z = 0$, cannot have exactly linear phase.
+. **Langkah 1: fase lurus berarti simetri.** Kalau $h$ real dan fasenya lurus, fungsi $e^{j\omega M/2}H$ real atau murni imajiner untuk suatu $M$. Maka DTFT dari $h[n]$ dan $h[M-n]$ sama sampai tandanya, jadi $h[n] = \pm h[M-n]$. Untuk fungsi rasional $M$ bilangan bulat. ¦ **Step 1: linear phase means symmetry.** If $h$ is real and its phase linear, the function $e^{j\omega M/2}H$ is real or purely imaginary for some $M$. Then the DTFTs of $h[n]$ and $h[M-n]$ agree up to sign, so $h[n] = \pm h[M-n]$. For rational functions $M$ is a whole number.
+. **Langkah 2: pakai kausalitas.** $h[n] = 0$ untuk $n < 0$. Menurut simetri $h[n] = 0$ juga untuk $n > M$. Jadi $h$ berhingga panjangnya, dan filternya FIR. $\blacksquare$ ¦ **Step 2: use causality.** $h[n] = 0$ for $n < 0$. By symmetry $h[n] = 0$ for $n > M$ too. So $h$ has finite length, and the filter is an FIR. $\blacksquare$
 }
-? Chebyshev orde 4 dengan riak 0.5 dB. Penguatan DC-nya (dinormalkan supaya maksimum 0 dB)? ¦ A fourth-order Chebyshev with 0.5 dB ripple. Its DC gain (normalised to a maximum of 0 dB)?
+? Sebuah Chebyshev orde 4 punya riak 0.5 dB dan penguatan terbesar 0 dB. Berapa penguatannya di frekuensi nol? ¦ A fourth-order Chebyshev has a ripple of 0.5 dB and a maximum gain of 0 dB. What is its gain at zero frequency?
 + $-0.5$ dB
 - $0$ dB
 - $-3$ dB
 - $+0.5$ dB
-^ $T_4(0) = 1$. Untuk $N$ ganjil $T_N(0) = 0$ dan DC-nya 0 dB. ¦ $T_4(0) = 1$. For odd $N$, $T_N(0) = 0$ and the DC gain is 0 dB.
-? $T_3(x)$?
+^ $T_4(0) = 1$, jadi di sana riaknya di titik terendah. Untuk $N$ ganjil $T_N(0) = 0$, dan penguatannya 0 dB. ¦ $T_4(0) = 1$, so there the ripple is at its lowest point. For odd $N$, $T_N(0) = 0$, and the gain is 0 dB.
+? Apa bentuk polinom Chebyshev $T_3(x)$? ¦ What is the Chebyshev polynomial $T_3(x)$?
 + $4x^3 - 3x$
 - $x^3$
 - $2x^2 - 1$
 - $3x - 4x^3$
-^ $2x(2x^2-1) - x$.
-? Untuk spesifikasi yang sama, mana yang ordenya paling kecil? ¦ For the same specification, which has the lowest order?
-+ Eliptik ¦ Elliptic
-- Butterworth
-- Chebyshev
-- Semuanya sama ¦ All the same
+^ $T_3 = 2xT_2 - T_1 = 2x(2x^2-1) - x$.
+? Untuk spesifikasi yang sama, filter mana yang ordenya paling kecil? ¦ For the same specification, which filter has the lowest order?
++ Eliptik ¦ The elliptic filter
+- Butterworth ¦ The Butterworth filter
+- Chebyshev ¦ The Chebyshev filter
+- Semuanya sama ¦ They are all the same
 ^ Riaknya dibagi rata di kedua pita, dan nolnya ditaruh di pita henti. ¦ Its ripple is spread over both bands, and its zeros sit in the stopband.
-? Band-pass dari prototipe low-pass orde 3 punya orde... ¦ A band-pass from a third-order low-pass prototype has order...
+? Sebuah band-pass dibuat dari prototipe low-pass orde 3. Berapa ordenya? ¦ A band-pass is made from a third-order low-pass prototype. What is its order?
 + 6
 - 3
 - 9
 - 4
-^ $s$ diganti fungsi berderajat dua. ¦ $s$ is replaced by a second-degree function.
-? Kenapa tepi pita dilengkungkan **sebelum** mendesain? ¦ Why are band edges prewarped **before** designing?
-+ Supaya setelah bilinear jatuh tepat di frekuensi yang diminta ¦ So that they land exactly on the requested frequencies after the bilinear transform
-- Supaya stabil ¦ For stability
+^ $s$ diganti dengan fungsi berderajat dua, jadi setiap kutub menjadi dua. ¦ $s$ is replaced by a function of degree two, so each pole becomes two.
+? Mengapa tepi pitanya dilengkungkan **sebelum** filternya dirancang? ¦ Why are the band edges prewarped **before** the filter is designed?
++ Supaya setelah transformasi bilinear jatuh tepat di frekuensi yang diminta ¦ So that after the bilinear transform they land exactly on the requested frequencies
+- Supaya filternya stabil ¦ To make the filter stable
 - Untuk mencegah aliasing ¦ To prevent aliasing
 - Supaya fasenya lurus ¦ To make the phase linear
-^ Bilinear sendiri selalu stabil dan bebas aliasing. ¦ The bilinear transform itself is always stable and free of aliasing.
-? Riak pita lolos dikecilkan, orde tetap. Pita transisinya... ¦ The passband ripple is reduced at the same order. The transition band...
-+ Melebar ¦ Gets wider
-- Menyempit ¦ Gets narrower
-- Tetap ¦ Stays the same
-- Hilang ¦ Disappears
-^ $\varepsilon$ yang lebih kecil juga mengecilkan $\varepsilon T_N$ di pita henti. ¦ A smaller $\varepsilon$ also shrinks $\varepsilon T_N$ in the stopband.
-`),f("fir-jendela","dsp","Desain FIR dengan jendela ¦ FIR design by windowing","Potong respons ideal, dan pilih gunting yang tepat. ¦ Cut the ideal response, and choose the right scissors.",String.raw`
-. FIR selalu stabil dan bisa punya fase yang tepat lurus. Cara tercepat membuatnya: ambil respons impuls ideal $h_d[n]$ yang tak hingga, geser, lalu kalikan dengan **jendela** $w[n]$ sepanjang $M+1$. ¦ An FIR is always stable and can have exactly linear phase. The quickest way to make one: take the infinite ideal impulse response $h_d[n]$, shift it, and multiply by a **window** $w[n]$ of length $M+1$.
+^ Transformasi bilinear sendiri selalu menjaga kestabilan dan bebas aliasing. ¦ The bilinear transform itself always preserves stability and is free of aliasing.
+? Riak pita lolos dikecilkan, dan ordenya tetap. Apa yang terjadi pada pita transisinya? ¦ The passband ripple is reduced at the same order. What happens to the transition band?
++ Melebar ¦ It gets wider
+- Menyempit ¦ It gets narrower
+- Tidak berubah ¦ It stays the same
+- Menghilang ¦ It disappears
+^ $\varepsilon$ yang lebih kecil juga mengecilkan $\varepsilon T_N$ di pita henti, jadi redaman yang diminta baru tercapai lebih jauh. ¦ A smaller $\varepsilon$ also shrinks $\varepsilon T_N$ in the stopband, so the required attenuation is reached further out.
+`),f("fir-jendela","dsp","Desain FIR dengan jendela ¦ FIR design by windowing","Bab ini menjelaskan cara tercepat membuat filter FIR dengan fase lurus: potong respons impuls ideal dengan sebuah jendela yang dipilih dengan tepat. ¦ This chapter explains the quickest way to make a linear-phase FIR filter: cut the ideal impulse response with a well-chosen window.",String.raw`
+. Filter FIR punya dua kelebihan yang tidak dimiliki IIR. Ia selalu stabil, dan fasenya bisa tepat lurus, sehingga bentuk sinyalnya utuh. Harganya koefisien yang lebih banyak. ¦ An FIR filter has two advantages that an IIR lacks. It is always stable, and its phase can be exactly linear, so that the shape of the signal stays intact. The price is more coefficients.
+. Cara tercepat membuatnya berangkat dari filter yang kita inginkan. Respons impuls low-pass ideal adalah $\frac{\sin\omega_cn}{\pi n}$, seperti di [bab filter ideal](#/signals/lessons/filter-ideal). Panjangnya tak hingga, jadi kita geser ke kanan dan potong. Memotong sama dengan mengalikan dengan sebuah jendela. ¦ The quickest way to make one starts from the filter we want. The impulse response of an ideal low-pass is $\frac{\sin\omega_cn}{\pi n}$, as in the [chapter on ideal filters](#/signals/lessons/filter-ideal). Its length is infinite, so we shift it right and cut it. Cutting is the same as multiplying by a window.
+: Jendela $w[n]$ ¦ Window $w[n]$ :: Barisan yang nol di luar $0 \le n \le M$. Jendela **persegi** bernilai 1 di dalamnya, dan jendela lain turun halus ke arah ujung. ¦ A sequence that is zero outside $0 \le n \le M$. The **rectangular** window is 1 inside, and other windows fall smoothly towards the ends.
+. Dengan $h_d$ respons yang diinginkan, filternya menjadi ¦ With $h_d$ the desired response, the filter becomes
 = h[n] = w[n]\,\frac{\sin\omega_c(n-M/2)}{\pi(n-M/2)}, \qquad 0 \le n \le M
+. Filter ini punya $M+1$ koefisien. Bilangan $M$ disebut ordenya, dan $\frac M2$ adalah titik tengahnya. ¦ This filter has $M+1$ coefficients. The number $M$ is called its order, and $\frac M2$ is its midpoint.
 # Fase lurus dari simetri ¦ Linear phase from symmetry
-{! Kalau $h[n] = h[M-n]$ dan real, maka $H(e^{j\omega}) = e^{-j\omega M/2}A(\omega)$ dengan $A$ real. ¦ If $h[n] = h[M-n]$ and real, then $H(e^{j\omega}) = e^{-j\omega M/2}A(\omega)$ with $A$ real.
-. **Asumsi:** $h$ real, panjang $M+1$. ¦ **Assumption:** $h$ real, length $M+1$.
-. Pasangkan suku $n$ dengan $M-n$ dan keluarkan $e^{-j\omega M/2}$: ¦ Pair term $n$ with $M-n$ and pull out $e^{-j\omega M/2}$:
+{! Kalau $h[n] = h[M-n]$ dan real, maka $H(e^{j\omega}) = e^{-j\omega M/2}A(\omega)$ dengan $A$ real. ¦ If $h[n] = h[M-n]$ and is real, then $H(e^{j\omega}) = e^{-j\omega M/2}A(\omega)$ with $A$ real.
+. **Asumsi:** $h$ real dan panjangnya $M+1$. ¦ **Assumption:** $h$ is real and has length $M+1$.
+. **Bukti.** Pasangkan suku $n$ dengan suku $M-n$, yang koefisiennya sama, dan keluarkan $e^{-j\omega M/2}$: ¦ **Proof.** Pair term $n$ with term $M-n$, which has the same coefficient, and take out $e^{-j\omega M/2}$:
 = h[n]\left(e^{-j\omega n} + e^{-j\omega(M-n)}\right) = 2h[n]\,e^{-j\omega M/2}\cos\left(\omega\left(\tfrac M2-n\right)\right)
-. Jumlah semua kosinusnya real. $\blacksquare$ Kalau antisimetris, $h[n] = -h[M-n]$, hasilnya sinus dan faktor $j$: fasenya lurus ditambah $90°$. ¦ The sum of all the cosines is real. $\blacksquare$ If antisymmetric, $h[n] = -h[M-n]$, the result is sines and a factor $j$: linear phase plus $90°$.
-. **Batas berlakunya:** simetri memaksa beberapa nol. $M$ ganjil dan simetris: $\cos\left(\pi(\tfrac M2-n)\right) = 0$, jadi $H(-1) = 0$ dan **high-pass mustahil**. Antisimetris: $H(1) = 0$, jadi low-pass mustahil. ¦ **Where it stops:** symmetry forces some zeros. $M$ odd and symmetric: $\cos\left(\pi(\tfrac M2-n)\right) = 0$, so $H(-1) = 0$ and a **high-pass is impossible**. Antisymmetric: $H(1) = 0$, so a low-pass is impossible.
+. Jumlah semua kosinusnya real. $\blacksquare$ ¦ The sum of all the cosines is real. $\blacksquare$
+. **Artinya.** Faktor $e^{-j\omega M/2}$ hanya menunda sebanyak $\frac M2$ sampel. Kalau filternya antisimetris, $h[n] = -h[M-n]$, hasilnya sinus dengan faktor $j$, jadi fasenya lurus ditambah $90°$. ¦ **What it means.** The factor $e^{-j\omega M/2}$ only delays by $\frac M2$ samples. If the filter is antisymmetric, $h[n] = -h[M-n]$, the result is sines with a factor $j$, so the phase is linear plus $90°$.
+. **Batas berlakunya:** simetri memaksa adanya beberapa nol. Untuk $M$ ganjil dan simetris $\cos\left(\pi(\tfrac M2-n)\right) = 0$, jadi $H = 0$ di $\omega = \pi$ dan **high-pass tidak mungkin**. Untuk antisimetris $H = 0$ di $\omega = 0$, jadi low-pass tidak mungkin. ¦ **Where it stops:** symmetry forces some zeros. For odd $M$ and a symmetric filter $\cos\left(\pi(\tfrac M2-n)\right) = 0$, so $H = 0$ at $\omega = \pi$ and a **high-pass is impossible**. For an antisymmetric one $H = 0$ at $\omega = 0$, so a low-pass is impossible.
 }
 # Apa yang dilakukan jendela ¦ What a window does
-{! Respons yang didapat adalah konvolusi yang diinginkan dengan spektrum jendela: $H = \frac{1}{2\pi}H_d * W$. Karena itu riaknya nggak bergantung pada $M$, sedangkan lebar transisinya sebanding dengan $\frac1M$. ¦ The response you get is the desired one convolved with the window's spectrum: $H = \frac{1}{2\pi}H_d * W$. So the ripple does not depend on $M$, while the transition width is proportional to $\frac1M$.
-. **Asumsi:** $M$ cukup besar, dan $W(\omega) \approx M\,V(\omega M)$ dengan bentuk $V$ tetap (jendela yang direntangkan). ¦ **Assumption:** $M$ large, and $W(\omega) \approx M\,V(\omega M)$ with a fixed shape $V$ (a stretched window).
-. Perkalian di waktu adalah konvolusi di frekuensi. Untuk low-pass, di dekat $\omega_c$, ¦ Multiplication in time is convolution in frequency. For a low-pass, near $\omega_c$,
+. Pemotongan tidak gratis. Di frekuensi, spektrum sebuah jendela punya satu puncak lebar di tengah dan banyak puncak kecil di sampingnya. ¦ Cutting is not free. In frequency, the spectrum of a window has one broad peak in the centre and many small peaks beside it.
+: Lobus utama ¦ Main lobe :: Puncak di tengah spektrum jendela $W(\omega)$. Lebarnya menentukan lebar pita transisi filternya. ¦ The central peak of the window’s spectrum $W(\omega)$. Its width determines the width of the filter’s transition band.
+: Lobus samping ¦ Side lobes :: Puncak-puncak kecil di sebelahnya. Luasnya menentukan riak filternya. ¦ The small peaks beside it. Their area determines the ripple of the filter.
+{! Respons yang didapat adalah konvolusi respons yang diinginkan dengan spektrum jendela: $H = \frac{1}{2\pi}H_d * W$. Karena itu riaknya tidak bergantung pada $M$, sedangkan lebar transisinya sebanding dengan $\frac1M$. ¦ The response we get is the desired response convolved with the window’s spectrum: $H = \frac{1}{2\pi}H_d * W$. So the ripple does not depend on $M$, while the transition width is proportional to $\frac1M$.
+. **Asumsi:** $M$ cukup besar, dan $W(\omega) \approx M\,V(\omega M)$ dengan bentuk $V$ yang tetap. Itu berlaku kalau jendela yang sama direntangkan. ¦ **Assumption:** $M$ is large, and $W(\omega) \approx M\,V(\omega M)$ with a fixed shape $V$. This holds if the same window is stretched.
+. **Langkah 1: dari waktu ke frekuensi.** Perkalian di waktu menjadi [konvolusi di frekuensi](#/signals/lessons/fourier-diskrit). $H_d$ sebuah low-pass bernilai 1 lalu 0, jadi di dekat $\omega_c$ konvolusinya adalah integral dari $W$: ¦ **Step 1: from time to frequency.** Multiplication in time becomes [convolution in frequency](#/signals/lessons/fourier-diskrit). The $H_d$ of a low-pass is 1 and then 0, so near $\omega_c$ the convolution is an integral of $W$:
 = A(\omega) \approx \frac{1}{2\pi}\int_{\omega-\omega_c}^{\infty}W(\theta)\,d\theta = \frac{1}{2\pi}\int_{M(\omega-\omega_c)}^{\infty}V(u)\,du
-. Hanya hasil kali $M(\omega - \omega_c)$ yang muncul. Naikkan $M$ dan kurvanya menyempit di sekitar $\omega_c$, tapi **tingginya** sama persis. $\blacksquare$ ¦ Only the product $M(\omega - \omega_c)$ appears. Raise $M$ and the curve narrows around $\omega_c$, but its **heights** stay exactly the same. $\blacksquare$
-. **Batas berlakunya:** ini fenomena Gibbs lagi. Kamu nggak bisa membeli redaman dengan panjang, hanya dengan bentuk jendela yang lebih halus, dan jendela yang lebih halus punya lobus utama yang lebih lebar. ¦ **Where it stops:** this is the Gibbs phenomenon again. You cannot buy attenuation with length, only with a smoother window, and smoother windows have a wider main lobe.
+. **Langkah 2: baca hasilnya.** Hanya hasil kali $M(\omega - \omega_c)$ yang muncul. Kalau $M$ dinaikkan, kurvanya menyempit di sekitar $\omega_c$, tetapi **tinggi** riaknya sama persis. $\blacksquare$ ¦ **Step 2: read the result.** Only the product $M(\omega - \omega_c)$ appears. If $M$ is raised, the curve narrows around $\omega_c$, but the **height** of its ripple stays exactly the same. $\blacksquare$
+. **Artinya.** Ini [fenomena Gibbs](#/signals/lessons/deret-fourier) lagi. Redaman tidak bisa dibeli dengan panjang, hanya dengan bentuk jendela yang lebih halus. ¦ **What it means.** This is the [Gibbs phenomenon](#/signals/lessons/deret-fourier) again. Attenuation cannot be bought with length, only with a smoother window shape.
+. **Batas berlakunya:** jendela yang lebih halus punya lobus utama yang lebih lebar. Jadi untuk redaman yang sama tajamnya transisi kita tetap harus membayar dengan panjang. ¦ **Where it stops:** a smoother window has a wider main lobe. So to keep the transition equally sharp we still have to pay with length.
 }
-. Program ini mengukur apa yang benar-benar diberikan tiap jendela untuk 51 koefisien. ¦ This program measures what each window really delivers for 51 coefficients.
+. Program di bawah membuat low-pass dengan 51 koefisien memakai beberapa jendela yang umum, lalu mengukur berapa redaman dan lebar transisi yang benar-benar didapat. ¦ The program below makes a 51-coefficient low-pass with several common windows, then measures the attenuation and transition width that are really obtained.
 $ jendela.py
 > jendela
-& jendela Low-pass 51 koefisien dengan jendela Kaiser. $\beta = 0$ adalah jendela persegi. Naikkan $\beta$: redamannya membaik dan transisinya melebar. ¦ A 51-coefficient low-pass with a Kaiser window. $\beta = 0$ is the rectangular window. Raise $\beta$: attenuation improves and the transition widens.
-. Kaiser memberi satu kenop $\beta$ dan rumus empiris, dengan $A$ redaman dalam dB dan $\Delta\omega$ lebar transisi: ¦ Kaiser gives a single knob $\beta$ and empirical formulas, with $A$ the attenuation in dB and $\Delta\omega$ the transition width:
+& jendela Low-pass 51 koefisien dengan jendela Kaiser. $\beta = 0$ adalah jendela persegi. Naikkan $\beta$: redamannya membaik dan transisinya melebar. ¦ A 51-coefficient low-pass with a Kaiser window. $\beta = 0$ is the rectangular window. Raise $\beta$: the attenuation improves and the transition widens.
+. Jendela **Kaiser** punya satu parameter $\beta$ yang mengatur kehalusannya. James Kaiser juga memberi rumus empiris, artinya rumus yang dicocokkan dari banyak percobaan. Dengan $A$ redaman dalam dB dan $\Delta\omega$ lebar pita transisi: ¦ The **Kaiser** window has a single parameter $\beta$ that sets its smoothness. James Kaiser also gave empirical formulas, meaning formulas fitted to many experiments. With $A$ the attenuation in dB and $\Delta\omega$ the width of the transition band:
 = M \approx \frac{A-8}{2.285\,\Delta\omega}, \qquad \beta = 0.1102(A-8.7) \quad (A > 50)
-{= Low-pass: riak dan redaman 60 dB, pita lolos sampai $0.4\pi$, pita henti mulai $0.5\pi$. Rancang dengan Kaiser. ¦ A low-pass: 60 dB for ripple and attenuation, passband to $0.4\pi$, stopband from $0.5\pi$. Design it with Kaiser.
-. $\omega_c$ di tengah: $0.45\pi$. $\Delta\omega = 0.1\pi$. $\beta = 0.1102\cdot51.3 = 5.65$. $M = \frac{52}{2.285\cdot0.3142} = 72.4$, jadi $M = 74$ kalau kamu mau $M$ genap dan tunda bulat 37 sampel. ¦ $\omega_c$ in the middle: $0.45\pi$. $\Delta\omega = 0.1\pi$. $\beta = 0.1102\cdot51.3 = 5.65$. $M = \frac{52}{2.285\cdot0.3142} = 72.4$, so $M = 74$ if you want $M$ even and a whole delay of 37 samples.
-. Cek dengan program di atas: untuk $\beta = 5.65$ dan $M = 50$ transisinya $7.25\frac\pi M = 0.145\pi$ dengan 59.4 dB. Rumusnya memberi $\frac{52}{2.285\cdot50} = 0.145\pi$ ✓. ¦ Check against the program above: for $\beta = 5.65$ and $M = 50$ the transition is $7.25\frac\pi M = 0.145\pi$ with 59.4 dB. The formula gives $\frac{52}{2.285\cdot50} = 0.145\pi$ ✓.
+{= Rancang sebuah low-pass dengan jendela Kaiser. Riak dan redamannya 60 dB, pita lolosnya sampai $0.4\pi$, dan pita hentinya mulai $0.5\pi$. ¦ Design a low-pass with a Kaiser window. Its ripple and attenuation are 60 dB, its passband ends at $0.4\pi$, and its stopband starts at $0.5\pi$.
+. **Frekuensinya.** $\omega_c$ ditaruh di tengah, $0.45\pi$, dan $\Delta\omega = 0.1\pi = 0.3142$. ¦ **The frequencies.** $\omega_c$ is placed in the middle, $0.45\pi$, and $\Delta\omega = 0.1\pi = 0.3142$.
+. **Jendelanya.** $\beta = 0.1102\cdot51.3 = 5.65$, dan $M = \frac{52}{2.285\cdot0.3142} = 72.4$. Ambil $M = 74$ kalau $M$ harus genap, sehingga tundanya bulat, 37 sampel. ¦ **The window.** $\beta = 0.1102\cdot51.3 = 5.65$, and $M = \frac{52}{2.285\cdot0.3142} = 72.4$. Take $M = 74$ if $M$ must be even, so that the delay is a whole number, 37 samples.
+. **Periksa dengan program di atas.** Untuk $\beta = 5.65$ dan $M = 50$ transisi yang diukur $7.25\frac\pi M = 0.145\pi$ dengan redaman 59.4 dB. Rumusnya memberi $\frac{52}{2.285\cdot50} = 0.145\pi$ ✓. ¦ **Check with the program above.** For $\beta = 5.65$ and $M = 50$ the measured transition is $7.25\frac\pi M = 0.145\pi$ with an attenuation of 59.4 dB. The formula gives $\frac{52}{2.285\cdot50} = 0.145\pi$ ✓.
 }
-{= Pendiferensial digital: $H_d = j\omega$ untuk $|\omega| < \pi$. Cari $h_d[n]$, dan jelaskan kenapa $M$ ganjil lebih baik. ¦ A digital differentiator: $H_d = j\omega$ for $|\omega| < \pi$. Find $h_d[n]$, and explain why odd $M$ is better.
+{= Sebuah pengambil turunan digital punya $H_d = j\omega$ untuk $\lvert\omega\rvert < \pi$. Cari $h_d[n]$, dan jelaskan mengapa $M$ yang ganjil lebih baik. ¦ A digital differentiator has $H_d = j\omega$ for $\lvert\omega\rvert < \pi$. Find $h_d[n]$, and explain why an odd $M$ is better.
+. **Respons impulsnya.** Pakai DTFT balik dan integral parsial: ¦ **The impulse response.** Use the inverse DTFT and integration by parts:
 = h_d[n] = \frac{1}{2\pi}\int_{-\pi}^{\pi}j\omega\,e^{j\omega n}d\omega = \frac{\cos\pi n}{n} = \frac{(-1)^n}{n} \quad (n \ne 0), \qquad h_d[0] = 0
-. Antisimetris. Dengan $M$ genap, antisimetris memaksa $H = 0$ di 0 **dan** di $\pi$. Tapi $|H_d(\pi)| = \pi$, jadi galatnya besar di dekat $\pi$. Dengan $M$ ganjil hanya $H(0) = 0$, yang memang benar. Harganya: tundanya bukan bilangan bulat sampel. ¦ Antisymmetric. With $M$ even, antisymmetry forces $H = 0$ at 0 **and** at $\pi$. But $|H_d(\pi)| = \pi$, so the error is large near $\pi$. With $M$ odd only $H(0) = 0$, which is right anyway. The price: a delay that is not a whole number of samples.
+. **Pilih $M$.** Barisan ini antisimetris. Untuk $M$ genap simetri itu memaksa $H = 0$ di 0 **dan** di $\pi$. Tetapi $\lvert H_d(\pi)\rvert = \pi$, jadi galatnya besar di dekat $\pi$. Untuk $M$ ganjil hanya $H(0) = 0$, dan itu memang benar. Harganya tunda yang bukan bilangan bulat sampel. ¦ **Choose $M$.** This sequence is antisymmetric. For even $M$ that symmetry forces $H = 0$ at 0 **and** at $\pi$. But $\lvert H_d(\pi)\rvert = \pi$, so the error is large near $\pi$. For odd $M$ only $H(0) = 0$, which is right anyway. The price is a delay that is not a whole number of samples.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Arti ¦ Meaning |
+| $h[n] = w[n]\,h_d[n - \tfrac M2]$ | Metode jendela ¦ The window method |
+| $h[n] = h[M-n]$ | Fase lurus, tunda $\frac M2$ ¦ Linear phase, delay $\frac M2$ |
+| Lobus samping ¦ Side lobes | Menentukan riak, tidak bergantung pada $M$ ¦ Set the ripple, independent of $M$ |
+| Lobus utama ¦ Main lobe | Menentukan lebar transisi, sebanding dengan $\frac1M$ ¦ Sets the transition width, proportional to $\frac1M$ |
+| $M \approx \frac{A-8}{2.285\,\Delta\omega}$ | Rumus Kaiser untuk panjangnya ¦ Kaiser’s formula for the length |
 # Tantangan ¦ Challenges
-{ Buktikan bahwa jendela persegi memberi galat kuadrat rata-rata $\frac{1}{2\pi}\int|H_d-H|^2$ terkecil untuk panjang yang diberikan. Lalu kenapa hampir nggak ada yang memakainya? ¦ Prove that the rectangular window gives the smallest mean-square error $\frac{1}{2\pi}\int|H_d-H|^2$ for a given length. Then why does almost no one use it?
-. Parseval: galatnya $\sum_{n}|h_d[n]-h[n]|^2 = \sum_{0}^{M}|h_d-h|^2 + \sum_{\text{luar}}|h_d|^2$. Suku kedua nggak bisa diubah, dan suku pertama nol tepat kalau $h = h_d$ di dalam. $\blacksquare$ ¦ Parseval: the error is $\sum_{n}|h_d[n]-h[n]|^2 = \sum_{0}^{M}|h_d-h|^2 + \sum_{\text{outside}}|h_d|^2$. The second term cannot be changed, and the first is zero exactly when $h = h_d$ inside. $\blacksquare$
-. Galat kuadrat menoleransi puncak 9% asal sempit. Spesifikasi filter bicara tentang galat **terbesar**. Ukuran yang salah memberi desain optimal yang salah. ¦ Square error tolerates a 9% peak as long as it is narrow. Filter specifications talk about the **largest** error. The wrong measure gives the wrong optimal design.
+{ **Terbaik menurut ukuran yang salah.** Buktikan bahwa untuk panjang yang diberikan jendela persegi memberi galat kuadrat rata-rata $\frac{1}{2\pi}\int\lvert H_d-H\rvert^2$ yang terkecil. Lalu mengapa hampir tidak ada yang memakainya? ¦ **Best by the wrong measure.** Prove that for a given length the rectangular window gives the smallest mean-square error $\frac{1}{2\pi}\int\lvert H_d-H\rvert^2$. Then why does almost no one use it?
+. **Langkah 1: pakai Parseval.** Galatnya $\sum_{n}\lvert h_d[n]-h[n]\rvert^2 = \sum_{0}^{M}\lvert h_d-h\rvert^2 + \sum_{n \notin [0,M]}\lvert h_d\rvert^2$. Suku kedua tidak bisa diubah, dan suku pertama nol tepat kalau $h = h_d$ di dalamnya. $\blacksquare$ ¦ **Step 1: use Parseval.** The error is $\sum_{n}\lvert h_d[n]-h[n]\rvert^2 = \sum_{0}^{M}\lvert h_d-h\rvert^2 + \sum_{n \notin [0,M]}\lvert h_d\rvert^2$. The second term cannot be changed, and the first is zero exactly when $h = h_d$ inside. $\blacksquare$
+. **Artinya.** Galat kuadrat memaafkan puncak 9% asalkan sempit. Spesifikasi filter berbicara tentang galat yang **terbesar**. Ukuran yang salah memberi rancangan terbaik yang salah. ¦ **What it means.** Square error forgives a peak of 9% as long as it is narrow. Filter specifications speak of the **largest** error. The wrong measure gives the wrong best design.
 }
-{ Jendela Hann adalah $w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{M}$. Jelaskan dari spektrumnya kenapa lobus sampingnya turun jauh lebih cepat dari jendela persegi. ¦ The Hann window is $w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{M}$. Explain from its spectrum why its side lobes fall much faster than those of the rectangular window.
-. Pusatkan jendelanya di 0: $w = \tfrac12 + \tfrac12\cos\frac{2\pi n}{M}$. Kosinus menggeser spektrum: $W = \tfrac12D(\omega) + \tfrac14D(\omega-\delta) + \tfrac14D(\omega+\delta)$ dengan $\delta = \frac{2\pi}{M}$. Untuk $M$ besar $D(\omega) \approx \frac{\sin(\omega M/2)}{\omega/2}$, dan pergeseran $\delta$ membalik tanda sinusnya: ¦ Centre the window at 0: $w = \tfrac12 + \tfrac12\cos\frac{2\pi n}{M}$. The cosine shifts the spectrum: $W = \tfrac12D(\omega) + \tfrac14D(\omega-\delta) + \tfrac14D(\omega+\delta)$ with $\delta = \frac{2\pi}{M}$. For large $M$, $D(\omega) \approx \frac{\sin(\omega M/2)}{\omega/2}$, and a shift by $\delta$ flips the sign of the sine:
+{ **Mengapa Hann lebih halus.** Jendela Hann adalah $w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{M}$. Jelaskan dari spektrumnya mengapa lobus sampingnya turun jauh lebih cepat daripada jendela persegi. ¦ **Why Hann is smoother.** The Hann window is $w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{M}$. Explain from its spectrum why its side lobes fall much faster than those of the rectangular window.
+. **Langkah 1: tiga salinan.** Pusatkan jendelanya di 0, sehingga $w = \tfrac12 + \tfrac12\cos\frac{2\pi n}{M}$. Kosinus menggeser spektrum, jadi $W = \tfrac12D(\omega) + \tfrac14D(\omega-\delta) + \tfrac14D(\omega+\delta)$ dengan $\delta = \frac{2\pi}{M}$ dan $D$ spektrum jendela persegi. ¦ **Step 1: three copies.** Centre the window at 0, so that $w = \tfrac12 + \tfrac12\cos\frac{2\pi n}{M}$. The cosine shifts the spectrum, so $W = \tfrac12D(\omega) + \tfrac14D(\omega-\delta) + \tfrac14D(\omega+\delta)$ with $\delta = \frac{2\pi}{M}$ and $D$ the spectrum of the rectangular window.
+. **Langkah 2: jumlahkan.** Untuk $M$ besar $D(\omega) \approx \frac{\sin(\omega M/2)}{\omega/2}$, dan pergeseran sebesar $\delta$ membalik tanda sinusnya: ¦ **Step 2: add them.** For large $M$, $D(\omega) \approx \frac{\sin(\omega M/2)}{\omega/2}$, and a shift by $\delta$ flips the sign of the sine:
 = W \approx \sin\tfrac{\omega M}{2}\left[\frac1\omega - \frac{1/2}{\omega-\delta} - \frac{1/2}{\omega+\delta}\right] = -\sin\tfrac{\omega M}{2}\,\frac{\delta^2}{\omega(\omega^2-\delta^2)}
-. Suku $\frac1\omega$ saling hapus dan tersisa $\frac{1}{\omega^3}$: 18 dB per oktaf, bukan 6. Penyebabnya di waktu: jendela Hann dan turunannya sama-sama nol di ujung. ¦ The $\frac1\omega$ terms cancel and $\frac{1}{\omega^3}$ remains: 18 dB per octave instead of 6. The reason in time: the Hann window and its derivative both vanish at the ends.
+. **Artinya.** Suku $\frac1\omega$ saling menghapus dan tersisa $\frac{1}{\omega^3}$, yaitu 18 dB per oktaf dan bukan 6. Penyebabnya terlihat di waktu: jendela Hann dan turunannya sama-sama nol di ujungnya. ¦ **What it means.** The $\frac1\omega$ terms cancel and $\frac{1}{\omega^3}$ remains, which is 18 dB per octave instead of 6. The reason is visible in time: the Hann window and its derivative both vanish at the ends.
 }
-{ Dari low-pass $h$ dengan $M$ genap, buat high-pass dengan dua cara, dan bedakan frekuensi putusnya. ¦ From a low-pass $h$ with $M$ even, make a high-pass in two ways, and compare the cutoffs.
-. **Pengurangan:** $g[n] = \delta[n-\frac M2] - h[n]$. $G = e^{-j\omega M/2}(1 - A(\omega))$: frekuensi putusnya tetap $\omega_c$, dan riak pita lolos bertukar dengan riak pita henti. Butuh $M$ genap supaya $\frac M2$ bulat. ¦ **Subtraction:** $g[n] = \delta[n-\frac M2] - h[n]$. $G = e^{-j\omega M/2}(1 - A(\omega))$: the cutoff stays $\omega_c$, and passband and stopband ripple swap. It needs $M$ even so that $\frac M2$ is whole.
-. **Pembalikan:** $g[n] = (-1)^nh[n]$ menggeser spektrumnya sebesar $\pi$: frekuensi putusnya jadi $\pi - \omega_c$. ¦ **Modulation:** $g[n] = (-1)^nh[n]$ shifts the spectrum by $\pi$: the cutoff becomes $\pi - \omega_c$.
+{ **Dari low-pass ke high-pass.** Dari low-pass $h$ dengan $M$ genap, buat sebuah high-pass dengan dua cara, dan bandingkan frekuensi potongnya. ¦ **From low-pass to high-pass.** From a low-pass $h$ with even $M$, make a high-pass in two ways, and compare the cut-off frequencies.
+. **Cara 1: kurangkan.** $g[n] = \delta[n-\frac M2] - h[n]$ memberi $G = e^{-j\omega M/2}(1 - A(\omega))$. Frekuensi potongnya tetap $\omega_c$, dan riak pita lolos bertukar tempat dengan riak pita henti. $M$ harus genap supaya $\frac M2$ bulat. ¦ **Way 1: subtract.** $g[n] = \delta[n-\frac M2] - h[n]$ gives $G = e^{-j\omega M/2}(1 - A(\omega))$. The cut-off stays at $\omega_c$, and the passband and stopband ripples trade places. $M$ must be even so that $\frac M2$ is whole.
+. **Cara 2: balik tandanya.** $g[n] = (-1)^nh[n]$ menggeser spektrumnya sebesar $\pi$, jadi frekuensi potongnya menjadi $\pi - \omega_c$. ¦ **Way 2: flip the signs.** $g[n] = (-1)^nh[n]$ shifts the spectrum by $\pi$, so the cut-off becomes $\pi - \omega_c$.
 }
-? Panjang jendela persegi digandakan. Lonjakan di tepi pita... ¦ The rectangular window's length is doubled. The overshoot at the band edge...
-+ Tetap sekitar 9% ¦ Stays about 9%
-- Jadi separuh ¦ Halves
-- Jadi 4.5% ¦ Becomes 4.5%
-- Hilang ¦ Disappears
-^ Hanya lebar transisinya yang jadi separuh. ¦ Only the transition width halves.
-? Butuh redaman 50 dB. Jendela tersederhana yang cukup? ¦ You need 50 dB of attenuation. The simplest window that suffices?
-+ Hamming
-- Hann
-- Persegi ¦ Rectangular
-- Blackman
-^ Hann 44 dB, Hamming 53 dB. Blackman cukup tapi transisinya jauh lebih lebar. ¦ Hann 44 dB, Hamming 53 dB. Blackman suffices but has a much wider transition.
-? FIR simetris dengan 40 koefisien ($M = 39$). Apa yang nggak bisa dibuat? ¦ A symmetric FIR with 40 coefficients ($M = 39$). What can it not be?
-+ High-pass
-- Low-pass
-- Band-pass
+? Panjang jendela persegi digandakan. Apa yang terjadi pada lonjakan di tepi pitanya? ¦ The length of a rectangular window is doubled. What happens to the overshoot at the band edge?
++ Tetap sekitar 9% ¦ It stays about 9%
+- Menjadi separuhnya ¦ It halves
+- Menjadi seperempatnya ¦ It falls to a quarter
+- Menghilang ¦ It disappears
+^ Hanya lebar transisinya yang menjadi separuh. Tinggi riaknya ditentukan bentuk jendelanya. ¦ Only the transition width halves. The height of the ripple is set by the window shape.
+? Sebuah filter butuh redaman 50 dB. Jendela mana yang paling sederhana dan sudah cukup? ¦ A filter needs 50 dB of attenuation. Which is the simplest window that is enough?
++ Hamming ¦ The Hamming window
+- Hann ¦ The Hann window
+- Persegi ¦ The rectangular window
+- Blackman ¦ The Blackman window
+^ Hann memberi 44 dB dan Hamming 53 dB. Blackman juga cukup, tetapi transisinya jauh lebih lebar. ¦ Hann gives 44 dB and Hamming 53 dB. Blackman is enough too, but its transition is much wider.
+? Sebuah FIR simetris punya 40 koefisien, jadi $M = 39$. Filter apa yang tidak bisa dibuat dengannya? ¦ A symmetric FIR has 40 coefficients, so $M = 39$. Which filter can it not be?
++ High-pass ¦ A high-pass
+- Low-pass ¦ A low-pass
+- Band-pass ¦ A band-pass
 - Rata-rata bergerak ¦ A moving average
-^ $H(e^{j\pi}) = 0$ dipaksa simetrinya. ¦ Symmetry forces $H(e^{j\pi}) = 0$.
-? Lebar transisi dibagi dua, redaman tetap. $M$ harus... ¦ The transition width is halved at the same attenuation. $M$ must...
-+ Dua kali lipat ¦ Double
-- Empat kali lipat ¦ Quadruple
-- Tetap ¦ Stay the same
-- Bertambah 6 ¦ Increase by 6
-^ $M \propto \frac{1}{\Delta\omega}$.
-? $\beta$ Kaiser untuk $A = 80$ dB? ¦ Kaiser's $\beta$ for $A = 80$ dB?
+^ Untuk $M$ ganjil simetrinya memaksa $H(e^{j\pi}) = 0$, padahal high-pass harus meneruskan frekuensi itu. ¦ For odd $M$ the symmetry forces $H(e^{j\pi}) = 0$, yet a high-pass must pass that frequency.
+? Lebar pita transisi dibagi dua dengan redaman yang tetap. Apa yang harus terjadi pada $M$? ¦ The transition width is halved at the same attenuation. What must happen to $M$?
++ Menjadi dua kali lipat ¦ It must double
+- Menjadi empat kali lipat ¦ It must quadruple
+- Boleh tetap ¦ It may stay the same
+- Bertambah 6 ¦ It must increase by 6
+^ Menurut rumus Kaiser $M$ berbanding terbalik dengan $\Delta\omega$. ¦ By Kaiser’s formula $M$ is inversely proportional to $\Delta\omega$.
+? Berapa $\beta$ jendela Kaiser untuk $A = 80$ dB? ¦ What is the $\beta$ of a Kaiser window for $A = 80$ dB?
 + 7.86
 - 5.65
 - 8.8
 - 0
-^ $0.1102(80-8.7)$.
-? Riak pita lolos dan pita henti di metode jendela... ¦ In the window method the passband and stopband ripples...
-+ Selalu hampir sama besar ¦ Are always nearly equal
-- Bisa diatur terpisah ¦ Can be set separately
-- Selalu nol ¦ Are always zero
-- Berbanding terbalik ¦ Are inversely related
-^ Keduanya datang dari luas lobus samping yang sama. Metode optimal di materi berikutnya bisa membedakannya. ¦ Both come from the area of the same side lobes. The optimal method in the next lesson can separate them.
-`),f("fir-optimal","dsp","FIR optimal ¦ Optimal FIR filters","Filter terbaik dikenali dari galatnya yang berayun sama tinggi. ¦ The best filter can be recognised by an error that swings equally high everywhere.",String.raw`
-. Metode jendela memboroskan ketelitian: galatnya besar di tepi pita dan sangat kecil di tempat lain. Kalau galatnya diratakan, puncaknya turun. Pertanyaannya: seberapa rendah, dan bagaimana tahu kamu sudah sampai? ¦ The window method wastes precision: its error is large at the band edge and tiny elsewhere. Spread the error evenly and its peak drops. The questions: how low, and how do you know you have arrived?
-. Untuk FIR simetris dengan $M = 2L$, besarnya adalah polinom trigonometri: ¦ For a symmetric FIR with $M = 2L$ the amplitude is a trigonometric polynomial:
+^ $0.1102(80-8.7) = 7.86$.
+? Bagaimana hubungan riak pita lolos dan riak pita henti di metode jendela? ¦ How are the passband and stopband ripples related in the window method?
++ Keduanya selalu hampir sama besar ¦ They are always nearly equal
+- Keduanya bisa diatur terpisah ¦ They can be set separately
+- Keduanya selalu nol ¦ They are always zero
+- Keduanya berbanding terbalik ¦ They are inversely related
+^ Keduanya datang dari luas lobus samping yang sama. Metode optimal di bab berikutnya bisa membedakannya. ¦ Both come from the area of the same side lobes. The optimal method in the next chapter can treat them differently.
+`),f("fir-optimal","dsp","FIR optimal ¦ Optimal FIR filters","Bab ini menjelaskan cara mengenali filter FIR terbaik, yaitu dari galatnya yang berayun sama tinggi, dan algoritma Remez yang menemukannya. ¦ This chapter explains how to recognise the best FIR filter, by an error that swings equally high everywhere, and the Remez algorithm that finds it.",String.raw`
+. Lihat lagi galat filter dari [metode jendela](#/signals/lessons/fir-jendela). Di tepi pita galatnya besar, dan jauh dari sana sangat kecil. Itu pemborosan, seperti menekan meja yang pincang hanya di satu sudut. Kalau galatnya diratakan, puncaknya akan turun. ¦ Look again at the error of a filter from the [window method](#/signals/lessons/fir-jendela). At the band edge the error is large, and far from it very small. That is waste, like pressing on a wobbly table at only one corner. If the error is spread evenly, its peak will drop.
+. Jadi ada dua pertanyaan. Seberapa rendah puncaknya bisa turun? Dan bagaimana kita tahu bahwa kita sudah sampai di sana? ¦ So there are two questions. How low can the peak go? And how do we know when we have arrived?
+. Ambil FIR simetris dengan $M = 2L$. Dari bab sebelumnya $H = e^{-j\omega M/2}A(\omega)$ dengan $A$ real, dan $A$ sebuah jumlah kosinus: ¦ Take a symmetric FIR with $M = 2L$. From the previous chapter $H = e^{-j\omega M/2}A(\omega)$ with $A$ real, and $A$ is a sum of cosines:
 = A(\omega) = \sum_{k=0}^{L}a_k\cos k\omega = \sum_{k=0}^{L}c_k(\cos\omega)^k = P(x), \qquad x = \cos\omega
-. $\cos k\omega = T_k(\cos\omega)$, polinom Chebyshev lagi. Jadi masalahnya: cari polinom berderajat $L$ yang meminimalkan galat berbobot terbesar $\max|E(\omega)|$, $E = W(\omega)\left(H_d - A\right)$, di pita-pita yang dipedulikan. ¦ $\cos k\omega = T_k(\cos\omega)$, the Chebyshev polynomials again. So the problem is: find the polynomial of degree $L$ that minimises the largest weighted error $\max|E(\omega)|$, $E = W(\omega)\left(H_d - A\right)$, over the bands you care about.
+. Langkah kedua memakai $\cos k\omega = T_k(\cos\omega)$, dengan $T_k$ [polinom Chebyshev](#/signals/lessons/desain-iir). Jadi merancang filter ini sama dengan mencari sebuah **polinom** $P$ berderajat $L$. ¦ The second step uses $\cos k\omega = T_k(\cos\omega)$, with $T_k$ the [Chebyshev polynomial](#/signals/lessons/desain-iir). So designing this filter is the same as finding a **polynomial** $P$ of degree $L$.
+: Galat berbobot $E(\omega)$ ¦ Weighted error $E(\omega)$ :: $E = W(\omega)\left(H_d(\omega) - A(\omega)\right)$, dengan $H_d$ respons yang diinginkan. Bobot $W > 0$ menyatakan seberapa penting sebuah pita. ¦ $E = W(\omega)\left(H_d(\omega) - A(\omega)\right)$, with $H_d$ the desired response. The weight $W > 0$ states how important a band is.
+: Norma $\lVert E\rVert$ ¦ Norm $\lVert E\rVert$ :: Nilai terbesar dari $\lvert E(\omega)\rvert$ di pita-pita yang dipedulikan. Filter yang membuatnya sekecil mungkin disebut **optimal**. ¦ The largest value of $\lvert E(\omega)\rvert$ over the bands we care about. The filter that makes it as small as possible is called **optimal**.
+. Pita transisi sama sekali tidak ikut dihitung. Di sana filternya boleh melakukan apa saja. ¦ The transition band is not counted at all. There the filter may do as it likes.
 # Teorema alternasi ¦ The alternation theorem
-{! $A$ optimal kalau galatnya mencapai $\pm\|E\|$ dengan tanda bergantian di sedikitnya $L + 2$ titik. ¦ $A$ is optimal if its error reaches $\pm\|E\|$ with alternating signs at no fewer than $L + 2$ points.
-. **Asumsi:** pita-pitanya selang tertutup di $[0, \pi]$, $W > 0$ dan $H_d$ kontinu di tiap pita. $\|E\|$ adalah $\max|E|$. ¦ **Assumption:** the bands are closed intervals in $[0, \pi]$, with $W > 0$ and $H_d$ continuous on each. $\|E\|$ means $\max|E|$.
-. Misalkan ada $B$ yang lebih baik: $\|E_B\| < \|E_A\|$. Di titik alternasi $\omega_i$: $E_A(\omega_i) = \pm\|E_A\|$, dan $|E_B(\omega_i)|$ lebih kecil. Jadi ¦ Suppose some $B$ is better: $\|E_B\| < \|E_A\|$. At an alternation point $\omega_i$: $E_A(\omega_i) = \pm\|E_A\|$, and $|E_B(\omega_i)|$ is smaller. So
+{! $A$ optimal kalau galatnya mencapai $\pm\lVert E\rVert$ dengan tanda bergantian di sedikitnya $L + 2$ titik. ¦ $A$ is optimal if its error reaches $\pm\lVert E\rVert$ with alternating signs at no fewer than $L + 2$ points.
+. **Asumsi:** pitanya adalah selang tertutup di antara 0 dan $\pi$. Di setiap pita $W > 0$, dan $W$ serta $H_d$ kontinu. ¦ **Assumptions:** the bands are closed intervals between 0 and $\pi$. In each band $W > 0$, and $W$ and $H_d$ are continuous.
+. **Langkah 1: andaikan ada yang lebih baik.** Misalkan $B$ punya $\lVert E_B\rVert < \lVert E_A\rVert$. Di setiap titik alternasi $\omega_i$ berlaku $E_A(\omega_i) = \pm\lVert E_A\rVert$, sedangkan $\lvert E_B(\omega_i)\rvert$ lebih kecil. Jadi ¦ **Step 1: suppose something is better.** Let $B$ have $\lVert E_B\rVert < \lVert E_A\rVert$. At each alternation point $\omega_i$ we have $E_A(\omega_i) = \pm\lVert E_A\rVert$, while $\lvert E_B(\omega_i)\rvert$ is smaller. So
 = W(\omega_i)\left(B(\omega_i) - A(\omega_i)\right) = E_A(\omega_i) - E_B(\omega_i)
-. bertanda sama dengan $E_A(\omega_i)$. Polinom $B - A$ berganti tanda di $L+2$ titik berurutan, jadi punya sedikitnya $L+1$ akar. Derajatnya $\le L$, jadi $B - A \equiv 0$: kontradiksi. $\blacksquare$ ¦ has the sign of $E_A(\omega_i)$. The polynomial $B - A$ alternates in sign at $L+2$ consecutive points, so it has at least $L+1$ roots. Its degree is $\le L$, so $B - A \equiv 0$: a contradiction. $\blacksquare$
-. **Batas berlakunya:** ini arah "cukup". Arah sebaliknya juga benar: yang optimal **pasti** beralternasi $L+2$ kali, dan ia satu-satunya. Idenya: kalau alternasinya kurang, ada polinom berderajat $\le L$ yang bertanda sama dengan galatnya di semua puncak, dan menambahkannya sedikit menurunkan semua puncak sekaligus. ¦ **Where it stops:** this is the "sufficient" direction. The converse is true as well: the optimum **must** alternate $L+2$ times, and it is unique. The idea: with fewer alternations there is a polynomial of degree $\le L$ with the sign of the error at every peak, and adding a little of it lowers all the peaks at once.
+. bertanda sama dengan $E_A(\omega_i)$. ¦ has the same sign as $E_A(\omega_i)$.
+. **Langkah 2: hitung akarnya.** Polinom $B - A$ berganti tanda di $L+2$ titik yang berurutan, jadi punya sedikitnya $L+1$ akar. Tetapi derajatnya paling banyak $L$. Maka $B - A$ nol di mana-mana, dan itu bertentangan dengan pengandaiannya. $\blacksquare$ ¦ **Step 2: count the roots.** The polynomial $B - A$ alternates in sign at $L+2$ consecutive points, so it has at least $L+1$ roots. But its degree is at most $L$. Hence $B - A$ is zero everywhere, which contradicts the assumption. $\blacksquare$
+. **Artinya.** Kita tidak perlu membandingkan filter kita dengan semua filter lain. Cukup hitung berapa kali galatnya mencapai puncak dengan tanda bergantian. ¦ **What it means.** We need not compare our filter with all others. It is enough to count how often its error peaks with alternating signs.
+. **Batas berlakunya:** yang dibuktikan di sini hanya satu arah. Arah sebaliknya juga benar: filter optimal **pasti** beralternasi $L+2$ kali, dan hanya ada satu. Gagasannya begini. Kalau alternasinya kurang, ada polinom berderajat paling banyak $L$ yang bertanda sama dengan galatnya di semua puncak. Kalau polinom itu ditambahkan sedikit, semua puncaknya turun sekaligus. ¦ **Where it stops:** only one direction is proved here. The converse is true as well: the optimal filter **must** alternate $L+2$ times, and there is only one. The idea is this. With fewer alternations there is a polynomial of degree at most $L$ with the sign of the error at every peak. Adding a little of it lowers all the peaks at once.
 }
-{! (de la Vallée Poussin) Kalau galat suatu $A$ berganti tanda di $L+2$ titik dengan besar $e_1, \dots, e_{L+2}$, maka galat optimalnya sedikitnya $\min e_i$. ¦ (de la Vallée Poussin) If the error of some $A$ alternates in sign at $L+2$ points with magnitudes $e_1, \dots, e_{L+2}$, the optimal error is at least $\min e_i$.
-. **Asumsi:** sama seperti di atas. ¦ **Assumption:** as above.
-. Kalau ada $B$ dengan $\|E_B\| < \min e_i$, maka $E_A(\omega_i) - E_B(\omega_i)$ bertanda sama dengan $E_A(\omega_i)$ di semua titik, dan argumen akar yang sama memberi kontradiksi. $\blacksquare$ ¦ If some $B$ had $\|E_B\| < \min e_i$, then $E_A(\omega_i) - E_B(\omega_i)$ would have the sign of $E_A(\omega_i)$ at every point, and the same root argument gives a contradiction. $\blacksquare$
-. **Batas berlakunya:** ini batas bawah yang bisa dihitung kapan saja. Jadi algoritma bisa berhenti dengan **bukti** bahwa hasilnya paling jauh sekian persen dari yang terbaik. ¦ **Where it stops:** this is a lower bound you can compute at any moment. So an algorithm can stop with a **proof** that its result is within so many percent of the best.
+. Teorema berikutnya, dari Charles de la Vallée Poussin, memberi tahu kita seberapa dekat kita dengan yang optimal, bahkan sebelum kita menemukannya. ¦ The next theorem, by Charles de la Vallée Poussin, tells us how close we are to the optimum, even before we have found it.
+{! Kalau galat suatu $A$ berganti tanda di $L+2$ titik dengan besar $e_1, \dots, e_{L+2}$, maka galat optimalnya sedikitnya $\min e_i$. ¦ If the error of some $A$ alternates in sign at $L+2$ points with magnitudes $e_1, \dots, e_{L+2}$, the optimal error is at least $\min e_i$.
+. **Asumsi:** sama seperti di teorema alternasi. ¦ **Assumptions:** the same as in the alternation theorem.
+. **Bukti.** Andaikan ada $B$ dengan $\lVert E_B\rVert < \min e_i$. Maka $E_A(\omega_i) - E_B(\omega_i)$ bertanda sama dengan $E_A(\omega_i)$ di semua titik. Argumen tentang akar yang sama memberi kontradiksi. $\blacksquare$ ¦ **Proof.** Suppose there were a $B$ with $\lVert E_B\rVert < \min e_i$. Then $E_A(\omega_i) - E_B(\omega_i)$ has the same sign as $E_A(\omega_i)$ at every point. The same argument about roots gives a contradiction. $\blacksquare$
+. **Artinya.** Galat optimalnya terjepit: tidak lebih kecil dari puncak kita yang terendah, dan tidak lebih besar dari puncak kita yang tertinggi. ¦ **What it means.** The optimal error is squeezed in: no smaller than our lowest peak, and no larger than our highest peak.
+. **Batas berlakunya:** teorema ini hanya memberi batas bawah, bukan filternya. Tetapi berkat batas itu sebuah algoritma bisa berhenti dengan **bukti** bahwa hasilnya paling jauh sekian persen dari yang terbaik. ¦ **Where it stops:** this theorem gives only a lower bound, not the filter. But thanks to that bound an algorithm can stop with a **proof** that its result is within so many percent of the best.
 }
 # Algoritma Remez ¦ The Remez algorithm
-. Parks dan McClellan (1972) memakai ide itu berulang: ¦ Parks and McClellan (1972) apply that idea repeatedly:
-* Tebak $L+2$ titik. ¦ Guess $L+2$ points.
-* Selesaikan sistem linear $A(\omega_i) + \frac{(-1)^i\delta}{W(\omega_i)} = H_d(\omega_i)$: $L+2$ persamaan untuk $a_0, \dots, a_L$ dan $\delta$. ¦ Solve the linear system $A(\omega_i) + \frac{(-1)^i\delta}{W(\omega_i)} = H_d(\omega_i)$: $L+2$ equations for $a_0, \dots, a_L$ and $\delta$.
-* Cari puncak galat yang sebenarnya, pindahkan titiknya ke sana, ulangi. ¦ Find the true peaks of the error, move the points there, repeat.
-. $|\delta|$ selalu naik (ia batas bawah), dan galat terbesar turun, sampai keduanya bertemu. ¦ $|\delta|$ always rises (it is a lower bound) and the largest error falls, until the two meet.
+. Pada 1972 James McClellan dan Thomas Parks memakai gagasan itu berulang-ulang, dengan cara tukar titik dari Evgeny Remez: ¦ In 1972 James McClellan and Thomas Parks applied that idea repeatedly, using Evgeny Remez’s method of exchanging points:
+* **Tebak.** Pilih $L+2$ titik di kedua pita. ¦ **Guess.** Choose $L+2$ points in the two bands.
+* **Selesaikan.** Cari $a_0, \dots, a_L$ dan $\delta$ dari $L+2$ persamaan linear $A(\omega_i) + \frac{(-1)^i\delta}{W(\omega_i)} = H_d(\omega_i)$. Galatnya lalu tepat $\pm\delta$ di titik-titik itu. ¦ **Solve.** Find $a_0, \dots, a_L$ and $\delta$ from the $L+2$ linear equations $A(\omega_i) + \frac{(-1)^i\delta}{W(\omega_i)} = H_d(\omega_i)$. The error is then exactly $\pm\delta$ at those points.
+* **Tukar.** Di tempat lain galatnya lebih besar. Cari puncak yang sebenarnya, pindahkan titiknya ke sana, dan ulangi. ¦ **Exchange.** Elsewhere the error is larger. Find its true peaks, move the points there, and repeat.
+. Menurut teorema tadi $\lvert\delta\rvert$ adalah batas bawah untuk galat optimalnya. Di setiap putaran ia naik, sampai bertemu dengan galat terbesarnya. ¦ By that theorem $\lvert\delta\rvert$ is a lower bound for the optimal error. In every round it rises, until it meets the largest error.
 $ remez.py
 > remez
-. Lima putaran. Di putaran ketiga kita sudah tahu hasilnya paling jauh 8% dari optimal, tanpa pernah mengetahui yang optimal. ¦ Five rounds. By the third we already know the result is within 8% of the optimum, without ever having seen the optimum.
-& equiripple Galat filter 21 koefisien di pita lolos dan pita henti: optimal melawan jendela Kaiser dengan panjang sama. Pilih $\beta$ terbaik yang bisa kamu temukan. ¦ The error of a 21-coefficient filter in passband and stopband: optimal against a Kaiser window of the same length. Pick the best $\beta$ you can find.
-{= Di keluaran program: $L = 10$, 12 alternasi. Sebutkan di mana saja letaknya, dan kenapa nggak mungkin lebih dari $L + 3$ untuk low-pass. ¦ In the program's output: $L = 10$, 12 alternations. Say where they lie, and why a low-pass can never have more than $L + 3$.
-. $P(x)$ berderajat $L$, jadi $\frac{dA}{d\omega} = -\sin\omega\,P'(\cos\omega)$ nol di 0, $\pi$, dan paling banyak $L-1$ titik di antaranya: $L+1$ calon. Tepi pita $\omega_p$ dan $\omega_s$ menambah 2, karena di sana galatnya dipotong, bukan melengkung. Total paling banyak $L+3$. ¦ $P(x)$ has degree $L$, so $\frac{dA}{d\omega} = -\sin\omega\,P'(\cos\omega)$ vanishes at 0, $\pi$ and at most $L-1$ points in between: $L+1$ candidates. The band edges $\omega_p$ and $\omega_s$ add 2, since the error is cut off there rather than turning. At most $L+3$ in total.
-. Yang wajib hanya $L+2$. Jadi filter optimal paling banyak kehilangan satu calon, dan kedua tepi pita selalu ada di antaranya. ¦ Only $L+2$ are required. So an optimal filter misses at most one candidate, and both band edges are always among them.
+. Programnya hanya butuh lima putaran. Di putaran ketiga kita sudah tahu bahwa hasilnya paling jauh 8% dari yang optimal, padahal kita belum pernah melihat yang optimal. ¦ The program needs only five rounds. In the third round we already know that the result is within 8% of the optimum, although we have never seen the optimum.
+& equiripple Galat sebuah filter 21 koefisien di pita lolos dan pita henti: yang optimal dibandingkan dengan jendela Kaiser yang sama panjang. Cari $\beta$ terbaik yang bisa kamu temukan. ¦ The error of a 21-coefficient filter in passband and stopband: the optimal one compared with a Kaiser window of the same length. Look for the best $\beta$ you can find.
+{= Keluaran programnya menunjukkan $L = 10$ dan 12 alternasi. Sebutkan letaknya, dan jelaskan mengapa sebuah low-pass tidak mungkin punya lebih dari $L + 3$. ¦ The program’s output shows $L = 10$ and 12 alternations. Say where they lie, and explain why a low-pass can never have more than $L + 3$.
+. **Calon di dalam pita.** Sebuah puncak butuh $\frac{dA}{d\omega} = -\sin\omega\,P'(\cos\omega) = 0$. Itu terjadi di 0, di $\pi$, dan di paling banyak $L-1$ titik di antaranya, karena $P'$ berderajat $L-1$. Jadi ada paling banyak $L+1$ calon. ¦ **Candidates inside the bands.** A peak needs $\frac{dA}{d\omega} = -\sin\omega\,P'(\cos\omega) = 0$. That happens at 0, at $\pi$, and at no more than $L-1$ points in between, because $P'$ has degree $L-1$. So there are at most $L+1$ candidates.
+. **Calon di tepi pita.** Tepi $\omega_p$ dan $\omega_s$ menambah 2, karena di sana galatnya terpotong dan tidak perlu mendatar. Totalnya paling banyak $L+3$. ¦ **Candidates at the band edges.** The edges $\omega_p$ and $\omega_s$ add 2, because there the error is cut off and need not level out. In total at most $L+3$.
+. **Artinya.** Yang wajib hanya $L+2$. Jadi filter optimal kehilangan paling banyak satu calon, dan kedua tepi pita selalu ada di antaranya. ¦ **What it means.** Only $L+2$ are required. So an optimal filter misses at most one candidate, and both band edges are always among them.
 }
 # Berapa panjangnya ¦ How long it must be
+. Kaiser juga memberi rumus perkiraan untuk filter optimal. Dengan $\delta_p$ galat yang diizinkan di pita lolos dan $\delta_s$ di pita henti: ¦ Kaiser also gave an estimate for optimal filters. With $\delta_p$ the error allowed in the passband and $\delta_s$ in the stopband:
 = M \approx \frac{-10\log_{10}(\delta_p\delta_s) - 13}{2.324\,\Delta\omega}
-{= Pita lolos boleh meleset 5% ($\delta_p = 0.05$), pita henti 60 dB ($\delta_s = 0.001$), $\Delta\omega = 0.1\pi$. Bandingkan optimal dengan Kaiser. ¦ The passband may be off by 5% ($\delta_p = 0.05$), the stopband needs 60 dB ($\delta_s = 0.001$), $\Delta\omega = 0.1\pi$. Compare optimal with Kaiser.
-. Optimal: $-10\log_{10}(5\times10^{-5}) = 43.0$, jadi $M \approx \frac{30.0}{0.7301} = 41$. ¦ Optimal: $-10\log_{10}(5\times10^{-5}) = 43.0$, so $M \approx \frac{30.0}{0.7301} = 41$.
-. Kaiser nggak bisa membedakan kedua pita, jadi harus memenuhi 60 dB di mana-mana: $M = 72.4$, jadi 73. Perbedaan terbesarnya datang dari spesifikasi yang nggak seimbang. ¦ Kaiser cannot treat the bands differently, so it must meet 60 dB everywhere: $M = 72.4$, so 73. The biggest gain comes from unbalanced specifications.
-. Rumus ini perkiraan. Untuk filter pendek di program di atas ia meramalkan 42 dB, dan yang didapat 38.9. Mulai dari rumusnya, lalu tambah $M$ sampai cukup. ¦ This formula is an estimate. For the short filter in the program above it predicts 42 dB, and 38.9 is what you get. Start from the formula, then raise $M$ until it is enough.
+{= Pita lolos boleh meleset 5% ($\delta_p = 0.05$), pita henti butuh 60 dB ($\delta_s = 0.001$), dan $\Delta\omega = 0.1\pi$. Bandingkan filter optimal dengan jendela Kaiser. ¦ The passband may be off by 5% ($\delta_p = 0.05$), the stopband needs 60 dB ($\delta_s = 0.001$), and $\Delta\omega = 0.1\pi$. Compare the optimal filter with a Kaiser window.
+. **Optimal.** $-10\log_{10}(5\times10^{-5}) = 43.0$, jadi $M \approx \frac{30.0}{0.7301} = 41$. ¦ **Optimal.** $-10\log_{10}(5\times10^{-5}) = 43.0$, so $M \approx \frac{30.0}{0.7301} = 41$.
+. **Kaiser.** Jendela tidak bisa membedakan kedua pita, jadi ia harus memenuhi 60 dB di mana-mana: $M = 72.4$, dibulatkan ke 73. Keuntungan terbesar datang dari spesifikasi yang tidak seimbang. ¦ **Kaiser.** A window cannot treat the two bands differently, so it must meet 60 dB everywhere: $M = 72.4$, rounded up to 73. The largest gain comes from an unbalanced specification.
+. **Ingat bahwa ini perkiraan.** Untuk filter pendek di program di atas rumusnya meramalkan 42 dB, padahal yang didapat 38.9 dB. Mulailah dari rumusnya, lalu tambah $M$ sampai cukup. ¦ **Remember that this is an estimate.** For the short filter in the program above the formula predicts 42 dB, while 38.9 dB is what we get. Start from the formula, then raise $M$ until it is enough.
 }
+# Ringkasan ¦ Summary
+| Hasil ¦ Result | Arti ¦ Meaning |
+| $A(\omega) = P(\cos\omega)$ | FIR simetris adalah polinom berderajat $L = \frac M2$ ¦ A symmetric FIR is a polynomial of degree $L = \frac M2$ |
+| $L+2$ alternasi ¦ $L+2$ alternations | Tanda filter optimal ¦ The mark of the optimal filter |
+| $\min e_i \le \lVert E_{opt}\rVert$ | Batas bawah yang bisa dihitung kapan saja ¦ A lower bound that can be computed at any time |
+| Algoritma Remez ¦ The Remez algorithm | Memindahkan titik ke puncak sampai galatnya rata ¦ Moves points to the peaks until the error is even |
+| $\delta_p\delta_s$ | Hanya hasil kali ini yang menentukan panjangnya ¦ Only this product determines the length |
 # Tantangan ¦ Challenges
-{ Cari garis lurus $a + bx$ yang meminimalkan galat terbesar terhadap $x^2$ di $[0, 1]$, dan buktikan optimal. ¦ Find the straight line $a + bx$ that minimises the largest error against $x^2$ on $[0, 1]$, and prove it optimal.
-. Derajat 1, jadi butuh 3 alternasi: di 0, di satu titik tengah $t$, dan di 1. $E = x^2 - a - bx$ harus $+\delta, -\delta, +\delta$. ¦ Degree 1, so 3 alternations are needed: at 0, at one interior point $t$, and at 1. $E = x^2 - a - bx$ must be $+\delta, -\delta, +\delta$.
-. $E(0) = E(1)$: $-a = 1 - a - b$, jadi $b = 1$. $E' = 2t - 1 = 0$: $t = \tfrac12$. $E(\tfrac12) = -\tfrac14 - a = -E(0) = a$, jadi $a = -\tfrac18$ dan $\delta = \tfrac18$. ¦ $E(0) = E(1)$: $-a = 1 - a - b$, so $b = 1$. $E' = 2t - 1 = 0$: $t = \tfrac12$. $E(\tfrac12) = -\tfrac14 - a = -E(0) = a$, so $a = -\tfrac18$ and $\delta = \tfrac18$.
-. Garisnya $x - \tfrac18$, galatnya $\tfrac18$ di tiga titik bergantian: optimal menurut teoremanya. $\blacksquare$ Kuadrat terkecil memberi $x - \tfrac16$ dengan galat terbesar $\tfrac16$. ¦ The line is $x - \tfrac18$ with error $\tfrac18$ alternating at three points: optimal by the theorem. $\blacksquare$ Least squares gives $x - \tfrac16$ with largest error $\tfrac16$.
+{ **Garis untuk sebuah parabola.** Cari garis lurus $a + bx$ yang meminimalkan galat terbesar terhadap $x^2$ di $[0, 1]$, dan buktikan bahwa garis itu optimal. ¦ **A line for a parabola.** Find the straight line $a + bx$ that minimises the largest error against $x^2$ on $[0, 1]$, and prove that it is optimal.
+. **Langkah 1: berapa alternasi.** Derajatnya 1, jadi butuh 3 alternasi: di 0, di sebuah titik tengah $t$, dan di 1. Galat $E = x^2 - a - bx$ di sana harus $+\delta$, $-\delta$, $+\delta$. ¦ **Step 1: how many alternations.** The degree is 1, so 3 alternations are needed: at 0, at an interior point $t$, and at 1. There the error $E = x^2 - a - bx$ must be $+\delta$, $-\delta$, $+\delta$.
+. **Langkah 2: selesaikan.** $E(0) = E(1)$ memberi $-a = 1 - a - b$, jadi $b = 1$. Puncaknya di $2t - 1 = 0$, jadi $t = \tfrac12$. Lalu $E(\tfrac12) = -\tfrac14 - a$ harus sama dengan $-E(0) = a$, sehingga $a = -\tfrac18$ dan $\delta = \tfrac18$. ¦ **Step 2: solve.** $E(0) = E(1)$ gives $-a = 1 - a - b$, so $b = 1$. The peak is at $2t - 1 = 0$, so $t = \tfrac12$. Then $E(\tfrac12) = -\tfrac14 - a$ must equal $-E(0) = a$, so $a = -\tfrac18$ and $\delta = \tfrac18$.
+. **Artinya.** Garisnya $x - \tfrac18$, dengan galat $\tfrac18$ yang bergantian di tiga titik, jadi optimal menurut teoremanya. $\blacksquare$ Kuadrat terkecil memberi $x - \tfrac16$, dengan galat terbesar $\tfrac16$. ¦ **What it means.** The line is $x - \tfrac18$, with an error $\tfrac18$ alternating at three points, so it is optimal by the theorem. $\blacksquare$ Least squares gives $x - \tfrac16$, with largest error $\tfrac16$.
 }
-{ Tunjukkan bahwa filter optimal low-pass dengan $M$ **ganjil** bisa dicari dengan mesin yang sama. ¦ Show that the optimal low-pass with **odd** $M$ can be found with the same machinery.
-. Untuk $M$ ganjil $A(\omega) = \sum b_k\cos(\omega(k-\tfrac12))$. Tiap suku punya faktor $\cos\frac\omega2$ (karena $\cos(k-\tfrac12)\omega$ nol di $\pi$ dan rumus jumlah kosinus), jadi $A = \cos\frac\omega2\cdot P(\cos\omega)$ dengan $P$ berderajat $\frac{M-1}{2}$. ¦ For odd $M$, $A(\omega) = \sum b_k\cos(\omega(k-\tfrac12))$. Every term has the factor $\cos\frac\omega2$ (since $\cos(k-\tfrac12)\omega$ vanishes at $\pi$, and by the cosine addition formula), so $A = \cos\frac\omega2\cdot P(\cos\omega)$ with $P$ of degree $\frac{M-1}{2}$.
+{ **Orde yang ganjil.** Tunjukkan bahwa low-pass optimal dengan $M$ **ganjil** bisa dicari dengan mesin yang sama. ¦ **An odd order.** Show that the optimal low-pass with **odd** $M$ can be found with the same machinery.
+. **Langkah 1: keluarkan satu faktor.** Untuk $M$ ganjil $A(\omega) = \sum b_k\cos(\omega(k-\tfrac12))$. Setiap sukunya nol di $\pi$, dan rumus jumlah kosinus menunjukkan bahwa semuanya memuat faktor $\cos\frac\omega2$. Jadi $A = \cos\frac\omega2\cdot P(\cos\omega)$ dengan $P$ berderajat $\frac{M-1}{2}$. ¦ **Step 1: take out a factor.** For odd $M$, $A(\omega) = \sum b_k\cos(\omega(k-\tfrac12))$. Every term is zero at $\pi$, and the cosine addition formula shows that all contain the factor $\cos\frac\omega2$. So $A = \cos\frac\omega2\cdot P(\cos\omega)$ with $P$ of degree $\frac{M-1}{2}$.
+. **Langkah 2: pindahkan faktornya.** ¦ **Step 2: move the factor.**
 = E = W\left(H_d - \cos\tfrac\omega2\,P\right) = W\cos\tfrac\omega2\left(\frac{H_d}{\cos\frac\omega2} - P\right)
-. Itu masalah semula dengan bobot baru $W\cos\frac\omega2$ dan target baru $H_d/\cos\frac\omega2$. Di $\omega = \pi$ bobotnya nol, jadi pita hentinya diambil sampai sedikit di bawah $\pi$. ¦ That is the original problem with a new weight $W\cos\frac\omega2$ and a new target $H_d/\cos\frac\omega2$. At $\omega = \pi$ the weight is zero, so the stopband is taken to just below $\pi$.
+. **Artinya.** Ini masalah semula dengan bobot baru $W\cos\frac\omega2$ dan sasaran baru $H_d/\cos\frac\omega2$. Di $\omega = \pi$ bobotnya nol, jadi pita hentinya diambil sampai sedikit di bawah $\pi$. ¦ **What it means.** This is the original problem with a new weight $W\cos\frac\omega2$ and a new target $H_d/\cos\frac\omega2$. At $\omega = \pi$ the weight is zero, so the stopband is taken to just below $\pi$.
 }
-{ Pelanggan minta redaman pita henti 20 dB lebih baik dan rela pita lolosnya 10 kali lebih buruk. Berapa tambahan panjangnya? ¦ A customer wants 20 dB more stopband attenuation and accepts a passband 10 times worse. How much longer must the filter be?
-. Hanya hasil kali $\delta_p\delta_s$ yang muncul di rumusnya. $\delta_s$ turun 10 kali dan $\delta_p$ naik 10 kali: hasil kalinya tetap, jadi $M$ **nggak berubah**. ¦ Only the product $\delta_p\delta_s$ appears in the formula. $\delta_s$ falls 10 times and $\delta_p$ rises 10 times: the product is unchanged, so $M$ **stays the same**.
-. Cukup ubah bobotnya: $W = \frac{\delta_s}{\delta_p}$ di pita lolos dan 1 di pita henti. ¦ Just change the weight: $W = \frac{\delta_s}{\delta_p}$ in the passband and 1 in the stopband.
+{ **Menukar ketelitian.** Pemesan meminta redaman pita henti 20 dB lebih baik, dan rela kalau pita lolosnya 10 kali lebih buruk. Berapa tambahan panjang filternya? ¦ **Trading precision.** A customer asks for 20 dB more stopband attenuation, and accepts a passband that is 10 times worse. How much longer must the filter be?
+. **Langkah 1: lihat rumusnya.** Hanya hasil kali $\delta_p\delta_s$ yang muncul. $\delta_s$ turun 10 kali dan $\delta_p$ naik 10 kali, jadi hasil kalinya tetap dan $M$ **tidak berubah**. ¦ **Step 1: look at the formula.** Only the product $\delta_p\delta_s$ appears. $\delta_s$ falls 10 times and $\delta_p$ rises 10 times, so the product is unchanged and $M$ **stays the same**.
+. **Langkah 2: ubah bobotnya.** Pakai $W = \frac{\delta_s}{\delta_p}$ di pita lolos dan 1 di pita henti. ¦ **Step 2: change the weight.** Use $W = \frac{\delta_s}{\delta_p}$ in the passband and 1 in the stopband.
 }
-? FIR simetris 31 koefisien. Berapa alternasi minimal untuk optimal? ¦ A symmetric 31-coefficient FIR. How many alternations must the optimum have at least?
+? Sebuah FIR simetris punya 31 koefisien. Berapa alternasi yang sedikitnya dimiliki filter optimalnya? ¦ A symmetric FIR has 31 coefficients. How many alternations must the optimal filter have at least?
 + 17
 - 15
 - 31
 - 16
-^ $L = 15$, jadi $L + 2$. ¦ $L = 15$, so $L + 2$.
-? Apa yang diminimalkan Parks-McClellan? ¦ What does Parks-McClellan minimise?
-+ Galat berbobot terbesar ¦ The largest weighted error
-- Jumlah kuadrat galat ¦ The sum of squared errors
-- Panjang filter ¦ The filter length
-- Tunda ¦ The delay
-^ Norma maksimum, bukan kuadrat terkecil. ¦ The maximum norm, not least squares.
-? Pita transisi di masalah ini... ¦ The transition band in this problem...
-+ Nggak ikut dihitung sama sekali ¦ Is not counted at all
-- Diberi bobot 1 ¦ Gets weight 1
-- Harus lurus ¦ Must be a straight line
-- Harus nol ¦ Must be zero
-^ Karena itu untuk band-pass kadang muncul puncak aneh di sana. ¦ That is why odd peaks sometimes appear there in band-pass filters.
-? $\delta$ di langkah Remez adalah... ¦ In a Remez step, $\delta$ is...
-+ Batas bawah untuk galat optimal ¦ A lower bound on the optimal error
-- Batas atas ¦ An upper bound
+^ $M = 30$, jadi $L = 15$ dan $L + 2 = 17$. ¦ $M = 30$, so $L = 15$ and $L + 2 = 17$.
+? Apa yang diminimalkan metode Parks-McClellan? ¦ What does the Parks-McClellan method minimise?
++ Galat berbobot yang terbesar ¦ The largest weighted error
+- Jumlah kuadrat galatnya ¦ The sum of the squared errors
+- Panjang filternya ¦ The length of the filter
+- Tunda filternya ¦ The delay of the filter
+^ Ukurannya norma maksimum, bukan kuadrat terkecil. ¦ The measure is the maximum norm, not least squares.
+? Bagaimana pita transisi diperlakukan di masalah ini? ¦ How is the transition band treated in this problem?
++ Tidak ikut dihitung sama sekali ¦ It is not counted at all
+- Diberi bobot 1 ¦ It gets the weight 1
+- Harus berupa garis lurus ¦ It must be a straight line
+- Harus bernilai nol ¦ It must be zero
+^ Karena itu pada filter band-pass kadang muncul puncak yang aneh di sana. ¦ That is why strange peaks sometimes appear there in band-pass filters.
+? Apa arti $\delta$ di sebuah langkah algoritma Remez? ¦ What does $\delta$ mean in a step of the Remez algorithm?
++ Batas bawah untuk galat optimal ¦ A lower bound for the optimal error
+- Batas atas untuk galat optimal ¦ An upper bound for the optimal error
 - Galat rata-rata ¦ The mean error
-- Selalu galat terbesar ¦ Always the largest error
-^ De la Vallée Poussin.
-? Jendela Kaiser dibanding optimal dengan panjang sama... ¦ Compared with an optimal filter of the same length, a Kaiser window...
-+ Punya galat terbesar yang lebih besar ¦ Has a larger maximum error
-- Sama baiknya ¦ Is equally good
-- Lebih baik di tepi pita ¦ Is better at the band edge
-- Nggak punya fase lurus ¦ Has no linear phase
-^ Yang optimal unik, dan galat Kaiser nggak rata. ¦ The optimum is unique, and the Kaiser error is not even.
-? $\Delta\omega$ mendekati nol. $M$ yang dibutuhkan... ¦ $\Delta\omega$ approaches zero. The $M$ required...
-+ Menuju tak hingga ¦ Goes to infinity
-- Menuju konstanta ¦ Goes to a constant
-- Menuju nol ¦ Goes to zero
-- Hanya bergantung pada redaman ¦ Depends only on attenuation
-^ Polinom itu kontinu, jadi nggak bisa meloncat. ¦ A polynomial is continuous, so it cannot jump.
+- Selalu galat yang terbesar ¦ Always the largest error
+^ Ini teorema de la Vallée Poussin, karena galatnya bergantian $\pm\delta$ di $L+2$ titik. ¦ This is de la Vallée Poussin’s theorem, because the error alternates as $\pm\delta$ at $L+2$ points.
+? Bagaimana jendela Kaiser dibandingkan dengan filter optimal yang sama panjang? ¦ How does a Kaiser window compare with the optimal filter of the same length?
++ Galat terbesarnya lebih besar ¦ Its largest error is larger
+- Sama baiknya ¦ It is equally good
+- Lebih baik di tepi pita ¦ It is better at the band edge
+- Tidak punya fase lurus ¦ It has no linear phase
+^ Filter optimal hanya ada satu, dan galat jendela Kaiser tidak rata. ¦ There is only one optimal filter, and the error of a Kaiser window is not even.
+? Lebar transisi $\Delta\omega$ dibuat mendekati nol. Apa yang terjadi pada $M$ yang dibutuhkan? ¦ The transition width $\Delta\omega$ is made to approach zero. What happens to the $M$ required?
++ Menuju tak hingga ¦ It goes to infinity
+- Menuju sebuah konstanta ¦ It goes to a constant
+- Menuju nol ¦ It goes to zero
+- Hanya bergantung pada redamannya ¦ It depends only on the attenuation
+^ Sebuah polinom kontinu, jadi tidak bisa meloncat. ¦ A polynomial is continuous, so it cannot jump.
 `)],Qea=[f("dft","fft","DFT ¦ The DFT","Spektrum yang benar-benar bisa dihitung: N angka masuk, N angka keluar. ¦ The spectrum you can actually compute: N numbers in, N numbers out.",String.raw`
 . DTFT punya dua masalah di komputer: jumlahnya tak hingga, dan $\omega$ kontinu. Untuk barisan sepanjang $N$ jumlahnya berhingga. Dan ternyata $N$ cuplikan frekuensi sudah cukup. ¦ The DTFT has two problems on a computer: an infinite sum, and a continuous $\omega$. For a sequence of length $N$ the sum is finite. And it turns out that $N$ frequency samples are enough.
 = X[k] = \sum_{n=0}^{N-1}x[n]\,W_N^{kn}, \qquad x[n] = \frac1N\sum_{k=0}^{N-1}X[k]\,W_N^{-kn}, \qquad W_N = e^{-j2\pi/N}
