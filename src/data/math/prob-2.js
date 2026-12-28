@@ -216,171 +216,206 @@ lesson('pr-buffon', 'pr-sinambung', 'Rapat gabungan dan geometri ¦ Joint densit
 ^ $\frac k{n+1}$ dengan $k=n=4$. ¦ $\frac k{n+1}$ with $k=n=4$.
 `),
 
-lesson('pr-konvolusi', 'pr-sinambung', 'Jumlah peubah acak ¦ Sums of random variables', 'Menjumlahkan berarti mengonvolusikan. Gauss satu-satunya yang keluar dengan bentuk yang sama dan variansi yang berhingga. ¦ To add is to convolve. The Gaussian alone comes out in the same shape with a finite variance.', String.raw`
-. Derau dari sepuluh sumber dijumlahkan di satu simpul. Kamu tahu sebaran tiap sumber. Berapa sebaran jumlahnya? Jawabannya operasi yang sudah kamu kenal dari [sistem LTI](#/signals/lessons/konvolusi). ¦ Noise from ten sources adds up at one node. You know the distribution of each. What is the distribution of the sum? The answer is an operation you know from [LTI systems](#/signals/lessons/konvolusi).
+lesson('pr-konvolusi', 'pr-sinambung', 'Jumlah peubah acak ¦ Sums of random variables', 'Bab ini menjelaskan bagaimana sebaran sebuah jumlah didapat dari sebaran bagian-bagiannya, dan mengapa jumlah dari peubah Gauss tetap Gauss. ¦ This chapter explains how the distribution of a sum follows from the distributions of its parts, and why a sum of Gaussian variables stays Gaussian.', String.raw`
+. Derau dari sepuluh sumber dijumlahkan di satu simpul sebuah rangkaian. Kita tahu sebaran derau setiap sumber. Bagaimana sebaran jumlahnya? Rata-rata dan variansinya bisa [dijumlahkan](#/math/lessons/pr-gabungan), tetapi itu belum memberi seluruh kurvanya. Untuk kurvanya kita perlu sebuah operasi yang juga dipakai untuk [sistem LTI](#/signals/lessons/konvolusi). ¦ Noise from ten sources adds up at one node of a circuit. We know the distribution of the noise of every source. What is the distribution of the sum? Its mean and variance can be [added](#/math/lessons/pr-gabungan), but that does not yet give the whole curve. For the curve we need an operation that is also used for [LTI systems](#/signals/lessons/konvolusi).
 # Konvolusi ¦ Convolution
-{! Kalau $X$ dan $Y$ bebas dengan rapat $f$ dan $g$, maka $X+Y$ punya rapat $(f*g)(s)=\int f(x)\,g(s-x)\,dx$. ¦ If $X$ and $Y$ are independent with densities $f$ and $g$, then $X+Y$ has the density $(f*g)(s)=\int f(x)\,g(s-x)\,dx$.
-. **Asumsi:** bebas, jadi rapat gabungannya $f(x)g(y)$. ¦ **Assumption:** independence, so the joint density is $f(x)g(y)$.
-. $P(X+Y\le s)=\int f(x)\int_{-\infty}^{s-x}g(y)\,dy\,dx=\int f(x)\,G(s-x)\,dx$ ✓. Turunkan terhadap $s$ ✓. $\blacksquare$ ¦ $P(X+Y\le s)=\int f(x)\int_{-\infty}^{s-x}g(y)\,dy\,dx=\int f(x)\,G(s-x)\,dx$ ✓. Differentiate in $s$ ✓. $\blacksquare$
-. **Batas berlakunya:** tanpa kebebasan, pakai rapat gabungan $f(x,s-x)$ di dalam integral. Contoh ekstrem: $Y=-X$ memberi jumlah yang selalu 0. ¦ **Where it stops:** without independence put the joint density $f(x,s-x)$ inside the integral. An extreme case: $Y=-X$ gives a sum that is always 0.
+: Konvolusi ¦ Convolution :: $(f*g)(s)=\int_{-\infty}^\infty f(x)\,g(s-x)\,dx$. Untuk setiap $x$ bagian kedua harus $s-x$ supaya jumlahnya $s$, dan semua kemungkinan itu dijumlahkan. ¦ $(f*g)(s)=\int_{-\infty}^\infty f(x)\,g(s-x)\,dx$. For every $x$ the second part must be $s-x$ for the sum to be $s$, and all these possibilities are added.
+{! Kalau $X$ dan $Y$ saling bebas dengan rapat $f$ dan $g$, maka $X+Y$ punya rapat $f*g$. ¦ If $X$ and $Y$ are independent with densities $f$ and $g$, then $X+Y$ has the density $f*g$.
+. **Asumsi:** bebas, jadi [rapat gabungannya](#/math/lessons/pr-buffon) $f(x)g(y)$. ¦ **Assumption:** independence, so the [joint density](#/math/lessons/pr-buffon) is $f(x)g(y)$.
+. **Langkah 1: CDF-nya.** $X+Y\le s$ berarti $Y\le s-X$. Jadi $P(X+Y\le s)=\int f(x)\,G(s-x)\,dx$, dengan $G$ CDF dari $Y$. ¦ **Step 1: the CDF.** $X+Y\le s$ means $Y\le s-X$. So $P(X+Y\le s)=\int f(x)\,G(s-x)\,dx$, with $G$ the CDF of $Y$.
+. **Langkah 2: turunkan** terhadap $s$. Karena $G'=g$, didapat $\int f(x)\,g(s-x)\,dx$. $\blacksquare$ ¦ **Step 2: differentiate** with respect to $s$. As $G'=g$, this gives $\int f(x)\,g(s-x)\,dx$. $\blacksquare$
+. **Artinya.** Untuk peubah diskrit rumusnya sama, dengan jumlah: $P(X+Y=s)=\sum_xp_X(x)\,p_Y(s-x)$. ¦ **What it means.** For discrete variables the formula is the same, with a sum: $P(X+Y=s)=\sum_xp_X(x)\,p_Y(s-x)$.
+. **Batas berlakunya:** tanpa kebebasan rapat gabungan $f(x,s-x)$ harus dipakai di dalam integralnya. Contoh yang ekstrem: $Y=-X$ memberi jumlah yang selalu 0. ¦ **Where it stops:** without independence the joint density $f(x,s-x)$ must be used in the integral. An extreme example: $Y=-X$ gives a sum that is always 0.
 }
-{= Dua bilangan merata di $[0,1]$. Rapat jumlahnya, dan peluang jumlahnya kurang dari 0.5? ¦ Two uniform numbers on $[0,1]$. The density of the sum, and the probability that it is below 0.5?
-. Dua kotak dikonvolusikan jadi segitiga: $s$ untuk $s\le1$, lalu $2-s$. Luas sampai 0.5: $\frac{0.25}2=0.125$ ✓. ¦ Two boxes convolve to a triangle: $s$ for $s\le1$, then $2-s$. The area up to 0.5: $\frac{0.25}2=0.125$ ✓.
+{= $X$ dan $Y$ saling bebas dan merata di $[0,1]$. Cari rapat jumlahnya, dan peluang bahwa jumlahnya kurang dari 0.5. ¦ $X$ and $Y$ are independent and uniform on $[0,1]$. Find the density of the sum, and the probability that the sum is below 0.5.
+. **Rapatnya.** Yang diintegralkan bernilai 1 kalau $0\le x\le1$ dan $0\le s-x\le1$. Untuk $s\le1$ panjang selang itu $s$, dan untuk $1\le s\le2$ panjangnya $2-s$. Rapatnya sebuah segitiga. ¦ **The density.** What is integrated is 1 if $0\le x\le1$ and $0\le s-x\le1$. For $s\le1$ that interval has length $s$, and for $1\le s\le2$ it has length $2-s$. The density is a triangle.
+. **Peluangnya.** Luas sampai 0.5 adalah $\frac{0.5^2}2=0.125$. ¦ **The probability.** The area up to 0.5 is $\frac{0.5^2}2=0.125$.
 }
 & pr-jumlah Rapat jumlah $n$ bilangan merata, dibandingkan dengan Gauss yang rata-rata dan variansinya sama. ¦ The density of the sum of $n$ uniform numbers, compared with the Gaussian of the same mean and variance.
 # Gauss tetap Gauss ¦ Gaussians stay Gaussian
-{! Kalau $X\sim N(\mu_1,\sigma_1^2)$ dan $Y\sim N(\mu_2,\sigma_2^2)$ bebas, maka $X+Y\sim N(\mu_1+\mu_2,\ \sigma_1^2+\sigma_2^2)$. ¦ If $X\sim N(\mu_1,\sigma_1^2)$ and $Y\sim N(\mu_2,\sigma_2^2)$ are independent, then $X+Y\sim N(\mu_1+\mu_2,\ \sigma_1^2+\sigma_2^2)$.
-. **Asumsi:** bebas. Geser dulu supaya $\mu_1=\mu_2=0$, dan tulis $X=\sigma_1Z_1$, $Y=\sigma_2Z_2$. ¦ **Assumption:** independence. Shift first so that $\mu_1=\mu_2=0$, and write $X=\sigma_1Z_1$, $Y=\sigma_2Z_2$.
-. Rapat $(Z_1,Z_2)$ adalah $\frac1{2\pi}e^{-r^2/2}$, cuma bergantung pada jarak ke pusat. Jadi ia sama setelah bidangnya **diputar** ✓. ¦ The density of $(Z_1,Z_2)$ is $\frac1{2\pi}e^{-r^2/2}$, which depends only on the distance to the centre. So it is the same after the plane is **turned** ✓.
-. $\sigma_1Z_1+\sigma_2Z_2=\sigma\,(\cos\alpha\,Z_1+\sin\alpha\,Z_2)$ dengan $\sigma=\sqrt{\sigma_1^2+\sigma_2^2}$. Yang di kurung adalah koordinat pertama sesudah diputar, jadi Gauss baku ✓. $\blacksquare$ ¦ $\sigma_1Z_1+\sigma_2Z_2=\sigma\,(\cos\alpha\,Z_1+\sin\alpha\,Z_2)$ with $\sigma=\sqrt{\sigma_1^2+\sigma_2^2}$. The bracket is the first coordinate after turning, so it is standard Gaussian ✓. $\blacksquare$
-. **Batas berlakunya:** dua Gauss yang **bergantung** bisa punya jumlah yang bukan Gauss. Contoh: $Y=SX$ dengan $S=\pm1$ acak. $Y$ Gauss, tapi $X+Y$ bernilai 0 dengan peluang $\frac12$. ¦ **Where it stops:** two **dependent** Gaussians can have a sum that is not Gaussian. Example: $Y=SX$ with a random $S=\pm1$. $Y$ is Gaussian, but $X+Y$ is 0 with probability $\frac12$.
+. Jumlah dua peubah merata tidak lagi merata. Bentuknya berubah menjadi segitiga. Untuk Gauss itu tidak terjadi, dan inilah salah satu alasan mengapa ia begitu berguna. ¦ The sum of two uniform variables is no longer uniform. Its shape changes to a triangle. For the Gaussian that does not happen, and this is one reason why it is so useful.
+{! Kalau $X\sim N(\mu_1,\sigma_1^2)$ dan $Y\sim N(\mu_2,\sigma_2^2)$ saling bebas, maka $X+Y\sim N(\mu_1+\mu_2,\ \sigma_1^2+\sigma_2^2)$. ¦ If $X\sim N(\mu_1,\sigma_1^2)$ and $Y\sim N(\mu_2,\sigma_2^2)$ are independent, then $X+Y\sim N(\mu_1+\mu_2,\ \sigma_1^2+\sigma_2^2)$.
+. **Asumsi:** saling bebas. Lambang $\sim$ dibaca "tersebar seperti". Dengan sebuah geseran kita boleh mengambil $\mu_1=\mu_2=0$, dan menulis $X=\sigma_1Z_1$ dan $Y=\sigma_2Z_2$ dengan $Z_1,Z_2$ Gauss baku. ¦ **Assumption:** independence. The symbol $\sim$ is read "is distributed as". By a shift we may take $\mu_1=\mu_2=0$, and write $X=\sigma_1Z_1$ and $Y=\sigma_2Z_2$ with $Z_1,Z_2$ standard Gaussian.
+. **Langkah 1: simetri putar.** Rapat $(Z_1,Z_2)$ adalah $\frac1{2\pi}e^{-r^2/2}$. Ia hanya bergantung pada jarak ke pusat, jadi ia tidak berubah kalau bidangnya diputar. ¦ **Step 1: rotational symmetry.** The density of $(Z_1,Z_2)$ is $\frac1{2\pi}e^{-r^2/2}$. It depends only on the distance to the centre, so it does not change if the plane is rotated.
+. **Langkah 2: baca jumlahnya sebagai koordinat.** Dengan $\sigma=\sqrt{\sigma_1^2+\sigma_2^2}$ ada sebuah sudut $\alpha$ sehingga $\sigma_1=\sigma\cos\alpha$ dan $\sigma_2=\sigma\sin\alpha$. Jadi $X+Y=\sigma(\cos\alpha\,Z_1+\sin\alpha\,Z_2)$. Yang di dalam kurung adalah koordinat pertama sesudah sebuah putaran, jadi ia Gauss baku. $\blacksquare$ ¦ **Step 2: read the sum as a coordinate.** With $\sigma=\sqrt{\sigma_1^2+\sigma_2^2}$ there is an angle $\alpha$ with $\sigma_1=\sigma\cos\alpha$ and $\sigma_2=\sigma\sin\alpha$. So $X+Y=\sigma(\cos\alpha\,Z_1+\sin\alpha\,Z_2)$. The bracket is the first coordinate after a rotation, so it is standard Gaussian. $\blacksquare$
+. **Batas berlakunya:** dua peubah Gauss yang **tidak bebas** bisa punya jumlah yang bukan Gauss. Ambil $Y=SX$ dengan $S=\pm1$ sebuah tanda yang acak. $Y$ Gauss, tetapi $X+Y$ sama dengan 0 dengan peluang $\frac12$. ¦ **Where it stops:** two Gaussian variables that are **not independent** may have a sum that is not Gaussian. Take $Y=SX$ with $S=\pm1$ a random sign. $Y$ is Gaussian, but $X+Y$ equals 0 with probability $\frac12$.
 }
-{= Jalur data punya tunda 850 ps dengan $\sigma=30$, jalur clock 100 ps dengan $\sigma=16$. Clock-nya 1 ns. Peluang datanya terlambat? ¦ A data path takes 850 ps with $\sigma=30$, the clock path 100 ps with $\sigma=16$. The clock period is 1 ns. The probability that data is late?
-. Longgarnya $1000+100-850=250$ ps, dengan $\sigma=\sqrt{30^2+16^2}=34$. $P(Z>\frac{250}{34})=P(Z>7.35)\approx10^{-13}$. ¦ The slack is $1000+100-850=250$ ps, with $\sigma=\sqrt{30^2+16^2}=34$. $P(Z>\frac{250}{34})=P(Z>7.35)\approx10^{-13}$.
-. Menjumlahkan kasus terburuk $3\sigma$ dari keduanya memberi 138 ps, padahal $3\sigma$ gabungannya 102 ps ✓. Itulah untungnya statistik. ¦ Adding the $3\sigma$ worst cases of both gives 138 ps, while the combined $3\sigma$ is 102 ps ✓. That is what statistics buys.
+{= Di sebuah chip data harus sampai di sebuah register sebelum sisi clock berikutnya. Periode clock 1000 ps. Tunda jalur datanya Gauss dengan rata-rata 850 ps dan $\sigma=30$ ps. Clock di register penerima datang terlambat dengan tunda Gauss, rata-rata 100 ps dan $\sigma=16$ ps, bebas dari tunda data. Berapa peluang bahwa datanya terlambat? ¦ On a chip, data must reach a register before the next clock edge. The clock period is 1000 ps. The delay of the data path is Gaussian with mean 850 ps and $\sigma=30$ ps. The clock at the receiving register arrives late by a Gaussian delay, with mean 100 ps and $\sigma=16$ ps, independent of the data delay. What is the probability that the data is late?
+. **Kelonggarannya.** Rata-rata tersisa $1000+100-850=250$ ps. Simpangan bakunya $\sqrt{30^2+16^2}=34$ ps, karena variansi juga dijumlahkan untuk sebuah selisih. ¦ **The slack.** On average $1000+100-850=250$ ps is left. Its standard deviation is $\sqrt{30^2+16^2}=34$ ps, because variances add for a difference too.
+. **Peluangnya.** $P\left(Z>\frac{250}{34}\right)=P(Z>7.35)\approx10^{-13}$. ¦ **The probability.** $P\left(Z>\frac{250}{34}\right)=P(Z>7.35)\approx10^{-13}$.
+. **Artinya.** Kalau kita menjumlahkan kasus terburuk $3\sigma$ dari kedua jalur, kita mendapat $90+48=138$ ps. $3\sigma$ dari gabungannya hanya 102 ps. Kedua kasus terburuk hampir tidak pernah datang bersamaan. ¦ **What it means.** If we add the $3\sigma$ worst cases of both paths, we get $90+48=138$ ps. The $3\sigma$ of the combination is only 102 ps. The two worst cases hardly ever come together.
 }
-{= $T_1,\dots,T_n$ eksponensial dengan laju $\lambda$, bebas. Rapat jumlahnya? ¦ $T_1,\dots,T_n$ are independent exponentials with rate $\lambda$. The density of the sum?
-. Untuk $n=2$: $\int_0^s\lambda e^{-\lambda x}\lambda e^{-\lambda(s-x)}dx=\lambda^2se^{-\lambda s}$. Induksi: $\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}$ (Erlang) ✓. ¦ For $n=2$: $\int_0^s\lambda e^{-\lambda x}\lambda e^{-\lambda(s-x)}dx=\lambda^2se^{-\lambda s}$. By induction: $\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}$ (Erlang) ✓.
-. Rata-rata $\frac n\lambda$, variansi $\frac n{\lambda^2}$: keduanya langsung dari penjumlahan. ¦ Mean $\frac n\lambda$, variance $\frac n{\lambda^2}$: both at once by adding.
+{= $T_1,\dots,T_n$ saling bebas dan [eksponensial](#/math/lessons/pr-rapat) dengan laju $\lambda$. Cari rapat jumlahnya. ¦ $T_1,\dots,T_n$ are independent and [exponential](#/math/lessons/pr-rapat) with rate $\lambda$. Find the density of the sum.
+. **Untuk $n=2$** konvolusinya $\int_0^s\lambda e^{-\lambda x}\,\lambda e^{-\lambda(s-x)}\,dx=\lambda^2se^{-\lambda s}$. ¦ **For $n=2$** the convolution is $\int_0^s\lambda e^{-\lambda x}\,\lambda e^{-\lambda(s-x)}\,dx=\lambda^2se^{-\lambda s}$.
+. **Untuk $n$ umum** langkah yang sama, diulangi, memberi $\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}$. Ini disebut sebaran **Erlang**. ¦ **For general $n$** the same step, repeated, gives $\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}$. This is called the **Erlang** distribution.
+. **Rata-rata dan variansinya** $\frac n\lambda$ dan $\frac n{\lambda^2}$, langsung dari penjumlahan. ¦ **Its mean and variance** are $\frac n\lambda$ and $\frac n{\lambda^2}$, straight from adding.
 }
-# Perbandingan ¦ Ratios
-. Pembagian dua Gauss baku yang bebas punya rapat $\frac1{\pi(1+t^2)}$ (Cauchy): $\frac YX=\tan\Theta$ dengan $\Theta$ merata, dan $\frac{d}{dt}\frac{\arctan t}\pi$ memberi rapatnya. Integral $\int|t|f$ menyimpang, jadi **rata-ratanya nggak ada**. Hati-hati merata-ratakan hasil bagi dari dua pengukuran yang berderau. ¦ The ratio of two independent standard Gaussians has the density $\frac1{\pi(1+t^2)}$ (Cauchy): $\frac YX=\tan\Theta$ with uniform $\Theta$, and $\frac{d}{dt}\frac{\arctan t}\pi$ gives the density. The integral $\int|t|f$ diverges, so there is **no mean**. Be careful when averaging the quotient of two noisy measurements.
+# Hasil bagi ¦ Quotients
+. Berhati-hatilah dengan hasil bagi. Ambil dua peubah Gauss baku yang saling bebas, $X$ dan $Y$. Hasil baginya $T=\frac YX=\tan\Theta$, dengan $\Theta$ sudut titik $(X,Y)$, yang merata. Jadi CDF dari $T$ adalah $\frac12+\frac{\arctan t}\pi$, dan rapatnya ¦ Be careful with quotients. Take two independent standard Gaussian variables, $X$ and $Y$. Their quotient is $T=\frac YX=\tan\Theta$, with $\Theta$ the angle of the point $(X,Y)$, which is uniform. So the CDF of $T$ is $\frac12+\frac{\arctan t}\pi$, and its density
+= f(t)=\frac1{\pi(1+t^2)}
+. Ini disebut sebaran **Cauchy**. Ekornya turun hanya seperti $\frac1{t^2}$, jadi integral $\int|t|f(t)\,dt$ divergen, dan sebaran ini **tidak punya rata-rata**. Hal itu muncul kalau kita membagi dua pengukuran yang berderau, dan penyebutnya bisa dekat dengan 0. ¦ This is called the **Cauchy** distribution. Its tails fall only like $\frac1{t^2}$, so the integral $\int|t|f(t)\,dt$ diverges, and this distribution has **no mean**. This arises when we divide two noisy measurements, and the denominator can come close to 0.
+# Ringkasan ¦ Summary
+| Jumlah ¦ Sum | Sebarannya ¦ Its distribution |
+| $X+Y$, saling bebas ¦ $X+Y$, independent | Rapatnya $f*g$ ¦ Density $f*g$ |
+| Dua peubah merata ¦ Two uniforms | Segitiga ¦ A triangle |
+| Dua Gauss ¦ Two Gaussians | Gauss, variansinya dijumlahkan ¦ Gaussian, variances add |
+| $n$ eksponensial ¦ $n$ exponentials | Erlang: $\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}$ |
+| Hasil bagi dua Gauss ¦ Quotient of two Gaussians | Cauchy, tanpa rata-rata ¦ Cauchy, without a mean |
 # Tantangan ¦ Challenges
-{ (Melewati 1) Jumlahkan bilangan merata di $[0,1]$ satu per satu sampai jumlahnya lebih dari 1. Rata-rata berapa bilangan? ¦ (Passing 1) Add uniform numbers on $[0,1]$ one by one until the sum exceeds 1. How many numbers on average?
-. $P(U_1+\dots+U_n\le x)=\frac{x^n}{n!}$ untuk $0\le x\le1$. Induksi: $\int_0^x\frac{(x-u)^{n-1}}{(n-1)!}du=\frac{x^n}{n!}$ ✓. ¦ $P(U_1+\dots+U_n\le x)=\frac{x^n}{n!}$ for $0\le x\le1$. By induction: $\int_0^x\frac{(x-u)^{n-1}}{(n-1)!}du=\frac{x^n}{n!}$ ✓.
-. $P(N>n)=\frac1{n!}$, jadi $E[N]=\sum_{n\ge0}\frac1{n!}=e$. Kamu bisa mengukur $e$ dengan bilangan acak. $\blacksquare$ ¦ $P(N>n)=\frac1{n!}$, so $E[N]=\sum_{n\ge0}\frac1{n!}=e$. You can measure $e$ with random numbers. $\blacksquare$
+{ **Melewati angka 1.** Bilangan acak yang saling bebas dan merata di $[0,1]$ dijumlahkan satu per satu, sampai jumlahnya lebih dari 1. Rata-rata berapa bilangan yang dibutuhkan? ¦ **Passing the number 1.** Independent random numbers, uniform on $[0,1]$, are added one by one until their sum exceeds 1. How many numbers are needed on average?
+. **Peluang belum lewat.** $P(U_1+\dots+U_n\le x)=\frac{x^n}{n!}$ untuk $0\le x\le1$. Untuk $n=1$ itu jelas, dan langkah dari $n-1$ ke $n$ adalah $\int_0^x\frac{(x-u)^{n-1}}{(n-1)!}\,du=\frac{x^n}{n!}$. ¦ **The probability of not having passed.** $P(U_1+\dots+U_n\le x)=\frac{x^n}{n!}$ for $0\le x\le1$. For $n=1$ that is clear, and the step from $n-1$ to $n$ is $\int_0^x\frac{(x-u)^{n-1}}{(n-1)!}\,du=\frac{x^n}{n!}$.
+. **Pakai jumlah ekor.** Sebut $N$ banyaknya bilangan. $P(N>n)=\frac1{n!}$, jadi $E[N]=\sum_{n\ge0}\frac1{n!}=e$. Bilangan $e$ bisa diukur dengan bilangan acak. $\blacksquare$ ¦ **Use the sum of tails.** Call $N$ the number of numbers. $P(N>n)=\frac1{n!}$, so $E[N]=\sum_{n\ge0}\frac1{n!}=e$. The number $e$ can be measured with random numbers. $\blacksquare$
 }
-{ (Olimpiade) $X_1,X_2,\dots$ merata di $[0,1]$, bebas. $k$ adalah indeks pertama dengan $X_k<X_{k+1}$, dan $S=\sum_{i=1}^k\frac{X_i}{2^i}$. Hitung $E[S]$. ¦ (Olympiad) $X_1,X_2,\dots$ are uniform on $[0,1]$ and independent. $k$ is the first index with $X_k<X_{k+1}$, and $S=\sum_{i=1}^k\frac{X_i}{2^i}$. Find $E[S]$.
-. Sumber: [Putnam 2022 A4](https://kskedlaya.org/putnam-archive/2022.pdf), ditulis ulang. ¦ Source: [Putnam 2022 A4](https://kskedlaya.org/putnam-archive/2022.pdf), rewritten.
-. Suku ke-$i$ ikut persis kalau $X_1\ge X_2\ge\dots\ge X_i$. Peluangnya $\frac1{i!}$, dan urutan nggak bergantung pada nilai yang terkecil, yang rata-ratanya $\frac1{i+1}$. ¦ Term $i$ is included exactly if $X_1\ge X_2\ge\dots\ge X_i$. The probability is $\frac1{i!}$, and the order is independent of the smallest value, whose mean is $\frac1{i+1}$.
-. $E[S]=\sum_{i\ge1}\frac1{2^i(i+1)!}=2\sum_{j\ge2}\frac{(1/2)^j}{j!}=2\left(\sqrt e-\frac32\right)=2\sqrt e-3=0.2974$. $\blacksquare$ ¦ $E[S]=\sum_{i\ge1}\frac1{2^i(i+1)!}=2\sum_{j\ge2}\frac{(1/2)^j}{j!}=2\left(\sqrt e-\frac32\right)=2\sqrt e-3=0.2974$. $\blacksquare$
+{ **Olimpiade: sampai yang berikutnya naik.** $X_1,X_2,\dots$ saling bebas dan merata di $[0,1]$. Sebut $k$ bilangan bulat positif terkecil dengan $X_k<X_{k+1}$. Ambil $S=\sum_{i=1}^k\frac{X_i}{2^i}$. Hitung harapan $S$. ¦ **Olympiad: until the next one rises.** $X_1,X_2,\dots$ are independent and uniform on $[0,1]$. Call $k$ the smallest positive whole number with $X_k<X_{k+1}$. Take $S=\sum_{i=1}^k\frac{X_i}{2^i}$. Compute the expectation of $S$.
+. Sumber: [Putnam 2022, soal A4](https://kskedlaya.org/putnam-archive/2022.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2022, problem A4](https://kskedlaya.org/putnam-archive/2022.pdf), written in our own words.
+. **Kapan suku ke-$i$ ikut dijumlahkan?** Tepat kalau $k\ge i$, yaitu kalau $X_1\ge X_2\ge\dots\ge X_i$. Semua $i!$ urutan sama mungkin, jadi peluangnya $\frac1{i!}$. ¦ **When is term $i$ included?** Exactly if $k\ge i$, that is if $X_1\ge X_2\ge\dots\ge X_i$. All $i!$ orders are equally likely, so the probability is $\frac1{i!}$.
+. **Nilainya kalau ikut.** $X_i$ adalah yang terkecil dari $i$ bilangan. Urutannya bebas dari nilai terkecil itu, dan [rata-ratanya](#/math/lessons/pr-buffon) $\frac1{i+1}$. ¦ **Its value if included.** $X_i$ is the smallest of $i$ numbers. The order is independent of that smallest value, and its [mean](#/math/lessons/pr-buffon) is $\frac1{i+1}$.
+. **Jumlahkan.** $E[S]=\sum_{i\ge1}\frac1{2^i(i+1)!}=2\sum_{j\ge2}\frac{(1/2)^j}{j!}$. Deret itu $\sqrt e$ tanpa dua suku pertamanya, jadi $E[S]=2\left(\sqrt e-\frac32\right)=2\sqrt e-3=0.2974$. $\blacksquare$ ¦ **Add up.** $E[S]=\sum_{i\ge1}\frac1{2^i(i+1)!}=2\sum_{j\ge2}\frac{(1/2)^j}{j!}$. That series is $\sqrt e$ without its first two terms, so $E[S]=2\left(\sqrt e-\frac32\right)=2\sqrt e-3=0.2974$. $\blacksquare$
 }
-{ (Rata-rata yang nggak membantu) Buktikan rata-rata dari $n$ peubah Cauchy yang bebas punya sebaran yang sama persis dengan satu peubah Cauchy. ¦ (Averaging that does not help) Prove that the mean of $n$ independent Cauchy variables has exactly the distribution of a single one.
-. Untuk $X=\tan\Theta$, $E[e^{itX}]=e^{-|t|}$ (residu di $x=i$, dari [integral Fourier](#/math/lessons/vk-jordan)). ¦ For $X=\tan\Theta$, $E[e^{itX}]=e^{-|t|}$ (the residue at $x=i$, from [Fourier integrals](#/math/lessons/vk-jordan)).
-. Rata-ratanya: $\prod E\left[e^{i\frac tnX_k}\right]=\left(e^{-|t|/n}\right)^n=e^{-|t|}$. Fungsi ini menentukan sebaran, jadi sama. $\blacksquare$ ¦ The mean: $\prod E\left[e^{i\frac tnX_k}\right]=\left(e^{-|t|/n}\right)^n=e^{-|t|}$. This function determines the distribution, so they agree. $\blacksquare$
-. Seribu pengukuran, dan nggak lebih baik dari satu. Pakai nilai tengah, bukan rata-rata. ¦ A thousand measurements, no better than one. Use the median, not the mean.
+{ **Rata-rata yang tidak menolong.** Buktikan bahwa rata-rata dari $n$ peubah Cauchy yang saling bebas punya sebaran yang tepat sama dengan satu peubah Cauchy. ¦ **Averaging that does not help.** Prove that the mean of $n$ independent Cauchy variables has exactly the same distribution as a single one.
+. **Fungsi karakteristiknya.** Itu $E[e^{itX}]$, transformasi Fourier dari rapatnya. Untuk Cauchy hasilnya $e^{-|t|}$, dari residu di $x=i$ seperti di [bab tentang integral Fourier](#/math/lessons/vk-jordan). ¦ **Its characteristic function.** This is $E[e^{itX}]$, the Fourier transform of the density. For the Cauchy it is $e^{-|t|}$, from the residue at $x=i$ as in the [chapter on Fourier integrals](#/math/lessons/vk-jordan).
+. **Untuk rata-ratanya** faktor-faktornya dikalikan, karena peubahnya bebas: $\prod_kE\left[e^{i\frac tnX_k}\right]=\left(e^{-|t|/n}\right)^n=e^{-|t|}$. Fungsi karakteristik menentukan sebarannya, jadi keduanya sama. $\blacksquare$ ¦ **For the mean** the factors multiply, because the variables are independent: $\prod_kE\left[e^{i\frac tnX_k}\right]=\left(e^{-|t|/n}\right)^n=e^{-|t|}$. The characteristic function fixes the distribution, so the two are the same. $\blacksquare$
+. **Artinya.** Seribu pengukuran seperti ini tidak lebih baik daripada satu, kalau kita mengambil rata-ratanya. Nilai tengahnya tetap berguna. ¦ **What it means.** A thousand measurements of this kind are no better than one, if we take their mean. Their median is still useful.
 }
-? $X,Y$ bebas dan merata di $[0,1]$. Di mana rapat $X+Y$ paling tinggi? ¦ $X,Y$ are independent and uniform on $[0,1]$. Where is the density of $X+Y$ highest?
+? $X$ dan $Y$ saling bebas dan merata di $[0,1]$. Di mana rapat $X+Y$ paling tinggi? ¦ $X$ and $Y$ are independent and uniform on $[0,1]$. Where is the density of $X+Y$ highest?
 + Di 1 ¦ At 1
 - Di 0.5 ¦ At 0.5
-- Di mana-mana sama ¦ The same everywhere
+- Di mana-mana sama tinggi ¦ Equally high everywhere
 - Di 2 ¦ At 2
-^ Segitiga di $[0,2]$. ¦ A triangle on $[0,2]$.
-? $X\sim N(3,4)$, $Y\sim N(1,5)$, bebas. Simpangan baku $X-Y$? ¦ $X\sim N(3,4)$, $Y\sim N(1,5)$, independent. The standard deviation of $X-Y$?
+^ Rapatnya sebuah segitiga di $[0,2]$, dengan puncak di tengah. ¦ The density is a triangle on $[0,2]$, with its peak in the middle.
+? $X\sim N(3,4)$ dan $Y\sim N(1,5)$ saling bebas. Berapa simpangan baku $X-Y$? ¦ $X\sim N(3,4)$ and $Y\sim N(1,5)$ are independent. What is the standard deviation of $X-Y$?
 + 3
 - 9
 - 1
 - 4.24
-^ $\sqrt{4+5}$.
-? 100 resistor 1 kΩ dengan $\sigma=10$ Ω, bebas, diseri. Simpangan baku jumlahnya (Ω)? ¦ 100 resistors of 1 kΩ with $\sigma=10$ Ω, independent, in series. The standard deviation of the total (Ω)?
+^ Variansinya dijumlahkan: $\sqrt{4+5}$. ¦ The variances add: $\sqrt{4+5}$.
+? 100 resistor dari 1 kΩ dirangkai seri. Galat masing-masing saling bebas, dengan $\sigma=10$ Ω. Berapa simpangan baku hambatan totalnya, dalam Ω? ¦ 100 resistors of 1 kΩ are connected in series. Their errors are independent, with $\sigma=10$ Ω each. What is the standard deviation of the total resistance, in Ω?
 + 100
 - 1000
 - 10
 - 1
-^ $10\sqrt{100}$. Relatif cuma 0.1%. ¦ $10\sqrt{100}$. Relative: only 0.1%.
-? Dua dadu. $P(\text{jumlah}=7)$ sebagai konvolusi? ¦ Two dice. $P(\text{sum}=7)$ as a convolution?
+^ $10\sqrt{100}$. Dibandingkan dengan 100 kΩ itu hanya 0.1%. ¦ $10\sqrt{100}$. Compared with 100 kΩ that is only 0.1%.
+? Dua dadu dilempar. Berapa peluang bahwa jumlahnya 7, dihitung sebagai konvolusi? ¦ Two dice are thrown. What is the probability that the sum is 7, computed as a convolution?
 + $\sum_{x=1}^6\frac1{36}=\frac16$
 - $\frac7{36}$
 - $\frac1{12}$
 - $\frac1{36}$
-^ Enam pasangan $(x,7-x)$. ¦ Six pairs $(x,7-x)$.
-? Apa yang benar soal rata-rata peubah Cauchy? ¦ What is true of the mean of a Cauchy variable?
-+ Nggak ada ¦ It does not exist
-- 0, karena simetris ¦ 0, by symmetry
-- Tak hingga ¦ Infinite
-- 1
-^ Integral $\int|t|f$ menyimpang di kedua sisi. ¦ The integral $\int|t|f$ diverges on both sides.
-? Waktu dua tahap, masing-masing eksponensial dengan rata-rata 1 detik. Peluang seluruhnya kurang dari 1 detik? ¦ Two stages take exponential times with mean 1 second each. The probability that both together take less than 1 second?
+^ Ada enam pasangan $(x,7-x)$, masing-masing dengan peluang $\frac1{36}$. ¦ There are six pairs $(x,7-x)$, each with probability $\frac1{36}$.
+? Apa yang benar tentang rata-rata sebuah peubah Cauchy? ¦ What is true of the mean of a Cauchy variable?
++ Rata-ratanya tidak ada ¦ The mean does not exist
+- Rata-ratanya 0, karena simetris ¦ The mean is 0, because of symmetry
+- Rata-ratanya tak hingga ¦ The mean is infinite
+- Rata-ratanya 1 ¦ The mean is 1
+^ Integral $\int|t|f(t)\,dt$ divergen di kedua sisi. ¦ The integral $\int|t|f(t)\,dt$ diverges on both sides.
+? Sebuah pekerjaan terdiri dari dua tahap yang saling bebas. Lama masing-masing eksponensial dengan rata-rata 1 detik. Berapa peluang bahwa seluruhnya kurang dari 1 detik? ¦ A job consists of two independent stages. The length of each is exponential with mean 1 second. What is the probability that the whole takes less than 1 second?
 + 0.264
 - 0.632
 - 0.400
 - 0.5
-^ $1-e^{-1}(1+1)$.
+^ Integralkan rapat Erlang $se^{-s}$ dari 0 ke 1: $1-2e^{-1}$. ¦ Integrate the Erlang density $se^{-s}$ from 0 to 1: $1-2e^{-1}$.
 `),
-lesson('pr-tingkat', 'pr-sinambung', 'Kovariansi dan harapan bertingkat ¦ Covariance and iterated expectation', 'Pecah ketidakpastian jadi dua: yang bisa dijelaskan oleh info yang kamu punya, dan sisanya. ¦ Split uncertainty in two: what your information explains, and the rest.', String.raw`
-. Tinggi dan berat orang bergerak bersama, tapi nggak sempurna. Seberapa kuat, dan berapa banyak ketidakpastian berat yang hilang kalau kamu tahu tingginya? ¦ People's height and weight move together, though not perfectly. How strongly, and how much of the uncertainty in weight disappears once you know the height?
-# Kovariansi ¦ Covariance
-= \operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y],\qquad \rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}
-{! $|\rho|\le1$, dan $|\rho|=1$ persis kalau $Y$ fungsi garis lurus dari $X$ (dengan peluang 1). ¦ $|\rho|\le1$, with $|\rho|=1$ exactly if $Y$ is a straight-line function of $X$ (with probability 1).
-. **Asumsi:** variansinya berhingga dan positif. ¦ **Assumption:** finite, positive variances.
-. Bakukan: $A=\frac{X-\mu_X}{\sigma_X}$, $B=\frac{Y-\mu_Y}{\sigma_Y}$, jadi $E[A^2]=E[B^2]=1$ dan $E[AB]=\rho$. ¦ Standardise: $A=\frac{X-\mu_X}{\sigma_X}$, $B=\frac{Y-\mu_Y}{\sigma_Y}$, so $E[A^2]=E[B^2]=1$ and $E[AB]=\rho$.
-. $0\le E\big[(B-\rho A)^2\big]=1-2\rho^2+\rho^2=1-\rho^2$ ✓. Sama dengan nol cuma kalau $B=\rho A$ dengan peluang 1 ✓. $\blacksquare$ ¦ $0\le E\big[(B-\rho A)^2\big]=1-2\rho^2+\rho^2=1-\rho^2$ ✓. It is zero only if $B=\rho A$ with probability 1 ✓. $\blacksquare$
-. **Batas berlakunya:** $\rho$ cuma melihat hubungan **garis lurus**. $X$ merata di $[-1,1]$ dan $Y=X^2$ punya $\rho=0$. Dan $\rho$ yang besar nggak mengatakan siapa penyebab siapa. ¦ **Where it stops:** $\rho$ sees only **straight-line** relations. $X$ uniform on $[-1,1]$ and $Y=X^2$ have $\rho=0$. And a large $\rho$ does not say which causes which.
+lesson('pr-tingkat', 'pr-sinambung', 'Kovariansi dan harapan bertingkat ¦ Covariance and iterated expectation', 'Bab ini menjelaskan bagaimana kekuatan hubungan dua peubah diukur, dan bagaimana ketidakpastian dipecah menjadi bagian yang bisa dijelaskan oleh informasi dan bagian yang tersisa. ¦ This chapter explains how the strength of the relation between two variables is measured, and how uncertainty is split into the part that information explains and the part that remains.', String.raw`
+. Orang yang tinggi rata-rata lebih berat, tetapi hubungannya tidak sempurna. Dua pertanyaan muncul. Seberapa kuat hubungannya? Dan berapa banyak ketidakpastian tentang berat seseorang yang hilang, kalau kita diberi tahu tingginya? ¦ Tall people are heavier on average, but the relation is not perfect. Two questions arise. How strong is the relation? And how much of the uncertainty about someone’s weight disappears if we are told their height?
+# Kovariansi dan korelasi ¦ Covariance and correlation
+. Di [bab tentang beberapa peubah](#/math/lessons/pr-gabungan) kita sudah bertemu dengan kovariansi, $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$. Kelemahannya: nilainya bergantung pada satuan. Kalau tinggi badan ditulis dalam cm sebagai ganti m, ia menjadi seratus kali lebih besar. Jadi kita membaginya dengan kedua simpangan baku. ¦ In the [chapter on several variables](#/math/lessons/pr-gabungan) we already met the covariance, $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$. Its weakness: the value depends on the units. If height is written in cm instead of m, it becomes a hundred times larger. So we divide it by the two standard deviations.
+: Koefisien korelasi ¦ Correlation coefficient :: $\rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}$ (rho), sebuah bilangan tanpa satuan. ¦ $\rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}$ (rho), a number without a unit.
+{! $|\rho|\le1$ selalu berlaku, dan $|\rho|=1$ tepat kalau $Y$ sebuah fungsi garis lurus dari $X$, dengan peluang 1. ¦ $|\rho|\le1$ always holds, and $|\rho|=1$ exactly if $Y$ is a straight-line function of $X$, with probability 1.
+. **Asumsi:** variansi $X$ dan $Y$ berhingga dan positif. ¦ **Assumption:** the variances of $X$ and $Y$ are finite and positive.
+. **Langkah 1: bakukan.** Ambil $A=\frac{X-\mu_X}{\sigma_X}$ dan $B=\frac{Y-\mu_Y}{\sigma_Y}$. Maka $E[A^2]=E[B^2]=1$ dan $E[AB]=\rho$. ¦ **Step 1: standardise.** Take $A=\frac{X-\mu_X}{\sigma_X}$ and $B=\frac{Y-\mu_Y}{\sigma_Y}$. Then $E[A^2]=E[B^2]=1$ and $E[AB]=\rho$.
+. **Langkah 2: sebuah kuadrat tidak pernah negatif.** $0\le E\big[(B-\rho A)^2\big]=1-2\rho^2+\rho^2=1-\rho^2$. ¦ **Step 2: a square is never negative.** $0\le E\big[(B-\rho A)^2\big]=1-2\rho^2+\rho^2=1-\rho^2$.
+. **Langkah 3: kapan sama dengan nol?** Hanya kalau $B=\rho A$ dengan peluang 1, dan itu sebuah garis lurus. $\blacksquare$ ¦ **Step 3: when is it zero?** Only if $B=\rho A$ with probability 1, and that is a straight line. $\blacksquare$
+. **Artinya.** $1-\rho^2$ adalah bagian variansi $Y$ yang tersisa sesudah tebakan garis lurus yang terbaik. Dari sini dimulai [penaksiran linear](#/signals/lessons/in-mmse). ¦ **What it means.** $1-\rho^2$ is the share of the variance of $Y$ that is left after the best straight-line guess. This is where [linear estimation](#/signals/lessons/in-mmse) starts.
+. **Batas berlakunya:** $\rho$ hanya melihat hubungan berupa garis lurus. Untuk $X$ yang merata di $[-1,1]$ dan $Y=X^2$ didapat $\rho=0$, padahal $X$ menentukan $Y$. Dan $\rho$ yang besar tidak berkata yang mana penyebab yang mana. ¦ **Where it stops:** $\rho$ sees only straight-line relations. For $X$ uniform on $[-1,1]$ and $Y=X^2$ we get $\rho=0$, although $X$ determines $Y$. And a large $\rho$ does not say which causes which.
 }
-. $1-\rho^2$ di bukti itu punya arti: bagian variansi yang tersisa sesudah tebakan garis terbaik. Dari situ mulai [penaksiran linear](#/signals/lessons/in-mmse). ¦ The $1-\rho^2$ in that proof has a meaning: the share of variance left after the best straight-line guess. This is where [linear estimation](#/signals/lessons/in-mmse) starts.
 & pr-regresi Dua Gauss yang berkorelasi. Tebakan terbaik untuk $Y$ kalau $X=x$, dengan pita satu simpangan baku. Garis putus-putus: "sama jauhnya dari rata-rata". ¦ Two correlated Gaussians. The best guess for $Y$ given $X=x$, with a band of one standard deviation. Dashed: "equally far from the mean".
 # Harapan bertingkat ¦ Iterated expectation
-. $E[X\mid Y]$ adalah peubah acak: nilainya $E[X\mid Y=y]$ kalau $Y=y$. ¦ $E[X\mid Y]$ is a random variable: it is $E[X\mid Y=y]$ when $Y=y$.
+: Harapan bersyarat sebagai peubah acak ¦ Conditional expectation as a random variable :: $E[X\mid Y]$. Nilainya $E[X\mid Y=y]$ kalau $Y=y$. Ia acak, karena $Y$ acak. ¦ $E[X\mid Y]$. Its value is $E[X\mid Y=y]$ if $Y=y$. It is random, because $Y$ is.
 {! $E\big[E[X\mid Y]\big]=E[X]$, dan $\operatorname{Var}X=E\big[\operatorname{Var}(X\mid Y)\big]+\operatorname{Var}\big(E[X\mid Y]\big)$. ¦ $E\big[E[X\mid Y]\big]=E[X]$, and $\operatorname{Var}X=E\big[\operatorname{Var}(X\mid Y)\big]+\operatorname{Var}\big(E[X\mid Y]\big)$.
-. **Asumsi:** $E[X^2]$ berhingga. Ditulis untuk $Y$ diskrit. Dengan rapat, jumlahnya jadi integral. ¦ **Assumption:** $E[X^2]$ is finite. Written for discrete $Y$. With densities the sums become integrals.
-. $\sum_yE[X\mid Y=y]\,p_Y(y)=\sum_y\sum_xx\,p_{X,Y}(x,y)=E[X]$ ✓. ¦ $\sum_yE[X\mid Y=y]\,p_Y(y)=\sum_y\sum_xx\,p_{X,Y}(x,y)=E[X]$ ✓.
-. Misalkan $M=E[X\mid Y]$. $E[\operatorname{Var}(X\mid Y)]=E\big[E[X^2\mid Y]\big]-E[M^2]=E[X^2]-E[M^2]$. Dan $\operatorname{Var}M=E[M^2]-E[X]^2$. Jumlahkan ✓. $\blacksquare$ ¦ Let $M=E[X\mid Y]$. $E[\operatorname{Var}(X\mid Y)]=E\big[E[X^2\mid Y]\big]-E[M^2]=E[X^2]-E[M^2]$. And $\operatorname{Var}M=E[M^2]-E[X]^2$. Add ✓. $\blacksquare$
-. **Batas berlakunya:** kalau $E|X|=\infty$, harapan bertingkat bisa memberi jawaban yang berbeda tergantung peubah mana yang dipakai. ¦ **Where it stops:** if $E|X|=\infty$, iterated expectations can give different answers depending on the variable you condition on.
+. **Asumsi:** $E[X^2]$ berhingga. Kita menulis buktinya untuk $Y$ yang diskrit. Dengan rapat jumlahnya menjadi integral. ¦ **Assumption:** $E[X^2]$ is finite. We write the proof for a discrete $Y$. With densities the sums become integrals.
+. **Langkah 1: harapannya.** $\sum_yE[X\mid Y=y]\,p_Y(y)=\sum_y\sum_xx\,p_{X,Y}(x,y)=E[X]$. ¦ **Step 1: the expectation.** $\sum_yE[X\mid Y=y]\,p_Y(y)=\sum_y\sum_xx\,p_{X,Y}(x,y)=E[X]$.
+. **Langkah 2: kedua suku variansi.** Tulis $M=E[X\mid Y]$. Dari langkah 1 untuk $X^2$ didapat $E\big[\operatorname{Var}(X\mid Y)\big]=E[X^2]-E[M^2]$. Selain itu $\operatorname{Var}M=E[M^2]-E[X]^2$. ¦ **Step 2: the two variance terms.** Write $M=E[X\mid Y]$. Step 1 applied to $X^2$ gives $E\big[\operatorname{Var}(X\mid Y)\big]=E[X^2]-E[M^2]$. Moreover $\operatorname{Var}M=E[M^2]-E[X]^2$.
+. **Langkah 3: jumlahkan.** $E[M^2]$ hilang, dan yang tersisa $E[X^2]-E[X]^2$. $\blacksquare$ ¦ **Step 3: add.** $E[M^2]$ cancels, and $E[X^2]-E[X]^2$ is left. $\blacksquare$
+. **Artinya.** Variansi seluruhnya adalah rata-rata variansi **di dalam** kelompok ditambah variansi **di antara** rata-rata kelompok. ¦ **What it means.** The whole variance is the mean variance **within** the groups plus the variance **between** the means of the groups.
+. **Batas berlakunya:** kalau $E|X|=\infty$, hasil harapan bertingkat bisa bergantung pada peubah mana yang dipakai sebagai syarat. ¦ **Where it stops:** if $E|X|=\infty$, the result of iterated expectation may depend on which variable is used as the condition.
 }
-. Bacalah: variansi total = rata-rata variansi **di dalam** kelompok + variansi **antar** rata-rata kelompok. ¦ Read it as: total variance = mean variance **within** groups + variance **between** the group means.
-{= Tongkat 1 m dipatahkan di titik acak, lalu potongan kirinya dipatahkan lagi. Rata-rata dan variansi panjang $X$ yang tersisa di kiri? ¦ A 1 m stick is broken at a random point, and the left piece is broken again. The mean and variance of the length $X$ left over on the left?
-. Dengan $Y$ patahan pertama: $E[X\mid Y]=\frac Y2$ dan $\operatorname{Var}(X\mid Y)=\frac{Y^2}{12}$. ¦ With $Y$ the first break: $E[X\mid Y]=\frac Y2$ and $\operatorname{Var}(X\mid Y)=\frac{Y^2}{12}$.
-. $E[X]=\frac14$. $\operatorname{Var}X=\frac1{12}\cdot\frac13+\frac14\cdot\frac1{12}=\frac7{144}=0.0486$. Cek: $X=U_1U_2$, $E[X^2]=\frac19$, $\frac19-\frac1{16}=\frac7{144}$ ✓. ¦ $E[X]=\frac14$. $\operatorname{Var}X=\frac1{12}\cdot\frac13+\frac14\cdot\frac1{12}=\frac7{144}=0.0486$. Check: $X=U_1U_2$, $E[X^2]=\frac19$, $\frac19-\frac1{16}=\frac7{144}$ ✓.
+{= Sebuah tongkat 1 m dipatahkan di titik yang acak. Bagian kirinya dipatahkan sekali lagi di titik yang acak, dan kita menyimpan bagian yang paling kiri, sepanjang $X$ meter. Cari rata-rata dan variansi $X$. ¦ A stick of 1 m is broken at a random point. The left part is broken once more at a random point, and we keep the leftmost part, of length $X$ metres. Find the mean and the variance of $X$.
+. **Bersyarat pada patahan pertama.** Sebut letaknya $Y$, yang merata di $[0,1]$. Kalau $Y$ diketahui, $X$ merata di $[0,Y]$. Jadi $E[X\mid Y]=\frac Y2$ dan $\operatorname{Var}(X\mid Y)=\frac{Y^2}{12}$. ¦ **Condition on the first break.** Call its position $Y$, uniform on $[0,1]$. If $Y$ is known, $X$ is uniform on $[0,Y]$. So $E[X\mid Y]=\frac Y2$ and $\operatorname{Var}(X\mid Y)=\frac{Y^2}{12}$.
+. **Rata-ratanya** $\frac12E[Y]=\frac14$ m. ¦ **The mean** is $\frac12E[Y]=\frac14$ m.
+. **Variansinya.** $\frac1{12}E[Y^2]+\frac14\operatorname{Var}Y=\frac1{12}\cdot\frac13+\frac14\cdot\frac1{12}=\frac7{144}=0.0486$ m². ¦ **The variance.** $\frac1{12}E[Y^2]+\frac14\operatorname{Var}Y=\frac1{12}\cdot\frac13+\frac14\cdot\frac1{12}=\frac7{144}=0.0486$ m².
+. **Periksa.** $X$ adalah hasil kali dua bilangan merata yang bebas, jadi $E[X^2]=\frac13\cdot\frac13=\frac19$, dan $\frac19-\frac1{16}=\frac7{144}$. ¦ **Check.** $X$ is the product of two independent uniform numbers, so $E[X^2]=\frac13\cdot\frac13=\frac19$, and $\frac19-\frac1{16}=\frac7{144}$.
 }
 # Jumlah yang banyaknya acak ¦ Sums of random length
-{! Kalau $S=X_1+\dots+X_N$ dengan $X_i$ bebas, seragam, dan bebas dari $N$, maka $E[S]=E[N]\mu$ dan $\operatorname{Var}S=E[N]\sigma^2+\mu^2\operatorname{Var}N$. ¦ If $S=X_1+\dots+X_N$ with independent, alike $X_i$ that are independent of $N$, then $E[S]=E[N]\mu$ and $\operatorname{Var}S=E[N]\sigma^2+\mu^2\operatorname{Var}N$.
-. **Asumsi:** $N$ nggak melihat nilai $X_i$. ¦ **Assumption:** $N$ does not look at the values $X_i$.
-. $E[S\mid N]=N\mu$ dan $\operatorname{Var}(S\mid N)=N\sigma^2$. Masukkan ke variansi total ✓. $\blacksquare$ ¦ $E[S\mid N]=N\mu$ and $\operatorname{Var}(S\mid N)=N\sigma^2$. Put into the total variance ✓. $\blacksquare$
-. **Batas berlakunya:** kalau kamu berhenti **karena** melihat nilainya, variansinya bisa lain. (Harapannya masih benar kalau keputusan berhenti cuma memakai yang sudah lewat: identitas Wald.) ¦ **Where it stops:** if you stop **because of** the values you see, the variance may differ. (The expectation is still right if the decision to stop uses only the past: Wald's identity.)
+. Berapa beban sebuah router dalam satu detik? Banyaknya paket acak, dan panjang setiap paket juga acak. Kita menjumlahkan sesuatu yang banyaknya sendiri acak. ¦ What is the load on a router in one second? The number of packets is random, and the length of every packet is random too. We add up terms whose number is itself random.
+{! $X_1,X_2,\dots$ saling bebas dengan rata-rata $\mu$ dan variansi $\sigma^2$ yang sama, dan bebas dari $N$. Untuk $S=X_1+\dots+X_N$ berlaku $E[S]=E[N]\mu$ dan $\operatorname{Var}S=E[N]\sigma^2+\mu^2\operatorname{Var}N$. ¦ $X_1,X_2,\dots$ are independent with the same mean $\mu$ and variance $\sigma^2$, and independent of $N$. For $S=X_1+\dots+X_N$ we have $E[S]=E[N]\mu$ and $\operatorname{Var}S=E[N]\sigma^2+\mu^2\operatorname{Var}N$.
+. **Asumsi:** $N$ tidak bergantung pada nilai $X_i$. ¦ **Assumption:** $N$ does not depend on the values of the $X_i$.
+. **Langkah 1: kalau $N$ diketahui.** $S$ lalu sebuah jumlah biasa, jadi $E[S\mid N]=N\mu$ dan $\operatorname{Var}(S\mid N)=N\sigma^2$. ¦ **Step 1: if $N$ is known.** $S$ is then an ordinary sum, so $E[S\mid N]=N\mu$ and $\operatorname{Var}(S\mid N)=N\sigma^2$.
+. **Langkah 2: pakai teorema di atas.** $E[S]=\mu E[N]$, dan $\operatorname{Var}S=E[N\sigma^2]+\operatorname{Var}(N\mu)$. $\blacksquare$ ¦ **Step 2: use the theorem above.** $E[S]=\mu E[N]$, and $\operatorname{Var}S=E[N\sigma^2]+\operatorname{Var}(N\mu)$. $\blacksquare$
+. **Batas berlakunya:** kalau kita berhenti **karena** nilai yang kita lihat, variansinya bisa lain. Rumus untuk harapannya masih benar kalau keputusan untuk berhenti hanya memakai nilai yang sudah lewat. Itu disebut identitas Wald. ¦ **Where it stops:** if we stop **because of** the values we see, the variance may be different. The formula for the expectation is still right if the decision to stop uses only past values. That is called Wald’s identity.
 }
-{= Sebuah router menerima rata-rata 200 paket per detik (Poisson, jadi variansinya juga 200). Panjang paket rata-rata 800 byte dengan $\sigma=600$. Rata-rata dan simpangan bebannya per detik? ¦ A router receives 200 packets per second on average (Poisson, so the variance is 200 too). Packets average 800 bytes with $\sigma=600$. The mean and deviation of the load per second?
-. $E=160$ kB. $\operatorname{Var}=200\cdot600^2+800^2\cdot200=200\cdot10^6$, jadi $\sigma=14.1$ kB ✓. ¦ $E=160$ kB. $\operatorname{Var}=200\cdot600^2+800^2\cdot200=200\cdot10^6$, so $\sigma=14.1$ kB ✓.
-. Lebih dari separuhnya (64%) datang dari banyaknya paket, bukan panjangnya. ¦ More than half (64%) comes from the number of packets, not from their lengths.
+{= Sebuah router menerima rata-rata 200 paket per detik, dan variansi banyaknya paket juga 200 (sebaran Poisson, lihat [bab tentang proses Poisson](#/math/lessons/pr-poisson)). Panjang paket rata-rata 800 byte, dengan $\sigma=600$ byte. Cari rata-rata dan simpangan baku bebannya per detik. ¦ A router receives 200 packets per second on average, and the variance of the number of packets is also 200 (the Poisson distribution, see the [chapter on the Poisson process](#/math/lessons/pr-poisson)). A packet has mean length 800 bytes, with $\sigma=600$ bytes. Find the mean and the standard deviation of the load per second.
+. **Rata-ratanya** $200\cdot800=160$ kB. ¦ **The mean** is $200\cdot800=160$ kB.
+. **Variansinya** $200\cdot600^2+800^2\cdot200=200\cdot10^6$, jadi simpangan bakunya 14.1 kB. ¦ **The variance** is $200\cdot600^2+800^2\cdot200=200\cdot10^6$, so the standard deviation is 14.1 kB.
+. **Artinya.** Suku kedua memberi 64% dari variansi itu. Jadi sebagian besar goyangan datang dari banyaknya paket, bukan dari panjangnya. ¦ **What it means.** The second term gives 64% of that variance. So most of the fluctuation comes from the number of packets, not from their lengths.
 }
+# Ringkasan ¦ Summary
+| Rumus ¦ Formula | Artinya ¦ Meaning |
+| $\rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}$ | Korelasi, di antara $-1$ dan 1 ¦ Correlation, between $-1$ and 1 |
+| $1-\rho^2$ | Bagian variansi yang tersisa sesudah tebakan garis lurus ¦ Share of variance left after the straight-line guess |
+| $E\big[E[X\mid Y]\big]=E[X]$ | Harapan bertingkat ¦ Iterated expectation |
+| $\operatorname{Var}X=E[\operatorname{Var}(X\mid Y)]+\operatorname{Var}(E[X\mid Y])$ | Di dalam kelompok ditambah di antara kelompok ¦ Within groups plus between groups |
+| $E[N]\sigma^2+\mu^2\operatorname{Var}N$ | Variansi jumlah $N$ suku, dengan $N$ acak ¦ Variance of a sum of $N$ terms, with $N$ random |
 # Tantangan ¦ Challenges
-{ (Kembali ke rata-rata) Nilai dua ujian adalah Gauss dengan $\sigma$ yang sama dan korelasi $\rho$. Kenapa yang terbaik di ujian pertama rata-rata turun di ujian kedua, dan apa artinya itu? ¦ (Regression to the mean) Scores in two exams are Gaussian with the same $\sigma$ and correlation $\rho$. Why do the best of the first exam drop on average in the second, and what does that mean?
-. $Y=\rho X+\sqrt{1-\rho^2}\,Z$ (dibakukan) dengan $Z$ bebas dari $X$ punya sebaran gabungan yang diminta. Jadi $E[Y\mid X=x]=\rho x$: lebih dekat ke 0 dari $x$. ¦ $Y=\rho X+\sqrt{1-\rho^2}\,Z$ (standardised), with $Z$ independent of $X$, has the required joint distribution. So $E[Y\mid X=x]=\rho x$: closer to 0 than $x$.
-. Dengan alasan yang sama, yang terbaik di ujian **kedua** rata-rata lebih buruk di ujian pertama. Jadi nggak ada penurunan yang sesungguhnya. Orang yang dihukum sesudah hasil buruk tampak "membaik" tanpa sebab. $\blacksquare$ ¦ By the same argument the best of the **second** exam were worse on average in the first. So nothing really declined. People who are punished after a bad result seem to "improve" for no reason. $\blacksquare$
+{ **Kembali ke rata-rata.** Nilai dua ujian, sesudah dibakukan, tersebar Gauss dengan korelasi $\rho$ di antara 0 dan 1. Mengapa murid yang terbaik di ujian pertama rata-rata turun di ujian kedua? Apa yang boleh disimpulkan dari itu? ¦ **Regression to the mean.** The scores of two exams, once standardised, are Gaussian with a correlation $\rho$ between 0 and 1. Why do the best students of the first exam drop on average in the second? What may be concluded from that?
+. **Sebuah model.** Ambil $X$ dan $Z$ yang saling bebas dan Gauss baku, dan $Y=\rho X+\sqrt{1-\rho^2}\,Z$. $Y$ lalu Gauss baku, dengan korelasi $\rho$ terhadap $X$. ¦ **A model.** Take $X$ and $Z$ independent and standard Gaussian, and $Y=\rho X+\sqrt{1-\rho^2}\,Z$. Then $Y$ is standard Gaussian, with correlation $\rho$ to $X$.
+. **Rata-rata bersyaratnya.** $E[Y\mid X=x]=\rho x$. Itu lebih dekat ke 0 daripada $x$, untuk nilai yang tinggi dan juga untuk nilai yang rendah. ¦ **The conditional mean.** $E[Y\mid X=x]=\rho x$. That is closer to 0 than $x$, for high scores and for low scores alike.
+. **Kesimpulannya.** Dengan alasan yang sama murid yang terbaik di ujian **kedua** rata-rata lebih buruk di ujian pertama. Jadi tidak ada penurunan yang sebenarnya. Karena itu orang yang dihukum sesudah hasil yang buruk tampak membaik, juga kalau hukumannya tidak berpengaruh. $\blacksquare$ ¦ **The conclusion.** By the same argument the best students of the **second** exam were worse on average in the first. So there is no real decline. That is why people punished after a bad result seem to improve, even if the punishment has no effect. $\blacksquare$
 }
-{ (Olimpiade) Deret bilangan berselang-seling kalau selisih berurutannya berganti tanda terus. $a(X_1,\dots,X_n)$ adalah panjang subderet berselang-seling terpanjang, dengan $X_i$ merata di $[0,1]$ dan bebas, $n\ge2$. Hitung $E[a]$. ¦ (Olympiad) A sequence zigzags if its successive differences keep changing sign. Let $a(X_1,\dots,X_n)$ be the length of the longest zigzag subsequence, with independent $X_i$ uniform on $[0,1]$ and $n\ge2$. Find $E[a]$.
-. Sumber: [Putnam 2023 B3](https://kskedlaya.org/putnam-archive/2023.pdf), ditulis ulang. ¦ Source: [Putnam 2023 B3](https://kskedlaya.org/putnam-archive/2023.pdf), rewritten.
-. Ambil kedua ujung dan semua puncak serta lembah di dalamnya: itu berselang-seling. Lebih panjang nggak bisa: antara dua anggota subderet yang naik, deret aslinya harus naik di suatu tempat, jadi subderet dengan $m$ selisih butuh paling sedikit $m$ bagian naik atau turun yang bergantian. ¦ Take both ends and all peaks and valleys in between: that zigzags. Longer is impossible: between two members of the subsequence that rise, the original must rise somewhere, so a subsequence with $m$ differences needs at least $m$ alternating rising and falling stretches.
-. Tempat di dalam adalah puncak atau lembah dengan peluang $\frac23$ (yang tengah dari tiga nilai harus di tengah supaya **bukan**, peluang $\frac13$). $E[a]=2+\frac{2(n-2)}3=\frac{2n+2}3$. $\blacksquare$ ¦ An inner place is a peak or a valley with probability $\frac23$ (it is **not** one only if the middle of the three values sits in the middle, probability $\frac13$). $E[a]=2+\frac{2(n-2)}3=\frac{2n+2}3$. $\blacksquare$
+{ **Olimpiade: barisan yang berselang-seling.** Sebuah barisan $y_1,\dots,y_m$ disebut berselang-seling kalau $y_1<y_2>y_3<\dots$ atau $y_1>y_2<y_3>\dots$, jadi kalau naik dan turun berganti terus. $X_1,\dots,X_n$ dengan $n\ge2$ saling bebas dan merata di $[0,1]$. Sebut $a$ panjang subbarisan berselang-seling yang terpanjang di dalamnya. Sebuah subbarisan didapat dengan mencoret beberapa anggota dan mempertahankan urutan yang lain. Cari harapan $a$. ¦ **Olympiad: a zigzag sequence.** A sequence $y_1,\dots,y_m$ is called a zigzag if $y_1<y_2>y_3<\dots$ or $y_1>y_2<y_3>\dots$, that is if rises and falls keep alternating. $X_1,\dots,X_n$ with $n\ge2$ are independent and uniform on $[0,1]$. Call $a$ the length of the longest zigzag subsequence in it. A subsequence is obtained by striking out some members and keeping the order of the others. Find the expectation of $a$.
+. Sumber: [Putnam 2023, soal B3](https://kskedlaya.org/putnam-archive/2023.pdf), ditulis dengan kata-kata kita sendiri. ¦ Source: [Putnam 2023, problem B3](https://kskedlaya.org/putnam-archive/2023.pdf), written in our own words.
+. **Sebuah subbarisan yang baik.** Ambil kedua ujung, dan semua puncak dan lembah di dalamnya, yaitu anggota yang lebih besar atau lebih kecil daripada kedua tetangganya. Itu berselang-seling. ¦ **A good subsequence.** Take both ends, and all peaks and valleys inside, the members that are larger or smaller than both neighbours. This is a zigzag.
+. **Lebih panjang tidak bisa.** Kalau subbarisan itu naik di antara dua anggotanya, barisan aslinya harus naik di suatu tempat di antara keduanya. Jadi subbarisan dengan $m$ selisih butuh paling sedikit $m$ bagian yang naik dan turun bergantian. ¦ **It cannot be longer.** If the subsequence rises between two of its members, the original sequence must rise somewhere between them. So a subsequence with $m$ differences needs at least $m$ stretches that rise and fall in turn.
+. **Harapannya.** Sebuah anggota di dalam **bukan** puncak atau lembah hanya kalau ia yang tengah dari ketiga nilai, dengan peluang $\frac13$. Jadi $E[a]=2+\frac23(n-2)=\frac{2n+2}3$. $\blacksquare$ ¦ **The expectation.** An inner member is **not** a peak or valley only if it is the middle of the three values, with probability $\frac13$. So $E[a]=2+\frac23(n-2)=\frac{2n+2}3$. $\blacksquare$
 }
-{ (Keturunan) Tiap orang punya banyak anak yang acak dengan rata-rata $\mu$ dan variansi $\sigma^2$, saling bebas. Mulai dari satu orang. Rata-rata dan variansi generasi ke-$n$? ¦ (Offspring) Each person has a random number of children with mean $\mu$ and variance $\sigma^2$, independently. Start with one person. The mean and variance of generation $n$?
-. $Z_{n+1}$ adalah jumlah dari $Z_n$ suku: $E[Z_n]=\mu^n$ dan $V_{n+1}=\mu^n\sigma^2+\mu^2V_n$ dengan $V_0=0$. ¦ $Z_{n+1}$ is a sum of $Z_n$ terms: $E[Z_n]=\mu^n$ and $V_{n+1}=\mu^n\sigma^2+\mu^2V_n$ with $V_0=0$.
-. Jawabannya $V_n=\sigma^2\mu^{n-1}(1+\mu+\dots+\mu^{n-1})$. Untuk $\mu=1$: rata-ratanya tetap 1 tapi $V_n=n\sigma^2$ tumbuh terus. Hampir semua keluarga punah, dan sedikit yang jadi besar sekali. Begitu juga penguat foto (avalanche) menambah derau. $\blacksquare$ ¦ The answer is $V_n=\sigma^2\mu^{n-1}(1+\mu+\dots+\mu^{n-1})$. For $\mu=1$ the mean stays 1 but $V_n=n\sigma^2$ keeps growing. Almost all families die out and a few become huge. An avalanche photodiode adds noise the same way. $\blacksquare$
+{ **Keturunan.** Setiap orang punya anak yang banyaknya acak, dengan rata-rata $\mu$ dan variansi $\sigma^2$, dan bebas dari yang lain. Mulailah dari satu orang. Cari rata-rata dan variansi banyaknya orang di generasi ke-$n$. ¦ **Offspring.** Every person has a random number of children, with mean $\mu$ and variance $\sigma^2$, independently of the others. Start with one person. Find the mean and the variance of the number of people in generation $n$.
+. **Sebuah jumlah yang banyaknya acak.** $Z_{n+1}$ adalah jumlah dari $Z_n$ suku. Jadi $E[Z_n]=\mu^n$, dan variansinya $V_n$ memenuhi $V_{n+1}=\mu^n\sigma^2+\mu^2V_n$ dengan $V_0=0$. ¦ **A sum of random length.** $Z_{n+1}$ is a sum of $Z_n$ terms. So $E[Z_n]=\mu^n$, and its variance $V_n$ obeys $V_{n+1}=\mu^n\sigma^2+\mu^2V_n$ with $V_0=0$.
+. **Selesaikan.** $V_n=\sigma^2\mu^{n-1}(1+\mu+\dots+\mu^{n-1})$. $\blacksquare$ ¦ **Solve.** $V_n=\sigma^2\mu^{n-1}(1+\mu+\dots+\mu^{n-1})$. $\blacksquare$
+. **Artinya.** Untuk $\mu=1$ rata-ratanya tetap 1, tetapi $V_n=n\sigma^2$ terus tumbuh. Hampir semua keluarga punah, dan beberapa menjadi besar sekali. Dengan cara yang sama sebuah fotodioda longsoran menambah derau. ¦ **What it means.** For $\mu=1$ the mean stays 1, but $V_n=n\sigma^2$ keeps growing. Almost all families die out, and a few become huge. An avalanche photodiode adds noise in the same way.
 }
-? $\operatorname{Var}X=4$, $\operatorname{Var}Y=9$, $\operatorname{Cov}(X,Y)=3$. $\rho$?
+? $\operatorname{Var}X=4$, $\operatorname{Var}Y=9$ dan $\operatorname{Cov}(X,Y)=3$. Berapa $\rho$? ¦ $\operatorname{Var}X=4$, $\operatorname{Var}Y=9$ and $\operatorname{Cov}(X,Y)=3$. What is $\rho$?
 + 0.5
 - 0.083
 - 3
 - 0.75
-^ $\frac3{2\cdot3}$.
-? Dengan angka yang sama, $\operatorname{Var}(X+Y)$? ¦ With the same numbers, $\operatorname{Var}(X+Y)$?
+^ $\frac3{2\cdot3}$, dengan kedua simpangan baku 2 dan 3. ¦ $\frac3{2\cdot3}$, with the two standard deviations 2 and 3.
+? Dengan angka-angka yang sama, berapa $\operatorname{Var}(X+Y)$? ¦ With the same numbers, what is $\operatorname{Var}(X+Y)$?
 + 19
 - 13
 - 16
 - 7
-^ $4+9+2\cdot3$.
-? $\rho=0.8$. Berapa bagian variansi $Y$ yang tersisa sesudah tebakan garis terbaik? ¦ $\rho=0.8$. What share of the variance of $Y$ remains after the best straight-line guess?
+^ $4+9+2\cdot3$, karena keduanya berkorelasi. ¦ $4+9+2\cdot3$, because the two are correlated.
+? $\rho=0.8$. Berapa bagian variansi $Y$ yang tersisa sesudah tebakan garis lurus yang terbaik? ¦ $\rho=0.8$. What share of the variance of $Y$ is left after the best straight-line guess?
 + 36%
 - 20%
 - 64%
 - 80%
-^ $1-0.64$.
-? Dua mesin dengan rata-rata 10 dan 20, masing-masing variansi 4, dipilih dengan koin adil. Variansi keluarannya? ¦ Two machines with means 10 and 20, variance 4 each, are chosen by a fair coin. The variance of the output?
+^ $1-\rho^2=1-0.64$.
+? Dua mesin membuat keluaran dengan rata-rata 10 dan 20, masing-masing dengan variansi 4. Sebuah koin yang adil memilih mesinnya. Berapa variansi keluarannya? ¦ Two machines make outputs with means 10 and 20, each with variance 4. A fair coin chooses the machine. What is the variance of the output?
 + 29
 - 4
 - 25
 - 104
-^ $4+25$: di dalam ditambah antar. ¦ $4+25$: within plus between.
-? $N$ lemparan dadu, dengan $N$ sendiri hasil satu dadu. Rata-rata jumlahnya? ¦ $N$ throws of a die, with $N$ itself the result of one die. The mean of the total?
+^ Di dalam kelompok 4, dan di antara rata-rata 10 dan 20 variansinya 25. ¦ Within the groups 4, and between the means 10 and 20 the variance is 25.
+? Sebuah dadu menentukan $N$, dan sesudah itu $N$ dadu dilempar. Berapa rata-rata jumlah angkanya? ¦ One die determines $N$, and then $N$ dice are thrown. What is the mean of their total?
 + 12.25
 - 7
 - 21
 - 10.5
-^ $3.5^2$.
-? $E[X\mid Y]$ konstan. Apa akibatnya? ¦ $E[X\mid Y]$ is constant. What follows?
+^ $E[N]\mu=3.5\cdot3.5$.
+? $E[X\mid Y]$ konstan, jadi sama untuk setiap nilai $Y$. Apa akibatnya? ¦ $E[X\mid Y]$ is constant, so the same for every value of $Y$. What follows?
 + $\operatorname{Cov}(X,Y)=0$
-- $X$ dan $Y$ bebas ¦ $X$ and $Y$ are independent
-- $X$ konstan ¦ $X$ is constant
+- $X$ dan $Y$ saling bebas ¦ $X$ and $Y$ are independent
+- $X$ sendiri konstan ¦ $X$ itself is constant
 - $\operatorname{Var}X=0$
-^ $E[XY]=E\big[Y\,E[X\mid Y]\big]=E[X]E[Y]$. Sebarannya masih boleh bergantung pada $Y$. ¦ $E[XY]=E\big[Y\,E[X\mid Y]\big]=E[X]E[Y]$. The spread may still depend on $Y$.
+^ $E[XY]=E\big[Y\,E[X\mid Y]\big]=E[X]E[Y]$. Sebaran $X$ di sekitar rata-ratanya masih boleh bergantung pada $Y$. ¦ $E[XY]=E\big[Y\,E[X\mid Y]\big]=E[X]E[Y]$. The spread of $X$ around its mean may still depend on $Y$.
 `),
 ];
