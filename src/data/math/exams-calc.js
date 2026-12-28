@@ -431,70 +431,319 @@ The tangent tends to infinity at $\frac\pi2$, so at $x=\frac\pi4=0.785$. The equ
 
 const INTEGRALS = [
   exam('ka-x-integral', 'ka-integral', 35, ['Membaca integral', 'Reading integrals'],
-    [r`Lima soal pendek tentang teorema dasar, substitusi, dan simetri.`, r`Five short problems on the fundamental theorem, substitution and symmetry.`], {},
-    [r`Untuk yang memuat $\int_0^1f$ di dalam $f$: itu cuma sebuah angka. Beri nama.`, r`Where $\int_0^1f$ appears inside $f$: it is just a number. Give it a name.`],
-    part([r`$\lim_{n\to\infty}\sum_{k=1}^n\frac{n}{n^2+k^2}$?`, r`$\lim_{n\to\infty}\sum_{k=1}^n\frac{n}{n^2+k^2}$?`], '', PI / 4, [r`$\frac1n\sum\frac1{1+(k/n)^2}\to\int_0^1\frac{dx}{1+x^2}=\frac\pi4$.`, r`$\frac1n\sum\frac1{1+(k/n)^2}\to\int_0^1\frac{dx}{1+x^2}=\frac\pi4$.`]),
-    part([r`$\int_0^4\frac{dx}{1+\sqrt x}$?`, r`$\int_0^4\frac{dx}{1+\sqrt x}$?`], '', 4 - 2 * log(3), [r`$x=u^2$: $\int_0^2\frac{2u\,du}{1+u}=\left[2u-2\ln(1+u)\right]_0^2=1.803$.`, r`$x=u^2$: $\int_0^2\frac{2u\,du}{1+u}=\left[2u-2\ln(1+u)\right]_0^2=1.803$.`]),
-    part([r`$F(x)=\int_x^{x^2}\ln t\,dt$. $F'(2)$?`, r`$F(x)=\int_x^{x^2}\ln t\,dt$. $F'(2)$?`], '', 7 * log(2), [r`$2x\ln x^2-\ln x=8\ln2-\ln2=4.852$.`, r`$2x\ln x^2-\ln x=8\ln2-\ln2=4.852$.`]),
-    part([r`$\int_0^\pi x\sin^2x\,dx$?`, r`$\int_0^\pi x\sin^2x\,dx$?`], '', PI ** 2 / 4, [r`$x\to\pi-x$ memberi $2I=\pi\int_0^\pi\sin^2x\,dx=\frac{\pi^2}2$, jadi $I=2.467$.`, r`$x\to\pi-x$ gives $2I=\pi\int_0^\pi\sin^2x\,dx=\frac{\pi^2}2$, so $I=2.467$.`]),
-    part([r`$f(x)=x^2+\frac12\int_0^1f(t)\,dt$. Berapa $f(1)$?`, r`$f(x)=x^2+\frac12\int_0^1f(t)\,dt$. What is $f(1)$?`], '', 4 / 3, [r`Sebut $m=\int_0^1f$. Integralkan: $m=\frac13+\frac m2$, $m=\frac23$. $f(1)=1+\frac13$.`, r`Call $m=\int_0^1f$. Integrate: $m=\frac13+\frac m2$, $m=\frac23$. $f(1)=1+\frac13$.`])),
+    [r`Integral $\int_a^bf(x)\,dx$ adalah limit dari jumlah Riemann: bagi $[a,b]$ menjadi $n$ potong yang sama lebar, kalikan tinggi fungsi di setiap potong dengan lebarnya, jumlahkan, dan biarkan $n\to\infty$.
+
+**Teorema dasar kalkulus** menghubungkannya dengan turunan. Kalau $G'=f$, maka $\int_a^bf(x)\,dx=G(b)-G(a)$. Dan kalau batas atasnya sebuah fungsi $u(x)$, maka turunan dari $\int_a^{u(x)}f(t)\,dt$ adalah $f(u(x))\,u'(x)$.
+
+Kelima bagian berdiri sendiri. Masing-masing memakai satu gagasan: jumlah Riemann, substitusi, teorema dasar, simetri, atau sebuah konstanta yang belum diketahui.`, r`The integral $\int_a^bf(x)\,dx$ is the limit of Riemann sums: divide $[a,b]$ into $n$ slices of equal width, multiply the height of the function in every slice by the width, add up, and let $n\to\infty$.
+
+The **fundamental theorem of calculus** links it to the derivative. If $G'=f$, then $\int_a^bf(x)\,dx=G(b)-G(a)$. And if the upper limit is a function $u(x)$, then the derivative of $\int_a^{u(x)}f(t)\,dt$ is $f(u(x))\,u'(x)$.
+
+The five parts stand on their own. Each uses one idea: a Riemann sum, a substitution, the fundamental theorem, a symmetry, or a constant that is not known yet.`], {},
+    [r`Di bagian (e), $\int_0^1f(t)\,dt$ hanyalah sebuah bilangan. Beri bilangan itu nama, dan cari persamaannya.`, r`In part (e), $\int_0^1f(t)\,dt$ is just a number. Give that number a name, and find an equation for it.`],
+    part([r`Hitung $\lim_{n\to\infty}\sum_{k=1}^n\frac n{n^2+k^2}$ dengan mengenali sebuah jumlah Riemann.`, r`Compute $\lim_{n\to\infty}\sum_{k=1}^n\frac n{n^2+k^2}$ by recognising a Riemann sum.`], '', PI / 4, [r`Bagi pembilang dan penyebutnya dengan $n^2$, supaya faktor lebar $\frac1n$ muncul:
+
+$$\sum_{k=1}^n\frac n{n^2+k^2}=\frac1n\sum_{k=1}^n\frac1{1+\left(\frac kn\right)^2}\to\int_0^1\frac{dx}{1+x^2}$$
+
+Ini jumlah Riemann dari $\frac1{1+x^2}$ di $[0,1]$. Hasilnya $\arctan1=\frac\pi4=0.785$.`, r`Divide numerator and denominator by $n^2$, so that the width factor $\frac1n$ appears:
+
+$$\sum_{k=1}^n\frac n{n^2+k^2}=\frac1n\sum_{k=1}^n\frac1{1+\left(\frac kn\right)^2}\to\int_0^1\frac{dx}{1+x^2}$$
+
+This is the Riemann sum of $\frac1{1+x^2}$ on $[0,1]$. The result is $\arctan1=\frac\pi4=0.785$.`]),
+    part([r`Hitung $\int_0^4\frac{dx}{1+\sqrt x}$.`, r`Compute $\int_0^4\frac{dx}{1+\sqrt x}$.`], '', 4 - 2 * log(3), [r`Ganti $x=u^2$ supaya akarnya hilang. Maka $dx=2u\,du$, dan batasnya menjadi 0 dan 2:
+
+$$\int_0^2\frac{2u}{1+u}\,du=\int_0^2\left(2-\frac2{1+u}\right)du=\Big[2u-2\ln(1+u)\Big]_0^2=4-2\ln3=1.803$$`, r`Substitute $x=u^2$ to remove the root. Then $dx=2u\,du$, and the limits become 0 and 2:
+
+$$\int_0^2\frac{2u}{1+u}\,du=\int_0^2\left(2-\frac2{1+u}\right)du=\Big[2u-2\ln(1+u)\Big]_0^2=4-2\ln3=1.803$$`]),
+    part([r`Diberikan $F(x)=\int_x^{x^2}\ln t\,dt$. Berapa $F'(2)$?`, r`Given is $F(x)=\int_x^{x^2}\ln t\,dt$. What is $F'(2)$?`], '', 7 * log(2), [r`Kedua batas bergerak. Batas atas menyumbang $f(x^2)\cdot2x$, dan batas bawah $-f(x)\cdot1$:
+
+$$F'(x)=2x\ln x^2-\ln x=(4x-1)\ln x$$
+
+Di $x=2$ itu $7\ln2=4.852$. Integralnya sendiri tidak perlu dihitung.`, r`Both limits move. The upper limit contributes $f(x^2)\cdot2x$, and the lower limit $-f(x)\cdot1$:
+
+$$F'(x)=2x\ln x^2-\ln x=(4x-1)\ln x$$
+
+At $x=2$ that is $7\ln2=4.852$. The integral itself need not be computed.`]),
+    part([r`Hitung $\int_0^\pi x\sin^2x\,dx$ dengan membalik selangnya.`, r`Compute $\int_0^\pi x\sin^2x\,dx$ by reversing the interval.`], '', PI ** 2 / 4, [r`Sebut integralnya $I$. Ganti $x$ dengan $\pi-x$. Karena $\sin(\pi-x)=\sin x$, didapat $I=\int_0^\pi(\pi-x)\sin^2x\,dx$. Jumlahkan kedua bentuk itu:
+
+$$2I=\pi\int_0^\pi\sin^2x\,dx=\pi\cdot\frac\pi2$$
+
+Jadi $I=\frac{\pi^2}4=2.467$. Artinya, $x$ boleh diganti dengan rata-ratanya, $\frac\pi2$, karena $\sin^2x$ simetris.`, r`Call the integral $I$. Replace $x$ by $\pi-x$. As $\sin(\pi-x)=\sin x$, we get $I=\int_0^\pi(\pi-x)\sin^2x\,dx$. Add the two forms:
+
+$$2I=\pi\int_0^\pi\sin^2x\,dx=\pi\cdot\frac\pi2$$
+
+So $I=\frac{\pi^2}4=2.467$. This means that $x$ may be replaced by its average, $\frac\pi2$, because $\sin^2x$ is symmetric.`]),
+    part([r`Sebuah fungsi kontinu memenuhi $f(x)=x^2+\frac12\int_0^1f(t)\,dt$ untuk semua $x$. Berapa $f(1)$?`, r`A continuous function satisfies $f(x)=x^2+\frac12\int_0^1f(t)\,dt$ for all $x$. What is $f(1)$?`], '', 4 / 3, [r`Sebut $m=\int_0^1f(t)\,dt$, sebuah bilangan. Jadi $f(x)=x^2+\frac m2$. Integralkan kedua ruas dari 0 ke 1:
+
+$$m=\frac13+\frac m2\quad\Rightarrow\quad m=\frac23$$
+
+Jadi $f(x)=x^2+\frac13$, dan $f(1)=\frac43$.`, r`Call $m=\int_0^1f(t)\,dt$, a number. So $f(x)=x^2+\frac m2$. Integrate both sides from 0 to 1:
+
+$$m=\frac13+\frac m2\quad\Rightarrow\quad m=\frac23$$
+
+So $f(x)=x^2+\frac13$, and $f(1)=\frac43$.`])),
 
   exam('ka-x-pakai', 'ka-pakai', 35, ['Potong tipis, jumlahkan', 'Slice thinly, add up'],
-    [r`Daerah $D$ dibatasi $y=x^2$ dan $y=2x$.`, r`The region $D$ is bounded by $y=x^2$ and $y=2x$.`], {},
-    [r`Tulis satu potong dulu. Untuk kerja: gaya di ketinggian itu, bukan gaya awalnya.`, r`Write one slice first. For work: the force at that height, not the initial force.`],
-    part([r`Volume saat $D$ diputar di sumbu $x$?`, r`The volume when $D$ turns about the $x$ axis?`], '', (64 * PI) / 15, [r`Cincin: $\pi\int_0^2(4x^2-x^4)dx=\pi\left(\frac{32}3-\frac{32}5\right)=13.40$.`, r`Washers: $\pi\int_0^2(4x^2-x^4)dx=\pi\left(\frac{32}3-\frac{32}5\right)=13.40$.`]),
-    part([r`Volume saat $D$ diputar di sumbu $y$?`, r`The volume when $D$ turns about the $y$ axis?`], '', (8 * PI) / 3, [r`Kulit: $2\pi\int_0^2x(2x-x^2)dx=2\pi\left(\frac{16}3-4\right)=8.378$.`, r`Shells: $2\pi\int_0^2x(2x-x^2)dx=2\pi\left(\frac{16}3-4\right)=8.378$.`]),
-    part([r`RMS sinus 10 V puncak yang disearahkan setengah gelombang?`, r`The RMS of a half-wave rectified sine of 10 V peak?`], 'V', 5, [r`Setengah daya sinus penuh: $\frac{10}{\sqrt2}\cdot\frac1{\sqrt2}$.`, r`Half the power of the full sine: $\frac{10}{\sqrt2}\cdot\frac1{\sqrt2}$.`]),
-    part([r`Arus induktor naik lurus dari 2 A ke 5 A lalu turun lurus lagi, berulang. RMS-nya?`, r`An inductor current rises linearly from 2 A to 5 A and falls linearly back, over and over. Its RMS?`], 'A', sqrt(13), [r`$\frac{a^2+ab+b^2}3=\frac{4+10+25}3=13$. Pembagian naik dan turunnya nggak berpengaruh.`, r`$\frac{a^2+ab+b^2}3=\frac{4+10+25}3=13$. How the time splits between rise and fall does not matter.`]),
-    part([r`Ember berisi 20 kg air ditarik naik 10 m dengan rantai 2 kg/m. Airnya bocor merata dan tinggal 12 kg di atas. Kerjanya, dengan $g=9.8$ m/s² (abaikan massa ember)?`, r`A bucket with 20 kg of water is pulled up 10 m on a 2 kg/m chain. The water leaks evenly and 12 kg is left at the top. The work, with $g=9.8$ m/s² (ignore the bucket's mass)?`], 'J', 2548, [r`$g\int_0^{10}\left[(20-0.8y)+2(10-y)\right]dy=9.8\,(160+100)$.`, r`$g\int_0^{10}\left[(20-0.8y)+2(10-y)\right]dy=9.8\,(160+100)$.`])),
+    [r`Banyak besaran bisa dihitung dengan cara yang sama: potong menjadi bagian-bagian yang sangat tipis, hitung satu bagian, dan jumlahkan dengan integral.
+
+Bagian (a) dan (b): $D$ adalah daerah di antara parabola $y=x^2$ dan garis $y=2x$. Keduanya berpotongan di $x=0$ dan $x=2$. Daerah itu diputar mengelilingi sebuah sumbu, dan membentuk sebuah benda.
+
+Bagian (c) dan (d): **nilai RMS** dari sebuah tegangan atau arus adalah akar dari rata-rata kuadratnya selama satu periode. Ia sama dengan nilai DC yang memberi daya yang sama di sebuah resistor.
+
+Bagian (e): kerja untuk mengangkat sebuah benda adalah integral dari gayanya terhadap ketinggian. Pakai $g=9.8$ m/s².`, r`Many quantities can be computed in the same way: cut them into very thin pieces, compute one piece, and add up with an integral.
+
+Parts (a) and (b): $D$ is the region between the parabola $y=x^2$ and the line $y=2x$. They cross at $x=0$ and $x=2$. The region is turned about an axis, and forms a solid.
+
+Parts (c) and (d): the **RMS value** of a voltage or a current is the root of the average of its square over one period. It equals the DC value that gives the same power in a resistor.
+
+Part (e): the work to lift an object is the integral of the force over the height. Use $g=9.8$ m/s².`], {},
+    [r`Tulis dulu satu potong. Untuk kerja, pakai gaya di ketinggian itu, dan bukan gaya di awal.`, r`Write down one slice first. For the work, use the force at that height, and not the force at the start.`],
+    part([r`Berapa volume benda yang terbentuk kalau $D$ diputar mengelilingi sumbu $x$?`, r`What is the volume of the solid formed when $D$ is turned about the $x$ axis?`], '', (64 * PI) / 15, [r`Potongan dengan lebar $dx$ menjadi sebuah cincin dengan jari-jari luar $2x$ dan jari-jari dalam $x^2$. Luasnya $\pi\left((2x)^2-(x^2)^2\right)$:
+
+$$V=\pi\int_0^2(4x^2-x^4)\,dx=\pi\left(\frac{32}3-\frac{32}5\right)=\frac{64\pi}{15}=13.40$$`, r`A slice of width $dx$ becomes a ring with outer radius $2x$ and inner radius $x^2$. Its area is $\pi\left((2x)^2-(x^2)^2\right)$:
+
+$$V=\pi\int_0^2(4x^2-x^4)\,dx=\pi\left(\frac{32}3-\frac{32}5\right)=\frac{64\pi}{15}=13.40$$`]),
+    part([r`Berapa volumenya kalau $D$ diputar mengelilingi sumbu $y$?`, r`What is the volume when $D$ is turned about the $y$ axis?`], '', (8 * PI) / 3, [r`Potongan yang sama sekarang menjadi sebuah tabung tipis dengan jari-jari $x$, keliling $2\pi x$, dan tinggi $2x-x^2$:
+
+$$V=2\pi\int_0^2x(2x-x^2)\,dx=2\pi\left(\frac{16}3-4\right)=\frac{8\pi}3=8.378$$`, r`The same slice now becomes a thin tube of radius $x$, circumference $2\pi x$ and height $2x-x^2$:
+
+$$V=2\pi\int_0^2x(2x-x^2)\,dx=2\pi\left(\frac{16}3-4\right)=\frac{8\pi}3=8.378$$`]),
+    part([r`Sebuah penyearah setengah gelombang membiarkan separuh positif dari sebuah sinus lewat, dan memberi nol di separuh yang lain. Nilai puncaknya 10 V. Berapa RMS dari keluarannya?`, r`A half-wave rectifier lets the positive half of a sine through, and gives zero during the other half. The peak value is 10 V. What is the RMS of its output?`], 'V', 5, [r`Rata-rata $\sin^2$ di satu periode penuh adalah $\frac12$. Di sini hanya separuhnya yang tersisa, jadi rata-rata kuadratnya $\frac{10^2}4=25$ V².
+
+RMS-nya $\sqrt{25}=5$ V. Untuk sinus yang lengkap nilainya $\frac{10}{\sqrt2}=7.07$ V.`, r`The average of $\sin^2$ over a full period is $\frac12$. Here only half of it is left, so the average of the square is $\frac{10^2}4=25$ V².
+
+The RMS is $\sqrt{25}=5$ V. For the complete sine it would be $\frac{10}{\sqrt2}=7.07$ V.`]),
+    part([r`Arus di sebuah induktor naik dengan lurus dari 2 A ke 5 A, lalu turun dengan lurus kembali ke 2 A, dan seterusnya. Berapa RMS-nya?`, r`The current in an inductor rises linearly from 2 A to 5 A, then falls linearly back to 2 A, and so on. What is its RMS?`], 'A', sqrt(13), [r`Di sebuah bagian yang lurus dari $a$ ke $b$ arus mengambil semua nilai di antaranya selama waktu yang sama. Jadi rata-rata kuadratnya
+
+$$\frac1{b-a}\int_a^bi^2\,di=\frac{a^2+ab+b^2}3=\frac{4+10+25}3=13$$
+
+Untuk bagian yang turun hasilnya sama. Jadi RMS-nya $\sqrt{13}=3.61$ A, tidak peduli berapa lama arusnya naik dan berapa lama ia turun.`, r`On a straight piece from $a$ to $b$ the current takes all values in between for equal times. So the average of its square is
+
+$$\frac1{b-a}\int_a^bi^2\,di=\frac{a^2+ab+b^2}3=\frac{4+10+25}3=13$$
+
+For the falling piece the result is the same. So the RMS is $\sqrt{13}=3.61$ A, no matter how long the current rises and how long it falls.`]),
+    part([r`Sebuah ember dengan 20 kg air ditarik ke atas sejauh 10 m, dengan rantai yang massanya 2 kg per meter. Air bocor dengan merata terhadap ketinggian, dan di atas tinggal 12 kg. Berapa kerjanya? Abaikan massa embernya.`, r`A bucket with 20 kg of water is pulled up 10 m, on a chain with a mass of 2 kg per metre. The water leaks evenly with height, and 12 kg is left at the top. How much work is done? Ignore the mass of the bucket.`], 'J', 2548, [r`**Massa di ketinggian $y$.** Air berkurang 8 kg dalam 10 m, jadi tinggal $20-0.8y$. Rantai yang masih tergantung panjangnya $10-y$, dengan massa $2(10-y)$.
+
+**Integralkan gayanya:**
+
+$$W=g\int_0^{10}\left[(20-0.8y)+2(10-y)\right]dy=9.8\,(160+100)=2548\text{ J}$$
+
+160 berasal dari air, dan 100 dari rantainya.`, r`**The mass at height $y$.** The water loses 8 kg over 10 m, so $20-0.8y$ is left. The chain still hanging has length $10-y$, and mass $2(10-y)$.
+
+**Integrate the force:**
+
+$$W=g\int_0^{10}\left[(20-0.8y)+2(10-y)\right]dy=9.8\,(160+100)=2548\text{ J}$$
+
+160 comes from the water, and 100 from the chain.`])),
 
   exam('ka-x-numerik', 'ka-numerik', 30, ['Lima titik dari osiloskop', 'Five points from an oscilloscope'],
-    [r`Arus diukur tiap 2 ms: 0, 3, 5, 4, 2 A.`, r`A current is measured every 2 ms: 0, 3, 5, 4, 2 A.`], {},
-    [r`Untuk muatan dalam mC, pakai $h=2$ ms dan arus dalam A.`, r`For charge in mC, use $h=2$ ms and currents in A.`],
-    part([r`Muatannya menurut Simpson, dalam mC?`, r`The charge by Simpson, in mC?`], '', 80 / 3, [r`$\frac23(0+12+10+16+2)=26.7$.`, r`$\frac23(0+12+10+16+2)=26.7$.`]),
-    part([r`Menurut trapesium, dalam mC?`, r`By trapezoids, in mC?`], '', 26, [r`$2(0+3+5+4+1)$. Terlalu kecil, karena datanya melengkung ke bawah.`, r`$2(0+3+5+4+1)$. Too small, because the data curves downwards.`]),
-    part([r`$T_5$ untuk $\int_0^1x^2dx$ meleset berapa?`, r`By how much is $T_5$ for $\int_0^1x^2dx$ off?`], '', 1 / 150, [r`$f''=2$ tetap, jadi batasnya tepat: $\frac{2}{12\cdot25}=0.00667$.`, r`$f''=2$ is constant, so the bound is exact: $\frac{2}{12\cdot25}=0.00667$.`]),
-    part([r`$n$ terkecil yang **dijamin** oleh $\frac{M(b-a)^3}{12n^2}$ memberi $\int_1^3\ln x\,dx$ sampai $10^{-4}$ dengan trapesium?`, r`The smallest $n$ for which $\frac{M(b-a)^3}{12n^2}$ **guarantees** $\int_1^3\ln x\,dx$ to $10^{-4}$ with trapezoids?`], '', 82, [r`$|f''|=\frac1{x^2}\le1$. $\frac8{12n^2}\le10^{-4}$: $n\ge81.6$.`, r`$|f''|=\frac1{x^2}\le1$. $\frac8{12n^2}\le10^{-4}$: $n\ge81.6$.`], 0),
-    part([r`$S_2$ untuk $\int_0^1x^4dx$ meleset berapa?`, r`By how much is $S_2$ for $\int_0^1x^4dx$ off?`], '', 1 / 120, [r`$\frac16\left(0+\frac4{16}+1\right)=\frac5{24}$, dikurangi $\frac15$: 0.00833. Derajat empat adalah yang pertama gagal.`, r`$\frac16\left(0+\frac4{16}+1\right)=\frac5{24}$, minus $\frac15$: 0.00833. Degree four is the first to fail.`])),
+    [r`Kadang kita tidak punya rumus untuk sebuah fungsi, tetapi hanya beberapa nilai yang diukur. Integralnya lalu dihitung dengan mendekati. Bagi $[a,b]$ menjadi $n$ potong selebar $h=\frac{b-a}n$, dengan nilai $f_0,f_1,\dots,f_n$ di batas-batasnya.
+
+**Aturan trapesium** menghubungkan titik-titik itu dengan garis lurus, dan **aturan Simpson** (untuk $n$ genap) dengan busur parabola:
+
+$$T_n=h\left(\frac{f_0}2+f_1+\dots+f_{n-1}+\frac{f_n}2\right),\qquad S_n=\frac h3\left(f_0+4f_1+2f_2+4f_3+\dots+f_n\right)$$
+
+Galat dari $T_n$ paling banyak $\frac{M(b-a)^3}{12n^2}$, dengan $M$ nilai terbesar dari $\lvert f''\rvert$ di selang itu.
+
+Di bagian (a) dan (b) sebuah osiloskop mengukur arus setiap 2 ms, dan memberi berturut-turut 0, 3, 5, 4, dan 2 A. Muatan yang lewat adalah integral dari arus terhadap waktu.`, r`Sometimes we have no formula for a function, but only a few measured values. Its integral is then computed approximately. Divide $[a,b]$ into $n$ pieces of width $h=\frac{b-a}n$, with the values $f_0,f_1,\dots,f_n$ at their ends.
+
+The **trapezoid rule** joins those points by straight lines, and **Simpson's rule** (for even $n$) by arcs of parabolas:
+
+$$T_n=h\left(\frac{f_0}2+f_1+\dots+f_{n-1}+\frac{f_n}2\right),\qquad S_n=\frac h3\left(f_0+4f_1+2f_2+4f_3+\dots+f_n\right)$$
+
+The error of $T_n$ is at most $\frac{M(b-a)^3}{12n^2}$, with $M$ the largest value of $\lvert f''\rvert$ on that interval.
+
+In parts (a) and (b) an oscilloscope measures a current every 2 ms, and gives 0, 3, 5, 4 and 2 A in turn. The charge that passes is the integral of the current over time.`], {},
+    [r`Milidetik kali ampere adalah milicoulomb. Jadi pakai $h=2$ dan arus dalam ampere.`, r`Milliseconds times amperes are millicoulombs. So use $h=2$ and the currents in amperes.`],
+    part([r`Berapa muatannya menurut aturan Simpson, dalam mC?`, r`What is the charge by Simpson's rule, in mC?`], '', 80 / 3, [r`$S_4=\frac23(0+4\cdot3+2\cdot5+4\cdot4+2)=\frac23\cdot40=26.7$ mC.`, r`$S_4=\frac23(0+4\cdot3+2\cdot5+4\cdot4+2)=\frac23\cdot40=26.7$ mC.`]),
+    part([r`Berapa muatannya menurut aturan trapesium, dalam mC?`, r`What is the charge by the trapezoid rule, in mC?`], '', 26, [r`$T_4=2\left(0+3+5+4+\frac22\right)=26$ mC. Nilai ini lebih kecil daripada hasil Simpson, karena data ini kebanyakan melengkung ke bawah, dan garis lurus di antara dua titik lalu ada di bawah kurvanya.`, r`$T_4=2\left(0+3+5+4+\frac22\right)=26$ mC. This is smaller than the result of Simpson, because these data mostly bend downwards, and a straight line between two points then lies below the curve.`]),
+    part([r`Aturan trapesium dengan $n=5$ dipakai untuk $\int_0^1x^2\,dx$. Seberapa besar galatnya?`, r`The trapezoid rule with $n=5$ is used for $\int_0^1x^2\,dx$. How large is its error?`], '', 1 / 150, [r`Di sini $f''=2$ di mana-mana. Untuk turunan kedua yang tetap batasnya bukan hanya batas, tetapi galat yang tepat: $\frac{2\cdot1}{12\cdot25}=\frac1{150}=0.00667$.
+
+Periksa langsung: $T_5=0.2\,(0.04+0.16+0.36+0.64+0.5)=0.34$, dan $0.34-\frac13=0.00667$.`, r`Here $f''=2$ everywhere. For a constant second derivative the bound is not just a bound, but the exact error: $\frac{2\cdot1}{12\cdot25}=\frac1{150}=0.00667$.
+
+Check directly: $T_5=0.2\,(0.04+0.16+0.36+0.64+0.5)=0.34$, and $0.34-\frac13=0.00667$.`]),
+    part([r`Kita ingin menghitung $\int_1^3\ln x\,dx$ dengan aturan trapesium, dengan galat paling banyak $10^{-4}$. Berapa $n$ terkecil yang **dijamin** cukup oleh rumus batas di atas?`, r`We want to compute $\int_1^3\ln x\,dx$ with the trapezoid rule, with an error of at most $10^{-4}$. What is the smallest $n$ that is **guaranteed** to be enough by the bound above?`], '', 82, [r`$\lvert f''(x)\rvert=\frac1{x^2}$, dengan nilai terbesar $M=1$ di $x=1$. Syaratnya
+
+$$\frac{1\cdot2^3}{12n^2}\le10^{-4}\quad\Rightarrow\quad n\ge\sqrt{\frac{8\cdot10^4}{12}}=81.6$$
+
+Jadi $n=82$. Pada kenyataannya $n$ yang lebih kecil sudah cukup, karena di sebagian besar selang itu $\lvert f''\rvert$ jauh di bawah 1.`, r`$\lvert f''(x)\rvert=\frac1{x^2}$, with the largest value $M=1$ at $x=1$. The condition is
+
+$$\frac{1\cdot2^3}{12n^2}\le10^{-4}\quad\Rightarrow\quad n\ge\sqrt{\frac{8\cdot10^4}{12}}=81.6$$
+
+So $n=82$. In reality a smaller $n$ is already enough, because on most of that interval $\lvert f''\rvert$ is far below 1.`], 0),
+    part([r`Aturan Simpson dengan $n=2$ dipakai untuk $\int_0^1x^4\,dx$. Seberapa besar galatnya?`, r`Simpson's rule with $n=2$ is used for $\int_0^1x^4\,dx$. How large is its error?`], '', 1 / 120, [r`Dengan $h=\frac12$: $S_2=\frac16\left(0+4\cdot\frac1{16}+1\right)=\frac5{24}$. Nilai yang tepat $\frac15$, jadi galatnya $\frac5{24}-\frac15=\frac1{120}=0.00833$.
+
+Untuk polinom sampai derajat tiga aturan Simpson selalu tepat. Derajat empat adalah yang pertama di mana ia meleset.`, r`With $h=\frac12$: $S_2=\frac16\left(0+4\cdot\frac1{16}+1\right)=\frac5{24}$. The exact value is $\frac15$, so the error is $\frac5{24}-\frac15=\frac1{120}=0.00833$.
+
+For polynomials up to degree three Simpson's rule is always exact. Degree four is the first at which it is off.`])),
 
   exam('ka-x-teknik', 'ka-teknik', 40, ['Lima integral, lima alat', 'Five integrals, five tools'],
-    [r`Semua nilainya punya bentuk tepat. Cari bentuk itu dulu, baru angkanya.`, r`Each has an exact value. Find it first, then the number.`], {},
-    [r`Untuk yang ketiga, $\cos^2=1-\sin^2$ dan $W_n$. Untuk yang kelima, $x=2\sin\theta$.`, r`For the third, $\cos^2=1-\sin^2$ and $W_n$. For the fifth, $x=2\sin\theta$.`],
-    part([r`$\int_0^1x^2e^{-x}dx$?`, r`$\int_0^1x^2e^{-x}dx$?`], '', 2 - 5 / Math.E, [r`$\left[-(x^2+2x+2)e^{-x}\right]_0^1=2-\frac5e=0.1606$.`, r`$\left[-(x^2+2x+2)e^{-x}\right]_0^1=2-\frac5e=0.1606$.`]),
-    part([r`$\int_0^1\frac{dx}{(x+1)(x^2+1)}$?`, r`$\int_0^1\frac{dx}{(x+1)(x^2+1)}$?`], '', log(2) / 4 + PI / 8, [r`$\frac12\left[\frac1{x+1}+\frac{1-x}{x^2+1}\right]$: $\frac12\ln2-\frac14\ln2+\frac\pi8=0.566$.`, r`$\frac12\left[\frac1{x+1}+\frac{1-x}{x^2+1}\right]$: $\frac12\ln2-\frac14\ln2+\frac\pi8=0.566$.`]),
-    part([r`$\int_0^{\pi/2}\sin^4x\cos^2x\,dx$?`, r`$\int_0^{\pi/2}\sin^4x\cos^2x\,dx$?`], '', PI / 32, [r`$W_4-W_6=\frac{3\pi}{16}\left(1-\frac56\right)=0.0982$.`, r`$W_4-W_6=\frac{3\pi}{16}\left(1-\frac56\right)=0.0982$.`]),
-    part([r`$\int_1^e(\ln x)^2dx$?`, r`$\int_1^e(\ln x)^2dx$?`], '', Math.E - 2, [r`Dua kali parsial: $\left[x\ln^2x-2x\ln x+2x\right]_1^e=e-2=0.718$.`, r`Parts twice: $\left[x\ln^2x-2x\ln x+2x\right]_1^e=e-2=0.718$.`]),
-    part([r`$\int_0^2x^2\sqrt{4-x^2}\,dx$?`, r`$\int_0^2x^2\sqrt{4-x^2}\,dx$?`], '', PI, [r`$16\int_0^{\pi/2}\sin^2\theta\cos^2\theta\,d\theta=16\cdot\frac\pi{16}=3.142$.`, r`$16\int_0^{\pi/2}\sin^2\theta\cos^2\theta\,d\theta=16\cdot\frac\pi{16}=3.142$.`])),
+    [r`Teorema dasar kalkulus membutuhkan sebuah antiturunan, dan untuk menemukannya ada beberapa teknik. **Integral parsial** membalik aturan hasil kali: $\int u\,dv=uv-\int v\,du$. **Pecahan parsial** memecah sebuah pecahan menjadi pecahan yang lebih sederhana. **Substitusi trigonometri** menghilangkan akar seperti $\sqrt{a^2-x^2}$.
+
+Untuk pangkat dari sinus kita juga punya rumus Wallis, untuk $n$ genap:
+
+$$W_n=\int_0^{\pi/2}\sin^nx\,dx=\frac{n-1}n\,W_{n-2},\qquad W_0=\frac\pi2$$
+
+Kelima integral di bawah ini berdiri sendiri, dan semuanya punya nilai yang tepat. Cari bentuk yang tepat itu dulu, dan baru sesudah itu angkanya.`, r`The fundamental theorem of calculus needs an antiderivative, and there are several techniques for finding one. **Integration by parts** reverses the product rule: $\int u\,dv=uv-\int v\,du$. **Partial fractions** break a fraction into simpler ones. A **trigonometric substitution** removes roots such as $\sqrt{a^2-x^2}$.
+
+For powers of the sine we also have the Wallis formula, for even $n$:
+
+$$W_n=\int_0^{\pi/2}\sin^nx\,dx=\frac{n-1}n\,W_{n-2},\qquad W_0=\frac\pi2$$
+
+The five integrals below stand on their own, and all have exact values. Find that exact form first, and only then the number.`], {},
+    [r`Untuk (c), tulis $\cos^2x=1-\sin^2x$ dan pakai $W_4$ dan $W_6$. Untuk (e), ganti $x=2\sin\theta$.`, r`For (c), write $\cos^2x=1-\sin^2x$ and use $W_4$ and $W_6$. For (e), substitute $x=2\sin\theta$.`],
+    part([r`Hitung $\int_0^1x^2e^{-x}\,dx$.`, r`Compute $\int_0^1x^2e^{-x}\,dx$.`], '', 2 - 5 / Math.E, [r`Pakai integral parsial dua kali, dan setiap kali turunkan pangkat dari $x$. Hasilnya antiturunan $-(x^2+2x+2)e^{-x}$, yang bisa diperiksa dengan menurunkannya. Jadi
+
+$$\Big[-(x^2+2x+2)e^{-x}\Big]_0^1=2-\frac5e=0.1606$$`, r`Integrate by parts twice, differentiating the power of $x$ each time. The result is the antiderivative $-(x^2+2x+2)e^{-x}$, which can be checked by differentiating it. So
+
+$$\Big[-(x^2+2x+2)e^{-x}\Big]_0^1=2-\frac5e=0.1606$$`]),
+    part([r`Hitung $\int_0^1\frac{dx}{(x+1)(x^2+1)}$.`, r`Compute $\int_0^1\frac{dx}{(x+1)(x^2+1)}$.`], '', log(2) / 4 + PI / 8, [r`**Pecah pecahannya.** Cari $A,B,C$ dengan $\frac1{(x+1)(x^2+1)}=\frac A{x+1}+\frac{Bx+C}{x^2+1}$. Dari $1=A(x^2+1)+(Bx+C)(x+1)$ didapat $A=\frac12$, $B=-\frac12$, dan $C=\frac12$.
+
+**Integralkan setiap bagian:**
+
+$$\frac12\ln2-\frac14\ln2+\frac12\cdot\frac\pi4=\frac{\ln2}4+\frac\pi8=0.566$$`, r`**Split the fraction.** Find $A,B,C$ with $\frac1{(x+1)(x^2+1)}=\frac A{x+1}+\frac{Bx+C}{x^2+1}$. From $1=A(x^2+1)+(Bx+C)(x+1)$ we get $A=\frac12$, $B=-\frac12$ and $C=\frac12$.
+
+**Integrate each piece:**
+
+$$\frac12\ln2-\frac14\ln2+\frac12\cdot\frac\pi4=\frac{\ln2}4+\frac\pi8=0.566$$`]),
+    part([r`Hitung $\int_0^{\pi/2}\sin^4x\cos^2x\,dx$.`, r`Compute $\int_0^{\pi/2}\sin^4x\cos^2x\,dx$.`], '', PI / 32, [r`Dengan $\cos^2x=1-\sin^2x$ integralnya menjadi $W_4-W_6$. Dari rumus Wallis $W_4=\frac34\cdot\frac12\cdot\frac\pi2=\frac{3\pi}{16}$ dan $W_6=\frac56W_4$. Jadi
+
+$$W_4-W_6=\frac16\cdot\frac{3\pi}{16}=\frac\pi{32}=0.0982$$`, r`With $\cos^2x=1-\sin^2x$ the integral becomes $W_4-W_6$. By the Wallis formula $W_4=\frac34\cdot\frac12\cdot\frac\pi2=\frac{3\pi}{16}$ and $W_6=\frac56W_4$. So
+
+$$W_4-W_6=\frac16\cdot\frac{3\pi}{16}=\frac\pi{32}=0.0982$$`]),
+    part([r`Hitung $\int_1^e(\ln x)^2\,dx$.`, r`Compute $\int_1^e(\ln x)^2\,dx$.`], '', Math.E - 2, [r`Pakai integral parsial dengan $dv=dx$, dua kali. Setiap kali turunan dari logaritma menghapus faktor $x$ yang muncul:
+
+$$\Big[x\ln^2x-2x\ln x+2x\Big]_1^e=(e-2e+2e)-2=e-2=0.718$$`, r`Integrate by parts with $dv=dx$, twice. Each time the derivative of the logarithm cancels the factor $x$ that appears:
+
+$$\Big[x\ln^2x-2x\ln x+2x\Big]_1^e=(e-2e+2e)-2=e-2=0.718$$`]),
+    part([r`Hitung $\int_0^2x^2\sqrt{4-x^2}\,dx$.`, r`Compute $\int_0^2x^2\sqrt{4-x^2}\,dx$.`], '', PI, [r`Dengan $x=2\sin\theta$ berlaku $\sqrt{4-x^2}=2\cos\theta$ dan $dx=2\cos\theta\,d\theta$. Batasnya menjadi 0 dan $\frac\pi2$:
+
+$$16\int_0^{\pi/2}\sin^2\theta\cos^2\theta\,d\theta=16\,(W_2-W_4)=16\left(\frac\pi4-\frac{3\pi}{16}\right)=\pi$$`, r`With $x=2\sin\theta$ we have $\sqrt{4-x^2}=2\cos\theta$ and $dx=2\cos\theta\,d\theta$. The limits become 0 and $\frac\pi2$:
+
+$$16\int_0^{\pi/2}\sin^2\theta\cos^2\theta\,d\theta=16\,(W_2-W_4)=16\left(\frac\pi4-\frac{3\pi}{16}\right)=\pi$$`])),
 ];
 
 const INFINITE = [
   exam('ka-x-polar', 'ka-polar', 35, ['Astroid, spiral, dan mikrofon', 'An astroid, a spiral and a microphone'],
-    [r`Astroid: $x=\cos^3t$, $y=\sin^3t$, jejak titik di roda yang berguling di dalam lingkaran 4 kali lebih besar.`, r`The astroid: $x=\cos^3t$, $y=\sin^3t$, traced by a point on a wheel rolling inside a circle 4 times larger.`], {},
-    [r`Kecepatan titiknya $3|\sin t\cos t|$. Jangan lupa nilai mutlaknya.`, r`The point moves at speed $3|\sin t\cos t|$. Mind the absolute value.`],
-    part([r`Kelilingnya?`, r`Its perimeter?`], '', 6, [r`$4\int_0^{\pi/2}3\sin t\cos t\,dt=4\cdot\frac32$.`, r`$4\int_0^{\pi/2}3\sin t\cos t\,dt=4\cdot\frac32$.`]),
-    part([r`Luasnya?`, r`Its area?`], '', (3 * PI) / 8, [r`$\frac12\int(x\dot y-y\dot x)dt=\frac32\int_0^{2\pi}\sin^2t\cos^2t\,dt=1.178$.`, r`$\frac12\int(x\dot y-y\dot x)dt=\frac32\int_0^{2\pi}\sin^2t\cos^2t\,dt=1.178$.`]),
-    part([r`Luas di dalam $r=3\sin\theta$ dan di luar $r=1+\sin\theta$?`, r`The area inside $r=3\sin\theta$ and outside $r=1+\sin\theta$?`], '', PI, [r`Berpotongan di $\sin\theta=\frac12$. $\frac12\int_{\pi/6}^{5\pi/6}(8\sin^2\theta-1-2\sin\theta)d\theta=\pi=3.142$.`, r`They cross at $\sin\theta=\frac12$. $\frac12\int_{\pi/6}^{5\pi/6}(8\sin^2\theta-1-2\sin\theta)d\theta=\pi=3.142$.`]),
-    part([r`Panjang spiral $r=e^{\theta/2}$ untuk satu putaran pertama, $0\le\theta\le2\pi$?`, r`The length of the spiral $r=e^{\theta/2}$ over its first turn, $0\le\theta\le2\pi$?`], '', sqrt(5) * (exp(PI) - 1), [r`$\sqrt{r^2+\frac{r^2}4}=\frac{\sqrt5}2e^{\theta/2}$, jadi $\sqrt5(e^\pi-1)=49.5$.`, r`$\sqrt{r^2+\frac{r^2}4}=\frac{\sqrt5}2e^{\theta/2}$, so $\sqrt5(e^\pi-1)=49.5$.`]),
-    part([r`Berapa persen luas kardioid $r=1+\cos\theta$ ada di sisi depan, $|\theta|<90°$?`, r`What percentage of the area of the cardioid $r=1+\cos\theta$ lies in front, $|\theta|<90°$?`], '%', (100 * (0.75 * PI + 2)) / (1.5 * PI), [r`$\int_0^{\pi/2}(1+\cos\theta)^2d\theta=\frac{3\pi}4+2=4.356$ dari $\frac{3\pi}2=4.712$: 92.4%.`, r`$\int_0^{\pi/2}(1+\cos\theta)^2d\theta=\frac{3\pi}4+2=4.356$ out of $\frac{3\pi}2=4.712$: 92.4%.`])),
+    [r`Sebuah **kurva parametrik** memberi kedua koordinat sebagai fungsi dari satu parameter $t$. Panjangnya adalah $\int\sqrt{\dot x^2+\dot y^2}\,dt$, dan luas yang dikelilinginya $\frac12\int(x\dot y-y\dot x)\,dt$, dengan titik untuk turunan terhadap $t$.
+
+Dalam **koordinat polar** sebuah titik diberikan oleh jaraknya $r$ dari titik asal dan sudutnya $\theta$. Luas di dalam kurva $r(\theta)$ adalah $\frac12\int r^2\,d\theta$, dan panjangnya $\int\sqrt{r^2+\left(\frac{dr}{d\theta}\right)^2}d\theta$.
+
+Bagian (a) dan (b) tentang **astroid**, $x=\cos^3t$ dan $y=\sin^3t$ untuk $0\le t\le2\pi$. Kurva dengan empat ujung ini digambar oleh sebuah titik di tepi roda yang menggelinding di dalam lingkaran yang empat kali lebih besar. Bagian lain berdiri sendiri.`, r`A **parametric curve** gives both coordinates as functions of one parameter $t$. Its length is $\int\sqrt{\dot x^2+\dot y^2}\,dt$, and the area it encloses is $\frac12\int(x\dot y-y\dot x)\,dt$, with a dot for the derivative with respect to $t$.
+
+In **polar coordinates** a point is given by its distance $r$ from the origin and its angle $\theta$. The area inside a curve $r(\theta)$ is $\frac12\int r^2\,d\theta$, and its length $\int\sqrt{r^2+\left(\frac{dr}{d\theta}\right)^2}d\theta$.
+
+Parts (a) and (b) are about the **astroid**, $x=\cos^3t$ and $y=\sin^3t$ for $0\le t\le2\pi$. This curve with four tips is drawn by a point on the rim of a wheel that rolls inside a circle four times larger. The other parts stand on their own.`], {},
+    [r`Untuk astroid $\sqrt{\dot x^2+\dot y^2}=3\lvert\sin t\cos t\rvert$. Jangan lupa nilai mutlaknya.`, r`For the astroid $\sqrt{\dot x^2+\dot y^2}=3\lvert\sin t\cos t\rvert$. Do not forget the absolute value.`],
+    part([r`Berapa keliling astroid itu?`, r`What is the perimeter of the astroid?`], '', 6, [r`$\dot x=-3\cos^2t\sin t$ dan $\dot y=3\sin^2t\cos t$, jadi $\dot x^2+\dot y^2=9\sin^2t\cos^2t$. Keempat bagian kurvanya sama panjang:
+
+$$4\int_0^{\pi/2}3\sin t\cos t\,dt=4\cdot\frac32=6$$
+
+Tanpa nilai mutlaknya integral di seluruh putaran akan memberi nol.`, r`$\dot x=-3\cos^2t\sin t$ and $\dot y=3\sin^2t\cos t$, so $\dot x^2+\dot y^2=9\sin^2t\cos^2t$. The four parts of the curve are equally long:
+
+$$4\int_0^{\pi/2}3\sin t\cos t\,dt=4\cdot\frac32=6$$
+
+Without the absolute value the integral over the whole turn would give zero.`]),
+    part([r`Berapa luas di dalam astroid itu?`, r`What is the area inside the astroid?`], '', (3 * PI) / 8, [r`$x\dot y-y\dot x=3\cos^4t\sin^2t+3\sin^4t\cos^2t=3\sin^2t\cos^2t$. Rata-rata $\sin^2t\cos^2t=\frac14\sin^22t$ adalah $\frac18$:
+
+$$\frac12\cdot3\cdot\frac18\cdot2\pi=\frac{3\pi}8=1.178$$`, r`$x\dot y-y\dot x=3\cos^4t\sin^2t+3\sin^4t\cos^2t=3\sin^2t\cos^2t$. The average of $\sin^2t\cos^2t=\frac14\sin^22t$ is $\frac18$:
+
+$$\frac12\cdot3\cdot\frac18\cdot2\pi=\frac{3\pi}8=1.178$$`]),
+    part([r`Berapa luas daerah yang ada di dalam lingkaran $r=3\sin\theta$ dan di luar kardioid $r=1+\sin\theta$?`, r`What is the area of the region inside the circle $r=3\sin\theta$ and outside the cardioid $r=1+\sin\theta$?`], '', PI, [r`Kedua kurva berpotongan di mana $3\sin\theta=1+\sin\theta$, jadi $\sin\theta=\frac12$: di $\theta=\frac\pi6$ dan $\frac{5\pi}6$. Di antaranya lingkarannya ada di luar:
+
+$$\frac12\int_{\pi/6}^{5\pi/6}\left(9\sin^2\theta-(1+\sin\theta)^2\right)d\theta=\frac12\int_{\pi/6}^{5\pi/6}\left(8\sin^2\theta-2\sin\theta-1\right)d\theta=\pi$$
+
+Untuk integral yang terakhir pakai $8\sin^2\theta=4-4\cos2\theta$.`, r`The two curves cross where $3\sin\theta=1+\sin\theta$, so $\sin\theta=\frac12$: at $\theta=\frac\pi6$ and $\frac{5\pi}6$. In between the circle is on the outside:
+
+$$\frac12\int_{\pi/6}^{5\pi/6}\left(9\sin^2\theta-(1+\sin\theta)^2\right)d\theta=\frac12\int_{\pi/6}^{5\pi/6}\left(8\sin^2\theta-2\sin\theta-1\right)d\theta=\pi$$
+
+For the last integral use $8\sin^2\theta=4-4\cos2\theta$.`]),
+    part([r`Berapa panjang spiral $r=e^{\theta/2}$ selama putarannya yang pertama, $0\le\theta\le2\pi$?`, r`What is the length of the spiral $r=e^{\theta/2}$ over its first turn, $0\le\theta\le2\pi$?`], '', sqrt(5) * (exp(PI) - 1), [r`$\frac{dr}{d\theta}=\frac r2$, jadi yang diintegralkan adalah $\sqrt{r^2+\frac{r^2}4}=\frac{\sqrt5}2e^{\theta/2}$:
+
+$$\int_0^{2\pi}\frac{\sqrt5}2e^{\theta/2}\,d\theta=\sqrt5\left(e^\pi-1\right)=49.5$$`, r`$\frac{dr}{d\theta}=\frac r2$, so the integrand is $\sqrt{r^2+\frac{r^2}4}=\frac{\sqrt5}2e^{\theta/2}$:
+
+$$\int_0^{2\pi}\frac{\sqrt5}2e^{\theta/2}\,d\theta=\sqrt5\left(e^\pi-1\right)=49.5$$`]),
+    part([r`Kepekaan sebuah mikrofon kardioid ke arah $\theta$ digambar oleh kurva $r=1+\cos\theta$, dengan $\theta=0$ di depan. Berapa persen dari luas kurva ini ada di sisi depan, $\lvert\theta\rvert<90°$?`, r`The sensitivity of a cardioid microphone in the direction $\theta$ is drawn by the curve $r=1+\cos\theta$, with $\theta=0$ in front. What percentage of the area of this curve lies on the front side, $\lvert\theta\rvert<90°$?`], '%', (100 * (0.75 * PI + 2)) / (1.5 * PI), [r`Karena simetri, luas di depan adalah $2\cdot\frac12\int_0^{\pi/2}(1+\cos\theta)^2d\theta=\frac{3\pi}4+2=4.356$. Seluruh luasnya $\int_0^\pi(1+\cos\theta)^2d\theta=\frac{3\pi}2=4.712$.
+
+Bagian depan $\frac{4.356}{4.712}=92.4\%$. Jadi mikrofon ini hampir tidak mendengar apa yang datang dari belakang.`, r`By symmetry, the area in front is $2\cdot\frac12\int_0^{\pi/2}(1+\cos\theta)^2d\theta=\frac{3\pi}4+2=4.356$. The whole area is $\int_0^\pi(1+\cos\theta)^2d\theta=\frac{3\pi}2=4.712$.
+
+The front share is $\frac{4.356}{4.712}=92.4\%$. So this microphone hardly hears what comes from behind.`])),
 
   exam('ka-x-takwajar', 'ka-takwajar', 30, ['Sampai tak hingga', 'All the way to infinity'],
-    [r`Lima soal pendek. Periksa dulu apakah integralnya konvergen.`, r`Five short problems. First check that the integrals converge.`], {},
-    [r`Untuk pangkat yang bergerak, ambil logaritma. Untuk penyebut kuadratik, lengkapkan kuadrat.`, r`For a moving exponent take logarithms. For a quadratic denominator complete the square.`],
-    part([r`$\lim_{x\to0}(\cos x)^{1/x^2}$?`, r`$\lim_{x\to0}(\cos x)^{1/x^2}$?`], '', exp(-0.5), [r`$\frac{\ln\cos x}{x^2}\to\frac{-\tan x}{2x}\to-\frac12$, jadi 0.607.`, r`$\frac{\ln\cos x}{x^2}\to\frac{-\tan x}{2x}\to-\frac12$, so 0.607.`]),
-    part([r`$\int_0^\infty x^2e^{-2x}dx$?`, r`$\int_0^\infty x^2e^{-2x}dx$?`], '', 0.25, [r`$\frac{2!}{2^3}$.`, r`$\frac{2!}{2^3}$.`]),
-    part([r`$\int_0^\infty\frac{dx}{x^2+4x+8}$?`, r`$\int_0^\infty\frac{dx}{x^2+4x+8}$?`], '', PI / 8, [r`$(x+2)^2+4$: $\frac12\left(\frac\pi2-\frac\pi4\right)=0.393$.`, r`$(x+2)^2+4$: $\frac12\left(\frac\pi2-\frac\pi4\right)=0.393$.`]),
-    part([r`Pulsa $v=10e^{-t/\tau}$ V dengan $\tau=2$ ms di 50 Ω. Energi totalnya?`, r`A pulse $v=10e^{-t/\tau}$ V with $\tau=2$ ms across 50 Ω. Its total energy?`], 'J', 0.002, [r`$\frac{V^2}R\int_0^\infty e^{-2t/\tau}dt=\frac{V^2\tau}{2R}=2$ mJ.`, r`$\frac{V^2}R\int_0^\infty e^{-2t/\tau}dt=\frac{V^2\tau}{2R}=2$ mJ.`]),
-    part([r`$\int_1^\infty\frac{dx}{x^3}$ dihitung numerik hanya sampai $B$. $B$ berapa supaya ekor yang dibuang tepat $10^{-4}$?`, r`$\int_1^\infty\frac{dx}{x^3}$ is computed only up to $B$. Which $B$ makes the tail left out exactly $10^{-4}$?`], '', sqrt(5000), [r`$\frac1{2B^2}=10^{-4}$: $B=70.7$.`, r`$\frac1{2B^2}=10^{-4}$: $B=70.7$.`])),
+    [r`Sebuah **integral tak wajar** punya batas di tak hingga, atau sebuah fungsi yang tidak terbatas. Ia didefinisikan sebagai sebuah limit, misalnya
+
+$$\int_a^\infty f(x)\,dx=\lim_{B\to\infty}\int_a^Bf(x)\,dx$$
+
+Kalau limit itu ada, integralnya disebut **konvergen**. Untuk limit berbentuk $\frac00$ atau $\frac\infty\infty$ kita boleh memakai aturan L'Hôpital: limit dari $\frac fg$ sama dengan limit dari $\frac{f'}{g'}$, kalau yang terakhir ada.
+
+Kelima bagian berdiri sendiri. Periksa di setiap integral dulu mengapa ia konvergen.`, r`An **improper integral** has a limit at infinity, or a function that is not bounded. It is defined as a limit, for instance
+
+$$\int_a^\infty f(x)\,dx=\lim_{B\to\infty}\int_a^Bf(x)\,dx$$
+
+If that limit exists, the integral is called **convergent**. For limits of the form $\frac00$ or $\frac\infty\infty$ we may use L'Hôpital's rule: the limit of $\frac fg$ equals the limit of $\frac{f'}{g'}$, if the latter exists.
+
+The five parts stand on their own. Check for every integral first why it converges.`], {},
+    [r`Kalau peubahnya ada di pangkat, ambil logaritmanya. Kalau penyebutnya kuadratik, lengkapkan kuadratnya.`, r`If the variable is in an exponent, take the logarithm. If the denominator is quadratic, complete the square.`],
+    part([r`Hitung $\lim_{x\to0}(\cos x)^{1/x^2}$.`, r`Compute $\lim_{x\to0}(\cos x)^{1/x^2}$.`], '', exp(-0.5), [r`Logaritmanya $\frac{\ln\cos x}{x^2}$, berbentuk $\frac00$. Turunkan pembilang dan penyebutnya: $\frac{-\tan x}{2x}\to-\frac12$.
+
+Karena fungsi eksponensial kontinu, limitnya $e^{-1/2}=0.607$.`, r`Its logarithm is $\frac{\ln\cos x}{x^2}$, of the form $\frac00$. Differentiate numerator and denominator: $\frac{-\tan x}{2x}\to-\frac12$.
+
+As the exponential is continuous, the limit is $e^{-1/2}=0.607$.`]),
+    part([r`Hitung $\int_0^\infty x^2e^{-2x}\,dx$.`, r`Compute $\int_0^\infty x^2e^{-2x}\,dx$.`], '', 0.25, [r`Integralnya konvergen, karena $e^{-2x}$ mengalahkan setiap pangkat dari $x$. Dengan $u=2x$ ia menjadi $\frac1{2^3}\int_0^\infty u^2e^{-u}\,du$.
+
+Integral yang terakhir adalah $2!=2$, dengan integral parsial dua kali. Jadi hasilnya $\frac28=0.25$.`, r`The integral converges, because $e^{-2x}$ beats every power of $x$. With $u=2x$ it becomes $\frac1{2^3}\int_0^\infty u^2e^{-u}\,du$.
+
+The last integral is $2!=2$, by integrating by parts twice. So the result is $\frac28=0.25$.`]),
+    part([r`Hitung $\int_0^\infty\frac{dx}{x^2+4x+8}$.`, r`Compute $\int_0^\infty\frac{dx}{x^2+4x+8}$.`], '', PI / 8, [r`Untuk $x$ yang besar fungsinya seperti $\frac1{x^2}$, jadi integralnya konvergen. Lengkapkan kuadratnya: $x^2+4x+8=(x+2)^2+4$. Jadi
+
+$$\left[\frac12\arctan\frac{x+2}2\right]_0^\infty=\frac12\left(\frac\pi2-\frac\pi4\right)=\frac\pi8=0.393$$`, r`For large $x$ the function is like $\frac1{x^2}$, so the integral converges. Complete the square: $x^2+4x+8=(x+2)^2+4$. So
+
+$$\left[\frac12\arctan\frac{x+2}2\right]_0^\infty=\frac12\left(\frac\pi2-\frac\pi4\right)=\frac\pi8=0.393$$`]),
+    part([r`Sebuah pulsa tegangan $v(t)=V_0e^{-t/\tau}$ mulai di $t=0$, dengan $V_0=10$ V dan $\tau=2$ ms, di sebuah resistor 50 Ω. Berapa energi total yang diterima resistor itu?`, r`A voltage pulse $v(t)=V_0e^{-t/\tau}$ starts at $t=0$, with $V_0=10$ V and $\tau=2$ ms, across a 50 Ω resistor. What is the total energy received by that resistor?`], 'J', 0.002, [r`Dayanya $\frac{v^2}R$. Energinya adalah integral dari daya terhadap waktu:
+
+$$\frac{V_0^2}R\int_0^\infty e^{-2t/\tau}\,dt=\frac{V_0^2\tau}{2R}=\frac{100\cdot0.002}{100}=2\text{ mJ}$$
+
+Pulsanya berlangsung selamanya, tetapi energinya terbatas.`, r`The power is $\frac{v^2}R$. The energy is the integral of the power over time:
+
+$$\frac{V_0^2}R\int_0^\infty e^{-2t/\tau}\,dt=\frac{V_0^2\tau}{2R}=\frac{100\cdot0.002}{100}=2\text{ mJ}$$
+
+The pulse lasts forever, but its energy is finite.`]),
+    part([r`Sebuah program menghitung $\int_1^\infty\frac{dx}{x^3}$ secara numerik, tetapi hanya sampai $x=B$. Berapa $B$ supaya ekor yang dibuang tepat $10^{-4}$?`, r`A program computes $\int_1^\infty\frac{dx}{x^3}$ numerically, but only up to $x=B$. Which $B$ makes the tail that is left out exactly $10^{-4}$?`], '', sqrt(5000), [r`Ekornya $\int_B^\infty\frac{dx}{x^3}=\frac1{2B^2}$. Syarat $\frac1{2B^2}=10^{-4}$ memberi $B=\sqrt{5000}=70.7$.`, r`The tail is $\int_B^\infty\frac{dx}{x^3}=\frac1{2B^2}$. The condition $\frac1{2B^2}=10^{-4}$ gives $B=\sqrt{5000}=70.7$.`])),
 
   exam('ka-x-deret', 'ka-deret', 35, ['Menjumlahkan tanpa akhir', 'Sums without end'],
-    [r`Teleskop, turunan deret geometri, dan Taylor.`, r`Telescoping, differentiated geometric series, and Taylor.`], {},
-    [r`Untuk turunan tinggi di 0, baca koefisien deretnya dan kalikan $n!$.`, r`For high derivatives at 0, read the series coefficient and multiply by $n!$.`],
-    part([r`$\sum_{k=1}^\infty\frac1{k(k+2)}$?`, r`$\sum_{k=1}^\infty\frac1{k(k+2)}$?`], '', 0.75, [r`$\frac12\left(\frac1k-\frac1{k+2}\right)$: yang tersisa $\frac12\left(1+\frac12\right)$.`, r`$\frac12\left(\frac1k-\frac1{k+2}\right)$: what is left is $\frac12\left(1+\frac12\right)$.`]),
-    part([r`$\sum_{k=0}^\infty\frac{k+1}{4^k}$?`, r`$\sum_{k=0}^\infty\frac{k+1}{4^k}$?`], '', 16 / 9, [r`$\sum(k+1)x^k=\frac1{(1-x)^2}$ di $x=\frac14$.`, r`$\sum(k+1)x^k=\frac1{(1-x)^2}$ at $x=\frac14$.`]),
-    part([r`Turunan ke-6 dari $e^{-x^2}$ di 0?`, r`The 6th derivative of $e^{-x^2}$ at 0?`], '', -120, [r`Koefisien $x^6$ adalah $-\frac1{3!}$, dikali $6!=720$.`, r`The coefficient of $x^6$ is $-\frac1{3!}$, times $6!=720$.`], 0),
-    part([r`Jari-jari konvergensi $\sum\frac{(k!)^2}{(2k)!}x^k$?`, r`The radius of convergence of $\sum\frac{(k!)^2}{(2k)!}x^k$?`], '', 4, [r`$\frac{(k+1)^2}{(2k+1)(2k+2)}\to\frac14$.`, r`$\frac{(k+1)^2}{(2k+1)(2k+2)}\to\frac14$.`]),
-    part([r`$\int_0^1\frac{\sin x}xdx$?`, r`$\int_0^1\frac{\sin x}xdx$?`], '', 1 - 1 / 18 + 1 / 600 - 1 / 35280, [r`$1-\frac1{3\cdot3!}+\frac1{5\cdot5!}-\frac1{7\cdot7!}=0.94608$. Galatnya di bawah $\frac1{9\cdot9!}=3\cdot10^{-7}$.`, r`$1-\frac1{3\cdot3!}+\frac1{5\cdot5!}-\frac1{7\cdot7!}=0.94608$. The error is below $\frac1{9\cdot9!}=3\cdot10^{-7}$.`])),
+    [r`Sebuah **deret** $\sum_{k=1}^\infty a_k$ adalah limit dari jumlah $n$ suku pertamanya. Tiga alat dipakai di sini.
+
+**Teleskop:** kalau setiap suku adalah selisih dua nilai, hampir semuanya saling menghapus. **Deret pangkat:** untuk $\lvert x\rvert<1$ berlaku $\sum_{k=0}^\infty x^k=\frac1{1-x}$, dan deret seperti ini boleh diturunkan suku demi suku. **Deret Taylor:** kalau $f(x)=\sum c_nx^n$ di dekat 0, maka $c_n=\frac{f^{(n)}(0)}{n!}$, dengan $f^{(n)}$ turunan ke-$n$.
+
+**Jari-jari konvergensi** $\rho$ dari $\sum c_kx^k$ adalah bilangan sehingga deretnya konvergen untuk $\lvert x\rvert<\rho$ dan divergen untuk $\lvert x\rvert>\rho$. Kelima bagian berdiri sendiri.`, r`A **series** $\sum_{k=1}^\infty a_k$ is the limit of the sum of its first $n$ terms. Three tools are used here.
+
+**Telescoping:** if every term is a difference of two values, almost everything cancels. **Power series:** for $\lvert x\rvert<1$ we have $\sum_{k=0}^\infty x^k=\frac1{1-x}$, and such a series may be differentiated term by term. **Taylor series:** if $f(x)=\sum c_nx^n$ near 0, then $c_n=\frac{f^{(n)}(0)}{n!}$, with $f^{(n)}$ the $n$-th derivative.
+
+The **radius of convergence** $\rho$ of $\sum c_kx^k$ is the number for which the series converges for $\lvert x\rvert<\rho$ and diverges for $\lvert x\rvert>\rho$. The five parts stand on their own.`], {},
+    [r`Untuk turunan yang tinggi di 0, baca koefisien dari deretnya dan kalikan dengan $n!$.`, r`For a high derivative at 0, read the coefficient off the series and multiply by $n!$.`],
+    part([r`Hitung $\sum_{k=1}^\infty\frac1{k(k+2)}$.`, r`Compute $\sum_{k=1}^\infty\frac1{k(k+2)}$.`], '', 0.75, [r`Pecah menjadi pecahan parsial: $\frac1{k(k+2)}=\frac12\left(\frac1k-\frac1{k+2}\right)$. Setiap $\frac1{k+2}$ dihapus oleh suku yang dua tempat sesudahnya. Yang tersisa hanya $\frac12\left(1+\frac12\right)=0.75$.`, r`Split into partial fractions: $\frac1{k(k+2)}=\frac12\left(\frac1k-\frac1{k+2}\right)$. Every $\frac1{k+2}$ is cancelled by the term two places later. Only $\frac12\left(1+\frac12\right)=0.75$ is left.`]),
+    part([r`Hitung $\sum_{k=0}^\infty\frac{k+1}{4^k}$.`, r`Compute $\sum_{k=0}^\infty\frac{k+1}{4^k}$.`], '', 16 / 9, [r`Turunkan $\sum_{k=0}^\infty x^{k+1}=\frac x{1-x}$ suku demi suku. Hasilnya $\sum_{k=0}^\infty(k+1)x^k=\frac1{(1-x)^2}$ untuk $\lvert x\rvert<1$. Di $x=\frac14$ itu $\frac1{(3/4)^2}=\frac{16}9=1.778$.`, r`Differentiate $\sum_{k=0}^\infty x^{k+1}=\frac x{1-x}$ term by term. The result is $\sum_{k=0}^\infty(k+1)x^k=\frac1{(1-x)^2}$ for $\lvert x\rvert<1$. At $x=\frac14$ that is $\frac1{(3/4)^2}=\frac{16}9=1.778$.`]),
+    part([r`Berapa turunan ke-6 dari $e^{-x^2}$ di $x=0$?`, r`What is the 6th derivative of $e^{-x^2}$ at $x=0$?`], '', -120, [r`Masukkan $-x^2$ ke deret eksponensial: $e^{-x^2}=1-x^2+\frac{x^4}{2!}-\frac{x^6}{3!}+\dots$ Koefisien dari $x^6$ adalah $-\frac16$. Kalikan dengan $6!=720$: hasilnya $-120$.`, r`Insert $-x^2$ into the exponential series: $e^{-x^2}=1-x^2+\frac{x^4}{2!}-\frac{x^6}{3!}+\dots$ The coefficient of $x^6$ is $-\frac16$. Multiply by $6!=720$: the result is $-120$.`], 0),
+    part([r`Berapa jari-jari konvergensi dari $\sum_{k=0}^\infty\frac{(k!)^2}{(2k)!}x^k$?`, r`What is the radius of convergence of $\sum_{k=0}^\infty\frac{(k!)^2}{(2k)!}x^k$?`], '', 4, [r`Pakai uji rasio: bagi koefisien $c_{k+1}$ dengan $c_k$.
+
+$$\frac{c_{k+1}}{c_k}=\frac{(k+1)^2}{(2k+1)(2k+2)}\to\frac14$$
+
+Rasio dari dua suku yang berurutan menuju $\frac{\lvert x\rvert}4$, dan itu harus di bawah 1. Jadi $\rho=4$.`, r`Use the ratio test: divide the coefficient $c_{k+1}$ by $c_k$.
+
+$$\frac{c_{k+1}}{c_k}=\frac{(k+1)^2}{(2k+1)(2k+2)}\to\frac14$$
+
+The ratio of two successive terms tends to $\frac{\lvert x\rvert}4$, which must be below 1. So $\rho=4$.`]),
+    part([r`Fungsi $\frac{\sin x}x$ tidak punya antiturunan yang bisa ditulis dengan fungsi biasa. Hitung $\int_0^1\frac{\sin x}x\,dx$ dengan sebuah deret.`, r`The function $\frac{\sin x}x$ has no antiderivative that can be written with ordinary functions. Compute $\int_0^1\frac{\sin x}x\,dx$ with a series.`], '', 1 - 1 / 18 + 1 / 600 - 1 / 35280, [r`Bagi deret dari sinus dengan $x$, dan integralkan suku demi suku:
+
+$$\int_0^1\left(1-\frac{x^2}{3!}+\frac{x^4}{5!}-\frac{x^6}{7!}+\dots\right)dx=1-\frac1{3\cdot3!}+\frac1{5\cdot5!}-\frac1{7\cdot7!}+\dots=0.94608$$
+
+Deret ini berganti tanda dengan suku yang mengecil. Jadi galatnya lebih kecil daripada suku berikutnya, $\frac1{9\cdot9!}=3\cdot10^{-7}$. Empat suku sudah memberi enam angka yang benar.`, r`Divide the series of the sine by $x$, and integrate term by term:
+
+$$\int_0^1\left(1-\frac{x^2}{3!}+\frac{x^4}{5!}-\frac{x^6}{7!}+\dots\right)dx=1-\frac1{3\cdot3!}+\frac1{5\cdot5!}-\frac1{7\cdot7!}+\dots=0.94608$$
+
+This series alternates with shrinking terms. So the error is smaller than the next term, $\frac1{9\cdot9!}=3\cdot10^{-7}$. Four terms already give six correct digits.`])),
 ];
+
 
 const OLYMPIAD = [
   exam('ka-x-log-lingkaran', 'ka-teknik', 45, ['Logaritma di atas lingkaran', 'A logarithm over a circle'],
