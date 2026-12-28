@@ -52,6 +52,26 @@ function Course({ course, number }) {
   );
 }
 
+/** One stage of the learning order, closed until asked for. */
+function Stage({ title, text, courses, numbered }) {
+  const { t, tx } = useT();
+  return (
+    <details className="group/stage border-b border-hairline-soft last:border-b-0">
+      <summary className="px-4 sm:px-5 min-h-[56px] py-3 flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-lg hover:bg-surface-alt transition-colors">
+        <h2 className="font-serif text-[21px] font-medium tracking-tightish text-ink">{tx(title)}</h2>
+        <span className="flex items-center gap-3 font-mono text-[12px] text-ink-mute whitespace-nowrap">
+          {t('home.courses', { n: courses.length })}
+          <span aria-hidden="true" className="transition-transform group-open/stage:rotate-180">↓</span>
+        </span>
+      </summary>
+      <div className="pb-3">
+        {text && <p className="px-4 sm:px-5 mb-1 text-[14px] text-ink-soft">{text}</p>}
+        <ol>{courses.map((c) => <Course key={c.id} course={c} number={numbered && COURSES.indexOf(c) + 1} />)}</ol>
+      </div>
+    </details>
+  );
+}
+
 function Track({ track, lessons, title, text, art }) {
   const { t, tx } = useT();
   const [done] = useDone();
@@ -89,23 +109,10 @@ export default function Home() {
     <main id="main">
       <section aria-labelledby="order" className="max-w-[1100px] mx-auto px-5 sm:px-10 pt-10 sm:pt-14">
         <h1 id="order" className="font-serif text-[32px] sm:text-[40px] font-medium tracking-tighter text-ink">{t('home.order')}</h1>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr] items-start">
-          <Card className="p-2 sm:p-3">
-            {PATH.map((stage) => (
-              <section key={stage.title.en} className="py-3">
-                <h2 className="px-4 sm:px-5 mb-1 font-mono text-[11px] uppercase tracking-widish font-semibold text-ink-mute">{tx(stage.title)}</h2>
-                <ol>{stage.courses.map((c) => <Course key={c.id} course={c} number={COURSES.indexOf(c) + 1} />)}</ol>
-              </section>
-            ))}
-          </Card>
-          <Card className="p-2 sm:p-3">
-            <section className="py-3">
-              <h2 className="px-4 sm:px-5 mb-1 font-mono text-[11px] uppercase tracking-widish font-semibold text-ink-mute">{tx(JAPANESE.title)}</h2>
-              <p className="px-4 sm:px-5 mb-1 text-[14px] text-ink-soft">{t('home.parallel')}</p>
-              <ol>{JAPANESE.courses.map((c) => <Course key={c.id} course={c} />)}</ol>
-            </section>
-          </Card>
-        </div>
+        <Card className="mt-6 p-2 sm:p-3">
+          {PATH.map((s) => <Stage key={s.title.en} title={s.title} courses={s.courses} numbered />)}
+          <Stage title={JAPANESE.title} text={t('home.parallel')} courses={JAPANESE.courses} />
+        </Card>
       </section>
 
       <div className="max-w-[1100px] mx-auto px-5 sm:px-10 py-10 space-y-6">

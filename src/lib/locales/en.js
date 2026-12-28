@@ -187,7 +187,7 @@ export default {
   },
   plot: { table: 'View as a table', time: 'Voltage over time', gain: 'Gain', phase: 'Phase' },
   home: {
-    order: 'Learning order', needs: 'Needs: {list}', parallel: 'Can be studied at any time, alongside the rest.', tracks: 'All tracks',
+    order: 'Learning order', courses: '{n} courses', needs: 'Needs: {list}', parallel: 'Can be studied at any time, alongside the rest.', tracks: 'All tracks',
     nihongoTitle: 'Japanese', nihongoText: 'Kana, travel phrases, vocabulary, kanji, and grammar from zero to N3.',
     circuitsTitle: 'Circuit analysis', circuitsText: 'Derivations and proofs, problems with fresh numbers, and a lab that solves your own circuits.',
     electronicsTitle: 'Electronics', electronicsText: 'From transistors to systems: gates, memory and power, with proofs, simulations and exam problems. Plus semiconductor physics, the BJT, the MOSFET, analogue electronics from power supplies to sensors, op-amp design down to the transistor, nanoelectronics, how chips are made, and digital and analogue IC design.',

@@ -187,7 +187,7 @@ export default {
   },
   plot: { table: 'Lihat sebagai tabel', time: 'Tegangan terhadap waktu', gain: 'Penguatan', phase: 'Fase' },
   home: {
-    order: 'Urutan belajar', needs: 'Butuh: {list}', parallel: 'Bisa dipelajari kapan saja, sejajar dengan yang lain.', tracks: 'Semua jalur',
+    order: 'Urutan belajar', courses: '{n} mata kuliah', needs: 'Butuh: {list}', parallel: 'Bisa dipelajari kapan saja, sejajar dengan yang lain.', tracks: 'Semua jalur',
     nihongoTitle: 'Bahasa Jepang', nihongoText: 'Kana, frasa buat jalan-jalan, kosakata, kanji dasar, dan tata bahasa dari nol sampai N3.',
     circuitsTitle: 'Analisis rangkaian', circuitsText: 'Penurunan dan bukti, soal dengan angka acak, dan lab yang menghitung rangkaianmu sendiri.',
     electronicsTitle: 'Elektronika', electronicsText: 'Dari transistor ke sistem: gerbang, memori, dan daya, dengan bukti, simulasi, dan soal ujian. Juga fisika semikonduktor, BJT, MOSFET, dan elektronika analog dari catu daya sampai sensor, merancang op-amp sampai ke transistornya, elektronika nano, cara chip dibuat, dan desain IC digital dan analog.',
